@@ -1,0 +1,659 @@
+{
+  "nodes": [
+    {
+      "id": "PLAN-000",
+      "type": "plan",
+      "title": "Mudra master roadmap",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "plan-000"
+    },
+    {
+      "id": "PHASE-000",
+      "type": "phase",
+      "title": "Initialization",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "phase-000"
+    },
+    {
+      "id": "WP-0001",
+      "type": "work_package",
+      "title": "Governance baseline",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0001"
+    },
+    {
+      "id": "WP-0002",
+      "type": "work_package",
+      "title": "Repository bootstrap",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0002"
+    },
+    {
+      "id": "PHASE-001",
+      "type": "phase",
+      "title": "Product discovery",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "phase-001"
+    },
+    {
+      "id": "WP-0101",
+      "type": "work_package",
+      "title": "Product vision",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0101"
+    },
+    {
+      "id": "WP-0102",
+      "type": "work_package",
+      "title": "Feature discovery",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0102"
+    },
+    {
+      "id": "WP-0103",
+      "type": "work_package",
+      "title": "Business rules",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0103"
+    },
+    {
+      "id": "WP-0104",
+      "type": "work_package",
+      "title": "Requirements approval",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0104"
+    },
+    {
+      "id": "PHASE-002",
+      "type": "phase",
+      "title": "UI/UX design",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "phase-002"
+    },
+    {
+      "id": "WP-0201",
+      "type": "work_package",
+      "title": "User flows and sitemap",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0201"
+    },
+    {
+      "id": "WP-0202",
+      "type": "work_package",
+      "title": "Wireframes",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0202"
+    },
+    {
+      "id": "WP-0203",
+      "type": "work_package",
+      "title": "Design system",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0203"
+    },
+    {
+      "id": "WP-0204",
+      "type": "work_package",
+      "title": "High-fidelity screens",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0204"
+    },
+    {
+      "id": "WP-0205",
+      "type": "work_package",
+      "title": "Prototype and approval",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0205"
+    },
+    {
+      "id": "PHASE-003",
+      "type": "phase",
+      "title": "System design",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "phase-003"
+    },
+    {
+      "id": "WP-0301",
+      "type": "work_package",
+      "title": "Architecture and ADRs",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0301"
+    },
+    {
+      "id": "WP-0302",
+      "type": "work_package",
+      "title": "Data and API contracts",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0302"
+    },
+    {
+      "id": "WP-0303",
+      "type": "work_package",
+      "title": "Security and storage",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0303"
+    },
+    {
+      "id": "WP-0304",
+      "type": "work_package",
+      "title": "Test and deployment strategy",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0304"
+    },
+    {
+      "id": "WP-0305",
+      "type": "work_package",
+      "title": "Architecture approval",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0305"
+    },
+    {
+      "id": "PHASE-004",
+      "type": "phase",
+      "title": "Implementation",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "phase-004"
+    },
+    {
+      "id": "WP-0401",
+      "type": "work_package",
+      "title": "Engineering foundation",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0401"
+    },
+    {
+      "id": "WP-0402",
+      "type": "work_package",
+      "title": "Identity foundation",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0402"
+    },
+    {
+      "id": "WP-0403",
+      "type": "work_package",
+      "title": "Document foundation",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0403"
+    },
+    {
+      "id": "WP-0404",
+      "type": "work_package",
+      "title": "Editor workflow",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0404"
+    },
+    {
+      "id": "WP-0405",
+      "type": "work_package",
+      "title": "Request workflow",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0405"
+    },
+    {
+      "id": "WP-0406",
+      "type": "work_package",
+      "title": "Signing workflow",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0406"
+    },
+    {
+      "id": "WP-0407",
+      "type": "work_package",
+      "title": "Supporting experience",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0407"
+    },
+    {
+      "id": "WP-0408",
+      "type": "work_package",
+      "title": "Integration checkpoint",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0408"
+    },
+    {
+      "id": "PHASE-005",
+      "type": "phase",
+      "title": "Quality and release readiness",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "phase-005"
+    },
+    {
+      "id": "WP-0501",
+      "type": "work_package",
+      "title": "Regression and end-to-end",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0501"
+    },
+    {
+      "id": "WP-0502",
+      "type": "work_package",
+      "title": "Security and privacy review",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0502"
+    },
+    {
+      "id": "WP-0503",
+      "type": "work_package",
+      "title": "UX and performance review",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0503"
+    },
+    {
+      "id": "WP-0504",
+      "type": "work_package",
+      "title": "Release approval",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0504"
+    },
+    {
+      "id": "PHASE-006",
+      "type": "phase",
+      "title": "Deployment",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "phase-006"
+    },
+    {
+      "id": "WP-0601",
+      "type": "work_package",
+      "title": "Staging and operations",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0601"
+    },
+    {
+      "id": "WP-0602",
+      "type": "work_package",
+      "title": "Production deployment",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0602"
+    },
+    {
+      "id": "WP-0603",
+      "type": "work_package",
+      "title": "Portfolio handoff",
+      "path": "docs/04-planning/MASTER_ROADMAP.md",
+      "anchor": "wp-0603"
+    }
+  ],
+  "edges": [
+    {
+      "from": "PLAN-000",
+      "to": "PHASE-000",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-000",
+      "to": "WP-0001",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-000",
+      "to": "WP-0002",
+      "type": "contains"
+    },
+    {
+      "from": "PLAN-000",
+      "to": "PHASE-001",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-001",
+      "to": "WP-0101",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-001",
+      "to": "WP-0102",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-001",
+      "to": "WP-0103",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-001",
+      "to": "WP-0104",
+      "type": "contains"
+    },
+    {
+      "from": "PLAN-000",
+      "to": "PHASE-002",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-002",
+      "to": "WP-0201",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-002",
+      "to": "WP-0202",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-002",
+      "to": "WP-0203",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-002",
+      "to": "WP-0204",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-002",
+      "to": "WP-0205",
+      "type": "contains"
+    },
+    {
+      "from": "PLAN-000",
+      "to": "PHASE-003",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-003",
+      "to": "WP-0301",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-003",
+      "to": "WP-0302",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-003",
+      "to": "WP-0303",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-003",
+      "to": "WP-0304",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-003",
+      "to": "WP-0305",
+      "type": "contains"
+    },
+    {
+      "from": "PLAN-000",
+      "to": "PHASE-004",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-004",
+      "to": "WP-0401",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-004",
+      "to": "WP-0402",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-004",
+      "to": "WP-0403",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-004",
+      "to": "WP-0404",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-004",
+      "to": "WP-0405",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-004",
+      "to": "WP-0406",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-004",
+      "to": "WP-0407",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-004",
+      "to": "WP-0408",
+      "type": "contains"
+    },
+    {
+      "from": "PLAN-000",
+      "to": "PHASE-005",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-005",
+      "to": "WP-0501",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-005",
+      "to": "WP-0502",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-005",
+      "to": "WP-0503",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-005",
+      "to": "WP-0504",
+      "type": "contains"
+    },
+    {
+      "from": "PLAN-000",
+      "to": "PHASE-006",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-006",
+      "to": "WP-0601",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-006",
+      "to": "WP-0602",
+      "type": "contains"
+    },
+    {
+      "from": "PHASE-006",
+      "to": "WP-0603",
+      "type": "contains"
+    },
+    {
+      "from": "WP-0002",
+      "to": "WP-0001",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0102",
+      "to": "WP-0101",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0103",
+      "to": "WP-0102",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0104",
+      "to": "WP-0103",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0202",
+      "to": "WP-0201",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0203",
+      "to": "WP-0202",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0204",
+      "to": "WP-0203",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0205",
+      "to": "WP-0204",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0602",
+      "to": "WP-0601",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0603",
+      "to": "WP-0602",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0101",
+      "to": "WP-0002",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0201",
+      "to": "WP-0104",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0301",
+      "to": "WP-0205",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0401",
+      "to": "WP-0305",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0501",
+      "to": "WP-0408",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0601",
+      "to": "WP-0504",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0302",
+      "to": "WP-0301",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0303",
+      "to": "WP-0301",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0304",
+      "to": "WP-0301",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0305",
+      "to": "WP-0302",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0305",
+      "to": "WP-0303",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0305",
+      "to": "WP-0304",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0402",
+      "to": "WP-0401",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0403",
+      "to": "WP-0401",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0403",
+      "to": "WP-0402",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0404",
+      "to": "WP-0403",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0405",
+      "to": "WP-0404",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0405",
+      "to": "WP-0402",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0406",
+      "to": "WP-0405",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0407",
+      "to": "WP-0405",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0407",
+      "to": "WP-0406",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0408",
+      "to": "WP-0406",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0408",
+      "to": "WP-0407",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0502",
+      "to": "WP-0408",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0503",
+      "to": "WP-0408",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0504",
+      "to": "WP-0501",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0504",
+      "to": "WP-0502",
+      "type": "depends_on"
+    },
+    {
+      "from": "WP-0504",
+      "to": "WP-0503",
+      "type": "depends_on"
+    }
+  ]
+}

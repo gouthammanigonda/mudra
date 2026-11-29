@@ -1,0 +1,102 @@
+# Mudra — Documentation Standards
+
+- ID: DOC-003
+- Version: 0.1
+- Status: Approved
+- Approval: Product owner, 2026-11-29, exact revision v0.1 (conversation)
+- Governing documents: DOC-001 v0.1 and DOC-002 v0.1 (approved)
+
+## 1. Purpose
+Maintain an inspectable, version-controlled source of truth for Mudra, a React, Node.js and MySQL e-signature portfolio project. Documentation must support implementation, change impact analysis and interview explanations without excessive administrative work.
+
+## 2. Repository organization
+Proposed paths, created only when needed:
+
+```text
+mudra/
+  README.md
+  AGENTS.md
+  docs/
+    INDEX.md
+    00-governance/
+      PROJECT_CONSTITUTION.md
+      DOCUMENTATION_STANDARDS.md
+      TASK_APPROVAL_PROTOCOL.md
+    01-product/
+      PRODUCT_VISION.md
+      PRD.md
+      features/
+    02-design/
+      DESIGN_SYSTEM.md
+      screens/
+      flows/
+    03-architecture/
+      HLD.md
+      decisions/
+      api/
+      database/
+    04-planning/
+      MASTER_ROADMAP.md
+      PROJECT_STATUS.md
+      graph.json
+      tasks/
+    05-quality/
+      TEST_STRATEGY.md
+    06-release/
+      DEPLOYMENT.md
+```
+The application layout will be determined during architecture. Figma designs, if used, must have stable references and approved revision identifiers in screen specifications. Never store secrets or actual customer documents in documentation.
+
+## 3. Source-of-truth rules
+The constitution governs all project work; approved specifications and ADRs govern their respective scope. Drafts never override approved records. If approved sources conflict, stop affected work and resolve the conflict with the owner. Store each fact in one canonical location and link to it elsewhere. Implementation and tests are evidence of actual behavior, not automatic amendments to requirements. Git history tracks changes; chat is a discussion channel, not the permanent record.
+
+## 4. Stable identifiers
+Use DOC, PC, AI, REQ, FEAT, UI, FLOW, ADR, API, DB, TASK, TEST and BUG prefixes. Allocate new IDs with at least three digits, never recycle them, and preserve existing rule IDs (including PC-01). IDs do not encode phase or status. Use descriptive filenames with IDs for individual records, e.g. FEAT-001-document-upload.md. Refer to IDs and relative Markdown links rather than duplicated content. Small related records may share a file.
+
+## 5. Record metadata
+Each substantial record contains ID, title, revision, approval state, accountable role, canonical location, related IDs and last meaningful update. Execution status is separate from approval state and finalized in DOC-005. Record approval evidence (date, approver and decision) and the exact approved revision. Use ISO dates (YYYY-MM-DD). Proposed, Approved, Superseded and Rejected are approval states. A new material revision is proposed while the previous approved revision remains authoritative. Use v0.x for initial drafts; after approval retain the exact approved revision rather than silently renumbering. Git commits preserve historical text.
+
+## 6. Graph and hierarchy
+Keep a canonical machine-readable graph in docs/04-planning/graph.json. Markdown and Mermaid views are derived from it, not independently maintained copies. Nodes have id, type, title and path (optional anchor). Edges have from, to and type. Approval and task status live in the relevant canonical records, not duplicated in graph.json.
+
+Edge direction and meaning:
+- contains: parent -> child; defines decomposition, no cycles; one canonical parent per node in the planning tree.
+- depends_on: dependent -> prerequisite; scheduling edges must form a DAG (no cycles).
+- specifies: requirement -> feature or specification.
+- implements: task -> approved feature/specification.
+- verifies: test -> requirement or feature.
+- governs: decision -> affected specification or task.
+- relates_to: non-blocking relationship, no scheduling implication.
+
+Tree and dependency views are projections of the same graph. A node may have several dependencies and traceability links. Do not treat every relationship as a prerequisite. Check unique node IDs, existing endpoints, valid edge types, reachable paths, containment rules and dependency cycles. Add automated checks once repository tooling is established. Example only (not actual approved scope):
+
+```json
+{
+  "nodes": [
+    {"id":"FEAT-001","type":"feature","title":"Document upload","path":"docs/01-product/features/FEAT-001-document-upload.md"},
+    {"id":"TASK-001","type":"task","title":"Implement upload","path":"docs/04-planning/tasks/TASK-001-upload.md"}
+  ],
+  "edges": [{"from":"TASK-001","to":"FEAT-001","type":"implements"}]
+}
+```
+
+## 7. Minimum useful templates
+Requirement: objective, actor, behavior, business rules, acceptance criteria, exclusions, links.
+Feature: scope, user flow, dependencies, related screens/API/data, acceptance criteria and failure cases.
+Screen: route/context, roles, states, interactions, accessibility, responsive behavior, approved design reference.
+ADR: problem, options, decision, rationale, trade-offs, consequences, approval and supersession links.
+Task: objective, approved specification links, prerequisites, acceptance criteria, verification evidence, execution status.
+Test: linked requirement, setup, inputs, expected result, actual result/evidence when run.
+API: operation, method/path, permissions, validation, request/response, error and retry behavior where applicable. Use OpenAPI if approved; avoid duplicating schema manually.
+
+## 8. Updates and change control
+For significant changes: identify affected records and graph neighbors, assess impact, propose revisions, obtain approval as required by DOC-002, implement, verify, and update canonical records and links in the same change set where feasible. No silent edits to approved meaning. Editorial corrections may be made without new approval if meaning is unchanged; log them in Git. Superseded decisions retain history and point to their replacements.
+
+## 9. Navigation and handoff
+INDEX.md links to governance, product, design, architecture, planning, quality and release records. PROJECT_STATUS.md is a concise handoff: current phase, approved baseline, active tasks, blockers, pending decisions, next eligible task, and links to evidence. Update after significant work. A new agent reads AGENTS.md, constitution, index and status, then only relevant specifications, decisions and code. Do not load every file unnecessarily.
+
+## 10. Quality and maintenance
+Use clear English, concise Markdown, relative links, fenced examples and Mermaid where useful. Distinguish examples from approved requirements. Document failure cases and limitations, not only happy paths. Keep design assets and version references traceable. Use synthetic examples, redact sensitive information, and never claim unrun tests passed. Prefer one useful record over several redundant files. Documentation is done when relevant links resolve, decisions and states are accurate, and another developer can continue the work.
+
+## 11. Current boundaries
+No application code, Git repository, graph renderer or validation tooling is created by this document. The proposed graph schema and directory layout require approval. DOC-004 will establish the actual roadmap and DOC-005 the task workflow. Graph examples are illustrative only.
