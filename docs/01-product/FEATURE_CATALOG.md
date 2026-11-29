@@ -2,11 +2,11 @@
 
 - ID: DOC-007
 - Work package: WP-0102
-- Revision: v0.1
+- Revision: v0.2
 - Approval: Proposed; owner review pending
 - Execution: In review
 - Accountable role: Product owner
-- Updated: 2026-11-29 (UTC)
+- Updated: 2026-11-30 (IST)
 - Canonical location: docs/01-product/FEATURE_CATALOG.md
 - Governing vision: [DOC-006 v0.3](PRODUCT_VISION.md), approved.
 
@@ -18,7 +18,10 @@ The approved vision fixes the audience, owner-only model, self/request signing, 
 
 - Priority: P1 (proposed)
 - Approval: Proposed specification
-- Scope and behavior: Registered users can access their account and initiate documents. Proposed: sign-up, login, logout and session handling; recovery method TBD.
+- Scope and behavior: Owner-selected requirements, pending Module 01 approval: email/password and Google sign-in; registration, login, logout, session handling; verified email required before initiating documents; forgot/reset password for password accounts; view profile, edit name, change password where supported; dashboard shows owned and received documents.
+- Implementation decision deferred to System Design. Evaluate managed provider vs self-hosted trusted authentication framework vs manual implementation with trusted libraries. Prefer avoiding recurring authentication fees and unnecessary development time. Better Auth is a candidate, not a selected dependency. Official references: https://better-auth.com/pricing and https://better-auth.com/docs/basic-usage. Hosting and email delivery may still cost money.
+- Preliminary engineering estimates (not commitments; foundation available, custom UI and security checks included, document invitations/authorization excluded): managed 8–16 hours; self-hosted framework 16–32 hours; manual 40–72 hours.
+- Open: provider, session/identity linking architecture, email delivery, account deletion and exact profile/recovery UX.
 - Related features: None identified yet
 - Verification intent: demonstrate the described behavior and relevant failure/permission states after detailed criteria are approved.
 
@@ -27,7 +30,8 @@ The approved vision fixes the audience, owner-only model, self/request signing, 
 
 - Priority: P1 (proposed)
 - Approval: Proposed specification
-- Scope and behavior: Assigned signers and viewers can use account access or a restricted invitation link. Identity matching, expiry and revocation TBD.
+- Scope and behavior: Owner-selected requirements, pending Module 01 approval: assigned signers and viewers can use an account or secure invitation link without mandatory registration or additional email OTP. Registered recipients can access assigned received documents; account-to-recipient matching must use verified identity. Guest access is restricted to the assigned document and role; no owner dashboard, unrelated documents, settings or owner logs. Server enforces role, document state, validity, expiry and revocation. Possession of a link does not prove the intended recipient signed; document this limitation and use synthetic demo documents.
+- Open: invitation token/session design, expiry duration, revocation and completion behavior, account linking and exact permission rules (Business Rules/System Design).
 - Related features: None identified yet
 - Verification intent: demonstrate the described behavior and relevant failure/permission states after detailed criteria are approved.
 
@@ -152,7 +156,7 @@ The approved vision fixes the audience, owner-only model, self/request signing, 
 Owner-only document management; no platform admin, team workspaces, billing, subscriptions, or additional product modules. Server-side per-document authorization, safe file handling, recipient access security, error/loading/empty states, accessibility and verification are required supporting concerns. No real customer documents in public demo. No commercial legal certification claims.
 
 ## Owner review topics
-1. Account access: preferred login/sign-up experience; password recovery if applicable.
+1. Account and recipient access: owner selections captured in FEAT-001/002; Module 01 approval pending. Implementation direction remains deferred to System Design.
 2. Document initiation: single/multiple PDFs, self-only vs self plus other signers, recipient counts/order, draft behavior.
 3. PDF editor: field types; drag/drop, resize, undo/redo, copy/paste, grouping, zoom and page navigation; which are essential.
 4. Signing/viewing: typed/drawn/uploaded signatures, viewer timing, completion and download rules.
