@@ -2,7 +2,7 @@
 
 - ID: DOC-007
 - Work package: WP-0102
-- Revision: v0.2
+- Revision: v0.3
 - Approval: Proposed; owner review pending
 - Execution: In review
 - Accountable role: Product owner
@@ -11,17 +11,20 @@
 - Governing vision: [DOC-006 v0.3](PRODUCT_VISION.md), approved.
 
 ## Scope and reading rules
+Module 01 (FEAT-001 and FEAT-002) is approved by the product owner on 2026-11-29 UTC / 2026-11-30 IST, based on v0.2 functional requirements plus the explicit Better Auth decision recorded in v0.3. Modules 02–05 and the consolidated catalog remain proposed. Detailed security rules and configuration still require later review.
+
 The approved vision fixes the audience, owner-only model, self/request signing, signer/viewer access, document status/logs, and default/custom themes. Details marked proposed or TBD are not approved. All catalog priorities are provisional. The catalog groups related records in one file rather than creating unnecessary files. Dependencies below describe conceptual relationships, not implementation scheduling; exact scheduling follows architecture. Final acceptance criteria follow WP-0103 and WP-0104.
 
 <a id="feat-001"></a>
 ## FEAT-001 — Account access
 
 - Priority: P1 (proposed)
-- Approval: Proposed specification
-- Scope and behavior: Owner-selected requirements, pending Module 01 approval: email/password and Google sign-in; registration, login, logout, session handling; verified email required before initiating documents; forgot/reset password for password accounts; view profile, edit name, change password where supported; dashboard shows owned and received documents.
-- Implementation decision deferred to System Design. Evaluate managed provider vs self-hosted trusted authentication framework vs manual implementation with trusted libraries. Prefer avoiding recurring authentication fees and unnecessary development time. Better Auth is a candidate, not a selected dependency. Official references: https://better-auth.com/pricing and https://better-auth.com/docs/basic-usage. Hosting and email delivery may still cost money.
+- Approval: Approved — Module 01, product owner, 2026-11-30 IST
+- Scope and behavior: Approved functional requirements: email/password and Google sign-in; registration, login, logout, session handling; verified email required before initiating documents; forgot/reset password for password accounts; view profile, edit name, change password where supported; dashboard shows owned and received documents.
+- Approved implementation direction: self-hosted Better Auth within Node.js, MySQL persistence and custom React authentication UI; isolate framework-specific integration in the authentication module. No manual-from-scratch account authentication or external managed identity provider required. Resend is proposed for email delivery, not approved. Better Auth open-source framework has no mandatory software subscription; hosting, database, domain and email costs remain subject to deployment choices. Official references: https://better-auth.com/pricing and https://better-auth.com/docs/basic-usage.
 - Preliminary engineering estimates (not commitments; foundation available, custom UI and security checks included, document invitations/authorization excluded): managed 8–16 hours; self-hosted framework 16–32 hours; manual 40–72 hours.
-- Open: provider, session/identity linking architecture, email delivery, account deletion and exact profile/recovery UX.
+- Selected approach estimate: 16–32 focused working hours (2–4 eight-hour days), conditional on foundation readiness; excludes document invitation/authorization implementation. Not a delivery commitment.
+- Open: framework version, schema/session/identity linking architecture, email delivery approval, account deletion and exact profile/recovery UX.
 - Related features: None identified yet
 - Verification intent: demonstrate the described behavior and relevant failure/permission states after detailed criteria are approved.
 
@@ -29,8 +32,8 @@ The approved vision fixes the audience, owner-only model, self/request signing, 
 ## FEAT-002 — Recipient access
 
 - Priority: P1 (proposed)
-- Approval: Proposed specification
-- Scope and behavior: Owner-selected requirements, pending Module 01 approval: assigned signers and viewers can use an account or secure invitation link without mandatory registration or additional email OTP. Registered recipients can access assigned received documents; account-to-recipient matching must use verified identity. Guest access is restricted to the assigned document and role; no owner dashboard, unrelated documents, settings or owner logs. Server enforces role, document state, validity, expiry and revocation. Possession of a link does not prove the intended recipient signed; document this limitation and use synthetic demo documents.
+- Approval: Approved — Module 01, product owner, 2026-11-30 IST
+- Scope and behavior: Approved functional requirements: assigned signers and viewers can use an account or secure invitation link without mandatory registration or additional email OTP. Registered recipients can access assigned received documents; account-to-recipient matching must use verified identity. Guest access is restricted to the assigned document and role; no owner dashboard, unrelated documents, settings or owner logs. Server enforces role, document state, validity, expiry and revocation. Possession of a link does not prove the intended recipient signed; document this limitation and use synthetic demo documents.
 - Open: invitation token/session design, expiry duration, revocation and completion behavior, account linking and exact permission rules (Business Rules/System Design).
 - Related features: None identified yet
 - Verification intent: demonstrate the described behavior and relevant failure/permission states after detailed criteria are approved.
@@ -156,11 +159,11 @@ The approved vision fixes the audience, owner-only model, self/request signing, 
 Owner-only document management; no platform admin, team workspaces, billing, subscriptions, or additional product modules. Server-side per-document authorization, safe file handling, recipient access security, error/loading/empty states, accessibility and verification are required supporting concerns. No real customer documents in public demo. No commercial legal certification claims.
 
 ## Owner review topics
-1. Account and recipient access: owner selections captured in FEAT-001/002; Module 01 approval pending. Implementation direction remains deferred to System Design.
+1. Account and recipient access: Module 01 approved; Better Auth selected. Detailed configuration and Resend evaluation remain for System Design.
 2. Document initiation: single/multiple PDFs, self-only vs self plus other signers, recipient counts/order, draft behavior.
 3. PDF editor: field types; drag/drop, resize, undo/redo, copy/paste, grouping, zoom and page navigation; which are essential.
 4. Signing/viewing: typed/drawn/uploaded signatures, viewer timing, completion and download rules.
 5. Document management: statuses, list filters, allowed actions and log events.
 6. Theme engine: default presets, editable values, preview, save/reset, import/export, theme scope and persistence.
 
-No additional product feature is approved by this catalog. Resolve detailed behavior and exclusions with the owner, then record the approved revision before proceeding to WP-0103. Detailed API, database, libraries and screen designs are deferred.
+Except the approved Module 01 requirements and framework selection, no additional product feature is approved by this catalog. Resolve detailed behavior and exclusions with the owner, then record the approved revision before proceeding to WP-0103. Detailed API, database, remaining library choices and screen designs are deferred.
