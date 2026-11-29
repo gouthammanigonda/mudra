@@ -2,7 +2,7 @@
 
 - ID: DOC-006
 - Work package: WP-0101
-- Revision: v0.2
+- Revision: v0.3
 - Approval: Pending owner approval of consolidated vision
 - Execution: In review
 
@@ -15,7 +15,7 @@ Mudra is a HelloSign-inspired document management and electronic signature web a
 - Support both account-based recipient access and secure invitation-link access.
 - Initiator prepares a PDF and assigns signer and viewer recipients.
 - Signers receive a link and can fill assigned fields and sign; viewers can only view.
-- Admin can view documents and associated logs; exact visibility boundaries remain to be specified.
+- Document owners can manage their own documents, view statuses and associated activity logs. There is no separate platform administrator or cross-user document oversight.
 - Maintain document statuses.
 - Provide default themes and a customizable theme to showcase frontend skills.
 - Keep the scope limited to this picture; no additional product capabilities unless explicitly approved.
@@ -23,7 +23,9 @@ Mudra is a HelloSign-inspired document management and electronic signature web a
 Terminology normalization for review: the owner used “sender” for the recipient who fills fields. This document uses Initiator/Sender for the person creating the request, Signer for the recipient who fills fields, and Viewer for read-only recipients.
 
 ## 3. Conceptual workflow
-Initiator uploads PDF -> configures recipients and fields -> either self-signs or sends request -> signer accesses via account or restricted link -> fills assigned fields and signs -> viewer accesses read-only document -> document status and activity are recorded -> authorized admin can inspect documents and logs.
+Ownership is document-specific; a registered user may own one document and be a signer or viewer of another. Signers and viewers retain only the recipient access assigned to them; ownership does not grant management access to other users' documents.
+
+Initiator uploads PDF -> configures recipients and fields -> either self-signs or sends request -> signer accesses via account or restricted link -> fills assigned fields and signs -> viewer accesses read-only document -> document status and activity are recorded -> the document owner can inspect their own documents and logs.
 
 This is a conceptual journey, not a finalized ordering or state machine. Viewer activity must not be assumed to block signature completion.
 
@@ -31,17 +33,17 @@ This is a conceptual journey, not a finalized ordering or state machine. Viewer 
 Theming is a first-class product capability, not a cosmetic afterthought. Proposed demonstration: consistent reusable components and design tokens, default theme presets and user-customizable theme values. Exact presets, customization controls, persistence, responsive behavior and accessibility constraints will be defined in feature discovery/design. The PDF editor and recipient experience should receive the greatest frontend engineering attention.
 
 ## 5. Scope exclusions
-No subscriptions, payments, pricing plans, enterprise SSO, team/workspace management, commercial feature parity, or additional product modules without owner approval. No claim of certified legal compliance. Public demo uses synthetic documents. Necessary supporting engineering (authorization, secure storage, validation, tests and deployment) is not an expansion of product scope.
+No separate platform admin portal, cross-user administrative document access, subscriptions, payments, pricing plans, enterprise SSO, team/workspace management, commercial feature parity, or additional product modules without owner approval. No claim of certified legal compliance. Public demo uses synthetic documents. Necessary supporting engineering (authorization, secure storage, validation, tests and deployment) is not an expansion of product scope.
 
 ## 6. Proposed success criteria
 - Hosted, polished end-to-end demo covering self-signing, requested signing and read-only viewing.
-- Demonstrable document status tracking and authorized admin document/log access.
+- Demonstrable document status tracking and document-owner-only management and log access.
 - Default and custom themes applied consistently across in-scope UI.
 - Maintainable, accessible frontend and appropriate backend security, data integrity and verification.
 - Clear portfolio documentation and explainable engineering decisions.
 
 ## 7. Open decisions for feature discovery and business rules
-- Whether admin is a platform-level administrator or the individual document owner; exact access scope.
+- Detailed per-document authorization rules for owners, signers and viewers, including owner management actions and recipient access boundaries. The owner-only model is confirmed; no separate platform admin.
 - Whether viewer access is permitted before completion, after completion, or both.
 - Supported field types, editor interactions, recipient ordering, document status transitions, account/link identity rules and final PDF behavior.
 - Theme presets, editable tokens, persistence and whether guest signing screens inherit customization.
