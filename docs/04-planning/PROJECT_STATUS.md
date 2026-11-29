@@ -5,10 +5,11 @@
 - WP-0001: Done — all five governance documents approved.
 - WP-0002: Done — local bootstrap and GitHub synchronization verified; all 11 remote file hashes matched at commit 94b22e02be8b6709415bdcd62ae75d372a5ef9af.
 - G0: Approved. G1: Pending.
-- Current: WP-0101 — [Product Vision](../01-product/PRODUCT_VISION.md), draft v0.1; awaiting owner input and approval.
+- Current: WP-0101 — [Product Vision](../01-product/PRODUCT_VISION.md), draft v0.2; owner input captured, awaiting approval.
 - Next: WP-0102 — Feature discovery, after product vision approval.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
-- Open: product scope, UI, additional libraries, architecture, infrastructure.
+- Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, admin document/log visibility, document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
+- Open: admin access boundaries, detailed feature requirements, UI, additional libraries, architecture, infrastructure.
 - GitHub: public repository gouthammanigonda/mudra. No application code or hosting.
 
 ## Verification
