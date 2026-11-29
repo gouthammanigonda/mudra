@@ -13,7 +13,7 @@
 Build a hosted, polished HelloSign-inspired portfolio project with React, Node.js and MySQL. Optimize for demonstrable engineering quality, not commercial parity. Work packages below are planning placeholders, not approved feature requirements. Product discovery determines scope. No application implementation before UI and architecture approval; feasibility investigations may be proposed separately. No claims of legal certification or production security without evidence.
 
 ## Reading the plan
-PHASE and WP identifiers are proposed planning extensions to DOC-003. The tree decomposes work; depends_on edges run from dependent to prerequisite. A phase gate must pass before the next phase starts. Independent packages may overlap once prerequisites are satisfied. Each package becomes detailed tasks only when its scope is known. Approval is separate from execution status. A material change reopens impacted gates, not the entire project. Security and testing begin in discovery/design and continue during implementation, not just Phase 05.
+PHASE and WP identifiers are approved planning extensions to DOC-003. The tree decomposes work; depends_on edges run from dependent to prerequisite. A phase gate must pass before the next phase starts. Independent packages may overlap once prerequisites are satisfied. Each package becomes detailed tasks only when its scope is known. Approval is separate from execution status. A material change reopens impacted gates, not the entire project. Security and testing begin in discovery/design and continue during implementation, not just Phase 05.
 
 <a id="phase-000"></a>
 ## PHASE-000 — Initialization
@@ -107,7 +107,7 @@ Candidate core journey: authenticated sender uploads a synthetic PDF, configures
 Canonical companion: graph.json (same directory once installed). Dependency direction: dependent -> prerequisite. Human-readable summary: initialization -> discovery -> design -> architecture -> implementation -> quality -> deployment. Within implementation: foundation -> identity -> documents -> editor -> request -> signing -> supporting experience -> integration. Architecture data, security and testing planning can overlap. Quality reviews can overlap. This initial schedule is conservative; refine dependencies once feature scope is approved.
 
 ## Current state and next action
-DOC-001 through DOC-004 approved; DOC-005 draft awaiting approval. No repository or application code created. Next: approve DOC-005, then repository bootstrap and product discovery. Gate G0 is not passed. No committed dates; estimate after scope and design complexity are known.
+See [Project status](PROJECT_STATUS.md) for the current execution state and approval evidence. The approved roadmap scope and gates remain unchanged.
 
 ## Validation and limitations
-Graph contains only roadmap work packages, not detailed product requirements or implementation tasks. Validate IDs, edge endpoints, unique containment parents and acyclic dependencies. Paths refer to intended repository layout; the repository does not exist yet. Roadmap v0.1 is approved; detailed feature scope remains unapproved.
+Graph contains only roadmap work packages, not detailed product requirements or implementation tasks. Validate IDs, edge endpoints, unique containment parents and acyclic dependencies. Paths refer to the initialized repository layout. The bootstrap baseline was verified; subsequent changes require validation. Roadmap v0.1 is approved; detailed feature scope remains unapproved.

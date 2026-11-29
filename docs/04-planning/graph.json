@@ -272,6 +272,12 @@
       "title": "Portfolio handoff",
       "path": "docs/04-planning/MASTER_ROADMAP.md",
       "anchor": "wp-0603"
+    },
+    {
+      "id": "DOC-006",
+      "type": "document",
+      "title": "Product Vision",
+      "path": "docs/01-product/PRODUCT_VISION.md"
     }
   ],
   "edges": [
@@ -654,6 +660,11 @@
       "from": "WP-0504",
       "to": "WP-0503",
       "type": "depends_on"
+    },
+    {
+      "from": "WP-0101",
+      "to": "DOC-006",
+      "type": "contains"
     }
   ]
 }

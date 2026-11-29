@@ -7,7 +7,8 @@
 | DOC-003 | [Documentation Standards](00-governance/DOCUMENTATION_STANDARDS.md) | Approved |
 | DOC-004 | [Master Roadmap](04-planning/MASTER_ROADMAP.md) | Approved |
 | DOC-005 | [Task & Approval Protocol](00-governance/TASK_APPROVAL_PROTOCOL.md) | Approved |
+| DOC-006 | [Product Vision](01-product/PRODUCT_VISION.md) | Proposed |
 
 [Project status](04-planning/PROJECT_STATUS.md) · [Planning graph](04-planning/graph.json)
 
-Product, design, architecture, quality and release documents will be created when their phases begin. No empty placeholder documents are required.
+Additional product, design, architecture, quality and release documents will be created when their phases begin. No empty placeholder documents are required.

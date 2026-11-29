@@ -1,13 +1,15 @@
 # Project status
 
-- Phase: PHASE-000 — Initialization
-- WP-0001: Done — all five governance documents approved in conversation on 2026-11-29.
-- WP-0002: Done — local Git bootstrap; validation evidence below.
-- G0: Pending owner approval. Phase 01 remains blocked until approval.
-- Next: WP-0101 — Product vision, after G0 approval.
+- Phase: PHASE-001 — Product Discovery (in progress).
+- PHASE-000: Done — G0 approved by product owner, 2026-11-29 (conversation, message UTC).
+- WP-0001: Done — all five governance documents approved.
+- WP-0002: Done — local bootstrap and GitHub synchronization verified; all 11 remote file hashes matched at commit 94b22e02be8b6709415bdcd62ae75d372a5ef9af.
+- G0: Approved. G1: Pending.
+- Current: WP-0101 — [Product Vision](../01-product/PRODUCT_VISION.md), draft v0.1; awaiting owner input and approval.
+- Next: WP-0102 — Feature discovery, after product vision approval.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Open: product scope, UI, additional libraries, architecture, infrastructure.
-- External GitHub remote not configured; no application code or hosting.
+- GitHub: public repository gouthammanigonda/mudra. No application code or hosting.
 
 ## Verification
-Run `python3 scripts/validate_graph.py` from repository root. The bootstrap checks unique IDs, endpoints, hierarchy, scheduling cycles, node paths and anchors, and local Markdown links. No application tests apply yet.
+Bootstrap graph validation was reported passed locally; remote file hashes matched the validated baseline. Run `python3 scripts/validate_graph.py` for the updated baseline. No application tests apply yet.
