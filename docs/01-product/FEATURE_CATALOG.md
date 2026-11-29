@@ -2,7 +2,7 @@
 
 - ID: DOC-007
 - Work package: WP-0102
-- Revision: v0.3
+- Revision: v0.4
 - Approval: Proposed; owner review pending
 - Execution: In review
 - Accountable role: Product owner
@@ -11,7 +11,7 @@
 - Governing vision: [DOC-006 v0.3](PRODUCT_VISION.md), approved.
 
 ## Scope and reading rules
-Module 01 (FEAT-001 and FEAT-002) is approved by the product owner on 2026-11-29 UTC / 2026-11-30 IST, based on v0.2 functional requirements plus the explicit Better Auth decision recorded in v0.3. Modules 02–05 and the consolidated catalog remain proposed. Detailed security rules and configuration still require later review.
+Module 01 (FEAT-001 and FEAT-002) is approved by the product owner on 2026-11-29 UTC / 2026-11-30 IST, based on v0.2 functional requirements plus the explicit Better Auth decision recorded in v0.3. Module 02 owner selections are recorded in v0.4 and await explicit module approval. Modules 03–05 and the consolidated catalog remain proposed. Detailed security rules and configuration still require later review.
 
 The approved vision fixes the audience, owner-only model, self/request signing, signer/viewer access, document status/logs, and default/custom themes. Details marked proposed or TBD are not approved. All catalog priorities are provisional. The catalog groups related records in one file rather than creating unnecessary files. Dependencies below describe conceptual relationships, not implementation scheduling; exact scheduling follows architecture. Final acceptance criteria follow WP-0103 and WP-0104.
 
@@ -43,7 +43,9 @@ The approved vision fixes the audience, owner-only model, self/request signing, 
 
 - Priority: P1 (proposed)
 - Approval: Proposed specification
-- Scope and behavior: Owner uploads a PDF and prepares a draft. Proposed: file validation, progress, retry, preview and draft persistence; file count and limits TBD.
+- Scope and behavior: Owner-selected requirements pending Module 02 approval: multiple PDF files per request; browse and drag-and-drop upload; reorder and remove uploaded files; PDF preview; upload progress, cancellation and retry; automatic save plus explicit manual save as draft. Combined PDF size limit: 25 MB per request. Present files in their chosen order as a continuous multi-page preparation experience (proposed interpretation; physical merge strategy deferred).
+- Open: exact byte definition of MB, page/file count limits, encrypted/corrupt PDF handling, upload/storage implementation, autosave timing and conflict/retry behavior. PDF only; no third-party storage integrations proposed.
+- Review checks: combined size enforced on client and server; successful reordering/preview; cancellation and retry; draft restoration with persisted file order and fields.
 - Related features: FEAT-001
 - Verification intent: demonstrate the described behavior and relevant failure/permission states after detailed criteria are approved.
 
@@ -52,7 +54,10 @@ The approved vision fixes the audience, owner-only model, self/request signing, 
 
 - Priority: P1 (proposed)
 - Approval: Proposed specification
-- Scope and behavior: Owner assigns signer/viewer recipients for requested signing; self-signing supported. Proposed: name/email and role selection; multiplicity, ordering and mixed self/other flow TBD.
+- Scope and behavior: Owner-selected requirements pending Module 02 approval: one HelloSign-inspired recipient configuration screen with add-recipient controls, multiple signers, multiple viewers, and a top-right “I am the signer” option. Each recipient is configured with name, email and role (proposed details carried forward). Parallel signing only; no sequential signing. Do not display separate “Just me”, “Me and others”, or “Others only” selection cards or modes.
+- Self-signing remains in scope (approved vision and FEAT-006). Proposed interpretation for review: “I am the signer” adds/selects the authenticated owner as a signer in the unified flow, without introducing a separate mode-selection step; owner-only signing can finalize directly. Whether the control permits additional signers/viewers, or switches to an exclusive self-sign flow, is not yet specified. Do not silently assume either behavior.
+- Open: exact toggle/button behavior, owner plus external recipient combinations, recipient limits, duplicate email handling, removal/reassignment of fields after recipient changes, and viewer access timing.
+- Review checks: add multiple signers/viewers on one screen, expose the owner-signing control at top right, no three-mode selector, no sequential ordering controls, viewers cannot receive editable fields.
 - Related features: FEAT-003
 - Verification intent: demonstrate the described behavior and relevant failure/permission states after detailed criteria are approved.
 
@@ -61,7 +66,11 @@ The approved vision fixes the audience, owner-only model, self/request signing, 
 
 - Priority: P1 (proposed)
 - Approval: Proposed specification
-- Scope and behavior: Owner prepares assigned fields on PDF pages. Proposed: drag/drop, selection, movement, resize, boundary checks, zoom, page navigation and undo/redo; field types and exact interaction scope TBD.
+- Scope and behavior: Owner-selected requirements pending Module 02 approval. Field types: Signature, Initials, Name, Date, Email, Text, Checkbox, Radio button. Editor interactions: drag and drop from palette, move fields, four-corner resizing, move fields across pages, page boundary restrictions, undo/redo, copy/paste, multi-select, duplicate, delete, keyboard shortcuts, zoom controls, recipient-based colors, field properties panel and automatic text fitting.
+- Excluded/deferred: group/ungroup, field alignment tools and snapping to other fields.
+- Proposed interaction invariants for review: positions remain stable through zoom, resize of viewport and reload; fields remain inside their owning page; recipient assignment persists across edits; one completed gesture is one undoable operation; copying/duplicating creates distinct field identities; viewer cannot own editable fields. Multi-select does not imply persistent grouping. Automatic text fitting must not silently truncate entered values.
+- Open: exact field properties, required/default values, keyboard mappings, undo history limits and persistence, cross-page movement rules, overlap and minimum field sizes, zoom gestures, text-fitting behavior, radio grouping semantics (distinct from editor group/ungroup), and renderer/coordinate strategy.
+- Review checks: exercise all selected field types and interactions, including boundaries, zoom invariance, multi-page placement and undo/redo; excluded editor controls absent.
 - Related features: FEAT-003, FEAT-004
 - Verification intent: demonstrate the described behavior and relevant failure/permission states after detailed criteria are approved.
 
@@ -70,7 +79,9 @@ The approved vision fixes the audience, owner-only model, self/request signing, 
 
 - Priority: P1 (proposed)
 - Approval: Proposed specification
-- Scope and behavior: Owner fills/signs own prepared document without requiring another signer. Proposed: typed/drawn signature choices; exact signature methods and finalization TBD.
+- Scope and behavior: Owner-selected requirements pending Module 02 approval: support self-signing via the “I am the signer” control in FEAT-004; prepare and fill own fields, review and directly finalize a self-only document without emailing a signing invitation to oneself. No separate “Just me” mode-selection screen. The shared preparation/signing components are a proposed reuse strategy, not an approved technical design.
+- Open: exact behavior when external recipients are also configured, signature creation methods (Module 03), self-signing editor transitions and output finalization rules.
+- Review checks: authenticated owner can prepare, sign, review and finalize a self-only document; no mandatory self-invitation.
 - Related features: FEAT-005
 - Verification intent: demonstrate the described behavior and relevant failure/permission states after detailed criteria are approved.
 
@@ -79,7 +90,10 @@ The approved vision fixes the audience, owner-only model, self/request signing, 
 
 - Priority: P1 (proposed)
 - Approval: Proposed specification
-- Scope and behavior: Owner sends prepared request; assigned signer receives link and viewer receives read-only access. Proposed: email delivery and send validation; delivery/retry rules TBD.
+- Scope and behavior: Owner-selected requirements pending Module 02 approval: separate review step, custom document title, custom recipient message and email invitation delivery. Owner sends prepared request to assigned signers and viewers; parallel signing only. Self-only signing uses direct finalization (FEAT-006).
+- Proposed pre-send validation: successful PDF upload and saved changes, valid recipient details, at least one signer for requested signing, all fields assigned to eligible signers, no editable viewer fields, and duplicate submission protection. Email provider Resend remains proposed, not approved.
+- Open: delivery/retry/failure behavior, message constraints, exact field/recipient validation and lifecycle transitions.
+- Review checks: review prepared document and recipients, edit title/message, send valid request, reject invalid configuration, avoid duplicate requests, and show meaningful delivery status.
 - Related features: FEAT-005, FEAT-002
 - Verification intent: demonstrate the described behavior and relevant failure/permission states after detailed criteria are approved.
 
@@ -160,8 +174,8 @@ Owner-only document management; no platform admin, team workspaces, billing, sub
 
 ## Owner review topics
 1. Account and recipient access: Module 01 approved; Better Auth selected. Detailed configuration and Resend evaluation remain for System Design.
-2. Document initiation: single/multiple PDFs, self-only vs self plus other signers, recipient counts/order, draft behavior.
-3. PDF editor: field types; drag/drop, resize, undo/redo, copy/paste, grouping, zoom and page navigation; which are essential.
+2. Document initiation: owner selections captured in FEAT-003/004/006/007; unified recipient screen, parallel signing, 25 MB combined PDFs, draft and review/send requirements. Module 02 approval pending. Exact owner-signing control semantics remain open.
+3. PDF editor: eight field types and selected interaction scope captured in FEAT-005; detailed behavior remains for Business Rules and design. Module 02 approval pending.
 4. Signing/viewing: typed/drawn/uploaded signatures, viewer timing, completion and download rules.
 5. Document management: statuses, list filters, allowed actions and log events.
 6. Theme engine: default presets, editable values, preview, save/reset, import/export, theme scope and persistence.
