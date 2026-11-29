@@ -278,6 +278,117 @@
       "type": "document",
       "title": "Product Vision",
       "path": "docs/01-product/PRODUCT_VISION.md"
+    },
+    {
+      "id": "DOC-007",
+      "type": "document",
+      "title": "Feature Catalog",
+      "path": "docs/01-product/FEATURE_CATALOG.md"
+    },
+    {
+      "id": "FEAT-001",
+      "type": "feature",
+      "title": "Account access",
+      "path": "docs/01-product/FEATURE_CATALOG.md",
+      "anchor": "feat-001"
+    },
+    {
+      "id": "FEAT-002",
+      "type": "feature",
+      "title": "Recipient access",
+      "path": "docs/01-product/FEATURE_CATALOG.md",
+      "anchor": "feat-002"
+    },
+    {
+      "id": "FEAT-003",
+      "type": "feature",
+      "title": "PDF upload and draft",
+      "path": "docs/01-product/FEATURE_CATALOG.md",
+      "anchor": "feat-003"
+    },
+    {
+      "id": "FEAT-004",
+      "type": "feature",
+      "title": "Recipient configuration",
+      "path": "docs/01-product/FEATURE_CATALOG.md",
+      "anchor": "feat-004"
+    },
+    {
+      "id": "FEAT-005",
+      "type": "feature",
+      "title": "PDF editor",
+      "path": "docs/01-product/FEATURE_CATALOG.md",
+      "anchor": "feat-005"
+    },
+    {
+      "id": "FEAT-006",
+      "type": "feature",
+      "title": "Self-signing",
+      "path": "docs/01-product/FEATURE_CATALOG.md",
+      "anchor": "feat-006"
+    },
+    {
+      "id": "FEAT-007",
+      "type": "feature",
+      "title": "Send request",
+      "path": "docs/01-product/FEATURE_CATALOG.md",
+      "anchor": "feat-007"
+    },
+    {
+      "id": "FEAT-008",
+      "type": "feature",
+      "title": "Recipient signing",
+      "path": "docs/01-product/FEATURE_CATALOG.md",
+      "anchor": "feat-008"
+    },
+    {
+      "id": "FEAT-009",
+      "type": "feature",
+      "title": "Read-only viewing",
+      "path": "docs/01-product/FEATURE_CATALOG.md",
+      "anchor": "feat-009"
+    },
+    {
+      "id": "FEAT-010",
+      "type": "feature",
+      "title": "Document finalization",
+      "path": "docs/01-product/FEATURE_CATALOG.md",
+      "anchor": "feat-010"
+    },
+    {
+      "id": "FEAT-011",
+      "type": "feature",
+      "title": "Owner document management",
+      "path": "docs/01-product/FEATURE_CATALOG.md",
+      "anchor": "feat-011"
+    },
+    {
+      "id": "FEAT-012",
+      "type": "feature",
+      "title": "Document activity logs",
+      "path": "docs/01-product/FEATURE_CATALOG.md",
+      "anchor": "feat-012"
+    },
+    {
+      "id": "FEAT-013",
+      "type": "feature",
+      "title": "Shared design system",
+      "path": "docs/01-product/FEATURE_CATALOG.md",
+      "anchor": "feat-013"
+    },
+    {
+      "id": "FEAT-014",
+      "type": "feature",
+      "title": "Default themes",
+      "path": "docs/01-product/FEATURE_CATALOG.md",
+      "anchor": "feat-014"
+    },
+    {
+      "id": "FEAT-015",
+      "type": "feature",
+      "title": "Custom theme",
+      "path": "docs/01-product/FEATURE_CATALOG.md",
+      "anchor": "feat-015"
     }
   ],
   "edges": [
@@ -665,6 +776,166 @@
       "from": "WP-0101",
       "to": "DOC-006",
       "type": "contains"
+    },
+    {
+      "from": "WP-0102",
+      "to": "DOC-007",
+      "type": "contains"
+    },
+    {
+      "from": "DOC-006",
+      "to": "DOC-007",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-007",
+      "to": "FEAT-001",
+      "type": "contains"
+    },
+    {
+      "from": "DOC-007",
+      "to": "FEAT-002",
+      "type": "contains"
+    },
+    {
+      "from": "DOC-007",
+      "to": "FEAT-003",
+      "type": "contains"
+    },
+    {
+      "from": "FEAT-003",
+      "to": "FEAT-001",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-007",
+      "to": "FEAT-004",
+      "type": "contains"
+    },
+    {
+      "from": "FEAT-004",
+      "to": "FEAT-003",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-007",
+      "to": "FEAT-005",
+      "type": "contains"
+    },
+    {
+      "from": "FEAT-005",
+      "to": "FEAT-003",
+      "type": "relates_to"
+    },
+    {
+      "from": "FEAT-005",
+      "to": "FEAT-004",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-007",
+      "to": "FEAT-006",
+      "type": "contains"
+    },
+    {
+      "from": "FEAT-006",
+      "to": "FEAT-005",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-007",
+      "to": "FEAT-007",
+      "type": "contains"
+    },
+    {
+      "from": "FEAT-007",
+      "to": "FEAT-005",
+      "type": "relates_to"
+    },
+    {
+      "from": "FEAT-007",
+      "to": "FEAT-002",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-007",
+      "to": "FEAT-008",
+      "type": "contains"
+    },
+    {
+      "from": "FEAT-008",
+      "to": "FEAT-007",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-007",
+      "to": "FEAT-009",
+      "type": "contains"
+    },
+    {
+      "from": "FEAT-009",
+      "to": "FEAT-007",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-007",
+      "to": "FEAT-010",
+      "type": "contains"
+    },
+    {
+      "from": "FEAT-010",
+      "to": "FEAT-003",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-007",
+      "to": "FEAT-011",
+      "type": "contains"
+    },
+    {
+      "from": "FEAT-011",
+      "to": "FEAT-001",
+      "type": "relates_to"
+    },
+    {
+      "from": "FEAT-011",
+      "to": "FEAT-003",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-007",
+      "to": "FEAT-012",
+      "type": "contains"
+    },
+    {
+      "from": "FEAT-012",
+      "to": "FEAT-011",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-007",
+      "to": "FEAT-013",
+      "type": "contains"
+    },
+    {
+      "from": "DOC-007",
+      "to": "FEAT-014",
+      "type": "contains"
+    },
+    {
+      "from": "FEAT-014",
+      "to": "FEAT-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-007",
+      "to": "FEAT-015",
+      "type": "contains"
+    },
+    {
+      "from": "FEAT-015",
+      "to": "FEAT-014",
+      "type": "relates_to"
     }
   ]
 }
