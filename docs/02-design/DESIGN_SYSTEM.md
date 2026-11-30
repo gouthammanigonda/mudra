@@ -2,8 +2,8 @@
 
 - ID: DOC-012
 - Work package: WP-0203
-- Revision: v0.6
-- Approval: Proposed — Batches 01–02 approved; Batch 03 owner selections recorded; formal approval pending
+- Revision: v0.7
+- Approval: Proposed — Batches 01–03 approved; Batch 04 design token review pending
 - Execution: In progress
 - Accountable role: Product owner
 - Updated: 2026-12-01 (IST)
@@ -11,7 +11,7 @@
 - Governing: [DOC-011 Wireframes v0.13](WIREFRAMES.md), [DOC-010 User Flows](USER_FLOWS_AND_SITEMAP.md), [DOC-008 Business Rules](../01-product/BUSINESS_RULES.md#req-023), [DOC-009 PRD](../01-product/PRD.md), approved.
 
 ## Objective
-Establish distinctive, contemporary, portfolio-quality visual identity, not a generic Ant Design template or visual clone of HelloSign. Preserve approved wireframe structure and permissions. Use Ant Design under a reusable Mudra component layer. No implementation before G2/G3. Core palettes approved in Batch 02; font family selections recorded in Batch 03, formal approval pending; logo artwork and exact font assets remain pending.
+Establish distinctive, contemporary, portfolio-quality visual identity, not a generic Ant Design template or visual clone of HelloSign. Preserve approved wireframe structure and permissions. Use Ant Design under a reusable Mudra component layer. No implementation before G2/G3. Core palettes approved in Batch 02; font families approved in Batch 03; logo artwork and exact font assets remain pending.
 
 ## Review sequence
 1. Visual identity and art direction: compare concepts on the same approved dashboard/auth/editor layouts; select brand personality, wordmark/mark direction and illustration language.
@@ -126,7 +126,7 @@ Reference is visual, not a scope or wireframe change. Preserve all 65 approved i
 
 All nine core role values for all five presets and status pairs are retained exactly from v0.3; all 80 prior numerical contrast checks remain applicable to those unchanged pairs. Full derived-state/component/recipient contrast validation remains pending. Batch 02 approval recorded; typography/layout foundations review follows.
 
-## Batch 03 — Typography and layout foundations (owner selections recorded; approval pending)
+## Batch 03 — Typography and layout foundations (approved)
 
 ### Selected typography
 Archivo Black (display, its single regular face is intrinsically heavy) + Inter (functional UI, weights 400/500/600/700). Inter-only was a historical alternative and is not selected. No serif default; preserve heavy tight-tracked sans-serif appearance from selected five dashboard boards. Candidate family license sources checked 2026-12-01: [Archivo Black OFL](https://github.com/google/fonts/blob/main/ofl/archivoblack/OFL.txt), [Inter OFL](https://github.com/google/fonts/blob/main/ofl/inter/OFL.txt). Both SIL OFL 1.1; retain copyright/license notices when distributing, verify exact font binary/version and glyph coverage before implementation. No font files added or downloaded into repository. Actual rendered type comparison in Figma pending; conceptual SVG did not specify exact family.
@@ -165,7 +165,7 @@ Propose initial logical PDF sizes in points for design review: Signature 144×48
 
 ### Owner selections recorded (2026-12-01 IST)
 
-Owner selections received against DOC-012 v0.5 on 2026-12-01 IST (2026-11-30 UTC); remaining proposed typography/layout foundations accepted subject to these selections. No additional requirements. Formal Batch 03 approval pending.
+Owner selections received against DOC-012 v0.5 on 2026-12-01 IST (2026-11-30 UTC); remaining proposed typography/layout foundations accepted subject to these selections. No additional requirements. Batch 03 approved by product owner on 2026-12-01 IST (2026-11-30 UTC), exact DOC-012 v0.6, all nine selections, foundation guidelines and provisional PDF sizes.
 
 | Decision | Selected behavior |
 |---|---|
@@ -179,10 +179,69 @@ Owner selections received against DOC-012 v0.5 on 2026-12-01 IST (2026-11-30 UTC
 | Motion | 120 / 180 / 240ms and reduced-motion behavior |
 | PDF field sizing | Accept provisional field sizes and independent hit targets |
 
-The preceding values and interaction guidelines are selected design foundations, pending formal approval, not finalized implementation contracts. Preserve the five dashboard reference studies, approved Imprint visual identity, nine core palette roles per preset, semantic status colors, and all 65 wireframe decisions. Archivo Black is used at its actual regular face, not a synthesized weight 900. Exact font binaries/version, licensed distribution notices, glyph coverage and typed-signature embedding must be verified later. Theme Studio allowed values and derivation rules remain Batch 04 decisions. Mobile 44×44 CSS px interaction target policy is independent of PDF logical points, with accessible alternate controls for constrained document overlays. PDF dimensions remain provisional pending actual document fixtures and legibility/coordinate validation; no storage or API contract is approved. Responsive width and motion values are design targets, not tested behavior. No new Figma artifact, font binaries, application code or dependency introduced.
+The preceding values and interaction guidelines are approved design foundations, not finalized implementation contracts. Preserve the five dashboard reference studies, approved Imprint visual identity, nine core palette roles per preset, semantic status colors, and all 65 wireframe decisions. Archivo Black is used at its actual regular face, not a synthesized weight 900. Exact font binaries/version, licensed distribution notices, glyph coverage and typed-signature embedding must be verified later. Theme Studio allowed values and derivation rules remain Batch 04 decisions. Mobile 44×44 CSS px interaction target policy is independent of PDF logical points, with accessible alternate controls for constrained document overlays. PDF dimensions remain provisional pending actual document fixtures and legibility/coordinate validation; no storage or API contract is approved. Responsive width and motion values are design targets, not tested behavior. No new Figma artifact, font binaries, application code or dependency introduced.
+
+## Batch 04 — Design token architecture (proposed)
+
+### One-way dependency model
+Theme base + allowlisted custom values -> primitive values -> semantic roles -> component aliases -> Mudra UI. No reverse component dependency, circular reference or per-screen theme overrides. Primitive tokens store literal colors, numeric dimensions and curated enums. Semantic tokens express purpose (e.g. color.action.primary, color.content.default, size.control.default); component aliases express specific use (button.primary.background.default, input.border.focus, dashboard.action.background). Dotted lowerCamelCase segments proposed for design names; Figma slash-separated groups can mirror these. Exact code modules, CSS variable naming, Ant Design version and public JSON field names deferred to System Design. One canonical set of theme values, not separate manually maintained frontend/backend palettes. Design mappings rather than application implementation.
+
+### Editable allowlist (design-level logical keys)
+| Group | Values | Allowed input |
+|---|---|---|
+| Brand | primary, secondary, accentSoft | opaque #RRGGBB |
+| Surfaces | canvas, surface | opaque #RRGGBB |
+| Content | text, muted | opaque #RRGGBB |
+| Boundaries | controlBorder, focus | opaque #RRGGBB |
+| Status | success, warning, error, info | opaque #RRGGBB foreground |
+| Typography | uiFamily | Inter or system sans-serif |
+| Typography | bodyWeight, emphasisWeight | body 400/500; emphasis 600/700 |
+| Typography | baseFontSize | integer 14–18 CSS px, step 1, default 14 |
+| Shape | baseRadius | integer 4–16 CSS px, step 2, default 8 |
+| Density | density | Compact / Default / Comfortable |
+| Elevation | shadow | None / Subtle / Raised |
+
+13 color inputs and 7 non-color inputs (20 logical editable values). No alpha input, arbitrary CSS, executable expressions, user fonts, component-level overrides or freeform shadows. Normalize valid hex uppercase; do not silently clamp invalid numeric imports. Fixed Archivo Black display face and brand wordmark; independent signature fonts, PDF geometry, recipient assignments, breakpoints, motion and accessibility minima. Typography weights stay within selected supported faces; verify system fallback actual coverage. Base typography scale factor baseFontSize/14 applies to approved text roles (round size/line-height to nearest CSS px at design reference, preserve proportional line height, mobile input at least 16 and metadata at least 12); use relative rendered units and flexible layout. Radius derived from base: control r, ordinary card min(r+4,24), major card/dialog min(r+8,24), small radius max(r-4,0); pill and square remain semantic fixed roles. Density mapping exactly Batch 03 32/40/48 controls and 40/48/56 rows, 8/12/16 padding; mobile targets remain at least 44px. Default preset density Default, shadow Subtle, UI Inter, weights 400/600; display fixed. Preserve all approved Batch 02 nine core values and approved status pairs for built-ins.
+
+### Secondary and derived colors
+Propose secondary preset foreground: Light #705A50; Dark #C5BBC9; Voltage #566047; Ultraviolet #615477; Afterglow #B8D2D3. Secondary action uses surface fill, secondary label and controlBorder; no independent secondary fill customization. AccentSoft is the approved accent input. Built-in onPrimary and status tints are the exact approved values; custom derivation retains base onPrimary when primary unchanged, otherwise chooses higher contrast of #FFFFFF and #171717 (tie white). If neither reaches required contrast reject rather than silently lower threshold. For custom status foreground changes, derive tint by mixing 12% foreground with surface in sRGB; unchanged status foreground AND surface retain approved base tint; otherwise derive and validate. Derived value changes are shown in preview; no independent editing. Use component-specific checks, not all combinations.
+Hover/pressed primary: interpolate 8%/16% toward text in light-base themes or onPrimary in dark-base themes, using rounded 8-bit sRGB; preserve onPrimary across states, validate labels and fill boundaries. Base family is fixed by preset, not inferred from arbitrary custom colors. If derived colors fail, reject save/apply with affected pair; no silent substitution. Secondary hover/pressed and row emphasis derive 6%/12% text into surface, validate text, border and focus against actual surfaces. Selected uses accentSoft with text plus selected icon/label; selected boundaries where meaningful use controlBorder and validate. Links use primary only if normal text contrast passes on actual background; underline; otherwise use text color with underline, not a misleading primary-colored link. Disabled uses explicit semantics, derived muted appearance (surface and muted text), no interaction; do not use disabled styling to avoid checks on enabled controls. Error border uses error foreground only if contrast passes against relevant adjacent surface; error message text must pass text contrast. Focus ring 2px plus 2px offset, offset uses adjacent surface; check focus against actual adjacent colors. Decorative separator mix 20% controlBorder into surface only where nonessential. Full state and component matrix finalized in Batches 05–06.
+
+### Component alias examples
+| Component alias | Semantic source |
+|---|---|
+| button.primary.background.default | color.action.primary |
+| button.primary.background.hover | color.action.primaryHover |
+| button.primary.label | color.action.onPrimary |
+| button.secondary.label | color.action.secondary |
+| input.background | color.surface.default |
+| input.border.default | color.border.control |
+| input.border.error | color.status.error |
+| input.focusRing | color.focus |
+| dashboard.action.background | color.accent.soft |
+| dashboard.action.metric | color.content.default + typography.metric |
+| table.row.height | size.row.minimum |
+| dialog.radius | shape.dialog |
+
+Mudra components consume semantic/component aliases, not raw preset hex values. Ant Design is beneath the Mudra layer; adapter maps supported theme values and component overrides to actual approved library API after version selection. Avoid hardcoded component colors, duplicate override systems and modifying vendor source. UI-024 showcase exposes design role/state references, not arbitrary overrides. Figma variables/styles reflect same logical roles, five modes where supported; Figma artifact and tool capabilities verified later.
+
+### Theme Studio validation and persistence boundaries
+Validate structure/type/allowlist/range before preview for imported data; syntactically valid inaccessible draft may preview isolated with clear issues, no save/apply. Locally edited invalid raw inputs show inline errors and keep last valid parse for preview, not silent saved substitutions. Derive complete semantic/component values then check actual relevant pairs (normal text 4.5:1, large 3:1, non-text 3:1 with exceptions), unrounded comparison; report pair, ratio, threshold, component/state and editable control(s). Server repeats same deterministic rules on import/save/apply; no client-only trust. Check name uniqueness and three-slot capacity separately. Store/export only allowlisted editable configuration, base ID, version and name; derived values recompute deterministically with versioned design rules, exact serialization/migrations/schema deferred. Existing approved REQ-022–026 and UI-022/023 rules remain binding: isolated preview, separate Save/Save & Apply, active-token edits atomic, no fourth save, stale rejection, account isolation, default fallback and no PDF mutation. No new implementation dependency.
+
+### Owner review choices
+1. Three-layer token hierarchy and dotted naming.
+2. 13 editable color roles including secondary and independent focus; derived onPrimary/status tints.
+3. Inter/system UI family, body/emphasis weight choices; fixed display/signature fonts.
+4. Base font size 14–18 step 1 and proportional role scaling.
+5. Base radius 4–16 step 2 and bounded semantic radius derivation.
+6. Approved density dimensions and curated shadow choices.
+7. Deterministic color derivation and reject invalid combinations rather than silently adjust.
+8. Mudra component alias layer and Ant Design adapter boundary.
+9. Validation, versioned editable-only configuration and fixed PDF/brand boundaries.
+Numerical derivation rules are candidates for formal review; complete component contrast evidence is not yet available. No application code, Figma variables or API contracts created.
 
 ## Non-negotiable design constraints
 Five immutable built-ins incl Light/Dark; System preference not sixth. Guest/public Light. Three saved custom themes/account. Theme Studio isolated, explicit Save/Save & Apply, bounded opaque six-digit hex and curated typography/density/shadows, no arbitrary CSS/fonts or per-component overrides. Relevant contrast checks normal text 4.5:1, large text 3:1, relevant non-text 3:1 with exceptions; labels/icons and visible focus. No certification claim. Original PDF, field geometry, recipient identity semantics and signature ink independent of app theme. Preserve all 65 wireframe decisions. Final tokens and Figma artifacts not yet created.
 
 ## Review and exit
-Batches 01–02 approved; Batch 03 typography and layout foundations review is current; subsequent batches define exact design specifications, verify relevant pairs and component states, record Figma references and obtain consolidated approval. High-fidelity screen creation belongs to WP-0204; connected prototype WP-0205. Storybook/tooling, schema, persistence and rendering implementation remain System Design decisions.
+Batches 01–03 approved; Batch 04 design token review is current; subsequent batches define exact design specifications, verify relevant pairs and component states, record Figma references and obtain consolidated approval. High-fidelity screen creation belongs to WP-0204; connected prototype WP-0205. Storybook/tooling, schema, persistence and rendering implementation remain System Design decisions.
