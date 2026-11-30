@@ -2,8 +2,8 @@
 
 - ID: DOC-011
 - Work package: WP-0202
-- Revision: v0.3
-- Approval: Proposed — Batch 01 approved; Batch 02 authentication and account review pending
+- Revision: v0.4
+- Approval: Proposed — Batch 01 approved; Batch 02 owner selections recorded; formal batch approval pending
 - Execution: In progress
 - Accountable role: Product owner
 - Updated: 2026-12-01 (IST)
@@ -144,12 +144,12 @@ Settings, Logout. No New document in drawer or account menu.
 Page title/action positions shown are conceptual and will be reviewed in Batch 03. New document remains page-local on both desktop and mobile; small-screen preparation guidance still applies. On Document Details, Settings and other screens there is no New document action. Collapse/expand preserves current destination and content state; keyboard/focus behavior and accessible icon labels required. Sidebar default expanded; no persistent preference requirement approved. Exact dimensions, icon style, breakpoints and component variants remain open. Document preparation and recipient workspaces retain separate focused layouts, including guest isolation.
 
 <a id="authentication-account"></a>
-## Batch 02 — Authentication and account (proposed)
+## Batch 02 — Authentication and account (owner selections recorded; approval pending)
 
 Related: [UI-001 Sign in](USER_FLOWS_AND_SITEMAP.md#ui-001), [UI-002 Register](USER_FLOWS_AND_SITEMAP.md#ui-002), [UI-003 Verify email](USER_FLOWS_AND_SITEMAP.md#ui-003), [UI-004 Forgot password](USER_FLOWS_AND_SITEMAP.md#ui-004), [UI-005 Reset password](USER_FLOWS_AND_SITEMAP.md#ui-005), [UI-009 Profile](USER_FLOWS_AND_SITEMAP.md#ui-009). Governing: [REQ-001](../01-product/BUSINESS_RULES.md#req-001), [REQ-002](../01-product/BUSINESS_RULES.md#req-002), [REQ-003](../01-product/BUSINESS_RULES.md#req-003), [REQ-022](../01-product/BUSINESS_RULES.md#req-022).
 
-### Shared public layout — options for review
-A: centered single-column form card, brand above, short heading/helper copy, labeled controls, primary action and secondary navigation. B: desktop split layout with form on one side and product illustration/brief explanation on other; collapse to form-only on mobile. Recommend A for low distraction and consistent recovery/verification screens. Both use public Light appearance; no global registered navigation, no theme switcher, no marketing landing page in scope. Responsive form width and breakpoint deferred. No final visual assets chosen.
+### Shared public layout — owner-selected split-screen
+Option B selected: desktop split layout with form on one side and product-specific illustration/brief explanation on the other; collapse to form-only on mobile. The individual form diagrams below show the form region, not the entire desktop page. Public Light appearance; no global registered navigation, no theme switcher, no marketing landing page in scope. Responsive form width, orientation/proportions, breakpoint and final visual assets deferred to design review. Option A centered form is not selected for desktop.
 
 ### UI-001 — Sign in
 ```text
@@ -163,7 +163,7 @@ A: centered single-column form card, brand above, short heading/helper copy, lab
            [ Sign in ]
        New to Mudra? Create account
 ```
-Email/password and Google entry; propose Google first, divider, then password form. Visible labels, accessible password reveal, submit busy state, validation messages, generic invalid-credentials error without confirming account existence. Preserve non-secret input on recoverable failure; no password in URLs/logs. No Remember me option proposed (session policy deferred). Verified identity enters authorized dashboard or validated matching invitation destination; unverified identity resolves to verification screen, restricted account actions only; no account-based document access by unverified matching email. Guest invitation entry remains independent without mandatory sign-in/signup/OTP. Provider cancellation/failure offers retry and password path. Redirect/security mechanics deferred.
+Email/password and Google entry; Google first, divider, then password form. Visible labels, accessible password reveal, submit busy state, validation messages, generic invalid-credentials error without confirming account existence. Preserve non-secret input on recoverable failure; no password in URLs/logs. No Remember me option proposed (session policy deferred). Verified identity enters authorized dashboard or validated matching invitation destination; unverified identity resolves to verification screen, restricted account actions only; no account-based document access by unverified matching email. Guest invitation entry remains independent without mandatory sign-in/signup/OTP. Provider cancellation/failure offers retry and password path. Redirect/security mechanics deferred.
 
 ### UI-002 — Register
 ```text
@@ -179,7 +179,7 @@ Email/password and Google entry; propose Google first, divider, then password fo
           [ Create account ]
        Already registered? Sign in
 ```
-Propose confirm password field for password registration (not Google); inline mismatch and accessible password guidance; exact policy determined during System Design. Submit/loading, invalid input, generic recoverable failure and verification handoff. Avoid claims that email sent/delivered before appropriate confirmation; avoid account enumeration. No terms checkbox or commercial consent requirement introduced. Google flow uses verified provider identity only as supported by approved auth rules; no silent unverified account merge.
+Confirm password field for password registration (not Google); inline mismatch and accessible password guidance; exact policy determined during System Design. Submit/loading, invalid input, generic recoverable failure and verification handoff. Avoid claims that email sent/delivered before appropriate confirmation; avoid account enumeration. No terms checkbox or commercial consent requirement introduced. Google flow uses verified provider identity only as supported by approved auth rules; no silent unverified account merge.
 
 ### UI-003 — Verify email
 ```text
@@ -190,7 +190,7 @@ Propose confirm password field for password registration (not Google); inline mi
        [Resend verification email]
        Back to sign in
 ```
-Password-account verification link valid 24 hours from issuance. Propose dedicated verification status screen; pending/request accepted, verifying, success, expired/invalid, resend pending/confirmed/failed, safe retry. Display email only from authorized context, never disclose another account. Success shows Continue to sign in or authorized destination when session/identity valid; no fake verification from client. Exact resend rate limits, reissue invalidation and session handling deferred. Unverified user may reach approved account/recovery/profile/settings reads only; no initiation or account-based recipient access. Separate guest invitation access not blocked by this gate.
+Password-account verification link valid 24 hours from issuance. Dedicated verification status screen with explicit continuation; pending/request accepted, verifying, success, expired/invalid, resend pending/confirmed/failed, safe retry. Display email only from authorized context, never disclose another account. Success shows Continue to sign in or authorized destination when session/identity valid; no fake verification from client. Exact resend rate limits, reissue invalidation and session handling deferred. Unverified user may reach approved account/recovery/profile/settings reads only; no initiation or account-based recipient access. Separate guest invitation access not blocked by this gate.
 
 ### UI-004 — Forgot password
 ```text
@@ -201,7 +201,7 @@ Password-account verification link valid 24 hours from issuance. Propose dedicat
          [ Send reset link ]
          Back to sign in
 ```
-Password account recovery only; email input/validation, generic response after request: "If an eligible account exists, we will send password reset instructions." Do not reveal whether an account exists or uses Google; never imply delivery confirmed. Proposed success state remains on same screen with return to sign in and eligible retry. Handle network failure without false success. Rate limits/provider behavior deferred.
+Password account recovery only; email input/validation, generic response after request: "If an eligible account exists, we will send password reset instructions." Do not reveal whether an account exists or uses Google; never imply delivery confirmed. Success state remains on same screen with return to sign in and eligible retry. Handle network failure without false success. Rate limits/provider behavior deferred.
 
 ### UI-005 — Reset password
 ```text
@@ -213,7 +213,7 @@ Password account recovery only; email input/validation, generic response after r
          [ Reset password ]
          Back to sign in
 ```
-Validate recovery link before enabling controls; link expires 30 minutes from issuance. Proposed confirm password; show mismatch, policy guidance, busy/failure, invalid/expired link safe state with request-new-link action. On confirmed reset, show success and explicit return to sign in (no automatic login proposed); session invalidation, exact password policy, token storage and one-time-use/reissue mechanics in System Design. No reset by Google-only account unless password capability supported.
+Validate recovery link before enabling controls; link expires 30 minutes from issuance. Confirm password required; show mismatch, policy guidance, busy/failure, invalid/expired link safe state with request-new-link action. On confirmed reset, show success and explicit return to sign in (no automatic login proposed); session invalidation, exact password policy, token storage and one-time-use/reissue mechanics in System Design. No reset by Google-only account unless password capability supported.
 
 ### UI-009 — Profile and account settings
 ```text
@@ -228,7 +228,7 @@ Security
 Password    [Change password] (supported accounts only)
 Sign-in method [Email/password or Google, known own account]
 ```
-Propose editable name inline with explicit Save changes and cancel/reset unsaved changes; email read-only (email-change feature not approved); show verification status and eligible verify action. Password change in contextual dialog with current password, new password, confirm password, reveal controls, policy/mismatch/error/busy/success; current-password reauthentication proposal subject to supported auth framework design. Google-only account: show sign-in method, no unsupported password action; do not add provider linking, account deletion, avatar upload or security settings outside approved scope. If unverified, restrict account settings to allowed reads and profile/verification/recovery actions under REQ-001; do not silently extend permissions. Logout remains account menu action. Registered personal appearance applies; public auth screens remain Light. No New document button on Settings. Local Profile/Appearance tabs proposed; exact layout later review.
+Editable name inline with explicit Save changes and cancel/reset unsaved changes; email read-only (email-change feature not approved); show verification status and eligible verify action. Password change in contextual dialog with current password, new password, confirm password, reveal controls, policy/mismatch/error/busy/success; current-password reauthentication proposal subject to supported auth framework design. Google-only account: show sign-in method, no unsupported password action; do not add provider linking, account deletion, avatar upload or security settings outside approved scope. If unverified, restrict account settings to allowed reads and profile/verification/recovery actions under REQ-001; do not silently extend permissions. Logout remains account menu action. Registered personal appearance applies; public auth screens remain Light. No New document button on Settings. Local Profile/Appearance tabs selected; exact layout later review.
 
 ### Cross-screen states and accessibility
 - Semantic labels, keyboard navigation, visible focus, password manager/autofill compatibility, paste permitted, errors tied to fields and announced appropriately; not color-only. No CAPTCHA/MFA/OTP requirement introduced.
@@ -236,17 +236,29 @@ Propose editable name inline with explicit Save changes and cancel/reset unsaved
 - Mobile single-column form and touch-friendly controls; exact dimensions, tokens, typography and breakpoint later. Auth failure or cancellation retains useful non-secret input; no new offline capability.
 - Keep guest signing/viewing path separate; no auth screen can reveal private recipient data without validated scoped access. Route labels and secure redirect allowlist, account linking, cookie/session behavior, auth library configuration, password rules and mail provider/reissue mechanics remain System Design decisions.
 
-### Owner choices pending (proposed defaults)
-1. Public layout: centered single-column card (A) vs split layout (B).
-2. Google button placement: above email/password form vs below.
-3. Password confirmation on registration/reset: both forms vs reset only vs neither (server policy unchanged).
-4. Verification screen: dedicated status screen with explicit continuation vs alternate approved-safe handoff; 24h expiry unchanged.
-5. Recovery confirmation: inline generic success state on same screen vs separate generic confirmation screen.
-6. Profile editing: inline name form with Save changes vs edit dialog.
-7. Change password: contextual dialog vs dedicated settings section; only supported accounts.
-8. Local Settings navigation: Profile/Appearance tabs vs local settings menu/list.
-9. Password reveal and accessible policy guidance: proposed on all applicable password forms, exact policy deferred.
-No scope expansion or exact design dimensions approved. Review choices, then formal Batch 02 approval before Batch 03.
+### Owner selections recorded (2026-12-01 IST)
+Product owner submitted selections on 2026-11-30 UTC against DOC-011 v0.3; remaining proposed interactions accepted for review subject to these selections. Formal Batch 02 approval pending.
+
+| Decision | Selected behavior |
+|---|---|
+| Public authentication layout | B — Split-screen with product illustration |
+| Google sign-in button | Above email/password form |
+| Confirm password field | Registration and password reset |
+| Email verification | Dedicated verification screen with explicit continuation |
+| Forgot password confirmation | Success state within same screen |
+| Profile name editing | Inline form with Save changes |
+| Change password | Contextual dialog (supported accounts only) |
+| Local Settings navigation | Profile and Appearance tabs |
+| Password visibility and requirements | Visibility toggle and accessible policy guidance |
+
+### Cross-batch visual design direction — owner preference recorded
+Owner's additional requirement: "I actually want bit good standard figma design. I don't want to go with treaditional designs at all. Everything new with catchy design."
+Apply this direction across Mudra, not just authentication: distinctive contemporary, product-specific, portfolio-quality Figma design rather than generic template-like UI or a visual copy of HelloSign. Preserve approved functional patterns, usability, accessibility, responsive behavior and theme constraints; novelty must not make core interactions harder to discover.
+
+Proposed translation into design review criteria for WP-0203/WP-0204/WP-0205: explore cohesive visual concepts before committing to styling; use a recognizable brand language, intentional typography/spacing and information hierarchy, product-relevant illustration for public auth, reusable editable Figma components/variants and tokens, desktop/mobile and applicable theme/state references, then connected prototype. Review alternatives with owner before visual approval. Avoid decorative clutter, generic stock illustration, and novelty at the expense of readability or PDF workflow precision. Use synthetic document examples. The illustration placement, copy, art style, palette, typography, motion and exact composition are not approved yet. No external Figma file created in this step; Figma design work is a later deliverable, subject to available access. No extra product features or dependencies authorized.
+
+### Deferred decisions
+Exact visual system and Figma concepts in WP-0203/0204; prototype in WP-0205. Password policy, supported reauthentication, provider/session mechanics, secure redirects and email resend/reissue details in System Design. No scope expansion. Proceed to Batch 03 only after formal Batch 02 approval.
 
 ## Exit criteria
 Approve Batch 01 shell layout and navigation before dependent wireframes. Complete all six batches, cover all 26 UI records and their applicable failure/responsive states, and obtain consolidated WP-0202 approval. No application implementation authorized.
