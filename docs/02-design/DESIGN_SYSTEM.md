@@ -2,8 +2,8 @@
 
 - ID: DOC-012
 - Work package: WP-0203
-- Revision: v0.8
-- Approval: Proposed — Batches 01–03 approved; Batch 04 owner selections recorded; formal approval pending
+- Revision: v0.9
+- Approval: Proposed — Batches 01–04 approved; Batch 05 reusable component library review pending
 - Execution: In progress
 - Accountable role: Product owner
 - Updated: 2026-12-01 (IST)
@@ -181,7 +181,7 @@ Owner selections received against DOC-012 v0.5 on 2026-12-01 IST (2026-11-30 UTC
 
 The preceding values and interaction guidelines are approved design foundations, not finalized implementation contracts. Preserve the five dashboard reference studies, approved Imprint visual identity, nine core palette roles per preset, semantic status colors, and all 65 wireframe decisions. Archivo Black is used at its actual regular face, not a synthesized weight 900. Exact font binaries/version, licensed distribution notices, glyph coverage and typed-signature embedding must be verified later. Theme Studio allowed values and derivation rules remain Batch 04 decisions. Mobile 44×44 CSS px interaction target policy is independent of PDF logical points, with accessible alternate controls for constrained document overlays. PDF dimensions remain provisional pending actual document fixtures and legibility/coordinate validation; no storage or API contract is approved. Responsive width and motion values are design targets, not tested behavior. No new Figma artifact, font binaries, application code or dependency introduced.
 
-## Batch 04 — Design token architecture (owner selections recorded; approval pending)
+## Batch 04 — Design token architecture (approved)
 
 ### One-way dependency model
 Theme base + allowlisted custom values -> primitive values -> semantic roles -> component aliases -> Mudra UI. No reverse component dependency, circular reference or per-screen theme overrides. Primitive tokens store literal colors, numeric dimensions and curated enums. Semantic tokens express purpose (e.g. color.action.primary, color.content.default, size.control.default); component aliases express specific use (button.primary.background.default, input.border.focus, dashboard.action.background). Selected dotted lowerCamelCase segments for design names; Figma slash-separated groups can mirror these. Exact code modules, CSS variable naming, Ant Design version and public JSON field names deferred to System Design. One canonical set of theme values, not separate manually maintained frontend/backend palettes. Design mappings rather than application implementation.
@@ -230,7 +230,7 @@ Validate structure/type/allowlist/range before preview for imported data; syntac
 
 ### Owner selections recorded (2026-12-01 IST)
 
-Owner selections received against DOC-012 v0.7 on 2026-12-01 IST (2026-11-30 UTC); remaining proposed token architecture rules accepted subject to these selections. No additional requirements. Formal Batch 04 approval pending.
+Owner selections received against DOC-012 v0.7 on 2026-12-01 IST (2026-11-30 UTC); remaining proposed token architecture rules accepted subject to these selections. No additional requirements. Batch 04 approved by product owner on 2026-12-01 IST (2026-11-30 UTC), exact DOC-012 v0.8, all nine selections and remaining rules.
 
 | Decision | Selected behavior |
 |---|---|
@@ -244,10 +244,87 @@ Owner selections received against DOC-012 v0.7 on 2026-12-01 IST (2026-11-30 UTC
 | Component architecture | Mudra component aliases and Ant Design adapter boundary |
 | Validation and configuration | Versioned editable-only configuration, client/server validation and protected PDF boundaries |
 
-All preceding logical keys, allowed values, defaults and derivation rules selected for formal approval. Complete actual component/state contrast matrix and rendered accessibility checks remain pending Batches 05–06; selection is not evidence that all derived combinations pass. If a built-in preset fails a required derived-state check, raise an explicit design amendment for owner approval before consolidated exit; do not silently change approved palette values or weaken thresholds. Typography emphasis choices must map to explicit role usage in component review; fixed brand/mark fonts and PDF geometry remain independent. Density heights are minimums, not clipping constraints. Preserve earlier approved design batches, the five dashboard reference studies and all 65 wireframe decisions. Exact technical serialization, schema/version migration, Ant Design API, code modules and Figma artifacts remain deferred. No new application code or dependencies authorized.
+All preceding logical keys, allowed values, defaults and derivation rules approved. Complete actual component/state contrast matrix and rendered accessibility checks remain pending Batches 05–06; selection is not evidence that all derived combinations pass. If a built-in preset fails a required derived-state check, raise an explicit design amendment for owner approval before consolidated exit; do not silently change approved palette values or weaken thresholds. Typography emphasis choices must map to explicit role usage in component review; fixed brand/mark fonts and PDF geometry remain independent. Density heights are minimums, not clipping constraints. Preserve earlier approved design batches, the five dashboard reference studies and all 65 wireframe decisions. Exact technical serialization, schema/version migration, Ant Design API, code modules and Figma artifacts remain deferred. No new application code or dependencies authorized.
+
+## Batch 05 — Reusable component library (proposed)
+
+Design inventory, not final React APIs. Group into foundations, shared components, composed patterns and document-specific controls. Prefer composition, native semantics and useful wrappers over mirroring every Ant Design API. Use approved Imprint palette, Archivo Black display, Inter UI, theme-aware paper/stroke illustrations, asymmetric dashboard and existing dimensions. No new feature scope.
+
+### Component inventory (stable design-local identifiers)
+| ID | Component family | Variants / coverage |
+|---|---|---|
+| CMP-01 | Typography | Display, metric, page/section/card title, body, label, supporting, metadata, eyebrow; semantic heading levels independent of appearance |
+| CMP-02 | Icon and illustration | Consistent outline icons, filled selected indicators where meaningful; decorative artwork |
+| CMP-03 | Button | Primary, secondary outlined, tertiary text, destructive outlined, icon-only; small/medium/large |
+| CMP-04 | Link | Inline underlined, navigation link, external indication where relevant |
+| CMP-05 | Text input | Text/email/password/search/number/hex; label, hint, error, read-only |
+| CMP-06 | Text area | Multiline, character count where bounded |
+| CMP-07 | Select | Single select, accessible search where useful, option states |
+| CMP-08 | Checkbox | Checked/unchecked/indeterminate for aggregate selection only |
+| CMP-09 | Radio group | Selected/unselected, optional clear where approved |
+| CMP-10 | Switch | Boolean setting only, no substitute for explicit persistent Apply |
+| CMP-11 | Date control | Date picker plus editable valid date, clear where optional |
+| CMP-12 | Slider and color picker | Bounded Theme Studio controls, hex entry and keyboard alternatives |
+| CMP-13 | Tabs and segmented control | Settings, Fields/Pages, Type/Draw/Upload, preview modes |
+| CMP-14 | Navigation | Header/account menu, expanded/collapsed sidebar, mobile drawer |
+| CMP-15 | Stepper | Four-step preparation, active/completed/upcoming/error |
+| CMP-16 | Card | Neutral, interactive summary, major accent action card |
+| CMP-17 | Status indicator | Text/icon and tinted status, lifecycle/progress/delivery separated |
+| CMP-18 | Table/list | Header, sortable column, row actions, selection where required, responsive cards, pagination |
+| CMP-19 | Search/filter toolbar | Search, status/date filters, mobile filter drawer, reset |
+| CMP-20 | Menu/popover/tooltip | Overflow and contextual actions; no hover-only essential actions |
+| CMP-21 | Dialog and sheet | Form, confirmation, wide review, full-height mobile; focus management |
+| CMP-22 | Feedback | Inline validation, banner, toast, loading button, spinner, skeleton |
+| CMP-23 | Empty/error/access states | No data/no match, retry, unavailable, conflict |
+| CMP-24 | Upload item/dropzone | PDF/mark/JSON contexts; progress, cancel/retry, reorder and preview |
+| CMP-25 | Recipient row | Name/email, role, assignment label, progress/delivery actions |
+| CMP-26 | Dashboard summary | Four approved cards; original layered-paper motif on Action required |
+| CMP-27 | Timeline | Owner-only activity, actor/time/safe details |
+| CMP-28 | PDF workspace frame | Collapsible palette/inspector, page thumbnails, canvas, footer zoom/page controls |
+| CMP-29 | Field palette and overlay | Eight field types, selected/required/invalid/assigned/locked states, resize handles |
+| CMP-30 | Field properties | Recipient assignment, label, required, type-specific controls, multi-select applicable actions |
+| CMP-31 | Signing field navigator | Previous/Next/Next required, progress, field list and mobile sheet |
+| CMP-32 | Mark creation | Type/Draw/Upload, style/ink choices, saved-mark shortcut, explicit confirm |
+| CMP-33 | Review and submission patterns | Contextual review, issues, explicit finish/send, confirmed waiting/final status |
+| CMP-34 | Theme card | Preset/custom thumbnail, active, Apply/Edit/Customize and overflow |
+| CMP-35 | Theme Studio control group | Color/type/radius/density/shadow groups, isolated dashboard/form preview, validation summary |
+| CMP-36 | Developer showcase | Category/search, variants/states, interactive props, token references, synthetic data |
+
+IDs are design-local and do not add feature requirements or imply one React component per row. Exact implementation API and toolkit version deferred.
+
+### Variants and sizing
+Buttons primary filled approved primary/onPrimary; secondary surface/secondary/controlBorder; tertiary underlined text or visible label, no unnecessary outline; destructive outlined error foreground/border on surface, explicit destructive label, tinted error hover only after validation. No unvalidated solid destructive fill. Small/medium/large minimum control heights 32/40/48 at default reference density; density changes default height, explicit size offsets -8/0/+8 with desktop minimum 32 and mobile minimum 44 target; actual content may grow. Icon-only accessible name, tooltip optional, hit target independent of icon size. Icons proposed 16/20/24 CSS px, consistent 1.75–2px outline visual weight, filled indicators only as meaningful state. Icon library selection deferred. Inputs use visible label, not placeholder alone; required text/indicator, hint/error, focus and disabled/read-only distinct. Input height follows same size policy, text area grows. Typography role mapping: bodyWeight affects body/supporting/input text; emphasisWeight affects card/control labels; section title fixed 700 and metadata fixed 500, eyebrow fixed 600, display fixed Archivo Black. Do not synthesize weights. Card/field radius and spacing use approved semantic aliases.
+
+### State and accessibility contract
+Interactive controls cover default/hover/pressed/focus-visible/disabled/loading where applicable; selectable controls additionally selected/unselected, invalid and read-only where applicable. Do not manufacture states for static components. Primary label and fill derive approved rules; focus independent of hover/pressed, visible ring 2px + 2px offset; validate actual adjacent backgrounds. Secondary surface hover/pressed follows approved 6/12% derivation. Tertiary links retain underline or equivalent persistent affordance; icons never sole status cue. Loading preserves width where practical, explicit pending label and prevents duplicate activation; not a confirmed success. Disabled remains noninteractive; read-only remains inspectable/selectable as appropriate. Modal/sheet keyboard focus entry/trap/return, escape only where safe, destructive confirmations explicit. Announce meaningful progress/errors, not every keystroke. Respect reduced motion. Keyboard and pointer paths for every required interaction; touch targets and document geometry independent.
+
+### Initial derived-state numerical evidence
+An additional JavaScript contrast calculation used the approved five core palettes and 8/16% primary and 6/12% secondary derivations, rounded sRGB channels and unrounded contrast thresholds. Per preset: 9 primary checks (label and fill against canvas/surface, default/hover/pressed), 12 secondary/row checks (secondary label, row text, border, focus against each default/hover/pressed surface), 6 accent/error checks (accent text/border/focus/primary indicator, error text against surface/canvas). All 27 per preset passed, 135/135 total. These include some overlapping prior core checks; do not sum as unique coverage. Lowest ratio divided by threshold: Light 1.1256, Dark 1.1136, Voltage 1.1693, Ultraviolet 1.1420, Afterglow 1.1171. Full component state matrix, destructive tinted states, actual focus adjacency, recipient overlay contrast, rendered UI and assistive technology testing remain pending. No approved color change required by this subset.
+
+### Dashboard and artwork
+Retain approved five dashboard concept references: heavy display title, four asymmetric summary cards, accentSoft major Action required card with large metric, small layered-paper/signature-stroke artwork, restrained recent rows. Artwork is original editable vector concept, theme-aware through approved colors, decorative and aria-hidden, no text embedded for required information. No new stock art, generic dashboard charts or marketing claims. Wordmark exploration and final editable vector assets remain pending Figma work. Keep five recent records and action-required filters as approved.
+
+### Dedicated recipient overlay palette (proposal)
+Ten stable assignment slots, independent of user theme. Candidate foreground/border and opaque pale fill pairs: 1 Blue #2456A6/#EAF0FF; 2 Violet #6336A6/#F1E8FF; 3 Teal #146B65/#E1F5F1; 4 Rust #A34630/#FCE9DF; 5 Magenta #952A75/#FAE5F2; 6 Olive #4D641C/#EEF5D7; 7 Slate #46566B/#E8EEF5; 8 Amber #805000/#FFF1CD; 9 Crimson #A32435/#FDE8EA; 10 Indigo #3946A0/#E8EBFF. Use explicit stable recipient number/name and field-type icon/label, not color only; stable across theme switches, reorder and resume; actual assignment persistence deferred. Neutral unassigned field distinct label and dashed outline. Selected uses handles and stronger outline; invalid uses separate icon/message, never replaces recipient identity; locked/view-only uses appropriate label/affordance, no edit controls. Opaque label strip and contrasting double outline/handles where needed against arbitrary PDF backgrounds; do not assume white page. No theme or overlay changes persisted PDF appearance/ink/coordinates. Final PDF omits editor overlays. Candidate pair contrast and actual document-background visibility to be verified before final design approval. No color-only identification.
+
+### Screen coverage mapping
+UI-001–005,009: CMP-01–07,11,13,14,20–23; UI-006–008: CMP-01–04,14,16–23,25–27; UI-010–015: CMP-01–09,11,13,15,17,20–25,28–30,33; UI-016–021,025: CMP-01–11,13,17,20–23,28,31–33; UI-022–024,026: CMP-01–14,16–23,34–36. Applicable components only; no permission or scope expansion. Exact screen assemblies WP-0204.
+
+### Owner choices
+1. 36-family inventory and shared/composed/document separation.
+2. Primary/secondary/tertiary/destructive-outline/icon buttons and density-adjusted size policy.
+3. Typography role mapping and consistent outline icon direction.
+4. Form variants and visible labels, validation, selection/read-only states.
+5. Navigation, lists, dialogs and feedback patterns.
+6. Dashboard artwork and asymmetric card styling from preferred references.
+7. Ten independent recipient palette candidates with explicit labels and overlay states.
+8. Document workspace, signing navigation and mark creation components.
+9. Theme Studio and developer showcase component families.
+10. State/accessibility contract and staged contrast validation.
+No implementation, dependency or final Figma library created. Full component matrix and editable library evidence required in Batch 06; actual technical APIs deferred. No changes to earlier approved palettes or wireframes.
 
 ## Non-negotiable design constraints
 Five immutable built-ins incl Light/Dark; System preference not sixth. Guest/public Light. Three saved custom themes/account. Theme Studio isolated, explicit Save/Save & Apply, bounded opaque six-digit hex and curated typography/density/shadows, no arbitrary CSS/fonts or per-component overrides. Relevant contrast checks normal text 4.5:1, large text 3:1, relevant non-text 3:1 with exceptions; labels/icons and visible focus. No certification claim. Original PDF, field geometry, recipient identity semantics and signature ink independent of app theme. Preserve all 65 wireframe decisions. Final tokens and Figma artifacts not yet created.
 
 ## Review and exit
-Batches 01–03 approved; Batch 04 design token review is current; subsequent batches define exact design specifications, verify relevant pairs and component states, record Figma references and obtain consolidated approval. High-fidelity screen creation belongs to WP-0204; connected prototype WP-0205. Storybook/tooling, schema, persistence and rendering implementation remain System Design decisions.
+Batches 01–04 approved; Batch 05 reusable component library review is current; subsequent batches define exact design specifications, verify relevant pairs and component states, record Figma references and obtain consolidated approval. High-fidelity screen creation belongs to WP-0204; connected prototype WP-0205. Storybook/tooling, schema, persistence and rendering implementation remain System Design decisions.
