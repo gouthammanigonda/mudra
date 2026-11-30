@@ -2,8 +2,8 @@
 
 - ID: DOC-011
 - Work package: WP-0202
-- Revision: v0.4
-- Approval: Proposed — Batch 01 approved; Batch 02 owner selections recorded; formal batch approval pending
+- Revision: v0.5
+- Approval: Proposed — Batches 01–02 approved; Batch 03 dashboard and document management review pending
 - Execution: In progress
 - Accountable role: Product owner
 - Updated: 2026-12-01 (IST)
@@ -23,7 +23,7 @@ Define low-fidelity layout, information hierarchy, controls, navigation and scre
 | 05 | Recipient access, signing, viewing and feedback | UI-016–021, UI-025 |
 | 06 | Appearance, Theme Studio, showcase and shared states | UI-022–024, UI-026 |
 
-Every screen/surface is covered; shell decisions apply across relevant batches. Responsive and error/empty/loading states reviewed with each screen. Batch 01 approved; Batch 02 is the current review.
+Every screen/surface is covered; shell decisions apply across relevant batches. Responsive and error/empty/loading states reviewed with each screen. Batches 01–02 approved; Batch 03 is the current review.
 
 <a id="shell"></a>
 ## Batch 01 — Registered application shell (approved)
@@ -144,7 +144,7 @@ Settings, Logout. No New document in drawer or account menu.
 Page title/action positions shown are conceptual and will be reviewed in Batch 03. New document remains page-local on both desktop and mobile; small-screen preparation guidance still applies. On Document Details, Settings and other screens there is no New document action. Collapse/expand preserves current destination and content state; keyboard/focus behavior and accessible icon labels required. Sidebar default expanded; no persistent preference requirement approved. Exact dimensions, icon style, breakpoints and component variants remain open. Document preparation and recipient workspaces retain separate focused layouts, including guest isolation.
 
 <a id="authentication-account"></a>
-## Batch 02 — Authentication and account (owner selections recorded; approval pending)
+## Batch 02 — Authentication and account (approved)
 
 Related: [UI-001 Sign in](USER_FLOWS_AND_SITEMAP.md#ui-001), [UI-002 Register](USER_FLOWS_AND_SITEMAP.md#ui-002), [UI-003 Verify email](USER_FLOWS_AND_SITEMAP.md#ui-003), [UI-004 Forgot password](USER_FLOWS_AND_SITEMAP.md#ui-004), [UI-005 Reset password](USER_FLOWS_AND_SITEMAP.md#ui-005), [UI-009 Profile](USER_FLOWS_AND_SITEMAP.md#ui-009). Governing: [REQ-001](../01-product/BUSINESS_RULES.md#req-001), [REQ-002](../01-product/BUSINESS_RULES.md#req-002), [REQ-003](../01-product/BUSINESS_RULES.md#req-003), [REQ-022](../01-product/BUSINESS_RULES.md#req-022).
 
@@ -237,7 +237,7 @@ Editable name inline with explicit Save changes and cancel/reset unsaved changes
 - Keep guest signing/viewing path separate; no auth screen can reveal private recipient data without validated scoped access. Route labels and secure redirect allowlist, account linking, cookie/session behavior, auth library configuration, password rules and mail provider/reissue mechanics remain System Design decisions.
 
 ### Owner selections recorded (2026-12-01 IST)
-Product owner submitted selections on 2026-11-30 UTC against DOC-011 v0.3; remaining proposed interactions accepted for review subject to these selections. Formal Batch 02 approval pending.
+Product owner submitted selections on 2026-11-30 UTC against DOC-011 v0.3; remaining proposed interactions accepted for review subject to these selections. Batch 02 approved by product owner on 2026-12-01 IST (2026-11-30 UTC), exact revision v0.4, all nine selections, remaining interaction rules and cross-application distinctive contemporary portfolio-quality Figma direction.
 
 | Decision | Selected behavior |
 |---|---|
@@ -258,7 +258,81 @@ Apply this direction across Mudra, not just authentication: distinctive contempo
 Proposed translation into design review criteria for WP-0203/WP-0204/WP-0205: explore cohesive visual concepts before committing to styling; use a recognizable brand language, intentional typography/spacing and information hierarchy, product-relevant illustration for public auth, reusable editable Figma components/variants and tokens, desktop/mobile and applicable theme/state references, then connected prototype. Review alternatives with owner before visual approval. Avoid decorative clutter, generic stock illustration, and novelty at the expense of readability or PDF workflow precision. Use synthetic document examples. The illustration placement, copy, art style, palette, typography, motion and exact composition are not approved yet. No external Figma file created in this step; Figma design work is a later deliverable, subject to available access. No extra product features or dependencies authorized.
 
 ### Deferred decisions
-Exact visual system and Figma concepts in WP-0203/0204; prototype in WP-0205. Password policy, supported reauthentication, provider/session mechanics, secure redirects and email resend/reissue details in System Design. No scope expansion. Proceed to Batch 03 only after formal Batch 02 approval.
+Exact visual system and Figma concepts in WP-0203/0204; prototype in WP-0205. Password policy, supported reauthentication, provider/session mechanics, secure redirects and email resend/reissue details in System Design. No scope expansion. Batch 02 approval recorded; Batch 03 review follows.
+
+<a id="document-management"></a>
+## Batch 03 — Dashboard and document management (proposed)
+Related: [UI-006 Dashboard](USER_FLOWS_AND_SITEMAP.md#ui-006), [UI-007 Documents](USER_FLOWS_AND_SITEMAP.md#ui-007), [UI-008 Document details](USER_FLOWS_AND_SITEMAP.md#ui-008), [REQ-002](../01-product/BUSINESS_RULES.md#req-002), [REQ-015](../01-product/BUSINESS_RULES.md#req-015), [REQ-016](../01-product/BUSINESS_RULES.md#req-016), [REQ-017](../01-product/BUSINESS_RULES.md#req-017), [REQ-018](../01-product/BUSINESS_RULES.md#req-018), [REQ-019](../01-product/BUSINESS_RULES.md#req-019), [REQ-020](../01-product/BUSINESS_RULES.md#req-020), [REQ-021](../01-product/BUSINESS_RULES.md#req-021).
+
+### UI-006 — Dashboard
+```text
+[Brand]                                               [Account]
+[Collapse] | Dashboard                         [+ New document]
+Dashboard  | Overview of your documents
+Documents  | +----------+----------+----------+---------------+
+           | | Drafts   | Active   | Completed| Action required|
+           | +----------+----------+----------+---------------+
+           | Recent documents                      [View all]
+Settings   | Document       Relationship    Status    Updated
+           | [up to five visible records, newest updated first]
+```
+Propose four compact summary tiles in a single desktop row (two-by-two on smaller screens), Action required visually prioritized without inventing counts or analytics. Counts: owned Drafts, owned Awaiting signatures/Partially signed, owned Completed, own pending signer tasks; owner counts exclude archived, recipient access unaffected. Clicking tiles opens Documents with matching scope/status or own pending-signer filter; action-required is a scoped shortcut, not a new general recipient filter. Active includes only two approved states. Recent five authorized visible records ordered by latest meaningful update; View all opens Documents. Propose row title navigation: owned draft resumes last valid step, other owned item opens owner details, received-only opens authorized role-specific workspace or minimal terminal metadata, owner+signer retains separate own-signing action. No global New document, no new activity feed, charts or fabricated metrics. Empty first-use shows page-local creation action; blocked/unverified account follows REQ-001, no document access expansion. Loading counts/list independently, retry on failed fetch, genuine zero distinct from unknown.
+
+### UI-007 — Documents
+```text
+[Brand]                                               [Account]
+[Sidebar] | Documents                           [+ New document]
+          | All     Owned     Received
+          | [Search title........] [Status] [Date range] [Sort]
+          | [Archived: owner filter, where applicable] [Clear]
+          | Document | Relationship | Status | Progress | Updated | Actions
+          | ...      | ...          | ...    | ...      | ...     | [...]
+          | Showing 1–10 of N             [10 / 25 / 50] [< 1 >]
+```
+Proposed table-first desktop list; responsive stacked rows on mobile, not user-selectable grid/list mode. Column choices: title, ownership/assigned role, lifecycle status, signer progress where authorized (owner only), last updated, contextual action. Created date available when selected as sort/filter basis or in owner details; cancelled/expired received-only entries strictly title/status without access action or other metadata. Other recipient rows show only authorized recipient-facing metadata and own task state; no owner-only progress or logs. All deduplicates owner-as-recipient; Owned/Received may both include same record. Owner archived visibility separate from lifecycle; received visibility unaffected. Archive filter owner-specific, no archive filter for received-only scope. Search case-insensitive title substring; status and inclusive creation-date range; sort title/created/updated, default updated descending deterministic; pagination default 10, 25/50 available. Search/filter/sort change resets to first page; propose immediate search with debounce (timing deferred), explicit Apply for date range, Clear filters; maintain list context when returning from details (navigation state mechanics deferred). Authorization before counts/filter/pagination. Distinguish no documents, no matches, error and loading. Row overflow for secondary eligible actions; no bulk actions/folders/favorites.
+
+### UI-008 — Owner document details
+```text
+[Brand]                                               [Account]
+[Sidebar] | Documents / Service Agreement
+          | Service Agreement [Partially signed]  [More actions]
+          | [Owner's own Sign action only when eligible]
+          | [Retention / deadline / failure notice when applicable]
+          | +-----------------------+-------------------------+
+          | | PDF preview           | Overview | Activity     |
+          | | Page / Zoom / Fit     | Document information    |
+          | | Original+placeholders | Signers submitted: 1/2  |
+          | | until final verified  | Recipients + delivery   |
+          | | final after Completed | Original file list      |
+          | +-----------------------+-------------------------+
+```
+Proposed split workspace: PDF left, contextual information right with Overview and Activity tabs; mobile stacks sections and keeps controls accessible. Alternative full-width Overview/Activity tabs with preview inside Overview. Owner sees original+field placeholders until verified final artifact, never pre-completion submitted values in management view. Completed final preview/download only when authorized. Page navigation/zoom/fit; no pre-completion download action. Metadata: title, lifecycle, created/updated, relevant signing deadline and retention deadline, original files/order/pages as available; archive flag independent. Signing progress submitted signers / total; viewers excluded. Recipient entries name/email/role, Pending/Viewed/In progress/Signed for signer, Pending/Viewed for viewer, separate delivery evidence queued/provider accepted/delivered/failed/unknown, eligible recipient resend or final reissue. Owner-as-signer uses distinct recipient workspace; no owner-management write to recipient values. Activity newest first with safe actor/timestamp/event detail, no edit/delete/export or secrets/values; loading/empty/error independent from overview. No new audit claim.
+
+### State-aware owner actions
+| Lifecycle | Eligible owner actions (subject to authorization and limits) |
+|---|---|
+| Draft | Resume, rename, delete with confirmation, duplicate |
+| Awaiting signatures / Partially signed | Cancel with confirmation, duplicate, eligible recipient resend; own signing entry if eligible |
+| Finalizing | Duplicate; show processing state, no cancel/retry/download |
+| Finalization failed | Duplicate, retry finalization subject to approved limits; no editing or download |
+| Completed | Download final PDF, duplicate, archive or restore, eligible final access reissue |
+| Cancelled | Duplicate, archive or restore |
+| Expired | Duplicate |
+Archive/restore only Completed/Cancelled, archive not lifecycle. All retained documents can be duplicated. Resend/reissue per recipient, 60-second cooldown and 5 per rolling 24h; signed signer replacement read-only while active. Finalization retry after exhaustion only, same approved cooldown/limit, not a new signing request. Cancellation optional reason max 500 chars, review external notice before confirm, no signing link or values; revoke unfinished access, no undo. Delete draft confirmation permanent; rename title validation 1–120; duplicate independent draft with copied configuration only, review before activation. Propose duplicate opens copied draft at upload or last valid step subject to review; recommend Step 1 to inspect originals and configuration. Archive/restore lightweight feedback (no lifecycle change); propose confirmation for archive only if user selects it, not required by approved rules. Show pending/failed/success only on server confirmation, preserve recoverable input, refresh state on rejected stale action, no fake delivery, no force completion. Retention deadline visible; final reissue cannot extend it. Failed finalization notice explains retained submissions and retry; no claim of success before verified PDF.
+
+### Decisions for owner review (proposed defaults)
+1. Dashboard summary arrangement: four compact tiles, Action required emphasized, responsive two-by-two; alternative asymmetric layout with Action required prominent.
+2. Dashboard tiles: clickable matching Documents shortcuts vs informational only; own pending signer shortcut scope as above.
+3. Recent/list primary title action: owned draft resumes directly, owned sent details, received role-specific destination; alternative draft opens owner details first. Owner+recipient own signing action separate.
+4. Document list desktop table with responsive stacked rows vs horizontal scroll table on mobile; no selectable grid/list feature.
+5. List filters: always-visible search/status/date/sort with mobile filter drawer; alternative compact Filters popover/drawer except search; archive owner-only, Clear filters.
+6. Owner detail composition: split preview and right-side Overview/Activity tabs vs full-width tabs; mobile stacked.
+7. Recipient progress and delivery: separate labeled status columns/rows (recommended) vs compact grouped status with explicit labels.
+8. Actions: page-level primary eligible action plus overflow; recipient resend/reissue local to recipient row; alternative all eligible document actions in overflow except recipient actions.
+9. Duplicate draft destination: Step 1 upload review vs last valid preparation step; copied configuration always revalidated, no history/values.
+10. Archive interaction: lightweight immediate action with confirmed feedback vs confirmation dialog; restore available, no archive of expired/failed.
+11. Return from details: preserve list search/filter/sort/page context vs reset defaults.
+Exact visual style, dimensions, illustration, component variants and motion in subsequent phases. No implementation or feature scope expansion; approvals for these UX proposals only.
 
 ## Exit criteria
 Approve Batch 01 shell layout and navigation before dependent wireframes. Complete all six batches, cover all 26 UI records and their applicable failure/responsive states, and obtain consolidated WP-0202 approval. No application implementation authorized.
