@@ -2,7 +2,7 @@
 
 - ID: DOC-007
 - Work package: WP-0102
-- Revision: v0.10
+- Revision: v0.11
 - Approval: Proposed; owner review pending
 - Execution: In review
 - Accountable role: Product owner
@@ -11,7 +11,7 @@
 - Governing vision: [DOC-006 v0.3](PRODUCT_VISION.md), approved.
 
 ## Scope and reading rules
-Module 01 (FEAT-001 and FEAT-002) is approved by the product owner on 2026-11-29 UTC / 2026-11-30 IST, based on v0.2 functional requirements plus the explicit Better Auth decision recorded in v0.3. Module 02 (FEAT-003–007) is approved by the product owner on 2026-11-30 IST (2026-11-29 UTC), based on v0.4 selected requirements and the explicit Option A owner-signing decision recorded in v0.5. Proposed details and open rules remain subject to later review. Module 03 (FEAT-008/009), including the explicit signing submission and recipient privacy interpretations, and the optional AI-assisted field placement amendment to Module 02 (FEAT-005) are approved by the product owner on 2026-11-30 IST (2026-11-30 UTC), based on v0.6. The AI provider, cost and technical architecture are deferred to System Design. Module 04 (FEAT-010–012) selected requirements are approved by the product owner on 2026-11-30 IST (2026-11-30 UTC), based on v0.8. Proposed supporting rules and open details remain subject to later review. Module 05 owner selections are recorded in v0.10, pending explicit module approval; the consolidated catalog also remains pending approval. Detailed security rules and configuration still require later review.
+Module 01 (FEAT-001 and FEAT-002) is approved by the product owner on 2026-11-29 UTC / 2026-11-30 IST, based on v0.2 functional requirements plus the explicit Better Auth decision recorded in v0.3. Module 02 (FEAT-003–007) is approved by the product owner on 2026-11-30 IST (2026-11-29 UTC), based on v0.4 selected requirements and the explicit Option A owner-signing decision recorded in v0.5. Proposed details and open rules remain subject to later review. Module 03 (FEAT-008/009), including the explicit signing submission and recipient privacy interpretations, and the optional AI-assisted field placement amendment to Module 02 (FEAT-005) are approved by the product owner on 2026-11-30 IST (2026-11-30 UTC), based on v0.6. The AI provider, cost and technical architecture are deferred to System Design. Module 04 (FEAT-010–012) selected requirements are approved by the product owner on 2026-11-30 IST (2026-11-30 UTC), based on v0.8. Proposed supporting rules and open details remain subject to later review. Module 05 (FEAT-013–015), including Ant Design with a Mudra-specific design system layer, is approved by the product owner on 2026-12-01 IST (2026-11-30 UTC), based on v0.10. Storybook remains proposed for System Design. All five modules are approved at the selected-requirements level; the consolidated catalog v0.11 remains pending final scope approval. Detailed security rules and configuration still require later review.
 
 The approved vision fixes the audience, owner-only model, self/request signing, signer/viewer access, document status/logs, and default/custom themes. Details marked proposed or TBD are not approved. All catalog priorities are provisional. The catalog groups related records in one file rather than creating unnecessary files. Dependencies below describe conceptual relationships, not implementation scheduling; exact scheduling follows architecture. Final acceptance criteria follow WP-0103 and WP-0104.
 
@@ -172,9 +172,9 @@ The approved vision fixes the audience, owner-only model, self/request signing, 
 ## FEAT-013 — Shared design system
 
 - Priority: P1 (proposed)
-- Approval: Proposed specification
-- Scope and behavior: Owner-selected requirements pending Module 05 approval: centralized design tokens with primitive, semantic and component token hierarchy; reusable UI components; component variants, sizes and states; shared typography components; consistent loading, empty and error states; developer component showcase; component documentation; dark-mode compatible components; accessibility and keyboard navigation.
-- Selected UI library direction pending approval: Ant Design with a Mudra-specific design system layer. Storybook is a proposed developer showcase tool, to be finalized during System Design; no Storybook dependency approved or installed.
+- Approval: Approved — Module 05, product owner, 2026-12-01 IST (2026-11-30 UTC); v0.10 selected requirements
+- Scope and behavior: Approved owner-selected requirements: centralized design tokens with primitive, semantic and component token hierarchy; reusable UI components; component variants, sizes and states; shared typography components; consistent loading, empty and error states; developer component showcase; component documentation; dark-mode compatible components; accessibility and keyboard navigation.
+- Approved UI library direction: Ant Design with a Mudra-specific design system layer. Storybook is a proposed developer showcase tool, to be finalized during System Design; no Storybook dependency approved or installed.
 - Responsive scope: responsive authentication and document management; mobile-friendly signing and viewing; desktop-first PDF preparation editor. Full mobile PDF preparation editor is excluded/deferred. Preserve original PDF appearance across themes.
 - Accessibility scope: theme contrast validation and prevention of applying inaccessible color combinations; keyboard navigation and accessible component states. Proposed verification target: relevant WCAG AA criteria, with exact checks and exceptions to be specified during design and Business Rules; no compliance certification claim.
 - Proposed supporting rules: shared components consume centralized tokens rather than arbitrary screen-specific styling; semantic status meaning, recipient assignment colors, signature ink and PDF coordinates remain independent of arbitrary theme changes; preserve document content and usable layouts.
@@ -187,8 +187,8 @@ The approved vision fixes the audience, owner-only model, self/request signing, 
 ## FEAT-014 — Default themes
 
 - Priority: P1 (proposed)
-- Approval: Proposed specification
-- Scope and behavior: Owner-selected requirements pending Module 05 approval: exactly five built-in theme presets including Light and Dark; three additional presets to be designed during UI/UX Design. Follow operating system appearance, instant theme switching, persist selected theme, reset to default theme.
+- Approval: Approved — Module 05, product owner, 2026-12-01 IST (2026-11-30 UTC); v0.10 selected requirements
+- Scope and behavior: Approved owner-selected requirements: exactly five built-in theme presets including Light and Dark; three additional presets to be designed during UI/UX Design. Follow operating system appearance, instant theme switching, persist selected theme, reset to default theme.
 - Recipient theme scope: personal theme for registered users (owner, signer or viewer); Mudra default theme for guest signers/viewers. Do not impose the owner's personal theme on recipients. Preserve original PDF appearance across themes.
 - Proposed supporting rules: built-in presets remain immutable; customization starts from a copy, not an overwrite of the preset. System appearance is a preference mode rather than a sixth built-in theme; proposed mapping to Light/Dark. Public authentication screen preference and guest default selection remain open.
 - Open: exact five preset names/palettes, default preset, system appearance resolution, public authentication theme behavior, initial-loading fallback and cache synchronization rules.
@@ -200,8 +200,8 @@ The approved vision fixes the audience, owner-only model, self/request signing, 
 ## FEAT-015 — Custom theme
 
 - Priority: P1 (proposed)
-- Approval: Proposed specification
-- Scope and behavior: Owner-selected requirements pending Module 05 approval: controlled customization of primary/secondary/accent colors; background/surface colors; text/border colors; success/warning/error/info colors; font family, font size and supported weights; border radius; spacing/component density; shadow presets. Validate contrast and prevent applying inaccessible color combinations.
+- Approval: Approved — Module 05, product owner, 2026-12-01 IST (2026-11-30 UTC); v0.10 selected requirements
+- Scope and behavior: Approved owner-selected requirements: controlled customization of primary/secondary/accent colors; background/surface colors; text/border colors; success/warning/error/info colors; font family, font size and supported weights; border radius; spacing/component density; shadow presets. Validate contrast and prevent applying inaccessible color combinations.
 - Theme Studio and management: live component preview, sample dashboard and form preview, create custom theme from preset, save and apply custom theme, edit and rename, duplicate, delete, reset unsaved changes, reset to base preset, and multiple saved custom themes. Limit: three saved custom themes per registered user; built-in presets are separate from this limit.
 - Import/export and persistence: export theme as JSON, import theme from JSON, validate imported theme schema, preview imported theme before saving, theme configuration versioning, backend persistence, browser caching and cross-device theme synchronization.
 - Excluded/deferred: individual component token overrides, custom font upload, arbitrary CSS customization, undo/redo theme changes, public theme marketplace, direct theme sharing links.
@@ -214,12 +214,32 @@ The approved vision fixes the audience, owner-only model, self/request signing, 
 ## Cross-cutting boundaries
 Owner-only document management; no platform admin, team workspaces, billing, subscriptions, or additional product modules. Server-side per-document authorization, safe file handling, recipient access security, error/loading/empty states, accessibility and verification are required supporting concerns. No real customer documents in public demo. No commercial legal certification claims.
 
+## Consolidated scope review (v0.11)
+| Module | Feature IDs | Selected scope |
+|---|---|---|
+| 01 — Authentication | FEAT-001–002 | Email/password and Google, Better Auth, verified email before initiation, account recovery/profile, registered and restricted guest access |
+| 02 — Document initiation and PDF editor | FEAT-003–007 | Multiple PDFs, 25 MB combined, drafts, unified recipient configuration including owner-as-signer, parallel signing, eight field types, advanced manual editing, opt-in AI placement, review/send and self-sign |
+| 03 — Recipient experience | FEAT-008–009 | Guided signing, autosave/resume, typed/drawn/uploaded signatures, explicit submission, private field values, original/final viewer access and final-only download |
+| 04 — Document management | FEAT-010–012 | Automatic backend finalization to one merged PDF, preserved originals, owner preview placeholders until finalization, dashboard/list/detail/actions/statuses, activity logs and completion email |
+| 05 — Design system and theming | FEAT-013–015 | Ant Design with Mudra layer, token hierarchy, developer showcase, five built-in themes, three custom themes per user, controlled customization, JSON import/export, persistence, accessibility and responsive scope |
+
+Cross-module invariants: document ownership and recipient roles are document-specific; no platform admin; viewers never sign or block completion; no post-send editing; owner and other signers cannot see other recipients' values before finalization; owner-as-signer retains access to own assigned values in signing experience. Manual PDF editing remains functional without AI. Theme changes do not alter original PDF content. These summarize approved selected scope; exact operational rules remain open where marked in feature records.
+
+Review boundaries: no commercial SaaS expansion, no cryptographic digital signing or legal certification claims, no full mobile preparation editor, no unrestricted CSS or persistent signature profile. Complete exclusions are recorded in the individual feature records.
+
+Outstanding decisions by next work stage:
+- WP-0103 Business Rules: role/state permissions, identity and invitation lifecycle, expiry and cancellation, owner-as-signer timing, field validation, submission/privacy, finalization and action rules, activity events, theme limits/validation/reset and retention rules.
+- WP-0104 Requirements Approval: measurable acceptance criteria, traceability, priorities, unresolved blockers and G1 evidence.
+- Phase 02 UI/UX Design: flows, screen inventory, responsive behavior, token values, five preset palettes, component states and approved prototype.
+- Phase 03 System Design: architecture, schemas/APIs, auth configuration, Resend evaluation, PDF/storage/finalization, AI provider/cost/privacy/accuracy, Ant Design integration, Storybook evaluation, theme persistence/cache, security and testing.
+- No application implementation is authorized before G2 and G3.
+
 ## Owner review topics
 1. Account and recipient access: Module 01 approved; Better Auth selected. Detailed configuration and Resend evaluation remain for System Design.
 2. Document initiation: owner selections captured in FEAT-003/004/006/007; unified recipient screen, parallel signing, 25 MB combined PDFs, draft and review/send requirements. Module 02 approved; Option A allows owner plus external recipients.
 3. PDF editor: Module 02 and optional AI-assisted field detection/placement amendment approved in FEAT-005; provider, cost and technical architecture deferred to System Design. Detailed behavior remains for Business Rules and design.
 4. Signing/viewing: Module 03 approved, including explicit submission without separate consent UI and privacy of other signers' values until finalization.
 5. Document management: owner selections recorded in FEAT-010–012; automatic backend finalization, single merged final PDF, original-plus-placeholders owner preview until finalization, listing/actions/lifecycle/log scope. Module 04 approved.
-6. Theme engine: owner selections recorded in FEAT-013–015; Ant Design with Mudra design system layer, Storybook proposed, five built-in themes, three custom themes per user, controlled tokens, Theme Studio, JSON import/export, persistence and personal/guest scope. Module 05 approval pending.
+6. Theme engine: owner selections recorded in FEAT-013–015; Ant Design with Mudra design system layer, Storybook proposed, five built-in themes, three custom themes per user, controlled tokens, Theme Studio, JSON import/export, persistence and personal/guest scope. Module 05 approved.
 
-Modules 01–04 selected requirements, including the Module 02 AI amendment, are approved; Module 05 selected requirements and UI library direction await approval, and other proposed details remain unapproved. Resolve detailed behavior and exclusions with the owner, then record the approved revision before proceeding to WP-0103. Detailed API, database, remaining library choices and screen designs are deferred.
+All five modules' selected requirements, including the Module 02 AI amendment and Ant Design direction, are approved. Consolidated scope approval of v0.11 remains pending. Approval of the consolidated catalog does not approve proposed supporting rules, provisional priorities, open technical details or implementation. Resolve detailed behavior in WP-0103 and acceptance criteria in WP-0104; detailed API, database, remaining library choices and screen designs remain deferred.
