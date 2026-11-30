@@ -9,7 +9,8 @@
 | DOC-005 | [Task & Approval Protocol](00-governance/TASK_APPROVAL_PROTOCOL.md) | Approved |
 | DOC-006 | [Product Vision](01-product/PRODUCT_VISION.md) | Approved |
 | DOC-007 | [Feature Catalog](01-product/FEATURE_CATALOG.md) | Approved |
-| DOC-008 | [Business Rules](01-product/BUSINESS_RULES.md) | Proposed |
+| DOC-008 | [Business Rules](01-product/BUSINESS_RULES.md) | Approved |
+| DOC-009 | [Product Requirements & Acceptance](01-product/PRD.md) | Proposed |
 
 [Project status](04-planning/PROJECT_STATUS.md) · [Planning graph](04-planning/graph.json)
 
