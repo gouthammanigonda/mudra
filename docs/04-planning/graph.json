@@ -542,6 +542,41 @@
       "title": "Activity timeline and event semantics",
       "path": "docs/01-product/BUSINESS_RULES.md",
       "anchor": "req-021"
+    },
+    {
+      "id": "REQ-022",
+      "type": "requirement",
+      "title": "Theme scope and preset selection",
+      "path": "docs/01-product/BUSINESS_RULES.md",
+      "anchor": "req-022"
+    },
+    {
+      "id": "REQ-023",
+      "type": "requirement",
+      "title": "Controlled tokens and accessibility validation",
+      "path": "docs/01-product/BUSINESS_RULES.md",
+      "anchor": "req-023"
+    },
+    {
+      "id": "REQ-024",
+      "type": "requirement",
+      "title": "Theme Studio and custom theme management",
+      "path": "docs/01-product/BUSINESS_RULES.md",
+      "anchor": "req-024"
+    },
+    {
+      "id": "REQ-025",
+      "type": "requirement",
+      "title": "Versioned JSON import and export",
+      "path": "docs/01-product/BUSINESS_RULES.md",
+      "anchor": "req-025"
+    },
+    {
+      "id": "REQ-026",
+      "type": "requirement",
+      "title": "Theme persistence and synchronization",
+      "path": "docs/01-product/BUSINESS_RULES.md",
+      "anchor": "req-026"
     }
   ],
   "edges": [
@@ -1658,6 +1693,76 @@
     {
       "from": "REQ-021",
       "to": "FEAT-012",
+      "type": "specifies"
+    },
+    {
+      "from": "DOC-008",
+      "to": "REQ-022",
+      "type": "contains"
+    },
+    {
+      "from": "REQ-022",
+      "to": "FEAT-013",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-022",
+      "to": "FEAT-014",
+      "type": "specifies"
+    },
+    {
+      "from": "DOC-008",
+      "to": "REQ-023",
+      "type": "contains"
+    },
+    {
+      "from": "REQ-023",
+      "to": "FEAT-013",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-023",
+      "to": "FEAT-015",
+      "type": "specifies"
+    },
+    {
+      "from": "DOC-008",
+      "to": "REQ-024",
+      "type": "contains"
+    },
+    {
+      "from": "REQ-024",
+      "to": "FEAT-014",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-024",
+      "to": "FEAT-015",
+      "type": "specifies"
+    },
+    {
+      "from": "DOC-008",
+      "to": "REQ-025",
+      "type": "contains"
+    },
+    {
+      "from": "REQ-025",
+      "to": "FEAT-015",
+      "type": "specifies"
+    },
+    {
+      "from": "DOC-008",
+      "to": "REQ-026",
+      "type": "contains"
+    },
+    {
+      "from": "REQ-026",
+      "to": "FEAT-014",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-026",
+      "to": "FEAT-015",
       "type": "specifies"
     }
   ]
