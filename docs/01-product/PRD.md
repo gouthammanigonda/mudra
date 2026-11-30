@@ -3,22 +3,22 @@
 - ID: DOC-009
 - Work package: WP-0104
 - Revision: v0.2
-- Approval: Proposed — owner review pending
-- Execution: In review
+- Approval: Approved — product owner, exact revision v0.2, 2026-12-01 IST (2026-11-30 UTC; conversation), including all 26 acceptance scenarios, session-only undo/redo, priorities, release scenarios, verification strategy and boundaries.
+- Execution: Done
 - Accountable role: Product owner
 - Updated: 2026-12-01 (IST)
 - Canonical location: docs/01-product/PRD.md
 - Governing baseline: [DOC-006 Product Vision](PRODUCT_VISION.md), [DOC-007 Feature Catalog v0.12](FEATURE_CATALOG.md), [DOC-008 Business Rules v0.11](BUSINESS_RULES.md), all approved.
 
 ## Purpose and scope
-This PRD is the acceptance and priority layer over the approved baseline, not a replacement for its detailed rules. All 15 features and 26 requirements remain in scope. Criteria below are proposed observable verification scenarios, not executed tests. Where a value is deferred, the relevant design/architecture decision must be approved before implementation and tests finalized. No new feature or dependency approved here.
+This PRD is the acceptance and priority layer over the approved baseline, not a replacement for its detailed rules. All 15 features and 26 requirements remain in scope. Criteria below are approved observable verification scenarios, not executed tests. Where a value is deferred, the relevant design/architecture decision must be approved before implementation and tests finalized. No new feature or dependency approved here.
 
-## Priority policy (proposed)
-P0 = release-blocking authorization, privacy, data integrity, accessibility validation or lifecycle invariant; P1 = essential approved functionality; P2 = approved enhancement. AI-assisted placement is P2 and may be implemented after manual workflow, but remains approved release scope unless owner explicitly approves a scope amendment. P0 labels apply to critical invariants within the requirement; all approved acceptance criteria remain required for release regardless of priority. Feature priorities in DOC-007 are proposals; this PRD proposes requirement-level priorities, not a silent change to feature priorities.
+## Priority policy (approved)
+P0 = release-blocking authorization, privacy, data integrity, accessibility validation or lifecycle invariant; P1 = essential approved functionality; P2 = approved enhancement. AI-assisted placement is P2 and may be implemented after manual workflow, but remains approved release scope unless owner explicitly approves a scope amendment. P0 labels apply to critical invariants within the requirement; all approved acceptance criteria remain required for release regardless of priority. Feature priorities in DOC-007 are proposals; this PRD approves requirement-level priorities, not a silent change to feature priorities.
 
 ## Acceptance criteria by requirement
 
-| Requirement | Proposed priority | Observable acceptance scenarios (all canonical rules apply) |
+| Requirement | Approved priority | Observable acceptance scenarios (all canonical rules apply) |
 |---|---|---|
 | [REQ-001](BUSINESS_RULES.md#req-001) | P1 | Register with email/password and sign in with Google; verify email before initiating a document; test verification at 24h and reset at 30m, invalid/expired credentials and unverified identity matching; profile and recovery follow supported account type. |
 | [REQ-002](BUSINESS_RULES.md#req-002) | P0 | Using owner, signer, viewer, unrelated account and guest fixtures, attempt each document/file/field/action; deny unauthorized access server-side, including changed IDs; other signer values never appear in responses before finalization; owner-as-signer sees own values only in signing context. |
@@ -47,7 +47,7 @@ P0 = release-blocking authorization, privacy, data integrity, accessibility vali
 | [REQ-025](BUSINESS_RULES.md#req-025) | P1 | Export valid config and round-trip supported tokens; import <=100,000 bytes, reject malformed/unsafe/unknown/future schema, unique name, preview before explicit save; inaccessible preview warns and cannot save/apply; tested migration only, no secrets or silent overwrite. |
 | [REQ-026](BUSINESS_RULES.md#req-026) | P1 | Synchronize across two devices on load/reconnect/focus; server authoritative, cache account-scoped; reject stale revision and preserve edits, failure restores confirmed active theme; invalid/missing cache fallback; logout clears cache; no full reload or cross-account flash. |
 
-## End-to-end release scenarios (proposed)
+## End-to-end release scenarios (approved)
 1. Self-only: authenticated verified owner uploads multiple synthetic PDFs, prepares fields, reviews, enters Step 4 signing, finishes, receives one verified merged PDF and completion email.
 2. Mixed recipients: owner also signer, external guest signer and viewer, standard parallel invitations, autosave/resume, private values, last submission triggers finalization; final access and owner-only timeline.
 3. Failure and recovery: invalid uploads, stale draft revision and session-history reset, expired/revoked links, unauthorized reads/writes, delivery failure/resend, duplicate submission, cancellation/deadline race, finalization failure/retry and retention cleanup.
@@ -58,6 +58,6 @@ Unit checks for validation/state transitions/coordinate math/token derivation; i
 
 ## G1 readiness checklist
 - Product Vision, Feature Catalog, Business Rules approved.
-- PRD priorities, acceptance scenarios and release boundaries require owner approval.
-- Verify traceability and record unresolved design/system decisions, not assume them resolved.
+- PRD priorities, acceptance scenarios and release boundaries approved in exact revision v0.2.
+- Traceability and documentation checks passed; unresolved design/system decisions are explicitly deferred in DOC-008 and the gate readiness record in [Project Status](../04-planning/PROJECT_STATUS.md).
 - G1 remains pending until explicit owner gate approval; UI/UX starts only after G1.
