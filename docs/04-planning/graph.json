@@ -458,6 +458,48 @@
       "title": "Pre-send validation and review",
       "path": "docs/01-product/BUSINESS_RULES.md",
       "anchor": "req-009"
+    },
+    {
+      "id": "REQ-010",
+      "type": "requirement",
+      "title": "Signing journey and field navigation",
+      "path": "docs/01-product/BUSINESS_RULES.md",
+      "anchor": "req-010"
+    },
+    {
+      "id": "REQ-011",
+      "type": "requirement",
+      "title": "Signer field value validation",
+      "path": "docs/01-product/BUSINESS_RULES.md",
+      "anchor": "req-011"
+    },
+    {
+      "id": "REQ-012",
+      "type": "requirement",
+      "title": "Signature and initials creation",
+      "path": "docs/01-product/BUSINESS_RULES.md",
+      "anchor": "req-012"
+    },
+    {
+      "id": "REQ-013",
+      "type": "requirement",
+      "title": "Signing autosave, resume and submission",
+      "path": "docs/01-product/BUSINESS_RULES.md",
+      "anchor": "req-013"
+    },
+    {
+      "id": "REQ-014",
+      "type": "requirement",
+      "title": "Owner-as-signer timing and self-sign flow",
+      "path": "docs/01-product/BUSINESS_RULES.md",
+      "anchor": "req-014"
+    },
+    {
+      "id": "REQ-015",
+      "type": "requirement",
+      "title": "Viewer and post-completion access",
+      "path": "docs/01-product/BUSINESS_RULES.md",
+      "anchor": "req-015"
     }
   ],
   "edges": [
@@ -1214,6 +1256,166 @@
     {
       "from": "REQ-009",
       "to": "FEAT-007",
+      "type": "specifies"
+    },
+    {
+      "from": "DOC-008",
+      "to": "REQ-010",
+      "type": "contains"
+    },
+    {
+      "from": "REQ-010",
+      "to": "FEAT-005",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-010",
+      "to": "FEAT-006",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-010",
+      "to": "FEAT-008",
+      "type": "specifies"
+    },
+    {
+      "from": "DOC-008",
+      "to": "REQ-011",
+      "type": "contains"
+    },
+    {
+      "from": "REQ-011",
+      "to": "FEAT-005",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-011",
+      "to": "FEAT-008",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-011",
+      "to": "FEAT-010",
+      "type": "specifies"
+    },
+    {
+      "from": "DOC-008",
+      "to": "REQ-012",
+      "type": "contains"
+    },
+    {
+      "from": "REQ-012",
+      "to": "FEAT-006",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-012",
+      "to": "FEAT-008",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-012",
+      "to": "FEAT-010",
+      "type": "specifies"
+    },
+    {
+      "from": "DOC-008",
+      "to": "REQ-013",
+      "type": "contains"
+    },
+    {
+      "from": "REQ-013",
+      "to": "FEAT-002",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-013",
+      "to": "FEAT-006",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-013",
+      "to": "FEAT-007",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-013",
+      "to": "FEAT-008",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-013",
+      "to": "FEAT-010",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-013",
+      "to": "FEAT-012",
+      "type": "specifies"
+    },
+    {
+      "from": "DOC-008",
+      "to": "REQ-014",
+      "type": "contains"
+    },
+    {
+      "from": "REQ-014",
+      "to": "FEAT-004",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-014",
+      "to": "FEAT-006",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-014",
+      "to": "FEAT-007",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-014",
+      "to": "FEAT-008",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-014",
+      "to": "FEAT-010",
+      "type": "specifies"
+    },
+    {
+      "from": "DOC-008",
+      "to": "REQ-015",
+      "type": "contains"
+    },
+    {
+      "from": "REQ-015",
+      "to": "FEAT-002",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-015",
+      "to": "FEAT-008",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-015",
+      "to": "FEAT-009",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-015",
+      "to": "FEAT-010",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-015",
+      "to": "FEAT-011",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-015",
+      "to": "FEAT-012",
       "type": "specifies"
     }
   ]
