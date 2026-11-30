@@ -6,14 +6,14 @@
 - WP-0002: Done — local bootstrap and GitHub synchronization verified; all 11 remote file hashes matched at commit 94b22e02be8b6709415bdcd62ae75d372a5ef9af.
 - G0: Approved. G1: Pending.
 - WP-0101: Done — DOC-006 Product Vision v0.3 approved by product owner, 2026-11-29 (conversation UTC).
-- Current: WP-0102 — [Feature Catalog](../01-product/FEATURE_CATALOG.md), DOC-007 v0.6 proposed; Modules 01–02 original scope approved. Module 03 owner selections recorded, awaiting approval. Optional AI-assisted field placement amendment to Module 02 pending approval; Modules 04–05 pending.
+- Current: WP-0102 — [Feature Catalog](../01-product/FEATURE_CATALOG.md), DOC-007 v0.7 proposed; Modules 01–03 approved, including Module 02 AI amendment. Module 04 — Document Management (FEAT-010–012) active for discovery; Module 05 pending.
 - Next: WP-0103 — Business rules, after feature discovery approval.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
 - Module 02 approved by product owner, 2026-11-30 IST: multiple PDFs (25 MB combined), hybrid draft saving, unified recipient screen with top-right “I am the signer”, parallel signing, eight field types, selected advanced editor interactions, separate review and email invitations, direct self-sign finalization. No three-mode selector, sequential signing, grouping, alignment or snapping. Option A confirmed: owner is added as signer while additional signers/viewers remain allowed; exact signing timing and lifecycle rules remain open.
-- Module 03: guided signing, autosave/resume, typed/drawn/uploaded signatures, review and completion, no separate electronic consent feature or permanent signature profile; viewer accesses original and final PDF, final-only download; other signers' placeholders read-only and unsubmitted values private.
-- Module 02 amendment: owner-requested opt-in AI field detection/placement; manual editing retained; proposed safeguards and technical choices remain open. Existing approval not expanded until amendment approved.
+- Module 03 approved by product owner, 2026-11-30 IST: guided signing, autosave/resume, typed/drawn/uploaded signatures, review and completion, no separate electronic consent feature or permanent signature profile; viewer accesses original and final PDF, final-only download; other signers' placeholders read-only, values private until finalization; explicit Finish Signing action after review remains required.
+- Module 02 AI amendment approved by product owner, 2026-11-30 IST: opt-in AI field detection/placement; manual editing retained; owner review and recipient assignment; provider, cost and technical architecture deferred to System Design. No AI dependency selected.
 - Open: detailed per-document authorization rules, detailed feature requirements, UI, additional libraries, architecture, infrastructure.
 - GitHub: public repository gouthammanigonda/mudra. No application code or hosting.
 
