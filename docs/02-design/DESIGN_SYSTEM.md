@@ -2,8 +2,8 @@
 
 - ID: DOC-012
 - Work package: WP-0203
-- Revision: v0.2
-- Approval: Proposed — Batch 01 owner selections recorded; formal approval pending
+- Revision: v0.3
+- Approval: Proposed — Batch 01 approved; Batch 02 color system review pending
 - Execution: In progress
 - Accountable role: Product owner
 - Updated: 2026-12-01 (IST)
@@ -21,7 +21,7 @@ Establish distinctive, contemporary, portfolio-quality visual identity, not a ge
 5. Reusable component inventory: variants, sizes, focus, loading/error/empty states, document controls and developer showcase references.
 6. Accessibility and consolidated design-system review: actual contrast pair matrix, relevant WCAG 2.2 AA checks and evidence; editable Figma library references, visual consistency and responsive examples. Final owner approval before WP-0204.
 
-## Batch 01 — Visual identity (owner selections recorded; approval pending)
+## Batch 01 — Visual identity (approved)
 
 ### Historical concept exploration (v0.1; C selected)
 Three original concept directions; colors illustrative starting points only, not approved theme presets or tested semantic palettes. Same asymmetric action-required dashboard, split-screen authentication and three-region PDF editor across comparisons.
@@ -37,9 +37,9 @@ Contemporary craft: soft sand #FAF4ED, charcoal #28211F, deep terracotta #A34630
 
 Historical recommendation (superseded by owner selection): A for recognizable document-native identity, clear visual hierarchy and comfortable editor chrome; B for stronger engineering/workspace feel; C for expressive brand identity. Select one visual language, not five unrelated products. All five presets will retain shared layout/component geometry and visual grammar. Brand marks, fonts, exact colors and art assets require later review. No legal or certification symbolism/claims. No copied logos or real customer documents.
 
-## Batch 01 — Selected direction and proposed art-direction guardrails
+### Selected direction and approved art-direction guardrails
 
-Owner selections received 2026-12-01 IST (2026-11-30 UTC), against v0.1. Formal Batch 01 approval pending.
+Owner selections received 2026-12-01 IST (2026-11-30 UTC), against v0.1. Batch 01 approved by product owner on 2026-12-01 IST (2026-11-30 UTC), exact DOC-012 v0.2, all four selections, Gen-Z styling and art-direction guardrails.
 
 | Decision | Selected behavior |
 |---|---|
@@ -50,13 +50,65 @@ Owner selections received 2026-12-01 IST (2026-11-30 UTC), against v0.1. Formal 
 
 Additional owner requirement (verbatim): "As I said i want the designs trendy, new age, gen-z styled". This extends the previously approved distinctive contemporary portfolio-quality Figma direction across all screens.
 
-### Interpretation for formal approval
+### Approved art-direction interpretation
 Imprint is a modern expressive identity, not a vintage stationery aesthetic. Proposed visual principles: oversized editorial display typography with clean functional UI text; confident color blocking and high-contrast accent moments; asymmetric compositions consistent with approved layouts; expressive abstract paper, signature-stroke and personal-imprint motifs; restrained tactile texture on illustration surfaces only; purposeful micro-interactions with reduced-motion alternatives. Avoid generic SaaS templates, generic stock art, excessive glass/gradient effects, decoration that obscures controls, illegible type, and trend-driven changes to navigation or business behavior.
 
 Expression varies by context: strong on authentication/brand illustrations and selected dashboard moments; balanced on management and theme studio; restrained and precise in preparation, signing and viewing workspaces. Preserve approved header/account placement, Dashboard label, asymmetric four-card structure, all 65 wireframe decisions, accessible controls, and document geometry. Five themes share the same visual grammar. No final palette, typography, logo artwork, animation timing or Figma asset is selected here. Concept C colors remain provisional; exact palette and theme decisions follow in Batch 02. No application code or new dependencies authorized.
+
+## Batch 02 — Color system and five built-in themes (proposed)
+
+Five immutable presets, one Imprint design language: expressive color blocking and typography, consistent component geometry, restrained editor chrome. Light remains public/guest/new-account default; System maps only Light/Dark. Voltage is energetic acid-lime with olive ink; Ultraviolet is digital lavender with deep violet; Afterglow is dark ocean teal with mint. Dark is warm charcoal with coral; Light carries Imprint terracotta. Names and exact values proposed for owner approval, not final implementation contracts.
+
+### Core semantic palette candidates
+| Preset | canvas | surface | text | muted | primary | onPrimary | accentSoft | controlBorder | focus |
+|---|---|---|---|---|---|---|---|---|---|
+| Light | #FAF4ED | #FFFFFF | #28211F | #705A50 | #A34630 | #FFFFFF | #EAD6CC | #78665C | #176B52 |
+| Dark | #19171C | #28242C | #FAF4ED | #C5BBC9 | #FF987D | #281B18 | #47343D | #998C9D | #FFBFAE |
+| Voltage | #F1F3E5 | #FFFFFF | #22291C | #566047 | #344D14 | #FFFFFF | #D8F478 | #68764F | #344D14 |
+| Ultraviolet | #F1EDFF | #FFFFFF | #28213D | #615477 | #6541C2 | #FFFFFF | #DED2FF | #786B91 | #6541C2 |
+| Afterglow | #102B34 | #193C46 | #F6F7ED | #B8D2D3 | #79E2D1 | #102B34 | #315760 | #8DAFB4 | #79E2D1 |
+
+accentSoft is a decorative/emphasis surface using text, not an independent text color. controlBorder is for meaningful control boundaries; decorative separators may use derived lower-contrast values only if not needed to identify controls. focus is a visible outer ring against adjacent canvas/surface, with offset separating it from control fill; full focus geometry later. Primary is the main action fill with explicit onPrimary; text links use primary only after text contrast validation (propose underline and text-contrast-safe role if needed). No arbitrary white text on all accents.
+
+### Semantic status pairs (foreground / tinted background)
+Light, Voltage, Ultraviolet: success #176B52 #E6F5ED; warning #805000 #FFF1CD; error #A32435 #FDE8EA; info #2658A3 #E8F0FF.
+Dark, Afterglow: success #8EE5BA #204237; warning #FFD185 #49391F; error #FFA6B1 #492932; info #A9C9FF #263B58.
+Status labels and icons required; status colors independent of primary, not recipient assignments. Decorative lime/rose/lavender surfaces never imply success/error by themselves.
+
+### Interactive states and isolation
+Propose derived hover/pressed primary by mixing toward text color (light themes) or onPrimary (dark themes) only where resulting contrast passes; selected uses accentSoft with text and explicit selected indication. Disabled uses explicit disabled semantics and legible labels where practical, not merely faded active controls. Exact derived colors, secondary buttons, links, disabled states, focus against actual adjacent surfaces, error inputs, status icons, overlays and component mapping to be finalized in batches 04–06; no claim of complete state coverage. Secondary and accent editable color roles remain required; complete token schema and bounds deferred. Original PDF unchanged, recipient palette independent (up to ten recipients, labels/icons distinguish assignments), black/blue signature ink independent; actual recipient overlay contrast and color palette deferred until field/component design. No theme changes document geometry or values.
+
+### Preliminary numerical contrast evidence
+Computed WCAG relative luminance for opaque sRGB hex using channel linearization threshold 0.04045 and coefficients 0.2126/0.7152/0.0722. Compared unrounded ratios against thresholds; displayed values rounded to two decimals. 16 pairs per preset, 80 total. These are selected core pairs only, not full WCAG certification.
+| Pair | Light | Dark | Voltage | Ultraviolet | Afterglow | Minimum |
+|---|---|---|---|---|---|---|
+| text/canvas | 14.48 | 16.29 | 13.33 | 13.31 | 13.72 | 4.5:1 |
+| text/surface | 15.82 | 13.94 | 14.98 | 15.27 | 10.95 | 4.5:1 |
+| muted/canvas | 5.89 | 9.59 | 5.92 | 6.01 | 9.31 | 4.5:1 |
+| muted/surface | 6.43 | 8.21 | 6.65 | 6.90 | 7.43 | 4.5:1 |
+| button label | 6.04 | 7.97 | 9.47 | 6.80 | 9.61 | 4.5:1 |
+| primary/canvas | 5.53 | 8.50 | 8.43 | 5.92 | 9.61 | 3.0:1 |
+| primary/surface | 6.04 | 7.28 | 9.47 | 6.80 | 7.66 | 3.0:1 |
+| control border/canvas | 4.99 | 5.58 | 4.35 | 4.24 | 6.30 | 3.0:1 |
+| control border/surface | 5.45 | 4.78 | 4.89 | 4.87 | 5.02 | 3.0:1 |
+| focus/canvas | 5.90 | 11.28 | 8.43 | 5.92 | 9.61 | 3.0:1 |
+| focus/surface | 6.44 | 9.66 | 9.47 | 6.80 | 7.66 | 3.0:1 |
+| accent text | 11.29 | 10.53 | 12.22 | 10.74 | 7.30 | 4.5:1 |
+| success | 5.72 | 7.42 | 5.72 | 5.72 | 7.42 | 4.5:1 |
+| warning | 6.11 | 7.79 | 6.11 | 6.11 | 7.79 | 4.5:1 |
+| error | 6.26 | 6.89 | 6.26 | 6.26 | 6.89 | 4.5:1 |
+| info | 6.10 | 6.75 | 6.10 | 6.10 | 6.75 | 4.5:1 |
+All 80 checks passed. Rendered UI, actual derived states, recipient colors, full component contrast and accessibility tests pending.
+
+### Owner decisions
+1. Approve or revise Light terracotta and Dark warm charcoal/coral.
+2. Approve or revise Voltage, Ultraviolet, Afterglow identities and names.
+3. Approve candidate core palette values and shared light/dark semantic status pairs.
+4. Approve restrained workspace treatment, accent surface and focus/state principles, subject to complete token/state validation later.
+No new dependencies or implementation authorized. No Figma artifact created. Formal selections and approval precede typography/layout foundations.
 
 ## Non-negotiable design constraints
 Five immutable built-ins incl Light/Dark; System preference not sixth. Guest/public Light. Three saved custom themes/account. Theme Studio isolated, explicit Save/Save & Apply, bounded opaque six-digit hex and curated typography/density/shadows, no arbitrary CSS/fonts or per-component overrides. Relevant contrast checks normal text 4.5:1, large text 3:1, relevant non-text 3:1 with exceptions; labels/icons and visible focus. No certification claim. Original PDF, field geometry, recipient identity semantics and signature ink independent of app theme. Preserve all 65 wireframe decisions. Final tokens and Figma artifacts not yet created.
 
 ## Review and exit
-Owner has selected creative direction; formal Batch 01 approval precedes Batch 02; subsequent batches define exact design specifications, verify relevant pairs and component states, record Figma references and obtain consolidated approval. High-fidelity screen creation belongs to WP-0204; connected prototype WP-0205. Storybook/tooling, schema, persistence and rendering implementation remain System Design decisions.
+Batch 01 approved; Batch 02 color system review is current; subsequent batches define exact design specifications, verify relevant pairs and component states, record Figma references and obtain consolidated approval. High-fidelity screen creation belongs to WP-0204; connected prototype WP-0205. Storybook/tooling, schema, persistence and rendering implementation remain System Design decisions.
