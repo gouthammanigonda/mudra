@@ -7,7 +7,7 @@
 - G0: Approved. G1: Pending.
 - WP-0101: Done — DOC-006 Product Vision v0.3 approved by product owner, 2026-11-29 (conversation UTC).
 - WP-0102: Done — DOC-007 v0.11 consolidated scope approved by product owner, 2026-12-01 IST (2026-11-30 UTC); 15 feature records preserved and documentation/graph checks passed.
-- Current: WP-0103 — [Business Rules](../01-product/BUSINESS_RULES.md), DOC-008 v0.1 proposed; Batch 01 identity, roles and invitation access in review; subsequent batches pending.
+- Current: WP-0103 — [Business Rules](../01-product/BUSINESS_RULES.md), DOC-008 v0.2 proposed; Batch 01 owner selections recorded, awaiting explicit approval; subsequent batches pending.
 - Next: WP-0104 — Requirements Approval, after Business Rules approval.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
@@ -17,6 +17,7 @@
 - Module 02 AI amendment approved by product owner, 2026-11-30 IST: opt-in AI field detection/placement; manual editing retained; owner review and recipient assignment; provider, cost and technical architecture deferred to System Design. No AI dependency selected.
 - Module 04 approved by product owner, 2026-11-30 IST: dashboard/list/details, selected document actions and lifecycle, owner preview original PDF plus placeholders until successful finalization (recipient values hidden), automatic backend finalization to one merged PDF, original preservation, integrity verification/retry, completion email and activity events. No cryptographic signing, post-send editing, automatic reminders, recipient decline or downloadable log report. Detailed action/status rules and technical design remain open.
 - Module 05 approved by product owner, 2026-12-01 IST (2026-11-30 UTC): token hierarchy and reusable accessible components; Ant Design with Mudra-specific layer approved; Storybook proposed for System Design; five built-in themes and three custom themes per user; controlled token customization, live previews and management, JSON import/export/versioning, backend persistence/browser caching/cross-device synchronization, contrast validation; personal themes for registered users and default for guests; responsive signing/viewing and desktop-first preparation, original PDF appearance preserved. Detailed token values, visual designs and technical contracts remain open.
+- Batch 01 review: verified identity/per-document authorization accepted for batch review; verification 24h, reset 30m, signing request 14 days, guest invite 7 days, resend replaces/revokes prior link, separate final read-only link 7 days, owner may reissue expired final access. Operational details remain proposed; formal batch approval pending.
 - Open: detailed per-document authorization rules, detailed feature requirements, UI, additional libraries, architecture, infrastructure.
 - GitHub: public repository gouthammanigonda/mudra. No application code or hosting.
 
