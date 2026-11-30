@@ -2,8 +2,8 @@
 
 - ID: DOC-012
 - Work package: WP-0203
-- Revision: v0.3
-- Approval: Proposed — Batch 01 approved; Batch 02 color system review pending
+- Revision: v0.4
+- Approval: Proposed — Batch 01 approved; Batch 02 owner selections recorded; formal approval pending
 - Execution: In progress
 - Accountable role: Product owner
 - Updated: 2026-12-01 (IST)
@@ -55,11 +55,11 @@ Imprint is a modern expressive identity, not a vintage stationery aesthetic. Pro
 
 Expression varies by context: strong on authentication/brand illustrations and selected dashboard moments; balanced on management and theme studio; restrained and precise in preparation, signing and viewing workspaces. Preserve approved header/account placement, Dashboard label, asymmetric four-card structure, all 65 wireframe decisions, accessible controls, and document geometry. Five themes share the same visual grammar. No final palette, typography, logo artwork, animation timing or Figma asset is selected here. Concept C colors remain provisional; exact palette and theme decisions follow in Batch 02. No application code or new dependencies authorized.
 
-## Batch 02 — Color system and five built-in themes (proposed)
+## Batch 02 — Color system and five built-in themes (owner selections recorded; approval pending)
 
-Five immutable presets, one Imprint design language: expressive color blocking and typography, consistent component geometry, restrained editor chrome. Light remains public/guest/new-account default; System maps only Light/Dark. Voltage is energetic acid-lime with olive ink; Ultraviolet is digital lavender with deep violet; Afterglow is dark ocean teal with mint. Dark is warm charcoal with coral; Light carries Imprint terracotta. Names and exact values proposed for owner approval, not final implementation contracts.
+Five immutable presets, one Imprint design language: expressive color blocking and typography, consistent component geometry, restrained editor chrome. Light remains public/guest/new-account default; System maps only Light/Dark. Voltage is energetic acid-lime with olive ink; Ultraviolet is digital lavender with deep violet; Afterglow is dark ocean teal with mint. Dark is warm charcoal with coral; Light carries Imprint terracotta. All five names and nine core palette roles per preset selected by owner; formal Batch 02 approval pending, not final implementation contracts.
 
-### Core semantic palette candidates
+### Selected core semantic palettes
 | Preset | canvas | surface | text | muted | primary | onPrimary | accentSoft | controlBorder | focus |
 |---|---|---|---|---|---|---|---|---|---|
 | Light | #FAF4ED | #FFFFFF | #28211F | #705A50 | #A34630 | #FFFFFF | #EAD6CC | #78665C | #176B52 |
@@ -100,12 +100,31 @@ Computed WCAG relative luminance for opaque sRGB hex using channel linearization
 | info | 6.10 | 6.75 | 6.10 | 6.10 | 6.75 | 4.5:1 |
 All 80 checks passed. Rendered UI, actual derived states, recipient colors, full component contrast and accessibility tests pending.
 
-### Owner decisions
-1. Approve or revise Light terracotta and Dark warm charcoal/coral.
-2. Approve or revise Voltage, Ultraviolet, Afterglow identities and names.
-3. Approve candidate core palette values and shared light/dark semantic status pairs.
-4. Approve restrained workspace treatment, accent surface and focus/state principles, subject to complete token/state validation later.
-No new dependencies or implementation authorized. No Figma artifact created. Formal selections and approval precede typography/layout foundations.
+### Owner selections recorded (2026-12-01 IST)
+
+Owner selections received against DOC-012 v0.3 on 2026-12-01 IST (2026-11-30 UTC); remaining proposed color principles accepted subject to selections. Formal Batch 02 approval pending.
+
+| Decision | Selected behavior |
+|---|---|
+| Default Light theme | Imprint terracotta and warm paper |
+| Dark theme | Warm charcoal and luminous coral |
+| Third theme | Voltage — Acid lime and olive |
+| Fourth theme | Ultraviolet — Lavender and violet |
+| Fifth theme | Afterglow — Ocean teal and mint |
+| Core color token values | Accept proposed nine core roles and values |
+| Semantic status colors | Shared light and dark status palettes |
+| Interactive color principles | Accept proposed focus, selected and derived-state principles |
+
+Additional owner requirement (verbatim): "I actually liked all \"1. Five proposed themes\" all the layout, font, images used in widgets everything is perfect. I want this kind of design."
+
+### Selected visual reference — five theme dashboard studies
+The five dashboard concept studies in the Batch 02 v0.3 review response, section "1. Five proposed themes", are the preferred visual reference for subsequent typography, design-system components and high-fidelity Figma screens. The owner selected the overall composition, typography impression and embedded abstract artwork as well as the palettes. Preserve the contemporary editorial/Gen-Z character, not merely the colors.
+
+Reproducible reference description (based on the presented SVG studies): a shared 680 × 385 conceptual board, with theme-colored canvas, upper editorial title and small uppercase tracking label, compact abstract m. tile, and an inset application mockup. Inside the mockup: compact top header with bold lowercase mudra. wordmark and account avatar; light or dark tone-on-tone navigation rail using the respective canvas and accentSoft selected item; oversized heavy sans-serif Dashboard title with tight tracking; muted supporting text; primary New document action using onPrimary; asymmetric four-card summary with large accentSoft Action required tile on the left, two compact Drafts/Active tiles above a wider Completed tile on the right. Action required features oversized bold numerals, clear label and small original illustration of rotated layered document sheets and a flowing signature stroke, rendered in each theme's core colors. Restrained rounded geometry, clean whitespace, simple recent-document rows, typography-led hierarchy and minimal ornament. All five share this visual grammar and layout; Light paper/terracotta, Dark charcoal/coral, Voltage lime/olive, Ultraviolet lavender/violet, Afterglow ocean teal/mint. The theme title and m. tile outside the mockup are presentation-board elements, not new application UI.
+
+Reference is visual, not a scope or wireframe change. Preserve all 65 approved interactions, actual Dashboard label, header/account placement, recent-document list of up to five records, authorization and responsive behavior. Concept studies abbreviated content for illustration. Exact typeface was not specified by the SVG renderer; do not claim a selected font family or a final logo. Batch 03 must reproduce the heavy, tightly tracked display typography and clean functional sans-serif impression using verified licensed fonts. Actual artwork and wordmark refinement, exact sizes, accessible borders/focus, contrast-safe rendered states and editable Figma library/screens remain future design deliverables; do not reproduce low-opacity illustrative control boundaries if required contrast fails. No final image/font assets or editable Figma artifact created by this selection update. No additional application functionality or dependencies authorized.
+
+All nine core role values for all five presets and status pairs are retained exactly from v0.3; all 80 prior numerical contrast checks remain applicable to those unchanged pairs. Full derived-state/component/recipient contrast validation remains pending. Formal Batch 02 approval precedes typography/layout foundations.
 
 ## Non-negotiable design constraints
 Five immutable built-ins incl Light/Dark; System preference not sixth. Guest/public Light. Three saved custom themes/account. Theme Studio isolated, explicit Save/Save & Apply, bounded opaque six-digit hex and curated typography/density/shadows, no arbitrary CSS/fonts or per-component overrides. Relevant contrast checks normal text 4.5:1, large text 3:1, relevant non-text 3:1 with exceptions; labels/icons and visible focus. No certification claim. Original PDF, field geometry, recipient identity semantics and signature ink independent of app theme. Preserve all 65 wireframe decisions. Final tokens and Figma artifacts not yet created.
