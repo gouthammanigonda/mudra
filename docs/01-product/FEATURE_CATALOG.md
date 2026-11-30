@@ -2,7 +2,7 @@
 
 - ID: DOC-007
 - Work package: WP-0102
-- Revision: v0.5
+- Revision: v0.6
 - Approval: Proposed; owner review pending
 - Execution: In review
 - Accountable role: Product owner
@@ -11,7 +11,7 @@
 - Governing vision: [DOC-006 v0.3](PRODUCT_VISION.md), approved.
 
 ## Scope and reading rules
-Module 01 (FEAT-001 and FEAT-002) is approved by the product owner on 2026-11-29 UTC / 2026-11-30 IST, based on v0.2 functional requirements plus the explicit Better Auth decision recorded in v0.3. Module 02 (FEAT-003–007) is approved by the product owner on 2026-11-30 IST (2026-11-29 UTC), based on v0.4 selected requirements and the explicit Option A owner-signing decision recorded in v0.5. Proposed details and open rules remain subject to later review. Modules 03–05 and the consolidated catalog remain proposed. Detailed security rules and configuration still require later review.
+Module 01 (FEAT-001 and FEAT-002) is approved by the product owner on 2026-11-29 UTC / 2026-11-30 IST, based on v0.2 functional requirements plus the explicit Better Auth decision recorded in v0.3. Module 02 (FEAT-003–007) is approved by the product owner on 2026-11-30 IST (2026-11-29 UTC), based on v0.4 selected requirements and the explicit Option A owner-signing decision recorded in v0.5. Proposed details and open rules remain subject to later review. Module 03 owner selections and a proposed Module 02 scope amendment for optional AI-assisted field placement are recorded in v0.6; both await explicit approval. Existing Module 02 approval remains valid for its original scope. Modules 04–05 and the consolidated catalog remain proposed. Detailed security rules and configuration still require later review.
 
 The approved vision fixes the audience, owner-only model, self/request signing, signer/viewer access, document status/logs, and default/custom themes. Details marked proposed or TBD are not approved. All catalog priorities are provisional. The catalog groups related records in one file rather than creating unnecessary files. Dependencies below describe conceptual relationships, not implementation scheduling; exact scheduling follows architecture. Final acceptance criteria follow WP-0103 and WP-0104.
 
@@ -68,6 +68,7 @@ The approved vision fixes the audience, owner-only model, self/request signing, 
 - Approval: Approved — Module 02, product owner, 2026-11-30 IST; proposed details remain open
 - Scope and behavior: Approved owner-selected requirements. Field types: Signature, Initials, Name, Date, Email, Text, Checkbox, Radio button. Editor interactions: drag and drop from palette, move fields, four-corner resizing, move fields across pages, page boundary restrictions, undo/redo, copy/paste, multi-select, duplicate, delete, keyboard shortcuts, zoom controls, recipient-based colors, field properties panel and automatic text fitting.
 - Excluded/deferred: group/ungroup, field alignment tools and snapping to other fields.
+- Proposed scope amendment (owner-requested 2026-11-30 IST; approval pending): optional AI-assisted initial field detection and placement in the PDF editor. On explicit owner action, analyze PDF pages to identify fillable locations and suggest relevant supported field types (signature, initials, name, date, email, text, checkbox, radio). Place editable field overlays rather than filling values or signing; owner reviews, corrects, assigns recipients and removes suggestions before sending. Manual editor remains available without AI. Proposed safeguards: page-boundary validation, avoid duplicate placements/overwriting existing fields, undo the generated batch, clear failure/empty states and manual fallback; no silent recipient assignment. No automatic analysis on upload. External processing of document contents requires explicit disclosure and consent; use synthetic demo documents. Open: text/geometry extraction, scanned PDF support, model/provider, cost limits, data retention, accuracy evaluation, confidence thresholds, and exact suggestion UX. No AI dependency selected.
 - Proposed interaction invariants for review: positions remain stable through zoom, resize of viewport and reload; fields remain inside their owning page; recipient assignment persists across edits; one completed gesture is one undoable operation; copying/duplicating creates distinct field identities; viewer cannot own editable fields. Multi-select does not imply persistent grouping. Automatic text fitting must not silently truncate entered values.
 - Open: exact field properties, required/default values, keyboard mappings, undo history limits and persistence, cross-page movement rules, overlap and minimum field sizes, zoom gestures, text-fitting behavior, radio grouping semantics (distinct from editor group/ungroup), and renderer/coordinate strategy.
 - Review checks: exercise all selected field types and interactions, including boundaries, zoom invariance, multi-page placement and undo/redo; excluded editor controls absent.
@@ -102,7 +103,13 @@ The approved vision fixes the audience, owner-only model, self/request signing, 
 
 - Priority: P1 (proposed)
 - Approval: Proposed specification
-- Scope and behavior: Signer views document, fills assigned fields and signs. Proposed: required-field validation, consent, progress and submission feedback; exact completion and access rules TBD.
+- Scope and behavior: Owner-selected requirements pending Module 03 approval: highlight assigned fields; required-field progress indicator; next/previous field navigation; automatically scroll to active field; zoom and page navigation; automatic save and resume signing progress; review before submission; signing completion screen; prevent editing after successful submission.
+- Signature creation: typed signature with multiple font styles; drawn signature with mouse and touchscreen support; upload signature image; ink color selection; clear and redraw; preview before applying; reuse signature within the same signing session.
+- Excluded/deferred: electronic signing consent as a separate feature; permanently save signature to account profile.
+- Other recipients' fields: show read-only placeholders; do not expose unsubmitted values. Proposed conservative interpretation: placeholders remain until finalization, with no exposure of other signers' submitted values during signing; detailed visibility rules remain open.
+- Supporting requirements: server-side recipient authorization and field validation; isolate autosaved values to the assigned signer; lock submitted values. Proposed interpretation: no separate consent checkbox/modal, but retain explicit review and Finish Signing action indicating intent to submit; record successful submission. No claim of legal compliance or verified identity.
+- Open: signature image limits, fonts/ink choices, initials and field-specific behavior, autosave conflicts/retry, session signature lifetime, concurrent completion and submission idempotency, post-submission access, owner signing timing and any release consent requirements.
+- Review checks: selected field interactions across pages, required-field validation, resume own saved values only, signature creation/preview/reuse, privacy of other recipients' drafts and locking after successful submission.
 - Related features: FEAT-007
 - Verification intent: demonstrate the described behavior and relevant failure/permission states after detailed criteria are approved.
 
@@ -111,7 +118,10 @@ The approved vision fixes the audience, owner-only model, self/request signing, 
 
 - Priority: P1 (proposed)
 - Approval: Proposed specification
-- Scope and behavior: Viewer can view assigned document without changing fields or signing. Timing, available document version and download permissions TBD.
+- Scope and behavior: Owner-selected requirements pending Module 03 approval: read-only PDF viewer, page navigation and zoom, fit-to-page controls, record document viewed event, download finalized PDF. Access both stages: original sent PDF before completion and finalized PDF after successful finalization, subject to valid authorization. No access to unsubmitted signer values. No download action before completion; this is not a guarantee against copying or screenshots.
+- Excluded/deferred: download document before completion. Viewer cannot edit or sign, manage recipients or see owner logs. Viewing does not block signing completion.
+- Open: viewed-event deduplication, invitation lifetime and finalized access, notification timing and exact document version representation.
+- Review checks: authorized viewer can view original and finalized versions at appropriate stages; finalized download works; pre-completion download endpoint/action denied; no editing or signing permissions.
 - Related features: FEAT-007
 - Verification intent: demonstrate the described behavior and relevant failure/permission states after detailed criteria are approved.
 
@@ -175,8 +185,8 @@ Owner-only document management; no platform admin, team workspaces, billing, sub
 ## Owner review topics
 1. Account and recipient access: Module 01 approved; Better Auth selected. Detailed configuration and Resend evaluation remain for System Design.
 2. Document initiation: owner selections captured in FEAT-003/004/006/007; unified recipient screen, parallel signing, 25 MB combined PDFs, draft and review/send requirements. Module 02 approved; Option A allows owner plus external recipients.
-3. PDF editor: eight field types and selected interaction scope captured in FEAT-005; detailed behavior remains for Business Rules and design. Module 02 approved.
-4. Signing/viewing: typed/drawn/uploaded signatures, viewer timing, completion and download rules.
+3. PDF editor: original Module 02 scope approved; optional AI-assisted field detection/placement amendment proposed in FEAT-005, pending approval. Detailed behavior remains for Business Rules and design.
+4. Signing/viewing: owner selections recorded in FEAT-008/009; Module 03 approval pending.
 5. Document management: statuses, list filters, allowed actions and log events.
 6. Theme engine: default presets, editable values, preview, save/reset, import/export, theme scope and persistence.
 
