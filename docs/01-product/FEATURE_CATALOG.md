@@ -2,7 +2,7 @@
 
 - ID: DOC-007
 - Work package: WP-0102
-- Revision: v0.8
+- Revision: v0.9
 - Approval: Proposed; owner review pending
 - Execution: In review
 - Accountable role: Product owner
@@ -11,7 +11,7 @@
 - Governing vision: [DOC-006 v0.3](PRODUCT_VISION.md), approved.
 
 ## Scope and reading rules
-Module 01 (FEAT-001 and FEAT-002) is approved by the product owner on 2026-11-29 UTC / 2026-11-30 IST, based on v0.2 functional requirements plus the explicit Better Auth decision recorded in v0.3. Module 02 (FEAT-003–007) is approved by the product owner on 2026-11-30 IST (2026-11-29 UTC), based on v0.4 selected requirements and the explicit Option A owner-signing decision recorded in v0.5. Proposed details and open rules remain subject to later review. Module 03 (FEAT-008/009), including the explicit signing submission and recipient privacy interpretations, and the optional AI-assisted field placement amendment to Module 02 (FEAT-005) are approved by the product owner on 2026-11-30 IST (2026-11-30 UTC), based on v0.6. The AI provider, cost and technical architecture are deferred to System Design. Module 04 owner selections are recorded in v0.8, pending explicit module approval. Module 05 and the consolidated catalog remain proposed. Detailed security rules and configuration still require later review.
+Module 01 (FEAT-001 and FEAT-002) is approved by the product owner on 2026-11-29 UTC / 2026-11-30 IST, based on v0.2 functional requirements plus the explicit Better Auth decision recorded in v0.3. Module 02 (FEAT-003–007) is approved by the product owner on 2026-11-30 IST (2026-11-29 UTC), based on v0.4 selected requirements and the explicit Option A owner-signing decision recorded in v0.5. Proposed details and open rules remain subject to later review. Module 03 (FEAT-008/009), including the explicit signing submission and recipient privacy interpretations, and the optional AI-assisted field placement amendment to Module 02 (FEAT-005) are approved by the product owner on 2026-11-30 IST (2026-11-30 UTC), based on v0.6. The AI provider, cost and technical architecture are deferred to System Design. Module 04 (FEAT-010–012) selected requirements are approved by the product owner on 2026-11-30 IST (2026-11-30 UTC), based on v0.8. Proposed supporting rules and open details remain subject to later review. Module 05 and the consolidated catalog remain proposed. Detailed security rules and configuration still require later review.
 
 The approved vision fixes the audience, owner-only model, self/request signing, signer/viewer access, document status/logs, and default/custom themes. Details marked proposed or TBD are not approved. All catalog priorities are provisional. The catalog groups related records in one file rather than creating unnecessary files. Dependencies below describe conceptual relationships, not implementation scheduling; exact scheduling follows architecture. Final acceptance criteria follow WP-0103 and WP-0104.
 
@@ -129,8 +129,8 @@ The approved vision fixes the audience, owner-only model, self/request signing, 
 ## FEAT-010 — Document finalization
 
 - Priority: P1 (proposed)
-- Approval: Proposed specification
-- Scope and behavior: Owner-selected requirements pending Module 04 approval: preserve original PDFs; automatically generate the final PDF on the backend once all required signers have successfully submitted; embed all submitted field values and flatten Mudra fields into PDF content; verify output integrity; safely retry failed finalization; send completion email notification. Output is a single merged finalized PDF in configured file/page order, independently usable in a normal PDF reader. No manual owner finalization action is required; self-only Finish Signing also triggers backend finalization.
+- Approval: Approved — Module 04, product owner, 2026-11-30 IST; v0.8 selected requirements
+- Scope and behavior: Approved owner-selected requirements: preserve original PDFs; automatically generate the final PDF on the backend once all required signers have successfully submitted; embed all submitted field values and flatten Mudra fields into PDF content; verify output integrity; safely retry failed finalization; send completion email notification. Output is a single merged finalized PDF in configured file/page order, independently usable in a normal PDF reader. No manual owner finalization action is required; self-only Finish Signing also triggers backend finalization.
 - Excluded/deferred: cryptographic digital signing; no claim that flattened content is tamper-proof or legally certified.
 - Proposed supporting rules: keep submitted values locked and originals unchanged; mark Completed only after final output is successfully generated, verified and stored; on failure preserve submissions, retry without asking recipients to sign again, and prevent duplicate final outputs/notifications. Authorized download only after finalization.
 - Open: PDF library, exact integrity mechanism (hashing is a candidate, not selected), storage, retries/concurrency, completion notification audience and delivery failure handling, output quality/validation and final access policy.
@@ -142,8 +142,8 @@ The approved vision fixes the audience, owner-only model, self/request signing, 
 ## FEAT-011 — Owner document management
 
 - Priority: P1 (proposed)
-- Approval: Proposed specification
-- Scope and behavior: Owner-selected requirements pending Module 04 approval: dashboard summary cards and recent documents; All / Owned / Received document lists; search by document title, filter by status and date range, sort by name and date, pagination. Owner-only management of owned documents; received documents retain role-specific access under FEAT-002/008/009.
+- Approval: Approved — Module 04, product owner, 2026-11-30 IST; v0.8 selected requirements
+- Scope and behavior: Approved owner-selected requirements: dashboard summary cards and recent documents; All / Owned / Received document lists; search by document title, filter by status and date range, sort by name and date, pagination. Owner-only management of owned documents; received documents retain role-specific access under FEAT-002/008/009.
 - Document details: PDF preview, document information, individual recipient statuses, signing progress indicator, original file information and document activity timeline (owner-only).
 - Owner preview before completion: show original PDF and field placeholders only until successful finalization, including when individual recipients have submitted; do not expose their submitted or unsubmitted field values in owner management preview. Owner can see recipient statuses/progress; when owner is also a signer, their own assigned values remain accessible in their signing experience per FEAT-006/008. After finalization, show the final PDF subject to authorization.
 - Document actions included: resume draft, rename draft, delete draft, duplicate as new draft, manually resend invitation, cancel active signature request, archive completed or cancelled documents, restore archived documents, download finalized PDF.
@@ -159,8 +159,8 @@ The approved vision fixes the audience, owner-only model, self/request signing, 
 ## FEAT-012 — Document activity logs
 
 - Priority: P1 (proposed)
-- Approval: Proposed specification
-- Scope and behavior: Owner-selected requirements pending Module 04 approval: document-specific activity timeline visible only to document owners. Record document creation/update events, invitation send/delivery events, invitation resend events, document viewed event, signing started event, signature submission event, cancellation/expiration events, finalization success/failure events, and final PDF download event.
+- Approval: Approved — Module 04, product owner, 2026-11-30 IST; v0.8 selected requirements
+- Scope and behavior: Approved owner-selected requirements: document-specific activity timeline visible only to document owners. Record document creation/update events, invitation send/delivery events, invitation resend events, document viewed event, signing started event, signature submission event, cancellation/expiration events, finalization success/failure events, and final PDF download event.
 - Excluded/deferred: downloadable activity log report.
 - Proposed supporting rules: timestamp meaningful business events with document, actor/role and safe metadata; distinguish attempted sends, provider acceptance and confirmed delivery where available; do not claim delivery without reliable evidence. No keystroke/mouse-movement logging or every autosave event; no raw signatures, unsubmitted values, passwords, invitation credentials or unnecessary personal information in logs.
 - Open: exact event taxonomy, ordering/deduplication, viewed/download event semantics, update granularity, retention, archive/restore event coverage and append-only/audit implementation.
@@ -203,7 +203,7 @@ Owner-only document management; no platform admin, team workspaces, billing, sub
 2. Document initiation: owner selections captured in FEAT-003/004/006/007; unified recipient screen, parallel signing, 25 MB combined PDFs, draft and review/send requirements. Module 02 approved; Option A allows owner plus external recipients.
 3. PDF editor: Module 02 and optional AI-assisted field detection/placement amendment approved in FEAT-005; provider, cost and technical architecture deferred to System Design. Detailed behavior remains for Business Rules and design.
 4. Signing/viewing: Module 03 approved, including explicit submission without separate consent UI and privacy of other signers' values until finalization.
-5. Document management: owner selections recorded in FEAT-010–012; automatic backend finalization, single merged final PDF, original-plus-placeholders owner preview until finalization, listing/actions/lifecycle/log scope. Module 04 approval pending.
+5. Document management: owner selections recorded in FEAT-010–012; automatic backend finalization, single merged final PDF, original-plus-placeholders owner preview until finalization, listing/actions/lifecycle/log scope. Module 04 approved.
 6. Theme engine: default presets, editable values, preview, save/reset, import/export, theme scope and persistence.
 
-Modules 01–03 selected requirements, including the Module 02 AI amendment, are approved; Module 04 selections await approval, and Module 05 and other proposed details remain unapproved. Resolve detailed behavior and exclusions with the owner, then record the approved revision before proceeding to WP-0103. Detailed API, database, remaining library choices and screen designs are deferred.
+Modules 01–04 selected requirements, including the Module 02 AI amendment, are approved; Module 05 and other proposed details remain unapproved. Resolve detailed behavior and exclusions with the owner, then record the approved revision before proceeding to WP-0103. Detailed API, database, remaining library choices and screen designs are deferred.
