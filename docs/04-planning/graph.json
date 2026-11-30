@@ -847,6 +847,12 @@
       "type": "document",
       "title": "Wireframes",
       "path": "docs/02-design/WIREFRAMES.md"
+    },
+    {
+      "id": "DOC-012",
+      "type": "document",
+      "title": "Design System & Visual Identity",
+      "path": "docs/02-design/DESIGN_SYSTEM.md"
     }
   ],
   "edges": [
@@ -3557,6 +3563,86 @@
     },
     {
       "from": "DOC-011",
+      "to": "UI-026",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0203",
+      "to": "DOC-012",
+      "type": "contains"
+    },
+    {
+      "from": "DOC-012",
+      "to": "DOC-011",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-012",
+      "to": "DOC-008",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-012",
+      "to": "DOC-009",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-012",
+      "to": "REQ-022",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-012",
+      "to": "REQ-023",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-012",
+      "to": "REQ-024",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-012",
+      "to": "REQ-025",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-012",
+      "to": "REQ-026",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-012",
+      "to": "FEAT-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-012",
+      "to": "FEAT-014",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-012",
+      "to": "FEAT-015",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-012",
+      "to": "UI-022",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-012",
+      "to": "UI-023",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-012",
+      "to": "UI-024",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-012",
       "to": "UI-026",
       "type": "relates_to"
     }
