@@ -389,6 +389,33 @@
       "title": "Custom theme",
       "path": "docs/01-product/FEATURE_CATALOG.md",
       "anchor": "feat-015"
+    },
+    {
+      "id": "DOC-008",
+      "type": "document",
+      "title": "Business Rules",
+      "path": "docs/01-product/BUSINESS_RULES.md"
+    },
+    {
+      "id": "REQ-001",
+      "type": "requirement",
+      "title": "Identity and account access",
+      "path": "docs/01-product/BUSINESS_RULES.md",
+      "anchor": "req-001"
+    },
+    {
+      "id": "REQ-002",
+      "type": "requirement",
+      "title": "Per-document roles and isolation",
+      "path": "docs/01-product/BUSINESS_RULES.md",
+      "anchor": "req-002"
+    },
+    {
+      "id": "REQ-003",
+      "type": "requirement",
+      "title": "Invitation and request validity",
+      "path": "docs/01-product/BUSINESS_RULES.md",
+      "anchor": "req-003"
     }
   ],
   "edges": [
@@ -936,6 +963,101 @@
       "from": "FEAT-015",
       "to": "FEAT-014",
       "type": "relates_to"
+    },
+    {
+      "from": "WP-0103",
+      "to": "DOC-008",
+      "type": "contains"
+    },
+    {
+      "from": "DOC-008",
+      "to": "DOC-007",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-008",
+      "to": "REQ-001",
+      "type": "contains"
+    },
+    {
+      "from": "REQ-001",
+      "to": "FEAT-001",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-001",
+      "to": "FEAT-002",
+      "type": "specifies"
+    },
+    {
+      "from": "DOC-008",
+      "to": "REQ-002",
+      "type": "contains"
+    },
+    {
+      "from": "REQ-002",
+      "to": "FEAT-002",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-002",
+      "to": "FEAT-004",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-002",
+      "to": "FEAT-006",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-002",
+      "to": "FEAT-008",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-002",
+      "to": "FEAT-009",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-002",
+      "to": "FEAT-011",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-002",
+      "to": "FEAT-012",
+      "type": "specifies"
+    },
+    {
+      "from": "DOC-008",
+      "to": "REQ-003",
+      "type": "contains"
+    },
+    {
+      "from": "REQ-003",
+      "to": "FEAT-002",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-003",
+      "to": "FEAT-007",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-003",
+      "to": "FEAT-008",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-003",
+      "to": "FEAT-009",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-003",
+      "to": "FEAT-011",
+      "type": "specifies"
     }
   ]
 }

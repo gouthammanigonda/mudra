@@ -8,7 +8,8 @@
 | DOC-004 | [Master Roadmap](04-planning/MASTER_ROADMAP.md) | Approved |
 | DOC-005 | [Task & Approval Protocol](00-governance/TASK_APPROVAL_PROTOCOL.md) | Approved |
 | DOC-006 | [Product Vision](01-product/PRODUCT_VISION.md) | Approved |
-| DOC-007 | [Feature Catalog](01-product/FEATURE_CATALOG.md) | Proposed |
+| DOC-007 | [Feature Catalog](01-product/FEATURE_CATALOG.md) | Approved |
+| DOC-008 | [Business Rules](01-product/BUSINESS_RULES.md) | Proposed |
 
 [Project status](04-planning/PROJECT_STATUS.md) · [Planning graph](04-planning/graph.json)
 
