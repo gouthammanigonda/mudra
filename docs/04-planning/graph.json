@@ -500,6 +500,48 @@
       "title": "Viewer and post-completion access",
       "path": "docs/01-product/BUSINESS_RULES.md",
       "anchor": "req-015"
+    },
+    {
+      "id": "REQ-016",
+      "type": "requirement",
+      "title": "Document lifecycle and transition guards",
+      "path": "docs/01-product/BUSINESS_RULES.md",
+      "anchor": "req-016"
+    },
+    {
+      "id": "REQ-017",
+      "type": "requirement",
+      "title": "Recipient progress and invitation delivery",
+      "path": "docs/01-product/BUSINESS_RULES.md",
+      "anchor": "req-017"
+    },
+    {
+      "id": "REQ-018",
+      "type": "requirement",
+      "title": "Owner actions, duplication and archive",
+      "path": "docs/01-product/BUSINESS_RULES.md",
+      "anchor": "req-018"
+    },
+    {
+      "id": "REQ-019",
+      "type": "requirement",
+      "title": "Automatic finalization and recovery",
+      "path": "docs/01-product/BUSINESS_RULES.md",
+      "anchor": "req-019"
+    },
+    {
+      "id": "REQ-020",
+      "type": "requirement",
+      "title": "Document listing, dashboard and retention",
+      "path": "docs/01-product/BUSINESS_RULES.md",
+      "anchor": "req-020"
+    },
+    {
+      "id": "REQ-021",
+      "type": "requirement",
+      "title": "Activity timeline and event semantics",
+      "path": "docs/01-product/BUSINESS_RULES.md",
+      "anchor": "req-021"
     }
   ],
   "edges": [
@@ -1415,6 +1457,206 @@
     },
     {
       "from": "REQ-015",
+      "to": "FEAT-012",
+      "type": "specifies"
+    },
+    {
+      "from": "DOC-008",
+      "to": "REQ-016",
+      "type": "contains"
+    },
+    {
+      "from": "REQ-016",
+      "to": "FEAT-003",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-016",
+      "to": "FEAT-006",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-016",
+      "to": "FEAT-007",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-016",
+      "to": "FEAT-008",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-016",
+      "to": "FEAT-010",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-016",
+      "to": "FEAT-011",
+      "type": "specifies"
+    },
+    {
+      "from": "DOC-008",
+      "to": "REQ-017",
+      "type": "contains"
+    },
+    {
+      "from": "REQ-017",
+      "to": "FEAT-002",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-017",
+      "to": "FEAT-007",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-017",
+      "to": "FEAT-008",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-017",
+      "to": "FEAT-009",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-017",
+      "to": "FEAT-011",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-017",
+      "to": "FEAT-012",
+      "type": "specifies"
+    },
+    {
+      "from": "DOC-008",
+      "to": "REQ-018",
+      "type": "contains"
+    },
+    {
+      "from": "REQ-018",
+      "to": "FEAT-003",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-018",
+      "to": "FEAT-004",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-018",
+      "to": "FEAT-005",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-018",
+      "to": "FEAT-010",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-018",
+      "to": "FEAT-011",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-018",
+      "to": "FEAT-012",
+      "type": "specifies"
+    },
+    {
+      "from": "DOC-008",
+      "to": "REQ-019",
+      "type": "contains"
+    },
+    {
+      "from": "REQ-019",
+      "to": "FEAT-006",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-019",
+      "to": "FEAT-008",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-019",
+      "to": "FEAT-010",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-019",
+      "to": "FEAT-011",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-019",
+      "to": "FEAT-012",
+      "type": "specifies"
+    },
+    {
+      "from": "DOC-008",
+      "to": "REQ-020",
+      "type": "contains"
+    },
+    {
+      "from": "REQ-020",
+      "to": "FEAT-001",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-020",
+      "to": "FEAT-002",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-020",
+      "to": "FEAT-003",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-020",
+      "to": "FEAT-010",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-020",
+      "to": "FEAT-011",
+      "type": "specifies"
+    },
+    {
+      "from": "DOC-008",
+      "to": "REQ-021",
+      "type": "contains"
+    },
+    {
+      "from": "REQ-021",
+      "to": "FEAT-007",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-021",
+      "to": "FEAT-008",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-021",
+      "to": "FEAT-009",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-021",
+      "to": "FEAT-010",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-021",
+      "to": "FEAT-011",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-021",
       "to": "FEAT-012",
       "type": "specifies"
     }
