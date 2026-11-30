@@ -2,18 +2,18 @@
 
 - ID: DOC-011
 - Work package: WP-0202
-- Revision: v0.12
-- Approval: Proposed — Batches 01–05 approved; Batch 06 owner selections recorded; formal batch approval pending
-- Execution: In progress
+- Revision: v0.13
+- Approval: Proposed — All six batches approved; consolidated WP-0202 approval pending
+- Execution: In review
 - Accountable role: Product owner
 - Updated: 2026-12-01 (IST)
 - Canonical location: docs/02-design/WIREFRAMES.md
 - Governing baseline: [DOC-010 User Flows and Sitemap v0.2](USER_FLOWS_AND_SITEMAP.md), [DOC-008 Business Rules v0.11](../01-product/BUSINESS_RULES.md), [DOC-009 PRD v0.2](../01-product/PRD.md), approved.
 
 ## Purpose and boundaries
-Define low-fidelity layout, information hierarchy, controls, navigation and screen states before visual design. Wireframes are not application code, final colors, fonts, tokens or approved implementation contracts. Existing UI IDs remain canonical in DOC-010; this document will link to them rather than create duplicate screen identities. All layouts and options below are proposed until approved.
+Define low-fidelity layout, information hierarchy, controls, navigation and screen states before visual design. Wireframes are not application code, final colors, fonts, tokens or approved implementation contracts. Existing UI IDs remain canonical in DOC-010; this document will link to them rather than create duplicate screen identities. Batch approvals govern selected layouts and interactions; unselected historical alternatives are not authoritative. Consolidated exit approval remains pending.
 
-## Review batches (proposed)
+## Review batches (approved individually)
 | Batch | Scope | Related screen IDs |
 |---|---|---|
 | 01 | Registered application shell and main navigation | UI-006, UI-007, UI-008, UI-009, UI-022 |
@@ -23,7 +23,7 @@ Define low-fidelity layout, information hierarchy, controls, navigation and scre
 | 05 | Recipient access, signing, viewing and feedback | UI-016–021, UI-025 |
 | 06 | Appearance, Theme Studio, showcase and shared states | UI-022–024, UI-026 |
 
-Every screen/surface is covered; shell decisions apply across relevant batches. Responsive and error/empty/loading states reviewed with each screen. Batches 01–05 approved; Batch 06 is the current review.
+Every screen/surface is covered; shell decisions apply across relevant batches. Responsive and error/empty/loading states reviewed with each screen. All six batches approved; consolidated WP-0202 exit review is current.
 
 <a id="shell"></a>
 ## Batch 01 — Registered application shell (approved)
@@ -560,7 +560,7 @@ Product owner submitted selections on 2026-11-30 UTC against DOC-011 v0.9; remai
 All previously approved privacy, authorization, validation, save/resume, explicit submission, mark reuse and bulk-application safeguards remain binding. Bulk application means empty matching assigned fields of the same type, signer and document only, with affected count and explicit confirmation. Automatic refresh is a status-reading interaction, not automatic submission, finalization retry, link renewal or an authorization bypass. Distinctive Figma design direction remains applicable. Exact visual design, dimensions, navigation focus details, PDF rendering, token/session security, signature image handling, status refresh mechanism and finalization architecture remain deferred. No application code, external Figma artifact, new dependency or scope expansion authorized. Batch 05 approval recorded; Batch 06 review follows.
 
 <a id="theming-shared"></a>
-## Batch 06 — Theming and shared components (owner selections recorded; approval pending)
+## Batch 06 — Theming and shared components (approved)
 Related: [UI-022 Appearance](USER_FLOWS_AND_SITEMAP.md#ui-022), [UI-023 Theme Studio](USER_FLOWS_AND_SITEMAP.md#ui-023), [UI-024 Developer showcase](USER_FLOWS_AND_SITEMAP.md#ui-024), [UI-026 Shared states](USER_FLOWS_AND_SITEMAP.md#ui-026). Governing: [REQ-022](../01-product/BUSINESS_RULES.md#req-022), [REQ-023](../01-product/BUSINESS_RULES.md#req-023), [REQ-024](../01-product/BUSINESS_RULES.md#req-024), [REQ-025](../01-product/BUSINESS_RULES.md#req-025), [REQ-026](../01-product/BUSINESS_RULES.md#req-026), [REQ-005](../01-product/BUSINESS_RULES.md#req-005), [REQ-013](../01-product/BUSINESS_RULES.md#req-013), [REQ-017](../01-product/BUSINESS_RULES.md#req-017), [REQ-019](../01-product/BUSINESS_RULES.md#req-019), [REQ-020](../01-product/BUSINESS_RULES.md#req-020).
 
 ### UI-022 — Appearance settings
@@ -613,7 +613,7 @@ Separate developer/demo surface, not normal navigation. Selected catalog with se
 Selected reusable page/section/inline loading (skeleton for known content geometry, spinner for action), distinct no-data and no-match empty states, actionable error with safe retry, inline field error, nonblocking confirmed success feedback, persistent warning/banner for important failures, confirmation dialog for destructive/irreversible actions. Use accessible labels/icons, keyboard focus and announced meaningful updates; no color-only meaning. No fabricated percent for unknown duration. Keep local failure local when possible (e.g. list vs counts); no false zero, Saved, Sent, Signed or Completed. Preserve entered non-secret values and valid work on retry where safe. Session conflict, authorization revocation, expiry and finalization failure require contextual recovery, not generic success toast. Confirm destructive draft delete/cancel/theme delete and bulk mark apply; routine undoable field deletion and reversible archive remain as approved. Exact component dimensions, copy, animation, timeout and focus behavior deferred.
 
 ### Owner selections recorded (2026-12-01 IST)
-Product owner submitted selections on 2026-11-30 UTC against DOC-011 v0.11; remaining proposed interactions accepted for review subject to these selections. No additional requirements. Formal Batch 06 approval pending.
+Product owner submitted selections on 2026-11-30 UTC against DOC-011 v0.11; remaining proposed interactions accepted for review subject to these selections. No additional requirements. Batch 06 approved by product owner on 2026-12-01 IST (2026-11-30 UTC), exact revision v0.12, all thirteen selections and remaining interaction rules.
 
 | Decision | Selected behavior |
 |---|---|
@@ -631,7 +631,23 @@ Product owner submitted selections on 2026-11-30 UTC against DOC-011 v0.11; rema
 | Developer component showcase | Category catalog and interactive component detail |
 | Shared feedback components | Proposed contextual errors, loading, skeletons and confirmed success |
 
-All previously approved theme scope, accessibility, persistence, isolation, slot limit, validation and reset/delete safeguards remain binding. For duplication, the source base and copied tokens are retained; the contextual dialog confirms the base and collects the new unique name, not a silent change of base. System is not a sixth preset or editable base. Preview consumes no saved slot and cannot mutate the active theme without explicit action; active-theme token edits require Save & Apply. Lightweight application reset does not remove custom themes; custom theme deletion still requires confirmation. Distinctive Figma visual direction remains applicable. Exact visual system, additional preset identities, token bounds, fonts, contrast matrix, component inventory, Figma artifacts and technical contracts remain deferred. No implementation or new dependency authorized. After formal Batch 06 approval, consolidate and verify all six batches before WP-0202 exit approval.
+All previously approved theme scope, accessibility, persistence, isolation, slot limit, validation and reset/delete safeguards remain binding. For duplication, the source base and copied tokens are retained; the contextual dialog confirms the base and collects the new unique name, not a silent change of base. System is not a sixth preset or editable base. Preview consumes no saved slot and cannot mutate the active theme without explicit action; active-theme token edits require Save & Apply. Lightweight application reset does not remove custom themes; custom theme deletion still requires confirmation. Distinctive Figma visual direction remains applicable. Exact visual system, additional preset identities, token bounds, fonts, contrast matrix, component inventory, Figma artifacts and technical contracts remain deferred. No implementation or new dependency authorized. Batch 06 approval recorded; consolidated WP-0202 exit review follows.
+
+## Consolidated review — v0.13
+All six batches individually approved; 65 selected decisions recorded, plus cross-application distinctive contemporary portfolio-quality Figma direction. No changes to approved selections in this consolidation.
+
+| Batch | Approved revision | Decisions | Primary screen coverage |
+|---|---|---:|---|
+| 01 Application shell | v0.2 | 7 | Shared registered shell |
+| 02 Authentication/account | v0.4 | 9 | UI-001–005, UI-009 |
+| 03 Dashboard/management | v0.6 | 11 | UI-006–008 |
+| 04 Preparation/sending | v0.8 | 14 | UI-010–015; reuse UI-017 |
+| 05 Recipient experience | v0.10 | 11 | UI-016–021, UI-025 |
+| 06 Theming/shared | v0.12 | 13 | UI-022–024, UI-026 |
+
+Cross-batch consistency review: page-local New document on Dashboard/Documents; separate preparation/recipient workspaces; split-screen public authentication and guest Light; verified account/guest role boundaries; owner-only management and activity, separate signing values; four-step preparation with contextual review, explicit activation and self-only reuse; session-only 50-operation history; independent submission and verified finalization; separate final guest authorization; theme isolation, three saved custom slots, explicit save/apply and server-confirmed state. Approved business rules and PRD remain authoritative; no scope expansion. Responsive and failure states are specified across batches, not implemented or visually tested.
+
+Deferred to WP-0203/0204/0205: visual concepts, identity, five preset palettes, fonts, token bounds and contrast matrix, component variants, exact dimensions/breakpoints, field hit targets, Figma screens and prototype. Deferred to System Design: auth/session/token rules, persistence and conflict mechanisms, PDF coordinate/rendering/storage, AI implementation, status refresh, finalization and showcase tooling. No implementation before G2/G3.
 
 ## Exit criteria
 Approve Batch 01 shell layout and navigation before dependent wireframes. Complete all six batches, cover all 26 UI records and their applicable failure/responsive states, and obtain consolidated WP-0202 approval. No application implementation authorized.
