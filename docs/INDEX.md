@@ -12,7 +12,8 @@
 | DOC-008 | [Business Rules](01-product/BUSINESS_RULES.md) | Approved |
 | DOC-009 | [Product Requirements & Acceptance](01-product/PRD.md) | Approved |
 | DOC-010 | [User Flows and Sitemap](02-design/USER_FLOWS_AND_SITEMAP.md) | Approved |
-| DOC-011 | [Wireframes](02-design/WIREFRAMES.md) | Proposed |
+| DOC-011 | [Wireframes](02-design/WIREFRAMES.md) | Approved |
+| DOC-012 | [Design System & Visual Identity](02-design/DESIGN_SYSTEM.md) | Proposed |
 
 [Project status](04-planning/PROJECT_STATUS.md) · [Planning graph](04-planning/graph.json)
 
