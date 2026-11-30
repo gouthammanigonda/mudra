@@ -2,7 +2,7 @@
 
 - ID: DOC-012
 - Work package: WP-0203
-- Revision: v0.11
+- Revision: v0.12
 - Approval: Proposed — Batches 01–05 approved; Batch 06 accessibility and Figma library review in progress
 - Execution: In progress
 - Accountable role: Product owner
@@ -410,11 +410,25 @@ Twenty checks at 4.5:1: 20/20 passed. Opaque labels, explicit recipient identifi
 ### Accessibility acceptance specification (proposed)
 WCAG 2.2 AA target where applicable, no certification claim. Keyboard-only paths, logical focus order, visible unobscured focus, modal focus trap/return, accessible names/roles/values, visible field labels and errors, status announcements, no color-only identification, reduced motion, 200% text resize, 320px reflow excluding essential 2D document surfaces, target sizing and non-drag alternative for field operations. Test five presets, density/font/radius bounds, custom invalid examples, mobile signing, error/pending/readonly states. Verify actual PDF fixtures and typed mark glyph/embedding fidelity. Design-stage visual checks distinct from browser/assistive technology runtime tests after implementation. Existing wireframe behavior and permission boundaries unchanged.
 
-### Figma library deliverables and blocker
-Figma account discovery succeeded; multiple team plans returned. Team choice required before creation: figma (Full seat), signflow (View), goutham manigonda's team (View). Recommend figma (Full seat). No file created; no variable, component, font, artwork or screenshot evidence available. Required scope: editable primitives/semantic/component mappings, five theme modes if supported by plan (report limitations, do not fabricate), typography and effect styles, all 36 families with applicable variants and nested reuse, original wordmark exploration and paper/stroke assets, representative theme and accessibility specimen boards. No Code Connect or app code before implementation. Verify actual Figma structure and visual appearance; record file URL and node evidence. If plan limits prevent full library, report gap and seek explicit resolution, do not mark WP-0203 Done.
+### Figma library creation — partial evidence
+
+Owner selected figma workspace (Starter, Full seat). [Mudra — Imprint Design System](https://www.figma.com/design/L0qLqYoft2OU40tOVsqDNu) created successfully. File key L0qLqYoft2OU40tOVsqDNu; page 0:1, 01 — Foundations & Core. Discovery found blank file and subscribed community libraries; Mudra-specific token/style search returned no match, generic buttons not adopted as canonical design.
+
+Verified by subsequent read-only Figma inspection:
+- Primitive collection VariableCollectionId:4:2: 101 variables (90 palette colors across five presets including secondary/status, 11 dimensions).
+- Semantic collection VariableCollectionId:4:3: 18 color aliases, Light mode only.
+- Component collection VariableCollectionId:4:123: 17 initial aliases.
+- 136 total variables across three collections, partial token inventory; remaining derivations, dimensions and component aliases not completed.
+- 12 text styles: 10 application roles (Archivo Black/Inter) and Allura Regular, Dancing Script SemiBold (600). Caveat 600 was not available in returned font inventory (Regular/Bold only); no silent substitution.
+- Five editable palette specimen frames, each 310×508, bound to corresponding primitive colors, with verified text style assignments: Light 4:153, Dark 4:175, Voltage 4:197, Ultraviolet 4:219, Afterglow 4:241.
+- Three initial button main components (not full variant sets): Primary 4:263, Secondary 4:265, Destructive 4:267. Read-back verified fill/radius variable bindings, applicable stroke bindings and shared label style.
+- Actual Figma addMode response: "Limited to 1 modes only". All five palette primitives and specimen boards retained; no five-mode semantic switching. Need explicit decision on single-mode separate-theme collections/specimens versus plan with five modes; no paid upgrade authorized.
+- Structural read-back performed; no screenshot review or full visual validation yet. No application code, Code Connect, font binaries or dependencies introduced.
+
+Remaining: full 36-family library with applicable variant/state coverage and nested instances, semantic/component token completeness, typography/effect styles, editable artwork and wordmark exploration, dashboard reference fidelity, recipient overlays and actual fixture review, visual QA. Do not mark completed from partial creation. Numerical results in prior section remain unchanged.
 
 ### Review status
-Batches 01–05 individually approved; Batch 06 not ready for final approval until Figma deliverables and unresolved contrast/overlay design evidence reviewed. No new application dependencies or implementation authorized. High-fidelity screen assembly remains WP-0204; runtime behavior and actual final PDF rendering tests follow implementation.
+Batches 01–05 individually approved; Batch 06 not ready for final approval until Figma deliverables, plan limitation resolution and overlay design evidence reviewed. No new application dependencies or implementation authorized. High-fidelity screen assembly remains WP-0204; runtime behavior and actual final PDF rendering tests follow implementation.
 
 ## Non-negotiable design constraints
 Five immutable built-ins incl Light/Dark; System preference not sixth. Guest/public Light. Three saved custom themes/account. Theme Studio isolated, explicit Save/Save & Apply, bounded opaque six-digit hex and curated typography/density/shadows, no arbitrary CSS/fonts or per-component overrides. Relevant contrast checks normal text 4.5:1, large text 3:1, relevant non-text 3:1 with exceptions; labels/icons and visible focus. No certification claim. Original PDF, field geometry, recipient identity semantics and signature ink independent of app theme. Preserve all 65 wireframe decisions. Final tokens and Figma artifacts not yet created.
