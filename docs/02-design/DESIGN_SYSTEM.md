@@ -2,7 +2,7 @@
 
 - ID: DOC-012
 - Work package: WP-0203
-- Revision: v0.13
+- Revision: v0.14
 - Approval: Proposed — Batches 01–05 approved; Batch 06 accessibility and Figma library review in progress
 - Execution: In progress
 - Accountable role: Product owner
@@ -452,6 +452,20 @@ Ten additional editable main components created, with fill bindings verified by 
 | CMP-31 Signing navigator (initial visual specimen) | 7:115 |
 
 Empty state and signing navigator each contain one verified nested button instance. Five CMP-26 Action required main components created and verified for semantic accent fill, radius, spacing and padding bindings: Light 7:120, Dark 7:125, Voltage 7:130, Ultraviolet 7:135, Afterglow 7:140. These are 300×192 editable base specimens without the final artwork. They demonstrate separate-collection binding, not full theme variants or the approved dashboard composition. Total 18 main components across ten distinct inventory families represented (including original CMP-03); representation does not imply family completion. Five initial palette frames and 12 styles retained. No final component set or complete family coverage claimed. Screenshot-based QA, full variants, remaining aliases, assets, typography/effects, document fixtures and full library remain outstanding. No application code or dependencies introduced.
+
+### Core/shared continuation — editable specimens and visual review
+
+Added 20 main components to existing file/page (no deletion of earlier assets). All new main components returned fill-variable bindings. IDs:
+- CMP-08 Checkbox 9:4/9:8/9:13; actual set 10:93 (Unchecked/Checked/Mixed).
+- CMP-09 Radio 9:18/9:22; actual set 10:94 (Unselected/Selected).
+- CMP-10 Switch 9:26/9:31; actual set 10:95 (Off/On).
+- CMP-11 Date input 9:36; CMP-12 Hex control 9:40, slider 9:45.
+- CMP-13 Tabs 9:50; CMP-14 Navigation item 9:55; CMP-15 Stepper 9:57.
+- CMP-17 Status 9:60; CMP-18 Document row 9:62; CMP-19 Filter toolbar 9:66.
+- CMP-20 Menu 9:72; CMP-21 Confirmation dialog 9:76 (two nested existing button instances).
+- CMP-22 Warning 9:83 and Info 9:86.
+
+Existing 18 main components and five palette boards confirmed present before grouping; grouping retains seven main component IDs and review instances. Total 38 main components including variant children, 3 new component sets, 23 distinct inventory families represented (not completed); variables 208 and text styles 12 unchanged by these operations. Review frame [Core controls and shared patterns](https://www.figma.com/design/L0qLqYoft2OU40tOVsqDNu?node-id=9-89) is 1120×1262, 32 instances including nested reuse. Actual Figma screenshot inspected at native dimensions. Observed incorrect full-width active tab underline and slider position; corrected to 43px active underline and 95px left thumb offset for 8px within 4–16 range; second screenshot verified visible corrections, readable text and no evident clipping in sampled board. Board remains a Light-only specimen, not all-theme/full-state visual coverage. Widths of specimen cards vary; spacing and layout are preliminary. Stepper, date, select, search, menu, tabs, navigation and dialog specimens are not full approved component variants/functional controls. Missing button state/size variants, complete form variants, focus, disabled/loading, feedback icons and full component-family coverage remain outstanding; no runtime accessibility claim. No changes to palette values, application code or dependencies. WP-0203 remains In progress.
 
 ### Review status
 Batches 01–05 individually approved; Batch 06 not ready for final approval until Figma deliverables, free-plan binding approach and overlay design evidence reviewed. No new application dependencies or implementation authorized. High-fidelity screen assembly remains WP-0204; runtime behavior and actual final PDF rendering tests follow implementation.
