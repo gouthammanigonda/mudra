@@ -3,15 +3,15 @@
 - ID: DOC-011
 - Work package: WP-0202
 - Revision: v0.13
-- Approval: Proposed — All six batches approved; consolidated WP-0202 approval pending
-- Execution: In review
+- Approval: Approved — product owner, exact revision v0.13, 2026-12-01 IST (2026-11-30 UTC); all six batches, 65 selections, 26 screen records, validation and deferred decisions accepted
+- Execution: Done
 - Accountable role: Product owner
 - Updated: 2026-12-01 (IST)
 - Canonical location: docs/02-design/WIREFRAMES.md
 - Governing baseline: [DOC-010 User Flows and Sitemap v0.2](USER_FLOWS_AND_SITEMAP.md), [DOC-008 Business Rules v0.11](../01-product/BUSINESS_RULES.md), [DOC-009 PRD v0.2](../01-product/PRD.md), approved.
 
 ## Purpose and boundaries
-Define low-fidelity layout, information hierarchy, controls, navigation and screen states before visual design. Wireframes are not application code, final colors, fonts, tokens or approved implementation contracts. Existing UI IDs remain canonical in DOC-010; this document will link to them rather than create duplicate screen identities. Batch approvals govern selected layouts and interactions; unselected historical alternatives are not authoritative. Consolidated exit approval remains pending.
+Define low-fidelity layout, information hierarchy, controls, navigation and screen states before visual design. Wireframes are not application code, final colors, fonts, tokens or approved implementation contracts. Existing UI IDs remain canonical in DOC-010; this document will link to them rather than create duplicate screen identities. Batch approvals govern selected layouts and interactions; unselected historical alternatives are not authoritative. Consolidated exit approval recorded.
 
 ## Review batches (approved individually)
 | Batch | Scope | Related screen IDs |
@@ -23,7 +23,7 @@ Define low-fidelity layout, information hierarchy, controls, navigation and scre
 | 05 | Recipient access, signing, viewing and feedback | UI-016–021, UI-025 |
 | 06 | Appearance, Theme Studio, showcase and shared states | UI-022–024, UI-026 |
 
-Every screen/surface is covered; shell decisions apply across relevant batches. Responsive and error/empty/loading states reviewed with each screen. All six batches approved; consolidated WP-0202 exit review is current.
+Every screen/surface is covered; shell decisions apply across relevant batches. Responsive and error/empty/loading states reviewed with each screen. All six batches and consolidated WP-0202 approved.
 
 <a id="shell"></a>
 ## Batch 01 — Registered application shell (approved)
@@ -631,7 +631,7 @@ Product owner submitted selections on 2026-11-30 UTC against DOC-011 v0.11; rema
 | Developer component showcase | Category catalog and interactive component detail |
 | Shared feedback components | Proposed contextual errors, loading, skeletons and confirmed success |
 
-All previously approved theme scope, accessibility, persistence, isolation, slot limit, validation and reset/delete safeguards remain binding. For duplication, the source base and copied tokens are retained; the contextual dialog confirms the base and collects the new unique name, not a silent change of base. System is not a sixth preset or editable base. Preview consumes no saved slot and cannot mutate the active theme without explicit action; active-theme token edits require Save & Apply. Lightweight application reset does not remove custom themes; custom theme deletion still requires confirmation. Distinctive Figma visual direction remains applicable. Exact visual system, additional preset identities, token bounds, fonts, contrast matrix, component inventory, Figma artifacts and technical contracts remain deferred. No implementation or new dependency authorized. Batch 06 approval recorded; consolidated WP-0202 exit review follows.
+All previously approved theme scope, accessibility, persistence, isolation, slot limit, validation and reset/delete safeguards remain binding. For duplication, the source base and copied tokens are retained; the contextual dialog confirms the base and collects the new unique name, not a silent change of base. System is not a sixth preset or editable base. Preview consumes no saved slot and cannot mutate the active theme without explicit action; active-theme token edits require Save & Apply. Lightweight application reset does not remove custom themes; custom theme deletion still requires confirmation. Distinctive Figma visual direction remains applicable. Exact visual system, additional preset identities, token bounds, fonts, contrast matrix, component inventory, Figma artifacts and technical contracts remain deferred. No implementation or new dependency authorized. Batch 06 and consolidated WP-0202 approval recorded.
 
 ## Consolidated review — v0.13
 All six batches individually approved; 65 selected decisions recorded, plus cross-application distinctive contemporary portfolio-quality Figma direction. No changes to approved selections in this consolidation.
@@ -651,3 +651,5 @@ Deferred to WP-0203/0204/0205: visual concepts, identity, five preset palettes, 
 
 ## Exit criteria
 Approve Batch 01 shell layout and navigation before dependent wireframes. Complete all six batches, cover all 26 UI records and their applicable failure/responsive states, and obtain consolidated WP-0202 approval. No application implementation authorized.
+
+Exit approval: product owner approved exact DOC-011 v0.13 on 2026-12-01 IST (2026-11-30 UTC), including all six batches, 65 choices, 26 screen records, validation evidence and documented deferred decisions. WP-0202 Done; WP-0203 next. Approval metadata only; no selected interaction changed.
