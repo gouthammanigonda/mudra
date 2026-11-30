@@ -3,8 +3,8 @@
 - ID: DOC-010
 - Work package: WP-0201
 - Revision: v0.2
-- Approval: Proposed — owner selections recorded; formal WP-0201 approval pending
-- Execution: In review
+- Approval: Approved — product owner, exact revision v0.2, 2026-12-01 IST (2026-11-30 UTC; conversation); all 26 screen/surface records, 10 journeys and nine selections; main application navigation expressly deferred to WP-0202.
+- Execution: Done
 - Accountable role: Product owner
 - Updated: 2026-12-01 (IST)
 - Canonical location: docs/02-design/USER_FLOWS_AND_SITEMAP.md
@@ -13,7 +13,7 @@
 ## Scope
 Information architecture and user journeys only. Screen IDs include full pages, contextual views and shared states; not every ID is a separate route or page. Route strings are conceptual navigation labels, not API contracts or approved implementation paths; accessRef/token handling and secure URL strategy deferred. No wireframe, visual style, dependency or application code approved here. Canonical business rules govern every interaction.
 
-## Sitemap (proposed)
+## Sitemap (approved, subject to explicit deferrals)
 ```text
 Mudra
 ├── Public account access
@@ -39,14 +39,14 @@ Mudra
 └── Contextual unavailable and shared feedback states
 ```
 
-## Navigation and access rules (proposed design)
+## Navigation and access rules (approved, subject to explicit deferrals)
 - Registered shell: Dashboard, Documents, document creation and account settings remain required destinations. Main navigation organization, primary action placement, sidebar/topbar and account-menu layout are explicitly deferred to WP-0202 wireframes for owner review; the sitemap is a functional inventory, not a finalized navigation menu. Appearance remains inside Settings. Unverified account cannot initiate; follow REQ-001 restricted account actions. Dashboard/document data only when authorized; guest never enters owner shell.
 - Owner details and recipient workspace remain distinct, even for same owner-as-signer. Received entry resolves assigned role/state instead of opening management details. All list deduplicates owner+recipient record; owner management action and own signing action remain distinguishable.
 - Preparation uses four numbered steps; review is a contextual checkpoint before activation, not a fifth step. Before activation, back navigation may edit saved configuration. Self-only Step 4 replaces email composition; validate title before entering signing and lock at explicit transition. Owner plus any external recipient uses normal send. Save/exit does not send; leaving editor clears session history only. Resume returns to last valid preparation step, with ability to navigate earlier unlocked steps; exact resume marker persistence deferred.
 - Recipient workspace uses minimal document context, page/zoom controls, progress and own fields; guest no settings/dashboard; registered personal theme vs guest Light. Submitted and finalizing states read-only per rules; cancelled/expired/invalid links safe unavailable. Completed final access only; no unfinished PDF download. Guest link possession is not proof of intended signer identity.
 - Mobile auth/management/sign/view supported; preparation desktop-first, show guidance to use a larger screen rather than silently breaking controls. Exact breakpoint and keyboard/focus behavior in wireframes/design system. No new full mobile editor scope.
 
-## Screen inventory (proposed)
+## Screen inventory (approved, subject to explicit deferrals)
 <a id="ui-001"></a>
 ### UI-001 — Sign in
 - Context/roles: Public
@@ -229,7 +229,7 @@ Mudra
 - Requirements: [REQ-005](../01-product/BUSINESS_RULES.md#req-005), [REQ-013](../01-product/BUSINESS_RULES.md#req-013), [REQ-017](../01-product/BUSINESS_RULES.md#req-017), [REQ-019](../01-product/BUSINESS_RULES.md#req-019), [REQ-020](../01-product/BUSINESS_RULES.md#req-020), [REQ-023](../01-product/BUSINESS_RULES.md#req-023), [REQ-026](../01-product/BUSINESS_RULES.md#req-026)
 - Behavior/states: Accessible feedback, safe retry, no fake saved/submitted/completed status; responsive and keyboard use.
 
-## User journeys (proposed)
+## User journeys (approved, subject to explicit deferrals)
 <a id="flow-001"></a>
 ### FLOW-001 — Account registration and access
 - Screens: [UI-001](#ui-001), [UI-002](#ui-002), [UI-003](#ui-003), [UI-004](#ui-004), [UI-005](#ui-005), [UI-006](#ui-006), [UI-009](#ui-009), [UI-025](#ui-025)
@@ -291,7 +291,7 @@ Mudra
 - Journey: Design reusable components with loading/empty/error/disabled/focus states, responsive auth/management and mobile signing/viewing; desktop-first preparation with small-screen guidance rather than full mobile editor; theme never changes PDF content/ink/coordinates.
 
 ## Owner selections recorded (2026-12-01 IST)
-Selections submitted by product owner (2026-11-30 UTC) against DOC-010 v0.1; remaining screen inventory, sitemap and user journeys accepted for formal WP-0201 review, subject to these selections. No additional requirements.
+Selections submitted by product owner (2026-11-30 UTC) against DOC-010 v0.1; remaining screen inventory, sitemap and user journeys approved by product owner in exact revision v0.2, subject to these selections. No additional requirements.
 
 | Decision | Selected behavior |
 |---|---|

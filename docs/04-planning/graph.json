@@ -841,6 +841,12 @@
       "title": "Shared components and responsive states",
       "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
       "anchor": "flow-010"
+    },
+    {
+      "id": "DOC-011",
+      "type": "document",
+      "title": "Wireframes",
+      "path": "docs/02-design/WIREFRAMES.md"
     }
   ],
   "edges": [
@@ -3402,6 +3408,51 @@
     {
       "from": "FLOW-010",
       "to": "REQ-026",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0202",
+      "to": "DOC-011",
+      "type": "contains"
+    },
+    {
+      "from": "DOC-011",
+      "to": "DOC-010",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-011",
+      "to": "DOC-008",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-011",
+      "to": "DOC-009",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-011",
+      "to": "UI-006",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-011",
+      "to": "UI-007",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-011",
+      "to": "UI-008",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-011",
+      "to": "UI-009",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-011",
+      "to": "UI-022",
       "type": "relates_to"
     }
   ]
