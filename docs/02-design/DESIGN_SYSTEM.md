@@ -2,8 +2,8 @@
 
 - ID: DOC-012
 - Work package: WP-0203
-- Revision: v0.5
-- Approval: Proposed — Batches 01–02 approved; Batch 03 typography and layout foundations review pending
+- Revision: v0.6
+- Approval: Proposed — Batches 01–02 approved; Batch 03 owner selections recorded; formal approval pending
 - Execution: In progress
 - Accountable role: Product owner
 - Updated: 2026-12-01 (IST)
@@ -11,7 +11,7 @@
 - Governing: [DOC-011 Wireframes v0.13](WIREFRAMES.md), [DOC-010 User Flows](USER_FLOWS_AND_SITEMAP.md), [DOC-008 Business Rules](../01-product/BUSINESS_RULES.md#req-023), [DOC-009 PRD](../01-product/PRD.md), approved.
 
 ## Objective
-Establish distinctive, contemporary, portfolio-quality visual identity, not a generic Ant Design template or visual clone of HelloSign. Preserve approved wireframe structure and permissions. Use Ant Design under a reusable Mudra component layer. No implementation before G2/G3. Core palettes approved in Batch 02; exact fonts and logo artwork remain pending.
+Establish distinctive, contemporary, portfolio-quality visual identity, not a generic Ant Design template or visual clone of HelloSign. Preserve approved wireframe structure and permissions. Use Ant Design under a reusable Mudra component layer. No implementation before G2/G3. Core palettes approved in Batch 02; font family selections recorded in Batch 03, formal approval pending; logo artwork and exact font assets remain pending.
 
 ## Review sequence
 1. Visual identity and art direction: compare concepts on the same approved dashboard/auth/editor layouts; select brand personality, wordmark/mark direction and illustration language.
@@ -126,12 +126,12 @@ Reference is visual, not a scope or wireframe change. Preserve all 65 approved i
 
 All nine core role values for all five presets and status pairs are retained exactly from v0.3; all 80 prior numerical contrast checks remain applicable to those unchanged pairs. Full derived-state/component/recipient contrast validation remains pending. Batch 02 approval recorded; typography/layout foundations review follows.
 
-## Batch 03 — Typography and layout foundations (proposed)
+## Batch 03 — Typography and layout foundations (owner selections recorded; approval pending)
 
-### Typography candidates
-Recommended A: Archivo Black (display, its single regular face is intrinsically heavy) + Inter (functional UI, weights 400/500/600/700). Alternative B: Inter alone (900 display, 400–700 UI); closer to a single-family system and lower font payload but less distinctive. No serif default; preserve heavy tight-tracked sans-serif appearance from selected five dashboard boards. Candidate family license sources checked 2026-12-01: [Archivo Black OFL](https://github.com/google/fonts/blob/main/ofl/archivoblack/OFL.txt), [Inter OFL](https://github.com/google/fonts/blob/main/ofl/inter/OFL.txt). Both SIL OFL 1.1; retain copyright/license notices when distributing, verify exact font binary/version and glyph coverage before implementation. No font files added or downloaded into repository. Actual rendered type comparison in Figma pending; conceptual SVG did not specify exact family.
+### Selected typography
+Archivo Black (display, its single regular face is intrinsically heavy) + Inter (functional UI, weights 400/500/600/700). Inter-only was a historical alternative and is not selected. No serif default; preserve heavy tight-tracked sans-serif appearance from selected five dashboard boards. Candidate family license sources checked 2026-12-01: [Archivo Black OFL](https://github.com/google/fonts/blob/main/ofl/archivoblack/OFL.txt), [Inter OFL](https://github.com/google/fonts/blob/main/ofl/inter/OFL.txt). Both SIL OFL 1.1; retain copyright/license notices when distributing, verify exact font binary/version and glyph coverage before implementation. No font files added or downloaded into repository. Actual rendered type comparison in Figma pending; conceptual SVG did not specify exact family.
 
-### Proposed type scale (CSS px at default scale; size / line height / weight)
+### Selected type scale (CSS px at default scale; size / line height / weight)
 | Role | Size / line height | Family / weight | Tracking |
 |---|---|---|---|
 | Brand/auth hero | 48/52 desktop; 36/42 mobile | Display face | -0.035em |
@@ -146,7 +146,7 @@ Recommended A: Archivo Black (display, its single regular face is intrinsically 
 | Compact metadata | 12/18 | UI 500 | 0 |
 | Editorial eyebrow | 12/18 | UI 600 | 0.08em |
 
-Display face means Archivo Black regular in A, Inter 900 in B. No fake font weight. Use relative units for rendered text; line height flexible and user zoom/text spacing must not clip; tabular numerals where supported for counts and dates. Essential information not smaller than 12px default. Long names wrap or use accessible full text, not destructive truncation. Theme Studio supported family choices proposed Inter and system sans-serif for UI, with curated weights and bounded font size ranges defined Batch 04; fixed brand wordmark and signature appearance independent. Display geometry can adapt to custom scale; no arbitrary font upload. Fallback glyph coverage for international names; verify shaping and final PDF separately.
+Display face means Archivo Black regular; UI face means Inter. No fake font weight. Use relative units for rendered text; line height flexible and user zoom/text spacing must not clip; tabular numerals where supported for counts and dates. Essential information not smaller than 12px default. Long names wrap or use accessible full text, not destructive truncation. Theme Studio supported family choices proposed Inter and system sans-serif for UI, with curated weights and bounded font size ranges defined Batch 04; fixed brand wordmark and signature appearance independent. Display geometry can adapt to custom scale; no arbitrary font upload. Fallback glyph coverage for international names; verify shaping and final PDF separately.
 
 ### Signature styles (three distinct options)
 Allura regular (flowing formal), Dancing Script 600 (lively joined handwriting), Caveat 600 (casual handwritten). Candidate sources: [Allura OFL](https://github.com/google/fonts/blob/main/ofl/allura/OFL.txt), [Dancing Script OFL](https://github.com/google/fonts/blob/main/ofl/dancingscript/OFL.txt), [Caveat license](https://github.com/googlefonts/caveat). OFL families; verify actual font files and glyph coverage, preserve notices. Typed mark preview must match final embedded appearance; no silent substitution with a different font. If selected style cannot represent entered characters, explain and offer supported style or Draw/Upload. Same three choices for initials and signatures, separate marks. Black/blue ink independent of theme, uploaded marks unchanged. Exact embedding strategy deferred to System Design.
@@ -163,18 +163,23 @@ Proposed viewport bands: 320–767 mobile, 768–1023 tablet, 1024–1279 compac
 ### PDF field sizing boundary
 Propose initial logical PDF sizes in points for design review: Signature 144×48, Initials 72×36, Name/Email/Text 144×24, Date 96×24, Checkbox/Radio 16×16. Candidate minimums Signature 72×24, Initials 36×18, text-like 48×18 (Date 72×18), checkbox/radio 12×12. Must be within actual page bounds; reject impossible placement with guidance, do not distort document. Exact sizing and legibility thresholds require PDF fixtures/coordinate architecture and field-specific validation later; values are proposals, not approved API or storage contracts. Target on-screen affordances independent of zoom/points, keyboard and field list alternatives for small fields. No theme scaling of document coordinates. Long values cannot be silently clipped or made illegible.
 
-### Owner review choices
-1. Typography pairing A Archivo Black + Inter vs B Inter-only.
-2. Proposed type scale and tight display tracking vs targeted revisions.
-3. Three signature fonts Allura, Dancing Script, Caveat vs alternate licensed styles.
-4. 4px spacing grid and proposed scale.
-5. Compact/Default/Comfortable density sizes and mobile target policy.
-6. Rounded geometry, border/focus and curated shadow presets.
-7. Responsive bands and workspace dimensions.
-8. Motion timings and reduced-motion behavior.
-9. Candidate PDF field sizing and independent hit-target policy; exact technical validation deferred.
+### Owner selections recorded (2026-12-01 IST)
 
-No palettes or approved interactions changed. All measurements and font choices are design proposals awaiting selections and approval. No editable Figma file, font binaries, application code or dependency introduced.
+Owner selections received against DOC-012 v0.5 on 2026-12-01 IST (2026-11-30 UTC); remaining proposed typography/layout foundations accepted subject to these selections. No additional requirements. Formal Batch 03 approval pending.
+
+| Decision | Selected behavior |
+|---|---|
+| Typography pairing | Archivo Black + Inter |
+| Typography scale | Accept proposed type scale and tight display tracking |
+| Signature fonts | Allura, Dancing Script and Caveat |
+| Spacing system | 4px base grid and proposed spacing scale |
+| Component density | Compact / Default / Comfortable and mobile target policy |
+| Shape and elevation | Proposed radius, borders, focus rings and shadows |
+| Responsive foundations | Proposed breakpoints and workspace dimensions |
+| Motion | 120 / 180 / 240ms and reduced-motion behavior |
+| PDF field sizing | Accept provisional field sizes and independent hit targets |
+
+The preceding values and interaction guidelines are selected design foundations, pending formal approval, not finalized implementation contracts. Preserve the five dashboard reference studies, approved Imprint visual identity, nine core palette roles per preset, semantic status colors, and all 65 wireframe decisions. Archivo Black is used at its actual regular face, not a synthesized weight 900. Exact font binaries/version, licensed distribution notices, glyph coverage and typed-signature embedding must be verified later. Theme Studio allowed values and derivation rules remain Batch 04 decisions. Mobile 44×44 CSS px interaction target policy is independent of PDF logical points, with accessible alternate controls for constrained document overlays. PDF dimensions remain provisional pending actual document fixtures and legibility/coordinate validation; no storage or API contract is approved. Responsive width and motion values are design targets, not tested behavior. No new Figma artifact, font binaries, application code or dependency introduced.
 
 ## Non-negotiable design constraints
 Five immutable built-ins incl Light/Dark; System preference not sixth. Guest/public Light. Three saved custom themes/account. Theme Studio isolated, explicit Save/Save & Apply, bounded opaque six-digit hex and curated typography/density/shadows, no arbitrary CSS/fonts or per-component overrides. Relevant contrast checks normal text 4.5:1, large text 3:1, relevant non-text 3:1 with exceptions; labels/icons and visible focus. No certification claim. Original PDF, field geometry, recipient identity semantics and signature ink independent of app theme. Preserve all 65 wireframe decisions. Final tokens and Figma artifacts not yet created.
