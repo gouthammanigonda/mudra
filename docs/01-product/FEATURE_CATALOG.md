@@ -2,7 +2,7 @@
 
 - ID: DOC-007
 - Work package: WP-0102
-- Revision: v0.9
+- Revision: v0.10
 - Approval: Proposed; owner review pending
 - Execution: In review
 - Accountable role: Product owner
@@ -11,7 +11,7 @@
 - Governing vision: [DOC-006 v0.3](PRODUCT_VISION.md), approved.
 
 ## Scope and reading rules
-Module 01 (FEAT-001 and FEAT-002) is approved by the product owner on 2026-11-29 UTC / 2026-11-30 IST, based on v0.2 functional requirements plus the explicit Better Auth decision recorded in v0.3. Module 02 (FEAT-003–007) is approved by the product owner on 2026-11-30 IST (2026-11-29 UTC), based on v0.4 selected requirements and the explicit Option A owner-signing decision recorded in v0.5. Proposed details and open rules remain subject to later review. Module 03 (FEAT-008/009), including the explicit signing submission and recipient privacy interpretations, and the optional AI-assisted field placement amendment to Module 02 (FEAT-005) are approved by the product owner on 2026-11-30 IST (2026-11-30 UTC), based on v0.6. The AI provider, cost and technical architecture are deferred to System Design. Module 04 (FEAT-010–012) selected requirements are approved by the product owner on 2026-11-30 IST (2026-11-30 UTC), based on v0.8. Proposed supporting rules and open details remain subject to later review. Module 05 and the consolidated catalog remain proposed. Detailed security rules and configuration still require later review.
+Module 01 (FEAT-001 and FEAT-002) is approved by the product owner on 2026-11-29 UTC / 2026-11-30 IST, based on v0.2 functional requirements plus the explicit Better Auth decision recorded in v0.3. Module 02 (FEAT-003–007) is approved by the product owner on 2026-11-30 IST (2026-11-29 UTC), based on v0.4 selected requirements and the explicit Option A owner-signing decision recorded in v0.5. Proposed details and open rules remain subject to later review. Module 03 (FEAT-008/009), including the explicit signing submission and recipient privacy interpretations, and the optional AI-assisted field placement amendment to Module 02 (FEAT-005) are approved by the product owner on 2026-11-30 IST (2026-11-30 UTC), based on v0.6. The AI provider, cost and technical architecture are deferred to System Design. Module 04 (FEAT-010–012) selected requirements are approved by the product owner on 2026-11-30 IST (2026-11-30 UTC), based on v0.8. Proposed supporting rules and open details remain subject to later review. Module 05 owner selections are recorded in v0.10, pending explicit module approval; the consolidated catalog also remains pending approval. Detailed security rules and configuration still require later review.
 
 The approved vision fixes the audience, owner-only model, self/request signing, signer/viewer access, document status/logs, and default/custom themes. Details marked proposed or TBD are not approved. All catalog priorities are provisional. The catalog groups related records in one file rather than creating unnecessary files. Dependencies below describe conceptual relationships, not implementation scheduling; exact scheduling follows architecture. Final acceptance criteria follow WP-0103 and WP-0104.
 
@@ -173,7 +173,13 @@ The approved vision fixes the audience, owner-only model, self/request signing, 
 
 - Priority: P1 (proposed)
 - Approval: Proposed specification
-- Scope and behavior: Proposed frontend foundation: reusable accessible components, semantic design tokens, responsive layouts and documented component states.
+- Scope and behavior: Owner-selected requirements pending Module 05 approval: centralized design tokens with primitive, semantic and component token hierarchy; reusable UI components; component variants, sizes and states; shared typography components; consistent loading, empty and error states; developer component showcase; component documentation; dark-mode compatible components; accessibility and keyboard navigation.
+- Selected UI library direction pending approval: Ant Design with a Mudra-specific design system layer. Storybook is a proposed developer showcase tool, to be finalized during System Design; no Storybook dependency approved or installed.
+- Responsive scope: responsive authentication and document management; mobile-friendly signing and viewing; desktop-first PDF preparation editor. Full mobile PDF preparation editor is excluded/deferred. Preserve original PDF appearance across themes.
+- Accessibility scope: theme contrast validation and prevention of applying inaccessible color combinations; keyboard navigation and accessible component states. Proposed verification target: relevant WCAG AA criteria, with exact checks and exceptions to be specified during design and Business Rules; no compliance certification claim.
+- Proposed supporting rules: shared components consume centralized tokens rather than arbitrary screen-specific styling; semantic status meaning, recipient assignment colors, signature ink and PDF coordinates remain independent of arbitrary theme changes; preserve document content and usable layouts.
+- Open: exact token taxonomy/naming, component inventory/APIs/variants, fonts, breakpoints, accessibility criteria, Ant Design version and adapter strategy, Storybook decision and test tooling.
+- Review checks: shared tokens propagate consistently across representative screens and component states; keyboard navigation, accessible feedback, responsive signing/viewing, and stable PDF rendering across themes.
 - Related features: None identified yet
 - Verification intent: demonstrate the described behavior and relevant failure/permission states after detailed criteria are approved.
 
@@ -182,7 +188,11 @@ The approved vision fixes the audience, owner-only model, self/request signing, 
 
 - Priority: P1 (proposed)
 - Approval: Proposed specification
-- Scope and behavior: Provide default theme presets. Proposed: light, dark and possibly one additional preset; number, palette and coverage TBD.
+- Scope and behavior: Owner-selected requirements pending Module 05 approval: exactly five built-in theme presets including Light and Dark; three additional presets to be designed during UI/UX Design. Follow operating system appearance, instant theme switching, persist selected theme, reset to default theme.
+- Recipient theme scope: personal theme for registered users (owner, signer or viewer); Mudra default theme for guest signers/viewers. Do not impose the owner's personal theme on recipients. Preserve original PDF appearance across themes.
+- Proposed supporting rules: built-in presets remain immutable; customization starts from a copy, not an overwrite of the preset. System appearance is a preference mode rather than a sixth built-in theme; proposed mapping to Light/Dark. Public authentication screen preference and guest default selection remain open.
+- Open: exact five preset names/palettes, default preset, system appearance resolution, public authentication theme behavior, initial-loading fallback and cache synchronization rules.
+- Review checks: switch among five built-in presets, follow system appearance, restore selected preference across sessions, reset to default, and enforce personal/guest scope.
 - Related features: FEAT-013
 - Verification intent: demonstrate the described behavior and relevant failure/permission states after detailed criteria are approved.
 
@@ -191,7 +201,13 @@ The approved vision fixes the audience, owner-only model, self/request signing, 
 
 - Priority: P1 (proposed)
 - Approval: Proposed specification
-- Scope and behavior: Provide customizable theme. Proposed: live preview, editable color/typography/radius tokens, save/apply/reset; persistence, validation and import/export TBD.
+- Scope and behavior: Owner-selected requirements pending Module 05 approval: controlled customization of primary/secondary/accent colors; background/surface colors; text/border colors; success/warning/error/info colors; font family, font size and supported weights; border radius; spacing/component density; shadow presets. Validate contrast and prevent applying inaccessible color combinations.
+- Theme Studio and management: live component preview, sample dashboard and form preview, create custom theme from preset, save and apply custom theme, edit and rename, duplicate, delete, reset unsaved changes, reset to base preset, and multiple saved custom themes. Limit: three saved custom themes per registered user; built-in presets are separate from this limit.
+- Import/export and persistence: export theme as JSON, import theme from JSON, validate imported theme schema, preview imported theme before saving, theme configuration versioning, backend persistence, browser caching and cross-device theme synchronization.
+- Excluded/deferred: individual component token overrides, custom font upload, arbitrary CSS customization, undo/redo theme changes, public theme marketplace, direct theme sharing links.
+- Proposed supporting rules: validate allowlisted token keys/types/ranges and contrast on both applicable save/apply/import paths; reject arbitrary executable content; isolate theme preferences to their account. Preview remains separate from active theme until apply. Create/duplicate/import must respect the three-theme limit, including server-side enforcement; proposed behavior is to reject saving a fourth theme until a slot is available. Deleting an active custom theme requires a safe fallback (exact rule TBD). Reset unsaved changes restores last saved values; reset to base preset restores preset values within the custom draft. These operational details remain proposed.
+- Open: exact editable token values/ranges, supported fonts/weights/shadows, contrast pair matrix, theme name rules, JSON schema/version migration, save/apply/reset semantics, active-theme deletion fallback, import conflict behavior, cross-device synchronization/conflict resolution and cache invalidation; exact storage architecture deferred to System Design.
+- Review checks: create/edit/rename/duplicate/delete up to three custom themes, preview and apply safely, reset behavior, JSON round-trip and malformed/inaccessible import rejection, account isolation, persistence/cross-device recovery, no arbitrary overrides and stable PDF content.
 - Related features: FEAT-014
 - Verification intent: demonstrate the described behavior and relevant failure/permission states after detailed criteria are approved.
 
@@ -204,6 +220,6 @@ Owner-only document management; no platform admin, team workspaces, billing, sub
 3. PDF editor: Module 02 and optional AI-assisted field detection/placement amendment approved in FEAT-005; provider, cost and technical architecture deferred to System Design. Detailed behavior remains for Business Rules and design.
 4. Signing/viewing: Module 03 approved, including explicit submission without separate consent UI and privacy of other signers' values until finalization.
 5. Document management: owner selections recorded in FEAT-010–012; automatic backend finalization, single merged final PDF, original-plus-placeholders owner preview until finalization, listing/actions/lifecycle/log scope. Module 04 approved.
-6. Theme engine: default presets, editable values, preview, save/reset, import/export, theme scope and persistence.
+6. Theme engine: owner selections recorded in FEAT-013–015; Ant Design with Mudra design system layer, Storybook proposed, five built-in themes, three custom themes per user, controlled tokens, Theme Studio, JSON import/export, persistence and personal/guest scope. Module 05 approval pending.
 
-Modules 01–04 selected requirements, including the Module 02 AI amendment, are approved; Module 05 and other proposed details remain unapproved. Resolve detailed behavior and exclusions with the owner, then record the approved revision before proceeding to WP-0103. Detailed API, database, remaining library choices and screen designs are deferred.
+Modules 01–04 selected requirements, including the Module 02 AI amendment, are approved; Module 05 selected requirements and UI library direction await approval, and other proposed details remain unapproved. Resolve detailed behavior and exclusions with the owner, then record the approved revision before proceeding to WP-0103. Detailed API, database, remaining library choices and screen designs are deferred.
