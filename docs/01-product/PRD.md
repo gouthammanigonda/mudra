@@ -2,13 +2,13 @@
 
 - ID: DOC-009
 - Work package: WP-0104
-- Revision: v0.1
+- Revision: v0.2
 - Approval: Proposed — owner review pending
 - Execution: In review
 - Accountable role: Product owner
 - Updated: 2026-12-01 (IST)
 - Canonical location: docs/01-product/PRD.md
-- Governing baseline: [DOC-006 Product Vision](PRODUCT_VISION.md), [DOC-007 Feature Catalog v0.11](FEATURE_CATALOG.md), [DOC-008 Business Rules v0.10](BUSINESS_RULES.md), all approved.
+- Governing baseline: [DOC-006 Product Vision](PRODUCT_VISION.md), [DOC-007 Feature Catalog v0.12](FEATURE_CATALOG.md), [DOC-008 Business Rules v0.11](BUSINESS_RULES.md), all approved.
 
 ## Purpose and scope
 This PRD is the acceptance and priority layer over the approved baseline, not a replacement for its detailed rules. All 15 features and 26 requirements remain in scope. Criteria below are proposed observable verification scenarios, not executed tests. Where a value is deferred, the relevant design/architecture decision must be approved before implementation and tests finalized. No new feature or dependency approved here.
@@ -24,9 +24,9 @@ P0 = release-blocking authorization, privacy, data integrity, accessibility vali
 | [REQ-002](BUSINESS_RULES.md#req-002) | P0 | Using owner, signer, viewer, unrelated account and guest fixtures, attempt each document/file/field/action; deny unauthorized access server-side, including changed IDs; other signer values never appear in responses before finalization; owner-as-signer sees own values only in signing context. |
 | [REQ-003](BUSINESS_RULES.md#req-003) | P0 | Test link at just before and at 7-day expiry, request at 14 days, resend revocation including derived sessions, final read-only link and reissue; verify no signing after deadline, no cross-recipient access and verified account access independent of expired guest link within allowed state. |
 | [REQ-004](BUSINESS_RULES.md#req-004) | P1 | Accept valid PDFs totaling at most 25,000,000 bytes, 10 files and 50 pages; reject one-over boundaries, corrupt/encrypted/non-PDF/unsafe input; preserve successful uploads on failure, support progress/cancel/retry/reorder and duplicate warning. |
-| [REQ-005](BUSINESS_RULES.md#req-005) | P1 | Save after first valid upload; after 2s idle autosave latest meaningful edits and restore confirmed revision/history on reopen; simulate save failure and stale revision; reorder preserves page references; removal confirms and removes fields; sent configuration immutable. |
+| [REQ-005](BUSINESS_RULES.md#req-005) | P1 | Save after first valid upload; after 2s idle autosave latest meaningful edits and restore confirmed field configuration on reopen with empty undo/redo history; simulate save failure and stale revision; reorder preserves page references; removal confirms and removes fields; sent configuration immutable. |
 | [REQ-006](BUSINESS_RULES.md#req-006) | P1 | Configure up to 10 unique recipients, including owner; reject duplicate normalized emails, viewer assignments and missing required signing mark; remove/change signer only after explicit reassign/remove; owner control adds once. |
-| [REQ-007](BUSINESS_RULES.md#req-007) | P1 | Exercise all eight field types, move/resize four corners, cross-page moves, bounds, zoom, multi-select, copy/paste/duplicate/delete, shortcuts, text fitting, required defaults, radio groups, overlap warning/send block; restore 50-operation undo/redo timeline and position after reload, clear redo on new edit, prevent invalid references. |
+| [REQ-007](BUSINESS_RULES.md#req-007) | P1 | Exercise all eight field types, move/resize four corners, cross-page moves, bounds, zoom, multi-select, copy/paste/duplicate/delete, shortcuts, text fitting, required defaults, radio groups, overlap warning/send block; verify maximum 50 operations per editor session, one gesture/batch per operation, undo/redo autosaves current configuration, explicit save/autosave preserves session history, new edit clears redo, refresh/tab closure/leaving editor resets both stacks, resume saved fields as baseline with empty history, edit restored fields and undo only new operations, prevent invalid references; history is not persisted in backend or browser storage. |
 | [REQ-008](BUSINESS_RULES.md#req-008) | P2 | With explicit opt-in and external-processing disclosure/consent, detect supported field candidates; reject invalid/duplicate/overlap/stale results; accept individually/batch and undo batch; no automatic recipient assignment or signing; cancellation/failure/empty results leave manual workflow usable. |
 | [REQ-009](BUSINESS_RULES.md#req-009) | P1 | Reject blank/over-120 title, over-1000 message, incomplete uploads/saves and invalid recipients/fields; server revalidates frozen revision; repeated activation yields one request; self-only routes to signing without invitation. |
 | [REQ-010](BUSINESS_RULES.md#req-010) | P1 | Navigate own fields by page and position, first incomplete required field, next/previous/direct focus, scroll and zoom; count required radio group once; optional blank allowed, invalid filled optional blocks; 100% never auto-submits; demonstrate mobile signing. |
@@ -50,7 +50,7 @@ P0 = release-blocking authorization, privacy, data integrity, accessibility vali
 ## End-to-end release scenarios (proposed)
 1. Self-only: authenticated verified owner uploads multiple synthetic PDFs, prepares fields, reviews, enters Step 4 signing, finishes, receives one verified merged PDF and completion email.
 2. Mixed recipients: owner also signer, external guest signer and viewer, standard parallel invitations, autosave/resume, private values, last submission triggers finalization; final access and owner-only timeline.
-3. Failure and recovery: invalid uploads, stale draft/history, expired/revoked links, unauthorized reads/writes, delivery failure/resend, duplicate submission, cancellation/deadline race, finalization failure/retry and retention cleanup.
+3. Failure and recovery: invalid uploads, stale draft revision and session-history reset, expired/revoked links, unauthorized reads/writes, delivery failure/resend, duplicate submission, cancellation/deadline race, finalization failure/retry and retention cleanup.
 4. Theme showcase: five presets/System, custom theme CRUD/preview/import/export, invalid contrast and concurrency protection, cross-device preference, unchanged PDF and mobile recipient experience.
 
 ## Verification and release boundaries

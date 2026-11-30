@@ -2,8 +2,8 @@
 
 - ID: DOC-007
 - Work package: WP-0102
-- Revision: v0.11
-- Approval: Approved — product owner, exact scope revision v0.11, 2026-12-01 IST (2026-11-30 UTC; conversation)
+- Revision: v0.12
+- Approval: Approved — product owner, v0.11 scope plus approved session-only undo/redo amendment in v0.12, 2026-12-01 IST (2026-11-30 UTC; conversation)
 - Execution: Done
 - Accountable role: Product owner
 - Updated: 2026-12-01 (IST; approval metadata only)
@@ -70,7 +70,8 @@ The approved vision fixes the audience, owner-only model, self/request signing, 
 - Excluded/deferred: group/ungroup, field alignment tools and snapping to other fields.
 - Approved scope amendment (product owner, 2026-11-30 IST; v0.6): optional AI-assisted initial field detection and placement in the PDF editor. On explicit owner action, analyze PDF pages to identify fillable locations and suggest relevant supported field types (signature, initials, name, date, email, text, checkbox, radio). Place editable field overlays rather than filling values or signing; owner reviews, corrects, assigns recipients and removes suggestions before sending. Manual editor remains available without AI. Safeguards for the approved amendment: page-boundary validation, avoid duplicate placements/overwriting existing fields, undo the generated batch, clear failure/empty states and manual fallback; no silent recipient assignment. No automatic analysis on upload. External processing of document contents requires explicit disclosure and consent; use synthetic demo documents. Open: text/geometry extraction, scanned PDF support, model/provider, cost limits, data retention, accuracy evaluation, confidence thresholds, and exact suggestion UX. No AI dependency selected; provider, cost and technical architecture deferred to System Design.
 - Proposed interaction invariants for review: positions remain stable through zoom, resize of viewport and reload; fields remain inside their owning page; recipient assignment persists across edits; one completed gesture is one undoable operation; copying/duplicating creates distinct field identities; viewer cannot own editable fields. Multi-select does not imply persistent grouping. Automatic text fitting must not silently truncate entered values.
-- Open: exact field properties, required/default values, keyboard mappings, undo history limits and persistence, cross-page movement rules, overlap and minimum field sizes, zoom gestures, text-fitting behavior, radio grouping semantics (distinct from editor group/ungroup), and renderer/coordinate strategy.
+- Approved amendment (2026-12-01 IST): FEAT-005 editor undo/redo is in-memory only, maximum 50 operations per editor session; save/autosave preserve history during the session, refresh/tab closure/leaving editor resets both stacks. Resume restores saved fields and properties, not old history. See [REQ-005 and REQ-007](BUSINESS_RULES.md#req-007). No persisted undo/redo history. All other selected features unchanged.
+- Open: exact field properties, required/default values, keyboard mappings, in-memory history representation, cross-page movement rules, overlap and minimum field sizes, zoom gestures, text-fitting behavior, radio grouping semantics (distinct from editor group/ungroup), and renderer/coordinate strategy.
 - Review checks: exercise all selected field types and interactions, including boundaries, zoom invariance, multi-page placement and undo/redo; excluded editor controls absent.
 - Related features: FEAT-003, FEAT-004
 - Verification intent: demonstrate the described behavior and relevant failure/permission states after detailed criteria are approved.
@@ -242,4 +243,4 @@ Outstanding decisions by next work stage:
 5. Document management: owner selections recorded in FEAT-010–012; automatic backend finalization, single merged final PDF, original-plus-placeholders owner preview until finalization, listing/actions/lifecycle/log scope. Module 04 approved.
 6. Theme engine: owner selections recorded in FEAT-013–015; Ant Design with Mudra design system layer, Storybook proposed, five built-in themes, three custom themes per user, controlled tokens, Theme Studio, JSON import/export, persistence and personal/guest scope. Module 05 approved.
 
-All five modules' selected requirements, including the Module 02 AI amendment and Ant Design direction, are approved. Consolidated scope approval of v0.11 is recorded; WP-0102 is complete. Approval of the consolidated catalog does not approve proposed supporting rules, provisional priorities, open technical details or implementation. Resolve detailed behavior in WP-0103 and acceptance criteria in WP-0104; detailed API, database, remaining library choices and screen designs remain deferred.
+All five modules' selected requirements, including the Module 02 AI amendment and Ant Design direction, are approved. Consolidated scope approval of v0.11 and session-only undo/redo amendment in v0.12 are recorded; WP-0102 is complete. Approval of the consolidated catalog does not approve proposed supporting rules, provisional priorities, open technical details or implementation. Resolve detailed behavior in WP-0103 and acceptance criteria in WP-0104; detailed API, database, remaining library choices and screen designs remain deferred.
