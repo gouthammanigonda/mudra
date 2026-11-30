@@ -3454,6 +3454,31 @@
       "from": "DOC-011",
       "to": "UI-022",
       "type": "relates_to"
+    },
+    {
+      "from": "DOC-011",
+      "to": "UI-001",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-011",
+      "to": "UI-002",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-011",
+      "to": "UI-003",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-011",
+      "to": "UI-004",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-011",
+      "to": "UI-005",
+      "type": "relates_to"
     }
   ]
 }
