@@ -2,8 +2,8 @@
 
 - ID: DOC-011
 - Work package: WP-0202
-- Revision: v0.6
-- Approval: Proposed — Batches 01–02 approved; Batch 03 owner selections recorded; formal batch approval pending
+- Revision: v0.7
+- Approval: Proposed — Batches 01–03 approved; Batch 04 preparation and sending review pending
 - Execution: In progress
 - Accountable role: Product owner
 - Updated: 2026-12-01 (IST)
@@ -23,7 +23,7 @@ Define low-fidelity layout, information hierarchy, controls, navigation and scre
 | 05 | Recipient access, signing, viewing and feedback | UI-016–021, UI-025 |
 | 06 | Appearance, Theme Studio, showcase and shared states | UI-022–024, UI-026 |
 
-Every screen/surface is covered; shell decisions apply across relevant batches. Responsive and error/empty/loading states reviewed with each screen. Batches 01–02 approved; Batch 03 is the current review.
+Every screen/surface is covered; shell decisions apply across relevant batches. Responsive and error/empty/loading states reviewed with each screen. Batches 01–03 approved; Batch 04 is the current review.
 
 <a id="shell"></a>
 ## Batch 01 — Registered application shell (approved)
@@ -261,7 +261,7 @@ Proposed translation into design review criteria for WP-0203/WP-0204/WP-0205: ex
 Exact visual system and Figma concepts in WP-0203/0204; prototype in WP-0205. Password policy, supported reauthentication, provider/session mechanics, secure redirects and email resend/reissue details in System Design. No scope expansion. Batch 02 approval recorded; Batch 03 review follows.
 
 <a id="document-management"></a>
-## Batch 03 — Dashboard and document management (owner selections recorded; approval pending)
+## Batch 03 — Dashboard and document management (approved)
 Related: [UI-006 Dashboard](USER_FLOWS_AND_SITEMAP.md#ui-006), [UI-007 Documents](USER_FLOWS_AND_SITEMAP.md#ui-007), [UI-008 Document details](USER_FLOWS_AND_SITEMAP.md#ui-008), [REQ-002](../01-product/BUSINESS_RULES.md#req-002), [REQ-015](../01-product/BUSINESS_RULES.md#req-015), [REQ-016](../01-product/BUSINESS_RULES.md#req-016), [REQ-017](../01-product/BUSINESS_RULES.md#req-017), [REQ-018](../01-product/BUSINESS_RULES.md#req-018), [REQ-019](../01-product/BUSINESS_RULES.md#req-019), [REQ-020](../01-product/BUSINESS_RULES.md#req-020), [REQ-021](../01-product/BUSINESS_RULES.md#req-021).
 
 ### UI-006 — Dashboard
@@ -322,7 +322,7 @@ Selected split workspace: PDF left, contextual information right with Overview a
 Archive/restore only Completed/Cancelled, archive not lifecycle. All retained documents can be duplicated. Resend/reissue per recipient, 60-second cooldown and 5 per rolling 24h; signed signer replacement read-only while active. Finalization retry after exhaustion only, same approved cooldown/limit, not a new signing request. Cancellation optional reason max 500 chars, review external notice before confirm, no signing link or values; revoke unfinished access, no undo. Delete draft confirmation permanent; rename title validation 1–120; duplicate independent draft with copied configuration only, review before activation. Duplicate opens the independent copied draft at Step 1 to inspect originals and configuration. Archive uses a lightweight action with server-confirmed feedback, without a mandatory confirmation dialog; restore remains available (no lifecycle change). Document actions use a primary eligible page-level action plus overflow menu; recipient-specific resend/reissue controls remain local to the recipient row. Show pending/failed/success only on server confirmation, preserve recoverable input, refresh state on rejected stale action, no fake delivery, no force completion. Retention deadline visible; final reissue cannot extend it. Failed finalization notice explains retained submissions and retry; no claim of success before verified PDF.
 
 ### Owner selections recorded (2026-12-01 IST)
-Product owner submitted selections on 2026-11-30 UTC against DOC-011 v0.5; remaining proposed interactions accepted for review subject to these selections. No additional requirements. Formal Batch 03 approval pending.
+Product owner submitted selections on 2026-11-30 UTC against DOC-011 v0.5; remaining proposed interactions accepted for review subject to these selections. No additional requirements. Batch 03 approved by product owner on 2026-12-01 IST (2026-11-30 UTC), exact revision v0.6, all eleven selections and remaining interaction rules.
 
 | Decision | Selected behavior |
 |---|---|
@@ -338,7 +338,124 @@ Product owner submitted selections on 2026-11-30 UTC against DOC-011 v0.5; remai
 | Archive interaction | Lightweight action with confirmed feedback |
 | Returning from document details | Preserve previous search, filters, sort and page |
 
-Existing permission boundaries, lifecycle guards, retention rules, page-local New document action and empty editor history on resume remain unchanged. Distinctive, contemporary portfolio-quality Figma direction from approved Batch 02 applies; exact styling, dimensions, component variants, responsive breakpoints and motion remain deferred. No application code, new functionality or dependencies authorized. Proceed to Batch 04 only after formal Batch 03 approval.
+Existing permission boundaries, lifecycle guards, retention rules, page-local New document action and empty editor history on resume remain unchanged. Distinctive, contemporary portfolio-quality Figma direction from approved Batch 02 applies; exact styling, dimensions, component variants, responsive breakpoints and motion remain deferred. No application code, new functionality or dependencies authorized. Batch 03 approval recorded; Batch 04 review follows.
+
+<a id="document-preparation"></a>
+## Batch 04 — Document preparation and sending (proposed)
+Related: [UI-010 Upload](USER_FLOWS_AND_SITEMAP.md#ui-010), [UI-011 Recipients](USER_FLOWS_AND_SITEMAP.md#ui-011), [UI-012 Editor](USER_FLOWS_AND_SITEMAP.md#ui-012), [UI-013 Review](USER_FLOWS_AND_SITEMAP.md#ui-013), [UI-014 Send](USER_FLOWS_AND_SITEMAP.md#ui-014), [UI-015 Confirmation](USER_FLOWS_AND_SITEMAP.md#ui-015), [UI-017 Signing](USER_FLOWS_AND_SITEMAP.md#ui-017). Governing: [REQ-004](../01-product/BUSINESS_RULES.md#req-004), [REQ-005](../01-product/BUSINESS_RULES.md#req-005), [REQ-006](../01-product/BUSINESS_RULES.md#req-006), [REQ-007](../01-product/BUSINESS_RULES.md#req-007), [REQ-008](../01-product/BUSINESS_RULES.md#req-008), [REQ-009](../01-product/BUSINESS_RULES.md#req-009), [REQ-014](../01-product/BUSINESS_RULES.md#req-014), [REQ-017](../01-product/BUSINESS_RULES.md#req-017).
+
+### Shared preparation shell
+Dedicated workspace, no registered global sidebar. Proposed top header: brand, exit/back-to-management control, document title or temporary untitled label, truthful save state, Save as draft, four-step progress and context-specific Back/Continue actions. Step 4 label adapts to Send or Sign; review is contextual, never Step 5. Earlier unlocked steps remain reachable with relevant validation and unsaved-change warning; cannot jump forward past invalid prerequisites. Save as draft proposed to save and remain in flow, separate Exit to management; exit warns on unconfirmed edits, offers retry or explicit discard where safe. Autosave after two seconds meaningful idle; server ack required for Saved. New draft created after first valid upload; no fake saved state before that. Resume last valid step; duplicate opens Step 1. Desktop-first preparation with larger-screen guidance on small screens. Recipient signing independently supports mobile. No new feature scope.
+
+### UI-010 — Step 1 Upload PDFs
+```text
+[Exit] MUDRA       Untitled document       [Saved] [Save as draft]
+     1 Upload ---- 2 Recipients ---- 3 Prepare ---- 4 Send/Sign
++------------------------------------+-------------------------+
+| Drop PDFs here / Browse files      | Selected file preview   |
+| 25 MB total / 10 files / 50 pages  | Page 1 of N / zoom-fit  |
+| [drag grip] File A.pdf  [Remove]    |                         |
+| [drag grip] File B.pdf  [Remove]    |                         |
+| Uploading...  [Cancel]             |                         |
+| Failed: reason [Retry] [Remove]    |                         |
+| Accepted totals / reserved uploads |                         |
++------------------------------------+-------------------------+
+                                          [Continue]
+```
+Propose ordered list plus selected-file preview, drag handles and accessible move-up/down alternative, separate progress rows per upload. Limits: 25,000,000 bytes combined inclusive, 10 files, 50 pages, valid PDFs only. Server rejects corrupt/encrypted/password-protected/unsafe files, preserves accepted uploads on failure. Duplicate file warning with explicit keep separate or discard duplicate, no silent dedup. Capacity reservation reflected during pending uploads; count accepted files/pages accurately, unknown pages while parsing. Continue after at least one accepted file and relevant uploads/saves resolved; pending/failed items must be retried or removed before activation, propose resolve before advancing to avoid surprises. Remove file with associated fields confirmation explicitly reports fields removed; stable page identity on reorder. Preview loading/failure with retry; no silent replacement. Empty state, drop invalid, over-limit, upload cancel, retry, reorder and resume states.
+
+### UI-011 — Step 2 Recipients
+```text
+[Header / Stepper]
+Recipients                             [ ] I am the signer
+Add people who need to sign or view.
++-------------------------------------------------------------+
+| Color/role | Full name       | Email         | Role | Remove|
+| [1]        | [_____________] | [___________] |Signer| [x]   |
+| [2]        | [_____________] | [___________] |Viewer| [x]   |
++-------------------------------------------------------------+
+[+ Add recipient]                      2 of 10 recipients
+[Back]                                              [Continue]
+```
+Unified list, no separate Just me/Me and others modes. I am the signer top-right adds/removes owner's verified account once; adding matching verified email manually identifies same owner, never duplicate. Proposed owner row identity fields read-only while self selected; role signer, removal through same safeguards. Other rows name/email/role Signer or Viewer, per-row errors, duplicate email case-insensitive after trim, exactly one role, max 10 including owner, at least one signer. Signer color swatch plus name/number, independent of theme, viewer no editable fields. Parallel signing only; no signing order controls. Changing/removing a signer with assigned fields: contextual confirmation shows count and explicit reassign to eligible signer or remove affected fields, no silent transfer; radio group integrity preserved. Continue after valid recipients and confirmed saves. Owner-only sole recipient enters self-only route; owner with any external recipient uses standard send, even external viewer only.
+
+### UI-012 — Step 3 PDF preparation editor
+```text
+[Exit] MUDRA    Agreement     [Saved] [Save as draft] [Continue]
+           1 Upload --- 2 Recipients --- 3 Prepare --- 4 Send/Sign
+[Undo] [Redo] | [Copy] [Paste] [Duplicate] [Delete] | [AI suggestions]
++------------------+--------------------------------+------------------+
+| Assign fields to | PDF canvas                     | Field properties |
+| [Signer select]  | [Page 1 / 3]                   | Type / recipient |
+| Signature        | +----------------------------+ | Label            |
+| Initials         | | Original document          | | Required [x]     |
+| Name             | | [Name]                     | | Type properties  |
+| Date             | | [Signature] handles        | |                  |
+| Email            | +----------------------------+ | [Validation]     |
+| Text             | +----------------------------+ |                  |
+| Checkbox         | | Page 2                     | |                  |
+| Radio            | +----------------------------+ |                  |
+| Pages / outline  | [page navigation] [- 100% +] Fit|                  |
++------------------+--------------------------------+------------------+
+```
+Propose left signer selector and eight field palette, central vertically scrollable multi-page PDF canvas, right contextual properties panel; collapsible side panels, page thumbnails as tab within left panel (alternative dedicated compact page strip). Global toolbar for undo/redo/copy/paste/duplicate/delete and AI suggestions; zoom/page controls pinned to canvas footer (alternative toolbar). No grouping/alignment/snap controls. Drag field from palette onto page; proposed accessible alternative select type then click/tap valid page position, keyboard placement/movement design to be detailed. Existing field click selects, corner handles resize, drag moves across pages within boundaries, stable geometry across zoom; selection shows recipient label/type, not color only. Selected field properties: assignment, label, required default true, type-specific text placeholder/max 500, radio group configuration (same signer, min two options), name/email prefill and date semantics as approved; no owner-entered actual values/signatures. Checkbox default unchecked. No arbitrary formatting feature. Multi-select via modifier clicks or selection marquee (proposed); mixed selection only common valid properties; no group/ungroup. One completed gesture or accepted batch = one undo operation, cap 50 current session; new edit clears redo, save preserves history, refresh/close/leave resets. Copy/paste/duplicate generate distinct IDs and preserve valid configuration; propose offset paste constrained to page, no silent out-of-bounds or overwrites. Multi-page placement, invalid overlap warning with send block, adjacent edges allowed. Delete selected fields via toolbar/keyboard (undoable); proposed no dialog for routine undoable field deletion. Page-boundary clamp or reject, no coordinate changes due to zoom. Fit text without silent truncation/illegibility, exact dimensions/thresholds and coordinate model deferred.
+Proposed keyboard mapping: Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z and Ctrl+Y redo, Ctrl/Cmd+C/V copy/paste, Ctrl/Cmd+D duplicate (only when editor owns focus, prevent browser default only where safe), Delete/Backspace delete selected, Escape clear selection/cancel gesture, arrow keys move selected field (step and modifiers later). Do not intercept native text input editing, browser accessibility or system shortcuts. Wheel scroll navigates pages; explicit +/-/Fit zoom controls, propose modifier-wheel/trackpad pinch zoom where supported with accessibility fallback; exact wheel/pinch handling and zoom limits later. Autosave current config only, not history. Validation summary: counts of unassigned/overlap/missing required signing mark/radio group issues, click issue focuses relevant page/field/recipient; no send until resolved. Proposed invalid draft remains saveable; Continue may open review showing issues but activation blocked. Loading/error/save conflict/retry/unsaved-exit states.
+
+### AI-assisted suggestions within UI-012
+Explicit AI suggestions action opens selected PDFs and external-processing disclosure/consent before any processing. No automatic scanning. Progress/cancel, no detections vs failure, retry/manual fallback. Proposed suggestion review in right panel replacing properties temporarily; distinct dashed/numbered overlays on canvas, list candidate type/page and accept/discard individually or selected batch, no values/identity generated, no silent recipient assignment. Validate page/type/geometry and reject duplicate/overlap/out-of-bounds candidates, never overwrite existing fields; stale results rejected if config changes. Accepted suggestions become normal fields with manual signer assignment required; no send unassigned. Batch acceptance one undo step; manual edits continue after review. No provider, confidence threshold, OCR support, quota or architecture approved.
+
+### UI-013 — Contextual configuration review
+```text
+[Review configuration panel/dialog]
+Files: 2 PDFs / 3 pages        [Edit]
+Recipients: 2 signers / 1 viewer [Edit]
+Fields: 8 configured           [Edit]
+[Validation issues / jump to field]
+[Back to editor] [Continue to Send / Continue to Sign]
+```
+Propose wide dialog or side review drawer (owner choice). Summarize saved original file order, recipients/roles, field counts/required signing mark checks, overlap/unassigned issues and actionable links back to relevant step/field. All relevant uploads/saves acknowledged; server revalidates exact saved config at activation. For self-only, include title input (trim 1–120) and explicit confirmation that entering signing locks configuration and starts request; no email message/self-invite. For mixed/external flow, title/message on Step 4, review summary accessible there, final validation before explicit send. Returning to editor after actually leaving it starts fresh history, contextual review overlay while editor remains mounted preserves history. No automatic activation from review or save.
+
+### UI-014 — Step 4 Send request (external recipients)
+```text
+[Header / Stepper: Send]
+Document title [____________________]  120 max
+Message (optional) [________________] 1000 max
+Recipient summary [name / email / role]
+Files and fields summary / Review configuration
+14-day signing request; configuration locks when sent.
+[Back]                                             [Send request]
+```
+Propose two-column title/message form and review summary on desktop, clear explicit send action, no recipient email preview implying actual delivery. Title trim nonblank 1–120, optional message up to 1000, validated recipients/files/fields/saves; no unresolved overlaps/unassigned/viewer fields; each signer required signature/initials. Pending disables duplicate sends; idempotent activation and lost-response reconciliation later. Validation/failure keeps draft if not activated, navigates to correction; confirmed activation locks configuration and starts 14 days, delivery separate. Owner alongside external recipients receives ordinary invitation and parallel workflow, no owner-first requirement.
+
+### Self-only Step 4 — UI-017 reuse
+Sole recipient is verified owner as signer: review and title validation, explicit Continue to Sign activates and locks; reusable recipient workspace replaces email composition; no self-invitation. Own field entry, review and explicit Finish Signing covered in Batch 05; automatic finalization after submission, no manual finalize. If owner plus any external viewer/signer, normal send path. No combined field placement/value entry or automatic deletion of empty fields.
+
+### UI-015 — Request sent confirmation
+```text
+[Request created successfully]
+Service Agreement
+2 signers / 1 viewer
+Invitation status: queued / provider accepted / failed as known
+[View document details] [Back to Dashboard]
+```
+Propose dedicated confirmation state within send flow, not modal over editable draft; success only on confirmed activation, no claim all emails delivered without evidence. Show separate delivery state and link to owner detail for eligible resend; no re-send entire request. Finalization/completion distinct. Self-only follows signing confirmation rather than invitation confirmation. Back/refresh after activation cannot reopen editable draft.
+
+### Owner choices pending (proposed defaults)
+1. Shared shell: header with brand/title/save/exit and horizontal stepper, contextual actions; alternative stepper side rail for non-editor steps.
+2. Save as draft: save and remain; separate exit vs save and return to dashboard.
+3. Upload layout: ordered list and selected-file preview vs list with preview dialog.
+4. Upload unresolved rows: resolve/retry/remove before advancing vs allow pending/failed rows while editing, still block activation.
+5. Recipient layout: inline rows vs individual recipient cards; I am the signer top-right in both.
+6. Editor layout: left palette/central canvas/right properties (collapsible side panels) vs floating properties inspector; preserve all approved interactions.
+7. Page navigation: thumbnails tab in left panel vs dedicated compact thumbnail strip.
+8. Editor zoom controls: canvas footer vs top toolbar; wheel scroll pages, explicit +/-/Fit, proposed modifier-wheel/pinch zoom where supported.
+9. Multi-select: modifier click plus marquee vs modifier click only; no grouping/alignment/snap.
+10. AI review: right-side suggestions panel plus canvas overlays vs separate review dialog with page preview.
+11. Configuration review: wide dialog vs side drawer; same four steps and validation/activation gates.
+12. Send layout: title/message plus summary side-by-side vs single-column.
+13. Request sent: dedicated confirmation state vs success panel within send screen.
+14. Keyboard mapping and field deletion: proposed shortcuts and undoable deletion without routine confirmation vs review specific changes.
+Exact visual styling, dimensions, field minimum sizes, responsive breakpoints, zoom/keyboard details and security/storage/AI implementation remain deferred. All business invariants unchanged; no code or Figma file authorized here.
 
 ## Exit criteria
 Approve Batch 01 shell layout and navigation before dependent wireframes. Complete all six batches, cover all 26 UI records and their applicable failure/responsive states, and obtain consolidated WP-0202 approval. No application implementation authorized.
