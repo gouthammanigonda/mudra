@@ -1,16 +1,17 @@
 # Project status
 
-- Phase: PHASE-001 — Product Discovery (in progress).
+- Phase: PHASE-002 — UI/UX Design (in progress).
+- PHASE-001: Done — G1 approved by product owner, 2026-12-01 IST (2026-11-30 UTC), all 15 features, 26 requirements, acceptance criteria, release boundaries and explicit deferrals (conversation).
 - PHASE-000: Done — G0 approved by product owner, 2026-11-29 (conversation, message UTC).
 - WP-0001: Done — all five governance documents approved.
 - WP-0002: Done — local bootstrap and GitHub synchronization verified; all 11 remote file hashes matched at commit 94b22e02be8b6709415bdcd62ae75d372a5ef9af.
-- G0: Approved. G1: Pending — readiness review prepared.
+- G0: Approved. G1: Approved. G2: Pending.
 - WP-0101: Done — DOC-006 Product Vision v0.3 approved by product owner, 2026-11-29 (conversation UTC).
 - WP-0102: Done — DOC-007 v0.12 (v0.11 consolidated scope plus session-only undo/redo amendment) approved by product owner, 2026-12-01 IST (2026-11-30 UTC); 15 feature records preserved and documentation/graph checks passed.
 - WP-0103: Done — DOC-008 v0.11 (v0.10 consolidated approval plus session-only undo/redo amendment) approved by product owner, 2026-12-01 IST (2026-11-30 UTC); 26 requirements across five batches, structural and traceability checks passed.
 - WP-0104: Done — [DOC-009 Product Requirements & Acceptance](../01-product/PRD.md) v0.2 approved by product owner on 2026-12-01 IST (2026-11-30 UTC), all 26 acceptance scenarios, priorities and release boundaries; documentation verification passed.
-- Current: G1 — Product Discovery gate, ready for owner review; Phase 01 work packages complete, phase exit not yet approved.
-- Next: explicit G1 approval, then WP-0201 — User flows and sitemap. Phase 02 not started.
+- Current: WP-0201 — [User Flows and Sitemap](../02-design/USER_FLOWS_AND_SITEMAP.md), DOC-010 v0.1 proposed, in review.
+- Next: approve WP-0201 DOC-010, then WP-0202 wireframes; G2 and G3 required before implementation.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -25,7 +26,7 @@
 - Batch 04 approved by product owner, 2026-12-01 IST (2026-11-30 UTC), exact v0.8: guarded lifecycle; 60s resend cooldown, 5 per recipient/rolling 24h, read-only replacement for submitted signers; duplicate recipients and fields without values/history; optional cancellation reason 500 characters and external notices; 3 total automatic finalization attempts, owner retry, SHA-256 plus PDF validation, self-only completion email; cancelled/expired received title/status only; Drafts/Active requests/Completed/Action required cards, 5 recent documents, 10 rows default; inactive drafts 30 days, completed/cancelled/expired 90 days, failed finalization 90 days with advance notice; newest-first logs and first view per recipient/version. Remaining v0.7 rules and additional retention/access, duplication, resend and cancellation notice clarifications approved; technical details remain open.
 - Batch 05 approved by product owner, 2026-12-01 IST (2026-11-30 UTC), exact v0.10: Light for new accounts, guests and login/register; five immutable presets plus System mode; font-size and radius ranges explicitly deferred to UI/UX Design; Compact/Default/Comfortable density; block saving/applying inaccessible themes; 40-character name limit, isolated preview, separate Save and Save & Apply, active-theme token changes require Save & Apply, active deletion falls back to base preset; JSON 100 KB and unique import name; sync on load/reconnect/focus, reject stale writes, clear account cache on logout. Remaining v0.9 rules and operational clarifications approved; deferred visual ranges and technical details remain open.
 - Approved change control (2026-12-01 IST): REQ-005/007 session-only undo/redo supersedes persisted history; REQ-014 aligned, FEAT-005 updated, PRD REQ-005/007 acceptance scenarios and baseline revised. Saving does not reset history; refresh/close/leave does; resume last saved field configuration with empty history. No scope change to AI batch undo, signing autosave, or activity logs. WP-0102/0103 remain Done after documentation verification; WP-0104 subsequently approved and completed; G1 pending.
-- Open: G1 gate approval, UI/UX details and explicitly deferred technical decisions.
+- Open: DOC-010 owner review, UI/UX details and explicitly deferred technical decisions.
 - GitHub: public repository gouthammanigonda/mudra. No application code or hosting.
 
 ## Verification
@@ -37,10 +38,13 @@ Bootstrap graph validation was reported passed locally; remote file hashes match
 
 ## G1 — Product Discovery gate readiness (2026-12-01 IST)
 
-- Gate decision: Pending explicit product-owner approval. All four Phase 01 work packages are complete; no UI/UX work or application implementation has begun.
+- Gate decision: Approved by product owner on 2026-12-01 IST (2026-11-30 UTC), exact baseline revisions below (conversation). Phase 01 complete; Phase 02 authorized. No application implementation authorized.
 - Approved baseline: [DOC-006 v0.3](../01-product/PRODUCT_VISION.md), [DOC-007 v0.12](../01-product/FEATURE_CATALOG.md), [DOC-008 v0.11](../01-product/BUSINESS_RULES.md), [DOC-009 v0.2](../01-product/PRD.md). Session-only editor history amendment included; all 15 features and 26 business rules/acceptance records retained. Priorities: 8 P0, 17 P1, 1 P2; P2 AI placement remains approved scope, not removed.
 - Exit evidence: product vision/exclusions approved, prioritized release scope approved through PRD, roles/permissions/lifecycle/failure rules approved, 26 observable acceptance records and four release scenarios approved. Graph and documentation checks performed below. No known discovery blocker identified by this review; this is not an implementation, security or feasibility certification.
 - Deferred to UI/UX: user flows/navigation/screens; five preset palettes, token ranges (including font size/radius), component inventory, responsive and accessibility details, precise field dimensions and interactions.
 - Deferred to System Design: library/provider selection beyond approved directions (Resend and Storybook remain proposals), AI feasibility/cost/privacy, PDF geometry/rendering/finalization, data/API contracts, session/access security, revision conflicts, storage/retention cleanup, delivery, cache/theme synchronization, test tools and deployment strategy. Resolve before affected implementation; no new dependencies authorized.
-- Next eligible work after G1 approval: WP-0201 user flows and sitemap; G2/G3 required before application implementation. G1 approval is phase authorization, not release approval.
+- G1 approved; WP-0201 user flows and sitemap initiated; G2/G3 required before application implementation. G1 approval is phase authorization, not release approval.
 - Verification: JavaScript checks passed across the 15 known files: 84 graph nodes, 267 edges, 100 requirement-feature links, 55 relative links, 26 acceptance rows and all 15 features covered. All acceptance row contents, end-to-end scenarios and release boundaries unchanged from approved PRD v0.2; approved feature/business rule files and graph unchanged. Original Python validator not executed; application tests are not applicable in discovery. Detailed application verification remains future work.
+
+## WP-0201 review evidence
+DOC-010 v0.1 proposed sitemap, 26 screen/surface records, 10 journeys; all 26 requirements covered by both screen and flow traceability. JavaScript graph/path/anchor/relative-link checks passed across 16 known files (121 nodes, 512 edges, 267 relative links). Approved product baseline unchanged. Original Python validator not executed; no application tests applicable. No wireframes, code or external design files created. Owner review pending.

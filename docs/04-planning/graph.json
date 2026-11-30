@@ -583,6 +583,264 @@
       "type": "document",
       "title": "Product Requirements and Acceptance Criteria",
       "path": "docs/01-product/PRD.md"
+    },
+    {
+      "id": "DOC-010",
+      "type": "document",
+      "title": "User Flows and Sitemap",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md"
+    },
+    {
+      "id": "UI-001",
+      "type": "screen",
+      "title": "Sign in",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "ui-001"
+    },
+    {
+      "id": "UI-002",
+      "type": "screen",
+      "title": "Register",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "ui-002"
+    },
+    {
+      "id": "UI-003",
+      "type": "screen",
+      "title": "Verify email",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "ui-003"
+    },
+    {
+      "id": "UI-004",
+      "type": "screen",
+      "title": "Forgot password",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "ui-004"
+    },
+    {
+      "id": "UI-005",
+      "type": "screen",
+      "title": "Reset password",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "ui-005"
+    },
+    {
+      "id": "UI-006",
+      "type": "screen",
+      "title": "Dashboard",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "ui-006"
+    },
+    {
+      "id": "UI-007",
+      "type": "screen",
+      "title": "Documents",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "ui-007"
+    },
+    {
+      "id": "UI-008",
+      "type": "screen",
+      "title": "Document details",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "ui-008"
+    },
+    {
+      "id": "UI-009",
+      "type": "screen",
+      "title": "Profile and account settings",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "ui-009"
+    },
+    {
+      "id": "UI-010",
+      "type": "screen",
+      "title": "Upload PDFs — Step 1",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "ui-010"
+    },
+    {
+      "id": "UI-011",
+      "type": "screen",
+      "title": "Recipients — Step 2",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "ui-011"
+    },
+    {
+      "id": "UI-012",
+      "type": "screen",
+      "title": "PDF preparation — Step 3",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "ui-012"
+    },
+    {
+      "id": "UI-013",
+      "type": "screen",
+      "title": "Configuration review",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "ui-013"
+    },
+    {
+      "id": "UI-014",
+      "type": "screen",
+      "title": "Send request — Step 4",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "ui-014"
+    },
+    {
+      "id": "UI-015",
+      "type": "screen",
+      "title": "Request sent confirmation",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "ui-015"
+    },
+    {
+      "id": "UI-016",
+      "type": "screen",
+      "title": "Recipient access resolution",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "ui-016"
+    },
+    {
+      "id": "UI-017",
+      "type": "screen",
+      "title": "Signing workspace — recipient or self-only Step 4",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "ui-017"
+    },
+    {
+      "id": "UI-018",
+      "type": "screen",
+      "title": "Signature/initials creation",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "ui-018"
+    },
+    {
+      "id": "UI-019",
+      "type": "screen",
+      "title": "Signing review",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "ui-019"
+    },
+    {
+      "id": "UI-020",
+      "type": "screen",
+      "title": "Signing completion / waiting",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "ui-020"
+    },
+    {
+      "id": "UI-021",
+      "type": "screen",
+      "title": "Read-only PDF viewer",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "ui-021"
+    },
+    {
+      "id": "UI-022",
+      "type": "screen",
+      "title": "Appearance settings",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "ui-022"
+    },
+    {
+      "id": "UI-023",
+      "type": "screen",
+      "title": "Theme Studio",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "ui-023"
+    },
+    {
+      "id": "UI-024",
+      "type": "screen",
+      "title": "Developer component showcase",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "ui-024"
+    },
+    {
+      "id": "UI-025",
+      "type": "screen",
+      "title": "Access unavailable",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "ui-025"
+    },
+    {
+      "id": "UI-026",
+      "type": "screen",
+      "title": "Global loading/error/empty states",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "ui-026"
+    },
+    {
+      "id": "FLOW-001",
+      "type": "flow",
+      "title": "Account registration and access",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "flow-001"
+    },
+    {
+      "id": "FLOW-002",
+      "type": "flow",
+      "title": "Owner document preparation",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "flow-002"
+    },
+    {
+      "id": "FLOW-003",
+      "type": "flow",
+      "title": "External request and owner parallel signing",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "flow-003"
+    },
+    {
+      "id": "FLOW-004",
+      "type": "flow",
+      "title": "Self-only signing",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "flow-004"
+    },
+    {
+      "id": "FLOW-005",
+      "type": "flow",
+      "title": "Guest and registered recipient entry",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "flow-005"
+    },
+    {
+      "id": "FLOW-006",
+      "type": "flow",
+      "title": "Recipient signing and submission",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "flow-006"
+    },
+    {
+      "id": "FLOW-007",
+      "type": "flow",
+      "title": "Viewer and final PDF access",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "flow-007"
+    },
+    {
+      "id": "FLOW-008",
+      "type": "flow",
+      "title": "Owner management and recovery",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "flow-008"
+    },
+    {
+      "id": "FLOW-009",
+      "type": "flow",
+      "title": "Appearance and custom themes",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "flow-009"
+    },
+    {
+      "id": "FLOW-010",
+      "type": "flow",
+      "title": "Shared components and responsive states",
+      "path": "docs/02-design/USER_FLOWS_AND_SITEMAP.md",
+      "anchor": "flow-010"
     }
   ],
   "edges": [
@@ -1918,6 +2176,1231 @@
     },
     {
       "from": "DOC-009",
+      "to": "REQ-026",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0201",
+      "to": "DOC-010",
+      "type": "contains"
+    },
+    {
+      "from": "DOC-010",
+      "to": "DOC-009",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-010",
+      "to": "DOC-008",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-010",
+      "to": "UI-001",
+      "type": "contains"
+    },
+    {
+      "from": "UI-001",
+      "to": "REQ-001",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-001",
+      "to": "REQ-003",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "UI-002",
+      "type": "contains"
+    },
+    {
+      "from": "UI-002",
+      "to": "REQ-001",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "UI-003",
+      "type": "contains"
+    },
+    {
+      "from": "UI-003",
+      "to": "REQ-001",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "UI-004",
+      "type": "contains"
+    },
+    {
+      "from": "UI-004",
+      "to": "REQ-001",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "UI-005",
+      "type": "contains"
+    },
+    {
+      "from": "UI-005",
+      "to": "REQ-001",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "UI-006",
+      "type": "contains"
+    },
+    {
+      "from": "UI-006",
+      "to": "REQ-001",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-006",
+      "to": "REQ-020",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "UI-007",
+      "type": "contains"
+    },
+    {
+      "from": "UI-007",
+      "to": "REQ-002",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-007",
+      "to": "REQ-017",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-007",
+      "to": "REQ-018",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-007",
+      "to": "REQ-020",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "UI-008",
+      "type": "contains"
+    },
+    {
+      "from": "UI-008",
+      "to": "REQ-002",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-008",
+      "to": "REQ-015",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-008",
+      "to": "REQ-016",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-008",
+      "to": "REQ-017",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-008",
+      "to": "REQ-018",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-008",
+      "to": "REQ-019",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-008",
+      "to": "REQ-020",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-008",
+      "to": "REQ-021",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "UI-009",
+      "type": "contains"
+    },
+    {
+      "from": "UI-009",
+      "to": "REQ-001",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "UI-010",
+      "type": "contains"
+    },
+    {
+      "from": "UI-010",
+      "to": "REQ-004",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-010",
+      "to": "REQ-005",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "UI-011",
+      "type": "contains"
+    },
+    {
+      "from": "UI-011",
+      "to": "REQ-005",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-011",
+      "to": "REQ-006",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-011",
+      "to": "REQ-014",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "UI-012",
+      "type": "contains"
+    },
+    {
+      "from": "UI-012",
+      "to": "REQ-005",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-012",
+      "to": "REQ-006",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-012",
+      "to": "REQ-007",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-012",
+      "to": "REQ-008",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-012",
+      "to": "REQ-009",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "UI-013",
+      "type": "contains"
+    },
+    {
+      "from": "UI-013",
+      "to": "REQ-009",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-013",
+      "to": "REQ-014",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "UI-014",
+      "type": "contains"
+    },
+    {
+      "from": "UI-014",
+      "to": "REQ-009",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-014",
+      "to": "REQ-014",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-014",
+      "to": "REQ-017",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "UI-015",
+      "type": "contains"
+    },
+    {
+      "from": "UI-015",
+      "to": "REQ-009",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-015",
+      "to": "REQ-017",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-015",
+      "to": "REQ-020",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "UI-016",
+      "type": "contains"
+    },
+    {
+      "from": "UI-016",
+      "to": "REQ-001",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-016",
+      "to": "REQ-002",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-016",
+      "to": "REQ-003",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-016",
+      "to": "REQ-015",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "UI-017",
+      "type": "contains"
+    },
+    {
+      "from": "UI-017",
+      "to": "REQ-002",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-017",
+      "to": "REQ-003",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-017",
+      "to": "REQ-010",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-017",
+      "to": "REQ-011",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-017",
+      "to": "REQ-012",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-017",
+      "to": "REQ-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-017",
+      "to": "REQ-014",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "UI-018",
+      "type": "contains"
+    },
+    {
+      "from": "UI-018",
+      "to": "REQ-011",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-018",
+      "to": "REQ-012",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "UI-019",
+      "type": "contains"
+    },
+    {
+      "from": "UI-019",
+      "to": "REQ-010",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-019",
+      "to": "REQ-011",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-019",
+      "to": "REQ-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "UI-020",
+      "type": "contains"
+    },
+    {
+      "from": "UI-020",
+      "to": "REQ-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-020",
+      "to": "REQ-015",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-020",
+      "to": "REQ-016",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-020",
+      "to": "REQ-019",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "UI-021",
+      "type": "contains"
+    },
+    {
+      "from": "UI-021",
+      "to": "REQ-002",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-021",
+      "to": "REQ-003",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-021",
+      "to": "REQ-015",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-021",
+      "to": "REQ-019",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "UI-022",
+      "type": "contains"
+    },
+    {
+      "from": "UI-022",
+      "to": "REQ-022",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-022",
+      "to": "REQ-023",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-022",
+      "to": "REQ-024",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-022",
+      "to": "REQ-026",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "UI-023",
+      "type": "contains"
+    },
+    {
+      "from": "UI-023",
+      "to": "REQ-023",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-023",
+      "to": "REQ-024",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-023",
+      "to": "REQ-025",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-023",
+      "to": "REQ-026",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "UI-024",
+      "type": "contains"
+    },
+    {
+      "from": "UI-024",
+      "to": "REQ-023",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "UI-025",
+      "type": "contains"
+    },
+    {
+      "from": "UI-025",
+      "to": "REQ-001",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-025",
+      "to": "REQ-002",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-025",
+      "to": "REQ-003",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-025",
+      "to": "REQ-015",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-025",
+      "to": "REQ-016",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-025",
+      "to": "REQ-020",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "UI-026",
+      "type": "contains"
+    },
+    {
+      "from": "UI-026",
+      "to": "REQ-005",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-026",
+      "to": "REQ-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-026",
+      "to": "REQ-017",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-026",
+      "to": "REQ-019",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-026",
+      "to": "REQ-020",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-026",
+      "to": "REQ-023",
+      "type": "relates_to"
+    },
+    {
+      "from": "UI-026",
+      "to": "REQ-026",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "FLOW-001",
+      "type": "contains"
+    },
+    {
+      "from": "FLOW-001",
+      "to": "UI-001",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-001",
+      "to": "UI-002",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-001",
+      "to": "UI-003",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-001",
+      "to": "UI-004",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-001",
+      "to": "UI-005",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-001",
+      "to": "UI-006",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-001",
+      "to": "UI-009",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-001",
+      "to": "UI-025",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-001",
+      "to": "REQ-001",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-001",
+      "to": "REQ-002",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-001",
+      "to": "REQ-003",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "FLOW-002",
+      "type": "contains"
+    },
+    {
+      "from": "FLOW-002",
+      "to": "UI-006",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-002",
+      "to": "UI-007",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-002",
+      "to": "UI-010",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-002",
+      "to": "UI-011",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-002",
+      "to": "UI-012",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-002",
+      "to": "UI-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-002",
+      "to": "REQ-004",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-002",
+      "to": "REQ-005",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-002",
+      "to": "REQ-006",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-002",
+      "to": "REQ-007",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-002",
+      "to": "REQ-008",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-002",
+      "to": "REQ-009",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "FLOW-003",
+      "type": "contains"
+    },
+    {
+      "from": "FLOW-003",
+      "to": "UI-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-003",
+      "to": "UI-014",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-003",
+      "to": "UI-015",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-003",
+      "to": "UI-008",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-003",
+      "to": "UI-016",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-003",
+      "to": "UI-017",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-003",
+      "to": "REQ-002",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-003",
+      "to": "REQ-003",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-003",
+      "to": "REQ-009",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-003",
+      "to": "REQ-014",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-003",
+      "to": "REQ-016",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-003",
+      "to": "REQ-017",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "FLOW-004",
+      "type": "contains"
+    },
+    {
+      "from": "FLOW-004",
+      "to": "UI-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-004",
+      "to": "UI-017",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-004",
+      "to": "UI-018",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-004",
+      "to": "UI-019",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-004",
+      "to": "UI-020",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-004",
+      "to": "UI-021",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-004",
+      "to": "UI-008",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-004",
+      "to": "REQ-009",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-004",
+      "to": "REQ-010",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-004",
+      "to": "REQ-011",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-004",
+      "to": "REQ-012",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-004",
+      "to": "REQ-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-004",
+      "to": "REQ-014",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-004",
+      "to": "REQ-015",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-004",
+      "to": "REQ-019",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "FLOW-005",
+      "type": "contains"
+    },
+    {
+      "from": "FLOW-005",
+      "to": "UI-001",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-005",
+      "to": "UI-003",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-005",
+      "to": "UI-007",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-005",
+      "to": "UI-016",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-005",
+      "to": "UI-017",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-005",
+      "to": "UI-020",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-005",
+      "to": "UI-021",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-005",
+      "to": "UI-025",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-005",
+      "to": "REQ-001",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-005",
+      "to": "REQ-002",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-005",
+      "to": "REQ-003",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-005",
+      "to": "REQ-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-005",
+      "to": "REQ-015",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "FLOW-006",
+      "type": "contains"
+    },
+    {
+      "from": "FLOW-006",
+      "to": "UI-017",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-006",
+      "to": "UI-018",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-006",
+      "to": "UI-019",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-006",
+      "to": "UI-020",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-006",
+      "to": "UI-021",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-006",
+      "to": "UI-025",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-006",
+      "to": "REQ-010",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-006",
+      "to": "REQ-011",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-006",
+      "to": "REQ-012",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-006",
+      "to": "REQ-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-006",
+      "to": "REQ-015",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-006",
+      "to": "REQ-016",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-006",
+      "to": "REQ-019",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "FLOW-007",
+      "type": "contains"
+    },
+    {
+      "from": "FLOW-007",
+      "to": "UI-016",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-007",
+      "to": "UI-021",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-007",
+      "to": "UI-025",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-007",
+      "to": "REQ-002",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-007",
+      "to": "REQ-003",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-007",
+      "to": "REQ-015",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-007",
+      "to": "REQ-019",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-007",
+      "to": "REQ-020",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "FLOW-008",
+      "type": "contains"
+    },
+    {
+      "from": "FLOW-008",
+      "to": "UI-006",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-008",
+      "to": "UI-007",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-008",
+      "to": "UI-008",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-008",
+      "to": "UI-010",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-008",
+      "to": "UI-025",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-008",
+      "to": "REQ-002",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-008",
+      "to": "REQ-003",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-008",
+      "to": "REQ-016",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-008",
+      "to": "REQ-017",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-008",
+      "to": "REQ-018",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-008",
+      "to": "REQ-019",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-008",
+      "to": "REQ-020",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-008",
+      "to": "REQ-021",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "FLOW-009",
+      "type": "contains"
+    },
+    {
+      "from": "FLOW-009",
+      "to": "UI-009",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-009",
+      "to": "UI-022",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-009",
+      "to": "UI-023",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-009",
+      "to": "UI-026",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-009",
+      "to": "REQ-022",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-009",
+      "to": "REQ-023",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-009",
+      "to": "REQ-024",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-009",
+      "to": "REQ-025",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-009",
+      "to": "REQ-026",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-010",
+      "to": "FLOW-010",
+      "type": "contains"
+    },
+    {
+      "from": "FLOW-010",
+      "to": "UI-010",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-010",
+      "to": "UI-012",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-010",
+      "to": "UI-017",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-010",
+      "to": "UI-021",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-010",
+      "to": "UI-022",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-010",
+      "to": "UI-023",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-010",
+      "to": "UI-024",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-010",
+      "to": "UI-026",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-010",
+      "to": "REQ-007",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-010",
+      "to": "REQ-010",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-010",
+      "to": "REQ-015",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-010",
+      "to": "REQ-022",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-010",
+      "to": "REQ-023",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-010",
+      "to": "REQ-024",
+      "type": "relates_to"
+    },
+    {
+      "from": "FLOW-010",
       "to": "REQ-026",
       "type": "relates_to"
     }
