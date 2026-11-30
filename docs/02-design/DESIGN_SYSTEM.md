@@ -2,8 +2,8 @@
 
 - ID: DOC-012
 - Work package: WP-0203
-- Revision: v0.9
-- Approval: Proposed — Batches 01–04 approved; Batch 05 reusable component library review pending
+- Revision: v0.10
+- Approval: Proposed — Batches 01–04 approved; Batch 05 owner selections recorded; formal approval pending
 - Execution: In progress
 - Accountable role: Product owner
 - Updated: 2026-12-01 (IST)
@@ -246,7 +246,7 @@ Owner selections received against DOC-012 v0.7 on 2026-12-01 IST (2026-11-30 UTC
 
 All preceding logical keys, allowed values, defaults and derivation rules approved. Complete actual component/state contrast matrix and rendered accessibility checks remain pending Batches 05–06; selection is not evidence that all derived combinations pass. If a built-in preset fails a required derived-state check, raise an explicit design amendment for owner approval before consolidated exit; do not silently change approved palette values or weaken thresholds. Typography emphasis choices must map to explicit role usage in component review; fixed brand/mark fonts and PDF geometry remain independent. Density heights are minimums, not clipping constraints. Preserve earlier approved design batches, the five dashboard reference studies and all 65 wireframe decisions. Exact technical serialization, schema/version migration, Ant Design API, code modules and Figma artifacts remain deferred. No new application code or dependencies authorized.
 
-## Batch 05 — Reusable component library (proposed)
+## Batch 05 — Reusable component library (owner selections recorded; approval pending)
 
 Design inventory, not final React APIs. Group into foundations, shared components, composed patterns and document-specific controls. Prefer composition, native semantics and useful wrappers over mirroring every Ant Design API. Use approved Imprint palette, Archivo Black display, Inter UI, theme-aware paper/stroke illustrations, asymmetric dashboard and existing dimensions. No new feature scope.
 
@@ -310,18 +310,24 @@ Ten stable assignment slots, independent of user theme. Candidate foreground/bor
 ### Screen coverage mapping
 UI-001–005,009: CMP-01–07,11,13,14,20–23; UI-006–008: CMP-01–04,14,16–23,25–27; UI-010–015: CMP-01–09,11,13,15,17,20–25,28–30,33; UI-016–021,025: CMP-01–11,13,17,20–23,28,31–33; UI-022–024,026: CMP-01–14,16–23,34–36. Applicable components only; no permission or scope expansion. Exact screen assemblies WP-0204.
 
-### Owner choices
-1. 36-family inventory and shared/composed/document separation.
-2. Primary/secondary/tertiary/destructive-outline/icon buttons and density-adjusted size policy.
-3. Typography role mapping and consistent outline icon direction.
-4. Form variants and visible labels, validation, selection/read-only states.
-5. Navigation, lists, dialogs and feedback patterns.
-6. Dashboard artwork and asymmetric card styling from preferred references.
-7. Ten independent recipient palette candidates with explicit labels and overlay states.
-8. Document workspace, signing navigation and mark creation components.
-9. Theme Studio and developer showcase component families.
-10. State/accessibility contract and staged contrast validation.
-No implementation, dependency or final Figma library created. Full component matrix and editable library evidence required in Batch 06; actual technical APIs deferred. No changes to earlier approved palettes or wireframes.
+### Owner selections recorded (2026-12-01 IST)
+
+Owner selections received against DOC-012 v0.9 on 2026-12-01 IST (2026-11-30 UTC); remaining proposed component library rules accepted subject to these selections. No additional requirements. Formal Batch 05 approval pending.
+
+| Decision | Selected behavior |
+|---|---|
+| Component inventory | 36 component families with shared/composed/document separation |
+| Button system | Five variants and density-adjusted small/medium/large sizes |
+| Typography and icons | Proposed typography role mapping and outline icon direction |
+| Form components | Proposed form variants, visible labels and validation states |
+| Navigation and shared patterns | Proposed navigation, lists, dialogs and feedback patterns |
+| Dashboard artwork | Theme-aware paper/signature illustrations and asymmetric cards |
+| Recipient field colors | Ten independent proposed color pairs with explicit labels and overlay states |
+| Document components | Proposed editor, signing navigator and mark creation components |
+| Theming and showcase | Theme cards, Studio groups and developer showcase families |
+| Accessibility and states | Proposed state contract and staged contrast validation |
+
+All preceding inventory, variants, sizing, visual directions and state contracts selected for formal approval. The ten recipient color pairs remain candidates pending numerical and actual document-background visibility checks; do not silently change approved values or lower thresholds. The 135/135 selected derived-state checks remain applicable; overlap with the earlier 80 checks must not be counted as unique coverage. Full component/state contrast matrix, actual focus adjacency and editable Figma library evidence remain required in Batch 06. Rendered accessibility, keyboard/touch, assistive technology and PDF fixture checks must be reported according to actual evidence, not assumed from numerical validation. Keep the selected five dashboard reference studies, approved Imprint identity, token boundaries and all 65 wireframe decisions. Icon toolkit, exact component APIs, font files, rendering contracts and application implementation remain deferred; no new dependency or implementation authorized.
 
 ## Non-negotiable design constraints
 Five immutable built-ins incl Light/Dark; System preference not sixth. Guest/public Light. Three saved custom themes/account. Theme Studio isolated, explicit Save/Save & Apply, bounded opaque six-digit hex and curated typography/density/shadows, no arbitrary CSS/fonts or per-component overrides. Relevant contrast checks normal text 4.5:1, large text 3:1, relevant non-text 3:1 with exceptions; labels/icons and visible focus. No certification claim. Original PDF, field geometry, recipient identity semantics and signature ink independent of app theme. Preserve all 65 wireframe decisions. Final tokens and Figma artifacts not yet created.
