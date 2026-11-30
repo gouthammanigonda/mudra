@@ -3514,6 +3514,36 @@
       "from": "DOC-011",
       "to": "UI-017",
       "type": "relates_to"
+    },
+    {
+      "from": "DOC-011",
+      "to": "UI-016",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-011",
+      "to": "UI-018",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-011",
+      "to": "UI-019",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-011",
+      "to": "UI-020",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-011",
+      "to": "UI-021",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-011",
+      "to": "UI-025",
+      "type": "relates_to"
     }
   ]
 }
