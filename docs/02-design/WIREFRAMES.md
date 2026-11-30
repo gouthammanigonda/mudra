@@ -2,8 +2,8 @@
 
 - ID: DOC-011
 - Work package: WP-0202
-- Revision: v0.10
-- Approval: Proposed — Batches 01–04 approved; Batch 05 owner selections recorded; formal batch approval pending
+- Revision: v0.11
+- Approval: Proposed — Batches 01–05 approved; Batch 06 theming and shared components review pending
 - Execution: In progress
 - Accountable role: Product owner
 - Updated: 2026-12-01 (IST)
@@ -23,7 +23,7 @@ Define low-fidelity layout, information hierarchy, controls, navigation and scre
 | 05 | Recipient access, signing, viewing and feedback | UI-016–021, UI-025 |
 | 06 | Appearance, Theme Studio, showcase and shared states | UI-022–024, UI-026 |
 
-Every screen/surface is covered; shell decisions apply across relevant batches. Responsive and error/empty/loading states reviewed with each screen. Batches 01–04 approved; Batch 05 is the current review.
+Every screen/surface is covered; shell decisions apply across relevant batches. Responsive and error/empty/loading states reviewed with each screen. Batches 01–05 approved; Batch 06 is the current review.
 
 <a id="shell"></a>
 ## Batch 01 — Registered application shell (approved)
@@ -463,7 +463,7 @@ Product owner submitted selections on 2026-11-30 UTC against DOC-011 v0.7; remai
 Remaining interaction rules accepted subject to selections. Preserve all approved business invariants: session-only 50-operation undo/redo, saved field restoration, explicit activation, self-only Step 4 reuse, recipient privacy, validation and authorization. Contextual review does not reset history while editor session remains open; leaving it does. Routine field deletion without confirmation does not supersede file/recipient removal safeguards. Distinctive Figma visual direction remains applicable. Exact visual styling, dimensions, field minimum sizes, responsive breakpoints, movement increments, zoom limits, browser shortcut handling and security/storage/AI implementation remain deferred. No application code, Figma artifact, scope expansion or dependency approval. Batch 04 approval recorded; Batch 05 review follows.
 
 <a id="recipient-experience"></a>
-## Batch 05 — Recipient experience (owner selections recorded; approval pending)
+## Batch 05 — Recipient experience (approved)
 Related: [UI-016 Access](USER_FLOWS_AND_SITEMAP.md#ui-016), [UI-017 Signing](USER_FLOWS_AND_SITEMAP.md#ui-017), [UI-018 Marks](USER_FLOWS_AND_SITEMAP.md#ui-018), [UI-019 Review](USER_FLOWS_AND_SITEMAP.md#ui-019), [UI-020 Submission](USER_FLOWS_AND_SITEMAP.md#ui-020), [UI-021 Viewer](USER_FLOWS_AND_SITEMAP.md#ui-021), [UI-025 Access unavailable](USER_FLOWS_AND_SITEMAP.md#ui-025). Governing: [REQ-002](../01-product/BUSINESS_RULES.md#req-002), [REQ-003](../01-product/BUSINESS_RULES.md#req-003), [REQ-010](../01-product/BUSINESS_RULES.md#req-010), [REQ-011](../01-product/BUSINESS_RULES.md#req-011), [REQ-012](../01-product/BUSINESS_RULES.md#req-012), [REQ-013](../01-product/BUSINESS_RULES.md#req-013), [REQ-014](../01-product/BUSINESS_RULES.md#req-014), [REQ-015](../01-product/BUSINESS_RULES.md#req-015), [REQ-016](../01-product/BUSINESS_RULES.md#req-016), [REQ-019](../01-product/BUSINESS_RULES.md#req-019).
 
 ### UI-016 — Recipient access resolution
@@ -541,7 +541,7 @@ Safe generic message for invalid/revoked/expired/unauthorized/missing link: "Thi
 Mobile signing uses full-width PDF with compact header and sticky bottom field-navigation controls; selected expandable field list/review sheet, preserve current field when opening/closing; signature dialog adapts to full-height surface. No hover-only interaction; labelled controls and keyboard traversal, focus return after dialog, visible focus, screen-reader feedback for progress/save/errors, text alternatives to color, avoid controls covering current field. Page zoom/fit accessible without gesture. Actual touch dimensions, breakpoints, interaction timings and accessibility test matrix deferred. No full mobile preparation scope.
 
 ### Owner selections recorded (2026-12-01 IST)
-Product owner submitted selections on 2026-11-30 UTC against DOC-011 v0.9; remaining proposed interactions accepted for review subject to these selections. No additional requirements. Formal Batch 05 approval pending.
+Product owner submitted selections on 2026-11-30 UTC against DOC-011 v0.9; remaining proposed interactions accepted for review subject to these selections. No additional requirements. Batch 05 approved by product owner on 2026-12-01 IST (2026-11-30 UTC), exact revision v0.10, all eleven selections and remaining interaction rules.
 
 | Decision | Selected behavior |
 |---|---|
@@ -557,7 +557,76 @@ Product owner submitted selections on 2026-11-30 UTC against DOC-011 v0.9; remai
 | PDF viewer layout | Full-width canvas, collapsible thumbnails, footer controls |
 | Waiting for completion | Automatic status refresh with manual refresh fallback |
 
-All previously approved privacy, authorization, validation, save/resume, explicit submission, mark reuse and bulk-application safeguards remain binding. Bulk application means empty matching assigned fields of the same type, signer and document only, with affected count and explicit confirmation. Automatic refresh is a status-reading interaction, not automatic submission, finalization retry, link renewal or an authorization bypass. Distinctive Figma design direction remains applicable. Exact visual design, dimensions, navigation focus details, PDF rendering, token/session security, signature image handling, status refresh mechanism and finalization architecture remain deferred. No application code, external Figma artifact, new dependency or scope expansion authorized. Proceed to Batch 06 only after formal Batch 05 approval.
+All previously approved privacy, authorization, validation, save/resume, explicit submission, mark reuse and bulk-application safeguards remain binding. Bulk application means empty matching assigned fields of the same type, signer and document only, with affected count and explicit confirmation. Automatic refresh is a status-reading interaction, not automatic submission, finalization retry, link renewal or an authorization bypass. Distinctive Figma design direction remains applicable. Exact visual design, dimensions, navigation focus details, PDF rendering, token/session security, signature image handling, status refresh mechanism and finalization architecture remain deferred. No application code, external Figma artifact, new dependency or scope expansion authorized. Batch 05 approval recorded; Batch 06 review follows.
+
+<a id="theming-shared"></a>
+## Batch 06 — Theming and shared components (proposed)
+Related: [UI-022 Appearance](USER_FLOWS_AND_SITEMAP.md#ui-022), [UI-023 Theme Studio](USER_FLOWS_AND_SITEMAP.md#ui-023), [UI-024 Developer showcase](USER_FLOWS_AND_SITEMAP.md#ui-024), [UI-026 Shared states](USER_FLOWS_AND_SITEMAP.md#ui-026). Governing: [REQ-022](../01-product/BUSINESS_RULES.md#req-022), [REQ-023](../01-product/BUSINESS_RULES.md#req-023), [REQ-024](../01-product/BUSINESS_RULES.md#req-024), [REQ-025](../01-product/BUSINESS_RULES.md#req-025), [REQ-026](../01-product/BUSINESS_RULES.md#req-026), [REQ-005](../01-product/BUSINESS_RULES.md#req-005), [REQ-013](../01-product/BUSINESS_RULES.md#req-013), [REQ-017](../01-product/BUSINESS_RULES.md#req-017), [REQ-019](../01-product/BUSINESS_RULES.md#req-019), [REQ-020](../01-product/BUSINESS_RULES.md#req-020).
+
+### UI-022 — Appearance settings
+```text
+[Registered header / collapsible sidebar]
+Settings    Profile | Appearance
+Current appearance: [confirmed name] [pending/error feedback]
+System [Use device appearance]
+Built-in presets
+[Light] [Dark] [Preset 3] [Preset 4] [Preset 5]
+Each: sample UI thumbnail, name, active indication, Apply, Customize
+Your themes (2 / 3 saved)             [Create theme] [Import JSON]
+[Custom A] [Active if confirmed] [Apply] [Edit] [...]
+[Custom B]                      [Apply] [Edit] [...]
+[Reset application appearance to Light] [Refresh settings]
+```
+Propose mini-interface thumbnail cards for five built-in presets and separate System preference control; System resolves Light/Dark, not sixth preset or editable base. Exact three additional names/palettes deferred to design system. Explicit Apply on preset/custom/System, promptly preview valid selection globally with pending persistence indicator, confirm only after server ack; failure restores previous confirmed appearance. Built-ins immutable; Customize opens new Studio draft from preset. Custom cards show name/base, confirmed active state, Edit and overflow Rename/Duplicate/Export/Delete; apply only valid saved theme. New draft requires selecting base, name trimmed 1–40, case-insensitive uniqueness and no reserved preset names. Three saved slots, show count and explain limit; allow unsaved preview even when full, block fourth save/duplicate/import save server-side. Duplicate copies tokens to new identity with unique name; propose name dialog and explicit save, no auto apply. Rename dialog, delete confirmation explains active fallback to valid base or Light; atomic confirmed deletion/fallback. Reset application to Light does not delete themes; propose confirmation for reset appearance only as UX choice. Export only saved valid custom theme. Import opens file selection and validation, then Studio preview. Guest/public Light, registered confirmed personal theme across authenticated screens including signing/viewing, logout clears account cache. No New document action in Settings.
+
+### UI-023 — Theme Studio
+```text
+[Back to Appearance] Theme Studio  [Name] [Base preset] [Unsaved]
++---------------------------+---------------------------------------+
+| Colors                    | Isolated live preview                 |
+| Typography                | [Sample dashboard] [Sample form]      |
+| Shape / radius            | [Desktop / mobile preview]            |
+| Density / spacing         | Sample cards, table, inputs, buttons   |
+| Shadows                   | Status, error and focus examples       |
+| [Validation summary]      | No real document or account content    |
++---------------------------+---------------------------------------+
+[Reset unsaved changes] [Reset to base]       [Save] [Save & Apply]
+```
+Propose persistent registered shell (collapse as needed) and two-column Studio, left grouped controls, right isolated preview, sticky action bar. Mobile stacks controls/preview via tabs, no full mobile PDF preparation implied. Allowlisted color picker plus six-digit opaque hex input for approved primary/secondary/accent, background/surface, text/border, semantic success/warning/error/info categories; typography curated font/weights, bounded size, radius, density Compact/Default/Comfortable, curated shadow presets. Exact supported token list/ranges/fonts/pairs in WP-0203; no arbitrary CSS, font uploads or component-level override. Controls reflect primitive/semantic/component derivation, but end-user UI uses understandable names rather than raw implementation keys. Live preview sample dashboard and form, synthetic data only, includes actual component states, not just color swatches. Proposed viewport toggles are preview simulation, not full device emulation. Global appearance remains unchanged during edits; even inaccessible draft can preview isolated with warning. PDF appearance/geometry, recipient identity/color semantics and ink independent.
+Validation: local field-specific invalid values, summary of failed relevant contrast pairs with observed ratio/required ratio and affected component/state, click issue to focus control. Normal text 4.5:1, large text 3:1, relevant non-text 3:1 with applicable exceptions; actual derived pair matrix later. Disable Save/Save & Apply while invalid; server repeats validation. Distinguish invalid input from accessibility warning; unsafe or malformed import rejected before preview. Show name collision/slot limit separately.
+Save stores valid custom theme without applying. Save & Apply commits both consistently. When editing currently active theme's tokens, Save alone unavailable with explanatory message; name-only rename does not change appearance. Reset unsaved restores last saved or new base; Reset to base replaces draft tokens while retaining name/identity and requires explicit save/apply. Propose confirm reset to base when dirty; no theme history/undo. Warn before leaving/discarding unsaved changes, offer stay or discard; failed save retains edits. Pending apply rollback to confirmed theme on failure, no full reload.
+Sync: account-scoped confirmed cache, reconcile authenticated load/reconnect/focus/manual refresh; System locally follows OS. No mandatory realtime push/offline queue. Stale writes rejected; proposed conflict panel with reload latest saved reference and retain unsaved edits for review, no automatic merge/overwrite. If cache invalid/deleted/incompatible use default until reconcile; never flash other account theme. Exact state/revision/cache architecture deferred.
+
+### Import/export and custom management surfaces (UI-022/023)
+```text
+Import theme JSON
+[Choose .json]  Maximum 100 KB
+[Validation result / specific safe error]
+Valid structure -> Studio preview -> Unique name -> Save / Save & Apply
+```
+JSON only, <=100,000 bytes inclusive; validate schema/version/required types/keys/ranges and safety. Unsupported future version, unknown keys, unsafe/malformed files rejected before preview; older schema only explicit tested migration. Structurally valid inaccessible colors can preview isolated with warnings; cannot save/apply until corrected. Imported theme is new draft, no automatic overwrite/save/apply. Unique name and slot required. Export version/name/base/allowlisted tokens only, no account IDs/secrets/unrelated settings/executable content; round-trip supported values. Exact schema/migrations/parser deferred. Propose import dialog with inline validation then Studio, export direct file action with clear failure feedback; no sharing marketplace.
+
+### UI-024 — Developer component showcase
+Separate developer/demo surface, not normal navigation. Proposed catalog with searchable/category navigation and component detail showing variants, sizes, states, interactive props, token references and accessibility examples. Proposed categories: foundations (color/type/spacing/radius/density/shadow), buttons/links, inputs/selects/checks/radios, navigation/tabs, cards/tables, feedback/dialogs, document-specific reusable controls. Use synthetic data and independent theme preview; no account mutations, private documents, or production admin controls. Exact component inventory/variants and Figma library in WP-0203, Storybook versus other tooling and access/deployment during System Design; no tooling approval implied by this wireframe.
+
+### UI-026 — Shared feedback and states
+Propose reusable page/section/inline loading (skeleton for known content geometry, spinner for action), distinct no-data and no-match empty states, actionable error with safe retry, inline field error, nonblocking confirmed success feedback, persistent warning/banner for important failures, confirmation dialog for destructive/irreversible actions. Use accessible labels/icons, keyboard focus and announced meaningful updates; no color-only meaning. No fabricated percent for unknown duration. Keep local failure local when possible (e.g. list vs counts); no false zero, Saved, Sent, Signed or Completed. Preserve entered non-secret values and valid work on retry where safe. Session conflict, authorization revocation, expiry and finalization failure require contextual recovery, not generic success toast. Confirm destructive draft delete/cancel/theme delete and bulk mark apply; routine undoable field deletion and reversible archive remain as approved. Exact component dimensions, copy, animation, timeout and focus behavior deferred.
+
+### Owner choices pending (proposed defaults)
+1. Preset presentation: mini-interface thumbnail cards + separate System control vs compact list with preview dialog.
+2. Apply appearance: explicit Apply on each valid choice vs select then global Apply; both instant no reload and confirmed persistence.
+3. Custom management: cards with primary Apply/Edit and overflow actions vs compact management table.
+4. New/duplicate theme: base/name selection in contextual dialog before Studio vs select base in Studio and name at save; duplicates require new unique identity, no auto apply.
+5. Studio layout: grouped left controls and right isolated preview, sticky actions vs top category tabs with controls below preview.
+6. Mobile Studio: Controls/Preview tabs vs vertically stacked controls and preview.
+7. Preview modes: Dashboard/Form tabs with desktop/mobile viewport selector vs both examples stacked in one preview.
+8. Accessibility feedback: inline errors plus dedicated validation summary with jump-to-control vs inline errors and summary in separate dialog.
+9. Reset to base: confirmation when unsaved edits would be replaced vs immediate reset with clear feedback; no history feature.
+10. Reset application appearance: lightweight explicit reset with confirmed feedback vs confirmation dialog; never deletes custom themes.
+11. Import/export: import validation dialog then isolated Studio preview; direct saved-theme export vs dedicated import/export settings section.
+12. Showcase: category catalog and interactive component detail vs one grouped component gallery; tooling deferred.
+13. Shared feedback: inline errors, contextual banners, action loading, skeletons and nonblocking confirmed success; review alternatives only if needed.
+All choices remain proposals until owner selects and formally approves. Exact visual system, three additional preset identities, token bounds, fonts, contrast matrix, component library, Figma artifacts and technical contracts remain deferred. After Batch 06 approval, consolidate all six batches and verify coverage of all 26 screen records before WP-0202 exit approval. No implementation authorized.
 
 ## Exit criteria
 Approve Batch 01 shell layout and navigation before dependent wireframes. Complete all six batches, cover all 26 UI records and their applicable failure/responsive states, and obtain consolidated WP-0202 approval. No application implementation authorized.
