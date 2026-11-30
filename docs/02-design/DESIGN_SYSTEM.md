@@ -2,7 +2,7 @@
 
 - ID: DOC-012
 - Work package: WP-0203
-- Revision: v0.12
+- Revision: v0.13
 - Approval: Proposed — Batches 01–05 approved; Batch 06 accessibility and Figma library review in progress
 - Execution: In progress
 - Accountable role: Product owner
@@ -422,13 +422,39 @@ Verified by subsequent read-only Figma inspection:
 - 12 text styles: 10 application roles (Archivo Black/Inter) and Allura Regular, Dancing Script SemiBold (600). Caveat 600 was not available in returned font inventory (Regular/Bold only); no silent substitution.
 - Five editable palette specimen frames, each 310×508, bound to corresponding primitive colors, with verified text style assignments: Light 4:153, Dark 4:175, Voltage 4:197, Ultraviolet 4:219, Afterglow 4:241.
 - Three initial button main components (not full variant sets): Primary 4:263, Secondary 4:265, Destructive 4:267. Read-back verified fill/radius variable bindings, applicable stroke bindings and shared label style.
-- Actual Figma addMode response: "Limited to 1 modes only". All five palette primitives and specimen boards retained; no five-mode semantic switching. Need explicit decision on single-mode separate-theme collections/specimens versus plan with five modes; no paid upgrade authorized.
+- Actual Figma addMode response: "Limited to 1 modes only". All five palette primitives and specimen boards retained; no five-mode semantic switching. Owner selected separate single-mode collections on the free plan (2026-12-01 IST); no paid upgrade authorized. Subsequent evidence below supersedes the initial counts.
 - Structural read-back performed; no screenshot review or full visual validation yet. No application code, Code Connect, font binaries or dependencies introduced.
 
 Remaining: full 36-family library with applicable variant/state coverage and nested instances, semantic/component token completeness, typography/effect styles, editable artwork and wordmark exploration, dashboard reference fidelity, recipient overlays and actual fixture review, visual QA. Do not mark completed from partial creation. Numerical results in prior section remain unchanged.
 
+### Free-plan continuation — verified partial progress
+
+Existing Figma file and initial nodes preserved. Four additional semantic collections created successfully, each containing 18 aliases to the corresponding original primitive palette:
+- Dark: VariableCollectionId:7:2
+- Voltage: VariableCollectionId:7:21
+- Ultraviolet: VariableCollectionId:7:40
+- Afterglow: VariableCollectionId:7:59
+
+Together with Light, five single-mode semantic collections contain 90 aliases. Total 208 variables across seven collections (101 primitives, 90 semantic, 17 initial component aliases). Native mode switching remains unavailable; theme-specific nodes require bindings to the appropriate collection. No application theme restriction follows from this Figma limitation.
+
+Ten additional editable main components created, with fill bindings verified by creation read-back:
+| Family / specimen | Node |
+|---|---|
+| CMP-05 Text input | 7:78 |
+| CMP-05 Invalid input | 7:82 |
+| CMP-06 Text area | 7:87 |
+| CMP-07 Select (initial visual specimen) | 7:92 |
+| CMP-16 Summary card | 7:96 |
+| CMP-22 Success feedback | 7:100 |
+| CMP-22 Error feedback | 7:103 |
+| CMP-23 Empty state | 7:106 |
+| CMP-25 Recipient row | 7:111 |
+| CMP-31 Signing navigator (initial visual specimen) | 7:115 |
+
+Empty state and signing navigator each contain one verified nested button instance. Five CMP-26 Action required main components created and verified for semantic accent fill, radius, spacing and padding bindings: Light 7:120, Dark 7:125, Voltage 7:130, Ultraviolet 7:135, Afterglow 7:140. These are 300×192 editable base specimens without the final artwork. They demonstrate separate-collection binding, not full theme variants or the approved dashboard composition. Total 18 main components across ten distinct inventory families represented (including original CMP-03); representation does not imply family completion. Five initial palette frames and 12 styles retained. No final component set or complete family coverage claimed. Screenshot-based QA, full variants, remaining aliases, assets, typography/effects, document fixtures and full library remain outstanding. No application code or dependencies introduced.
+
 ### Review status
-Batches 01–05 individually approved; Batch 06 not ready for final approval until Figma deliverables, plan limitation resolution and overlay design evidence reviewed. No new application dependencies or implementation authorized. High-fidelity screen assembly remains WP-0204; runtime behavior and actual final PDF rendering tests follow implementation.
+Batches 01–05 individually approved; Batch 06 not ready for final approval until Figma deliverables, free-plan binding approach and overlay design evidence reviewed. No new application dependencies or implementation authorized. High-fidelity screen assembly remains WP-0204; runtime behavior and actual final PDF rendering tests follow implementation.
 
 ## Non-negotiable design constraints
 Five immutable built-ins incl Light/Dark; System preference not sixth. Guest/public Light. Three saved custom themes/account. Theme Studio isolated, explicit Save/Save & Apply, bounded opaque six-digit hex and curated typography/density/shadows, no arbitrary CSS/fonts or per-component overrides. Relevant contrast checks normal text 4.5:1, large text 3:1, relevant non-text 3:1 with exceptions; labels/icons and visible focus. No certification claim. Original PDF, field geometry, recipient identity semantics and signature ink independent of app theme. Preserve all 65 wireframe decisions. Final tokens and Figma artifacts not yet created.
