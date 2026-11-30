@@ -416,6 +416,48 @@
       "title": "Invitation and request validity",
       "path": "docs/01-product/BUSINESS_RULES.md",
       "anchor": "req-003"
+    },
+    {
+      "id": "REQ-004",
+      "type": "requirement",
+      "title": "PDF validation and file limits",
+      "path": "docs/01-product/BUSINESS_RULES.md",
+      "anchor": "req-004"
+    },
+    {
+      "id": "REQ-005",
+      "type": "requirement",
+      "title": "Draft persistence and file changes",
+      "path": "docs/01-product/BUSINESS_RULES.md",
+      "anchor": "req-005"
+    },
+    {
+      "id": "REQ-006",
+      "type": "requirement",
+      "title": "Recipient configuration",
+      "path": "docs/01-product/BUSINESS_RULES.md",
+      "anchor": "req-006"
+    },
+    {
+      "id": "REQ-007",
+      "type": "requirement",
+      "title": "Field configuration and editor invariants",
+      "path": "docs/01-product/BUSINESS_RULES.md",
+      "anchor": "req-007"
+    },
+    {
+      "id": "REQ-008",
+      "type": "requirement",
+      "title": "AI-assisted field suggestions",
+      "path": "docs/01-product/BUSINESS_RULES.md",
+      "anchor": "req-008"
+    },
+    {
+      "id": "REQ-009",
+      "type": "requirement",
+      "title": "Pre-send validation and review",
+      "path": "docs/01-product/BUSINESS_RULES.md",
+      "anchor": "req-009"
     }
   ],
   "edges": [
@@ -1057,6 +1099,121 @@
     {
       "from": "REQ-003",
       "to": "FEAT-011",
+      "type": "specifies"
+    },
+    {
+      "from": "DOC-008",
+      "to": "REQ-004",
+      "type": "contains"
+    },
+    {
+      "from": "REQ-004",
+      "to": "FEAT-003",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-004",
+      "to": "FEAT-005",
+      "type": "specifies"
+    },
+    {
+      "from": "DOC-008",
+      "to": "REQ-005",
+      "type": "contains"
+    },
+    {
+      "from": "REQ-005",
+      "to": "FEAT-003",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-005",
+      "to": "FEAT-005",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-005",
+      "to": "FEAT-007",
+      "type": "specifies"
+    },
+    {
+      "from": "DOC-008",
+      "to": "REQ-006",
+      "type": "contains"
+    },
+    {
+      "from": "REQ-006",
+      "to": "FEAT-004",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-006",
+      "to": "FEAT-006",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-006",
+      "to": "FEAT-007",
+      "type": "specifies"
+    },
+    {
+      "from": "DOC-008",
+      "to": "REQ-007",
+      "type": "contains"
+    },
+    {
+      "from": "REQ-007",
+      "to": "FEAT-004",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-007",
+      "to": "FEAT-005",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-007",
+      "to": "FEAT-008",
+      "type": "specifies"
+    },
+    {
+      "from": "DOC-008",
+      "to": "REQ-008",
+      "type": "contains"
+    },
+    {
+      "from": "REQ-008",
+      "to": "FEAT-005",
+      "type": "specifies"
+    },
+    {
+      "from": "DOC-008",
+      "to": "REQ-009",
+      "type": "contains"
+    },
+    {
+      "from": "REQ-009",
+      "to": "FEAT-003",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-009",
+      "to": "FEAT-004",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-009",
+      "to": "FEAT-005",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-009",
+      "to": "FEAT-006",
+      "type": "specifies"
+    },
+    {
+      "from": "REQ-009",
+      "to": "FEAT-007",
       "type": "specifies"
     }
   ]
