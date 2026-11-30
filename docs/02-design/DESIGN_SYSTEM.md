@@ -2,8 +2,8 @@
 
 - ID: DOC-012
 - Work package: WP-0203
-- Revision: v0.10
-- Approval: Proposed — Batches 01–04 approved; Batch 05 owner selections recorded; formal approval pending
+- Revision: v0.11
+- Approval: Proposed — Batches 01–05 approved; Batch 06 accessibility and Figma library review in progress
 - Execution: In progress
 - Accountable role: Product owner
 - Updated: 2026-12-01 (IST)
@@ -246,7 +246,7 @@ Owner selections received against DOC-012 v0.7 on 2026-12-01 IST (2026-11-30 UTC
 
 All preceding logical keys, allowed values, defaults and derivation rules approved. Complete actual component/state contrast matrix and rendered accessibility checks remain pending Batches 05–06; selection is not evidence that all derived combinations pass. If a built-in preset fails a required derived-state check, raise an explicit design amendment for owner approval before consolidated exit; do not silently change approved palette values or weaken thresholds. Typography emphasis choices must map to explicit role usage in component review; fixed brand/mark fonts and PDF geometry remain independent. Density heights are minimums, not clipping constraints. Preserve earlier approved design batches, the five dashboard reference studies and all 65 wireframe decisions. Exact technical serialization, schema/version migration, Ant Design API, code modules and Figma artifacts remain deferred. No new application code or dependencies authorized.
 
-## Batch 05 — Reusable component library (owner selections recorded; approval pending)
+## Batch 05 — Reusable component library (approved)
 
 Design inventory, not final React APIs. Group into foundations, shared components, composed patterns and document-specific controls. Prefer composition, native semantics and useful wrappers over mirroring every Ant Design API. Use approved Imprint palette, Archivo Black display, Inter UI, theme-aware paper/stroke illustrations, asymmetric dashboard and existing dimensions. No new feature scope.
 
@@ -312,7 +312,7 @@ UI-001–005,009: CMP-01–07,11,13,14,20–23; UI-006–008: CMP-01–04,14,16�
 
 ### Owner selections recorded (2026-12-01 IST)
 
-Owner selections received against DOC-012 v0.9 on 2026-12-01 IST (2026-11-30 UTC); remaining proposed component library rules accepted subject to these selections. No additional requirements. Formal Batch 05 approval pending.
+Owner selections received against DOC-012 v0.9 on 2026-12-01 IST (2026-11-30 UTC); remaining proposed component library rules accepted subject to these selections. No additional requirements. Batch 05 approved by product owner on 2026-12-01 IST (2026-11-30 UTC), exact DOC-012 v0.10, all ten selections and remaining rules.
 
 | Decision | Selected behavior |
 |---|---|
@@ -327,10 +327,97 @@ Owner selections received against DOC-012 v0.9 on 2026-12-01 IST (2026-11-30 UTC
 | Theming and showcase | Theme cards, Studio groups and developer showcase families |
 | Accessibility and states | Proposed state contract and staged contrast validation |
 
-All preceding inventory, variants, sizing, visual directions and state contracts selected for formal approval. The ten recipient color pairs remain candidates pending numerical and actual document-background visibility checks; do not silently change approved values or lower thresholds. The 135/135 selected derived-state checks remain applicable; overlap with the earlier 80 checks must not be counted as unique coverage. Full component/state contrast matrix, actual focus adjacency and editable Figma library evidence remain required in Batch 06. Rendered accessibility, keyboard/touch, assistive technology and PDF fixture checks must be reported according to actual evidence, not assumed from numerical validation. Keep the selected five dashboard reference studies, approved Imprint identity, token boundaries and all 65 wireframe decisions. Icon toolkit, exact component APIs, font files, rendering contracts and application implementation remain deferred; no new dependency or implementation authorized.
+All preceding inventory, variants, sizing, visual directions and state contracts approved. The ten recipient color pairs remain candidates pending numerical and actual document-background visibility checks; do not silently change approved values or lower thresholds. The 135/135 selected derived-state checks remain applicable; overlap with the earlier 80 checks must not be counted as unique coverage. Full component/state contrast matrix, actual focus adjacency and editable Figma library evidence remain required in Batch 06. Rendered accessibility, keyboard/touch, assistive technology and PDF fixture checks must be reported according to actual evidence, not assumed from numerical validation. Keep the selected five dashboard reference studies, approved Imprint identity, token boundaries and all 65 wireframe decisions. Icon toolkit, exact component APIs, font files, rendering contracts and application implementation remain deferred; no new dependency or implementation authorized.
+
+## Batch 06 — Accessibility and consolidated design system review (in progress)
+
+### Numerical design review
+Computed opaque sRGB relative luminance using the same threshold and coefficients as Batch 02, rounded channel blends and unrounded ratio comparisons. Matrix tests specified foreground/background pairs, not rendered components. Includes prior overlapping checks; total is this run only. Some proposed pairings are stress tests: muted on accent is not required by the approved Action required card (uses text); if a stress pair fails, restrict usage rather than amend palettes without approval.
+
+| Pair / role | Light | Dark | Voltage | Ultraviolet | Afterglow | Minimum |
+|---|---|---|---|---|---|---|
+| text/canvas | 14.48 | 16.29 | 13.33 | 13.31 | 13.72 | 4.5:1 |
+| muted/canvas | 5.89 | 9.59 | 5.92 | 6.01 | 9.31 | 4.5:1 |
+| border/canvas | 4.99 | 5.58 | 4.35 | 4.24 | 6.30 | 3:1 |
+| focus/canvas | 5.90 | 11.28 | 8.43 | 5.92 | 9.61 | 3:1 |
+| link/canvas | 5.53 | 8.50 | 8.43 | 5.92 | 9.61 | 4.5:1 |
+| text/surface | 15.82 | 13.94 | 14.98 | 15.27 | 10.95 | 4.5:1 |
+| muted/surface | 6.43 | 8.21 | 6.65 | 6.90 | 7.43 | 4.5:1 |
+| border/surface | 5.45 | 4.78 | 4.89 | 4.87 | 5.02 | 3:1 |
+| focus/surface | 6.44 | 9.66 | 9.47 | 6.80 | 7.66 | 3:1 |
+| link/surface | 6.04 | 7.28 | 9.47 | 6.80 | 7.66 | 4.5:1 |
+| text/accent | 11.29 | 10.53 | 12.22 | 10.74 | 7.30 | 4.5:1 |
+| muted/accent | 4.59 | 6.20 | 5.42 | 4.85 | 4.96 | 4.5:1 |
+| border/accent | 3.89 | 3.61 | 3.99 | 3.43 | 3.35 | 3:1 |
+| focus/accent | 4.60 | 7.29 | 7.72 | 4.78 | 5.11 | 3:1 |
+| link/accent | 11.29 | 5.50 | 7.72 | 4.78 | 5.11 | 4.5:1 |
+| text/rowHover | 14.13 | 11.79 | 13.37 | 13.65 | 9.26 | 4.5:1 |
+| muted/rowHover | 5.74 | 6.94 | 5.93 | 6.17 | 6.29 | 4.5:1 |
+| border/rowHover | 4.87 | 4.04 | 4.37 | 4.35 | 4.25 | 3:1 |
+| focus/rowHover | 5.75 | 8.16 | 8.45 | 6.08 | 6.48 | 3:1 |
+| link/rowHover | 5.40 | 6.15 | 8.45 | 6.08 | 6.48 | 4.5:1 |
+| text/rowPressed | 12.47 | 9.74 | 11.86 | 12.07 | 7.78 | 4.5:1 |
+| muted/rowPressed | 5.07 | 5.74 | 5.26 | 5.45 | 5.28 | 4.5:1 |
+| border/rowPressed | 4.29 | 3.34 | 3.87 | 3.85 | 3.57 | 3:1 |
+| focus/rowPressed | 5.07 | 6.75 | 7.50 | 5.37 | 5.44 | 3:1 |
+| link/rowPressed | 4.76 | 5.09 | 7.50 | 5.37 | 5.44 | 4.5:1 |
+| primary label/default | 6.04 | 7.97 | 9.47 | 6.80 | 9.61 | 4.5:1 |
+| primary boundary/default/canvas | 5.53 | 8.50 | 8.43 | 5.92 | 9.61 | 3:1 |
+| primary boundary/default/surface | 6.04 | 7.28 | 9.47 | 6.80 | 7.66 | 3:1 |
+| primary label/hover | 6.57 | 6.95 | 9.85 | 7.32 | 8.34 | 4.5:1 |
+| primary boundary/hover/canvas | 6.01 | 7.42 | 8.77 | 6.38 | 8.34 | 3:1 |
+| primary boundary/hover/surface | 6.57 | 6.35 | 9.85 | 7.32 | 6.65 | 3:1 |
+| primary label/pressed | 7.14 | 6.03 | 10.28 | 7.79 | 7.24 | 4.5:1 |
+| primary boundary/pressed/canvas | 6.54 | 6.43 | 9.15 | 6.79 | 7.24 | 3:1 |
+| primary boundary/pressed/surface | 7.14 | 5.51 | 10.28 | 7.79 | 5.78 | 3:1 |
+| secondary label/default | 6.43 | 8.21 | 6.65 | 6.90 | 7.43 | 4.5:1 |
+| secondary label/hover | 5.74 | 6.94 | 5.93 | 6.17 | 6.29 | 4.5:1 |
+| secondary label/pressed | 5.07 | 5.74 | 5.26 | 5.45 | 5.28 | 4.5:1 |
+| success/tint | 5.72 | 7.42 | 5.72 | 5.72 | 7.42 | 4.5:1 |
+| success/canvas | 5.90 | 11.91 | 5.73 | 5.61 | 9.93 | 4.5:1 |
+| success/surface | 6.44 | 10.20 | 6.44 | 6.44 | 7.92 | 4.5:1 |
+| warning/tint | 6.11 | 7.79 | 6.11 | 6.11 | 7.79 | 4.5:1 |
+| warning/canvas | 6.27 | 12.46 | 6.10 | 5.97 | 10.38 | 4.5:1 |
+| warning/surface | 6.85 | 10.67 | 6.85 | 6.85 | 8.28 | 4.5:1 |
+| error/tint | 6.26 | 6.89 | 6.26 | 6.26 | 6.89 | 4.5:1 |
+| error/canvas | 6.72 | 9.61 | 6.53 | 6.40 | 8.00 | 4.5:1 |
+| error/surface | 7.34 | 8.22 | 7.34 | 7.34 | 6.39 | 4.5:1 |
+| info/tint | 6.10 | 6.75 | 6.10 | 6.10 | 6.75 | 4.5:1 |
+| info/canvas | 6.39 | 10.58 | 6.22 | 6.08 | 8.81 | 4.5:1 |
+| info/surface | 6.98 | 9.05 | 6.98 | 6.98 | 7.03 | 4.5:1 |
+| destructive hover label | 6.26 | 6.89 | 6.26 | 6.26 | 6.89 | 4.5:1 |
+| destructive hover border | 6.26 | 6.89 | 6.26 | 6.26 | 6.89 | 3:1 |
+| destructive focus on tint | 5.49 | 8.09 | 8.07 | 5.80 | 8.27 | 3:1 |
+| selected indicator | 4.31 | 5.50 | 7.72 | 4.78 | 5.11 | 3:1 |
+
+Result: 265/265 pairs passed. 0 failed proposed pair checks. No numerical failure in tested pairs. Actual component layout, focus ring adjacency and rendered state coverage remain unverified.
+
+### Recipient palette
+| Slot | Foreground | Fill | Label/fill contrast | White on foreground |
+|---|---|---|---:|---:|
+| 1 Blue | #2456A6 | #EAF0FF | 6.23:1 | 7.10:1 |
+| 2 Violet | #6336A6 | #F1E8FF | 6.79:1 | 8.05:1 |
+| 3 Teal | #146B65 | #E1F5F1 | 5.58:1 | 6.32:1 |
+| 4 Rust | #A34630 | #FCE9DF | 5.14:1 | 6.04:1 |
+| 5 Magenta | #952A75 | #FAE5F2 | 6.13:1 | 7.33:1 |
+| 6 Olive | #4D641C | #EEF5D7 | 5.92:1 | 6.66:1 |
+| 7 Slate | #46566B | #E8EEF5 | 6.41:1 | 7.49:1 |
+| 8 Amber | #805000 | #FFF1CD | 6.11:1 | 6.85:1 |
+| 9 Crimson | #A32435 | #FDE8EA | 6.26:1 | 7.34:1 |
+| 10 Indigo | #3946A0 | #E8EBFF | 6.94:1 | 8.21:1 |
+Twenty checks at 4.5:1: 20/20 passed. Opaque labels, explicit recipient identifiers and field type remain mandatory. Arbitrary document backgrounds are not validated by these pairs. Use contrasting dual outlines and accessible field list; verify on light, dark, colored, patterned and scanned PDF fixtures before final design approval.
+
+### Accessibility acceptance specification (proposed)
+WCAG 2.2 AA target where applicable, no certification claim. Keyboard-only paths, logical focus order, visible unobscured focus, modal focus trap/return, accessible names/roles/values, visible field labels and errors, status announcements, no color-only identification, reduced motion, 200% text resize, 320px reflow excluding essential 2D document surfaces, target sizing and non-drag alternative for field operations. Test five presets, density/font/radius bounds, custom invalid examples, mobile signing, error/pending/readonly states. Verify actual PDF fixtures and typed mark glyph/embedding fidelity. Design-stage visual checks distinct from browser/assistive technology runtime tests after implementation. Existing wireframe behavior and permission boundaries unchanged.
+
+### Figma library deliverables and blocker
+Figma account discovery succeeded; multiple team plans returned. Team choice required before creation: figma (Full seat), signflow (View), goutham manigonda's team (View). Recommend figma (Full seat). No file created; no variable, component, font, artwork or screenshot evidence available. Required scope: editable primitives/semantic/component mappings, five theme modes if supported by plan (report limitations, do not fabricate), typography and effect styles, all 36 families with applicable variants and nested reuse, original wordmark exploration and paper/stroke assets, representative theme and accessibility specimen boards. No Code Connect or app code before implementation. Verify actual Figma structure and visual appearance; record file URL and node evidence. If plan limits prevent full library, report gap and seek explicit resolution, do not mark WP-0203 Done.
+
+### Review status
+Batches 01–05 individually approved; Batch 06 not ready for final approval until Figma deliverables and unresolved contrast/overlay design evidence reviewed. No new application dependencies or implementation authorized. High-fidelity screen assembly remains WP-0204; runtime behavior and actual final PDF rendering tests follow implementation.
 
 ## Non-negotiable design constraints
 Five immutable built-ins incl Light/Dark; System preference not sixth. Guest/public Light. Three saved custom themes/account. Theme Studio isolated, explicit Save/Save & Apply, bounded opaque six-digit hex and curated typography/density/shadows, no arbitrary CSS/fonts or per-component overrides. Relevant contrast checks normal text 4.5:1, large text 3:1, relevant non-text 3:1 with exceptions; labels/icons and visible focus. No certification claim. Original PDF, field geometry, recipient identity semantics and signature ink independent of app theme. Preserve all 65 wireframe decisions. Final tokens and Figma artifacts not yet created.
 
 ## Review and exit
-Batches 01–04 approved; Batch 05 reusable component library review is current; subsequent batches define exact design specifications, verify relevant pairs and component states, record Figma references and obtain consolidated approval. High-fidelity screen creation belongs to WP-0204; connected prototype WP-0205. Storybook/tooling, schema, persistence and rendering implementation remain System Design decisions.
+Batches 01–05 approved; Batch 06 accessibility and Figma library review is current; subsequent batches define exact design specifications, verify relevant pairs and component states, record Figma references and obtain consolidated approval. High-fidelity screen creation belongs to WP-0204; connected prototype WP-0205. Storybook/tooling, schema, persistence and rendering implementation remain System Design decisions.
