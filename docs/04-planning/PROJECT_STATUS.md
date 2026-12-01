@@ -1,5 +1,7 @@
 # Project status
 
+> **Canonical visual references (owner direction, 2026-12-01 IST):** [Design system HTML](../../design-reference/design-system.html) · [All 26 screens — revision 02](../../design-reference/index.html). These two Git-tracked HTML files are the sole current visual source of truth. Approved requirements, business rules, permissions and screen/flow specifications still govern behavior; prototypes do not override them. Historical design-tool artifacts and source-archive copies are not alternative authorities.
+
 - Phase: PHASE-002 — UI/UX Design (in progress).
 - PHASE-001: Done — G1 approved by product owner, 2026-12-01 IST (2026-11-30 UTC), all 15 features, 26 requirements, acceptance criteria, release boundaries and explicit deferrals (conversation).
 - PHASE-000: Done — G0 approved by product owner, 2026-11-29 (conversation, message UTC).
@@ -12,7 +14,7 @@
 - WP-0104: Done — [DOC-009 Product Requirements & Acceptance](../01-product/PRD.md) v0.2 approved by product owner on 2026-12-01 IST (2026-11-30 UTC), all 26 acceptance scenarios, priorities and release boundaries; documentation verification passed.
 - WP-0201: Done — [DOC-010 User Flows and Sitemap](../02-design/USER_FLOWS_AND_SITEMAP.md) v0.2 approved by product owner, 2026-12-01 IST (2026-11-30 UTC); 26 screen records, 10 flows, nine UX selections; main navigation deferred to wireframes.
 - WP-0202: Done — [Wireframes](../02-design/WIREFRAMES.md), DOC-011 v0.13 approved by product owner on 2026-12-01 IST (2026-11-30 UTC); all six batches, 65 choices, 26 screens and documented validation/deferred decisions.
-- Current: PHASE-002 consolidated closeout — WP-0203 design system (DOC-012 v0.20), WP-0204 high-fidelity screens and WP-0205 connected prototype In review; owner accepted the HTML visual direction and 26-screen revision 02; DOC-011 v0.14 records approved preparation layout amendment. No further Figma/Penpot construction.
+- Current: PHASE-002 consolidated closeout — WP-0203 design system (DOC-012 v0.21), WP-0204 high-fidelity screens and WP-0205 connected prototype In review; owner accepted the HTML visual direction and 26-screen revision 02; DOC-011 v0.14 records approved preparation layout amendment. No further Figma/Penpot construction.
 - Next: complete the G2 closeout evidence and record exact consolidated owner approval/accepted limitations before WP-0301. G2/G3 required before production implementation.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
@@ -110,7 +112,7 @@ WP-0201 exact v0.2 approved; DOC-011 v0.1 starts proposed six-batch wireframes w
 
 - WP-0203 Batch 05 formally approved (exact DOC-012 v0.10, ten selections and 36 families). Batch 06 active in v0.11. Numerical matrix 265/265 tested pairs passed; 0 failed pair checks documented for review. Recipient labels and white-on-foreground checks recorded; actual PDF backgrounds not tested. Figma account has multiple plans; owner team selection required before creating file. No Figma artifact, application code or dependency introduced. Full repository/Python validation not rerun. WP-0203 remains In progress.
 
-- WP-0203 Figma creation: owner selected figma workspace; [Mudra — Imprint Design System](https://www.figma.com/design/L0qLqYoft2OU40tOVsqDNu) created. DOC-012 v0.12 records verified 136 variables across 3 collections, 12 text styles, 5 bound palette specimen frames, 3 bound initial button components. Starter addMode rejected additional modes; five palettes stored separately, only Light semantic mode. Caveat 600 unavailable in returned font list. Structural read-back passed for listed assets; full variants, all 36 families, artwork, screenshot/visual QA and overlay fixtures pending. No application code or paid plan change. WP-0203 In progress.
+- WP-0203 Figma creation: owner selected figma workspace; Mudra — Imprint Design System created. DOC-012 v0.12 records verified 136 variables across 3 collections, 12 text styles, 5 bound palette specimen frames, 3 bound initial button components. Starter addMode rejected additional modes; five palettes stored separately, only Light semantic mode. Caveat 600 unavailable in returned font list. Structural read-back passed for listed assets; full variants, all 36 families, artwork, screenshot/visual QA and overlay fixtures pending. No application code or paid plan change. WP-0203 In progress.
 
 - WP-0203 free-plan continuation: owner selected separate single-mode theme collections. Existing file retained; four new semantic collections with 72 aliases created, total 208 variables across seven collections. Ten additional main components and five theme-bound Action required base cards created, total 18 main components representing ten inventory families (partial, not complete). Returned node IDs and bindings recorded in DOC-012 v0.13; nested button reuse verified for two components. No native theme switching, full variants, final artwork or screenshot QA yet. No plan upgrade or application code. WP-0203 In progress.
 
@@ -125,3 +127,8 @@ WP-0201 exact v0.2 approved; DOC-011 v0.1 starts proposed six-batch wireframes w
 - All 16 recovered source files, original build/test scripts and recorded results archived under [design-reference/source](../../design-reference/source/ARCHIVE.md). The original standalone HTML blobs remain unchanged. ZIP container not tracked.
 - Recorded revision smoke evidence: 156/156 screen/viewport checks, six targeted preparation checks, no reported runtime errors or page overflow. Results and source hashes rechecked; full accessibility/actual PDF/approved font checks remain open. No graph edits or production implementation.
 - Next: consolidated design validation and exact G2 approval; WP-0203/0204/0205 remain In review. G3 required before application implementation.
+
+## Canonical visual source checkpoint — 2026-12-01 IST
+
+- Owner explicitly designated [design system HTML](../../design-reference/design-system.html) and [all 26 screens revision 02](../../design-reference/index.html) as the sole current visual references. Both original blobs retained. Updated DOC-012 v0.21 and added canonical references across active documentation; removed obsolete Figma hyperlinks. Historical evidence remains non-authoritative, and no further design-tool construction is required.
+- Approved specifications govern product behavior, permissions and requirements; source archive is reproducibility evidence. All prior approvals and graph relationships retained. No production implementation or new visual changes. G2 consolidated approval and tracked validation remain pending; this reference decision is not a gate approval.

@@ -1,5 +1,7 @@
 # Mudra — AI Agent Instructions
 
+> **Canonical visual references (owner direction, 2026-12-01 IST):** [Design system HTML](design-reference/design-system.html) · [All 26 screens — revision 02](design-reference/index.html). These two Git-tracked HTML files are the sole current visual source of truth. Approved requirements, business rules, permissions and screen/flow specifications still govern behavior; prototypes do not override them. Historical design-tool artifacts and source-archive copies are not alternative authorities.
+
 - Document ID: DOC-002
 - Version: 0.1
 - Status: Approved
@@ -48,6 +50,8 @@ Suggested task states: Draft, Ready, In progress, Blocked, In review, Done. Fina
 - Verify third-party API/library behavior against relevant documentation when uncertain; do not invent APIs. Add dependencies only with a documented need and appropriate approval.
 
 ## 6. Frontend and UI/UX
+For all future frontend, component, screen, design-review and architecture work, consult the two canonical HTML references above first and use the approved specifications for behavior. Cite the repository-relative canonical files and the applicable UI/CMP IDs; do not use obsolete design-tool links or treat source copies as separate authorities. Any visual divergence requires explicit change control, and production accessibility/behavior remains subject to verification.
+
 Use approved user flows, screen specifications and design tokens. Build reusable accessible components; account for responsive layouts, keyboard navigation, focus, loading, empty, error, disabled and success states. Treat client validation as a usability aid, not a security boundary. Do not invent UI styles or change approved flows silently. For the PDF editor, explicitly define coordinate transformations, scaling, page boundaries and persistence behavior before implementing them. Frontend framework conventions, state tools and UI libraries beyond React remain open.
 
 ## 7. Backend and database

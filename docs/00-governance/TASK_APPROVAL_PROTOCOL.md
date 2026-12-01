@@ -1,5 +1,7 @@
 # Mudra — Task & Approval Protocol
 
+> **Canonical visual references (owner direction, 2026-12-01 IST):** [Design system HTML](../../design-reference/design-system.html) · [All 26 screens — revision 02](../../design-reference/index.html). These two Git-tracked HTML files are the sole current visual source of truth. Approved requirements, business rules, permissions and screen/flow specifications still govern behavior; prototypes do not override them. Historical design-tool artifacts and source-archive copies are not alternative authorities.
+
 - ID: DOC-005
 - Revision: v0.1
 - Approval: Approved — product owner, exact revision v0.1, 2026-11-29 (conversation)

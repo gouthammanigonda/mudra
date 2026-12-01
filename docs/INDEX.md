@@ -1,5 +1,7 @@
 # Documentation index
 
+> **Canonical visual references (owner direction, 2026-12-01 IST):** [Design system HTML](../design-reference/design-system.html) · [All 26 screens — revision 02](../design-reference/index.html). These two Git-tracked HTML files are the sole current visual source of truth. Approved requirements, business rules, permissions and screen/flow specifications still govern behavior; prototypes do not override them. Historical design-tool artifacts and source-archive copies are not alternative authorities.
+
 | ID | Document | Status |
 |---|---|---|
 | DOC-001 | [Project Constitution](00-governance/PROJECT_CONSTITUTION.md) | Approved |
@@ -13,7 +15,7 @@
 | DOC-009 | [Product Requirements & Acceptance](01-product/PRD.md) | Approved |
 | DOC-010 | [User Flows and Sitemap](02-design/USER_FLOWS_AND_SITEMAP.md) | Approved |
 | DOC-011 | [Wireframes](02-design/WIREFRAMES.md) | Approved |
-| DOC-012 | [Design System & Visual Identity](02-design/DESIGN_SYSTEM.md) | Proposed |
+| DOC-012 | [Design System & Visual Identity](02-design/DESIGN_SYSTEM.md) | In review — Batches 01–05 approved; HTML accepted; consolidated approval pending |
 
 [Project status](04-planning/PROJECT_STATUS.md) · [Planning graph](04-planning/graph.json)
 

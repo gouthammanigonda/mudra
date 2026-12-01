@@ -1,5 +1,7 @@
 # Mudra — Wireframes
 
+> **Canonical visual references (owner direction, 2026-12-01 IST):** [Design system HTML](../../design-reference/design-system.html) · [All 26 screens — revision 02](../../design-reference/index.html). These two Git-tracked HTML files are the sole current visual source of truth. Approved requirements, business rules, permissions and screen/flow specifications still govern behavior; prototypes do not override them. Historical design-tool artifacts and source-archive copies are not alternative authorities.
+
 - ID: DOC-011
 - Work package: WP-0202
 - Revision: v0.14
@@ -11,6 +13,8 @@
 - Governing baseline: [DOC-010 User Flows and Sitemap v0.2](USER_FLOWS_AND_SITEMAP.md), [DOC-008 Business Rules v0.11](../01-product/BUSINESS_RULES.md), [DOC-009 PRD v0.2](../01-product/PRD.md), approved.
 
 ## Purpose and boundaries
+
+The accepted HTML references above supersede the historical design-tool-specific deliverables mentioned in earlier approved batches. Original owner quotations and selected interaction decisions remain unchanged.
 Define low-fidelity layout, information hierarchy, controls, navigation and screen states before visual design. Wireframes are not application code, final colors, fonts, tokens or approved implementation contracts. Existing UI IDs remain canonical in DOC-010; this document will link to them rather than create duplicate screen identities. Batch approvals govern selected layouts and interactions; unselected historical alternatives are not authoritative. Consolidated exit approval recorded.
 
 ## Review batches (approved individually)

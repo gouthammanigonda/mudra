@@ -1,5 +1,7 @@
 # Mudra — Documentation Standards
 
+> **Canonical visual references (owner direction, 2026-12-01 IST):** [Design system HTML](../../design-reference/design-system.html) · [All 26 screens — revision 02](../../design-reference/index.html). These two Git-tracked HTML files are the sole current visual source of truth. Approved requirements, business rules, permissions and screen/flow specifications still govern behavior; prototypes do not override them. Historical design-tool artifacts and source-archive copies are not alternative authorities.
+
 - ID: DOC-003
 - Version: 0.1
 - Status: Approved
@@ -45,7 +47,7 @@ mudra/
     06-release/
       DEPLOYMENT.md
 ```
-The application layout will be determined during architecture. Figma designs, if used, must have stable references and approved revision identifiers in screen specifications. Never store secrets or actual customer documents in documentation.
+The application layout will be determined during architecture. Visual designs must reference the two canonical HTML files identified above, with stable UI/CMP IDs and reviewed revision or Git commit identifiers where applicable. Do not introduce links to superseded design-tool artifacts. Never store secrets or actual customer documents in documentation.
 
 ## 3. Source-of-truth rules
 The constitution governs all project work; approved specifications and ADRs govern their respective scope. Drafts never override approved records. If approved sources conflict, stop affected work and resolve the conflict with the owner. Store each fact in one canonical location and link to it elsewhere. Implementation and tests are evidence of actual behavior, not automatic amendments to requirements. Git history tracks changes; chat is a discussion channel, not the permanent record.
