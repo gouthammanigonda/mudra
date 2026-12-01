@@ -5,7 +5,7 @@
 A planned HelloSign-inspired electronic-signature portfolio application using React, Node.js and MySQL. The goal is demonstrable engineering quality and interview readiness, not commercial parity or certified legal compliance.
 
 ## Current state
-G0 and G1 approved. Phase 02 — UI/UX Design is in consolidated review; G2 remains pending. The accepted HTML visual references and modular source are versioned. No production application code or hosting yet.
+G0, G1 and G2 approved. Phase 03 — System Design is in progress; [High-Level System Architecture](docs/03-architecture/HLD.md) is proposed. The accepted HTML visual references and modular source are versioned. G3 pending; no production application code or hosting yet.
 
 - [Documentation index](docs/INDEX.md)
 - [Current status](docs/04-planning/PROJECT_STATUS.md)

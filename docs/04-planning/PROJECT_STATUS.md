@@ -2,20 +2,22 @@
 
 > **Canonical visual references (owner direction, 2026-12-01 IST):** [Design system HTML](../../design-reference/design-system.html) · [All 26 screens — revision 02](../../design-reference/index.html). These two Git-tracked HTML files are the sole current visual source of truth. Approved requirements, business rules, permissions and screen/flow specifications still govern behavior; prototypes do not override them. Historical design-tool artifacts and source-archive copies are not alternative authorities.
 
-- Phase: PHASE-002 — UI/UX Design (in progress).
+- Phase: PHASE-003 — System Design (in progress).
+- PHASE-002: Done — G2 explicitly approved, 2026-12-01 IST; exact DOC-012 v0.21, canonical HTML references and tracked deferred validation.
 - PHASE-001: Done — G1 approved by product owner, 2026-12-01 IST (2026-11-30 UTC), all 15 features, 26 requirements, acceptance criteria, release boundaries and explicit deferrals (conversation).
 - PHASE-000: Done — G0 approved by product owner, 2026-11-29 (conversation, message UTC).
 - WP-0001: Done — all five governance documents approved.
 - WP-0002: Done — local bootstrap and GitHub synchronization verified; all 11 remote file hashes matched at commit 94b22e02be8b6709415bdcd62ae75d372a5ef9af.
-- G0: Approved. G1: Approved. G2: Pending.
+- G0: Approved. G1: Approved. G2: Approved. G3: Pending.
 - WP-0101: Done — DOC-006 Product Vision v0.3 approved by product owner, 2026-11-29 (conversation UTC).
 - WP-0102: Done — DOC-007 v0.12 (v0.11 consolidated scope plus session-only undo/redo amendment) approved by product owner, 2026-12-01 IST (2026-11-30 UTC); 15 feature records preserved and documentation/graph checks passed.
 - WP-0103: Done — DOC-008 v0.11 (v0.10 consolidated approval plus session-only undo/redo amendment) approved by product owner, 2026-12-01 IST (2026-11-30 UTC); 26 requirements across five batches, structural and traceability checks passed.
 - WP-0104: Done — [DOC-009 Product Requirements & Acceptance](../01-product/PRD.md) v0.2 approved by product owner on 2026-12-01 IST (2026-11-30 UTC), all 26 acceptance scenarios, priorities and release boundaries; documentation verification passed.
 - WP-0201: Done — [DOC-010 User Flows and Sitemap](../02-design/USER_FLOWS_AND_SITEMAP.md) v0.2 approved by product owner, 2026-12-01 IST (2026-11-30 UTC); 26 screen records, 10 flows, nine UX selections; main navigation deferred to wireframes.
 - WP-0202: Done — [Wireframes](../02-design/WIREFRAMES.md), DOC-011 v0.13 approved by product owner on 2026-12-01 IST (2026-11-30 UTC); all six batches, 65 choices, 26 screens and documented validation/deferred decisions.
-- Current: PHASE-002 consolidated closeout — WP-0203 design system (DOC-012 v0.21), WP-0204 high-fidelity screens and WP-0205 connected prototype In review; owner accepted the HTML visual direction and 26-screen revision 02; DOC-011 v0.14 records approved preparation layout amendment. No further Figma/Penpot construction.
-- Next: complete the G2 closeout evidence and record exact consolidated owner approval/accepted limitations before WP-0301. G2/G3 required before production implementation.
+- WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
+- Current: WP-0301 Architecture and ADRs — In progress; [DOC-013 HLD v0.1](../03-architecture/HLD.md) Batch 01 proposed, owner review pending.
+- Next: approve Batch 01 system shape, then technology selection and detailed architecture. G3 required before production implementation.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -132,3 +134,7 @@ WP-0201 exact v0.2 approved; DOC-011 v0.1 starts proposed six-batch wireframes w
 
 - Owner explicitly designated [design system HTML](../../design-reference/design-system.html) and [all 26 screens revision 02](../../design-reference/index.html) as the sole current visual references. Both original blobs retained. Updated DOC-012 v0.21 and added canonical references across active documentation; removed obsolete Figma hyperlinks. Historical evidence remains non-authoritative, and no further design-tool construction is required.
 - Approved specifications govern product behavior, permissions and requirements; source archive is reproducibility evidence. All prior approvals and graph relationships retained. No production implementation or new visual changes. G2 consolidated approval and tracked validation remain pending; this reference decision is not a gate approval.
+
+## G2 approval and WP-0301 start — 2026-12-01 IST
+
+Owner approved G2 and exact DOC-012 v0.21 at `962a97985ece290b5046309546c531e010ca23e9`, canonical HTML references and previously documented deferred validation; authorized WP-0301. PHASE-002 design work packages closed for design approval only. DOC-013 v0.1 is a proposed HLD, not an approved architecture: modular monolith, separate worker, durable MySQL jobs, private object storage, same-origin deployment and feature/domain module boundaries. Remaining design validation is tracked in DOC-013 section 5, not waived. No production code, vendor selection, hosting or new dependencies. Historical status entries above represent earlier checkpoints.

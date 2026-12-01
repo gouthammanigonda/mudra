@@ -5,8 +5,8 @@
 - ID: DOC-012
 - Work package: WP-0203
 - Revision: v0.21
-- Approval: Batches 01–05 approved; HTML visual direction accepted; Batch 06 consolidated closeout pending
-- Execution: In review
+- Approval: Approved — exact DOC-012 v0.21 and G2, product owner, 2026-12-01 IST; deferred validation accepted and tracked
+- Execution: Done
 - Accountable role: Product owner
 - Updated: 2026-12-01 (IST)
 - Canonical location: docs/02-design/DESIGN_SYSTEM.md
@@ -548,3 +548,7 @@ Recovered and archived all 16 original modular source members, build and test sc
 ## v0.21 — Canonical HTML reference direction
 
 Owner explicitly directed that the two Git-tracked standalone HTML files be the single visual source of truth throughout documentation on 2026-12-01 IST. [Design system](../../design-reference/design-system.html) — blob `92e142d43816b7e044d01d4907ebeec5f407aaa3`; [26-screen revision 02](../../design-reference/index.html) — blob `8f0d556c0efe818f269d18ec25e2860e473dd4c5`. Removed obsolete Figma hyperlinks from active documentation; retained historical approval, construction and test evidence as plain text. The source archive remains reproducibility evidence, not a second visual authority. No approved palette, component, layout, business rule, screen ID, design asset or graph change. G2 consolidated approval is not inferred from the reference-medium decision.
+
+## G2 consolidated approval — 2026-12-01 IST
+
+Product owner explicitly approved: “I approve G2 and DOC-012 v0.21, including the canonical HTML design references and previously documented deferred validation requirements. Record approval in GitHub and begin WP-0301 High-Level System Architecture.” Approval applies to exact v0.21 at commit `962a97985ece290b5046309546c531e010ca23e9`; only approval metadata and this record appended. WP-0203/0204/0205 and PHASE-002 closed for design review. Historical pending statements remain checkpoint history. All production component-state/token, font/rendering, accessibility, real PDF overlay/embedding and actual backend/auth/API integration checks remain required and are carried into [DOC-013](../03-architecture/HLD.md). No visual asset, business rule, or palette changed. G3 remains pending.
