@@ -2,8 +2,8 @@
 
 - ID: DOC-012
 - Work package: WP-0203
-- Revision: v0.15
-- Approval: Proposed — Batches 01–05 approved; Batch 06 accessibility and Figma library review in progress
+- Revision: v0.16
+- Approval: Proposed — Batches 01–05 approved; Batch 06 accessibility and design library review in progress
 - Execution: In progress
 - Accountable role: Product owner
 - Updated: 2026-12-01 (IST)
@@ -480,6 +480,12 @@ Owner chose free plan; do not upgrade without explicit authorization. Figma tool
 
 ### Review status
 Batches 01–05 individually approved; Batch 06 not ready for final approval until Figma deliverables, free-plan binding approach and overlay design evidence reviewed. No new application dependencies or implementation authorized. High-fidelity screen assembly remains WP-0204; runtime behavior and actual final PDF rendering tests follow implementation.
+
+### Penpot continuation authorization and connection blocker
+
+On 2026-12-01 IST, the product owner confirmed that the existing Figma assets had been migrated to Penpot, directed that the remaining migration audit be skipped, and authorized Penpot as the construction environment for continuing WP-0203 Batch 06 from the v0.15 checkpoint. This is owner confirmation, not an independent verification of every imported binding or rendering. The connected file previously identified as **Mudra — Imprint Design System**, file ID `e7ca6b81-c0d3-8029-8009-070b2fdab642`, remains the intended destination.
+
+Construction attempt: Penpot MCP reported a suspended plugin and stopped heartbeat. Focusing the tab and toggling its MCP control did not restore execution; after reloading the tab the server reported no connected Penpot instance. No new Penpot component, variant, token, artwork or design change was created in this continuation. The last successful construction checkpoint remains the Figma core state and document token continuation documented above. Stage 1 core variants and the subsequent document, remaining-family, identity and consolidated-review work remain outstanding. Reconnect the Penpot plugin before resuming; preserve all imported assets and prior approvals. WP-0203 remains In progress and consolidated owner approval is pending.
 
 ## Non-negotiable design constraints
 Five immutable built-ins incl Light/Dark; System preference not sixth. Guest/public Light. Three saved custom themes/account. Theme Studio isolated, explicit Save/Save & Apply, bounded opaque six-digit hex and curated typography/density/shadows, no arbitrary CSS/fonts or per-component overrides. Relevant contrast checks normal text 4.5:1, large text 3:1, relevant non-text 3:1 with exceptions; labels/icons and visible focus. No certification claim. Original PDF, field geometry, recipient identity semantics and signature ink independent of app theme. Preserve all 65 wireframe decisions. Final tokens and Figma artifacts not yet created.
