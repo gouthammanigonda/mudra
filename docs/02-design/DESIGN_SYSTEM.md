@@ -2,7 +2,7 @@
 
 - ID: DOC-012
 - Work package: WP-0203
-- Revision: v0.16
+- Revision: v0.17
 - Approval: Proposed — Batches 01–05 approved; Batch 06 accessibility and design library review in progress
 - Execution: In progress
 - Accountable role: Product owner
@@ -486,6 +486,10 @@ Batches 01–05 individually approved; Batch 06 not ready for final approval unt
 On 2026-12-01 IST, the product owner confirmed that the existing Figma assets had been migrated to Penpot, directed that the remaining migration audit be skipped, and authorized Penpot as the construction environment for continuing WP-0203 Batch 06 from the v0.15 checkpoint. This is owner confirmation, not an independent verification of every imported binding or rendering. The connected file previously identified as **Mudra — Imprint Design System**, file ID `e7ca6b81-c0d3-8029-8009-070b2fdab642`, remains the intended destination.
 
 Construction attempt: Penpot MCP reported a suspended plugin and stopped heartbeat. Focusing the tab and toggling its MCP control did not restore execution; after reloading the tab the server reported no connected Penpot instance. No new Penpot component, variant, token, artwork or design change was created in this continuation. The last successful construction checkpoint remains the Figma core state and document token continuation documented above. Stage 1 core variants and the subsequent document, remaining-family, identity and consolidated-review work remain outstanding. Reconnect the Penpot plugin before resuming; preserve all imported assets and prior approvals. WP-0203 remains In progress and consolidated owner approval is pending.
+
+### Penpot Stage 1 checkpoint — primary button set layout
+
+Penpot MCP reconnected on 2026-12-01 IST. The imported primary button variant container `f6aa2238-6be9-5318-bba1-91e49a8ea596` contained 18 variants in a 728×260 container. Each variant was 100px wide while its internal button was 176px wide; a Penpot PNG export showed overlapping controls and clipped labels. Expanded the container to 1248×260, widened variant containers to 184px and spaced six columns 200px apart, retaining their IDs and three rows. Read-back confirmed all 18 variants and inner widths; a subsequent PNG export showed separated buttons, readable labels and visible focus outlines. This is a layout correction, not completion of button state coverage or accessibility validation. In particular the loading specimen still displays the same label as the default and requires the approved pending-state treatment. The remaining Stage 1 variants and Stages 2–5 are outstanding; no completion or consolidated approval is claimed.
 
 ## Non-negotiable design constraints
 Five immutable built-ins incl Light/Dark; System preference not sixth. Guest/public Light. Three saved custom themes/account. Theme Studio isolated, explicit Save/Save & Apply, bounded opaque six-digit hex and curated typography/density/shadows, no arbitrary CSS/fonts or per-component overrides. Relevant contrast checks normal text 4.5:1, large text 3:1, relevant non-text 3:1 with exceptions; labels/icons and visible focus. No certification claim. Original PDF, field geometry, recipient identity semantics and signature ink independent of app theme. Preserve all 65 wireframe decisions. Final tokens and Figma artifacts not yet created.
