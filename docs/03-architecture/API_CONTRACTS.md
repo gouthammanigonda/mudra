@@ -1,0 +1,98 @@
+# Mudra — REST API Contracts
+
+> Canonical visual references: [Design system](../../design-reference/design-system.html) · [All 26 screens](../../design-reference/index.html).
+- ID: DOC-019
+- Revision: v0.1
+- Work package: WP-0302 Batch 04
+- Approval: Proposed
+- Execution: In review (contract specification only)
+- Accountable: Product owner
+- Updated: 2026-12-01 IST
+- Governing: [PRD](../01-product/PRD.md), [Business rules](../01-product/BUSINESS_RULES.md), [Frontend](FRONTEND_ARCHITECTURE.md), [Backend](BACKEND_ARCHITECTURE.md), [Physical schema](database/PHYSICAL_SCHEMA.md), [Consistency](database/CONSISTENCY_CONTRACTS.md), [ADR-045–051](decisions/ADR-045-051-consistency-contracts.md).
+
+## 1. API conventions (API-01)
+
+Same-origin /api/v1 for Mudra REST, JSON UTF-8, camelCase, UUID strings, revision decimal strings, UTC ISO 8601 milliseconds, date-only YYYY-MM-DD. Better Auth mounted separately at /api/auth/* per pinned integration; its actual endpoints and payloads remain library-owned, to verify in WP-0303 rather than invent contracts. API schemas Zod strict object validation, OpenAPI 3.1 target, shared safe DTOs; never expose DB rows. Success envelope {data: T}; list {data: T[],meta:{page,pageSize,total}}; errors {error:{code,message,requestId,issues?:[{path,code,message}],currentRevision?:string}} with safe allowlisted details. Binary responses excluded from envelope; 204 no body. 200 read/update/action, 201 creation, 202 accepted asynchronous work not completion. 400 malformed, 401 no valid context, 403 permitted-to-know but forbidden action, 404 concealed unauthorized/unavailable resource, 409 conflict, 413 byte limits, 415 unsupported media, 422 semantic validation, 429 rate limit with Retry-After, 503 temporary dependency. No stack traces, tokens or values in errors/logs. Authorization before counts, filters and reads; current permission on every operation and idempotent replay. Cookie/CSRF, link exchange, streaming/cache policy and exact Better Auth integration WP-0303. Request body limits and rate limits server-side. No direct generic status or role update.
+
+## 2. Operation inventory
+
+Rows specify method/path, caller, request -> successful response, and main requirement. Paths below relative to /api/v1. O verified owner (account-only where appropriate); A registered account, verification per rule; R resolved assigned signer; V resolved viewer; G valid invitation/final grant context; S verified provider/system. Owner and recipient contexts separate. K requires Idempotency-Key; rev means expectedRevision decimal string; read DTOs are allowlisted. All mutation semantics from DOC-018. No endpoint can override approved eligibility.
+
+| Operation | Actor | Request -> success | REQ |
+|---|---|---|---|
+| GET /me | A | none -> account profile, verification state, safe settings | 001 |
+| PATCH /me | A | name -> updated profile | 001 |
+| GET /dashboard | verified A | none -> four counts + recent five visible rows | 020 |
+| GET /documents | verified A | scope all/owned/received, search,status,archive,from,to,sort,page,pageSize -> authorized deduped rows + total | 020 |
+| GET /documents/:id | O | none -> owner detail, lifecycle, recipient progress/delivery, permitted actions, no submitted values before completion | 002,018 |
+| POST /documents/uploads | O/K | multipart first PDF + client operation key -> draft created only on accepted upload, file/page metadata, revision (201); stage/reservation reconciled on failure | 004,005 |
+| POST /documents/:id/uploads | O/K | multipart PDF, rev -> accepted file/pages + revision (201); reservation and validation outside lock, conflict recheck | 004,005 |
+| DELETE /documents/:id/files/:fileId | O | rev -> new revision; explicit field removal/reassignment policy per rules | 005,007 |
+| PUT /documents/:id/files/order | O | rev, ordered file IDs -> revision + order | 005 |
+| GET /documents/:id/draft | O | none -> editable config, files/pages, recipients, fields, confirmed revision/resume step | 005 |
+| PUT /documents/:id/draft | O | rev, title/message, resumeStep, recipients, radioGroups, fields, explicit removal/reassign intent -> confirmed revision + config | 005–007 |
+| POST /documents/:id/ai-runs | O/K | rev, selectedFileIds, explicit consent/version if external -> runId/status (202) | 008 |
+| GET /documents/:id/ai-runs/:runId | O | none -> status, source revision, valid candidates or safe error | 008 |
+| POST /documents/:id/ai-runs/:runId/cancel | O/K | none -> cancellation status | 008 |
+| POST /documents/:id/activate | O/K | rev -> immutable snapshot ID, status, next workflow (recipient invitation or self signing), deadline (200) | 009,014,016 |
+| POST /documents/:id/duplicate | O/K | none -> independent draft ID (201) | 018 |
+| DELETE /documents/:id | O/K | rev, explicit confirmation -> purge accepted (202), immediate access fence | 018,020 |
+| POST /documents/:id/cancel | O/K | optional reason <=500 -> Cancelled | 016,018 |
+| POST /documents/:id/archive | O/K | none -> archive flag | 018 |
+| POST /documents/:id/restore | O/K | none -> archive flag false | 018 |
+| POST /documents/:id/recipients/:recipientId/resend | O/K | none -> queued notification, safe grant expiry (202) | 003,017 |
+| POST /documents/:id/recipients/:recipientId/final-access | O/K | none -> queued final-link reissue (202) | 003,015 |
+| POST /documents/:id/retry-finalization | O/K | none -> Finalizing (202) | 019 |
+| GET /documents/:id/activity | O | page,pageSize -> safe event list newest first | 021 |
+| GET /documents/:id/files/:fileId/content | O | none -> authorized original PDF stream, owner only | 002,004 |
+| GET /documents/:id/final | O | none -> authorized completed PDF stream/download | 015,019 |
+| POST /recipient/access/exchange | G | opaque invitation/final token in body -> scoped context via secure session, safe route descriptor; never echo token | 003 |
+| GET /recipient/documents/:id/context | R/V/G or verified assigned A | none -> safe role/state projection and assigned recipient ID; owner management separate | 002,015 |
+| GET /recipient/documents/:id/pages/:pageId/content | R/V/G | none -> authorized original rendering resource, no unfinished download action; format/stream mechanism pending security/PDF feasibility | 010,015 |
+| GET /recipient/documents/:id/signing | R | none -> own values, assigned fields, other placeholders, revision, progress and permitted actions | 010–014 |
+| POST /recipient/documents/:id/viewed | R/V/K | authorized displayed version -> deduped acknowledgement | 017,021 |
+| POST /recipient/documents/:id/start | R/K | none -> monotonic started progress | 017 |
+| PUT /recipient/documents/:id/values | R | rev, own field values and mark references -> saved revision, progress | 011–013 |
+| POST /recipient/documents/:id/marks | R/K | explicit confirmed apply intent, method/type + typed data or PNG/JPEG/drawn asset -> scoped markId; staged unreferenced marks cleaned, no library | 012 |
+| POST /recipient/documents/:id/submit | R/K | snapshotId, signing rev -> accepted immutable submission ID, recipient status, document status | 013,016 |
+| GET /recipient/documents/:id/final | R/V/G | none -> authorized completed final PDF | 015 |
+| GET /themes | A | none -> saved own themes, active preference, preset/schema version | 022–026 |
+| POST /themes | A/K | name,basePreset,schemaVersion,tokens,apply, expectedPreferenceRevision if apply -> saved theme and preference (201) | 023–025 |
+| PUT /themes/:id | A | rev,name,tokens,apply,expectedPreferenceRevision when active/apply -> saved theme + preference | 024,026 |
+| DELETE /themes/:id | A/K | rev, expectedPreferenceRevision -> deletion and base fallback when active | 024 |
+| PUT /themes/preference | A | expectedRevision, mode, presetId or customThemeId -> confirmed preference | 022,026 |
+| POST /webhooks/email | S | verified provider raw payload -> durable deduped event acknowledgement | 017,019 |
+| GET /health/live | infrastructure | none -> minimal liveness | operations |
+| GET /health/ready | infrastructure | none -> minimal readiness, no sensitive details | operations |
+
+Inventory is proposed, not OpenAPI-complete or implemented. Auth sign-in/register/Google/verify/recovery/password-change/logout use Better Auth's verified APIs; theme JSON import/export local parsing/file generation with server revalidation through create/update, size 100,000 bytes before parse. Duplicate custom theme via POST with copied allowlisted config/new name. AI accept/discard uses draft save and source revision, one history operation. No separate automatic reminder API. Health endpoints visibility restricted by deployment design.
+
+## 3. Payload contracts (API-02–06)
+
+Identifiers opaque UUID except auth library identity. Revision and geometry serialized as decimal strings. DTOs explicitly projected; nullable fields intentional. Validation errors never include another recipient's values. List pageSize 10/25/50; stable sorting by requested title/date plus ID, default updated desc; inclusive creation-date range interpreted with explicit user timezone/boundaries, exact query schema in consolidated validation. Archive owner-specific; Received cancelled/expired title/status only. Dashboard counts authorization and archive rules before aggregation.
+
+Draft replacement is a bounded complete configuration snapshot excluding original file bytes/order (separate operations). Required fields: expectedRevision, title nullable in draft, message nullable, resumeStep 1–4, recipients[], radioGroups[], fields[], removalIntent[] when applicable. Each recipient {id,name,email,role,slot}; field {id,pageId,recipientId,radioGroupId?,type,rect:{x,y,width,height},required,label?,properties}; group {id,recipientId,label?,required}. Stable client-generated UUIDs allowed only newly created scoped IDs, cannot claim existing other-document IDs; server validates scope and immutable identity. Deleting recipients/files with assigned fields requires explicit approved removal or reassignment, no silent data loss. Draft validation allows incomplete preparation but blocks invalid geometry/role/overlaps at activation; distinguish warning vs blocking errors per approved rules. Field type-specific payload discriminated union, date-only, text limit, radio group selection, required checkbox true, mark references. Exact length/field-count/request-body bounds and text fitting remain to reconcile before G3. No history persisted.
+
+Example activation:
+```json
+{"expectedRevision":"12"}
+```
+Response:
+```json
+{"data":{"documentId":"<uuid>","snapshotId":"<uuid>","status":"AWAITING","expiresAt":"2026-12-15T10:30:00.000Z","nextAction":"RECIPIENT_INVITATIONS"}}
+```
+SELF_SIGNING alternative for self-only; response never contains recipient bearer token.
+
+Signing save uses full own value set with expectedRevision, discriminated entries {fieldId,type,value} or {fieldId,type,markId}; radio options represented by selected option(s) validated group-wide; optional blank explicit. Mark application must be explicit, scoped and revision-aware; mark upload is staged and not a saved field value until confirmed value save; unreferenced marks cleaned. Bulk apply only empty same-type own fields by default. Submit references confirmed saved revision and snapshot, no implicit unsaved values. Equivalent already-accepted submission reconciles authorized safe result. Signer sees own values only; viewer no overlays or values; before completion original rendering is authorized but not DRM. Final link separately read-only, 7 days, no raw link returned to owner UI unless separately approved.
+
+Themes: tokens allowlisted 20 editable keys, deterministic server validation; five built-ins code-defined, System not a preset. Create/save/apply atomic when requested; active edit requires apply; no arbitrary CSS. Theme preference {mode:SYSTEM|PRESET|CUSTOM,presetId?,customThemeId?,revision}; exact exclusive shape. Custom max three, names unique, stale rejection. UI-024 showcase synthetic only, no extra data endpoint.
+
+## 4. Failure and idempotency (API-07)
+
+Use CON-04 scope/fingerprint and same-key replay; no blind retries of mutations. Optimistic conflict 409 REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, INVALID_STATE, ALREADY_SUBMITTED_CONFLICT; 422 VALIDATION_FAILED with safe paths; 429 COOLDOWN/RATE_LIMIT with Retry-After; 404 RESOURCE_UNAVAILABLE conceal inaccessible IDs. 413 UPLOAD_TOO_LARGE; 415 UNSUPPORTED_MEDIA; 422 INVALID_PDF/UNSAFE_PDF; 503 TEMPORARY_UNAVAILABLE. 202 means queued/accepted only, status via existing authorized detail/context/run reads. Upload progress client-side via XHR candidate, abort disconnect triggers staged cleanup not guaranteed cancellation after commit; reconcile idempotent key. Multipart fingerprint and first-draft creation reservation need explicit staging design before implementation (DOC-017 upload reservation assumes document exists; use provisional internal record hidden until first valid acceptance or separate staging schema, proposal not approved). No document exposed before first valid upload. Poll status with bounded backoff, no websocket requirement. No raw secrets in URLs/cache/logs; initial email URL token handling and secure session cookie design WP-0303.
+
+## 5. Approval and remaining artifacts
+
+API-01 conventions/envelopes/errors/versioning and library-owned auth; API-02 owner dashboard/document/list/detail and preparation/upload/configuration; API-03 activation/owner actions/activity/AI; API-04 recipient access/signing/marks/view/final; API-05 theme CRUD/preference/import-export; API-06 notification webhook and operational endpoints; API-07 concurrency/idempotency/error/reconciliation rules.
+
+Batch 05 must reconcile exact request/response schemas, operation IDs, status enums, nullable/required values, error matrix, role/state matrix, field properties and value limits, pagination/date boundaries, initial upload staging discrepancy, physical schema refinements and requirement coverage; produce machine-readable OpenAPI and validate syntax/coverage, with auth/security-dependent operations explicitly pending WP-0303. This draft is not executable OpenAPI and no server/API tests have run. G3 remains pending; no implementation/dependencies/provisioning.

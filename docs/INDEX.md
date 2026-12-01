@@ -21,7 +21,9 @@
 | DOC-015 | [Backend and Worker Architecture](03-architecture/BACKEND_ARCHITECTURE.md) | Approved v0.1 — Batch 04 |
 | DOC-016 | [Logical database model](03-architecture/database/LOGICAL_MODEL.md) | Approved v0.1 — WP-0302 Batch 01 |
 | DOC-017 | [Physical database schema](03-architecture/database/PHYSICAL_SCHEMA.md) | Approved v0.1 — Batch 02 |
-| DOC-018 | [Data consistency contracts](03-architecture/database/CONSISTENCY_CONTRACTS.md) | Proposed v0.1 — Batch 03 |
+| DOC-018 | [Data consistency contracts](03-architecture/database/CONSISTENCY_CONTRACTS.md) | Approved v0.1 — Batch 03 |
+| DOC-019 | [REST API contracts](03-architecture/API_CONTRACTS.md) | Proposed v0.1 — Batch 04 |
+| ADR-045–051 | [Consistency decisions](03-architecture/decisions/ADR-045-051-consistency-contracts.md) | Approved |
 | ADR-038–044 | [Physical schema decisions](03-architecture/decisions/ADR-038-044-physical-schema.md) | Approved |
 | ADR-031–037 | [Logical data decisions](03-architecture/decisions/ADR-031-037-logical-data-model.md) | Approved |
 | ADR-024–030 | [Backend decisions](03-architecture/decisions/ADR-024-030-backend-architecture.md) | Approved |

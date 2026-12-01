@@ -1,0 +1,40 @@
+# Data consistency decisions
+
+[Design system](../../../design-reference/design-system.html) · [Screens](../../../design-reference/index.html)
+
+Owner approved CON-01–07 without changes for exact [DOC-018 v0.1](../database/CONSISTENCY_CONTRACTS.md) at `80bed8754e5a69ddb6d9bcf4aa3ad51c8d74dc98`, 2026-12-01 IST. Coordinate explanation requested, not a change. Conditional geometry/worker parameters and security checks remain.
+
+<a id="adr-045"></a>
+## ADR-045 — CON-01
+
+Revision v0.1; Approved; owner; 2026-12-01 IST. Decision: UTC event timestamps, ISO 8601, date-only fields and revisions. Rationale and consequences: DOC-018 section 1; implementation and verification remain required.
+
+<a id="adr-046"></a>
+## ADR-046 — CON-02
+
+Revision v0.1; Approved; owner; 2026-12-01 IST. Decision: Short transactions, consistent row locks and revision-aware autosave. Rationale and consequences: DOC-018 section 2; implementation and verification remain required.
+
+<a id="adr-047"></a>
+## ADR-047 — CON-03
+
+Revision v0.1; Approved; owner; 2026-12-01 IST. Decision: Atomic activation, submission and lifecycle transitions. Rationale and consequences: DOC-018 section 3; implementation and verification remain required.
+
+<a id="adr-048"></a>
+## ADR-048 — CON-04
+
+Revision v0.1; Approved; owner; 2026-12-01 IST. Decision: Scoped operation keys, deduplicated events and transactional quotas. Rationale and consequences: DOC-018 section 4; implementation and verification remain required.
+
+<a id="adr-049"></a>
+## ADR-049 — CON-05
+
+Revision v0.1; Approved; owner; 2026-12-01 IST. Decision: Durable claims, leases, fencing and provisional timing. Rationale and consequences: DOC-018 section 5; implementation and verification remain required.
+
+<a id="adr-050"></a>
+## ADR-050 — CON-06
+
+Revision v0.1; Approved; owner; 2026-12-01 IST. Decision: Native PDF coordinates, affine transforms and canonical serialization conditional on fixtures. Rationale and consequences: DOC-018 section 6; implementation and verification remain required.
+
+<a id="adr-051"></a>
+## ADR-051 — CON-07
+
+Revision v0.1; Approved; owner; 2026-12-01 IST. Decision: Staged publication, reference-safe cleanup, purge fencing and seven-day failed-finalization notice. Rationale and consequences: DOC-018 section 7; implementation and verification remain required.

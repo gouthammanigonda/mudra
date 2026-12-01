@@ -4,8 +4,8 @@
 - ID: DOC-018
 - Revision: v0.1
 - Work package: WP-0302 Batch 03
-- Approval: Proposed
-- Execution: In review (contracts only)
+- Approval: Approved — exact v0.1, owner, 2026-12-01 IST
+- Execution: Done (contracts only; verification pending)
 - Accountable: Product owner
 - Updated: 2026-12-01 IST
 - Governing: [Physical schema](PHYSICAL_SCHEMA.md), [Logical model](LOGICAL_MODEL.md), [Business rules](../../01-product/BUSINESS_RULES.md), [Backend architecture](../BACKEND_ARCHITECTURE.md), [Frontend architecture](../FRONTEND_ARCHITECTURE.md), [Physical ADRs](../decisions/ADR-038-044-physical-schema.md).
@@ -47,3 +47,6 @@ Reserve upload bytes/file slot under document lock, including active reservation
 CON-01 timestamps/revisions/date-only; CON-02 lock and optimistic revision protocol; CON-03 activation/submission/lifecycle; CON-04 idempotency, activity and quotas; CON-05 worker leases and bounded retries (timings provisional); CON-06 canonical PDF coordinates and serialization (conditional fixture verification); CON-07 upload, staged publication and purge consistency.
 
 Proposed refinements to DOC-017 before migration: index for manual-operation counting, explicit last-meaningful timestamp if updated_at cannot exclusively represent it, finalization generation allocation/attempt recovery, durable purge coordination and secure notification delivery payload. No physical schema alteration silently approved; reconcile in later revisions. Test concurrent last signers, deadline boundary under lock, lost responses, stale autosave, quota races, lease expiry/reclaim/exhaustion, stale publication, upload races, duplicate/purge references, webhook replay, theme conflicts and PDF geometry fixtures. Real MySQL/worker/browser tests not run. Next Batch 04 REST/OpenAPI contracts, Batch 05 consolidated validation; WP-0303 security and WP-0304 deployment/testing; G3 pending.
+
+
+Owner approved CON-01–07 at `80bed8754e5a69ddb6d9bcf4aa3ad51c8d74dc98`, no change requested; coordinate explanation requested. [ADR-045–051](../decisions/ADR-045-051-consistency-contracts.md); [DOC-019 REST API proposal](../API_CONTRACTS.md).
