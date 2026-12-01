@@ -4,9 +4,9 @@
 
 - ID: DOC-013
 - Work package: WP-0301
-- Revision: v0.3
-- Approval: Batches 01 and 02 approved (exact v0.1 and v0.2); Batch 03 proposed in DOC-014
-- Execution: In review (Batch 03); WP-0301 remains In progress
+- Revision: v0.4
+- Approval: Batches 01–03 approved; Batch 04 proposed in DOC-015
+- Execution: In review (Batch 04); WP-0301 remains In progress
 - Accountable role: Product owner
 - Updated: 2026-12-01 (IST)
 - Canonical location: docs/03-architecture/HLD.md
@@ -143,3 +143,7 @@ Product owner explicitly approved TECH-01–11 for exact DOC-013 v0.2 at `d12d68
 ## 8. Batch 03 — Frontend architecture proposal
 
 See [DOC-014 Frontend Architecture v0.1](FRONTEND_ARCHITECTURE.md) for workspace/folder structure, route and screen mapping, state ownership, API/autosave, component/token/theme architecture, PDF geometry/editor responsibilities and verification. Seven FE decisions proposed; no production code. Next Batch 04 backend and worker architecture after owner review.
+
+## Batch 03 approval and Batch 04 proposal
+
+Owner approved exact DOC-014 v0.1, FE-01–07 without changes, 2026-12-01 IST; [ADR-017–023](decisions/ADR-017-023-frontend-architecture.md). See [DOC-015 Backend and Worker Architecture v0.1](BACKEND_ARCHITECTURE.md) for seven proposed BE decisions. No production code; G3 pending.

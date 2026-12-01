@@ -5,8 +5,8 @@
 - ID: DOC-014
 - Work package: WP-0301, Batch 03
 - Revision: v0.1
-- Approval: Proposed — owner review pending
-- Execution: In review (architecture proposal only)
+- Approval: Approved — exact v0.1, product owner, 2026-12-01 IST
+- Execution: Done (architecture direction; implementation/contract verification deferred)
 - Accountable role: Product owner
 - Updated: 2026-12-01 IST
 - Canonical location: docs/03-architecture/FRONTEND_ARCHITECTURE.md
@@ -187,3 +187,7 @@ Use Vitest for pure reducers/commands, token derivation, geometry, serialization
 | FE-07 | Route/component lazy loading and page rendering scheduling with cleanup, accessibility/visual/functional tests against canonical HTML; no unmeasured extra dependencies. |
 
 Approval of this revision authorizes frontend architecture direction, not final API/schema/security contracts or application implementation. After review record selected ADRs; proceed to Batch 04 backend, worker and deployment architecture. WP-0302–0305 and G3 remain required.
+
+## Batch 03 approval — 2026-12-01 IST
+
+Owner approved FE-01–07 without changes for exact v0.1 at `f259af9b514309fffd922cea32fc3d844ec9564c`. [ADR-017–023](decisions/ADR-017-023-frontend-architecture.md) record the decisions. Detailed contracts, geometry feasibility and production validation remain required; G3 pending.

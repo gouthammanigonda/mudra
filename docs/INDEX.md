@@ -16,10 +16,12 @@
 | DOC-010 | [User Flows and Sitemap](02-design/USER_FLOWS_AND_SITEMAP.md) | Approved |
 | DOC-011 | [Wireframes](02-design/WIREFRAMES.md) | Approved |
 | DOC-012 | [Design System & Visual Identity](02-design/DESIGN_SYSTEM.md) | Approved v0.21 — G2 |
-| DOC-013 | [High-Level System Architecture](03-architecture/HLD.md) | Batches 01–02 approved; v0.3 Batch 03 proposal |
-| DOC-014 | [Frontend Architecture](03-architecture/FRONTEND_ARCHITECTURE.md) | Proposed v0.1 — Batch 03 |
+| DOC-013 | [High-Level System Architecture](03-architecture/HLD.md) | Batches 01–03 approved; v0.4 Batch 04 proposal |
+| DOC-014 | [Frontend Architecture](03-architecture/FRONTEND_ARCHITECTURE.md) | Approved v0.1 — Batch 03 |
+| DOC-015 | [Backend and Worker Architecture](03-architecture/BACKEND_ARCHITECTURE.md) | Proposed v0.1 — Batch 04 |
 | ADR-001–005 | [System shape decisions](03-architecture/decisions/ADR-001-005-system-shape.md) | Approved |
 | ADR-006–016 | [Technology decisions](03-architecture/decisions/ADR-006-016-technology-stack.md) | Approved with recorded conditions |
+| ADR-017–023 | [Frontend decisions](03-architecture/decisions/ADR-017-023-frontend-architecture.md) | Approved |
 
 [Project status](04-planning/PROJECT_STATUS.md) · [Planning graph](04-planning/graph.json)
 
