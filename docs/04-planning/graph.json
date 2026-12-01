@@ -1252,6 +1252,61 @@
       "type": "document",
       "title": "REST API contracts",
       "path": "docs/03-architecture/API_CONTRACTS.md"
+    },
+    {
+      "id": "ADR-052",
+      "type": "decision",
+      "title": "Versioned REST, envelopes, errors and library-owned auth",
+      "path": "docs/03-architecture/decisions/ADR-052-058-api-contracts.md",
+      "anchor": "adr-052"
+    },
+    {
+      "id": "ADR-053",
+      "type": "decision",
+      "title": "Dashboard, documents, uploads and revision-aware configuration",
+      "path": "docs/03-architecture/decisions/ADR-052-058-api-contracts.md",
+      "anchor": "adr-053"
+    },
+    {
+      "id": "ADR-054",
+      "type": "decision",
+      "title": "Activation, owner actions, activity and AI",
+      "path": "docs/03-architecture/decisions/ADR-052-058-api-contracts.md",
+      "anchor": "adr-054"
+    },
+    {
+      "id": "ADR-055",
+      "type": "decision",
+      "title": "Recipient access, marks, signing, viewing and final access",
+      "path": "docs/03-architecture/decisions/ADR-052-058-api-contracts.md",
+      "anchor": "adr-055"
+    },
+    {
+      "id": "ADR-056",
+      "type": "decision",
+      "title": "Theme CRUD, preferences and validated import/export",
+      "path": "docs/03-architecture/decisions/ADR-052-058-api-contracts.md",
+      "anchor": "adr-056"
+    },
+    {
+      "id": "ADR-057",
+      "type": "decision",
+      "title": "Verified email webhook and health endpoints",
+      "path": "docs/03-architecture/decisions/ADR-052-058-api-contracts.md",
+      "anchor": "adr-057"
+    },
+    {
+      "id": "ADR-058",
+      "type": "decision",
+      "title": "Concurrency, idempotency and reconciliation",
+      "path": "docs/03-architecture/decisions/ADR-052-058-api-contracts.md",
+      "anchor": "adr-058"
+    },
+    {
+      "id": "DOC-020",
+      "type": "document",
+      "title": "Consolidated database and API validation",
+      "path": "docs/03-architecture/database/CONSOLIDATED_VALIDATION.md"
     }
   ],
   "edges": [
@@ -5727,6 +5782,241 @@
     },
     {
       "from": "DOC-019",
+      "to": "REQ-026",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0302",
+      "to": "ADR-052",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-052",
+      "to": "DOC-019",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0302",
+      "to": "ADR-053",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-053",
+      "to": "DOC-019",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0302",
+      "to": "ADR-054",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-054",
+      "to": "DOC-019",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0302",
+      "to": "ADR-055",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-055",
+      "to": "DOC-019",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0302",
+      "to": "ADR-056",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-056",
+      "to": "DOC-019",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0302",
+      "to": "ADR-057",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-057",
+      "to": "DOC-019",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0302",
+      "to": "ADR-058",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-058",
+      "to": "DOC-019",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0302",
+      "to": "DOC-020",
+      "type": "contains"
+    },
+    {
+      "from": "DOC-020",
+      "to": "DOC-016",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-020",
+      "to": "DOC-017",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-020",
+      "to": "DOC-018",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-020",
+      "to": "DOC-019",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-020",
+      "to": "DOC-008",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-020",
+      "to": "DOC-009",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-020",
+      "to": "REQ-001",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-020",
+      "to": "REQ-002",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-020",
+      "to": "REQ-003",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-020",
+      "to": "REQ-004",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-020",
+      "to": "REQ-005",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-020",
+      "to": "REQ-006",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-020",
+      "to": "REQ-007",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-020",
+      "to": "REQ-008",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-020",
+      "to": "REQ-009",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-020",
+      "to": "REQ-010",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-020",
+      "to": "REQ-011",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-020",
+      "to": "REQ-012",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-020",
+      "to": "REQ-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-020",
+      "to": "REQ-014",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-020",
+      "to": "REQ-015",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-020",
+      "to": "REQ-016",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-020",
+      "to": "REQ-017",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-020",
+      "to": "REQ-018",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-020",
+      "to": "REQ-019",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-020",
+      "to": "REQ-020",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-020",
+      "to": "REQ-021",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-020",
+      "to": "REQ-022",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-020",
+      "to": "REQ-023",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-020",
+      "to": "REQ-024",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-020",
+      "to": "REQ-025",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-020",
       "to": "REQ-026",
       "type": "relates_to"
     }

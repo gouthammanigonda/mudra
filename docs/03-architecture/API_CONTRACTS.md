@@ -4,8 +4,8 @@
 - ID: DOC-019
 - Revision: v0.1
 - Work package: WP-0302 Batch 04
-- Approval: Proposed
-- Execution: In review (contract specification only)
+- Approval: Approved — exact v0.1, owner, 2026-12-01 IST
+- Execution: Done (inventory direction; reconciliation pending)
 - Accountable: Product owner
 - Updated: 2026-12-01 IST
 - Governing: [PRD](../01-product/PRD.md), [Business rules](../01-product/BUSINESS_RULES.md), [Frontend](FRONTEND_ARCHITECTURE.md), [Backend](BACKEND_ARCHITECTURE.md), [Physical schema](database/PHYSICAL_SCHEMA.md), [Consistency](database/CONSISTENCY_CONTRACTS.md), [ADR-045–051](decisions/ADR-045-051-consistency-contracts.md).
@@ -96,3 +96,6 @@ Use CON-04 scope/fingerprint and same-key replay; no blind retries of mutations.
 API-01 conventions/envelopes/errors/versioning and library-owned auth; API-02 owner dashboard/document/list/detail and preparation/upload/configuration; API-03 activation/owner actions/activity/AI; API-04 recipient access/signing/marks/view/final; API-05 theme CRUD/preference/import-export; API-06 notification webhook and operational endpoints; API-07 concurrency/idempotency/error/reconciliation rules.
 
 Batch 05 must reconcile exact request/response schemas, operation IDs, status enums, nullable/required values, error matrix, role/state matrix, field properties and value limits, pagination/date boundaries, initial upload staging discrepancy, physical schema refinements and requirement coverage; produce machine-readable OpenAPI and validate syntax/coverage, with auth/security-dependent operations explicitly pending WP-0303. This draft is not executable OpenAPI and no server/API tests have run. G3 remains pending; no implementation/dependencies/provisioning.
+
+
+Owner approved API-01–07 without changes at `b6d3d75be1da982e7f868bc31817281ec633ecdf`. [ADR-052–058](decisions/ADR-052-058-api-contracts.md); [DOC-020 validation](database/CONSOLIDATED_VALIDATION.md); [OpenAPI proposal](openapi.json).
