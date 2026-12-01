@@ -2,7 +2,7 @@
 
 - ID: DOC-012
 - Work package: WP-0203
-- Revision: v0.17
+- Revision: v0.18
 - Approval: Proposed — Batches 01–05 approved; Batch 06 accessibility and design library review in progress
 - Execution: In progress
 - Accountable role: Product owner
@@ -490,6 +490,33 @@ Construction attempt: Penpot MCP reported a suspended plugin and stopped heartbe
 ### Penpot Stage 1 checkpoint — primary button set layout
 
 Penpot MCP reconnected on 2026-12-01 IST. The imported primary button variant container `f6aa2238-6be9-5318-bba1-91e49a8ea596` contained 18 variants in a 728×260 container. Each variant was 100px wide while its internal button was 176px wide; a Penpot PNG export showed overlapping controls and clipped labels. Expanded the container to 1248×260, widened variant containers to 184px and spaced six columns 200px apart, retaining their IDs and three rows. Read-back confirmed all 18 variants and inner widths; a subsequent PNG export showed separated buttons, readable labels and visible focus outlines. This is a layout correction, not completion of button state coverage or accessibility validation. In particular the loading specimen still displays the same label as the default and requires the approved pending-state treatment. The remaining Stage 1 variants and Stages 2–5 are outstanding; no completion or consolidated approval is claimed.
+
+### Penpot Stage 1 checkpoint — loading labels and core variant construction
+
+Continued from GitHub `5ef0fdc` on 2026-12-01 IST, without repeating the migration audit or primary layout correction. Updated the three imported primary Loading variants to **Saving…**, retaining 184px outer / 176px inner widths. Successful mutation read-back returned the new labels and widths for Small `682ba182-da42-5eea-aa33-aed4250c4732`, Medium `111f653b-67ac-5122-92f5-c09c4c4b390e`, Large `68ff6f7b-dd64-5619-83d0-92d8ab4c4d90`. This corrects the indistinguishable pending label; it does not establish animated behavior, duplicate-action prevention or runtime accessibility.
+
+Added page **02 — Core variants · Batch 06**, ID `ddebeaaa-7f73-80ab-8009-0719287fdb05`, in the existing Penpot file. Existing imported components and pages retained. New native main-component variant containers:
+
+| Container | Penpot shape ID | Confirmed construction |
+|---|---|---|
+| CMP-03 Secondary / Light | `ddebeaaa-7f73-80ab-8009-0719385269ce` | 18 variants: Small/Medium/Large × Default/Hover/Pressed/Focused/Disabled/Loading |
+| CMP-03 Tertiary / Light | `ddebeaaa-7f73-80ab-8009-071966e52e7c` | 18 variants, same size/state axes |
+| CMP-03 Destructive / Light | `ddebeaaa-7f73-80ab-8009-071969d27176` | 18 variants, outlined error treatment; tinted hover/pressed |
+| CMP-03 Icon-only / Light | `ddebeaaa-7f73-80ab-8009-07196d4c5924` | 18 variants, same size/state axes; accessible-name intent recorded as metadata |
+| CMP-05 Text / Light | `ddebeaaa-7f73-80ab-8009-071a1e5daa6a` | 7 medium-height states: Default/Hover/Focused/Disabled/Read-only/Invalid/Loading |
+| CMP-05 Email / Light | `ddebeaaa-7f73-80ab-8009-071a1fa3ec3f` | Same 7 states |
+| CMP-05 Password / Light | `ddebeaaa-7f73-80ab-8009-071a2249b218` | Same 7 states |
+| CMP-05 Search / Light | `ddebeaaa-7f73-80ab-8009-071a2407b267` | Same 7 states |
+
+The eight successful container responses represent 100 new main-component variants, not 100 completed component families. Secondary variant-property read-back confirmed all 18 Size/State combinations. Secondary PNG export inspected: three separated rows, readable labels, visible focus outlines, distinct hover/pressed surfaces and pending labels. Other new containers have successful construction responses but no completed screenshot review. All these sets remain Light-only; additional sizes/states and theme coverage require continued construction and validation. Icon-only pending indication, disabled differentiation, focus adjacency, target size and full form behavior need review; metadata is not an accessible implementation.
+
+Added ten approved 6%/12% secondary surface mixes across five palettes as color tokens `color.secondaryHover[-1…-4]` and `color.secondaryPressed[-1…-4]` in **Mudra/Batch06 derived states**; no existing palette value changed. Secondary hover/pressed surfaces bind to these tokens. Button control sizes and radii bind to imported dimension/component tokens; label/fill/stroke colors use existing semantic/component aliases. Form text uses imported typography assets with semantic color bindings. No claim that every property is bound or every required contrast pair has been retested.
+
+Recovery during construction: variant grouping initially rejected non-component boards; converted those same boards to native main components and successfully grouped them (no duplicate replacement set). A blank helper-text name was rejected in the first Text specimen; the partial text and board were reused and repaired before completing its set.
+
+**Interrupted batch:** Number, Hex, Select and Text area construction returned a 120-second timeout. A subsequent read-only state check failed with “plugin tab appears to be suspended … no heartbeat for 195s.” These four sets are **not counted** as created or validated; inspect the current page and persistent `storage.forms` before retrying, as partial writes may exist. Native attempts to focus the Penpot tab were rejected because the browser state changed; no reload, deletion or credential operation was performed. If the interrupted Number or Text area specimens exist, correct the draft example text before acceptance: use an approved bounded numeric control (not a reminder-interval setting; automatic reminders are excluded) and the approved message limit of 1000 characters (not the draft 500 counter).
+
+Resume with that targeted interrupted-batch recovery, then finish Stage 1 before Stages 2–5. Do not repeat the primary layout correction or migration audit. Stage 1 is partial; document-specific components, remaining families, visual identity and consolidated validation remain outstanding. WP-0203 stays In progress and is not ready for consolidated approval; WP-0204 and production implementation remain unauthorized.
 
 ## Non-negotiable design constraints
 Five immutable built-ins incl Light/Dark; System preference not sixth. Guest/public Light. Three saved custom themes/account. Theme Studio isolated, explicit Save/Save & Apply, bounded opaque six-digit hex and curated typography/density/shadows, no arbitrary CSS/fonts or per-component overrides. Relevant contrast checks normal text 4.5:1, large text 3:1, relevant non-text 3:1 with exceptions; labels/icons and visible focus. No certification claim. Original PDF, field geometry, recipient identity semantics and signature ink independent of app theme. Preserve all 65 wireframe decisions. Final tokens and Figma artifacts not yet created.
