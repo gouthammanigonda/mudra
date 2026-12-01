@@ -2,7 +2,7 @@
 
 - ID: DOC-012
 - Work package: WP-0203
-- Revision: v0.14
+- Revision: v0.15
 - Approval: Proposed — Batches 01–05 approved; Batch 06 accessibility and Figma library review in progress
 - Execution: In progress
 - Accountable role: Product owner
@@ -466,6 +466,17 @@ Added 20 main components to existing file/page (no deletion of earlier assets). 
 - CMP-22 Warning 9:83 and Info 9:86.
 
 Existing 18 main components and five palette boards confirmed present before grouping; grouping retains seven main component IDs and review instances. Total 38 main components including variant children, 3 new component sets, 23 distinct inventory families represented (not completed); variables 208 and text styles 12 unchanged by these operations. Review frame [Core controls and shared patterns](https://www.figma.com/design/L0qLqYoft2OU40tOVsqDNu?node-id=9-89) is 1120×1262, 32 instances including nested reuse. Actual Figma screenshot inspected at native dimensions. Observed incorrect full-width active tab underline and slider position; corrected to 43px active underline and 95px left thumb offset for 8px within 4–16 range; second screenshot verified visible corrections, readable text and no evident clipping in sampled board. Board remains a Light-only specimen, not all-theme/full-state visual coverage. Widths of specimen cards vary; spacing and layout are preliminary. Stepper, date, select, search, menu, tabs, navigation and dialog specimens are not full approved component variants/functional controls. Missing button state/size variants, complete form variants, focus, disabled/loading, feedback icons and full component-family coverage remain outstanding; no runtime accessibility claim. No changes to palette values, application code or dependencies. WP-0203 remains In progress.
+
+### Core state and document token continuation — Starter tool-call blocker
+
+Successful Figma mutations (existing file and prior node references retained; no deletion requested):
+- Independent document assignment collection VariableCollectionId:12:93, twenty opaque foreground/fill variables VariableID:12:94–113 for ten approved recipient pairs. These do not depend on the app theme.
+- Ten primitive derived primary colors and ten semantic aliases for hover/pressed across five themes (8%/16% rounded sRGB mixes as approved), IDs VariableID:12:114–133. No existing core palette values modified.
+- Total expected 248 variables across eight collections based on prior verified counts and successful creation responses; final independent inventory read blocked.
+- New [CMP-03 Primary button / Light](https://www.figma.com/design/L0qLqYoft2OU40tOVsqDNu?node-id=12-134), component set 12:134 with 18 main variants (Small/Medium/Large × Default/Hover/Pressed/Focused/Disabled/Loading). Returned variant IDs 12:135,138,141,144,147,150,153,156,159,162,165,168,171,174,177,180,183,186 (prefix 12:). Uses approved semantic colors and radius; visual loading label only, not animated or functional. Existing original button components retained; this is Light-only and does not cover the other button variants or all core controls. Expected total 56 main components, four sets, 23 represented families; representation is not completion. Set returned 728×260, unexpectedly narrower than intended six-column layout; visual fit/grid and focus-offset inspection outstanding. No successful screenshot or independent structural read-back for new assets in this session.
+- Attempted document-specific component construction (upload, timeline, ten recipient overlay variants, field palette/properties, typed mark, review/submission) rejected by Figma MCP before any success result: "You've reached the Figma MCP tool call limit on the Starter plan." Do not count these as created. PDF workspace and remaining document-specific families outstanding; independently inspect file when access resumes before retrying. No workaround or paid upgrade attempted.
+
+Owner chose free plan; do not upgrade without explicit authorization. Figma tool quota is a separate limitation from single variable mode. No confirmed reset time returned. Existing Light review board screenshot QA remains prior evidence only, not new variant or PDF validation. No application code, dependencies, approved palette changes or phase transition. WP-0203 remains In progress, Batch 06 not ready for approval.
 
 ### Review status
 Batches 01–05 individually approved; Batch 06 not ready for final approval until Figma deliverables, free-plan binding approach and overlay design evidence reviewed. No new application dependencies or implementation authorized. High-fidelity screen assembly remains WP-0204; runtime behavior and actual final PDF rendering tests follow implementation.
