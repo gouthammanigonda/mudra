@@ -4,8 +4,8 @@
 - ID: DOC-017
 - Revision: v0.1
 - Work package: WP-0302 Batch 02
-- Approval: Proposed
-- Execution: In review
+- Approval: Approved — exact v0.1, owner, 2026-12-01 IST
+- Execution: Done (schema specification; validation pending)
 - Accountable: Product owner
 - Updated: 2026-12-01 IST
 - Governing: [DOC-016 logical model](LOGICAL_MODEL.md), [Business rules](../../01-product/BUSINESS_RULES.md), [PRD](../../01-product/PRD.md), [Backend](../BACKEND_ARCHITECTURE.md), [ADR-031–037](../decisions/ADR-031-037-logical-data-model.md).
@@ -102,3 +102,6 @@ PHY-06 explicit RESTRICT and ordered retention cleanup, private object reference
 PHY-07 controlled migration workflow and real MySQL verification; no runtime claims.
 
 Next Batch 03: consistency contracts, exact geometry and transaction/retry/idempotency semantics; Batch 04 REST/OpenAPI; Batch 05 closeout. G3 still pending.
+
+
+Owner approved PHY-01–07 at `e2fedb514c523c1ab95169f4b00f5d03678b8d3a`. Timestamp clarification: UTC DATETIME(3) records event instants, revisions remain independent, date-only values separate. No requested type change assumed. [ADR-038–044](../decisions/ADR-038-044-physical-schema.md); [DOC-018 consistency proposal](CONSISTENCY_CONTRACTS.md).

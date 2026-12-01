@@ -17,8 +17,8 @@
 - WP-0202: Done — [Wireframes](../02-design/WIREFRAMES.md), DOC-011 v0.13 approved by product owner on 2026-12-01 IST (2026-11-30 UTC); all six batches, 65 choices, 26 screens and documented validation/deferred decisions.
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
-- Current: WP-0302 — Batch 01 approved (ADR-031–037); [DOC-017 physical schema v0.1](../03-architecture/database/PHYSICAL_SCHEMA.md) proposed.
-- Next: review PHY-01–07, then Batch 03 consistency contracts; G3 pending.
+- Current: WP-0302 — Batches 01–02 approved (ADR-031–044); [DOC-018 consistency contracts v0.1](../03-architecture/database/CONSISTENCY_CONTRACTS.md) proposed.
+- Next: review CON-01–07, then Batch 04 REST API contracts; G3 pending.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -159,3 +159,8 @@ Owner approved exact DOC-015 v0.1 BE-01–07 without changes at `f584daa27de9274
 ## WP-0302 Batch 01 approval and Batch 02 proposal
 
 Owner approved DOC-016 v0.1 DB-01–07 without changes, 2026-12-01 IST at `b7ad2c77b596f66689037e74ff6a551ff28685db`. ADR-031–037 recorded. DOC-017 proposes 25 application tables, column types/keys/indexes/retention; generated auth DDL, real MySQL checks, security and exact consistency/geometry remain pending. No code or migration executed.
+
+
+## WP-0302 Batch 02 approval and Batch 03 proposal
+
+Owner approved PHY-01–07 exact DOC-017 v0.1 at `e2fedb514c523c1ab95169f4b00f5d03678b8d3a`, 2026-12-01 IST. Timestamp question clarified, no change assumed. ADR-038–044 recorded; DOC-018 proposes seven consistency contracts. No migrations, tests or production code executed. Timing, geometry, schema refinements and security remain conditional.
