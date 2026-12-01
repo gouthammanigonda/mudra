@@ -19,7 +19,9 @@
 | DOC-013 | [High-Level System Architecture](03-architecture/HLD.md) | Batches 01–04 approved; WP-0301 Done |
 | DOC-014 | [Frontend Architecture](03-architecture/FRONTEND_ARCHITECTURE.md) | Approved v0.1 — Batch 03 |
 | DOC-015 | [Backend and Worker Architecture](03-architecture/BACKEND_ARCHITECTURE.md) | Approved v0.1 — Batch 04 |
-| DOC-016 | [Logical database model](03-architecture/database/LOGICAL_MODEL.md) | Proposed v0.1 — WP-0302 Batch 01 |
+| DOC-016 | [Logical database model](03-architecture/database/LOGICAL_MODEL.md) | Approved v0.1 — WP-0302 Batch 01 |
+| DOC-017 | [Physical database schema](03-architecture/database/PHYSICAL_SCHEMA.md) | Proposed v0.1 — Batch 02 |
+| ADR-031–037 | [Logical data decisions](03-architecture/decisions/ADR-031-037-logical-data-model.md) | Approved |
 | ADR-024–030 | [Backend decisions](03-architecture/decisions/ADR-024-030-backend-architecture.md) | Approved |
 | ADR-001–005 | [System shape decisions](03-architecture/decisions/ADR-001-005-system-shape.md) | Approved |
 | ADR-006–016 | [Technology decisions](03-architecture/decisions/ADR-006-016-technology-stack.md) | Approved with recorded conditions |

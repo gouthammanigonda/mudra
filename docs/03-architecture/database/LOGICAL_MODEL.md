@@ -5,8 +5,8 @@
 - ID: DOC-016
 - Revision: v0.1
 - Work package: WP-0302 Batch 01
-- Approval: Proposed — owner review pending
-- Execution: In review (logical model only)
+- Approval: Approved — exact v0.1, product owner, 2026-12-01 IST
+- Execution: Done (logical model only)
 - Accountable: Product owner
 - Updated: 2026-12-01 IST
 - Governing: [Business rules](../../01-product/BUSINESS_RULES.md), [PRD](../../01-product/PRD.md), [HLD](../HLD.md), [Frontend architecture](../FRONTEND_ARCHITECTURE.md), [Backend architecture](../BACKEND_ARCHITECTURE.md), [Backend ADRs](../decisions/ADR-024-030-backend-architecture.md).
@@ -110,3 +110,5 @@ Retain all prior approved limits and lifecycle rules: 25,000,000 bytes, 10 files
 ## 6. Review and verification
 
 Approve DB-01–07 logical directions only. Entity count and labels are proposals, not final table count. Next: physical schema with columns, types, FK/unique/check constraints, indexes, access query patterns and Better Auth schema review. Then data consistency, REST/OpenAPI and consolidated validation. No actual MySQL schema, migration, SQL execution or API tests yet. Full requirement checks and security/feasibility remain required before G3.
+
+Owner approved DB-01–07 without changes at `b7ad2c77b596f66689037e74ff6a551ff28685db`. See [ADR-031–037](../decisions/ADR-031-037-logical-data-model.md) and proposed [DOC-017](PHYSICAL_SCHEMA.md).
