@@ -1,0 +1,13 @@
+# Mudra — High-fidelity screen review candidate
+
+Open `Mudra-All-Screens.html` directly in Chrome. Use the review bar to choose UI-001 through UI-026, navigate sequentially, and switch the registered app between all five themes. Public and guest pages remain Light. Hide the review bar for a clean product view. `design-system.html` is the approved visual-direction reference with the component playground.
+
+For editing, use `index.html`, `tokens.js`, `styles.css`, `auth.css`, `screens.css`, `auth-art.js`, `google.js`, and `screens.js`. Run `python build.py` from this directory to rebuild the standalone file. All styles and scripts are local except the optional Google Fonts stylesheet. Font availability depends on browser access; fallback rendering was used in test screenshots. No font files are bundled.
+
+This is a design prototype, not production software. All documents, people, dates, requests and statuses are synthetic. There is no authentication, backend, real PDF rendering, field drag/resize, actual sending, persistent signature/theme data, secure access, or finalization. Some controls demonstrate intended behavior via preview messages; date validation, role constraints, full contrast checks, exact fonts, all interaction states and complete accessibility validation remain outstanding. No real data should be entered. The review toolbar and viewer status specimen are review utilities, not product requirements.
+
+26 screen records are represented, not formally approved. Browser smoke checks: see test-results.json. Tested inline HTML with external fonts disabled; direct local-file navigation was blocked by the test environment. No claim of WCAG certification or G2/G3 approval.
+
+## Review revision 02 — preparation workspace
+
+Owner requested a single top preparation header, adjacent undo/redo and zoom tools, vertically stacked PDF pages and removal of the editor bottom toolbar/page buttons. UI-010–014 now share an integrated preparation header; the four existing steps and contextual preparation review are preserved. On narrow screens the steps wrap within that header. UI-012 has a fixed-height desktop workspace with independently scrolling side panels and PDF canvas, two synthetic pages in a continuous stack, shared zoom and a Fit-width control. The existing Pages panel offers direct jumps without consuming canvas footer space. Other PDF viewing/signing toolbars remain unchanged, as this correction targets preparation. The PDF specimens and editing actions remain simulations. Run `python test-revision.py` with Playwright/Chromium available to reproduce the viewport and targeted layout/interaction checks. Results: `revision-test-results.json`. Fonts remain subject to browser availability.

@@ -1,0 +1,11 @@
+// Canonical design-reference primitive values. Production contracts are deferred.
+const roles=['canvas','surface','text','muted','primary','onPrimary','accentSoft','controlBorder','focus'];
+const lightStatus=['#176B52','#E6F5ED','#805000','#FFF1CD','#A32435','#FDE8EA','#2658A3','#E8F0FF'];
+const darkStatus=['#8EE5BA','#204237','#FFD185','#49391F','#FFA6B1','#492932','#A9C9FF','#263B58'];
+const palettes={Light:['#FAF4ED','#FFFFFF','#28211F','#705A50','#A34630','#FFFFFF','#EAD6CC','#78665C','#176B52'],Dark:['#19171C','#28242C','#FAF4ED','#C5BBC9','#FF987D','#281B18','#47343D','#998C9D','#FFBFAE'],Voltage:['#F1F3E5','#FFFFFF','#22291C','#566047','#344D14','#FFFFFF','#D8F478','#68764F','#344D14'],Ultraviolet:['#F1EDFF','#FFFFFF','#28213D','#615477','#6541C2','#FFFFFF','#DED2FF','#786B91','#6541C2'],Afterglow:['#102B34','#193C46','#F6F7ED','#B8D2D3','#79E2D1','#102B34','#315760','#8DAFB4','#79E2D1']};
+const recipients=[['Blue','#2456A6','#EAF0FF'],['Violet','#6336A6','#F1E8FF'],['Teal','#146B65','#E1F5F1'],['Rust','#A34630','#FCE9DF'],['Magenta','#952A75','#FAE5F2'],['Olive','#4D641C','#EEF5D7'],['Slate','#46566B','#E8EEF5'],['Amber','#805000','#FFF1CD'],['Crimson','#A32435','#FDE8EA'],['Indigo','#3946A0','#E8EBFF']];
+const statusRoles=['success','successTint','warning','warningTint','error','errorTint','info','infoTint'];
+const mix=(a,b,f)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-f)+parseInt(b.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('').toUpperCase();
+const kebab=s=>s.replace(/[A-Z]/g,m=>'-'+m.toLowerCase());
+function semantic(name){const p=Object.fromEntries(roles.map((r,i)=>[r,palettes[name][i]])); const dark=['Dark','Afterglow'].includes(name); Object.assign(p,Object.fromEntries(statusRoles.map((r,i)=>[r,(dark?darkStatus:lightStatus)[i]])));p.secondary=p.muted;p.primaryHover=mix(p.primary,dark?p.onPrimary:p.text,.08);p.primaryPressed=mix(p.primary,dark?p.onPrimary:p.text,.16);p.secondaryHover=mix(p.surface,p.text,.06);p.secondaryPressed=mix(p.surface,p.text,.12);p.separator=mix(p.surface,p.controlBorder,.2);return p;}
+function applyTheme(name){document.documentElement.dataset.theme=name;const values=semantic(name);for(const [k,v] of Object.entries(values))document.documentElement.style.setProperty('--'+kebab(k),v);return values;}

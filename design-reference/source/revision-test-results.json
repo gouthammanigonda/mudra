@@ -1,0 +1,13 @@
+{
+  "viewport_render_checks": 156,
+  "page_overflow": [],
+  "runtime_errors": [],
+  "targeted_checks": [
+    "four steps in header on preparation views",
+    "single top toolbar",
+    "two vertically stacked pages; internal scroll",
+    "zoom controls scale both pages; fit works",
+    "Pages panel jumps to page 2",
+    "review bar hidden; canvas uses available height"
+  ]
+}

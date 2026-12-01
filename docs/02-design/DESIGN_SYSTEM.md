@@ -2,7 +2,7 @@
 
 - ID: DOC-012
 - Work package: WP-0203
-- Revision: v0.19
+- Revision: v0.20
 - Approval: Batches 01–05 approved; HTML visual direction accepted; Batch 06 consolidated closeout pending
 - Execution: In review
 - Accountable role: Product owner
@@ -534,3 +534,7 @@ Owner directed a fresh HTML/CSS/vanilla JavaScript design system on 2026-12-01 I
 - Source ZIP was delivered separately; standalone HTML is versioned here, modular source archive and test scripts not yet committed. No bundled font binaries. External approved font rendering, complete state/accessibility validation, PDF overlay fixtures, exact production token contracts and real interactions remain outstanding. These are visual prototypes using synthetic data, not application implementation or security/ accessibility certification.
 
 WP-0203/0204/0205 visual review evidence is recorded; consolidated closeout and exact G2 approval with remaining limitations still pending. G3 remains required before application implementation. The HTML decision supersedes earlier requirements to finish the Figma/Penpot library; the previous tool references remain historical evidence.
+
+## v0.20 — Modular source archive
+
+Recovered and archived all 16 original modular source members, build and test scripts/results in [design-reference/source](../../design-reference/source/ARCHIVE.md). The original standalone HTML and source-member hashes match the recovered files; canonical visual references unchanged. The prior session recorded a byte-identical rebuild and 156/156 viewport checks plus six targeted preparation checks with no reported overflow or runtime errors; recovered results rechecked. External font rendering, full state/token/visual/accessibility and PDF-overlay fixtures remain open. The compressed ZIP itself is not tracked. No scope, palette, approved wireframe, graph or production implementation changes. Batch 06 consolidated closeout remains pending.
