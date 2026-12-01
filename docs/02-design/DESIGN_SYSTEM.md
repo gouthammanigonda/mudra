@@ -2,13 +2,13 @@
 
 - ID: DOC-012
 - Work package: WP-0203
-- Revision: v0.18
-- Approval: Proposed — Batches 01–05 approved; Batch 06 accessibility and design library review in progress
-- Execution: In progress
+- Revision: v0.19
+- Approval: Batches 01–05 approved; HTML visual direction accepted; Batch 06 consolidated closeout pending
+- Execution: In review
 - Accountable role: Product owner
 - Updated: 2026-12-01 (IST)
 - Canonical location: docs/02-design/DESIGN_SYSTEM.md
-- Governing: [DOC-011 Wireframes v0.13](WIREFRAMES.md), [DOC-010 User Flows](USER_FLOWS_AND_SITEMAP.md), [DOC-008 Business Rules](../01-product/BUSINESS_RULES.md#req-023), [DOC-009 PRD](../01-product/PRD.md), approved.
+- Governing: [DOC-011 Wireframes v0.14](WIREFRAMES.md), [DOC-010 User Flows](USER_FLOWS_AND_SITEMAP.md), [DOC-008 Business Rules](../01-product/BUSINESS_RULES.md#req-023), [DOC-009 PRD](../01-product/PRD.md), approved.
 
 ## Objective
 Establish distinctive, contemporary, portfolio-quality visual identity, not a generic Ant Design template or visual clone of HelloSign. Preserve approved wireframe structure and permissions. Use Ant Design under a reusable Mudra component layer. No implementation before G2/G3. Core palettes approved in Batch 02; font families approved in Batch 03; logo artwork and exact font assets remain pending.
@@ -523,3 +523,14 @@ Five immutable built-ins incl Light/Dark; System preference not sixth. Guest/pub
 
 ## Review and exit
 Batches 01–05 approved; Batch 06 accessibility and Figma library review is current; subsequent batches define exact design specifications, verify relevant pairs and component states, record Figma references and obtain consolidated approval. High-fidelity screen creation belongs to WP-0204; connected prototype WP-0205. Storybook/tooling, schema, persistence and rendering implementation remain System Design decisions.
+
+## v0.19 — Browser design reference supersedes Figma/Penpot construction
+
+Owner directed a fresh HTML/CSS/vanilla JavaScript design system on 2026-12-01 IST after repeated Penpot heartbeat failures. Preserve historical Figma/Penpot evidence; no further migration audit or tool-specific construction is required. Browser references replace the editable design-tool deliverable, not the approved product scope or five palettes, 36 families, token rules or 26 UI records. The owner accepted the visual design system and subsequently all 26 screen designs with preparation changes in revision 02 (DOC-011 v0.14).
+
+- [Design-system reference](../../design-reference/design-system.html), commit `41f6f09177e2d5358c43086c5beb6eb0855a011d`, exact reviewed Git blob `92e142d43816b7e044d01d4907ebeec5f407aaa3`: five themes, 36 family specimens, three densities, 20 theme control values and interactive button playground instead of exhaustive static button catalogue.
+- [All 26 screens, revision 02](../../design-reference/index.html), commit `5cd9f29ed90653b498dfd353de1582ce72ef3e2e`, exact reviewed Git blob `8f0d556c0efe818f269d18ec25e2860e473dd4c5`: connected review toolbar, registered theme selector, public/guest Light, responsive views and preparation amendment.
+- Previously executed browser smoke tests reported 156/156 render checks across six widths (320,390,768,1024,1280,1440), no observed runtime errors or page-level horizontal overflow, six demo interaction checks for initial revision and targeted preparation checks for revision 02. Design-system smoke tests reported 36/36 family rendering, theme switching and loading-state preview. These checks were not rerun during repository catch-up.
+- Source ZIP was delivered separately; standalone HTML is versioned here, modular source archive and test scripts not yet committed. No bundled font binaries. External approved font rendering, complete state/accessibility validation, PDF overlay fixtures, exact production token contracts and real interactions remain outstanding. These are visual prototypes using synthetic data, not application implementation or security/ accessibility certification.
+
+WP-0203/0204/0205 visual review evidence is recorded; consolidated closeout and exact G2 approval with remaining limitations still pending. G3 remains required before application implementation. The HTML decision supersedes earlier requirements to finish the Figma/Penpot library; the previous tool references remain historical evidence.
