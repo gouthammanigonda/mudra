@@ -2,8 +2,8 @@
 
 - ID: DOC-011
 - Work package: WP-0202
-- Revision: v0.13
-- Approval: Approved — product owner, exact revision v0.13, 2026-12-01 IST (2026-11-30 UTC); all six batches, 65 selections, 26 screen records, validation and deferred decisions accepted
+- Revision: v0.14
+- Approval: Approved — v0.13 baseline and owner-directed preparation layout amendment in v0.14, 2026-12-01 IST; owner accepted rendered revision 02. Other 65 selections and 26 screen records retained.
 - Execution: Done
 - Accountable role: Product owner
 - Updated: 2026-12-01 (IST)
@@ -653,3 +653,13 @@ Deferred to WP-0203/0204/0205: visual concepts, identity, five preset palettes, 
 Approve Batch 01 shell layout and navigation before dependent wireframes. Complete all six batches, cover all 26 UI records and their applicable failure/responsive states, and obtain consolidated WP-0202 approval. No application implementation authorized.
 
 Exit approval: product owner approved exact DOC-011 v0.13 on 2026-12-01 IST (2026-11-30 UTC), including all six batches, 65 choices, 26 screen records, validation evidence and documented deferred decisions. WP-0202 Done; WP-0203 next. Approval metadata only; no selected interaction changed.
+
+## v0.14 — Owner-approved preparation workspace amendment
+
+On 2026-12-01 IST the owner requested the following changes and accepted the resulting HTML revision 02 (commit `5cd9f29ed90653b498dfd353de1582ce72ef3e2e`). These supersede only conflicting preparation layout instructions in Batch 04. The four-step flow and contextual review remain unchanged.
+
+- UI-010–014: integrate steps 1–4 into the existing top preparation header rather than a separate row. Wrap inside the header at narrow widths.
+- UI-012: place zoom out, zoom in and fit controls alongside Undo/Redo in the top toolbar. Remove bottom toolbar and previous/next page controls. Stack PDF pages vertically with continuous scrolling and common zoom; retain the left Pages panel for direct jumps. Use the reclaimed height for the document canvas, with independently scrolling side panels. No change to logical PDF geometry, permissions or session history.
+- UI-017 and UI-021 signing/viewing toolbars are unchanged. No new feature, screen, or business rule.
+
+Reference: [owner-reviewed HTML revision 02](../../design-reference/index.html). Prior browser smoke evidence: 156/156 screen/viewport render checks, no observed page-level horizontal overflow or JavaScript errors; targeted header, canvas, scrolling, zoom, fit and page-jump checks passed. Actual PDF rendering and editor behavior remain implementation work. Full accessibility validation and font verification remain outstanding. Graph topology unchanged.
