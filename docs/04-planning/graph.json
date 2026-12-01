@@ -1032,6 +1032,61 @@
       "type": "document",
       "title": "Backend and Worker Architecture",
       "path": "docs/03-architecture/BACKEND_ARCHITECTURE.md"
+    },
+    {
+      "id": "ADR-024",
+      "type": "decision",
+      "title": "Backend modules",
+      "path": "docs/03-architecture/decisions/ADR-024-030-backend-architecture.md",
+      "anchor": "adr-024"
+    },
+    {
+      "id": "ADR-025",
+      "type": "decision",
+      "title": "Request authorization",
+      "path": "docs/03-architecture/decisions/ADR-024-030-backend-architecture.md",
+      "anchor": "adr-025"
+    },
+    {
+      "id": "ADR-026",
+      "type": "decision",
+      "title": "Transaction boundaries",
+      "path": "docs/03-architecture/decisions/ADR-024-030-backend-architecture.md",
+      "anchor": "adr-026"
+    },
+    {
+      "id": "ADR-027",
+      "type": "decision",
+      "title": "Durable worker",
+      "path": "docs/03-architecture/decisions/ADR-024-030-backend-architecture.md",
+      "anchor": "adr-027"
+    },
+    {
+      "id": "ADR-028",
+      "type": "decision",
+      "title": "PDF finalization",
+      "path": "docs/03-architecture/decisions/ADR-024-030-backend-architecture.md",
+      "anchor": "adr-028"
+    },
+    {
+      "id": "ADR-029",
+      "type": "decision",
+      "title": "Provider adapters and scheduled jobs",
+      "path": "docs/03-architecture/decisions/ADR-024-030-backend-architecture.md",
+      "anchor": "adr-029"
+    },
+    {
+      "id": "ADR-030",
+      "type": "decision",
+      "title": "Deployment topology",
+      "path": "docs/03-architecture/decisions/ADR-024-030-backend-architecture.md",
+      "anchor": "adr-030"
+    },
+    {
+      "id": "DOC-016",
+      "type": "document",
+      "title": "Logical database model",
+      "path": "docs/03-architecture/database/LOGICAL_MODEL.md"
     }
   ],
   "edges": [
@@ -4602,6 +4657,236 @@
     },
     {
       "from": "DOC-015",
+      "to": "REQ-026",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0301",
+      "to": "ADR-024",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-024",
+      "to": "DOC-015",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0301",
+      "to": "ADR-025",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-025",
+      "to": "DOC-015",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0301",
+      "to": "ADR-026",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-026",
+      "to": "DOC-015",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0301",
+      "to": "ADR-027",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-027",
+      "to": "DOC-015",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0301",
+      "to": "ADR-028",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-028",
+      "to": "DOC-015",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0301",
+      "to": "ADR-029",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-029",
+      "to": "DOC-015",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0301",
+      "to": "ADR-030",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-030",
+      "to": "DOC-015",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0302",
+      "to": "DOC-016",
+      "type": "contains"
+    },
+    {
+      "from": "DOC-016",
+      "to": "DOC-008",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-016",
+      "to": "DOC-009",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-016",
+      "to": "DOC-013",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-016",
+      "to": "DOC-014",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-016",
+      "to": "DOC-015",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-016",
+      "to": "REQ-001",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-016",
+      "to": "REQ-002",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-016",
+      "to": "REQ-003",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-016",
+      "to": "REQ-004",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-016",
+      "to": "REQ-005",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-016",
+      "to": "REQ-006",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-016",
+      "to": "REQ-007",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-016",
+      "to": "REQ-008",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-016",
+      "to": "REQ-009",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-016",
+      "to": "REQ-010",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-016",
+      "to": "REQ-011",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-016",
+      "to": "REQ-012",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-016",
+      "to": "REQ-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-016",
+      "to": "REQ-014",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-016",
+      "to": "REQ-015",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-016",
+      "to": "REQ-016",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-016",
+      "to": "REQ-017",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-016",
+      "to": "REQ-018",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-016",
+      "to": "REQ-019",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-016",
+      "to": "REQ-020",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-016",
+      "to": "REQ-021",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-016",
+      "to": "REQ-022",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-016",
+      "to": "REQ-023",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-016",
+      "to": "REQ-024",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-016",
+      "to": "REQ-025",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-016",
       "to": "REQ-026",
       "type": "relates_to"
     }

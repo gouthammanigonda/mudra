@@ -5,8 +5,8 @@
 - ID: DOC-013
 - Work package: WP-0301
 - Revision: v0.4
-- Approval: Batches 01–03 approved; Batch 04 proposed in DOC-015
-- Execution: In review (Batch 04); WP-0301 remains In progress
+- Approval: Batches 01–04 approved; WP-0301 closed for architecture direction
+- Execution: Done (architecture direction; G3 pending)
 - Accountable role: Product owner
 - Updated: 2026-12-01 (IST)
 - Canonical location: docs/03-architecture/HLD.md
@@ -147,3 +147,7 @@ See [DOC-014 Frontend Architecture v0.1](FRONTEND_ARCHITECTURE.md) for workspace
 ## Batch 03 approval and Batch 04 proposal
 
 Owner approved exact DOC-014 v0.1, FE-01–07 without changes, 2026-12-01 IST; [ADR-017–023](decisions/ADR-017-023-frontend-architecture.md). See [DOC-015 Backend and Worker Architecture v0.1](BACKEND_ARCHITECTURE.md) for seven proposed BE decisions. No production code; G3 pending.
+
+## WP-0301 closeout
+
+DOC-015 v0.1 BE-01–07 approved without changes at `f584daa27de92746f58dcabc88f762dbe81f224d`. [ADR-024–030](decisions/ADR-024-030-backend-architecture.md). All four batches approved; conditional feasibility, security, exact contracts and deployment/testing remain open for WP-0302–0305. Begin [DOC-016 logical database model](database/LOGICAL_MODEL.md).

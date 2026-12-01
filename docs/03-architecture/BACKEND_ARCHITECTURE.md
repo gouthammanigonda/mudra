@@ -5,8 +5,8 @@
 - ID: DOC-015
 - Work package: WP-0301 Batch 04
 - Revision: v0.1
-- Approval: Proposed — owner review pending
-- Execution: In review (design only)
+- Approval: Approved — exact v0.1, product owner, 2026-12-01 IST
+- Execution: Done (architecture direction only)
 - Accountable: Product owner
 - Updated: 2026-12-01 IST
 - Canonical location: docs/03-architecture/BACKEND_ARCHITECTURE.md
@@ -173,3 +173,7 @@ One repo, separate deployable API and worker processes from same versioned serve
 | BE-07 | Same-origin SPA/API and private worker/storage topology, controlled migrations, isolated environments and operational checks; hosting/cost/security contracts later. |
 
 Approval authorizes backend architecture direction only. Proposed retry delays and claim parameters are not final contracts. On approval record ADRs and WP-0301 closeout, then begin WP-0302 data and API contracts; G3 still pending. No production implementation.
+
+## Batch 04 approval
+
+Owner approved BE-01–07 without changes, exact v0.1 at `f584daa27de92746f58dcabc88f762dbe81f224d`, 2026-12-01 IST. [ADR-024–030](decisions/ADR-024-030-backend-architecture.md) recorded. Detailed contracts and conditional feasibility remain pending.
