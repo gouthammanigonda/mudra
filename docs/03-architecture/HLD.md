@@ -4,9 +4,9 @@
 
 - ID: DOC-013
 - Work package: WP-0301
-- Revision: v0.2
-- Approval: Batch 01 approved (exact v0.1); Batch 02 proposed, pending review
-- Execution: In review (Batch 02); WP-0301 remains In progress
+- Revision: v0.3
+- Approval: Batches 01 and 02 approved (exact v0.1 and v0.2); Batch 03 proposed in DOC-014
+- Execution: In review (Batch 03); WP-0301 remains In progress
 - Accountable role: Product owner
 - Updated: 2026-12-01 (IST)
 - Canonical location: docs/03-architecture/HLD.md
@@ -103,7 +103,7 @@ Owner may approve all or change selected decisions. These are proposal labels, n
 
 Owner approved all five HLD-01–05 selections for exact DOC-013 v0.1 at `c7f373b31686c1998f47d257e4cbb3921b80c740`, including single repository + same public origin. No alternate selected. See [ADR-001–005](decisions/ADR-001-005-system-shape.md). Earlier proposed wording is historical; ADRs govern the selected system shape. G3 pending.
 
-## 7. Batch 02 — Technology selection (proposed)
+## 7. Batch 02 — Technology selection (approved with recorded conditions)
 
 Selection principle: familiar, small, replaceable libraries; strong frontend engineering without unnecessary infrastructure. Exact compatible stable versions, dependency licenses and security checks must be recorded before installing in WP-0401; no latest-version assumption or dependency installation in this review.
 
@@ -135,3 +135,11 @@ No public buckets; no raw secrets or signing values in logs. Resend provider acc
 - R2 S3 compatibility: https://developers.cloudflare.com/r2/get-started/s3/ ; Resend idempotency: https://resend.com/changelog/idempotency-keys ; Playwright accessibility: https://playwright.dev/docs/accessibility-testing
 
 Selected primary documentation checked 2026-12-01; full compatibility, maintenance/security audit and feasibility spikes not executed. No exact patch versions, paid plan, provider provisioning or implementation. Owner review TECH-01–11 requested; on approval record ADRs and continue Batch 03 frontend architecture. Provider and security contracts remain subject to subsequent decisions.
+
+### Batch 02 approval — 2026-12-01 IST
+
+Product owner explicitly approved TECH-01–11 for exact DOC-013 v0.2 at `d12d68cdbc5707d5abc4fa2395bb59ecab8827e3`, no requested changes. [ADR-006–016](decisions/ADR-006-016-technology-stack.md) record all selections and original conditions, including conditional pdf-lib/fontkit feasibility, R2 candidate only and AI provider evaluation before G3. No versions installed or accounts provisioned. Earlier review language is checkpoint history. G3 pending.
+
+## 8. Batch 03 — Frontend architecture proposal
+
+See [DOC-014 Frontend Architecture v0.1](FRONTEND_ARCHITECTURE.md) for workspace/folder structure, route and screen mapping, state ownership, API/autosave, component/token/theme architecture, PDF geometry/editor responsibilities and verification. Seven FE decisions proposed; no production code. Next Batch 04 backend and worker architecture after owner review.

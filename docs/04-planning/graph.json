@@ -894,6 +894,89 @@
       "title": "Feature-oriented frontend + domain-oriented backend",
       "path": "docs/03-architecture/decisions/ADR-001-005-system-shape.md",
       "anchor": "adr-005"
+    },
+    {
+      "id": "ADR-006",
+      "type": "decision",
+      "title": "Language, runtime and workspace",
+      "path": "docs/03-architecture/decisions/ADR-006-016-technology-stack.md",
+      "anchor": "adr-006"
+    },
+    {
+      "id": "ADR-007",
+      "type": "decision",
+      "title": "Frontend state and routing",
+      "path": "docs/03-architecture/decisions/ADR-006-016-technology-stack.md",
+      "anchor": "adr-007"
+    },
+    {
+      "id": "ADR-008",
+      "type": "decision",
+      "title": "Design system",
+      "path": "docs/03-architecture/decisions/ADR-006-016-technology-stack.md",
+      "anchor": "adr-008"
+    },
+    {
+      "id": "ADR-009",
+      "type": "decision",
+      "title": "Backend API",
+      "path": "docs/03-architecture/decisions/ADR-006-016-technology-stack.md",
+      "anchor": "adr-009"
+    },
+    {
+      "id": "ADR-010",
+      "type": "decision",
+      "title": "Database access",
+      "path": "docs/03-architecture/decisions/ADR-006-016-technology-stack.md",
+      "anchor": "adr-010"
+    },
+    {
+      "id": "ADR-011",
+      "type": "decision",
+      "title": "PDF editing",
+      "path": "docs/03-architecture/decisions/ADR-006-016-technology-stack.md",
+      "anchor": "adr-011"
+    },
+    {
+      "id": "ADR-012",
+      "type": "decision",
+      "title": "Conditional PDF finalization",
+      "path": "docs/03-architecture/decisions/ADR-006-016-technology-stack.md",
+      "anchor": "adr-012"
+    },
+    {
+      "id": "ADR-013",
+      "type": "decision",
+      "title": "External services",
+      "path": "docs/03-architecture/decisions/ADR-006-016-technology-stack.md",
+      "anchor": "adr-013"
+    },
+    {
+      "id": "ADR-014",
+      "type": "decision",
+      "title": "Durable jobs",
+      "path": "docs/03-architecture/decisions/ADR-006-016-technology-stack.md",
+      "anchor": "adr-014"
+    },
+    {
+      "id": "ADR-015",
+      "type": "decision",
+      "title": "Testing and engineering",
+      "path": "docs/03-architecture/decisions/ADR-006-016-technology-stack.md",
+      "anchor": "adr-015"
+    },
+    {
+      "id": "ADR-016",
+      "type": "decision",
+      "title": "AI suggestions",
+      "path": "docs/03-architecture/decisions/ADR-006-016-technology-stack.md",
+      "anchor": "adr-016"
+    },
+    {
+      "id": "DOC-014",
+      "type": "document",
+      "title": "Frontend Architecture",
+      "path": "docs/03-architecture/FRONTEND_ARCHITECTURE.md"
     }
   ],
   "edges": [
@@ -3900,6 +3983,296 @@
     {
       "from": "ADR-005",
       "to": "DOC-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0301",
+      "to": "ADR-006",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-006",
+      "to": "DOC-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0301",
+      "to": "ADR-007",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-007",
+      "to": "DOC-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0301",
+      "to": "ADR-008",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-008",
+      "to": "DOC-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0301",
+      "to": "ADR-009",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-009",
+      "to": "DOC-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0301",
+      "to": "ADR-010",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-010",
+      "to": "DOC-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0301",
+      "to": "ADR-011",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-011",
+      "to": "DOC-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0301",
+      "to": "ADR-012",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-012",
+      "to": "DOC-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0301",
+      "to": "ADR-013",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-013",
+      "to": "DOC-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0301",
+      "to": "ADR-014",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-014",
+      "to": "DOC-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0301",
+      "to": "ADR-015",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-015",
+      "to": "DOC-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0301",
+      "to": "ADR-016",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-016",
+      "to": "DOC-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0301",
+      "to": "DOC-014",
+      "type": "contains"
+    },
+    {
+      "from": "DOC-014",
+      "to": "DOC-013",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-014",
+      "to": "DOC-012",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-014",
+      "to": "DOC-011",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-014",
+      "to": "DOC-010",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-014",
+      "to": "DOC-009",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-014",
+      "to": "ADR-005",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-014",
+      "to": "ADR-007",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-014",
+      "to": "ADR-008",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-014",
+      "to": "ADR-011",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-014",
+      "to": "UI-001",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-014",
+      "to": "UI-002",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-014",
+      "to": "UI-003",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-014",
+      "to": "UI-004",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-014",
+      "to": "UI-005",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-014",
+      "to": "UI-006",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-014",
+      "to": "UI-007",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-014",
+      "to": "UI-008",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-014",
+      "to": "UI-009",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-014",
+      "to": "UI-010",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-014",
+      "to": "UI-011",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-014",
+      "to": "UI-012",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-014",
+      "to": "UI-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-014",
+      "to": "UI-014",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-014",
+      "to": "UI-015",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-014",
+      "to": "UI-016",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-014",
+      "to": "UI-017",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-014",
+      "to": "UI-018",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-014",
+      "to": "UI-019",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-014",
+      "to": "UI-020",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-014",
+      "to": "UI-021",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-014",
+      "to": "UI-022",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-014",
+      "to": "UI-023",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-014",
+      "to": "UI-024",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-014",
+      "to": "UI-025",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-014",
+      "to": "UI-026",
       "type": "relates_to"
     }
   ]

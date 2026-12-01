@@ -1,0 +1,126 @@
+# Mudra — Technology decisions
+
+> Canonical visual references: [Design system HTML](../../../design-reference/design-system.html) · [All screens revision 02](../../../design-reference/index.html).
+
+WP-0301 Batch 02; owner approved TECH-01–11 with no requested changes, exact [DOC-013 v0.2](../HLD.md) at commit `d12d68cdbc5707d5abc4fa2395bb59ecab8827e3`, 2026-12-01 IST. Existing system-shape ADRs remain binding. Approval is for the proposed stack and its explicitly conditional selections, not vendor provisioning, exact package versions, production implementation or G3.
+
+<a id="adr-006"></a>
+## ADR-006 — Language, runtime and workspace
+
+- Revision: v0.1; Approval: Approved; Accountable: Product owner; Updated: 2026-12-01 IST.
+- Problem: TECH-01 selection in DOC-013 v0.2.
+- Options: TypeScript strict, Node.js 24 LTS, pnpm workspaces, Vite and React; alternatives: JavaScript; Next.js.
+- Decision: TypeScript strict, Node.js 24 LTS, pnpm workspaces, Vite and React.
+- Rationale: Readable typed SPA and shared code with one lockfile
+- Consequences: Pin supported compatible releases; no version installation yet.
+- Supersession: none.
+
+<a id="adr-007"></a>
+## ADR-007 — Frontend state and routing
+
+- Revision: v0.1; Approval: Approved; Accountable: Product owner; Updated: 2026-12-01 IST.
+- Problem: TECH-02 selection in DOC-013 v0.2.
+- Options: React Router declarative mode, TanStack React Query, Zustand, native fetch wrapper; alternatives: Redux Toolkit/RTK Query; Axios.
+- Decision: React Router declarative mode, TanStack React Query, Zustand, native fetch wrapper.
+- Rationale: Separate server cache and local interaction state; avoid duplicate caches
+- Consequences: Define query keys, cache invalidation, session scope and fetch/error boundaries.
+- Supersession: none.
+
+<a id="adr-008"></a>
+## ADR-008 — Design system
+
+- Revision: v0.1; Approval: Approved; Accountable: Product owner; Updated: 2026-12-01 IST.
+- Problem: TECH-03 selection in DOC-013 v0.2.
+- Options: Ant Design + Mudra wrappers, SCSS modules, CSS custom properties, Storybook React/Vite; alternatives: Raw Ant Design; separate CSS framework.
+- Decision: Ant Design + Mudra wrappers, SCSS modules, CSS custom properties, Storybook React/Vite.
+- Rationale: Preserve approved visual references and reusable accessible controls
+- Consequences: Verify actual Ant Design adapter/portal styling, token validation, font assets and showcase access.
+- Supersession: none.
+
+<a id="adr-009"></a>
+## ADR-009 — Backend API
+
+- Revision: v0.1; Approval: Approved; Accountable: Product owner; Updated: 2026-12-01 IST.
+- Problem: TECH-04 selection in DOC-013 v0.2.
+- Options: Express 5, Zod, REST JSON, OpenAPI documentation, Pino; alternatives: NestJS; Fastify.
+- Decision: Express 5, Zod, REST JSON, OpenAPI documentation, Pino.
+- Rationale: Thin transport and explicit domain services
+- Consequences: Contract/error/security design and sensitive-log redaction remain open.
+- Supersession: none.
+
+<a id="adr-010"></a>
+## ADR-010 — Database access
+
+- Revision: v0.1; Approval: Approved; Accountable: Product owner; Updated: 2026-12-01 IST.
+- Problem: TECH-05 selection in DOC-013 v0.2.
+- Options: MySQL 8.4 LTS/InnoDB, mysql2, Kysely and reviewed migrations; Better Auth built-in MySQL integration; alternatives: Prisma; Drizzle; raw SQL alone.
+- Decision: MySQL 8.4 LTS/InnoDB, mysql2, Kysely and reviewed migrations; Better Auth built-in MySQL integration.
+- Rationale: SQL-like queries and explicit transactions/locks
+- Consequences: Unified auth/domain migration workflow and integration compatibility required.
+- Supersession: none.
+
+<a id="adr-011"></a>
+## ADR-011 — PDF editing
+
+- Revision: v0.1; Approval: Approved; Accountable: Product owner; Updated: 2026-12-01 IST.
+- Problem: TECH-06 selection in DOC-013 v0.2.
+- Options: PDF.js (pdfjs-dist), custom React overlays, interact.js, signature_pad; alternatives: React-PDF wrapper; dnd-kit; full custom gesture code.
+- Decision: PDF.js (pdfjs-dist), custom React overlays, interact.js, signature_pad.
+- Rationale: Independent rendering, gestures and domain geometry
+- Consequences: Verify worker setup, cross-page movement, keyboard alternatives and canvas/rotation fixtures.
+- Supersession: none.
+
+<a id="adr-012"></a>
+## ADR-012 — Conditional PDF finalization
+
+- Revision: v0.1; Approval: Approved (conditional feasibility); Accountable: Product owner; Updated: 2026-12-01 IST.
+- Problem: TECH-07 selection in DOC-013 v0.2.
+- Options: pdf-lib + @pdf-lib/fontkit, Node crypto SHA-256, independent parser/render validation; conditional on feasibility; alternatives: Commercial SDK; native PDF tooling.
+- Decision: pdf-lib + @pdf-lib/fontkit, Node crypto SHA-256, independent parser/render validation; conditional on feasibility.
+- Rationale: Lightweight candidate with explicit acceptance gates
+- Consequences: Do not finalize engine choice until rotated/cropped pages, form/annotation preservation, glyphs, safety and output fidelity pass. No sanitization or encryption bypass claim.
+- Supersession: none.
+
+<a id="adr-013"></a>
+## ADR-013 — External services
+
+- Revision: v0.1; Approval: Approved; Accountable: Product owner; Updated: 2026-12-01 IST.
+- Problem: TECH-08 selection in DOC-013 v0.2.
+- Options: Private S3-compatible adapter using AWS SDK v3; R2 candidate; Resend transactional email adapter; alternatives: AWS S3; SES; Postmark.
+- Decision: Private S3-compatible adapter using AWS SDK v3; R2 candidate; Resend transactional email adapter.
+- Rationale: Replaceable storage and email integrations
+- Consequences: R2 provider, region, costs and hosting not final. Resend delivery evidence, webhook verification and durable deduplication required. No provisioning or direct signed URL policy approved.
+- Supersession: none.
+
+<a id="adr-014"></a>
+## ADR-014 — Durable jobs
+
+- Revision: v0.1; Approval: Approved; Accountable: Product owner; Updated: 2026-12-01 IST.
+- Problem: TECH-09 selection in DOC-013 v0.2.
+- Options: MySQL job/outbox; short indexed claims, SKIP LOCKED candidate, lease/fencing and retry; no Redis/BullMQ; alternatives: External broker.
+- Decision: MySQL job/outbox; short indexed claims, SKIP LOCKED candidate, lease/fencing and retry; no Redis/BullMQ.
+- Rationale: Atomic domain and job records, aligns with ADR-002
+- Consequences: At-least-once processing; claim strategy and fencing/recovery tests pending.
+- Supersession: none.
+
+<a id="adr-015"></a>
+## ADR-015 — Testing and engineering
+
+- Revision: v0.1; Approval: Approved; Accountable: Product owner; Updated: 2026-12-01 IST.
+- Problem: TECH-10 selection in DOC-013 v0.2.
+- Options: Vitest, React Testing Library, Playwright + axe, real MySQL integration tests, ESLint/Prettier, GitHub Actions, Docker Compose; alternatives: Jest; Cypress; additional orchestration.
+- Decision: Vitest, React Testing Library, Playwright + axe, real MySQL integration tests, ESLint/Prettier, GitHub Actions, Docker Compose.
+- Rationale: Small cohesive testing and local-development toolchain
+- Consequences: Manual accessibility and PDF checks remain required; CI and release strategy pending.
+- Supersession: none.
+
+<a id="adr-016"></a>
+## ADR-016 — AI suggestions
+
+- Revision: v0.1; Approval: Approved; Accountable: Product owner; Updated: 2026-12-01 IST.
+- Problem: TECH-11 selection in DOC-013 v0.2.
+- Options: Provider-independent adapter; deterministic text/layout extraction where suitable; external provider evaluation before G3; alternatives: Direct vendor coupling.
+- Decision: Provider-independent adapter; deterministic text/layout extraction where suitable; external provider evaluation before G3.
+- Rationale: Preserve opt-in feature while limiting privacy/cost exposure
+- Consequences: No provider, API key or external data transmission approved; evaluate synthetic fixtures, consent, accuracy, failure, cost.
+- Supersession: none.
