@@ -16,8 +16,8 @@
 - WP-0201: Done — [DOC-010 User Flows and Sitemap](../02-design/USER_FLOWS_AND_SITEMAP.md) v0.2 approved by product owner, 2026-12-01 IST (2026-11-30 UTC); 26 screen records, 10 flows, nine UX selections; main navigation deferred to wireframes.
 - WP-0202: Done — [Wireframes](../02-design/WIREFRAMES.md), DOC-011 v0.13 approved by product owner on 2026-12-01 IST (2026-11-30 UTC); all six batches, 65 choices, 26 screens and documented validation/deferred decisions.
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
-- Current: WP-0301 Architecture and ADRs — In progress; [DOC-013 HLD v0.1](../03-architecture/HLD.md) Batch 01 proposed, owner review pending.
-- Next: approve Batch 01 system shape, then technology selection and detailed architecture. G3 required before production implementation.
+- Current: WP-0301 Architecture and ADRs — In progress; Batch 01 approved (ADR-001–005); [DOC-013 HLD v0.2](../03-architecture/HLD.md) Batch 02 technology selection proposed.
+- Next: owner review of TECH-01–11, then Batch 03 frontend architecture. G3 required before production implementation.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -138,3 +138,7 @@ WP-0201 exact v0.2 approved; DOC-011 v0.1 starts proposed six-batch wireframes w
 ## G2 approval and WP-0301 start — 2026-12-01 IST
 
 Owner approved G2 and exact DOC-012 v0.21 at `962a97985ece290b5046309546c531e010ca23e9`, canonical HTML references and previously documented deferred validation; authorized WP-0301. PHASE-002 design work packages closed for design approval only. DOC-013 v0.1 is a proposed HLD, not an approved architecture: modular monolith, separate worker, durable MySQL jobs, private object storage, same-origin deployment and feature/domain module boundaries. Remaining design validation is tracked in DOC-013 section 5, not waived. No production code, vendor selection, hosting or new dependencies. Historical status entries above represent earlier checkpoints.
+
+## WP-0301 Batch 01 approval and Batch 02 proposal — 2026-12-01 IST
+
+Product owner selected HLD-01 modular monolith + worker; HLD-02 MySQL-backed durable jobs; HLD-03 private object storage; HLD-04 single repository + same public origin; HLD-05 feature-oriented frontend + domain-oriented backend. Exact DOC-013 v0.1 at `c7f373b31686c1998f47d257e4cbb3921b80c740` approved for Batch 01; [ADR-001–005](../03-architecture/decisions/ADR-001-005-system-shape.md) recorded. DOC-013 v0.2 adds 11 proposed technology selections and PDF/worker/provider feasibility boundaries. No dependencies, production code, vendor provisioning or G3 approval. Full runtime compatibility and PDF fixture validation remain pending.

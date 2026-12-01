@@ -859,6 +859,41 @@
       "type": "document",
       "title": "High-Level System Architecture",
       "path": "docs/03-architecture/HLD.md"
+    },
+    {
+      "id": "ADR-001",
+      "type": "decision",
+      "title": "Modular monolith + worker",
+      "path": "docs/03-architecture/decisions/ADR-001-005-system-shape.md",
+      "anchor": "adr-001"
+    },
+    {
+      "id": "ADR-002",
+      "type": "decision",
+      "title": "MySQL-backed durable jobs",
+      "path": "docs/03-architecture/decisions/ADR-001-005-system-shape.md",
+      "anchor": "adr-002"
+    },
+    {
+      "id": "ADR-003",
+      "type": "decision",
+      "title": "Private object storage",
+      "path": "docs/03-architecture/decisions/ADR-001-005-system-shape.md",
+      "anchor": "adr-003"
+    },
+    {
+      "id": "ADR-004",
+      "type": "decision",
+      "title": "Single repository + same public origin",
+      "path": "docs/03-architecture/decisions/ADR-001-005-system-shape.md",
+      "anchor": "adr-004"
+    },
+    {
+      "id": "ADR-005",
+      "type": "decision",
+      "title": "Feature-oriented frontend + domain-oriented backend",
+      "path": "docs/03-architecture/decisions/ADR-001-005-system-shape.md",
+      "anchor": "adr-005"
     }
   ],
   "edges": [
@@ -3815,6 +3850,56 @@
     {
       "from": "DOC-013",
       "to": "REQ-026",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0301",
+      "to": "ADR-001",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-001",
+      "to": "DOC-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0301",
+      "to": "ADR-002",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-002",
+      "to": "DOC-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0301",
+      "to": "ADR-003",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-003",
+      "to": "DOC-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0301",
+      "to": "ADR-004",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-004",
+      "to": "DOC-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0301",
+      "to": "ADR-005",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-005",
+      "to": "DOC-013",
       "type": "relates_to"
     }
   ]

@@ -16,7 +16,8 @@
 | DOC-010 | [User Flows and Sitemap](02-design/USER_FLOWS_AND_SITEMAP.md) | Approved |
 | DOC-011 | [Wireframes](02-design/WIREFRAMES.md) | Approved |
 | DOC-012 | [Design System & Visual Identity](02-design/DESIGN_SYSTEM.md) | Approved v0.21 — G2 |
-| DOC-013 | [High-Level System Architecture](03-architecture/HLD.md) | Proposed v0.1 — Batch 01 |
+| DOC-013 | [High-Level System Architecture](03-architecture/HLD.md) | Batch 01 approved; v0.2 Batch 02 proposed |
+| ADR-001–005 | [System shape decisions](03-architecture/decisions/ADR-001-005-system-shape.md) | Approved |
 
 [Project status](04-planning/PROJECT_STATUS.md) · [Planning graph](04-planning/graph.json)
 

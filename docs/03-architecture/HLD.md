@@ -4,9 +4,9 @@
 
 - ID: DOC-013
 - Work package: WP-0301
-- Revision: v0.1
-- Approval: Proposed — Batch 01 architecture direction pending owner review
-- Execution: In review (Batch 01 only); WP-0301 remains In progress
+- Revision: v0.2
+- Approval: Batch 01 approved (exact v0.1); Batch 02 proposed, pending review
+- Execution: In review (Batch 02); WP-0301 remains In progress
 - Accountable role: Product owner
 - Updated: 2026-12-01 (IST)
 - Canonical location: docs/03-architecture/HLD.md
@@ -15,7 +15,7 @@
 ## 1. Objective and baseline
 Design a small, maintainable, hosted e-signature portfolio application with advanced frontend engineering, not a distributed commercial SaaS. G2 approved exact DOC-012 v0.21 and the HTML visual references with deferred validation; G3 still required before production implementation. All 15 approved features, 26 requirements and 26 screen records remain in scope. React, Node.js, MySQL, self-hosted Better Auth with custom UI, Ant Design under a Mudra component layer are already approved. Resend, Storybook and remaining libraries/vendors are proposals. No version, hosting purchase, API/schema, authentication configuration or new dependency is approved by this draft.
 
-## 2. Batch 01 — System shape (proposed)
+## 2. Batch 01 — System shape (approved)
 
 ### Alternatives
 | Option | Benefits | Trade-offs |
@@ -98,3 +98,40 @@ Design smoke checks are not production test evidence or certification. Prior 36 
 | HLD-05 | Feature-oriented frontend + domain-oriented backend, explicit adapters and centralized permissions | Layer-only folder tree; separate services |
 
 Owner may approve all or change selected decisions. These are proposal labels, not final ADR IDs. No provider choice or detailed library/API/schema approved. On approval record exact revision and ADR decisions; continue WP-0301 Batch 02 technology selection (frontend/runtime/PDF/email/storage/AI and test tooling), Batch 03 detailed frontend architecture, Batch 04 detailed backend/workers and deployment shape; then WP-0302 data/API contracts, WP-0303 security/storage, WP-0304 test/deployment and WP-0305 G3. No production code before G3.
+
+### Batch 01 approval — 2026-12-01 IST
+
+Owner approved all five HLD-01–05 selections for exact DOC-013 v0.1 at `c7f373b31686c1998f47d257e4cbb3921b80c740`, including single repository + same public origin. No alternate selected. See [ADR-001–005](decisions/ADR-001-005-system-shape.md). Earlier proposed wording is historical; ADRs govern the selected system shape. G3 pending.
+
+## 7. Batch 02 — Technology selection (proposed)
+
+Selection principle: familiar, small, replaceable libraries; strong frontend engineering without unnecessary infrastructure. Exact compatible stable versions, dependency licenses and security checks must be recorded before installing in WP-0401; no latest-version assumption or dependency installation in this review.
+
+| ID | Recommended selection | Alternative / reason |
+|---|---|---|
+| TECH-01 | TypeScript strict, Node.js 24 LTS, pnpm workspaces, Vite, React | JS or Next.js; SPA is sufficient, shared types and one lockfile; use supported patch versions. |
+| TECH-02 | React Router declarative mode, TanStack React Query, Zustand, native fetch wrapper | Redux Toolkit/RTK Query, Axios; separate server data from local editor state; no Redux, avoid duplicate caches. |
+| TECH-03 | Ant Design + Mudra wrappers, SCSS modules + CSS custom properties, Storybook React/Vite | Raw Ant Design or separate CSS framework; approved HTML is visual authority, theme tokens shared deterministically; showcase development-only / explicitly exposed synthetic demo, not a second UI authority. |
+| TECH-04 | Express 5, Zod, REST JSON, OpenAPI contract documentation, Pino structured logging | NestJS/Fastify; thin HTTP adapter, explicit domain services; shared runtime schemas where safe, server authorization independent. |
+| TECH-05 | MySQL 8.4 LTS/InnoDB, mysql2, Kysely query builder and reviewed migrations; Better Auth built-in MySQL integration | Prisma or Drizzle; type-safe SQL-like queries, explicit locks/transactions, fewer abstractions; choose a unified migration workflow, no automatic schema changes on startup. |
+| TECH-06 | PDF.js (pdfjs-dist) browser rendering, custom React overlay, interact.js drag/resize; native pointer/keyboard alternatives; signature_pad for drawn marks | React-PDF wrapper, dnd-kit, custom full gesture implementation; direct viewport transformations and resize handles fit approved editor; no geometry in DOM pixels, no drag-only controls. |
+| TECH-07 | pdf-lib + @pdf-lib/fontkit for worker output, Node crypto SHA-256; independent parser/render fixture validation | Commercial SDK or native PDF tooling; candidate conditional on spike for rotated/cropped pages, forms, font/glyph fidelity, preserving original content and safe rejection. No ignoreEncryption bypass, no claim pdf-lib sanitizes PDFs. |
+| TECH-08 | S3-compatible private storage adapter via AWS SDK v3; Cloudflare R2 candidate, provider finalization and cost/region review in WP-0303/0304; Resend transactional email adapter | AWS S3, SES, Postmark; no provider account provisioning; use local/fake adapters for development, verify delivery events and idempotency. Direct signed URL access not automatically approved; favor server-authorized reads where revocation required. |
+| TECH-09 | Durable MySQL job table/outbox, indexed claim with short transaction and SKIP LOCKED candidate, lease/fencing and retry; no BullMQ/Redis | External queue; matches ADR-002. Claiming jobs is not exactly-once delivery. |
+| TECH-10 | Vitest, React Testing Library, Playwright + axe, real MySQL integration tests, ESLint/Prettier, GitHub Actions, Docker Compose for local dependencies | Jest / Cypress / additional orchestration; one cohesive toolchain; manual keyboard/screen-reader and PDF fixture checks still required. |
+| TECH-11 | AI suggestion provider adapter; deterministic PDF text/layout extraction first where possible, optional external provider evaluated on synthetic fixtures before selection | Direct vendor coupling; no vendor or API key approved; approved opt-in feature remains release scope, accuracy/privacy/cost decision required before G3. |
+
+### Editor and signing boundaries
+PDF.js viewport converts page coordinates to display coordinates with scale/rotation. Store canonical page-space geometry, not CSS px or device pixel values; formal coordinate contract in Batch 03/WP-0302. interact.js is a pointer gesture adapter only; domain commands enforce bounds, selection, cross-page moves and 50-operation session history. Provide non-drag placement/move/resize via keyboard or properties. signature_pad is an input candidate, not a persistent signature profile. pdf-lib writes one final artifact from original pages and immutable submitted values; validation uses a separate parser/render pass and synthetic fixtures. Test original content, page boxes/rotation, text glyphs, checkboxes/radio, image marks, resource limits, malformed/encrypted PDFs, retries and no intermediate exposure. Exact original form/annotation preservation and sanitization policy require feasibility tests; if unsafe or incompatible, raise an ADR change, not a silent scope reduction.
+
+### Security and reliability
+No public buckets; no raw secrets or signing values in logs. Resend provider acceptance is distinct from delivery; verified webhooks and bounded provider idempotency require durable internal deduplication and reconciliation. API and worker remain separate process roles, no public worker endpoint. Better Auth account identity does not replace document authorization. No automatic reminders or scope additions. All five approved ADRs and existing design requirements remain binding.
+
+### Primary references reviewed / candidate references
+- Node.js release schedule: https://nodejs.org/en/about/previous-releases ; Vite: https://vite.dev/guide/ ; pnpm: https://pnpm.io/workspaces/
+- React Router modes: https://reactrouter.com/start/modes ; React Query state boundary: https://tanstack.com/query/latest/docs/framework/react/guides/does-this-replace-client-state
+- Better Auth Express/MySQL: https://better-auth.com/docs/integrations/express and https://better-auth.com/docs/adapters/mysql ; Kysely: https://www.kysely.dev/docs/intro ; Zod: https://zod.dev/
+- MySQL locking: https://dev.mysql.com/doc/refman/8.4/en/select.html ; PDF.js: https://mozilla.github.io/pdf.js/examples/ ; interact.js: https://interactjs.io/docs/restriction/ and https://interactjs.io/docs/resizable/ ; pdf-lib: https://pdf-lib.js.org/docs/api/classes/pdfdocument and https://github.com/Hopding/pdf-lib/blob/master/README.md
+- R2 S3 compatibility: https://developers.cloudflare.com/r2/get-started/s3/ ; Resend idempotency: https://resend.com/changelog/idempotency-keys ; Playwright accessibility: https://playwright.dev/docs/accessibility-testing
+
+Selected primary documentation checked 2026-12-01; full compatibility, maintenance/security audit and feasibility spikes not executed. No exact patch versions, paid plan, provider provisioning or implementation. Owner review TECH-01–11 requested; on approval record ADRs and continue Batch 03 frontend architecture. Provider and security contracts remain subject to subsequent decisions.
