@@ -2,9 +2,9 @@
 
 > Canonical visuals: [Design system](../../../design-reference/design-system.html) · [26 screens](../../../design-reference/index.html).
 - ID: DOC-017
-- Revision: v0.1
+- Revision: v0.2
 - Work package: WP-0302 Batch 02
-- Approval: Approved — exact v0.1, owner, 2026-12-01 IST
+- Approval: Approved v0.1 plus VAL-01–04 refinements, 2026-12-02 IST
 - Execution: Done (schema specification; validation pending)
 - Accountable: Product owner
 - Updated: 2026-12-01 IST
@@ -24,9 +24,9 @@ Notation: ID=UUID above, AID=auth FK type, V(n)=VARCHAR(n), T/U/B/H/J/D as above
 
 | Table | Columns | Keys and constraints |
 |---|---|---|
-| document | id ID, owner_id AID, title V(120)?, message V(1000)?, status V(32), revision B, resume_step U, archived_at T?, activated_at T?, expires_at T?, terminal_at T?, first_failed_at T?, purge_at T?, purge_started_at T?, purge_generation B, created_at T, updated_at T | PK id; FK owner_id -> user; IX(owner_id,archived_at,updated_at,id), IX(owner_id,status,created_at,id), IX(status,expires_at,id), IX(purge_at,id); status DRAFT/AWAITING/PARTIAL/FINALIZING/COMPLETED/CANCELLED/EXPIRED/FINALIZATION_FAILED; resume_step 1–4; archive only eligible statuses; nonblank title before activation |
+| document | id ID, owner_id AID, title V(120)?, message V(1000)?, status V(32), revision B, resume_step U, archived_at T?, activated_at T?, expires_at T?, terminal_at T?, first_failed_at T?, purge_at T?, purge_started_at T?, purge_generation B, finalization_generation B, cancellation_reason V(500)?, last_meaningful_at T, created_at T, updated_at T | PK id; FK owner_id -> user; IX(owner_id,archived_at,last_meaningful_at,id), IX(owner_id,status,created_at,id), IX(status,expires_at,id), IX(purge_at,id); status DRAFT/AWAITING/PARTIAL/FINALIZING/COMPLETED/CANCELLED/EXPIRED/FINALIZATION_FAILED; resume_step 1–4; archive only eligible statuses; nonblank title before activation |
 | storage_object | id ID, object_key V(512), kind V(24), state V(24), byte_size B?, sha256 H?, content_type V(100)?, created_at T, verified_at T?, delete_after T? | PK id; UK object_key (ASCII binary); IX(state,delete_after,id); kind ORIGINAL/MARK/FINAL; state STAGED/VERIFIED/DELETING; verified requires size/hash; no public URL or bytes |
-| upload_reservation | id ID, document_id ID, object_id ID, reserved_bytes U, state V(24), expires_at T, created_at T, updated_at T | PK id; FK document/object; UK object_id; IX(document_id,state,expires_at), IX(state,expires_at); bytes 1–25000000; one file slot per reservation; actual pages checked on acceptance |
+| upload_reservation | id ID, owner_id AID, document_id ID?, object_id ID, reserved_bytes U, state V(24), expires_at T, created_at T, updated_at T | PK id; FK owner_id -> user, document/object; UK object_id; IX(owner_id,state,expires_at), IX(document_id,state,expires_at), IX(state,expires_at); bytes 1–25000000; one file slot per reservation; actual pages checked on acceptance |
 | document_file | id ID, document_id ID, object_id ID, filename V(255), position U, page_count U, created_at T | PK id; UK(document_id,id), UK(document_id,position); FK document/object; IX object_id; page_count 1–50; position reorder via temporary distinct values in transaction |
 | document_page | id ID, document_id ID, file_id ID, source_page_index U, media_x D, media_y D, media_width D, media_height D, crop_x D, crop_y D, crop_width D, crop_height D, rotation SMALLINT UNSIGNED, user_unit D | PK id; UK(document_id,id), UK(file_id,source_page_index); FK(document_id,file_id)->document_file(document_id,id); positive dimensions/user_unit, rotation 0/90/180/270; coordinate convention provisional until Batch 03 fixtures |
 | recipient | id ID, document_id ID, name V(120), email V(254), email_normalized V(254) binary collation, role V(12), slot U, progress V(24), viewed_at T?, started_at T?, signed_at T?, created_at T | PK id; UK(document_id,id), UK(document_id,email_normalized), UK(document_id,slot); FK document; IX(email_normalized,document_id); roles SIGNER/VIEWER; slot 1–10; normalize trim/case only, no plus-address collapse; no unconditional user link |
@@ -64,7 +64,7 @@ Notation: ID=UUID above, AID=auth FK type, V(n)=VARCHAR(n), T/U/B/H/J/D as above
 | notification | id ID, document_id ID, recipient_id ID?, grant_id ID?, destination V(254), kind V(24), operation_key V(128), state V(24), provider_message_id V(191)?, created_at T, updated_at T, owner_initiated BOOLEAN | PK id; UK operation_key, UK provider_message_id (nullable); FK document, recipient composite, grant composite; grant requires recipient; IX(document_id,recipient_id,kind,owner_initiated,created_at); recipient optional for owner-only email; queued/accepted/delivered/failed/unknown separate from lifecycle |
 | notification_event | id ID, notification_id ID, provider_event_id V(191), event_type V(32), occurred_at T, received_at T | PK id; UK provider_event_id; FK notification; IX(notification_id,occurred_at,id); safe allowlisted events, verified provider webhook |
 | job | id ID, document_id ID?, type V(32), logical_key V(191), payload J, state V(24), run_at T, lease_until T?, lease_owner V(80)?, fence B, attempt U, max_attempts U, error_code V(80)?, created_at T, updated_at T | PK id; UK logical_key; FK document nullable (global sweeps); IX(state,run_at,id), IX(state,lease_until,id), IX(document_id,state); payload references only; bounded retries and fencing; no raw bearer or signing values |
-| activity_event | id ID, document_id ID, recipient_id ID?, actor_kind V(16), actor_user_id AID?, event_type V(48), operation_key V(128), safe_metadata J, occurred_at T | PK id; UK(document_id,operation_key); FK document, recipient composite and auth user; IX(document_id,occurred_at,id); server/system actors, no raw sensitive content; immutable except retention purge |
+| activity_event | id ID, document_id ID, recipient_id ID?, actor_kind V(16), actor_user_id AID?, event_type V(48), operation_key V(128), safe_metadata J, occurred_at T | PK id; UK(document_id,operation_key); FK document, recipient composite and auth user; IX(document_id,occurred_at,id), IX(document_id,event_type,recipient_id,occurred_at,id); server/system actors, no raw sensitive content; immutable except retention purge |
 | idempotency_record | id ID, document_id ID?, scope_digest H, operation V(48), key_digest H, request_fingerprint H, result_ref J?, created_at T, expires_at T | PK id; UK(scope_digest,operation,key_digest); FK document nullable; IX expires_at; keyed fingerprint for sensitive inputs, safe references only; exact lifetime/replay security Batch 03/WP-0303 |
 
 ### AI and themes (3 tables)
@@ -105,3 +105,8 @@ Next Batch 03: consistency contracts, exact geometry and transaction/retry/idemp
 
 
 Owner approved PHY-01–07 at `e2fedb514c523c1ab95169f4b00f5d03678b8d3a`. Timestamp clarification: UTC DATETIME(3) records event instants, revisions remain independent, date-only values separate. No requested type change assumed. [ADR-038–044](../decisions/ADR-038-044-physical-schema.md); [DOC-018 consistency proposal](CONSISTENCY_CONTRACTS.md).
+
+
+## Approved reconciliation — 2026-12-02 IST
+
+[ADR-059–064](../decisions/ADR-059-064-consolidated-contracts.md). First upload reserves owner-scoped capacity with nullable document_id; no visible document until valid acceptance transaction creates document/file/pages and dedupe result. Subsequent reservations must match document owner; enforce in service under lock and review composite FK feasibility. Duplicate warning requires explicit confirmation. last_meaningful_at tracks successful meaningful changes; operational updated_at cannot extend draft retention. finalization_generation increments under document lock; cancellation_reason optional <=500; manual operation counting index added. Existing purge_generation/purge_started_at establish fence; durable cleanup job and object ledger details WP-0303. File removal removes its attached fields after confirmation; recipient remove/reassign remains separate. 25 tables still provisional. No DDL or runtime validation.

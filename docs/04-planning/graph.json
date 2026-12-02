@@ -1307,6 +1307,54 @@
       "type": "document",
       "title": "Consolidated database and API validation",
       "path": "docs/03-architecture/database/CONSOLIDATED_VALIDATION.md"
+    },
+    {
+      "id": "ADR-059",
+      "type": "decision",
+      "title": "Owner-scoped first-upload staging",
+      "path": "docs/03-architecture/decisions/ADR-059-064-consolidated-contracts.md",
+      "anchor": "adr-059"
+    },
+    {
+      "id": "ADR-060",
+      "type": "decision",
+      "title": "File removal, local calendar filtering and active-theme rename",
+      "path": "docs/03-architecture/decisions/ADR-059-064-consolidated-contracts.md",
+      "anchor": "adr-060"
+    },
+    {
+      "id": "ADR-061",
+      "type": "decision",
+      "title": "Meaningful timestamps, finalization generation, cancellation reason and indexes",
+      "path": "docs/03-architecture/decisions/ADR-059-064-consolidated-contracts.md",
+      "anchor": "adr-061"
+    },
+    {
+      "id": "ADR-062",
+      "type": "decision",
+      "title": "Protected own-mark retrieval and PDF rendering",
+      "path": "docs/03-architecture/decisions/ADR-059-064-consolidated-contracts.md",
+      "anchor": "adr-062"
+    },
+    {
+      "id": "ADR-063",
+      "type": "decision",
+      "title": "Machine-readable API proposal with tracked gaps",
+      "path": "docs/03-architecture/decisions/ADR-059-064-consolidated-contracts.md",
+      "anchor": "adr-063"
+    },
+    {
+      "id": "ADR-064",
+      "type": "decision",
+      "title": "WP-0302 contract-direction closeout",
+      "path": "docs/03-architecture/decisions/ADR-059-064-consolidated-contracts.md",
+      "anchor": "adr-064"
+    },
+    {
+      "id": "DOC-021",
+      "type": "document",
+      "title": "Identity and session security",
+      "path": "docs/03-architecture/security/IDENTITY_AND_SESSIONS.md"
     }
   ],
   "edges": [
@@ -6017,6 +6065,131 @@
     },
     {
       "from": "DOC-020",
+      "to": "REQ-026",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0302",
+      "to": "ADR-059",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-059",
+      "to": "DOC-020",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0302",
+      "to": "ADR-060",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-060",
+      "to": "DOC-020",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0302",
+      "to": "ADR-061",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-061",
+      "to": "DOC-020",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0302",
+      "to": "ADR-062",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-062",
+      "to": "DOC-020",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0302",
+      "to": "ADR-063",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-063",
+      "to": "DOC-020",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0302",
+      "to": "ADR-064",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-064",
+      "to": "DOC-020",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0303",
+      "to": "DOC-021",
+      "type": "contains"
+    },
+    {
+      "from": "DOC-021",
+      "to": "DOC-008",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-021",
+      "to": "DOC-009",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-021",
+      "to": "DOC-015",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-021",
+      "to": "DOC-017",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-021",
+      "to": "DOC-018",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-021",
+      "to": "DOC-019",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-021",
+      "to": "DOC-020",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-021",
+      "to": "REQ-001",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-021",
+      "to": "REQ-002",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-021",
+      "to": "REQ-003",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-021",
+      "to": "REQ-022",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-021",
       "to": "REQ-026",
       "type": "relates_to"
     }

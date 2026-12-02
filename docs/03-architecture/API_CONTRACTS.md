@@ -2,7 +2,7 @@
 
 > Canonical visual references: [Design system](../../design-reference/design-system.html) · [All 26 screens](../../design-reference/index.html).
 - ID: DOC-019
-- Revision: v0.1
+- Revision: v0.2
 - Work package: WP-0302 Batch 04
 - Approval: Approved — exact v0.1, owner, 2026-12-01 IST
 - Execution: Done (inventory direction; reconciliation pending)
@@ -27,7 +27,7 @@ Rows specify method/path, caller, request -> successful response, and main requi
 | GET /documents/:id | O | none -> owner detail, lifecycle, recipient progress/delivery, permitted actions, no submitted values before completion | 002,018 |
 | POST /documents/uploads | O/K | multipart first PDF + client operation key -> draft created only on accepted upload, file/page metadata, revision (201); stage/reservation reconciled on failure | 004,005 |
 | POST /documents/:id/uploads | O/K | multipart PDF, rev -> accepted file/pages + revision (201); reservation and validation outside lock, conflict recheck | 004,005 |
-| DELETE /documents/:id/files/:fileId | O | rev -> new revision; explicit field removal/reassignment policy per rules | 005,007 |
+| DELETE /documents/:id/files/:fileId | O | rev, confirmFieldRemoval -> new revision; remove attached fields atomically after confirmation | 005,007 |
 | PUT /documents/:id/files/order | O | rev, ordered file IDs -> revision + order | 005 |
 | GET /documents/:id/draft | O | none -> editable config, files/pages, recipients, fields, confirmed revision/resume step | 005 |
 | PUT /documents/:id/draft | O | rev, title/message, resumeStep, recipients, radioGroups, fields, explicit removal/reassign intent -> confirmed revision + config | 005–007 |
@@ -54,6 +54,7 @@ Rows specify method/path, caller, request -> successful response, and main requi
 | POST /recipient/documents/:id/start | R/K | none -> monotonic started progress | 017 |
 | PUT /recipient/documents/:id/values | R | rev, own field values and mark references -> saved revision, progress | 011–013 |
 | POST /recipient/documents/:id/marks | R/K | explicit confirmed apply intent, method/type + typed data or PNG/JPEG/drawn asset -> scoped markId; staged unreferenced marks cleaned, no library | 012 |
+| GET /recipient/documents/:id/marks/:markId/content | R | none -> own applied image mark bytes, protected no-store | 012,013 |
 | POST /recipient/documents/:id/submit | R/K | snapshotId, signing rev -> accepted immutable submission ID, recipient status, document status | 013,016 |
 | GET /recipient/documents/:id/final | R/V/G | none -> authorized completed final PDF | 015 |
 | GET /themes | A | none -> saved own themes, active preference, preset/schema version | 022–026 |
@@ -85,7 +86,7 @@ SELF_SIGNING alternative for self-only; response never contains recipient bearer
 
 Signing save uses full own value set with expectedRevision, discriminated entries {fieldId,type,value} or {fieldId,type,markId}; radio options represented by selected option(s) validated group-wide; optional blank explicit. Mark application must be explicit, scoped and revision-aware; mark upload is staged and not a saved field value until confirmed value save; unreferenced marks cleaned. Bulk apply only empty same-type own fields by default. Submit references confirmed saved revision and snapshot, no implicit unsaved values. Equivalent already-accepted submission reconciles authorized safe result. Signer sees own values only; viewer no overlays or values; before completion original rendering is authorized but not DRM. Final link separately read-only, 7 days, no raw link returned to owner UI unless separately approved.
 
-Themes: tokens allowlisted 20 editable keys, deterministic server validation; five built-ins code-defined, System not a preset. Create/save/apply atomic when requested; active edit requires apply; no arbitrary CSS. Theme preference {mode:SYSTEM|PRESET|CUSTOM,presetId?,customThemeId?,revision}; exact exclusive shape. Custom max three, names unique, stale rejection. UI-024 showcase synthetic only, no extra data endpoint.
+Themes: tokens allowlisted 20 editable keys, deterministic server validation; five built-ins code-defined, System not a preset. Create/save/apply atomic when requested; active token edit requires apply; active name-only rename may save without apply; no arbitrary CSS. Theme preference {mode:SYSTEM|PRESET|CUSTOM,presetId?,customThemeId?,revision}; exact exclusive shape. Custom max three, names unique, stale rejection. UI-024 showcase synthetic only, no extra data endpoint.
 
 ## 4. Failure and idempotency (API-07)
 
@@ -99,3 +100,8 @@ Batch 05 must reconcile exact request/response schemas, operation IDs, status en
 
 
 Owner approved API-01–07 without changes at `b6d3d75be1da982e7f868bc31817281ec633ecdf`. [ADR-052–058](decisions/ADR-052-058-api-contracts.md); [DOC-020 validation](database/CONSOLIDATED_VALIDATION.md); [OpenAPI proposal](openapi.json).
+
+
+## Approved reconciliation — 2026-12-02 IST
+
+45 operations including own-mark content. First upload owner-scoped reservation, nullable document_id until acceptance; no visible empty draft. File removal confirms attached fields removal, recipient removal intent separate. Date filters require IANA timezone when supplied, local inclusive dates -> UTC half-open range. Active theme rename only may save without Apply. OpenAPI v0.2 proposal reflects these changes; security schemes, exact payload bounds and independent validation still pending. [ADR-059–064](decisions/ADR-059-064-consolidated-contracts.md).

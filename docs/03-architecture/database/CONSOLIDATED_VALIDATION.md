@@ -4,8 +4,8 @@
 - ID: DOC-020
 - Revision: v0.1
 - Work package: WP-0302 Batch 05
-- Approval: Proposed — owner review
-- Execution: In review; contract-level evidence only
+- Approval: Approved — exact v0.1, owner, 2026-12-02 IST
+- Execution: Done; contract direction only
 - Updated: 2026-12-01 IST
 - Governing: [Logical model](LOGICAL_MODEL.md), [Physical schema](PHYSICAL_SCHEMA.md), [Consistency](CONSISTENCY_CONTRACTS.md), [API contracts](../API_CONTRACTS.md), [Business rules](../../01-product/BUSINESS_RULES.md), [PRD](../../01-product/PRD.md).
 - Machine-readable artifact: [OpenAPI 3.1 JSON](../openapi.json).
@@ -56,3 +56,8 @@ Owner management: verified owner, Draft-only mutations; activation once; cancell
 
 ## 5. Verification gates
 Contract checks executed: JSON parse, inventory equality, unique IDs, path parameter completeness, local schema and security references. No standards-conformance or schema instance validation claimed. Required before G3: review proposed refinements, actual pinned auth/transport/provider decisions, complete OpenAPI validation and security/error matrix, PDF/AI feasibility. Implementation: real MySQL migration and constraint checks, concurrency and worker crash tests, API integration and authorization tests, visual/keyboard/geometry tests. Owner approval VAL-01–06 closes WP-0302 direction, not production readiness. G3 remains pending.
+
+
+## Closeout — 2026-12-02 IST
+
+Owner approved VAL-01–06 without changes. Reconciled DOC-017/018/019 v0.2 and OpenAPI v0.2, 45 operations, 40 paths, 673 resolved references. JSON parsing, inventory equality, unique IDs, required path parameters and security references checked. Independent standards validation and full schema equivalence not executed. [ADR-059–064](../decisions/ADR-059-064-consolidated-contracts.md). WP-0302 Done for contract direction; outstanding checks retained in WP-0303/0304/G3.

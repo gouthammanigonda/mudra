@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Mudra REST API",
-    "version": "0.1.0-proposal",
-    "description": "WP-0302 Batch 05 machine-readable design draft, not runtime contract. Better Auth and security-dependent schemes/headers pending WP-0303. Canonical HTML visual references and DOC-019 govern; see consolidated validation."
+    "version": "0.2.0-proposal",
+    "description": "WP-0302 Batch 05 machine-readable design draft, not runtime contract. Better Auth and security-dependent schemes/headers pending WP-0303. Canonical HTML visual references and DOC-019 govern; see consolidated validation. Approved VAL-01–06 reconciled; 45 operations. Security placeholders remain."
   },
   "servers": [
     {
@@ -471,7 +471,7 @@
       "get": {
         "operationId": "getDocuments",
         "summary": "scope all/owned/received, search,status,archive,from,to,sort,page,pageSize",
-        "description": "scope all/owned/received, search,status,archive,from,to,sort,page,pageSize -> authorized deduped rows + total",
+        "description": "scope all/owned/received, search,status,archive,from,to,sort,page,pageSize -> authorized deduped rows + total Date filters require valid IANA timeZone when from/to supplied; inclusive local dates converted to UTC half-open bounds; meaningful update sort.",
         "x-actor-policy": "verified A",
         "x-requirements": "020",
         "x-contract-status": "proposed",
@@ -1115,11 +1115,11 @@
       "post": {
         "operationId": "postDocumentsUploads",
         "summary": "multipart first PDF + client operation key",
-        "description": "multipart first PDF + client operation key -> draft created only on accepted upload, file/page metadata, revision (201); stage/reservation reconciled on failure",
+        "description": "multipart first PDF + client operation key -> draft created only on accepted upload, file/page metadata, revision (201); stage/reservation reconciled on failure Owner-scoped reservation before document creation; valid acceptance atomically creates draft; no visible empty draft.",
         "x-actor-policy": "O/K",
         "x-requirements": "004,005",
         "x-contract-status": "pending-reconciliation",
-        "x-pending": "First upload staging amendment and multipart replay",
+        "x-pending": "Owner-scoped reservation approved; multipart replay/hash, quotas and cleanup verification pending",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -1488,7 +1488,7 @@
       "delete": {
         "operationId": "deleteDocumentsByIdFilesByFileId",
         "summary": "rev",
-        "description": "rev -> new revision; explicit field removal/reassignment policy per rules",
+        "description": "Confirm removal of attached fields; delete file/page and attached fields atomically; never transfer fields to other pages.",
         "x-actor-policy": "O",
         "x-requirements": "005,007",
         "x-contract-status": "proposed",
@@ -6745,7 +6745,7 @@
       "put": {
         "operationId": "putThemesById",
         "summary": "rev,name,tokens,apply,expectedPreferenceRevision when active/apply",
-        "description": "rev,name,tokens,apply,expectedPreferenceRevision when active/apply -> saved theme + preference",
+        "description": "rev,name,tokens,apply,expectedPreferenceRevision when active/apply -> saved theme + preference Active name-only rename can save without Apply; active token changes require Apply.",
         "x-actor-policy": "A",
         "x-requirements": "024,026",
         "x-contract-status": "proposed",
@@ -7722,6 +7722,179 @@
         },
         "security": []
       }
+    },
+    "/recipient/documents/{id}/marks/{markId}/content": {
+      "get": {
+        "operationId": "getRecipientDocumentsByIdMarksByMarkIdContent",
+        "summary": "Read own applied image mark",
+        "description": "Assigned signer only; verify current authorized request, same recipient and applied image mark; no final-only grant, no cross-recipient access. No-store; exact stream policy pending WP-0303.",
+        "x-actor-policy": "R",
+        "x-requirements": "012,013",
+        "x-contract-status": "pending-reconciliation",
+        "x-pending": "Protected image content type, cache and session policy",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "markId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response; 202 is accepted, not completed",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "private, no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication context invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Action forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "description": "Seconds until retry"
+              }
+            }
+          },
+          "503": {
+            "description": "Temporary failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accountSession": []
+          },
+          {
+            "recipientSession": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -8318,6 +8491,9 @@
           },
           "archived": {
             "type": "boolean"
+          },
+          "lastMeaningfulAt": {
+            "$ref": "#/components/schemas/Instant"
           }
         },
         "required": [
@@ -8328,7 +8504,8 @@
           "updatedAt",
           "owned",
           "received",
-          "archived"
+          "archived",
+          "lastMeaningfulAt"
         ],
         "additionalProperties": false
       },
@@ -8487,6 +8664,17 @@
               "type": "string",
               "maxLength": 64
             }
+          },
+          "cancellationReason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -8501,7 +8689,8 @@
           "expiresAt",
           "purgeAt",
           "archived",
-          "permittedActions"
+          "permittedActions",
+          "cancellationReason"
         ],
         "additionalProperties": false
       },

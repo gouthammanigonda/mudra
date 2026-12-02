@@ -17,8 +17,9 @@
 - WP-0202: Done — [Wireframes](../02-design/WIREFRAMES.md), DOC-011 v0.13 approved by product owner on 2026-12-01 IST (2026-11-30 UTC); all six batches, 65 choices, 26 screens and documented validation/deferred decisions.
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
-- Current: WP-0302 — Batches 01–04 approved (ADR-031–058); [DOC-020 consolidated validation](../03-architecture/database/CONSOLIDATED_VALIDATION.md) and machine-readable OpenAPI proposed.
-- Next: review VAL-01–06 and close WP-0302 direction, then WP-0303 security/storage; G3 pending.
+- WP-0302: Done — all five batches approved, ADR-031–064; reconciled 25-table proposal and 45-operation OpenAPI; deferred verification remains.
+- Current: WP-0303 Security and storage — In progress; [DOC-021 identity and sessions v0.1](../03-architecture/security/IDENTITY_AND_SESSIONS.md) proposed.
+- Next: review SEC-01–06, then document authorization and guest grants; G3 pending.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -174,3 +175,8 @@ Owner approved CON-01–07 exact DOC-018 v0.1 at `80bed8754e5a69ddb6d9bcf4aa3ad5
 ## WP-0302 Batch 04 approval and Batch 05 proposal
 
 Owner approved API-01–07 exact DOC-019 v0.1 at `b6d3d75be1da982e7f868bc31817281ec633ecdf`, 2026-12-01 IST. ADR-052–058 recorded. DOC-020 and OpenAPI JSON cover 44 existing operations, with proposed reconciliation and explicit pending items. No independent OpenAPI validator or runtime tests. G3 pending.
+
+
+## WP-0302 closeout and WP-0303 start — 2026-12-02 IST
+
+Owner approved VAL-01–06 exact DOC-020 v0.1 at `ff2e3d26666f6efea79634d25eacb00f587e45da`. ADR-059–064 recorded; schema/consistency/API v0.2 and 45-operation OpenAPI reconciled. WP-0302 closed for contract direction only. DOC-021 proposes identity and session security. No DDL, runtime or independent OpenAPI validator executed; security, PDF/AI feasibility and G3 outstanding.
