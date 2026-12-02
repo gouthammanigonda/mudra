@@ -25,7 +25,9 @@
 | DOC-019 | [REST API contracts](03-architecture/API_CONTRACTS.md) | Approved v0.2 — reconciled |
 | DOC-020 | [Consolidated database and API validation](03-architecture/database/CONSOLIDATED_VALIDATION.md) | Approved v0.1 — Batch 05 |
 | DOC-021 | [Identity and session security](03-architecture/security/IDENTITY_AND_SESSIONS.md) | Approved v0.1 — WP-0303 Batch 01 |
-| DOC-022 | [Document authorization and guest access](03-architecture/security/DOCUMENT_AUTHORIZATION.md) | Proposed v0.1 — Batch 02 |
+| DOC-022 | [Document authorization and guest access](03-architecture/security/DOCUMENT_AUTHORIZATION.md) | Approved v0.1 — Batch 02 |
+| DOC-023 | [Private storage and data protection](03-architecture/security/PRIVATE_STORAGE.md) | Proposed v0.1 — Batch 03 |
+| ADR-071–076 | [Document authorization decisions](03-architecture/decisions/ADR-071-076-document-authorization.md) | Approved |
 | ADR-065–070 | [Identity security decisions](03-architecture/decisions/ADR-065-070-identity-security.md) | Approved |
 | ADR-059–064 | [Consolidated contract decisions](03-architecture/decisions/ADR-059-064-consolidated-contracts.md) | Approved |
 | ADR-052–058 | [API decisions](03-architecture/decisions/ADR-052-058-api-contracts.md) | Approved |

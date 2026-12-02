@@ -4,8 +4,8 @@
 - ID: DOC-022
 - Revision: v0.1
 - Work package: WP-0303 Batch 02
-- Approval: Proposed
-- Execution: In review (design only)
+- Approval: Approved — exact v0.1, owner, 2026-12-02 IST
+- Execution: Done (direction only; verification pending)
 - Accountable: Product owner
 - Updated: 2026-12-02 IST
 - Governing: [Business rules](../../01-product/BUSINESS_RULES.md), [PRD](../../01-product/PRD.md), [Identity security](IDENTITY_AND_SESSIONS.md), [API contracts](../API_CONTRACTS.md), [Physical schema](../database/PHYSICAL_SCHEMA.md), [Consistency](../database/CONSISTENCY_CONTRACTS.md).
@@ -46,3 +46,6 @@ Test owner-as-signer and mixed roles, guest/account coexistence, verified/unveri
 
 ## Decision request
 AUTHZ-01 explicit actor contexts and deny-by-default; AUTHZ-02 permission matrix and scoped projections; AUTHZ-03 opaque digest-backed invitations and separate guest cookies, proposed fragment exchange and inactivity limit; AUTHZ-04 expiry/revocation, resend and final-only grants; AUTHZ-05 schema/API refinements pending reconciliation; AUTHZ-06 security verification. Next Batch 03 private storage and data protection. G3 pending.
+
+
+Owner approved AUTHZ-01–06 without changes at `b1858ecb0a02758e824cfc5e42befa584c2559da`. [ADR-071–076](../decisions/ADR-071-076-document-authorization.md). Next [DOC-023](PRIVATE_STORAGE.md).

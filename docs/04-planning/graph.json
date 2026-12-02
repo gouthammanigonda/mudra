@@ -1403,6 +1403,54 @@
       "type": "document",
       "title": "Document authorization and guest access",
       "path": "docs/03-architecture/security/DOCUMENT_AUTHORIZATION.md"
+    },
+    {
+      "id": "ADR-071",
+      "type": "decision",
+      "title": "Explicit owner, account-recipient and guest contexts",
+      "path": "docs/03-architecture/decisions/ADR-071-076-document-authorization.md",
+      "anchor": "adr-071"
+    },
+    {
+      "id": "ADR-072",
+      "type": "decision",
+      "title": "Role, lifecycle and scoped response projections",
+      "path": "docs/03-architecture/decisions/ADR-071-076-document-authorization.md",
+      "anchor": "adr-072"
+    },
+    {
+      "id": "ADR-073",
+      "type": "decision",
+      "title": "Opaque 256-bit invitations, digests and separate guest sessions",
+      "path": "docs/03-architecture/decisions/ADR-071-076-document-authorization.md",
+      "anchor": "adr-073"
+    },
+    {
+      "id": "ADR-074",
+      "type": "decision",
+      "title": "Expiry, replacement, revocation and final grants",
+      "path": "docs/03-architecture/decisions/ADR-071-076-document-authorization.md",
+      "anchor": "adr-074"
+    },
+    {
+      "id": "ADR-075",
+      "type": "decision",
+      "title": "Guest activity and access-context contracts",
+      "path": "docs/03-architecture/decisions/ADR-071-076-document-authorization.md",
+      "anchor": "adr-075"
+    },
+    {
+      "id": "ADR-076",
+      "type": "decision",
+      "title": "Mandatory authorization verification",
+      "path": "docs/03-architecture/decisions/ADR-071-076-document-authorization.md",
+      "anchor": "adr-076"
+    },
+    {
+      "id": "DOC-023",
+      "type": "document",
+      "title": "Private storage and data protection",
+      "path": "docs/03-architecture/security/PRIVATE_STORAGE.md"
     }
   ],
   "edges": [
@@ -6409,6 +6457,176 @@
     {
       "from": "DOC-022",
       "to": "REQ-022",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0303",
+      "to": "ADR-071",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-071",
+      "to": "DOC-022",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0303",
+      "to": "ADR-072",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-072",
+      "to": "DOC-022",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0303",
+      "to": "ADR-073",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-073",
+      "to": "DOC-022",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0303",
+      "to": "ADR-074",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-074",
+      "to": "DOC-022",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0303",
+      "to": "ADR-075",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-075",
+      "to": "DOC-022",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0303",
+      "to": "ADR-076",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-076",
+      "to": "DOC-022",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0303",
+      "to": "DOC-023",
+      "type": "contains"
+    },
+    {
+      "from": "DOC-023",
+      "to": "DOC-022",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-023",
+      "to": "DOC-021",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-023",
+      "to": "DOC-008",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-023",
+      "to": "DOC-009",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-023",
+      "to": "DOC-017",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-023",
+      "to": "DOC-018",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-023",
+      "to": "DOC-019",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-023",
+      "to": "REQ-002",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-023",
+      "to": "REQ-003",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-023",
+      "to": "REQ-004",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-023",
+      "to": "REQ-005",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-023",
+      "to": "REQ-007",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-023",
+      "to": "REQ-008",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-023",
+      "to": "REQ-012",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-023",
+      "to": "REQ-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-023",
+      "to": "REQ-015",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-023",
+      "to": "REQ-017",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-023",
+      "to": "REQ-018",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-023",
+      "to": "REQ-019",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-023",
+      "to": "REQ-020",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-023",
+      "to": "REQ-021",
       "type": "relates_to"
     }
   ]
