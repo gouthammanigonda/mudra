@@ -18,8 +18,8 @@
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
 - WP-0302: Done — all five batches approved, ADR-031–064; reconciled 25-table proposal and 45-operation OpenAPI; deferred verification remains.
-- Current: WP-0303 Security and storage — In progress; [DOC-021 identity and sessions v0.1](../03-architecture/security/IDENTITY_AND_SESSIONS.md) proposed.
-- Next: review SEC-01–06, then document authorization and guest grants; G3 pending.
+- Current: WP-0303 — Batch 01 approved (ADR-065–070); [DOC-022 document authorization v0.1](../03-architecture/security/DOCUMENT_AUTHORIZATION.md) proposed.
+- Next: review AUTHZ-01–06, then private storage/data protection; G3 pending.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -180,3 +180,8 @@ Owner approved API-01–07 exact DOC-019 v0.1 at `b6d3d75be1da982e7f868bc3181728
 ## WP-0302 closeout and WP-0303 start — 2026-12-02 IST
 
 Owner approved VAL-01–06 exact DOC-020 v0.1 at `ff2e3d26666f6efea79634d25eacb00f587e45da`. ADR-059–064 recorded; schema/consistency/API v0.2 and 45-operation OpenAPI reconciled. WP-0302 closed for contract direction only. DOC-021 proposes identity and session security. No DDL, runtime or independent OpenAPI validator executed; security, PDF/AI feasibility and G3 outstanding.
+
+
+## WP-0303 Batch 01 approval and Batch 02 proposal — 2026-12-02 IST
+
+Owner approved SEC-01–06 exact DOC-021 v0.1 at `1db7c16d950a6eedd642dbe3756ddde127d58b61`, no changes. ADR-065–070 recorded. DOC-022 proposes explicit actor contexts, document permissions, digest-backed guest grants, exchange/session/expiry/revocation and tests. No runtime or dependency configuration; G3 pending.

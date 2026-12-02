@@ -21,10 +21,12 @@
 | DOC-015 | [Backend and Worker Architecture](03-architecture/BACKEND_ARCHITECTURE.md) | Approved v0.1 — Batch 04 |
 | DOC-016 | [Logical database model](03-architecture/database/LOGICAL_MODEL.md) | Approved v0.1 — WP-0302 Batch 01 |
 | DOC-017 | [Physical database schema](03-architecture/database/PHYSICAL_SCHEMA.md) | Approved v0.2 — reconciled |
-| DOC-018 | [Data consistency contracts](03-architecture/database/CONSISTENCY_CONTRACTS.md) | Approved v0.1 — Batch 03 |
-| DOC-019 | [REST API contracts](03-architecture/API_CONTRACTS.md) | Approved v0.1 — Batch 04 |
+| DOC-018 | [Data consistency contracts](03-architecture/database/CONSISTENCY_CONTRACTS.md) | Approved v0.2 — reconciled |
+| DOC-019 | [REST API contracts](03-architecture/API_CONTRACTS.md) | Approved v0.2 — reconciled |
 | DOC-020 | [Consolidated database and API validation](03-architecture/database/CONSOLIDATED_VALIDATION.md) | Approved v0.1 — Batch 05 |
-| DOC-021 | [Identity and session security](03-architecture/security/IDENTITY_AND_SESSIONS.md) | Proposed v0.1 — WP-0303 Batch 01 |
+| DOC-021 | [Identity and session security](03-architecture/security/IDENTITY_AND_SESSIONS.md) | Approved v0.1 — WP-0303 Batch 01 |
+| DOC-022 | [Document authorization and guest access](03-architecture/security/DOCUMENT_AUTHORIZATION.md) | Proposed v0.1 — Batch 02 |
+| ADR-065–070 | [Identity security decisions](03-architecture/decisions/ADR-065-070-identity-security.md) | Approved |
 | ADR-059–064 | [Consolidated contract decisions](03-architecture/decisions/ADR-059-064-consolidated-contracts.md) | Approved |
 | ADR-052–058 | [API decisions](03-architecture/decisions/ADR-052-058-api-contracts.md) | Approved |
 | ADR-045–051 | [Consistency decisions](03-architecture/decisions/ADR-045-051-consistency-contracts.md) | Approved |

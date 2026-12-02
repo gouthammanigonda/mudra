@@ -4,8 +4,8 @@
 - ID: DOC-021
 - Revision: v0.1
 - Work package: WP-0303 Batch 01
-- Approval: Proposed
-- Execution: In review (design only)
+- Approval: Approved — exact v0.1, owner, 2026-12-02 IST
+- Execution: Done (direction only; verification pending)
 - Accountable: Product owner
 - Updated: 2026-12-02 IST
 - Governing: [Business rules](../../01-product/BUSINESS_RULES.md), [PRD](../../01-product/PRD.md), [Backend](../BACKEND_ARCHITECTURE.md), [API](../API_CONTRACTS.md), [Physical schema](../database/PHYSICAL_SCHEMA.md), [Consistency](../database/CONSISTENCY_CONTRACTS.md).
@@ -33,3 +33,6 @@ Test unverified vs verified account, Google verified/unverified email and existi
 
 ## Decision request
 SEC-01 library-owned authentication, password policy and explicit safe Google linking; SEC-02 single-use verification/reset and revocation; SEC-03 opaque cookie sessions with provisional lifetime/reauth settings; SEC-04 same-origin CSRF and browser defenses; SEC-05 abuse prevention and secrets with provisional rate limits; SEC-06 verification requirements and no production claim. Approval of these directions does not approve unverified Better Auth options. Next Batch 02 document authorization and guest access.
+
+
+Owner approved SEC-01–06 without changes at `1db7c16d950a6eedd642dbe3756ddde127d58b61`. [ADR-065–070](../decisions/ADR-065-070-identity-security.md). Next [DOC-022](DOCUMENT_AUTHORIZATION.md).
