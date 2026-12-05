@@ -21,3 +21,5 @@ No critical/high defects involving unauthorized access, invalid signing, corrupt
 
 ## Deployment constraint
 [DOC-027](DEPLOYMENT_STRATEGY.md) governs INR 0 recurring cost, isolated local/temporary staging and no paid CI overages. [DOC-028](ARCHITECTURE_READINESS.md) tracks pre-G3 feasibility; no tests executed by this amendment.
+
+Reference-only evidence: [feasibility experiments](FEASIBILITY_EVIDENCE.md). These do not replace pinned stack integration or independent standards validation.

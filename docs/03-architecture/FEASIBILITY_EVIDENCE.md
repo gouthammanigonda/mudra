@@ -1,0 +1,13 @@
+# Feasibility evidence — 2026-12-06 IST
+
+Pre-G3 isolated reference experiments, not production implementation. Baseline e03a40aabe9cd617f8be47cb0f1ada5d93c1499b. Executed in temporary assistant container using installed Python packages; no paid resources, no real documents.
+
+| Check | Actual outcome | Limits |
+|---|---|---|
+| F-03 affine reference | 160/160 round trips within 0.001 coordinate units; PyMuPDF rotation matrix and scale inverse, rotations 0/90/180/270, full and inset crop boxes, zoom .5/1/1.5/2/3, four points | Not PDF.js, not native PDF-space transform or finalization proof; no fontkit, UserUnit, rendered signature comparison or hostile input fixtures |
+| F-06 AES-GCM reference | 256-bit generated key, 12-byte random nonce, synthetic plaintext and AAD: roundtrip passed; modified ciphertext, AAD and nonce each rejected with InvalidTag | Python cryptography, not Node implementation, no key rotation or nonce lifetime proof |
+| F-06 recovery model | Temporary JSON snapshot of A/B and fsync'd local JSONL purge record for A: replay denies A, retains B; repeat result equal; missing ledger rejected | Model only, not independent provider durability, crash consistency, ledger completeness, backup or database restore proof |
+
+Environment check: Node v22.16.0, npm 10.9.2; approved Node 24 unavailable in this environment. mysql/mysqld/docker not found on PATH. openapi_spec_validator not installed; jsonschema installed. Direct git ls-remote failed DNS resolution of github.com. GitHub connector available. No claim package registries were individually tested. F-01/F-02/F-04/F-05 remain open. Independent OpenAPI validation, pinned JS dependencies, actual MySQL, PDF finalizer, provider and local AI fixtures require further evidence.
+
+No G3 approval or release readiness inferred. Reference experiment source in [script](../../scripts/feasibility_reference.py). Run with Python and installed PyMuPDF and cryptography, no external services. Results above obtained by executing equivalent inline source in the container; repository script not separately executed.
