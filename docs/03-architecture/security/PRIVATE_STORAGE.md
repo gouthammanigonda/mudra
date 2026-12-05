@@ -4,10 +4,10 @@
 - ID: DOC-023
 - Revision: v0.1
 - Work package: WP-0303 Batch 03
-- Approval: Proposed
-- Execution: In review (design only)
+- Approval: Approved by product owner, 2026-12-06 IST, STOR-01–07 at `544baa32ee747409f34fd1533f1c9ec363af8214`
+- Execution: Done (design only, verification pending)
 - Accountable: Product owner
-- Updated: 2026-12-02 IST
+- Updated: 2026-12-06 IST
 - Governing: [Business rules](../../01-product/BUSINESS_RULES.md), [PRD](../../01-product/PRD.md), [Backend](../BACKEND_ARCHITECTURE.md), [Physical schema](../database/PHYSICAL_SCHEMA.md), [Consistency](../database/CONSISTENCY_CONTRACTS.md), [API](../API_CONTRACTS.md), [Identity](IDENTITY_AND_SESSIONS.md), [Authorization](DOCUMENT_AUTHORIZATION.md).
 
 ## STOR-01 — Storage boundary and provider
@@ -32,5 +32,9 @@ Preserve approved draft 30-day inactivity, terminal/failed 90 days, failure noti
 ## STOR-07 — Verification and remaining decisions
 Required fixtures: spoofed file types, oversized and concurrent uploads, malformed/encrypted/active PDFs, decompression/resource exhaustion, mixed boxes/rotations/forms/annotations, mark metadata/blank/oversized/transparent images, authorization on every stream/range and cross-document ID, revocation while streaming, no cache leakage, ciphertext tampering/AAD/key rotation, worker retry and obsolete grant, AI consent/stale/cancellation/prompt injection, shared object purge races, crash after deletion, backup restore and purge replay. Test actual provider API and independent PDF parser/render; validate cost/region/credential scopes and encryption claims from current provider documentation before selection. No PDF feasibility, provider provisioning, malware scan, crypto implementation, runtime tests or standards compliance claim here. Next Batch 04 threat model, per-operation security matrix, schema/OpenAPI reconciliation and review; WP-0304 deployment/testing and G3 still pending.
 
-## Decision request
+## Approved decision scope
+
+The owner approved all seven decisions as written, including the proposed bounds and notification_secret design. Conditional evaluations remain open. See [ADR-077–083](../decisions/ADR-077-083-private-storage.md).
+
+### Original request
 STOR-01 private S3-compatible storage and conditional R2 candidate; STOR-02 authorized proxy streaming and no-store; STOR-03 bounded PDF/mark validation and isolation; STOR-04 encrypted short-lived delivery secrets and key management; STOR-05 consent/minimization/provider evaluation; STOR-06 fenced retention and backup cleanup; STOR-07 mandatory verification. Proposed operational bounds and new schema require explicit approval; no paid resource authorized.

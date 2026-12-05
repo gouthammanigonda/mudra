@@ -1451,6 +1451,61 @@
       "type": "document",
       "title": "Private storage and data protection",
       "path": "docs/03-architecture/security/PRIVATE_STORAGE.md"
+    },
+    {
+      "id": "ADR-077",
+      "type": "decision",
+      "title": "Private object storage and provider evaluation",
+      "path": "docs/03-architecture/decisions/ADR-077-083-private-storage.md",
+      "anchor": "adr-077"
+    },
+    {
+      "id": "ADR-078",
+      "type": "decision",
+      "title": "Authorized proxy delivery",
+      "path": "docs/03-architecture/decisions/ADR-077-083-private-storage.md",
+      "anchor": "adr-078"
+    },
+    {
+      "id": "ADR-079",
+      "type": "decision",
+      "title": "Bounded PDF and mark ingestion",
+      "path": "docs/03-architecture/decisions/ADR-077-083-private-storage.md",
+      "anchor": "adr-079"
+    },
+    {
+      "id": "ADR-080",
+      "type": "decision",
+      "title": "Encrypted notification secrets",
+      "path": "docs/03-architecture/decisions/ADR-077-083-private-storage.md",
+      "anchor": "adr-080"
+    },
+    {
+      "id": "ADR-081",
+      "type": "decision",
+      "title": "Consent and AI data minimization",
+      "path": "docs/03-architecture/decisions/ADR-077-083-private-storage.md",
+      "anchor": "adr-081"
+    },
+    {
+      "id": "ADR-082",
+      "type": "decision",
+      "title": "Fenced deletion and backup recovery",
+      "path": "docs/03-architecture/decisions/ADR-077-083-private-storage.md",
+      "anchor": "adr-082"
+    },
+    {
+      "id": "ADR-083",
+      "type": "decision",
+      "title": "Storage and privacy verification",
+      "path": "docs/03-architecture/decisions/ADR-077-083-private-storage.md",
+      "anchor": "adr-083"
+    },
+    {
+      "id": "DOC-024",
+      "type": "document",
+      "title": "Threat model and operation security matrix",
+      "path": "docs/03-architecture/security/THREAT_MODEL.md"
     }
   ],
   "edges": [
@@ -6628,6 +6683,106 @@
       "from": "DOC-023",
       "to": "REQ-021",
       "type": "relates_to"
+    },
+    {
+      "from": "WP-0303",
+      "to": "ADR-077",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-077",
+      "to": "DOC-023",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0303",
+      "to": "ADR-078",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-078",
+      "to": "DOC-023",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0303",
+      "to": "ADR-079",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-079",
+      "to": "DOC-023",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0303",
+      "to": "ADR-080",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-080",
+      "to": "DOC-023",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0303",
+      "to": "ADR-081",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-081",
+      "to": "DOC-023",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0303",
+      "to": "ADR-082",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-082",
+      "to": "DOC-023",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0303",
+      "to": "ADR-083",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-083",
+      "to": "DOC-023",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0303",
+      "to": "DOC-024",
+      "type": "contains"
+    },
+    {
+      "from": "DOC-024",
+      "to": "DOC-017",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-024",
+      "to": "DOC-019",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-024",
+      "to": "DOC-021",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-024",
+      "to": "DOC-022",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-024",
+      "to": "DOC-023",
+      "type": "depends_on"
     }
   ]
 }
