@@ -30,7 +30,7 @@
 | DOC-024 | [Threat model and operation security matrix](03-architecture/security/THREAT_MODEL.md) | Approved v0.1 — Batch 04 |
 | DOC-025 | [Consolidated security reconciliation](03-architecture/security/SECURITY_CONSOLIDATION.md) | Accepted v0.1 — delegated direction |
 | DOC-026 | [Testing strategy](03-architecture/TEST_STRATEGY.md) | Accepted direction — delegated |
-| DOC-027 | [Zero-cost deployment strategy](03-architecture/DEPLOYMENT_STRATEGY.md) | Owner-approved budget; conditional delegated direction |
+| DOC-027 | [Zero-cost deployment strategy](03-architecture/DEPLOYMENT_STRATEGY.md) | v0.2 G3-02 owner-approved conditional direction |
 | DOC-028 | [G3 readiness register](03-architecture/ARCHITECTURE_READINESS.md) | v0.3 G3-01 approved; G3 blocked |
 | ADR-094–098 | [Deployment decisions](03-architecture/decisions/ADR-094-098-deployment.md) | Budget approved; conditional direction |
 | ADR-089–093 | [Security reconciliation decisions](03-architecture/decisions/ADR-089-093-security-reconciliation.md) | Accepted — delegated |

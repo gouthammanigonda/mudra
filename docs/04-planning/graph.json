@@ -1642,6 +1642,13 @@
       "title": "Pre-G3 feasibility scope and execution",
       "path": "docs/03-architecture/ARCHITECTURE_READINESS.md",
       "anchor": "g3-01"
+    },
+    {
+      "id": "G3-02",
+      "type": "decision",
+      "title": "Conditional zero-cost infrastructure",
+      "path": "docs/03-architecture/DEPLOYMENT_STRATEGY.md",
+      "anchor": "g3-02"
     }
   ],
   "edges": [
@@ -7388,6 +7395,21 @@
     {
       "from": "G3-01",
       "to": "DOC-026",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0305",
+      "to": "G3-02",
+      "type": "contains"
+    },
+    {
+      "from": "G3-02",
+      "to": "DOC-027",
+      "type": "relates_to"
+    },
+    {
+      "from": "G3-02",
+      "to": "DOC-028",
       "type": "relates_to"
     }
   ]

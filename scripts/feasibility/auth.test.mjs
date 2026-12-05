@@ -23,9 +23,18 @@ test('F-01: MySQL schema and basic Better Auth session lifecycle', async () => {
     const get=()=>auth.handler(new Request('http://localhost:3000/api/auth/get-session',{headers:{cookie:cookies}}));
     const session=await (await get()).json();
     assert.equal(session.user.email,'synthetic@example.invalid');
-    const logout=await req('sign-out',{},cookies);
+    const bad=await auth.handler(new Request('http://localhost:3000/api/auth/sign-out',{method:'POST',headers:{'content-type':'application/json',origin:'https://untrusted.example.invalid',cookie:cookies},body:'{}'}));
+    assert.ok(bad.status>=400 && bad.status<500,'cross-origin logout must be rejected');
+    assert.equal((await (await get()).json()).user.email,'synthetic@example.invalid');
+    await pool.query('UPDATE session SET expiresAt = ?',[new Date(Date.now()-60000)]);
+    assert.equal(await (await get()).json(),null,'expired server session must not authenticate');
+    const login=await req('sign-in/email',{email:'synthetic@example.invalid',password:'Synthetic-only-passphrase-123'});
+    assert.equal(login.status,200);
+    const fresh=login.headers.getSetCookie().map(x=>x.split(';')[0]).join('; ');
+    assert.ok(fresh.includes('session_token'));
+    const logout=await req('sign-out',{},fresh);
     assert.equal(logout.status,200);
-    assert.equal(await (await get()).json(),null);
+    assert.equal(await (await auth.handler(new Request('http://localhost:3000/api/auth/get-session',{headers:{cookie:fresh}}))).json(),null);
     console.log('Generated auth tables:',names.sort().join(', '));
   } finally {await pool.end();}
 });

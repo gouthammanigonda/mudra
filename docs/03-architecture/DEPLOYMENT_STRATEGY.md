@@ -1,6 +1,6 @@
 # Mudra — Zero-cost deployment strategy
 
-DOC-027 v0.1 · WP-0304 · 2026-12-06 IST · Budget explicitly approved by owner; technical direction under delegation; feasibility pending.
+DOC-027 v0.2 · WP-0304 · 2026-12-06 IST · Budget and G3-02 conditional direction explicitly approved by owner; feasibility pending.
 
 [Testing](TEST_STRATEGY.md) · [Security](security/SECURITY_CONSOLIDATION.md) · [Architecture](HLD.md)
 
@@ -21,3 +21,7 @@ Daily encrypted off-host backups target RPO 24h/RTO 4h, maximum 30-day backup re
 
 ## Feasibility
 No specific free host selected, no account provisioned, no actual cost guarantee. Verify provider current terms, eligibility, region, persistent disk, CPU/memory, worker runtime, outbound SMTP/API, TLS/subdomain, database encryption, backups, object credentials, sender-domain and cost controls before G3. If no candidate meets all requirements at INR 0, report conflict rather than silently weaken product scope or charge user. [G3 readiness](ARCHITECTURE_READINESS.md).
+
+<a id="g3-02"></a>
+## G3-02 — Owner-approved conditional infrastructure direction
+Approved 2026-12-06 IST against 7e8bb6338c5bad03c21abe0294768a1e892ee5ea: (1) Oracle Always Free non-upgraded account as preferred compute candidate, (2) DuckDNS and free HTTPS (ACME/Let's Encrypt), (3) evaluate Brevo through existing email adapter, retaining Resend as alternative, (4) mandatory independent backups, private storage and zero-cost verification before release. No account creation, paid provisioning, provider switch or G3 approval implied. Compose topology on persistent VM: reverse proxy serving SPA/API same origin, private MySQL 8.4, worker, persistent private storage adapter. Actual VM availability, CPU architecture/image compatibility, quotas, sender activation, signature verification, link fragment compatibility, retention, independent backup/ledger storage and hard cost boundary remain release blockers. Use non-upgraded account only; no paid resources or overages. No public DB/storage. Candidate choice does not waive G3-01 architecture-critical feasibility checks. If provider cannot meet constraints, reopen decision rather than silently drop scope.
