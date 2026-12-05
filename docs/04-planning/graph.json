@@ -1649,6 +1649,48 @@
       "title": "Conditional zero-cost infrastructure",
       "path": "docs/03-architecture/DEPLOYMENT_STRATEGY.md",
       "anchor": "g3-02"
+    },
+    {
+      "id": "G3-A",
+      "type": "decision",
+      "title": "Architecture",
+      "path": "docs/03-architecture/ARCHITECTURE_READINESS.md",
+      "anchor": "g3-final"
+    },
+    {
+      "id": "G3-B",
+      "type": "decision",
+      "title": "Database and API",
+      "path": "docs/03-architecture/ARCHITECTURE_READINESS.md",
+      "anchor": "g3-final"
+    },
+    {
+      "id": "G3-C",
+      "type": "decision",
+      "title": "Security",
+      "path": "docs/03-architecture/ARCHITECTURE_READINESS.md",
+      "anchor": "g3-final"
+    },
+    {
+      "id": "G3-D",
+      "type": "decision",
+      "title": "Residual verification checkpoints",
+      "path": "docs/03-architecture/ARCHITECTURE_READINESS.md",
+      "anchor": "g3-final"
+    },
+    {
+      "id": "G3-E",
+      "type": "decision",
+      "title": "Conditional deployment",
+      "path": "docs/03-architecture/ARCHITECTURE_READINESS.md",
+      "anchor": "g3-final"
+    },
+    {
+      "id": "G3-F",
+      "type": "decision",
+      "title": "Implementation authorization",
+      "path": "docs/03-architecture/ARCHITECTURE_READINESS.md",
+      "anchor": "g3-final"
     }
   ],
   "edges": [
@@ -7409,6 +7451,66 @@
     },
     {
       "from": "G3-02",
+      "to": "DOC-028",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0305",
+      "to": "G3-A",
+      "type": "contains"
+    },
+    {
+      "from": "G3-A",
+      "to": "DOC-028",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0305",
+      "to": "G3-B",
+      "type": "contains"
+    },
+    {
+      "from": "G3-B",
+      "to": "DOC-028",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0305",
+      "to": "G3-C",
+      "type": "contains"
+    },
+    {
+      "from": "G3-C",
+      "to": "DOC-028",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0305",
+      "to": "G3-D",
+      "type": "contains"
+    },
+    {
+      "from": "G3-D",
+      "to": "DOC-028",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0305",
+      "to": "G3-E",
+      "type": "contains"
+    },
+    {
+      "from": "G3-E",
+      "to": "DOC-028",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0305",
+      "to": "G3-F",
+      "type": "contains"
+    },
+    {
+      "from": "G3-F",
       "to": "DOC-028",
       "type": "relates_to"
     }

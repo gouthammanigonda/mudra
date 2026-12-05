@@ -2,13 +2,13 @@
 
 > **Canonical visual references (owner direction, 2026-12-01 IST):** [Design system HTML](../../design-reference/design-system.html) · [All 26 screens — revision 02](../../design-reference/index.html). These two Git-tracked HTML files are the sole current visual source of truth. Approved requirements, business rules, permissions and screen/flow specifications still govern behavior; prototypes do not override them. Historical design-tool artifacts and source-archive copies are not alternative authorities.
 
-- Phase: PHASE-003 — System Design (in progress).
+- Phase: PHASE-004 — Implementation (WP-0401 authorized; not yet implemented).
 - PHASE-002: Done — G2 explicitly approved, 2026-12-01 IST; exact DOC-012 v0.21, canonical HTML references and tracked deferred validation.
 - PHASE-001: Done — G1 approved by product owner, 2026-12-01 IST (2026-11-30 UTC), all 15 features, 26 requirements, acceptance criteria, release boundaries and explicit deferrals (conversation).
 - PHASE-000: Done — G0 approved by product owner, 2026-11-29 (conversation, message UTC).
 - WP-0001: Done — all five governance documents approved.
 - WP-0002: Done — local bootstrap and GitHub synchronization verified; all 11 remote file hashes matched at commit 94b22e02be8b6709415bdcd62ae75d372a5ef9af.
-- G0: Approved. G1: Approved. G2: Approved. G3: Pending.
+- G0: Approved. G1: Approved. G2: Approved. G3: Conditionally approved (DOC-028 v0.4).
 - WP-0101: Done — DOC-006 Product Vision v0.3 approved by product owner, 2026-11-29 (conversation UTC).
 - WP-0102: Done — DOC-007 v0.12 (v0.11 consolidated scope plus session-only undo/redo amendment) approved by product owner, 2026-12-01 IST (2026-11-30 UTC); 15 feature records preserved and documentation/graph checks passed.
 - WP-0103: Done — DOC-008 v0.11 (v0.10 consolidated approval plus session-only undo/redo amendment) approved by product owner, 2026-12-01 IST (2026-11-30 UTC); 26 requirements across five batches, structural and traceability checks passed.
@@ -18,8 +18,8 @@
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
-- Current: WP-0304/0305 — G3-02 approved; second isolated CI passed; remaining architecture-critical conditions tracked in DOC-028.
-- Next: resolve or explicitly review residual auth, API semantic, PDF fidelity, free provider and independent recovery conditions at G3.
+- Current: WP-0401 — engineering foundation authorized; implementation pending.
+- Next: workspace scaffold, local database tooling, CI and foundation verification.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -224,3 +224,6 @@ Owner approved all four DOC-027 v0.2 conditions against 7e8bb6338c5bad03c21abe02
 
 ## Second CI evidence — 2026-12-06 IST
 Run 47566786152 at e3dd64b90bbca7a46c99d1db1be9c74753508da7 passed both jobs; logs inspected, four Node tests passed, zero failed. F-05 local plausibility satisfied. G3 not approved; see DOC-028 for residual conditions.
+
+## G3 gate — 2026-12-06 IST
+PHASE-003 design closed conditionally; WP-0304/0305 direction accepted with mandatory residual verification in DOC-028 v0.4. G3-A–F explicitly approved against 4ca92f743f48c02a36b14e259b7098313624e388. PHASE-004 authorized; WP-0401 ready. Historical pending gate references above are historical only. No production release or test pass inferred.

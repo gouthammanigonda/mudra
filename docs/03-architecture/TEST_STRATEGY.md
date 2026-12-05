@@ -26,3 +26,6 @@ Reference-only evidence: [feasibility experiments](FEASIBILITY_EVIDENCE.md). The
 
 
 [G3-01 approved feasibility scope](ARCHITECTURE_READINESS.md#g3-01). Full acceptance tests remain mandatory.
+
+## Conditional G3 transition
+Owner-approved DOC-028 v0.4 checkpoint assignments supersede historical pre-G3 timing, not verification requirements. See [G3 final approval](ARCHITECTURE_READINESS.md#g3-final). Full acceptance and release gates remain mandatory.

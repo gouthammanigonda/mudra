@@ -87,4 +87,7 @@ Owner instruction 2026-12-06 IST: engineering lead makes remaining technical des
 2026-12-06 IST: INR 0 recurring expenditure for hosting, database, worker, storage, email, domain, AI, monitoring, staging and CI. No paid provisioning or surprise overages. Preserve approved scope/security; surface feasibility conflicts rather than silently weaken requirements. See [DOC-027](docs/03-architecture/DEPLOYMENT_STRATEGY.md).
 
 ## 15. Restored owner review
-Owner withdrew temporary delegation on 2026-12-06 IST and explicitly approved G3-01, DOC-028 v0.3, including four checklist items. Material decisions require owner review and explicit approval again. Execute approved work without repeated approvals; preserve historical delegated decisions as such. G3 itself remains pending. No paid provisioning or production implementation before G3.
+Owner withdrew temporary delegation on 2026-12-06 IST and explicitly approved G3-01, DOC-028 v0.3, including four checklist items. Material decisions require owner review and explicit approval again. Execute approved work without repeated approvals; preserve historical delegated decisions as such. G3 was pending at that checkpoint. See section 16.
+
+## 16. Conditional G3 approval
+Owner approved DOC-028 v0.4 G3-A–F on 2026-12-06 IST against 4ca92f743f48c02a36b14e259b7098313624e388. PHASE-004 authorized, starting WP-0401. [Mandatory residual checkpoints](docs/03-architecture/ARCHITECTURE_READINESS.md#g3-final) remain binding. No paid provisioning, deployment approval or security waiver. Material changes require owner approval; routine implementation within approved contracts does not.

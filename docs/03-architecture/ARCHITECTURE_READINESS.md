@@ -1,10 +1,10 @@
 # Mudra — G3 readiness register
 
-DOC-028 v0.3 · WP-0305 preparation · 2026-12-06 IST · G3 BLOCKED / not submitted for approval.
+DOC-028 v0.4 · WP-0305 · 2026-12-06 IST · G3 CONDITIONALLY APPROVED — implementation authorized; residual checks mandatory.
 
 [Roadmap](../04-planning/MASTER_ROADMAP.md) · [Testing](TEST_STRATEGY.md) · [Deployment](DEPLOYMENT_STRATEGY.md) · [Security](security/SECURITY_CONSOLIDATION.md) · [API](API_CONTRACTS.md) · [Physical schema](database/PHYSICAL_SCHEMA.md)
 
-Design baseline: G0–G2 approved; WP-0301/0302/0303 direction complete; 27 app tables plus generated auth tables, 46 REST operations, canonical 26 screens unchanged. WP-0304 test and deployment direction recorded; feasibility not closed. INR 0 budget explicitly owner-approved. Technical decisions since ADR-089 delegated, not individually owner-approved.
+Design baseline: G0–G2 approved; WP-0301/0302/0303 direction complete; 27 app tables plus generated auth tables, 46 REST operations, canonical 26 screens unchanged. WP-0304 test and deployment direction recorded; feasibility not closed. INR 0 budget explicitly owner-approved. Historical ADR-089–093 delegation retained as provenance; consolidated baseline now owner-approved conditionally.
 
 | ID | Required evidence | Status |
 |---|---|---|
@@ -17,10 +17,10 @@ Design baseline: G0–G2 approved; WP-0301/0302/0303 direction complete; 27 app 
 
 Existing structural inspection at 5d61ada: 46 operations, 49 schemas, no missing local refs, closed-object required keys, required path parameters or unknown security scheme refs found; not independent OpenAPI validation. No provider account, paid resources or production code. Isolated runtime probes recorded below.
 
-Implementation slices after explicit G3: WP-0401 foundation and CI; 0402 identity; 0403 upload/private PDF; 0404 editor; 0405 request/lifecycle; 0406 signing/finalization; 0407 supporting dashboard/themes/AI; 0408 integration. Each requires corresponding acceptance evidence; no production implementation before G3. Runtime release checks remain separate from architecture feasibility. Do not mark G3 ready until blockers resolved or explicitly reviewed at gate without misrepresenting evidence. Owner review restored; no intermediate approval needed for already approved work.
+Implementation slices after explicit G3: WP-0401 foundation and CI; 0402 identity; 0403 upload/private PDF; 0404 editor; 0405 request/lifecycle; 0406 signing/finalization; 0407 supporting dashboard/themes/AI; 0408 integration. Each requires corresponding acceptance evidence; no production implementation before G3. Runtime release checks remain separate from architecture feasibility. Residual conditions explicitly accepted at G3; do not mark them verified until evidence exists. Owner review restored; no intermediate approval needed for already approved work.
 
 
-[Reference feasibility evidence](FEASIBILITY_EVIDENCE.md): 160 affine roundtrips, AES-GCM roundtrip and three tamper rejections, synthetic purge replay model passed. Container lacks approved Node 24, MySQL, Docker and independent validator. G3 remains blocked.
+[Reference feasibility evidence](FEASIBILITY_EVIDENCE.md): 160 affine roundtrips, AES-GCM roundtrip and three tamper rejections, synthetic purge replay model passed. Container lacks approved Node 24, MySQL, Docker and independent validator. Historical checkpoint: G3 was blocked.
 
 <a id="g3-01"></a>
 ## G3-01 — Owner approved 2026-12-06 IST
@@ -30,7 +30,31 @@ Exact baseline 148dacac0a0313742e54b35c0e93c39c1b750870. Approved: isolated free
 [Run 47565781441](https://github.com/gouthammanigonda/mudra/actions/runs/47565781441), commit 8e1822c595dd3685f4b496fafd8dc446dcdd29e2, both jobs successful. Graph 238 nodes/1149 edges, independent OpenAPI validator 0.7.2 passed; Node 24.22.3, Better Auth 1.6.0 and MySQL 8.4 generated four auth tables and basic session lifecycle passed; PDF.js 5.4.149/pdf-lib 1.17.1 80 native coordinate roundtrips and text extraction passed. Two Node tests passed, zero failed. Not full security or visual fidelity evidence. G3 remains blocked. [Evidence](FEASIBILITY_EVIDENCE.md).
 
 ## G3-02 checkpoint
-Owner approved DOC-027 v0.2 conditional infrastructure direction at 7e8bb6338c5bad03c21abe0294768a1e892ee5ea, 2026-12-06 IST. [Decision](DEPLOYMENT_STRATEGY.md#g3-02). F-04 preferred candidate chosen, compatibility and cost controls unverified. F-06 independent backup destination remains unresolved. Additional isolated probes for F-01/F-03/F-05/F-06 added under G3-01; execution results verified below. G3 not approved.
+Owner approved DOC-027 v0.2 conditional infrastructure direction at 7e8bb6338c5bad03c21abe0294768a1e892ee5ea, 2026-12-06 IST. [Decision](DEPLOYMENT_STRATEGY.md#g3-02). F-04 preferred candidate chosen, compatibility and cost controls unverified. F-06 independent backup destination remains unresolved. Additional isolated probes for F-01/F-03/F-05/F-06 added under G3-01; execution results verified below. Historical checkpoint: G3 not yet approved.
 
 ## CI run #2 evidence — 2026-12-06 IST
-[Run 47566786152](https://github.com/gouthammanigonda/mudra/actions/runs/47566786152), commit e3dd64b90bbca7a46c99d1db1be9c74753508da7. Both jobs completed successfully; logs inspected. Graph 239 nodes/1152 edges, OpenAPI validator OK. Four Node tests passed, zero failed: MySQL/auth schema and session lifecycle including cross-origin logout rejection, expired session rejection and fresh logout; 80 native PDF roundtrips; four text positions, three bounded local label suggestions and one negative fixture; versioned AES-GCM and authenticated replay reference. F-05 architecture-level local plausibility satisfied under G3-01, not full feature acceptance. F-01/02/03/04/06 remaining conditions above are not closed. G3 pending owner review; no provider or production code.
+[Run 47566786152](https://github.com/gouthammanigonda/mudra/actions/runs/47566786152), commit e3dd64b90bbca7a46c99d1db1be9c74753508da7. Both jobs completed successfully; logs inspected. Graph 239 nodes/1152 edges, OpenAPI validator OK. Four Node tests passed, zero failed: MySQL/auth schema and session lifecycle including cross-origin logout rejection, expired session rejection and fresh logout; 80 native PDF roundtrips; four text positions, three bounded local label suggestions and one negative fixture; versioned AES-GCM and authenticated replay reference. F-05 architecture-level local plausibility satisfied under G3-01, not full feature acceptance. F-01/02/03/04/06 remaining conditions above are not closed. Historical checkpoint: G3 pending owner review; no provider or production code.
+
+<a id="g3-final"></a>
+## G3 final conditional approval — 2026-12-06 IST
+Owner explicitly approved DOC-028 v0.4, decisions G3-A–F, against 4ca92f743f48c02a36b14e259b7098313624e388 (2026-12-05 20:48:29 UTC). No requirements, security or zero-cost conditions waived.
+
+| ID | Approved decision |
+|---|---|
+| G3-A | Consolidated frontend/backend/worker architecture and conditional technology selections |
+| G3-B | 27 application tables plus auth tables, 46 REST operations, recorded reconciliations |
+| G3-C | Security direction with mandatory verification |
+| G3-D | Residual risks assigned to mandatory checkpoints below |
+| G3-E | INR 0 budget and conditional deployment direction, no paid provisioning |
+| G3-F | Authorize PHASE-004 starting WP-0401 engineering foundation |
+
+| Condition | Mandatory checkpoint (not a pass) |
+|---|---|
+| F-01 | Google linking, CSRF, inactivity and recovery-token security before WP-0402 identity acceptance |
+| F-02 | Exact payloads, role permissions and error contracts before respective API implementation |
+| F-03 | Representative visual fidelity, custom fonts and safe input processing before WP-0403/0404/0406 acceptance as applicable |
+| F-04 | Free hosting, email delivery and cost controls before hosted deployment |
+| F-05 | Full local detection acceptance WP-0407; initial plausibility passed |
+| F-06 | Independent recovery ledger, key lifecycle and restore drills before G5 release approval |
+
+Failing architecture assumptions reopen impacted decisions before dependent functionality. No live data, provider account, deployment, or paid provisioning authorized. G3 is not G4/G5/G6, production security certification, or evidence of full feature acceptance. Owner review of material changes remains mandatory. Initial CI evidence remains at the exact tested commits; no new tests claimed by this approval.

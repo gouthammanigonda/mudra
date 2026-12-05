@@ -31,7 +31,7 @@
 | DOC-025 | [Consolidated security reconciliation](03-architecture/security/SECURITY_CONSOLIDATION.md) | Accepted v0.1 — delegated direction |
 | DOC-026 | [Testing strategy](03-architecture/TEST_STRATEGY.md) | Accepted direction — delegated |
 | DOC-027 | [Zero-cost deployment strategy](03-architecture/DEPLOYMENT_STRATEGY.md) | v0.2 G3-02 owner-approved conditional direction |
-| DOC-028 | [G3 readiness register](03-architecture/ARCHITECTURE_READINESS.md) | v0.3 G3-01 approved; G3 blocked |
+| DOC-028 | [G3 readiness register](03-architecture/ARCHITECTURE_READINESS.md) | v0.4 G3 conditionally approved |
 | ADR-094–098 | [Deployment decisions](03-architecture/decisions/ADR-094-098-deployment.md) | Budget approved; conditional direction |
 | ADR-089–093 | [Security reconciliation decisions](03-architecture/decisions/ADR-089-093-security-reconciliation.md) | Accepted — delegated |
 | ADR-084–088 | [Threat model decisions](03-architecture/decisions/ADR-084-088-threat-model.md) | Approved |
@@ -52,6 +52,6 @@
 
 Additional product, design, architecture, quality and release documents will be created when their phases begin. No empty placeholder documents are required.
 
-[Machine-readable OpenAPI proposal](03-architecture/openapi.json) — 46 operations, security direction reconciled; feasibility and validation pending.
+[Machine-readable OpenAPI proposal](03-architecture/openapi.json) — 46 operations, independently standards-validated; semantic verification required before each implementation.
 
 [Feasibility evidence](03-architecture/FEASIBILITY_EVIDENCE.md) · [Isolated pre-G3 CI](../.github/workflows/pre-g3-feasibility.yml)
