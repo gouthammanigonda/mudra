@@ -19,16 +19,18 @@
 | DOC-013 | [High-Level System Architecture](03-architecture/HLD.md) | Batches 01–04 approved; WP-0301 Done |
 | DOC-014 | [Frontend Architecture](03-architecture/FRONTEND_ARCHITECTURE.md) | Approved v0.1 — Batch 03 |
 | DOC-015 | [Backend and Worker Architecture](03-architecture/BACKEND_ARCHITECTURE.md) | Approved v0.1 — Batch 04 |
-| DOC-016 | [Logical database model](03-architecture/database/LOGICAL_MODEL.md) | Approved v0.1 — WP-0302 Batch 01 |
-| DOC-017 | [Physical database schema](03-architecture/database/PHYSICAL_SCHEMA.md) | Approved v0.2 — reconciled |
-| DOC-018 | [Data consistency contracts](03-architecture/database/CONSISTENCY_CONTRACTS.md) | Approved v0.2 — reconciled |
-| DOC-019 | [REST API contracts](03-architecture/API_CONTRACTS.md) | Approved v0.2 — reconciled |
+| DOC-016 | [Logical database model](03-architecture/database/LOGICAL_MODEL.md) | v0.2 delegated reconciliation |
+| DOC-017 | [Physical database schema](03-architecture/database/PHYSICAL_SCHEMA.md) | v0.3 delegated reconciliation |
+| DOC-018 | [Data consistency contracts](03-architecture/database/CONSISTENCY_CONTRACTS.md) | v0.3 delegated reconciliation |
+| DOC-019 | [REST API contracts](03-architecture/API_CONTRACTS.md) | v0.3 delegated reconciliation |
 | DOC-020 | [Consolidated database and API validation](03-architecture/database/CONSOLIDATED_VALIDATION.md) | Approved v0.1 — Batch 05 |
 | DOC-021 | [Identity and session security](03-architecture/security/IDENTITY_AND_SESSIONS.md) | Approved v0.1 — WP-0303 Batch 01 |
 | DOC-022 | [Document authorization and guest access](03-architecture/security/DOCUMENT_AUTHORIZATION.md) | Approved v0.1 — Batch 02 |
 | DOC-023 | [Private storage and data protection](03-architecture/security/PRIVATE_STORAGE.md) | Approved v0.1 — Batch 03 |
 | DOC-024 | [Threat model and operation security matrix](03-architecture/security/THREAT_MODEL.md) | Approved v0.1 — Batch 04 |
-| DOC-025 | [Consolidated security reconciliation](03-architecture/security/SECURITY_CONSOLIDATION.md) | Proposed v0.1 — closeout review |
+| DOC-025 | [Consolidated security reconciliation](03-architecture/security/SECURITY_CONSOLIDATION.md) | Accepted v0.1 — delegated direction |
+| DOC-026 | [Testing strategy](03-architecture/TEST_STRATEGY.md) | Accepted direction — delegated |
+| ADR-089–093 | [Security reconciliation decisions](03-architecture/decisions/ADR-089-093-security-reconciliation.md) | Accepted — delegated |
 | ADR-084–088 | [Threat model decisions](03-architecture/decisions/ADR-084-088-threat-model.md) | Approved |
 | ADR-077–083 | [Private storage decisions](03-architecture/decisions/ADR-077-083-private-storage.md) | Approved |
 | ADR-071–076 | [Document authorization decisions](03-architecture/decisions/ADR-071-076-document-authorization.md) | Approved |
@@ -47,4 +49,4 @@
 
 Additional product, design, architecture, quality and release documents will be created when their phases begin. No empty placeholder documents are required.
 
-[Machine-readable OpenAPI proposal](03-architecture/openapi.json) — 45 operations, security and verification pending.
+[Machine-readable OpenAPI proposal](03-architecture/openapi.json) — 46 operations, security direction reconciled; feasibility and validation pending.

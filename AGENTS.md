@@ -79,3 +79,6 @@ For small tasks, keep this report concise. Never mark blocked or unverified work
 
 ## 12. Current phase boundaries
 Phase 00: governance and planning only. Do not begin application implementation until relevant requirements, UI and architecture gates are approved. Early feasibility checks may be proposed where they prevent design rework. No repository, hosting account or external design artifact is assumed to exist. External writes, deployment and privileged actions require actual access and appropriate authorization.
+
+## 13. Temporary owner delegation through G3
+Owner instruction 2026-12-06 IST: engineering lead makes remaining technical design decisions through WP-0303/0304/0305 without intermediate review, records rationale and evidence, updates GitHub and reports completed changes. This is delegated authority, not individual owner approval. G3 itself, scope/visual changes, paid provisioning and production implementation remain outside delegation. Preserve all prior requirements; no weakened security or hidden unresolved feasibility. This record supersedes intermediate review requirement only within this bounded scope.

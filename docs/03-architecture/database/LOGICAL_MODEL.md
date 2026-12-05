@@ -3,9 +3,9 @@
 > Canonical visual references: [Design system HTML](../../../design-reference/design-system.html) · [All 26 screens — revision 02](../../../design-reference/index.html).
 
 - ID: DOC-016
-- Revision: v0.1
+- Revision: v0.2
 - Work package: WP-0302 Batch 01
-- Approval: Approved — exact v0.1, product owner, 2026-12-01 IST
+- Approval: v0.1 owner-approved; v0.2 security additions under delegated technical authority, 2026-12-06 IST
 - Execution: Done (logical model only)
 - Accountable: Product owner
 - Updated: 2026-12-01 IST
@@ -17,7 +17,7 @@ Logical entities and relationships only. Names are candidates, not physical sche
 
 ## 2. Entity inventory
 
-The following 25 application entities are proposed, in addition to library-managed Better Auth tables. Logical entities need not map one-to-one to physical tables.
+The following 27 application entities are proposed, in addition to library-managed Better Auth tables. Logical entities need not map one-to-one to physical tables.
 
 | Logical entity | Purpose / ownership |
 |---|---|
@@ -39,6 +39,8 @@ The following 25 application entities are proposed, in addition to library-manag
 | final_artifact | At most one published final PDF per request; private verified object, integrity metadata. |
 | finalization_attempt | Attempt number/generation, safe outcome, staged artifact reference and timing. |
 | notification | Logical invitation/cancellation/completion delivery per recipient/address, provider evidence separate from lifecycle. |
+| notification_secret | Restricted short-lived encrypted delivery material bound to notification and grant. |
+| rate_limit_counter | Durable privacy-aware abuse counters; not owner rolling operation quotas. |
 | notification_event | Deduplicated provider event and safe status metadata. |
 | job | Durable work/outbox, type, logical dedupe identity, lease/fence, attempts and schedule; no raw secrets or signing values. |
 | activity_event | Owner-only safe activity, actor/time/order/operation identity. |
@@ -112,3 +114,6 @@ Retain all prior approved limits and lifecycle rules: 25,000,000 bytes, 10 files
 Approve DB-01–07 logical directions only. Entity count and labels are proposals, not final table count. Next: physical schema with columns, types, FK/unique/check constraints, indexes, access query patterns and Better Auth schema review. Then data consistency, REST/OpenAPI and consolidated validation. No actual MySQL schema, migration, SQL execution or API tests yet. Full requirement checks and security/feasibility remain required before G3.
 
 Owner approved DB-01–07 without changes at `b7ad2c77b596f66689037e74ff6a551ff28685db`. See [ADR-031–037](../decisions/ADR-031-037-logical-data-model.md) and proposed [DOC-017](PHYSICAL_SCHEMA.md).
+
+
+Security additions: [DOC-025](../security/SECURITY_CONSOLIDATION.md). Guest inactivity tracked by qualifying activity; independently recoverable purge ledger outside DB rollback boundary. No new product feature.

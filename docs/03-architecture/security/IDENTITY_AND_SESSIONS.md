@@ -36,3 +36,7 @@ SEC-01 library-owned authentication, password policy and explicit safe Google li
 
 
 Owner approved SEC-01–06 without changes at `1db7c16d950a6eedd642dbe3756ddde127d58b61`. [ADR-065–070](../decisions/ADR-065-070-identity-security.md). Next [DOC-022](DOCUMENT_AUTHORIZATION.md).
+
+
+## Current reconciliation
+[DOC-025](SECURITY_CONSOLIDATION.md) and ADR-089–093 govern current delegated security contracts, including 27 tables and 46 operations. Prior provisional implementation details remain conditional; no runtime verification.

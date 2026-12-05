@@ -38,3 +38,7 @@ The owner approved all seven decisions as written, including the proposed bounds
 
 ### Original request
 STOR-01 private S3-compatible storage and conditional R2 candidate; STOR-02 authorized proxy streaming and no-store; STOR-03 bounded PDF/mark validation and isolation; STOR-04 encrypted short-lived delivery secrets and key management; STOR-05 consent/minimization/provider evaluation; STOR-06 fenced retention and backup cleanup; STOR-07 mandatory verification. Proposed operational bounds and new schema require explicit approval; no paid resource authorized.
+
+
+## Current reconciliation
+[DOC-025](SECURITY_CONSOLIDATION.md) and ADR-089–093 govern current delegated security contracts, including 27 tables and 46 operations. Prior provisional implementation details remain conditional; no runtime verification.

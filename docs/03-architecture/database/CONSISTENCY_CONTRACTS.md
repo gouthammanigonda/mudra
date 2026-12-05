@@ -2,9 +2,9 @@
 
 > Canonical visuals: [Design system](../../../design-reference/design-system.html) · [26 screens](../../../design-reference/index.html).
 - ID: DOC-018
-- Revision: v0.2
+- Revision: v0.3
 - Work package: WP-0302 Batch 03
-- Approval: Approved — exact v0.1, owner, 2026-12-01 IST
+- Approval: prior owner-approved baseline; v0.3 delegated security reconciliation, 2026-12-06 IST
 - Execution: Done (contracts only; verification pending)
 - Accountable: Product owner
 - Updated: 2026-12-01 IST
@@ -55,3 +55,7 @@ Owner approved CON-01–07 at `80bed8754e5a69ddb6d9bcf4aa3ad51c8d74dc98`, no cha
 ## Approved reconciliation — 2026-12-02 IST
 
 VAL-01–04 supersede earlier candidates: use nullable-document owner-scoped first-upload reservation, atomic first acceptance, separate last_meaningful_at, persisted finalization_generation allocated under document lock, cancellation reason and approved activity index. File removal confirms and atomically removes fields on its pages, never reassigns them across pages. Inclusive local dates require valid IANA zone and UTC half-open range. Active theme name-only rename may save without Apply; active token changes require Apply. Own applied image mark retrieval authorized by current recipient context; not a global mark library. Security/cleanup details pending. [ADR-059–064](../decisions/ADR-059-064-consolidated-contracts.md).
+
+
+## Security reconciliation v0.3
+[DOC-025](../security/SECURITY_CONSOLIDATION.md) governs atomic secret creation with notification/grant, restricted decrypt and bounded expiry, monotonic qualifying session activity, durable HMAC counters and purge fencing. Persist external purge record durably before irreversible deletion; fail closed on incomplete recovery ledger. No distributed atomicity claim. Owner rolling quotas unchanged. Exact ledger provider and restore/key drills pending WP-0304/G3.

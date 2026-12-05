@@ -21,12 +21,13 @@ The browser crosses into the same-origin API. The API resolves identity and docu
 
 ## THR-02 — Operation security matrix
 
-Cover all 45 operation IDs in OpenAPI v0.2.0-proposal. Deny unknown contexts. Apply DOC-021 origin and CSRF checks to browser writes, validate inputs, limit abuse and suppress sensitive logs. DOC-022 governs exact projections. Exercise allowed and denied variants for every operation. Better Auth routes and background jobs require separate tests outside this inventory.
+Cover all 46 operation IDs in OpenAPI v0.3.0-proposal (v0.1 approved baseline was 45). Deny unknown contexts. Apply DOC-021 origin and CSRF checks to browser writes, validate inputs, limit abuse and suppress sensitive logs. DOC-022 governs exact projections. Exercise allowed and denied variants for every operation. Better Auth routes and background jobs require separate tests outside this inventory.
 
 | Operation IDs | Access boundary | Example acceptance check |
 |---|---|---|
 | `getMe`, `patchMe` | Account only | Reject profile edits targeting someone else or changing protected identity fields. |
-| `getDashboard`, `getDocuments`, `getDocumentsById` | Registered owner or verified recipient | Filter before counting and paging. A received document must never expose owner controls or private values. |
+| `getDashboard`, `getDocuments` | Registered owner or verified recipient | Filter before counting and paging. A received document must never expose owner controls or private values. |
+| `getDocumentsById` | Owner only | Reject recipient or unrelated account; no private values. |
 | `deleteDocumentsById`, `deleteDocumentsByIdFilesByFileId`, `putDocumentsByIdFilesOrder`, `getDocumentsByIdDraft`, `putDocumentsByIdDraft` | Owner, draft only | Reject foreign file IDs and stale revisions. Race deletion against a save and require one consistent result. |
 | `postDocumentsUploads`, `postDocumentsByIdUploads` | Verified initiator, own target if existing | Reject spoofed bytes and concurrent quota overruns. Failed first upload leaves no usable draft. |
 | `postDocumentsByIdAiRuns`, `getDocumentsByIdAiRunsByRunId`, `postDocumentsByIdAiRunsByRunIdCancel` | Draft owner, matching run | Require explicit scan and provider consent where applicable. Discard cancelled or stale results. |
@@ -34,6 +35,7 @@ Cover all 45 operation IDs in OpenAPI v0.2.0-proposal. Deny unknown contexts. Ap
 | `postDocumentsByIdRecipientsByRecipientIdResend`, `postDocumentsByIdRecipientsByRecipientIdFinalAccess` | Owner, bound recipient | Reject cross-document recipient substitution. Enforce cooldown and purpose. Replacement invalidates prior guest access within scope. |
 | `getDocumentsByIdActivity`, `getDocumentsByIdFilesByFileIdContent`, `getDocumentsByIdFinal` | Owner, retained resource | Deny recipient access to management routes. Authorize every range. Final bytes require successful publication. |
 | `postRecipientAccessExchange` | Valid grant at exchange | Reject wrong purpose, expiry and revoked generations. Loading the landing page alone must not consume access. |
+| `postRecipientAccessLogout` | Guest context only | Verify strict origin/CSRF, revoke current guest, idempotent absent session, preserve account and other devices. |
 | `getRecipientDocumentsByIdContext`, `getRecipientDocumentsByIdPagesByPageIdContent`, `postRecipientDocumentsByIdViewed` | Bound recipient within permitted scope | Reject mismatched context or page. Final-only access cannot read originals. Deduplicate first-view events. |
 | `getRecipientDocumentsByIdSigning`, `getRecipientDocumentsByIdMarksByMarkIdContent` | Authorized signer | Restrict values and marks to self. Reject viewer and foreign mark IDs even in the same request. |
 | `postRecipientDocumentsByIdStart`, `putRecipientDocumentsByIdValues`, `postRecipientDocumentsByIdMarks`, `postRecipientDocumentsByIdSubmit` | Assigned unsigned signer, active request | Check field assignment, deadline and revision. Reject changes after submission and concurrent duplicate effects. |
@@ -64,3 +66,6 @@ Review THR-01 boundaries, THR-02 matrix, THR-03 schema direction, THR-04 API dir
 ## Approval and clarification
 
 THR-01–05 approved without changes at `c88f498a95aa3225d1cfd4caa1c876e354b1d095`. [ADR-084–088](../decisions/ADR-084-088-threat-model.md). Approval authorizes consolidation only. The grouped getDocumentsById row is inconsistent with approved owner-only DOC-019; no recipient access expansion is authorized. Correction and new schema/API proposals are in [DOC-025](SECURITY_CONSOLIDATION.md).
+
+
+Reconciliation v0.2 under delegated authority: 46 operations including guest logout; owner detail correction restores approved DOC-019 boundary. Historical review statements refer to 45-operation baseline. [DOC-025](SECURITY_CONSOLIDATION.md) governs current details.

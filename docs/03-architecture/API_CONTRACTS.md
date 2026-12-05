@@ -2,9 +2,9 @@
 
 > Canonical visual references: [Design system](../../design-reference/design-system.html) · [All 26 screens](../../design-reference/index.html).
 - ID: DOC-019
-- Revision: v0.2
+- Revision: v0.3
 - Work package: WP-0302 Batch 04
-- Approval: Approved — exact v0.1, owner, 2026-12-01 IST
+- Approval: prior owner-approved baseline; v0.3 delegated security reconciliation, 2026-12-06 IST
 - Execution: Done (inventory direction; reconciliation pending)
 - Accountable: Product owner
 - Updated: 2026-12-01 IST
@@ -47,6 +47,7 @@ Rows specify method/path, caller, request -> successful response, and main requi
 | GET /documents/:id/files/:fileId/content | O | none -> authorized original PDF stream, owner only | 002,004 |
 | GET /documents/:id/final | O | none -> authorized completed PDF stream/download | 015,019 |
 | POST /recipient/access/exchange | G | opaque invitation/final token in body -> scoped context via secure session, safe route descriptor; never echo token | 003 |
+| POST /recipient/access/logout | G | revoke current guest session, expire cookie, idempotent 204; strict origin and CSRF, account unaffected | 002–003 |
 | GET /recipient/documents/:id/context | R/V/G or verified assigned A | none -> safe role/state projection and assigned recipient ID; owner management separate | 002,015 |
 | GET /recipient/documents/:id/pages/:pageId/content | R/V/G | none -> authorized original rendering resource, no unfinished download action; format/stream mechanism pending security/PDF feasibility | 010,015 |
 | GET /recipient/documents/:id/signing | R | none -> own values, assigned fields, other placeholders, revision, progress and permitted actions | 010–014 |
@@ -105,3 +106,7 @@ Owner approved API-01–07 without changes at `b6d3d75be1da982e7f868bc31817281ec
 ## Approved reconciliation — 2026-12-02 IST
 
 45 operations including own-mark content. First upload owner-scoped reservation, nullable document_id until acceptance; no visible empty draft. File removal confirms attached fields removal, recipient removal intent separate. Date filters require IANA timezone when supplied, local inclusive dates -> UTC half-open range. Active theme rename only may save without Apply. OpenAPI v0.2 proposal reflects these changes; security schemes, exact payload bounds and independent validation still pending. [ADR-059–064](decisions/ADR-059-064-consolidated-contracts.md).
+
+
+## Security reconciliation v0.3
+46 operations; [DOC-025](security/SECURITY_CONSOLIDATION.md) governs explicit X-Mudra-Access-Context account/guest for recipient document operations, strict allowed Origin and session-bound X-Mudra-CSRF on browser writes, exchange bootstrap custom header and JSON, idempotent guest logout (absent/expired session still origin/custom-header guarded; valid session requires bound token). Owner management detail owner-only; no implicit context fallback. Cookie names, CSRF token issuance and protected PDF range transport remain conditional on pinned feasibility; no unconditional 206 contract until verified. Protected responses no-store. Error wrapper requires error object with code/message/requestId. OpenAPI remains design proposal; no SDK generation or runtime claim.

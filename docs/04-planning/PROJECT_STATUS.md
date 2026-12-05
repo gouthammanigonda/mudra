@@ -17,9 +17,9 @@
 - WP-0202: Done — [Wireframes](../02-design/WIREFRAMES.md), DOC-011 v0.13 approved by product owner on 2026-12-01 IST (2026-11-30 UTC); all six batches, 65 choices, 26 screens and documented validation/deferred decisions.
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
-- WP-0302: Done — all five batches approved, ADR-031–064; reconciled 25-table proposal and 45-operation OpenAPI; deferred verification remains.
-- Current: WP-0303 — Batches 01–04 approved (ADR-065–088); [DOC-025 consolidated security reconciliation v0.1](../03-architecture/security/SECURITY_CONSOLIDATION.md) proposed.
-- Next: review REC-01–05, reconcile contracts and close WP-0303 direction; then WP-0304; G3 pending.
+- WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
+- Current: WP-0304 — test strategy DOC-026 recorded under delegated authority; deployment/provider evaluation next.
+- Next: deployment strategy, provider/cost and feasibility evidence, then WP-0305/G3 readiness. G3 pending.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -199,3 +199,7 @@ Owner approved DOC-023 v0.1 at `544baa32ee747409f34fd1533f1c9ec363af8214`, STOR-
 ## WP-0303 Batch 04 approval and consolidation proposal — 2026-12-06 IST
 
 Owner approved THR-01–05 exact DOC-024 v0.1 at `c88f498a95aa3225d1cfd4caa1c876e354b1d095`, no changes. ADR-084–088 recorded. DOC-025 proposes 27 application tables and 46 operations conditional on approval, including rate counters and guest logout; corrects owner-detail matrix discrepancy without expanding permission. Physical schema remains 25 and OpenAPI 45 until reconciliation. No runtime tests or provider provisioning. G3 pending.
+
+
+## Delegated architecture checkpoint — 2026-12-06 IST
+Owner delegated technical design through G3 without intermediate review. REC-01–05 accepted under delegated authority (not individually owner reviewed), ADR-089–093; WP-0303 closed for direction only. Physical v0.3, logical v0.2, consistency/API v0.3 and OpenAPI v0.3 proposal reconciled. DOC-026 test direction recorded; WP-0304 remains in progress. No production code, migrations, paid resources or actual runtime tests. G3 feasibility blockers remain.

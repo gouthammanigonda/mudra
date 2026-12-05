@@ -2,7 +2,7 @@
 
 [Design system](../../../design-reference/design-system.html) · [26 screens](../../../design-reference/index.html)
 
-DOC-025 v0.1 · WP-0303 Batch 04 closeout review · 2026-12-06 IST · Proposed · Product owner accountable · Design only
+DOC-025 v0.1 · WP-0303 Batch 04 closeout review · 2026-12-06 IST · Accepted under delegated technical authority · Product owner accountable · Design only
 
 Governing: [Identity](IDENTITY_AND_SESSIONS.md), [Authorization](DOCUMENT_AUTHORIZATION.md), [Storage](PRIVATE_STORAGE.md), [Threat model](THREAT_MODEL.md), [Physical schema](../database/PHYSICAL_SCHEMA.md), [Consistency](../database/CONSISTENCY_CONTRACTS.md), [API](../API_CONTRACTS.md), [OpenAPI](../openapi.json), [Business rules](../../01-product/BUSINESS_RULES.md).
 
@@ -23,3 +23,7 @@ After REC approval, update physical schema/logical model/consistency/API/OpenAPI
 
 ## Approval
 REC-01 secret/session schema details; REC-02 durable counters and independently recoverable purge ledger direction; REC-03 guest logout and explicit context/CSRF direction; REC-04 correct owner projection, protected delivery and conditional no additional signing-value encryption for synthetic demo; REC-05 closeout and retained verification obligations. These are proposals; no new public operation or physical schema changes applied by this document.
+
+
+## Reconciliation record
+REC-01–05 accepted by engineering lead under owner delegation, not individual owner review. ADR-089–093. Physical/logical/consistency/API contracts updated; OpenAPI 46 operations. 27 application tables excluding Better Auth. Exact cookie/CSRF bootstrap, PDF transport, provider and ledger feasibility remain G3 blockers. No runtime validation. [Next: test strategy](../TEST_STRATEGY.md).

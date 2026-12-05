@@ -1547,6 +1547,47 @@
       "type": "document",
       "title": "Consolidated security reconciliation",
       "path": "docs/03-architecture/security/SECURITY_CONSOLIDATION.md"
+    },
+    {
+      "id": "ADR-089",
+      "type": "decision",
+      "title": "Restricted encrypted delivery secrets and guest activity",
+      "path": "docs/03-architecture/decisions/ADR-089-093-security-reconciliation.md",
+      "anchor": "adr-089"
+    },
+    {
+      "id": "ADR-090",
+      "type": "decision",
+      "title": "Persistent MySQL abuse counters and independently recoverable purge ledger",
+      "path": "docs/03-architecture/decisions/ADR-089-093-security-reconciliation.md",
+      "anchor": "adr-090"
+    },
+    {
+      "id": "ADR-091",
+      "type": "decision",
+      "title": "Guest logout, explicit recipient context and CSRF",
+      "path": "docs/03-architecture/decisions/ADR-089-093-security-reconciliation.md",
+      "anchor": "adr-091"
+    },
+    {
+      "id": "ADR-092",
+      "type": "decision",
+      "title": "Owner-only details, protected delivery and synthetic-data encryption boundary",
+      "path": "docs/03-architecture/decisions/ADR-089-093-security-reconciliation.md",
+      "anchor": "adr-092"
+    },
+    {
+      "id": "ADR-093",
+      "type": "decision",
+      "title": "Security direction closeout and verification obligations",
+      "path": "docs/03-architecture/decisions/ADR-089-093-security-reconciliation.md",
+      "anchor": "adr-093"
+    },
+    {
+      "id": "DOC-026",
+      "type": "document",
+      "title": "Testing and verification strategy",
+      "path": "docs/03-architecture/TEST_STRATEGY.md"
     }
   ],
   "edges": [
@@ -6978,6 +7019,206 @@
     {
       "from": "DOC-025",
       "to": "REQ-021",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0303",
+      "to": "ADR-089",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-089",
+      "to": "DOC-025",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0303",
+      "to": "ADR-090",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-090",
+      "to": "DOC-025",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0303",
+      "to": "ADR-091",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-091",
+      "to": "DOC-025",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0303",
+      "to": "ADR-092",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-092",
+      "to": "DOC-025",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0303",
+      "to": "ADR-093",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-093",
+      "to": "DOC-025",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0304",
+      "to": "DOC-026",
+      "type": "contains"
+    },
+    {
+      "from": "DOC-026",
+      "to": "DOC-009",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-026",
+      "to": "DOC-024",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-026",
+      "to": "DOC-025",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-026",
+      "to": "REQ-001",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-026",
+      "to": "REQ-002",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-026",
+      "to": "REQ-003",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-026",
+      "to": "REQ-004",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-026",
+      "to": "REQ-005",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-026",
+      "to": "REQ-006",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-026",
+      "to": "REQ-007",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-026",
+      "to": "REQ-008",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-026",
+      "to": "REQ-009",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-026",
+      "to": "REQ-010",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-026",
+      "to": "REQ-011",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-026",
+      "to": "REQ-012",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-026",
+      "to": "REQ-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-026",
+      "to": "REQ-014",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-026",
+      "to": "REQ-015",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-026",
+      "to": "REQ-016",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-026",
+      "to": "REQ-017",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-026",
+      "to": "REQ-018",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-026",
+      "to": "REQ-019",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-026",
+      "to": "REQ-020",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-026",
+      "to": "REQ-021",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-026",
+      "to": "REQ-022",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-026",
+      "to": "REQ-023",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-026",
+      "to": "REQ-024",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-026",
+      "to": "REQ-025",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-026",
+      "to": "REQ-026",
       "type": "relates_to"
     }
   ]

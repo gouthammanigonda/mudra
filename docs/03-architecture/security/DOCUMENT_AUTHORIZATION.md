@@ -49,3 +49,7 @@ AUTHZ-01 explicit actor contexts and deny-by-default; AUTHZ-02 permission matrix
 
 
 Owner approved AUTHZ-01–06 without changes at `b1858ecb0a02758e824cfc5e42befa584c2559da`. [ADR-071–076](../decisions/ADR-071-076-document-authorization.md). Next [DOC-023](PRIVATE_STORAGE.md).
+
+
+## Current reconciliation
+[DOC-025](SECURITY_CONSOLIDATION.md) and ADR-089–093 govern current delegated security contracts, including 27 tables and 46 operations. Prior provisional implementation details remain conditional; no runtime verification.
