@@ -27,3 +27,6 @@ Oracle Always Free non-upgraded account: persistent VM/block storage candidate; 
 
 ## G3-02 decision and second probe batch
 Owner approved conditional infrastructure direction in DOC-027 v0.2; prior provider evaluation retained as historical evidence. Added synthetic auth origin and expiry checks, native PDF text-position and deterministic label detection checks, Node AES-GCM/key-version and authenticated purge-ledger reference checks. These probes are not production mechanisms, real restore evidence, Google OAuth integration, or complete PDF visual fidelity. Results pending actual CI. No paid provisioning.
+
+## Run #2 — verified
+Commit e3dd64b90bbca7a46c99d1db1be9c74753508da7, [CI run](https://github.com/gouthammanigonda/mudra/actions/runs/47566786152), jobs 145820237581 and 145820237917. Both success; logs report graph 239/1152, OpenAPI OK, Node 24.22.3, four tests passed zero failed. Auth probe now checks foreign-origin logout rejection, expiration and fresh revocation. PDF tests verify native positions and 80 roundtrips, local label heuristic 3 suggestions and one negative. Recovery tests verify key versions, context tampering and authenticated replay model, not independent durability or ledger completeness. No final dependency lock or provider acceptance. F-05 plausibility complete; full detection acceptance still required. No new material decisions.

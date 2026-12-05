@@ -8,12 +8,12 @@ Design baseline: G0–G2 approved; WP-0301/0302/0303 direction complete; 27 app 
 
 | ID | Required evidence | Status |
 |---|---|---|
-| F-01 | Pinned Better Auth MySQL schema, account linking, expiry/revocation and CSRF bootstrap | Basic schema/session probe passed; security mechanism gaps remain |
+| F-01 | Pinned Better Auth MySQL schema, account linking, expiry/revocation and CSRF bootstrap | Schema, session expiry/revocation and cross-origin probe passed; linking and application CSRF/inactivity mechanisms remain |
 | F-02 | Independent OpenAPI standards validation and exact role/error/payload reconciliation | Independent standards validation passed; semantic reconciliation remains |
-| F-03 | PDF.js geometry roundtrip, pdf-lib/fontkit render fidelity, bounded parser and mark fixtures | Reference and native JS probes passed; fidelity/security gaps remain |
+| F-03 | PDF.js geometry roundtrip, pdf-lib/fontkit render fidelity, bounded parser and mark fixtures | Native geometry and text position probes passed; representative visual fidelity remains |
 | F-04 | Verified free persistent host, private MySQL/worker/storage, cost caps and sender-domain/email compatibility | Conditional candidate approved; provider feasibility pending |
-| F-05 | Local AI field detection fixtures; external provider only if safe and genuinely free | Pending |
-| F-06 | Independent purge ledger durability, recovery and key lifecycle feasibility | Partial reference evidence only; real durability and key lifecycle pending |
+| F-05 | Local AI field detection fixtures; external provider only if safe and genuinely free | Local algorithm plausibility passed; full tests WP-0407 |
+| F-06 | Independent purge ledger durability, recovery and key lifecycle feasibility | Node key-version and authenticated replay probe passed; independent destination and complete ledger protocol pending |
 
 Existing structural inspection at 5d61ada: 46 operations, 49 schemas, no missing local refs, closed-object required keys, required path parameters or unknown security scheme refs found; not independent OpenAPI validation. No provider account, paid resources or production code. Isolated runtime probes recorded below.
 
@@ -30,4 +30,7 @@ Exact baseline 148dacac0a0313742e54b35c0e93c39c1b750870. Approved: isolated free
 [Run 47565781441](https://github.com/gouthammanigonda/mudra/actions/runs/47565781441), commit 8e1822c595dd3685f4b496fafd8dc446dcdd29e2, both jobs successful. Graph 238 nodes/1149 edges, independent OpenAPI validator 0.7.2 passed; Node 24.22.3, Better Auth 1.6.0 and MySQL 8.4 generated four auth tables and basic session lifecycle passed; PDF.js 5.4.149/pdf-lib 1.17.1 80 native coordinate roundtrips and text extraction passed. Two Node tests passed, zero failed. Not full security or visual fidelity evidence. G3 remains blocked. [Evidence](FEASIBILITY_EVIDENCE.md).
 
 ## G3-02 checkpoint
-Owner approved DOC-027 v0.2 conditional infrastructure direction at 7e8bb6338c5bad03c21abe0294768a1e892ee5ea, 2026-12-06 IST. [Decision](DEPLOYMENT_STRATEGY.md#g3-02). F-04 preferred candidate chosen, compatibility and cost controls unverified. F-06 independent backup destination remains unresolved. Additional isolated probes for F-01/F-03/F-05/F-06 added under G3-01; execution results pending. G3 not approved.
+Owner approved DOC-027 v0.2 conditional infrastructure direction at 7e8bb6338c5bad03c21abe0294768a1e892ee5ea, 2026-12-06 IST. [Decision](DEPLOYMENT_STRATEGY.md#g3-02). F-04 preferred candidate chosen, compatibility and cost controls unverified. F-06 independent backup destination remains unresolved. Additional isolated probes for F-01/F-03/F-05/F-06 added under G3-01; execution results verified below. G3 not approved.
+
+## CI run #2 evidence — 2026-12-06 IST
+[Run 47566786152](https://github.com/gouthammanigonda/mudra/actions/runs/47566786152), commit e3dd64b90bbca7a46c99d1db1be9c74753508da7. Both jobs completed successfully; logs inspected. Graph 239 nodes/1152 edges, OpenAPI validator OK. Four Node tests passed, zero failed: MySQL/auth schema and session lifecycle including cross-origin logout rejection, expired session rejection and fresh logout; 80 native PDF roundtrips; four text positions, three bounded local label suggestions and one negative fixture; versioned AES-GCM and authenticated replay reference. F-05 architecture-level local plausibility satisfied under G3-01, not full feature acceptance. F-01/02/03/04/06 remaining conditions above are not closed. G3 pending owner review; no provider or production code.
