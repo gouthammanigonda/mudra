@@ -18,3 +18,6 @@ Pinned Better Auth capabilities and generated schema, cookie/session expiry/revo
 
 ## QA-05 — Release criteria
 No critical/high defects involving unauthorized access, invalid signing, corrupt finalization, data loss, secrets or accessibility-blocking core flow; all P0 acceptance scenarios pass, agreed P1 scope verified, deferred P2 explicit. Restore and rollback drills, staging smoke, cost/abuse caps and monitoring verified. G3 separate from release gate. No test executed by this specification.
+
+## Deployment constraint
+[DOC-027](DEPLOYMENT_STRATEGY.md) governs INR 0 recurring cost, isolated local/temporary staging and no paid CI overages. [DOC-028](ARCHITECTURE_READINESS.md) tracks pre-G3 feasibility; no tests executed by this amendment.

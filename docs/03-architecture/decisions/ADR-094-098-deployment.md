@@ -1,0 +1,28 @@
+# Deployment decisions
+
+Owner explicitly approved zero recurring cost on 2026-12-06 IST. Other design directions recorded under delegated authority, conditional on feasibility; no provider purchase or G3 approval. [DOC-027](../DEPLOYMENT_STRATEGY.md).
+
+<a id="adr-094"></a>
+## ADR-094 — DEP-01
+
+Zero recurring cost boundary. See DOC-027 for alternatives, trade-offs and verification. Status: owner-approved budget.
+
+<a id="adr-095"></a>
+## ADR-095 — DEP-02
+
+Free persistent compute and private storage topology. See DOC-027 for alternatives, trade-offs and verification. Status: delegated conditional direction.
+
+<a id="adr-096"></a>
+## ADR-096 — DEP-03
+
+Free email and local-first AI. See DOC-027 for alternatives, trade-offs and verification. Status: delegated conditional direction.
+
+<a id="adr-097"></a>
+## ADR-097 — DEP-04
+
+Isolated environments and controlled CI/CD. See DOC-027 for alternatives, trade-offs and verification. Status: delegated conditional direction.
+
+<a id="adr-098"></a>
+## ADR-098 — DEP-05
+
+Backup, purge recovery and rollback. See DOC-027 for alternatives, trade-offs and verification. Status: delegated conditional direction.

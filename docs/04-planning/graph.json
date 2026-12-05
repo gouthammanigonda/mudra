@@ -1588,6 +1588,53 @@
       "type": "document",
       "title": "Testing and verification strategy",
       "path": "docs/03-architecture/TEST_STRATEGY.md"
+    },
+    {
+      "id": "ADR-094",
+      "type": "decision",
+      "title": "Zero recurring cost boundary",
+      "path": "docs/03-architecture/decisions/ADR-094-098-deployment.md",
+      "anchor": "adr-094"
+    },
+    {
+      "id": "ADR-095",
+      "type": "decision",
+      "title": "Free persistent compute and private storage topology",
+      "path": "docs/03-architecture/decisions/ADR-094-098-deployment.md",
+      "anchor": "adr-095"
+    },
+    {
+      "id": "ADR-096",
+      "type": "decision",
+      "title": "Free email and local-first AI",
+      "path": "docs/03-architecture/decisions/ADR-094-098-deployment.md",
+      "anchor": "adr-096"
+    },
+    {
+      "id": "ADR-097",
+      "type": "decision",
+      "title": "Isolated environments and controlled CI/CD",
+      "path": "docs/03-architecture/decisions/ADR-094-098-deployment.md",
+      "anchor": "adr-097"
+    },
+    {
+      "id": "ADR-098",
+      "type": "decision",
+      "title": "Backup, purge recovery and rollback",
+      "path": "docs/03-architecture/decisions/ADR-094-098-deployment.md",
+      "anchor": "adr-098"
+    },
+    {
+      "id": "DOC-027",
+      "type": "document",
+      "title": "Zero-cost deployment strategy",
+      "path": "docs/03-architecture/DEPLOYMENT_STRATEGY.md"
+    },
+    {
+      "id": "DOC-028",
+      "type": "document",
+      "title": "G3 readiness register",
+      "path": "docs/03-architecture/ARCHITECTURE_READINESS.md"
     }
   ],
   "edges": [
@@ -7220,6 +7267,106 @@
       "from": "DOC-026",
       "to": "REQ-026",
       "type": "relates_to"
+    },
+    {
+      "from": "WP-0304",
+      "to": "ADR-094",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-094",
+      "to": "DOC-027",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0304",
+      "to": "ADR-095",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-095",
+      "to": "DOC-027",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0304",
+      "to": "ADR-096",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-096",
+      "to": "DOC-027",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0304",
+      "to": "ADR-097",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-097",
+      "to": "DOC-027",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0304",
+      "to": "ADR-098",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-098",
+      "to": "DOC-027",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0304",
+      "to": "DOC-027",
+      "type": "contains"
+    },
+    {
+      "from": "WP-0305",
+      "to": "DOC-028",
+      "type": "contains"
+    },
+    {
+      "from": "DOC-027",
+      "to": "DOC-026",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-027",
+      "to": "DOC-025",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-027",
+      "to": "DOC-013",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-028",
+      "to": "DOC-027",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-028",
+      "to": "DOC-026",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-028",
+      "to": "DOC-025",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-028",
+      "to": "DOC-019",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-028",
+      "to": "DOC-017",
+      "type": "depends_on"
     }
   ]
 }
