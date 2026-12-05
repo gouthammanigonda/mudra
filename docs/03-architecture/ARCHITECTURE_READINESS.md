@@ -1,6 +1,6 @@
 # Mudra — G3 readiness register
 
-DOC-028 v0.2 · WP-0305 preparation · 2026-12-06 IST · G3 BLOCKED / not submitted for approval.
+DOC-028 v0.3 · WP-0305 preparation · 2026-12-06 IST · G3 BLOCKED / not submitted for approval.
 
 [Roadmap](../04-planning/MASTER_ROADMAP.md) · [Testing](TEST_STRATEGY.md) · [Deployment](DEPLOYMENT_STRATEGY.md) · [Security](security/SECURITY_CONSOLIDATION.md) · [API](API_CONTRACTS.md) · [Physical schema](database/PHYSICAL_SCHEMA.md)
 
@@ -8,16 +8,23 @@ Design baseline: G0–G2 approved; WP-0301/0302/0303 direction complete; 27 app 
 
 | ID | Required evidence | Status |
 |---|---|---|
-| F-01 | Pinned Better Auth MySQL schema, account linking, expiry/revocation and CSRF bootstrap | Pending |
-| F-02 | Independent OpenAPI standards validation and exact role/error/payload reconciliation | Pending |
-| F-03 | PDF.js geometry roundtrip, pdf-lib/fontkit render fidelity, bounded parser and mark fixtures | Partial reference evidence only; JS fixtures pending |
+| F-01 | Pinned Better Auth MySQL schema, account linking, expiry/revocation and CSRF bootstrap | Basic schema/session probe passed; security mechanism gaps remain |
+| F-02 | Independent OpenAPI standards validation and exact role/error/payload reconciliation | Independent standards validation passed; semantic reconciliation remains |
+| F-03 | PDF.js geometry roundtrip, pdf-lib/fontkit render fidelity, bounded parser and mark fixtures | Reference and native JS probes passed; fidelity/security gaps remain |
 | F-04 | Verified free persistent host, private MySQL/worker/storage, cost caps and sender-domain/email compatibility | Pending |
 | F-05 | Local AI field detection fixtures; external provider only if safe and genuinely free | Pending |
 | F-06 | Independent purge ledger durability, recovery and key lifecycle feasibility | Partial reference evidence only; real durability and key lifecycle pending |
 
-Existing structural inspection at 5d61ada: 46 operations, 49 schemas, no missing local refs, closed-object required keys, required path parameters or unknown security scheme refs found; not independent OpenAPI validation. No actual runtime tests, provider account, paid resources or production code.
+Existing structural inspection at 5d61ada: 46 operations, 49 schemas, no missing local refs, closed-object required keys, required path parameters or unknown security scheme refs found; not independent OpenAPI validation. No provider account, paid resources or production code. Isolated runtime probes recorded below.
 
-Implementation slices after explicit G3: WP-0401 foundation and CI; 0402 identity; 0403 upload/private PDF; 0404 editor; 0405 request/lifecycle; 0406 signing/finalization; 0407 supporting dashboard/themes/AI; 0408 integration. Each requires corresponding acceptance evidence; no production implementation before G3. Runtime release checks remain separate from architecture feasibility. Do not mark G3 ready until blockers resolved or explicitly reviewed at gate without misrepresenting evidence. No intermediate owner approval required for delegated feasibility work.
+Implementation slices after explicit G3: WP-0401 foundation and CI; 0402 identity; 0403 upload/private PDF; 0404 editor; 0405 request/lifecycle; 0406 signing/finalization; 0407 supporting dashboard/themes/AI; 0408 integration. Each requires corresponding acceptance evidence; no production implementation before G3. Runtime release checks remain separate from architecture feasibility. Do not mark G3 ready until blockers resolved or explicitly reviewed at gate without misrepresenting evidence. Owner review restored; no intermediate approval needed for already approved work.
 
 
 [Reference feasibility evidence](FEASIBILITY_EVIDENCE.md): 160 affine roundtrips, AES-GCM roundtrip and three tamper rejections, synthetic purge replay model passed. Container lacks approved Node 24, MySQL, Docker and independent validator. G3 remains blocked.
+
+<a id="g3-01"></a>
+## G3-01 — Owner approved 2026-12-06 IST
+Exact baseline 148dacac0a0313742e54b35c0e93c39c1b750870. Approved: isolated free CI; prioritize authentication/API/PDF proofs; evaluate zero-cost hosting without purchases; place implementation-level tests in respective phases without removing architecture-critical security checks. F-01 retains schema and mechanisms proof (full auth matrix WP-0402); F-02 independent spec validation and contract reconciliation; F-03 native geometry and representative output proof (full renderer/hostile-input matrix WP-0403/0404/0406); F-04 credible free topology and cost/sender compatibility, actual live verification WP-0601/0602; F-05 local algorithm plausibility before G3, full detection tests WP-0407; F-06 credible independent ledger and key lifecycle design before G3, real restore drills WP-0502/0601. No waived requirements. [CI probe](../../.github/workflows/pre-g3-feasibility.yml) is isolated, synthetic only, no production code. Run #1 completed; see evidence register for exact scope and limitations. Exact direct candidate dependency versions are probe-only, not final stack pins; transitive lockfile, container digest and exact Node patch not yet frozen.
+
+## CI evidence
+[Run 47565781441](https://github.com/gouthammanigonda/mudra/actions/runs/47565781441), commit 8e1822c595dd3685f4b496fafd8dc446dcdd29e2, both jobs successful. Graph 238 nodes/1149 edges, independent OpenAPI validator 0.7.2 passed; Node 24.22.3, Better Auth 1.6.0 and MySQL 8.4 generated four auth tables and basic session lifecycle passed; PDF.js 5.4.149/pdf-lib 1.17.1 80 native coordinate roundtrips and text extraction passed. Two Node tests passed, zero failed. Not full security or visual fidelity evidence. G3 remains blocked. [Evidence](FEASIBILITY_EVIDENCE.md).

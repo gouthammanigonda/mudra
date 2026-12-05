@@ -1640,7 +1640,7 @@
       "id": "G3-01",
       "type": "decision",
       "title": "Pre-G3 feasibility scope and execution",
-      "path": "docs/03-architecture/TEST_STRATEGY.md",
+      "path": "docs/03-architecture/ARCHITECTURE_READINESS.md",
       "anchor": "g3-01"
     }
   ],
