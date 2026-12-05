@@ -1,4 +1,4 @@
-import pino from 'pino';
+import { pino } from 'pino';
 import { loadConfig } from '../app/config.js';
 import { checkDatabase, createDatabase } from '../infrastructure/database/database.js';
 

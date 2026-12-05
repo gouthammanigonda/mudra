@@ -18,7 +18,7 @@
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
-- Current: WP-0401 batch 01 — initial workspace, web/API/worker, MySQL development configuration and CI scaffold committed; verification pending.
+- Current: WP-0401 batch 01 — initial scaffold committed; CI run #1 failed TypeScript validation (Pino import); correction committed, rerun verification pending.
 - Next: inspect CI, commit reviewed generated lockfile, enforce frozen installs, complete migration and boundary/test foundation before WP-0401 acceptance.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
@@ -231,3 +231,7 @@ PHASE-003 design closed conditionally; WP-0304/0305 direction accepted with mand
 
 ## WP-0401 batch 01
 Initial engineering scaffold only. Health routes reconcile OpenAPI Health/Error schemas; readiness currently checks database connectivity only, not complete application readiness. Worker is a connectivity probe, not a job runner. Web is a development placeholder, not an approved product screen. No domain migrations, final dependency lock, design system, authentication, deployment or complete smoke evidence yet. Initial exact dependency candidates subject to CI and vulnerability review. No paid provisioning.
+
+
+## WP-0401 CI correction
+[Run #1](https://github.com/gouthammanigonda/mudra/actions/runs/47568077998) at 7baef9e47780a77b09d5b135f87ed4f4741b5571: dependency installation succeeded; typecheck failed TS2349 at api.ts and worker.ts line 6. Corrected both Pino imports to named export, preserving strict TypeScript and all CI checks. Downstream steps were skipped, not passed. Rerun required. ESLint support/dependency warnings and Node action deprecation noted for foundation dependency review.
