@@ -1506,6 +1506,47 @@
       "type": "document",
       "title": "Threat model and operation security matrix",
       "path": "docs/03-architecture/security/THREAT_MODEL.md"
+    },
+    {
+      "id": "ADR-084",
+      "type": "decision",
+      "title": "Threat boundaries and misuse cases",
+      "path": "docs/03-architecture/decisions/ADR-084-088-threat-model.md",
+      "anchor": "adr-084"
+    },
+    {
+      "id": "ADR-085",
+      "type": "decision",
+      "title": "45-operation security matrix and separate auth/worker tests",
+      "path": "docs/03-architecture/decisions/ADR-084-088-threat-model.md",
+      "anchor": "adr-085"
+    },
+    {
+      "id": "ADR-086",
+      "type": "decision",
+      "title": "Security schema reconciliation direction",
+      "path": "docs/03-architecture/decisions/ADR-084-088-threat-model.md",
+      "anchor": "adr-086"
+    },
+    {
+      "id": "ADR-087",
+      "type": "decision",
+      "title": "API security reconciliation direction",
+      "path": "docs/03-architecture/decisions/ADR-084-088-threat-model.md",
+      "anchor": "adr-087"
+    },
+    {
+      "id": "ADR-088",
+      "type": "decision",
+      "title": "Evidence and release-blocking conditions",
+      "path": "docs/03-architecture/decisions/ADR-084-088-threat-model.md",
+      "anchor": "adr-088"
+    },
+    {
+      "id": "DOC-025",
+      "type": "document",
+      "title": "Consolidated security reconciliation",
+      "path": "docs/03-architecture/security/SECURITY_CONSOLIDATION.md"
     }
   ],
   "edges": [
@@ -6783,6 +6824,161 @@
       "from": "DOC-024",
       "to": "DOC-023",
       "type": "depends_on"
+    },
+    {
+      "from": "WP-0303",
+      "to": "ADR-084",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-084",
+      "to": "DOC-024",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0303",
+      "to": "ADR-085",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-085",
+      "to": "DOC-024",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0303",
+      "to": "ADR-086",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-086",
+      "to": "DOC-024",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0303",
+      "to": "ADR-087",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-087",
+      "to": "DOC-024",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0303",
+      "to": "ADR-088",
+      "type": "contains"
+    },
+    {
+      "from": "ADR-088",
+      "to": "DOC-024",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0303",
+      "to": "DOC-025",
+      "type": "contains"
+    },
+    {
+      "from": "DOC-025",
+      "to": "DOC-021",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-025",
+      "to": "DOC-022",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-025",
+      "to": "DOC-023",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-025",
+      "to": "DOC-024",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-025",
+      "to": "DOC-017",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-025",
+      "to": "DOC-018",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-025",
+      "to": "DOC-019",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-025",
+      "to": "DOC-008",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-025",
+      "to": "REQ-001",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-025",
+      "to": "REQ-002",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-025",
+      "to": "REQ-003",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-025",
+      "to": "REQ-004",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-025",
+      "to": "REQ-008",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-025",
+      "to": "REQ-012",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-025",
+      "to": "REQ-013",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-025",
+      "to": "REQ-015",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-025",
+      "to": "REQ-017",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-025",
+      "to": "REQ-019",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-025",
+      "to": "REQ-020",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-025",
+      "to": "REQ-021",
+      "type": "relates_to"
     }
   ]
 }

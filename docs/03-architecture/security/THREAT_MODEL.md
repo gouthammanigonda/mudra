@@ -2,7 +2,7 @@
 
 [Design system](../../../design-reference/design-system.html) · [26 screens](../../../design-reference/index.html)
 
-DOC-024 v0.1 · WP-0303 Batch 04 · 2026-12-06 IST · Product owner review pending · Design only
+DOC-024 v0.1 · WP-0303 Batch 04 · 2026-12-06 IST · Approved by product owner, 2026-12-06 IST · Design only
 
 Governing records: [Identity](IDENTITY_AND_SESSIONS.md), [Authorization](DOCUMENT_AUTHORIZATION.md), [Storage](PRIVATE_STORAGE.md), [OpenAPI](../openapi.json), [Schema](../database/PHYSICAL_SCHEMA.md). No UI change. Review references: [OWASP authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) and [upload controls](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html).
 
@@ -59,3 +59,8 @@ Track each test by operation or worker, actor, lifecycle, fixture, expected resu
 ## Owner review
 
 Review THR-01 boundaries, THR-02 matrix, THR-03 schema direction, THR-04 API direction and THR-05 evidence requirements. Approval would authorize consolidation only. G3 remains separate.
+ 
+
+## Approval and clarification
+
+THR-01–05 approved without changes at `c88f498a95aa3225d1cfd4caa1c876e354b1d095`. [ADR-084–088](../decisions/ADR-084-088-threat-model.md). Approval authorizes consolidation only. The grouped getDocumentsById row is inconsistent with approved owner-only DOC-019; no recipient access expansion is authorized. Correction and new schema/API proposals are in [DOC-025](SECURITY_CONSOLIDATION.md).
