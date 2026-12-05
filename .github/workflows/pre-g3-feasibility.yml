@@ -1,0 +1,59 @@
+name: Pre-G3 feasibility
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/pre-g3-feasibility.yml'
+      - 'scripts/feasibility/**'
+      - 'docs/03-architecture/openapi.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pre-g3-feasibility
+  cancel-in-progress: true
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 scripts/validate_graph.py
+      - run: |
+          python3 -m venv /tmp/mudra-contracts
+          /tmp/mudra-contracts/bin/pip install openapi-spec-validator==0.7.2
+          /tmp/mudra-contracts/bin/openapi-spec-validator docs/03-architecture/openapi.json
+  isolated-stack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: synthetic-root-only
+          MYSQL_DATABASE: mudra_test
+          MYSQL_USER: mudra_test
+          MYSQL_PASSWORD: synthetic-test-only
+        ports:
+          - 3306/tcp
+        options: --health-cmd="mysqladmin ping -h localhost" --health-interval=10s --health-timeout=5s --health-retries=12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Install isolated candidate versions
+        working-directory: scripts/feasibility
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Run synthetic auth and PDF probes
+        working-directory: scripts/feasibility
+        env:
+          DB_PORT: ${{ job.services.mysql.ports[3306] }}
+        run: |
+          node --version
+          npm ls --depth=0
+          node --test auth.test.mjs pdf.test.mjs

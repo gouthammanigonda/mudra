@@ -11,3 +11,10 @@ Pre-G3 isolated reference experiments, not production implementation. Baseline e
 Environment check: Node v22.16.0, npm 10.9.2; approved Node 24 unavailable in this environment. mysql/mysqld/docker not found on PATH. openapi_spec_validator not installed; jsonschema installed. Direct git ls-remote failed DNS resolution of github.com. GitHub connector available. No claim package registries were individually tested. F-01/F-02/F-04/F-05 remain open. Independent OpenAPI validation, pinned JS dependencies, actual MySQL, PDF finalizer, provider and local AI fixtures require further evidence.
 
 No G3 approval or release readiness inferred. Reference experiment source in [script](../../scripts/feasibility_reference.py). Run with Python and installed PyMuPDF and cryptography, no external services. Results above obtained by executing equivalent inline source in the container; repository script not separately executed.
+
+G3-01 staging split: see DOC-028 v0.3. Full acceptance tests remain mandatory in their assigned phases.
+
+## Official documentation evaluation
+- Better Auth MySQL adapter and schema migration support documented: https://better-auth.com/docs/adapters/mysql and https://better-auth.com/docs/concepts/database. MySQL matched-row semantics must remain enabled. Session refresh may extend expiration; absolute lifetime/inactivity must be explicitly enforced and verified (https://better-auth.com/docs/concepts/session-management). Not runtime evidence.
+- Oracle Always Free compute is a candidate for persistent Compose services; idle instances may be reclaimed, capacity and account eligibility unresolved: https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm. No host selected or provisioned. Sender identity, free HTTPS/subdomain, storage/backup independence and cost controls remain open.
+- Pre-G3 CI added under G3-01; inspect actual run before marking any new test passed.

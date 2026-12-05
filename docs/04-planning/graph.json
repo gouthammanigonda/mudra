@@ -1635,6 +1635,13 @@
       "type": "document",
       "title": "G3 readiness register",
       "path": "docs/03-architecture/ARCHITECTURE_READINESS.md"
+    },
+    {
+      "id": "G3-01",
+      "type": "decision",
+      "title": "Pre-G3 feasibility scope and execution",
+      "path": "docs/03-architecture/TEST_STRATEGY.md",
+      "anchor": "g3-01"
     }
   ],
   "edges": [
@@ -7367,6 +7374,21 @@
       "from": "DOC-028",
       "to": "DOC-017",
       "type": "depends_on"
+    },
+    {
+      "from": "WP-0305",
+      "to": "G3-01",
+      "type": "contains"
+    },
+    {
+      "from": "G3-01",
+      "to": "DOC-028",
+      "type": "relates_to"
+    },
+    {
+      "from": "G3-01",
+      "to": "DOC-026",
+      "type": "relates_to"
     }
   ]
 }

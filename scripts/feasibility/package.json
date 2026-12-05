@@ -1,0 +1,11 @@
+{
+  "name": "mudra-pre-g3-probes",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "better-auth": "1.6.0",
+    "mysql2": "3.14.3",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "5.4.149"
+  }
+}
