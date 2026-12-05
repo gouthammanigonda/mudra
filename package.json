@@ -1,0 +1,28 @@
+{
+  "name": "mudra",
+  "private": true,
+  "version": "0.0.0",
+  "packageManager": "pnpm@10.11.0",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "lint": "eslint apps",
+    "format": "prettier --write apps",
+    "format:check": "prettier --check apps",
+    "dev:web": "pnpm --filter @mudra/web dev",
+    "dev:api": "pnpm --filter @mudra/server dev",
+    "dev:worker": "pnpm --filter @mudra/server worker"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.28.0",
+    "eslint": "9.28.0",
+    "typescript-eslint": "8.34.0",
+    "prettier": "3.5.3",
+    "typescript": "5.8.3",
+    "globals": "16.2.0"
+  }
+}

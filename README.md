@@ -13,3 +13,6 @@ G0–G2 approved; G3 conditionally approved. Phase 04 — Implementation authori
 - [AI instructions](AGENTS.md)
 
 Validate the planning graph with `python3 scripts/validate_graph.py`.
+
+## Development foundation (WP-0401, in progress)
+Node 24 and pnpm 10.11.0. Run `pnpm install` (initial lockfile generation), `docker compose up -d mysql`, copy `apps/server/.env.example` to `apps/server/.env`, then `pnpm dev:api` and `pnpm dev:web` in separate terminals. `pnpm dev:worker` is a one-shot database connectivity probe. `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` are initial quality checks. Local credentials are synthetic; no production configuration. Product screens and migrations are not implemented. CI verification and frozen lockfile adoption pending.

@@ -1,0 +1,20 @@
+# Local development only. Never use these credentials for hosted deployment.
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: local-root-only
+      MYSQL_DATABASE: mudra_dev
+      MYSQL_USER: mudra_dev
+      MYSQL_PASSWORD: replace-local-password
+    ports:
+      - '127.0.0.1:3306:3306'
+    volumes:
+      - mysql-dev:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+volumes:
+  mysql-dev:

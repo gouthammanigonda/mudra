@@ -1,0 +1,40 @@
+import express from 'express';
+import { randomUUID } from 'node:crypto';
+
+export function createApp(checkReady: () => Promise<void>) {
+  const app = express();
+  app.disable('x-powered-by');
+  app.use((_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Request-Id', randomUUID());
+    next();
+  });
+  app.get('/api/v1/health/live', (_req, res) => {
+    res.json({ status: 'OK' });
+  });
+  app.get('/api/v1/health/ready', async (_req, res) => {
+    try {
+      await checkReady();
+      res.json({ status: 'OK' });
+    } catch {
+      res.status(503).json({
+        error: {
+          code: 'TEMPORARY_UNAVAILABLE',
+          message: 'Service unavailable',
+          requestId: String(res.getHeader('X-Request-Id')),
+        },
+      });
+    }
+  });
+  app.use((_req, res) => {
+    res.status(404).json({
+      error: {
+        code: 'RESOURCE_UNAVAILABLE',
+        message: 'Resource unavailable',
+        requestId: String(res.getHeader('X-Request-Id')),
+      },
+    });
+  });
+  return app;
+}
