@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Mudra — approved high-level architecture",
+    "subtitle": "DOC-013 / ADR-001–005 · planned topology, not runtime verification",
+    "output": "system.architecture.html",
+    "quality_profile": "showcase",
+    "feedback_links": false
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "actor",
+      "type": "external",
+      "label": "Owner / recipient",
+      "sublabel": "Registered or guest"
+    },
+    {
+      "id": "web",
+      "type": "frontend",
+      "label": "React web app",
+      "sublabel": "Same public origin"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Node.js API",
+      "sublabel": "Modular monolith"
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "MySQL",
+      "sublabel": "Domain state + durable jobs"
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "Background worker",
+      "sublabel": "Separate runtime role"
+    },
+    {
+      "id": "storage",
+      "type": "cloud",
+      "label": "Private object storage",
+      "sublabel": "Originals / final PDFs"
+    },
+    {
+      "id": "email",
+      "type": "external",
+      "label": "Email provider",
+      "sublabel": "Invitations and completion"
+    },
+    {
+      "id": "ai",
+      "type": "external",
+      "label": "AI suggestions",
+      "sublabel": "Optional, explicit opt-in"
+    }
+  ],
+  "connections": [
+    {
+      "id": "actor-web",
+      "from": "actor",
+      "to": "web",
+      "label": "Use application"
+    },
+    {
+      "id": "web-api",
+      "from": "web",
+      "to": "api",
+      "label": "Same-origin HTTPS"
+    },
+    {
+      "id": "api-db",
+      "from": "api",
+      "to": "db",
+      "label": "Transactions and jobs"
+    },
+    {
+      "id": "api-storage",
+      "from": "api",
+      "to": "storage",
+      "label": "Authorized file access"
+    },
+    {
+      "id": "worker-db",
+      "from": "worker",
+      "to": "db",
+      "label": "Claim / update jobs"
+    },
+    {
+      "id": "worker-storage",
+      "from": "worker",
+      "to": "storage",
+      "label": "Read / publish PDFs"
+    },
+    {
+      "id": "worker-email",
+      "from": "worker",
+      "to": "email",
+      "label": "Deliver notifications"
+    },
+    {
+      "id": "api-ai",
+      "from": "api",
+      "to": "ai",
+      "label": "Opt-in only"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Source",
+      "items": [
+        "DOC-013 High-Level System Architecture, section 2",
+        "ADR-001–005 system shape; provider choices remain conditional"
+      ]
+    }
+  ]
+}

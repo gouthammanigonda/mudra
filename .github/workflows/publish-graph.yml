@@ -2,6 +2,10 @@ name: Publish Mudra knowledge graph
 on:
   push:
     branches: [main]
+  pull_request:
+    paths:
+      - 'docs/04-planning/graph-viewer/**'
+      - '.github/workflows/publish-graph.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: github.event.repository.visibility == 'public' && github.repository == 'gouthammanigonda/mudra' && github.ref == 'refs/heads/main'
+    if: github.event.repository.visibility == 'public' && github.repository == 'gouthammanigonda/mudra'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -20,16 +24,31 @@ jobs:
       - run: python3 scripts/test_graph.py
       - run: python3 scripts/validate_graph.py
       - run: node --check docs/04-planning/graph-viewer/viewer.js
+      - name: Install isolated Cytoscape distribution
+        run: |
+          npm install --prefix "$RUNNER_TEMP/graph-deps" --ignore-scripts --no-save cytoscape@3.35.0
+          npm audit --prefix "$RUNNER_TEMP/graph-deps" --audit-level=high
+      - name: Render pinned Archify architecture
+        run: |
+          git clone --no-checkout https://github.com/tt-a1i/archify.git "$RUNNER_TEMP/archify"
+          git -C "$RUNNER_TEMP/archify" checkout --detach fb0725dfe2e5d9d43155c09e78d1cc6f4ab2ac0f
+          node "$RUNNER_TEMP/archify/archify/bin/archify.mjs" finalize architecture docs/04-planning/graph-viewer/system.architecture.json "$RUNNER_TEMP/system.architecture.html" --quality showcase --json
       - name: Stage only public graph and viewer
         run: |
           mkdir -p _graph_site
-          cp docs/04-planning/graph-viewer/{index.html,viewer.js,styles.css} _graph_site/
+          cp docs/04-planning/graph-viewer/{index.html,viewer.js,styles.css,architecture.html} _graph_site/
+          mkdir -p _graph_site/vendor
+          cp "$RUNNER_TEMP/graph-deps/node_modules/cytoscape/dist/cytoscape.min.js" _graph_site/vendor/
+          cp "$RUNNER_TEMP/graph-deps/node_modules/cytoscape/LICENSE" _graph_site/vendor/CYTOSCAPE-LICENSE
+          cp "$RUNNER_TEMP/archify/LICENSE" _graph_site/vendor/ARCHIFY-LICENSE
+          cp "$RUNNER_TEMP/system.architecture.html" _graph_site/
           cp docs/04-planning/graph.json _graph_site/
           python3 -c 'import json,os; print(json.dumps({"sha":os.environ["GITHUB_SHA"]}))' > _graph_site/revision.json
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
         with:
           path: _graph_site
   deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
