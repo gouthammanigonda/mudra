@@ -65,7 +65,8 @@ try {
   assert.equal(link.search, '');
   const fragment = new URLSearchParams(link.hash.slice(1));
   assert.ok(fragment.get('token') === latest);
-  assert.ok(fragment.get('userId') === user);
+  assert.equal(fragment.has('userId'), false);
+  assert.deepEqual([...fragment.keys()], ['token']);
   assert.equal(new URL(link.pathname, origin).hash, '');
   assert.equal(await gate.claim(user, 'RESET_PASSWORD', latest), true);
   assert.equal(await deliver(user, 'RESET_PASSWORD', latest), 'stale');
