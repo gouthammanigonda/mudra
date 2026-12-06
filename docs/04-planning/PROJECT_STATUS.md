@@ -390,3 +390,7 @@ Candidate branch `frontend/scoped-theme-provider` based on `7122ad5a07cfcc6a4362
 Reconciled again against `8469164f34f96c9c6847f633515488e55f515064` after concurrent recovery HTTP implementation; retained all backend changes. Combined CI pending.
 
 [Combined CI #83](https://github.com/gouthammanigonda/mudra/actions/runs/47715888422) passed all steps at `ac349e8d295783fb28e94d7e978677604c34ef86`. Concurrent backend CSRF and graph changes subsequently landed; reconciled latest main `12053cdc68c488a277a2972bcc3f54c50510176a` without modifying their files. New combined CI required. No new frontend behavior or dependency changes.
+
+## Parallel frontend foundation — scoped theme integration — 2026-12-07 IST
+
+[CI #89](https://github.com/gouthammanigonda/mudra/actions/runs/47716746187) passed all steps at `970429f187efbd37d9e038a96b912bd426c2d46a`, including full frontend/backend regressions, API specifications, graph checks and dependency audit. PR #7 merged at `bf55401a8ee120783d0f2ebf8dd2a80aa88769d7`, verified main HEAD. All concurrent backend and graph changes retained. Main CI pending. Theme selection, CSS/Ant Design mapping and popup host foundation integrated. Browser portal isolation, visual/accessibility, actual font assets and persistence remain open. Next DS-B01 (CMP-01–04) per DOC-012 v0.21/DOC-014 v0.1. No public identity activation or new material decisions.
