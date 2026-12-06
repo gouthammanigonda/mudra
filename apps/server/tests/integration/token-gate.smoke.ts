@@ -43,6 +43,8 @@ try {
   assert.equal(await gate.issue(user, 'VERIFY_EMAIL', verification), true);
   assert.equal(await gate.claim(user, 'RESET_PASSWORD', first), false);
   assert.equal(await gate.claim(other, 'RESET_PASSWORD', latest), false);
+  await assert.rejects(gate.issue(other, 'RESET_PASSWORD', latest));
+  assert.equal(await gate.claim(other, 'RESET_PASSWORD', latest), false);
   assert.equal(await gate.claim(user, 'VERIFY_EMAIL', latest), false);
   const claims = await Promise.all(
     Array.from({ length: 12 }, () => gate.claim(user, 'RESET_PASSWORD', latest)),

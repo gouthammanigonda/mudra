@@ -39,15 +39,23 @@ export function createIdentityTokenGate(pool: Pool, key: Buffer) {
           await connection.commit();
           return false;
         }
-        await connection.execute(
-          `INSERT INTO identity_token_gate
-             (user_id, purpose, token_digest, issued_at, expires_at, consumed_at)
-           VALUES (?, ?, ?, UTC_TIMESTAMP(3), TIMESTAMPADD(SECOND, ?, UTC_TIMESTAMP(3)), NULL)
-           ON DUPLICATE KEY UPDATE
-             token_digest = ?, issued_at = UTC_TIMESTAMP(3),
-             expires_at = TIMESTAMPADD(SECOND, ?, UTC_TIMESTAMP(3)), consumed_at = NULL`,
-          [userId, purpose, fingerprint, seconds, fingerprint, seconds],
-        );
+        // Do not use an upsert: a unique digest collision must never update another user's row.
+        if (rows.length === 1) {
+          await connection.execute(
+            `UPDATE identity_token_gate
+             SET token_digest = ?, issued_at = UTC_TIMESTAMP(3),
+                 expires_at = TIMESTAMPADD(SECOND, ?, UTC_TIMESTAMP(3)), consumed_at = NULL
+             WHERE user_id = ? AND purpose = ?`,
+            [fingerprint, seconds, userId, purpose],
+          );
+        } else {
+          await connection.execute(
+            `INSERT INTO identity_token_gate
+               (user_id, purpose, token_digest, issued_at, expires_at, consumed_at)
+             VALUES (?, ?, ?, UTC_TIMESTAMP(3), TIMESTAMPADD(SECOND, ?, UTC_TIMESTAMP(3)), NULL)`,
+            [userId, purpose, fingerprint, seconds],
+          );
+        }
         await connection.commit();
         return true;
       } catch {
