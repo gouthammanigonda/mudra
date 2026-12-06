@@ -38,8 +38,8 @@ function render(){
  cy.elements().remove();cy.add(p.nodes.map(n=>({data:{...n,label:n.id+'\n'+n.title,color:colors[n.type]||'#cbd5e1'}})));
  cy.add(p.edges.map((e,i)=>({data:{id:'edge-'+i,source:e.from,target:e.to,kind:e.type,color:edgeColors[e.type]||'#64748b'}})));
  const tree=view==='overview'||view==='contains'||view==='depends_on';
- const layout=tree?{name:'breadthfirst',directed:true,spacingFactor:1.75,roots:view==='depends_on'?undefined:['PLAN-000'],padding:45,animate:false}:{name:'cose',idealEdgeLength:190,nodeRepulsion:18000,nodeOverlap:35,componentSpacing:140,padding:50,animate:false,randomize:false,numIter:600};
- cy.layout(layout).run();cy.fit(undefined,45);if(selected)cy.getElementById(selected).select();
+ const layout=tree?{name:'breadthfirst',directed:true,spacingFactor:1.85,roots:view==='depends_on'?undefined:['PLAN-000'],padding:30,animate:false}:{name:'cose',idealEdgeLength:190,nodeRepulsion:18000,nodeOverlap:35,componentSpacing:140,padding:50,animate:false,randomize:false,numIter:600};
+ cy.layout(layout).run();cy.fit(undefined,30);if(selected)cy.getElementById(selected).select();
  $('graph').dataset.nodes=String(cy.nodes().length);$('graph').dataset.edges=String(cy.edges().length);
  $('summary').textContent=p.nodes.length+' / '+graph.nodes.length+' nodes · '+p.edges.length+' / '+graph.edges.length+' edges · '+revision.slice(0,12);
  records();inspect();
@@ -52,12 +52,12 @@ async function init(){try{
  let r=await fetch('graph.json',{cache:'no-store'});if(!r.ok)r=await fetch('../graph.json',{cache:'no-store'});if(!r.ok)throw Error('Graph unavailable');graph=await r.json();byId=new Map(graph.nodes.map(n=>[n.id,n]));
  try{const v=await fetch('revision.json');if(v.ok){const j=await v.json();if(/^[a-f0-9]{40}$/.test(j.sha))revision=j.sha;}}catch{}
  addOptions('edge',[...new Set(graph.edges.map(e=>e.type))].sort());addOptions('type',[...new Set(graph.nodes.map(n=>n.type))].sort());
- cy=cytoscape({container:$('graph'),elements:[],minZoom:.025,maxZoom:3,style:[{selector:'node',style:{shape:'round-rectangle',width:190,height:70,'background-color':'#17263c','border-width':2,'border-color':'data(color)',label:'data(label)',color:'#e2e8f0','font-size':11,'text-wrap':'wrap','text-max-width':174,'text-valign':'center','text-halign':'center','text-justification':'center'}},{selector:'edge',style:{width:1.5,'line-color':'data(color)','target-arrow-color':'data(color)','target-arrow-shape':'triangle','curve-style':'bezier',opacity:.72}},{selector:'node:selected',style:{'border-width':4,'background-color':'#25466a'}},{selector:'edge[kind = "relates_to"]',style:{'line-style':'dashed',opacity:.32}}]});
+ cy=cytoscape({container:$('graph'),elements:[],minZoom:.025,maxZoom:3,style:[{selector:'node',style:{shape:'round-rectangle',width:174,height:58,'background-color':'#17263c','border-width':2,'border-color':'data(color)',label:'data(label)',color:'#e2e8f0','font-size':11,'text-wrap':'wrap','text-max-width':158,'text-valign':'center','text-halign':'center','text-justification':'center'}},{selector:'edge',style:{width:1.5,'line-color':'data(color)','target-arrow-color':'data(color)','target-arrow-shape':'triangle','curve-style':'bezier',opacity:.72}},{selector:'node:selected',style:{'border-width':4,'background-color':'#25466a'}},{selector:'edge[kind = "relates_to"]',style:{'line-style':'dashed',opacity:.32}}]});
  cy.on('tap','node',e=>choose(e.target.id()));$('search').oninput=records;$('search').onkeydown=e=>{if(e.key==='Enter')$('records').querySelector('button')?.click();};
  for(const id of ['view','edge','type','depth'])$(id).onchange=()=>{if(id==='view'){selected=null;if($('view').value==='contains'||$('view').value==='overview')expanded=new Set(['PLAN-000']);}render();};
  $('in').onclick=()=>cy.zoom({level:cy.zoom()*1.3,renderedPosition:{x:cy.width()/2,y:cy.height()/2}});$('out').onclick=()=>cy.zoom({level:cy.zoom()/1.3,renderedPosition:{x:cy.width()/2,y:cy.height()/2}});
  $('reset').onclick=()=>{selected=null;expanded=new Set(['PLAN-000']);$('view').value='overview';$('edge').value='all';$('type').value='all';$('search').value='';render();};
- $('legend').textContent='Solid arrows: declared direction · Dashed: related records · Dependency arrows point to prerequisites';
+ $('legend').textContent='Solid: directed relationships · Dashed: related records · Dependencies point to prerequisites';
  render();new ResizeObserver(()=>cy.resize()).observe($('graph'));
  }catch(e){$('summary').textContent='Unable to load graph: '+e.message;}}
 init();
