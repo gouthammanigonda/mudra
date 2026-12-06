@@ -18,8 +18,8 @@
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
-- Current: WP-0402 Batch 02 — internal identity core CI #25 verified; durable rate-limit primitive and migration committed, CI pending.
-- Next: verify durable rate limiter, wire approved abuse policies and strict request/session boundaries before public auth routes.
+- Current: WP-0402 Batch 02 — identity core verified; rate-limit CI #26 formatting failure corrected; candidate session-activity guard added, CI pending.
+- Next: verify durable limiter and session-activity guard, then integrate approved policies, request guards and safe projections.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -274,3 +274,6 @@ Main `c057fb8f0522b71104d881b511e58ed7d2333a86` [CI run #18](https://github.com/
 
 ## WP-0402 Batch 02 — durable abuse-control foundation — 2026-12-07 IST
 [Main CI #25](https://github.com/gouthammanigonda/mudra/actions/runs/47694130655) at `f37309523472f4bd82a1d88a35dcd69293ba5dc9` passed identity core secure cookie flags, origin rejection, seven-day lifetime, login, logout and expiry; audit zero advisories. Added approved REC-02/PHY rate_limit_counter migration, separate HMAC-key fixed-window counter primitive, transactional bounded increments, DB clock and bounded expiry cleanup, disposable MySQL concurrency/isolation/restart/cleanup smoke. New tests pending CI. Primitive is not yet wired to public auth routes; no thresholds newly approved, no failure-only sign-in semantics or proxy trust implied. Fixed-window boundary bursts and cleanup scheduling remain open; inactivity, safe projections, email/recovery, OAuth, CSRF and public endpoint integration remain unverified. No paid resources.
+
+## WP-0402 Batch 02 — inactivity guard and formatting correction — 2026-12-07 IST
+[CI #26](https://github.com/gouthammanigonda/mudra/actions/runs/47694496742) failed formatting in rate-limit.smoke.ts; downstream tests skipped. Corrected test formatting without changing CI. Added internal candidate session-activity guard using library session.updatedAt with refresh disabled, exact session/user matching, DB-time idle/absolute cutoffs and transactional qualifying activity touch; passive check cannot extend inactivity. Existing core smoke extended for owner mismatch, passive vs qualifying touch, stale rejection and unchanged expiration. New CI pending. Confirm library updatedAt is not modified by passive session retrieval or other hooks and that freshAge semantics remain correct before route integration; no public session guard or idle revocation claim. No schema changes or paid resources.

@@ -24,9 +24,8 @@ try {
   assert.throws(() => createRateLimiter(pool, Buffer.alloc(8)));
   const limiter = createRateLimiter(pool, key);
   await assert.rejects(limiter.consume({ ...policy, limit: 0 }, scope));
-  const results = await Promise.all(
-    Array.from({ length: 20 }, () => limiter.consume(policy, scope)),
-  );
+  const requests = Array.from({ length: 20 }, () => limiter.consume(policy, scope));
+  const results = await Promise.all(requests);
   assert.equal(results.filter((result) => result.allowed).length, 5);
   assert.ok(results.filter((result) => !result.allowed).every((r) => r.retryAfterSeconds > 0));
   const restarted = createRateLimiter(pool, key);
@@ -39,7 +38,8 @@ try {
   );
   assert.equal(rows.length, 2);
   assert.ok(rows.every((row) => Number(row.digestBytes) === 32));
-  assert.deepEqual(rows.map((row) => Number(row.count)).sort((a, b) => a - b), [1, 6]);
+  const counts = rows.map((row) => Number(row.count)).sort((a, b) => a - b);
+  assert.deepEqual(counts, [1, 6]);
   await pool.execute(
     'UPDATE rate_limit_counter SET expires_at = UTC_TIMESTAMP(3) - INTERVAL 1 SECOND WHERE policy = ?',
     [policy.name],

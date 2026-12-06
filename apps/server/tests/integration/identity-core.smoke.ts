@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { createPool, type RowDataPacket } from 'mysql2/promise';
 import { loadConfig } from '../../src/app/config.js';
 import { createIdentity } from '../../src/domains/identity/identity.js';
+import { checkSessionActivity } from '../../src/domains/identity/session-activity.js';
 
 const config = loadConfig();
 assert.equal(process.env.CI, 'true');
@@ -75,6 +76,39 @@ try {
     .map((value) => value.split(';')[0])
     .join('; ');
   assert.equal((await (await session(fresh)).json()).user.email, email);
+  const freshSession = await (await session(fresh)).json();
+  const identity = { sessionId: freshSession.session.id, userId: current.user.id };
+  assert.equal(await checkSessionActivity(database, identity, false), true);
+  const wrongOwner = { ...identity, userId: 'not-the-session-owner' };
+  assert.equal(await checkSessionActivity(database, wrongOwner, true), false);
+  await database.execute(
+    `UPDATE session SET createdAt = CURRENT_TIMESTAMP(3) - INTERVAL 2 DAY,
+     updatedAt = CURRENT_TIMESTAMP(3) - INTERVAL 23 HOUR WHERE id = ?`,
+    [identity.sessionId],
+  );
+  const readClock = async () => {
+    const [clock] = await database.execute<RowDataPacket[]>(
+      'SELECT updatedAt, expiresAt FROM session WHERE id = ?',
+      [identity.sessionId],
+    );
+    return clock[0];
+  };
+  const before = await readClock();
+  assert.equal(await checkSessionActivity(database, identity, false), true);
+  assert.deepEqual(await readClock(), before);
+  assert.equal(await checkSessionActivity(database, identity, true), true);
+  const after = await readClock();
+  assert.ok(new Date(after?.updatedAt).getTime() > new Date(before?.updatedAt).getTime());
+  assert.deepEqual(after?.expiresAt, before?.expiresAt);
+  await database.execute(
+    'UPDATE session SET updatedAt = CURRENT_TIMESTAMP(3) - INTERVAL 25 HOUR WHERE id = ?',
+    [identity.sessionId],
+  );
+  assert.equal(await checkSessionActivity(database, identity, true), false);
+  const idle = await readClock();
+  assert.equal(await checkSessionActivity(database, identity, false), false);
+  assert.deepEqual(await readClock(), idle);
+  console.log('Session activity: passive read, qualifying touch, idle rejection and expiry cap passed');
   await database.query('UPDATE session SET expiresAt = ? WHERE userId = ?', [
     new Date(Date.now() - 60000),
     current.user.id,
