@@ -5,7 +5,7 @@
 - ID: DOC-003
 - Version: 0.2
 - Status: Approved
-- Approval: Product owner, 2026-11-29, exact revision v0.1 (conversation)
+- Approval: Product owner, 2026-12-06 IST, exact revision v0.2, GRAPH-01–07 (conversation); v0.1 approved 2026-11-29 (historical).
 - Governing documents: DOC-001 v0.1 and DOC-002 v0.1 (approved)
 
 ## 1. Purpose
