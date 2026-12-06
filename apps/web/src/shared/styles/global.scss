@@ -7,7 +7,6 @@ body {
 }
 
 .mudra-scope {
-  min-height: 100vh;
   background: var(--canvas);
   color: var(--text);
   font-family: var(--ui);
@@ -32,6 +31,10 @@ body {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
   }
+}
+
+.mudra-app-scope {
+  min-height: 100vh;
 }
 
 .foundation-page {
