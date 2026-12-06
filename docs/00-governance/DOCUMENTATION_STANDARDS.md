@@ -3,9 +3,9 @@
 > **Canonical visual references (owner direction, 2026-12-01 IST):** [Design system HTML](../../design-reference/design-system.html) · [All 26 screens — revision 02](../../design-reference/index.html). These two Git-tracked HTML files are the sole current visual source of truth. Approved requirements, business rules, permissions and screen/flow specifications still govern behavior; prototypes do not override them. Historical design-tool artifacts and source-archive copies are not alternative authorities.
 
 - ID: DOC-003
-- Version: 0.2
+- Version: 0.3
 - Status: Approved
-- Approval: Product owner, 2026-12-06 IST, exact revision v0.2, GRAPH-01–07 (conversation); v0.1 approved 2026-11-29 (historical).
+- Approval: Owner approved hybrid viewer direction GRAPH-08–10 on 2026-12-07 IST (2026-12-06 UTC); v0.3 records that direction. GRAPH-01–07 approved v0.2 on 2026-12-06 IST.
 - Governing documents: DOC-001 v0.1 and DOC-002 v0.1 (approved)
 
 ## 1. Purpose
@@ -100,6 +100,11 @@ Example declaration payload (place inside the comment delimiters described above
 
 Also add an explicit contains edge from the appropriate existing parent in its own declaration. Anchors must point to existing explicit HTML IDs. Use unique stable IDs, not duplicated references.
 
+### 6.2 Hybrid visualization — GRAPH-08–10
+- GRAPH-08: Cytoscape.js renders the generated graph. Default overview exposes only roadmap phases; expand containment, use directional dependency views or inspect selected neighborhoods. Full network is opt-in.
+- GRAPH-09: Archify renders curated architecture specifications into standalone HTML, explicitly distinguished from implemented and verified runtime behavior. Pin renderer source, validate output and record evidence; do not infer architecture from graph mentions.
+- GRAPH-10: Preserve Markdown declarations, graph.json generation, validation and public-only Pages publishing. Visualization tooling is independent of application dependencies. Browser and deployment checks remain required.
+
 ## 7. Minimum useful templates
 Requirement: objective, actor, behavior, business rules, acceptance criteria, exclusions, links.
 Feature: scope, user flow, dependencies, related screens/API/data, acceptance criteria and failure cases.
@@ -119,4 +124,4 @@ INDEX.md links to governance, product, design, architecture, planning, quality a
 Use clear English, concise Markdown, relative links, fenced examples and Mermaid where useful. Distinguish examples from approved requirements. Document failure cases and limitations, not only happy paths. Keep design assets and version references traceable. Use synthetic examples, redact sensitive information, and never claim unrun tests passed. Prefer one useful record over several redundant files. Documentation is done when relevant links resolve, decisions and states are accurate, and another developer can continue the work.
 
 ## 11. Current boundaries
-Graph automation direction GRAPH-01–07 is approved in v0.2; actual execution and deployment evidence are recorded separately. Graph examples are illustrative only. Product scope and release gates are unchanged.
+Graph automation direction GRAPH-01–07 and hybrid visualization direction GRAPH-08–10 are approved; actual execution and deployment evidence are recorded separately. Graph examples are illustrative only. Product scope and release gates are unchanged.

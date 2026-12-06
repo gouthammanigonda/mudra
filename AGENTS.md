@@ -94,3 +94,6 @@ Owner approved DOC-028 v0.4 G3-A–F on 2026-12-06 IST against 4ca92f743f48c02a3
 
 ## 17. Graph automation (DOC-003 v0.2)
 Owner approved GRAPH-01–07 on 2026-12-06 IST. Maintain node declarations and explicit typed edges in canonical Markdown; regenerate with `python3 scripts/generate_graph.py`, run `python3 scripts/generate_graph.py --check`, `python3 scripts/test_graph.py` and `python3 scripts/validate_graph.py` before committing meaningful batches. Do not hand-edit generated graph.json or infer dependencies from references. Keep implementation tasks and tests linked to approved requirements, and report missing semantic traceability. Pages publication is conditional on public visibility and verified configuration.
+
+## 18. Hybrid graph visualization (DOC-003 v0.3)
+GRAPH-08–10 approved by owner 2026-12-07 IST. Use Cytoscape for focused graph projections and Archify for curated architecture views. Keep tools isolated from application dependencies; preserve graph generation and validate browser behavior before publishing. Do not merge unverified visualization changes over parallel engineering work.

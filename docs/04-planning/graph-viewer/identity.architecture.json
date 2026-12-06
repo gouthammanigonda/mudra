@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Mudra — Registered identity and sessions",
+    "subtitle": "DOC-021 · approved direction, not runtime evidence",
+    "output": "identity.architecture.html",
+    "quality_profile": "standard",
+    "feedback_links": false
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "browser",
+      "type": "frontend",
+      "label": "Mudra auth UI",
+      "sublabel": "Same-origin browser"
+    },
+    {
+      "id": "auth",
+      "type": "security",
+      "label": "Better Auth",
+      "sublabel": "Server-side identity"
+    },
+    {
+      "id": "google",
+      "type": "external",
+      "label": "Google OAuth",
+      "sublabel": "Verified identity"
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "MySQL identity",
+      "sublabel": "Account and session records"
+    },
+    {
+      "id": "mail",
+      "type": "external",
+      "label": "Email adapter",
+      "sublabel": "Verification and recovery"
+    }
+  ],
+  "connections": [
+    {
+      "id": "link-0",
+      "from": "browser",
+      "to": "auth",
+      "label": "Credentials or OAuth"
+    },
+    {
+      "id": "link-1",
+      "from": "auth",
+      "to": "google",
+      "label": "OAuth exchange"
+    },
+    {
+      "id": "link-2",
+      "from": "auth",
+      "to": "db",
+      "label": "Persist identity/session"
+    },
+    {
+      "id": "link-3",
+      "from": "auth",
+      "to": "mail",
+      "label": "Verification/reset"
+    },
+    {
+      "id": "link-4",
+      "from": "auth",
+      "to": "browser",
+      "label": "HttpOnly session cookie"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Source and limitations",
+      "items": [
+        "DOC-021",
+        "Approved design projection; implementation and provider feasibility tracked separately."
+      ]
+    }
+  ]
+}

@@ -280,3 +280,6 @@ Main `c057fb8f0522b71104d881b511e58ed7d2333a86` [CI run #18](https://github.com/
 
 ## WP-0402 Batch 02 — CI #28 correction — 2026-12-07 IST
 [CI #28](https://github.com/gouthammanigonda/mudra/actions/runs/47694730721) failed Prettier in session-activity.ts and identity-core.smoke.ts. Rate-limit formatting passed but runtime tests were skipped. Simplified formatting in both files and added explicit Better Auth get-session passive-read clock assertion. No CI gate changes. Runtime behavior, rate-limit concurrency and freshAge interaction remain unverified. No public routes enabled. For subsequent multi-file batches, use a disposable branch to run pinned formatter and full CI before integrating exact files on main where local formatter is unavailable.
+
+## GRAPH-08–10 — hybrid visualization — 2026-12-07 IST
+Owner approved Cytoscape and Archify with existing graph pipeline preserved. Isolated PR #1; graph generation, dependency audit and all seven Archify renders passed run 47694639587; Chromium check failed mobile horizontal overflow. Responsive grid/header/control sizing corrected; combined tree reconciled against main 83ab840b97d547ce4baa563344fb40c444851c9f without modifying application files. New CI, visual review and Pages deployment pending. No product scope change, no paid provisioning.

@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Mudra — Conditional deployment topology",
+    "subtitle": "DOC-027 · approved direction, not runtime evidence",
+    "output": "deployment.architecture.html",
+    "quality_profile": "standard",
+    "feedback_links": false
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "browser",
+      "type": "external",
+      "label": "Browser",
+      "sublabel": "Public HTTPS"
+    },
+    {
+      "id": "proxy",
+      "type": "security",
+      "label": "TLS reverse proxy",
+      "sublabel": "DuckDNS / ACME candidate"
+    },
+    {
+      "id": "spa",
+      "type": "frontend",
+      "label": "React SPA",
+      "sublabel": "Same origin"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Node API",
+      "sublabel": "Private service"
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "Worker",
+      "sublabel": "No public endpoint"
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "MySQL 8.4",
+      "sublabel": "Persistent private service"
+    },
+    {
+      "id": "storage",
+      "type": "cloud",
+      "label": "Private storage",
+      "sublabel": "Durability required"
+    },
+    {
+      "id": "backup",
+      "type": "external",
+      "label": "Independent backups",
+      "sublabel": "Destination unverified"
+    }
+  ],
+  "connections": [
+    {
+      "id": "link-0",
+      "from": "browser",
+      "to": "proxy",
+      "label": "HTTPS"
+    },
+    {
+      "id": "link-1",
+      "from": "proxy",
+      "to": "spa",
+      "label": "Static assets"
+    },
+    {
+      "id": "link-2",
+      "from": "proxy",
+      "to": "api",
+      "label": "API requests"
+    },
+    {
+      "id": "link-3",
+      "from": "api",
+      "to": "db",
+      "label": "Transactions"
+    },
+    {
+      "id": "link-4",
+      "from": "db",
+      "to": "worker",
+      "label": "Durable jobs"
+    },
+    {
+      "id": "link-5",
+      "from": "worker",
+      "to": "storage",
+      "label": "Private objects"
+    },
+    {
+      "id": "link-6",
+      "from": "db",
+      "to": "backup",
+      "label": "Encrypted recovery"
+    },
+    {
+      "id": "link-7",
+      "from": "storage",
+      "to": "backup",
+      "label": "Retained objects"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Source and limitations",
+      "items": [
+        "DOC-027",
+        "Approved design projection; implementation and provider feasibility tracked separately."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Mudra — Guest recipient access",
+    "subtitle": "DOC-022 · approved direction, not runtime evidence",
+    "output": "recipient.architecture.html",
+    "quality_profile": "standard",
+    "feedback_links": false
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "link",
+      "type": "external",
+      "label": "Invitation link",
+      "sublabel": "Opaque token in fragment"
+    },
+    {
+      "id": "browser",
+      "type": "frontend",
+      "label": "Access screen",
+      "sublabel": "Scrub URL; explicit Continue"
+    },
+    {
+      "id": "exchange",
+      "type": "security",
+      "label": "Grant exchange",
+      "sublabel": "Digest, generation, expiry"
+    },
+    {
+      "id": "session",
+      "type": "security",
+      "label": "Guest session",
+      "sublabel": "Separate HttpOnly cookie"
+    },
+    {
+      "id": "policy",
+      "type": "security",
+      "label": "Resource policy",
+      "sublabel": "Role, state, scope, revocation"
+    },
+    {
+      "id": "content",
+      "type": "backend",
+      "label": "Protected content",
+      "sublabel": "Assigned values only"
+    }
+  ],
+  "connections": [
+    {
+      "id": "link-0",
+      "from": "link",
+      "to": "browser",
+      "label": "Open link"
+    },
+    {
+      "id": "link-1",
+      "from": "browser",
+      "to": "exchange",
+      "label": "Explicit POST"
+    },
+    {
+      "id": "link-2",
+      "from": "exchange",
+      "to": "session",
+      "label": "Valid grant only"
+    },
+    {
+      "id": "link-3",
+      "from": "session",
+      "to": "policy",
+      "label": "Each protected request"
+    },
+    {
+      "id": "link-4",
+      "from": "policy",
+      "to": "content",
+      "label": "Authorized projection"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Source and limitations",
+      "items": [
+        "DOC-022",
+        "Approved design projection; implementation and provider feasibility tracked separately."
+      ]
+    }
+  ]
+}
