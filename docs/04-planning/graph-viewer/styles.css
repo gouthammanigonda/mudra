@@ -25,3 +25,7 @@ button[aria-pressed=true]{border-color:var(--accent)}
 @media(max-width:900px){.workbench .workspace,.workbench .workspace.left-hidden,.workbench .workspace.right-hidden,.workbench .workspace.left-hidden.right-hidden{grid-template-columns:minmax(0,1fr)}#left-panel .toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}#graph{height:55vh;min-height:300px}#minimap{max-width:30%}}
 
 #groups{display:flex;gap:4px;flex-wrap:wrap}#groups:not(:empty){margin-bottom:6px}#groups button{font-size:11px;min-height:26px}body[data-theme=light] .hint,body[data-theme=light] #legend{color:var(--muted)}
+
+/* Hidden panels must not cause CSS grid auto-placement to shift visible panels. */
+@media(min-width:901px){#left-panel{grid-column:1;grid-row:1}#canvas-panel{grid-column:2;grid-row:1}#right-panel{grid-column:3;grid-row:1}}
+@media(max-width:900px){#left-panel,#canvas-panel,#right-panel{grid-column:1;grid-row:auto}}
