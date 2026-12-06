@@ -1,0 +1,230 @@
+.mudra-scope {
+  .mudra-type {
+    margin: 0;
+    font-family: var(--ui);
+    font-synthesis: none;
+    overflow-wrap: anywhere;
+  }
+
+  @each $role in hero, page-title, metric, section-title, card-title, body, long-reading, label,
+    supporting, metadata, eyebrow
+  {
+    .mudra-type--#{$role} {
+      font-size: var(--type-#{$role}-size);
+      line-height: var(--type-#{$role}-line-height);
+      font-weight: var(--type-#{$role}-weight);
+    }
+  }
+
+  .mudra-type--hero,
+  .mudra-type--page-title,
+  .mudra-type--metric {
+    font-family: var(--display);
+  }
+
+  .mudra-type--hero {
+    letter-spacing: -0.035em;
+  }
+
+  .mudra-type--page-title {
+    letter-spacing: -0.025em;
+  }
+
+  .mudra-type--metric {
+    letter-spacing: -0.04em;
+  }
+
+  .mudra-type--section-title {
+    letter-spacing: -0.015em;
+  }
+
+  .mudra-type--eyebrow {
+    letter-spacing: 0.08em;
+  }
+
+  .mudra-type--supporting,
+  .mudra-type--metadata {
+    color: var(--muted);
+  }
+
+  .mudra-icon {
+    flex: none;
+    vertical-align: middle;
+  }
+
+  .mudra-document-art {
+    display: block;
+    width: 100%;
+  }
+
+  .mudra-button {
+    --button-min: var(--control);
+    display: inline-grid;
+    place-items: center;
+    min-height: max(2rem, var(--button-min));
+    min-width: max(2rem, var(--button-min));
+    max-width: 100%;
+    padding: 0 var(--space-16);
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    font-weight: var(--type-label-weight);
+    line-height: 1.35;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .mudra-button--small {
+    --button-min: calc(var(--control) - 0.5rem);
+    padding-inline: var(--space-12);
+  }
+
+  .mudra-button--large {
+    --button-min: calc(var(--control) + 0.5rem);
+    padding-inline: var(--space-20);
+  }
+
+  .mudra-button-content,
+  .mudra-button-pending {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-8);
+    min-width: 0;
+  }
+
+  .mudra-button[data-pending='true'] .mudra-button-content {
+    visibility: hidden;
+  }
+
+  .mudra-button--primary {
+    background: var(--button-bg);
+    color: var(--button-fg);
+
+    &:not(:disabled):hover {
+      background: var(--primary-hover);
+    }
+
+    &:not(:disabled):active {
+      background: var(--primary-pressed);
+    }
+  }
+
+  .mudra-button--secondary,
+  .mudra-button--icon {
+    background: var(--surface);
+    color: var(--secondary);
+    border-color: var(--control-border);
+
+    &:not(:disabled):hover {
+      background: var(--secondary-hover);
+    }
+
+    &:not(:disabled):active {
+      background: var(--secondary-pressed);
+    }
+  }
+
+  .mudra-button--icon {
+    padding-inline: var(--space-8);
+  }
+
+  .mudra-button--tertiary {
+    background: transparent;
+    color: var(--text);
+    text-decoration: underline;
+
+    &:not(:disabled):hover {
+      background: var(--secondary-hover);
+    }
+
+    &:not(:disabled):active {
+      background: var(--secondary-pressed);
+    }
+  }
+
+  .mudra-button--destructive {
+    background: var(--surface);
+    color: var(--error);
+    border-color: var(--error);
+
+    &:not(:disabled):hover,
+    &:not(:disabled):active {
+      background: var(--error-tint);
+    }
+  }
+
+  .mudra-button:disabled {
+    cursor: default;
+  }
+
+  .mudra-button:disabled:not([data-pending='true']) {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px dashed var(--control-border);
+    text-decoration: none;
+  }
+
+  .mudra-spinner {
+    width: 0.875rem;
+    height: 0.875rem;
+    flex: none;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: mudra-spin 1s linear infinite;
+  }
+
+  .mudra-link {
+    color: var(--link-canvas);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+  }
+
+  .mudra-link--surface {
+    color: var(--link-surface);
+  }
+
+  .mudra-link .mudra-icon {
+    margin-inline-start: var(--space-4);
+  }
+
+  .mudra-link[aria-disabled='true'] {
+    color: var(--muted);
+    text-decoration: none;
+    cursor: default;
+  }
+}
+
+@keyframes mudra-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mudra-scope .mudra-spinner {
+    animation: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .mudra-scope {
+    @each $role in hero, page-title, metric {
+      .mudra-type--#{$role} {
+        font-size: var(--type-#{$role}-mobile-size);
+        line-height: var(--type-#{$role}-mobile-line-height);
+      }
+    }
+  }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .mudra-scope .mudra-button {
+    min-height: max(44px, var(--button-min));
+    min-width: max(44px, var(--button-min));
+  }
+}
