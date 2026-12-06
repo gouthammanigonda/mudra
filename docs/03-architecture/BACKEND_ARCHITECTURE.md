@@ -84,7 +84,7 @@ Authentication endpoint exceptions, upload streaming boundaries, webhook raw-bod
 |---|---|---|
 | Upload | Reserve bytes/file count, check current draft/access; after safe parse finalize accepted metadata and page count under lock; release reservation on failure | Stream to private quarantine/staging; validate format, safe parse, page count and actual size; cleanup abandoned objects. Concurrent uploads cannot exceed 25,000,000 bytes, 10 files, 50 pages. |
 | Draft save | Check owner/draft and expected revision, validate references and fields, persist next revision and safe event | No PDF mutation; stale revision rejected, no last-write-wins |
-| Activate | Revalidate exact saved revision, complete uploads, recipient/field/overlap/title rules; freeze configuration, set Awaiting signatures, create invitation records and durable jobs | Worker delivers emails; failure does not roll back activation. Self-only Step 4 no self-invitation. |
+| Activate | Revalidate exact saved revision, complete uploads, recipient/field/title rules (manual overlap advisory only; CR-001); freeze configuration, set Awaiting signatures, create invitation records and durable jobs | Worker delivers emails; failure does not roll back activation. Self-only Step 4 no self-invitation. |
 | Signer autosave | Check assigned fields, access, active state/deadline, expected revision and not submitted; persist own values only | No other recipient values in response |
 | Submit | Lock document then relevant recipient; check current time/state, immutable configuration and latest values; validate and lock once; record event; update progress; last required signer sets Finalizing and durable job atomically | Return confirmed status after commit; worker finalizes. Viewers excluded. Identical duplicate returns existing success, conflicting repeat rejected. |
 | Cancel / expire | Compete with submit on same locked document state; first eligible committed transition wins, strictly before deadline for submit. Revoke unfinished access; queue cancellation notifications when required | No cancellation or expiry after Finalizing; expiry guard checked on request even if sweeper delayed |
@@ -177,3 +177,6 @@ Approval authorizes backend architecture direction only. Proposed retry delays a
 ## Batch 04 approval
 
 Owner approved BE-01–07 without changes, exact v0.1 at `f584daa27de92746f58dcabc88f762dbe81f224d`, 2026-12-01 IST. [ADR-024–030](decisions/ADR-024-030-backend-architecture.md) recorded. Detailed contracts and conditional feasibility remain pending.
+
+## CR-001 — Owner-approved overlap amendment (2026-12-06 IST)
+Do not reject otherwise-valid activation for manual overlap; preserve authorization, frozen revisions, required marks and bounds. Finalizer renders every submitted value in stable order from immutable configuration, independent of submission or retry order; verify representative overlaps and unchanged original pages before publication.

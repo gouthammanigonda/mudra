@@ -38,3 +38,7 @@ Revision v0.1; Approved; owner; 2026-12-01 IST. Decision: Native PDF coordinates
 ## ADR-051 — CON-07
 
 Revision v0.1; Approved; owner; 2026-12-01 IST. Decision: Staged publication, reference-safe cleanup, purge fencing and seven-day failed-finalization notice. Rationale and consequences: DOC-018 section 7; implementation and verification remain required.
+
+
+## CR-001 — Owner-approved overlap amendment (2026-12-06 IST)
+ADR-047/050/051 clarification: approved CR-001 replaces manual overlap as an activation blocker with advisory detection; native geometry, validation of all other invariants, deterministic immutable final layering and verified publication remain binding. See [CR-001](../../01-product/BUSINESS_RULES.md#cr-001). No new schema or provider decision.

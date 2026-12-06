@@ -11,8 +11,8 @@
 | DOC-005 | [Task & Approval Protocol](00-governance/TASK_APPROVAL_PROTOCOL.md) | Approved |
 | DOC-006 | [Product Vision](01-product/PRODUCT_VISION.md) | Approved |
 | DOC-007 | [Feature Catalog](01-product/FEATURE_CATALOG.md) | Approved |
-| DOC-008 | [Business Rules](01-product/BUSINESS_RULES.md) | Approved |
-| DOC-009 | [Product Requirements & Acceptance](01-product/PRD.md) | Approved |
+| DOC-008 | [Business Rules](01-product/BUSINESS_RULES.md) | Approved v0.12 (CR-001) |
+| DOC-009 | [Product Requirements & Acceptance](01-product/PRD.md) | Approved v0.3 (CR-001) |
 | DOC-010 | [User Flows and Sitemap](02-design/USER_FLOWS_AND_SITEMAP.md) | Approved |
 | DOC-011 | [Wireframes](02-design/WIREFRAMES.md) | Approved |
 | DOC-012 | [Design System & Visual Identity](02-design/DESIGN_SYSTEM.md) | Approved v0.21 — G2 |
@@ -55,3 +55,5 @@ Additional product, design, architecture, quality and release documents will be 
 [Machine-readable OpenAPI proposal](03-architecture/openapi.json) — 46 operations, independently standards-validated; semantic verification required before each implementation.
 
 [Feasibility evidence](03-architecture/FEASIBILITY_EVIDENCE.md) · [Isolated pre-G3 CI](../.github/workflows/pre-g3-feasibility.yml)
+
+[CR-001 — approved overlap policy](01-product/BUSINESS_RULES.md#cr-001).

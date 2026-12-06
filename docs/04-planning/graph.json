@@ -1691,6 +1691,13 @@
       "title": "Implementation authorization",
       "path": "docs/03-architecture/ARCHITECTURE_READINESS.md",
       "anchor": "g3-final"
+    },
+    {
+      "id": "CR-001",
+      "type": "decision",
+      "title": "Manual field overlap advisory policy",
+      "path": "docs/01-product/BUSINESS_RULES.md",
+      "anchor": "cr-001"
     }
   ],
   "edges": [
@@ -7512,6 +7519,51 @@
     {
       "from": "G3-F",
       "to": "DOC-028",
+      "type": "relates_to"
+    },
+    {
+      "from": "WP-0103",
+      "to": "CR-001",
+      "type": "contains"
+    },
+    {
+      "from": "CR-001",
+      "to": "REQ-007",
+      "type": "relates_to"
+    },
+    {
+      "from": "CR-001",
+      "to": "REQ-009",
+      "type": "relates_to"
+    },
+    {
+      "from": "CR-001",
+      "to": "REQ-019",
+      "type": "relates_to"
+    },
+    {
+      "from": "CR-001",
+      "to": "DOC-009",
+      "type": "relates_to"
+    },
+    {
+      "from": "CR-001",
+      "to": "WP-0404",
+      "type": "relates_to"
+    },
+    {
+      "from": "CR-001",
+      "to": "WP-0405",
+      "type": "relates_to"
+    },
+    {
+      "from": "CR-001",
+      "to": "WP-0406",
+      "type": "relates_to"
+    },
+    {
+      "from": "CR-001",
+      "to": "ADR-050",
       "type": "relates_to"
     }
   ]

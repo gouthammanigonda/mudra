@@ -30,7 +30,7 @@ VAL-06: Close WP-0302 for documented contract direction only after approval; car
 | 004 | uploads/reservations | staging and unsafe PDF, aggregate limits |
 | 005 | draft/reorder/remove | stale writes, confirmation, session history |
 | 006 | recipient configuration | unique verified address, role and removal |
-| 007 | fields/geometry | eight types, overlap, assignment and fixture bounds |
+| 007 | fields/geometry | eight types, advisory manual overlap, assignment and fixture bounds |
 | 008 | AI runs | provider, consent, candidate validity and stale scan |
 | 009 | activate | atomic immutable snapshot and validation |
 | 010 | signing workspace | navigation and progress |

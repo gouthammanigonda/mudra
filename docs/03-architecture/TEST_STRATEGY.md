@@ -29,3 +29,7 @@ Reference-only evidence: [feasibility experiments](FEASIBILITY_EVIDENCE.md). The
 
 ## Conditional G3 transition
 Owner-approved DOC-028 v0.4 checkpoint assignments supersede historical pre-G3 timing, not verification requirements. See [G3 final approval](ARCHITECTURE_READINESS.md#g3-final). Full acceptance and release gates remain mandatory.
+
+
+## CR-001 — Owner-approved overlap amendment (2026-12-06 IST)
+WP-0404/0405/0406 acceptance must exercise partial/full overlap, same/different signer, touching edges, unchanged bounds/role/required validation, autosave/reload and otherwise-valid activation, keyboard and next/previous access, final rendering repeatability and all submitted values. WP-0407 retains rejection of duplicate/overlapping AI candidates. Geometry detector test does not establish policy acceptance. No tests executed by this amendment.

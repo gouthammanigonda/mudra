@@ -13,10 +13,11 @@ test('point and rectangle roundtrips across four orthogonal rotations', () => {
     expect(point.y).toBeCloseTo(30);
   }
 });
-test('touching boundaries allowed; positive overlap blocked; no hidden clamp', () => {
+test('detects positive overlap including complete overlap; touching edges excluded; bounds unchanged', () => {
   const rect = { x: 0, y: 0, width: 10, height: 10 };
   expect(overlaps(rect, { ...rect, x: 10 })).toBe(false);
   expect(overlaps(rect, { ...rect, x: 9 })).toBe(true);
+  expect(overlaps(rect, rect)).toBe(true);
   expect(containsRect(rect, rect)).toBe(true);
   expect(containsRect(rect, { ...rect, x: -1 })).toBe(false);
   expect(() => invertAffine([0,0,0,0,0,0])).toThrow();
