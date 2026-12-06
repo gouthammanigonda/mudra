@@ -10,12 +10,14 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: mudra-graph-pages
-  cancel-in-progress: false
+  # PR checks must not block the serialized main Pages publication.
+  group: ${{ github.event_name == 'pull_request' && format('mudra-graph-pr-{0}', github.event.pull_request.number) || 'mudra-graph-pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   build:
     if: github.event.repository.visibility == 'public' && github.repository == 'gouthammanigonda/mudra'
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -59,6 +61,7 @@ jobs:
       - name: Project source metadata
         run: python3 docs/04-planning/graph-viewer/node-metadata.py docs/04-planning/graph.json _graph_site/node-meta.json
       - name: Browser regression checks
+        timeout-minutes: 6
         run: |
           mkdir -p "$RUNNER_TEMP/graph-browser"
           printf '%s\n' '{"name":"mudra-graph-browser","version":"1.0.0","private":true,"dependencies":{"playwright":"1.58.2"}}' > "$RUNNER_TEMP/graph-browser/package.json"

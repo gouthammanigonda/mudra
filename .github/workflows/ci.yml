@@ -78,6 +78,7 @@ jobs:
           pnpm --filter @mudra/server exec tsx tests/integration/recovery-request.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/recovery-capacity.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/recovery-http.smoke.ts
+          pnpm --filter @mudra/server exec tsx tests/integration/account-csrf.smoke.ts
       - name: Independently validate API specifications
         run: |
           python3 -m venv /tmp/mudra-contracts
