@@ -93,6 +93,10 @@ export function createRecoveryBridge(config: RecoveryConfig) {
       acquired = Number(rows[0]?.acquired) === 1;
       if (!acquired) throw new Error('Recovery operation busy');
       return await work();
+    } catch (error) {
+      // An ambiguous acquisition must never return a possibly lock-holding session to the pool.
+      if (!acquired) discard = true;
+      throw error;
     } finally {
       if (acquired) {
         try {
