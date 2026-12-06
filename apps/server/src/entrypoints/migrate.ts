@@ -7,7 +7,10 @@ const logger = pino();
 const db = createDatabase(loadConfig());
 try {
   const results = await migrateDatabase(db);
-  logger.info({ applied: results.filter((entry) => entry.status === 'Success').length }, 'Migration command completed');
+  logger.info(
+    { applied: results.filter((entry) => entry.status === 'Success').length },
+    'Migration command completed',
+  );
 } catch {
   logger.error('Database migration failed');
   process.exitCode = 1;

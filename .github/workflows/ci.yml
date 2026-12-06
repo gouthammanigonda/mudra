@@ -28,22 +28,6 @@ jobs:
         with:
           node-version: '24'
       - run: npm install --global pnpm@10.11.0
-      - name: Resolve supported ESLint and TypeScript ESLint pins
-        run: |
-          node --input-type=module <<'NODE'
-          import { execFileSync } from 'node:child_process';
-          import { readFileSync, writeFileSync } from 'node:fs';
-          const query = (spec, field) => JSON.parse(execFileSync('npm', ['view', spec, field, '--json'], {encoding:'utf8'}));
-          const latest = (v) => Array.isArray(v) ? v.at(-1) : v;
-          const p=JSON.parse(readFileSync('package.json','utf8'));
-          for (const [name,spec] of [['eslint','eslint@10'],['@eslint/js','@eslint/js@10'],['typescript-eslint','typescript-eslint@latest']]) {
-            const version=latest(query(spec,'version'));
-            if(typeof version!=='string'||!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('No stable pin for '+name);
-            console.log(name+' '+version);
-            p.devDependencies[name]=version;
-          }
-          writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');
-          NODE
       - name: Resolve candidate lock
         run: pnpm install --no-frozen-lockfile --strict-peer-dependencies
       - name: Verify frozen candidate
