@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { log } from 'node:console';
 
 const directory = new URL('../public/font-licenses/', import.meta.url);
 mkdirSync(directory, { recursive: true });
@@ -14,5 +15,5 @@ for (const family of ['inter', 'archivo-black']) {
   writeFileSync(new URL(`${family}.txt`, directory), license);
   const digest = createHash('sha256').update(license).digest('hex');
   // Package metadata and public license text only.
-  console.log(`FONT_LICENSE ${manifest.name}@${manifest.version} ${manifest.license} ${digest}`);
+  log(`FONT_LICENSE ${manifest.name}@${manifest.version} ${manifest.license} ${digest}`);
 }

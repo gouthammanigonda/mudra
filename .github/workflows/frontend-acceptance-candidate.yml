@@ -50,7 +50,7 @@ jobs:
           node --input-type=module <<'JS'
           import {readFileSync} from 'node:fs';
           import {createHash} from 'node:crypto';
-          const paths=['apps/web/package.json','pnpm-lock.yaml','apps/web/.storybook/main.ts','apps/web/.storybook/preview.ts','apps/web/src/shared/styles/fonts.ts','apps/web/scripts/font-licenses.mjs','apps/web/src/shared/ui/specimens/CoreSpecimens.tsx','apps/web/src/shared/ui/specimens/specimens.scss','apps/web/src/shared/ui/specimens/Core.stories.tsx','apps/web/src/shared/ui/specimens/Portal.stories.tsx','apps/web/playwright.config.ts','apps/web/tests/browser/core.spec.ts','apps/web/src/main.tsx'];
+          const paths=['apps/web/package.json','pnpm-lock.yaml','apps/web/tsconfig.json','apps/web/vitest.config.ts','apps/web/.storybook/main.ts','apps/web/.storybook/preview.ts','apps/web/src/shared/styles/fonts.ts','apps/web/scripts/font-licenses.mjs','apps/web/src/shared/ui/specimens/CoreSpecimens.tsx','apps/web/src/shared/ui/specimens/specimens.scss','apps/web/src/shared/ui/specimens/Core.stories.tsx','apps/web/src/shared/ui/specimens/Portal.stories.tsx','apps/web/playwright.config.ts','apps/web/tests/browser/core.spec.ts','apps/web/src/main.tsx'];
           for(const p of paths){
             const data=readFileSync(p,'utf8');
             console.log('MUDRA_FILE_BEGIN '+p);
