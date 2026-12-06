@@ -28,7 +28,7 @@ const registration = credentials.extend({
   password: z.string().min(12).max(128),
 });
 
-type AuthAction = 'sign-up/email' | 'sign-in/email' | 'sign-out' | 'get-session';
+export type AuthAction = 'sign-up/email' | 'sign-in/email' | 'sign-out' | 'get-session';
 interface BoundaryConfig {
   auth: ReturnType<typeof createIdentity>;
   database: Pool;
@@ -158,6 +158,7 @@ export function createIdentityBoundary(config: BoundaryConfig) {
         );
       }
       const result = z.object({ user: userProjection }).parse(payload);
+      if (action === 'sign-in/email') await decision.releaseOnSuccess?.();
       return json(200, { user: result.user }, cookies);
     } catch {
       return failure(503, 'TEMPORARY_UNAVAILABLE');

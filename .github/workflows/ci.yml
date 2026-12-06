@@ -67,6 +67,7 @@ jobs:
           pnpm --filter @mudra/server exec tsx tests/integration/identity-core.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/rate-limit.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/identity-boundary.smoke.ts
+          pnpm --filter @mudra/server exec tsx tests/integration/login-admission.smoke.ts
       - run: python3 scripts/test_markdown_paths.py
       - run: python3 scripts/generate_graph.py --check
       - run: python3 scripts/test_graph.py
