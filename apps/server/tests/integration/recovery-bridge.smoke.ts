@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { createPool } from 'mysql2/promise';
+import { createPool as createLockPool } from 'mysql2';
 import { loadConfig } from '../../src/app/config.js';
 import { createIdentity } from '../../src/domains/identity/identity.js';
 import { createRecoveryBridge } from '../../src/domains/identity/recovery-bridge.js';
@@ -18,7 +19,7 @@ const options = {
   connectionLimit: 8,
 };
 const database = createPool(options);
-const locks = createPool({ ...options, connectionLimit: 4 });
+const locks = createLockPool({ ...options, connectionLimit: 4 });
 const origin = 'https://mudra.example.invalid';
 const secret = randomBytes(32).toString('hex');
 const gateKey = randomBytes(32);
@@ -88,6 +89,8 @@ try {
     'Recovery bridge: actual library reissue, one-time claim, reset revocation and new issue passed',
   );
 } finally {
-  await locks.end();
+  await new Promise<void>((resolve, reject) =>
+    locks.end((error) => (error ? reject(error) : resolve())),
+  );
   await database.end();
 }

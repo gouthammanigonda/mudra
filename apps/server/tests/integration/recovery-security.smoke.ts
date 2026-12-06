@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
 import { createPool, type RowDataPacket } from 'mysql2/promise';
+import { createPool as createLockPool } from 'mysql2';
 import { loadConfig } from '../../src/app/config.js';
 import { createIdentity } from '../../src/domains/identity/identity.js';
 import { createIdentityBoundary } from '../../src/domains/identity/http-boundary.js';
@@ -21,7 +22,7 @@ const options = {
   connectionLimit: 8,
 };
 const database = createPool(options);
-const locks = createPool({ ...options, connectionLimit: 4 });
+const locks = createLockPool({ ...options, connectionLimit: 4 });
 const origin = 'https://mudra.example.invalid';
 const secret = randomBytes(32).toString('hex');
 const gateKey = randomBytes(32);
@@ -112,7 +113,7 @@ try {
   assert.equal((await post('sign-in/email', { email, password })).status, 200);
 
   // Exercise real MySQL lock contention and release. This is NOT a mid-operation lock-loss proof.
-  const lock = await locks.getConnection();
+  const lock = await locks.promise().getConnection();
   const name = createHash('sha256')
     .update('mudra-identity-recovery:' + user)
     .digest('hex');
@@ -131,6 +132,8 @@ try {
     'Recovery security: cross-account, raw-route denial, gate expiry and lock contention passed',
   );
 } finally {
-  await locks.end();
+  await new Promise<void>((resolve, reject) =>
+    locks.end((error) => (error ? reject(error) : resolve())),
+  );
   await database.end();
 }
