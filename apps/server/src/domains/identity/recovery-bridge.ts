@@ -6,6 +6,7 @@ import type { Pool as LockPool, PoolConnection as RawConnection } from 'mysql2';
 import { Kysely, MysqlDialect } from 'kysely';
 import {
   createIdentityTokenGate,
+  tokenGateClock,
   type IdentityTokenPurpose,
   type TokenGateConnection,
 } from './token-gate.js';
@@ -158,6 +159,41 @@ export function createRecoveryBridge(config: RecoveryConfig) {
     return { email: rows[0].email as string, verified: Boolean(rows[0].emailVerified) };
   }
 
+  // Read only expiry metadata from the pinned library's token representation.
+  // This is not token authentication: Better Auth still verifies the token at consumption.
+  async function libraryDeadline(
+    connection: TokenGateConnection,
+    userId: string,
+    purpose: IdentityTokenPurpose,
+    token: string,
+  ): Promise<number> {
+    if (purpose === 'VERIFY_EMAIL') {
+      const parts = token.split('.');
+      if (parts.length !== 3 || !parts[1]) throw new Error('Invalid library verification format');
+      const payload: unknown = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+      if (
+        !payload ||
+        typeof payload !== 'object' ||
+        !('exp' in payload) ||
+        typeof payload.exp !== 'number' ||
+        !Number.isSafeInteger(payload.exp * 1000)
+      ) {
+        throw new Error('Invalid library verification expiry');
+      }
+      return payload.exp * 1000;
+    }
+    // Pinned Better Auth 1.7.29 reset record shape; fail closed if a library upgrade changes it.
+    const [rows] = await connection.execute<RowDataPacket[]>(
+      "SELECT TIMESTAMPDIFF(MICROSECOND, '1970-01-01 00:00:00', expiresAt) DIV 1000 AS expiry_ms FROM verification WHERE identifier = ? AND BINARY identifier = BINARY ? AND BINARY value = BINARY ?",
+      ['reset-password:' + token, 'reset-password:' + token, userId],
+    );
+    const value = Number(rows[0]?.expiry_ms);
+    if (rows.length !== 1 || !Number.isSafeInteger(value) || value <= 0) {
+      throw new Error('Library reset expiry unavailable');
+    }
+    return value;
+  }
+
   function post(auth: ReturnType<typeof makeAuth>, path: string, body: object, cookie?: string) {
     return auth.handler(
       new Request(config.origin + '/api/auth/' + path, {
@@ -184,6 +220,7 @@ export function createRecoveryBridge(config: RecoveryConfig) {
         if (purpose === 'VERIFY_EMAIL' && current.verified) return null;
         const auth = makeAuth(db);
         const context: Capture = { userId, purpose };
+        const startedAt = await tokenGateClock(connection);
         const response = await captures.run(context, () =>
           purpose === 'VERIFY_EMAIL'
             ? post(auth, 'send-verification-email', { email: current.email }, cookie)
@@ -193,7 +230,12 @@ export function createRecoveryBridge(config: RecoveryConfig) {
               }),
         );
         if (!response.ok || !context.token) return null;
-        const issued = await gate.issue(userId, purpose, context.token, connection);
+        const libraryExpiry = await libraryDeadline(connection, userId, purpose, context.token);
+        const deadline = Math.min(
+          libraryExpiry,
+          startedAt + (purpose === 'VERIFY_EMAIL' ? 86400000 : 1800000),
+        );
+        const issued = await gate.issue(userId, purpose, context.token, connection, deadline);
         return issued ? context.token : null;
       });
     },

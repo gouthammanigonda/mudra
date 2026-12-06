@@ -6,6 +6,20 @@ export type TokenGateConnection = Pick<
   'execute' | 'beginTransaction' | 'commit' | 'rollback'
 >;
 
+// Database UTC clock, independent of Node and the session time zone.
+export async function tokenGateClock(connection: Pick<TokenGateConnection, 'execute'>) {
+  const [rows] = await connection.execute<RowDataPacket[]>(
+    "SELECT TIMESTAMPDIFF(MICROSECOND, '1970-01-01 00:00:00', UTC_TIMESTAMP(3)) DIV 1000 AS now_ms",
+  );
+  const value = Number(rows[0]?.now_ms);
+  if (!Number.isSafeInteger(value) || value <= 0) throw new Error('Invalid token clock');
+  return value;
+}
+
+function utcSqlDate(ms: number) {
+  return new Date(ms).toISOString().slice(0, 23).replace('T', ' ');
+}
+
 export type IdentityTokenPurpose = 'VERIFY_EMAIL' | 'RESET_PASSWORD';
 
 // Internal gate only. Callers must obtain user ID/token from trusted library callbacks.
@@ -45,6 +59,7 @@ export function createIdentityTokenGate(pool: Pool, key: Buffer) {
       purpose: IdentityTokenPurpose,
       token: string,
       pinned?: TokenGateConnection,
+      deadlineMs?: number,
     ): Promise<boolean> {
       const fingerprint = digest(purpose, token);
       const seconds = purpose === 'VERIFY_EMAIL' ? 86400 : 1800;
@@ -69,21 +84,31 @@ export function createIdentityTokenGate(pool: Pool, key: Buffer) {
           await connection.commit();
           return false;
         }
+        const now = await tokenGateClock(connection);
+        if (deadlineMs !== undefined && !Number.isSafeInteger(deadlineMs)) {
+          throw new Error('Invalid token deadline');
+        }
+        const expires = Math.min(now + seconds * 1000, deadlineMs ?? Infinity);
+        if (expires <= now) {
+          await connection.commit();
+          return false;
+        }
+        const issuedAt = utcSqlDate(now);
+        const expiresAt = utcSqlDate(expires);
         // Do not use an upsert: a unique digest collision must never update another user's row.
         if (rows.length === 1) {
           await connection.execute(
             `UPDATE identity_token_gate
-             SET token_digest = ?, issued_at = UTC_TIMESTAMP(3),
-                 expires_at = TIMESTAMPADD(SECOND, ?, UTC_TIMESTAMP(3)), consumed_at = NULL
+             SET token_digest = ?, issued_at = ?, expires_at = ?, consumed_at = NULL
              WHERE user_id = ? AND purpose = ?`,
-            [fingerprint, seconds, userId, purpose],
+            [fingerprint, issuedAt, expiresAt, userId, purpose],
           );
         } else {
           await connection.execute(
             `INSERT INTO identity_token_gate
                (user_id, purpose, token_digest, issued_at, expires_at, consumed_at)
-             VALUES (?, ?, ?, UTC_TIMESTAMP(3), TIMESTAMPADD(SECOND, ?, UTC_TIMESTAMP(3)), NULL)`,
-            [userId, purpose, fingerprint, seconds],
+             VALUES (?, ?, ?, ?, ?, NULL)`,
+            [userId, purpose, fingerprint, issuedAt, expiresAt],
           );
         }
         await connection.commit();
