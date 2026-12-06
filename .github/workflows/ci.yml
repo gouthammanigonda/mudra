@@ -56,3 +56,10 @@ jobs:
           pnpm --filter @mudra/server exec tsx tests/integration/migrations.smoke.ts
       - run: python3 scripts/test_markdown_paths.py
       - run: python3 scripts/validate_graph.py
+      - name: Report locked dependency advisories (all severities)
+        run: pnpm audit --json > "$RUNNER_TEMP/mudra-audit.json"
+        continue-on-error: true
+      - name: Inspect audit report and enforce high severity gate
+        run: |
+          node scripts/check-dependency-audit.mjs "$RUNNER_TEMP/mudra-audit.json"
+          # The report parser itself enforces the severity gate without a second registry request.

@@ -16,7 +16,8 @@
     "dev:web": "pnpm --filter @mudra/web dev",
     "dev:api": "pnpm --filter @mudra/server dev",
     "dev:worker": "pnpm --filter @mudra/server worker",
-    "test:boundaries": "node --test scripts/module-boundaries.test.mjs"
+    "test:boundaries": "node --test scripts/module-boundaries.test.mjs",
+    "audit:dependencies": "pnpm audit --audit-level high"
   },
   "devDependencies": {
     "@eslint/js": "9.28.0",
