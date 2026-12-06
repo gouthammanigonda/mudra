@@ -312,3 +312,6 @@ CR-002 v0.1 RCV-01–03 approved by product owner (2026-12-07 IST, 2026-12-06 21
 
 ## WP-0402 — CR-002 token gate integration — 2026-12-07 IST
 [Main CI #45](https://github.com/gouthammanigonda/mudra/actions/runs/47704673281) passed governing-document reconciliation. [Candidate CI #47](https://github.com/gouthammanigonda/mudra/actions/runs/47704787838) at `f379716c74ab4538a54f61ab9962118889d4313a` passed real MySQL migration, repeat-run, reissue, concurrent claim, replay, account/purpose isolation, cross-account digest collision rejection, expiration and restart checks, full CI and zero audit advisories. Integrated exact formatted files onto `3d53467fbc01c69efa8f5d94fb23c9cd9772be1e`. Main CI pending. Standalone gate only; actual Better Auth callback integration, verified issuance order, expiry alignment, crash outcomes, email delivery, raw-route bypass and remaining F-01/F-02 checks open. No public activation or paid resources.
+
+## Graph node refinement — 2026-12-07 IST
+Owner approved DOC-003 v0.5 GV-01–08; isolated branch docs/graph-node-refinement from main 77622e8f641069b9d72000c91f6f143114125b85. Candidate renderer, source metadata projection and regression assertions committed; exact-head CI and visual review pending. No application or canonical product design changes.

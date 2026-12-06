@@ -21,3 +21,6 @@ Owner requested compact text and denser UI on 2026-12-07 IST. Explorer chrome us
 
 ## Approved workspace revision (2026-12-07 IST)
 Owner selected workspace and UI-01–05, UI-07–10, UI-14–15; Graphite default. Panel width sliders provide keyboard resizing; minimap pans on click. Focus direction is explicit. Grouped layout uses containment ancestors, not inferred dependencies. Status projection reads explicit canonical status lines only; unmatched records remain Unknown. Compact Archify chrome is applied after rendering and tested on the staged output. Browser validation pending. No application or canonical HTML changes.
+
+## Node and edge refinement (DOC-003 v0.5)
+GV-01–08 approved 2026-12-07 IST. Type-tinted nodes, separate status glyphs, curved Cytoscape edges with contextual labels, 250ms source-backed hover preview, temporary connection highlighting, grouped domain bounds and zoom-dependent labels. Source metadata is optional; omitted when not explicitly extractable. Existing inspector remains the keyboard/touch selection path. No graph semantic changes. CI and visual inspection pending.

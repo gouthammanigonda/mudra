@@ -3,9 +3,9 @@
 > **Canonical visual references (owner direction, 2026-12-01 IST):** [Design system HTML](../../design-reference/design-system.html) · [All 26 screens — revision 02](../../design-reference/index.html). These two Git-tracked HTML files are the sole current visual source of truth. Approved requirements, business rules, permissions and screen/flow specifications still govern behavior; prototypes do not override them. Historical design-tool artifacts and source-archive copies are not alternative authorities.
 
 - ID: DOC-003
-- Version: 0.4
+- Version: 0.5
 - Status: Approved
-- Approval: Owner approved Graphite workspace and UI-01–05, UI-07–10, UI-14–15 on 2026-12-07 IST; v0.4 records direction, validation pending. Owner approved hybrid viewer direction GRAPH-08–10 on 2026-12-07 IST (2026-12-06 UTC); v0.3 records that direction. GRAPH-01–07 approved v0.2 on 2026-12-06 IST.
+- Approval: Owner approved GV-01–08 (curved edges, existing workspace retained) on 2026-12-07 IST (2026-12-06 21:42 UTC); v0.5 records approved direction, implementation validation pending. Owner approved Graphite workspace and UI-01–05, UI-07–10, UI-14–15 on 2026-12-07 IST; v0.4 records direction, validation pending. Owner approved hybrid viewer direction GRAPH-08–10 on 2026-12-07 IST (2026-12-06 UTC); v0.3 records that direction. GRAPH-01–07 approved v0.2 on 2026-12-06 IST.
 - Governing documents: DOC-001 v0.1 and DOC-002 v0.1 (approved)
 
 ## 1. Purpose
@@ -128,3 +128,6 @@ Use clear English, concise Markdown, relative links, fenced examples and Mermaid
 
 ## 11. Current boundaries
 Graph automation direction GRAPH-01–07 and hybrid visualization direction GRAPH-08–10 are approved; actual execution and deployment evidence are recorded separately. Graph examples are illustrative only. Product scope and release gates are unchanged.
+
+## 12. Node and edge visual refinement (GV-01–08)
+Owner-approved: type-tinted rounded nodes with compact icons and text; smooth curved Bézier edges in every Cytoscape view; contextual relationship labels and prominent arrows; delayed source-backed hover cards and keyboard/touch alternatives; temporary connection highlighting restored on exit; labeled domain boundaries; status glyphs independent of type color; zoom-dependent identifiers and titles. Preserve existing workspace, graph semantics, canonical product design, and application dependencies. Omit unavailable source metadata rather than fabricate it. Validate browser interactions and visual quality before publication.
