@@ -15,7 +15,8 @@
     "format:check": "prettier --check apps packages",
     "dev:web": "pnpm --filter @mudra/web dev",
     "dev:api": "pnpm --filter @mudra/server dev",
-    "dev:worker": "pnpm --filter @mudra/server worker"
+    "dev:worker": "pnpm --filter @mudra/server worker",
+    "test:boundaries": "node --test scripts/module-boundaries.test.mjs"
   },
   "devDependencies": {
     "@eslint/js": "9.28.0",

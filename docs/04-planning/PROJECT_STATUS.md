@@ -18,8 +18,8 @@
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
-- Current: WP-0401 batch 04 — shared package CI run #6 passed; CR-001 approved warning-only overlap policy recorded; amendment CI pending.
-- Next: verify CR-001 CI; finish module boundaries and foundation acceptance, then WP-0402.
+- Current: WP-0401 batch 05 — CR-001 CI run #7 passed; module import rule and regression tests committed; new CI pending.
+- Next: verify module boundary CI; dependency support/security review, formatting and foundation acceptance.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -251,3 +251,5 @@ Run #5 (47625008055) succeeded using frozen lockfile. Added contracts (health/er
 
 ## CR-001 — Owner-approved overlap amendment (2026-12-06 IST)
 Owner approved Option B against 70a59174b9876aa0d8cb43deae93da6bed04c3fc. DOC-008 v0.12, DOC-009 v0.3; affected wireframe, API, consistency, physical schema prose, testing and ADR clarifications reconciled. Canonical HTML edits limited to overlap copy/severity and review checklist copy; no layout or palette changes. Geometry detector unchanged, test label corrected and complete overlap detection asserted. Run #6 47625284198 passed before amendment; no new test claim. G0–G3 remain approved as before, amendment limited to affected requirements.
+## WP-0401 batch 05 — module boundaries
+Run #7 (47631000028) succeeded at 6a1be673a1f99bb8d35326978ebf1bb859978e48. Added ESLint local rule for relative cross-workspace imports, approved package entry points, frontend reverse/cross-feature imports and backend cross-domain private imports; added Node rule tests and actual ESLint integration test, enabled in CI. No external dependencies added. Static literal import/export/require coverage only; computed imports, future aliases, circular dependencies and transitive package purity need further verification as modules evolve. No new tests claimed passed until CI. CR-001 remains binding.
