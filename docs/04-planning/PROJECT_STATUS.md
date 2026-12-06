@@ -18,8 +18,8 @@
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
-- Current: WP-0401 batch 05 — module boundary CI run #8 passed; dependency advisory reporting and high/critical gate committed; audit execution pending.
-- Next: inspect locked dependency audit, remediate findings and unsupported tooling, enforce formatting and complete foundation acceptance.
+- Current: WP-0401 dependency remediation — DEP-01–04 approved; candidate CI #17 passed with zero reported advisories. Main integration verification pending.
+- Next: verify final frozen CI on main, close WP-0401, then begin WP-0402.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -259,3 +259,6 @@ Run #8 (47631344501) passed all checks at b947f9935d0e50124a1229809cf5474b14da36
 
 ## Graph automation — 2026-12-06 IST
 Owner approved DOC-003 v0.2, GRAPH-01–07 against 9ea5fd65846f673d9661dda3d85d7651bc6e7400. Migrated existing graph declarations into Markdown, generated deterministic graph, added structural validation, regression tests, explorer and public-only Pages workflow. CI and Pages deployment evidence pending; no product scope change. WP-0401 batch 05 dependency review remains the next foundation task.
+
+## WP-0401 dependency remediation — 2026-12-07 IST
+Owner approved proposal v0.1 DEP-01–04 on 2026-12-06 IST against main `51837880aca0235e2dccdb12f09d76cbf4ff96af`. Candidate [run #17](https://github.com/gouthammanigonda/mudra/actions/runs/47686347426) at `612fc9874180f510578f17c03f8c576e77e46128` passed strict-peer installation, frozen install, formatting, typecheck, lint, module boundaries, unit tests, builds, MySQL connectivity/migration smoke and documentation checks. Audit reported zero advisories at every severity. Resolved ESLint 10.16.0, @eslint/js 10.0.1, typescript-eslint 8.74.0, Vite 6.4.5, Vitest 4.1.12, Kysely 0.28.17, mysql2 3.23.1 and Zod 4.6.6. Candidate lockfile runner SHA-256 `b8b96d3b0111534327cb9bf101a092fdbf69f6b34f746b4320981f65ac257c30`. Main integration restores frozen-only CI and adds formatting enforcement; main CI not yet verified. No feature acceptance, paid provisioning or release approval implied.

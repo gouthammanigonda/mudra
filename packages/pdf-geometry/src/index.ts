@@ -21,14 +21,27 @@ export function invertAffine(matrix: Affine): Affine {
   const [a, b, c, d, e, f] = matrix;
   const determinant = a * d - b * c;
   if (!Number.isFinite(determinant) || determinant === 0) throw new Error('Singular transform');
-  const inverse: Affine = [d / determinant, -b / determinant, -c / determinant, a / determinant,
-    (c * f - d * e) / determinant, (b * e - a * f) / determinant];
+  const inverse: Affine = [
+    d / determinant,
+    -b / determinant,
+    -c / determinant,
+    a / determinant,
+    (c * f - d * e) / determinant,
+    (b * e - a * f) / determinant,
+  ];
   requireFinite(inverse);
   return inverse;
 }
 
 function validateRect(rect: Rect) {
-  requireFinite([rect.x, rect.y, rect.width, rect.height, rect.x + rect.width, rect.y + rect.height]);
+  requireFinite([
+    rect.x,
+    rect.y,
+    rect.width,
+    rect.height,
+    rect.x + rect.width,
+    rect.y + rect.height,
+  ]);
   if (rect.width <= 0 || rect.height <= 0) throw new Error('Invalid rectangle size');
 }
 
@@ -52,14 +65,19 @@ export function transformRect(rect: Rect, matrix: Affine): Rect {
 export function overlaps(first: Rect, second: Rect): boolean {
   validateRect(first);
   validateRect(second);
-  return Math.min(first.x + first.width, second.x + second.width) > Math.max(first.x, second.x)
-    && Math.min(first.y + first.height, second.y + second.height) > Math.max(first.y, second.y);
+  return (
+    Math.min(first.x + first.width, second.x + second.width) > Math.max(first.x, second.x) &&
+    Math.min(first.y + first.height, second.y + second.height) > Math.max(first.y, second.y)
+  );
 }
 
 export function containsRect(bounds: Rect, rect: Rect): boolean {
   validateRect(bounds);
   validateRect(rect);
-  return rect.x >= bounds.x && rect.y >= bounds.y
-    && rect.x + rect.width <= bounds.x + bounds.width
-    && rect.y + rect.height <= bounds.y + bounds.height;
+  return (
+    rect.x >= bounds.x &&
+    rect.y >= bounds.y &&
+    rect.x + rect.width <= bounds.x + bounds.width &&
+    rect.y + rect.height <= bounds.y + bounds.height
+  );
 }

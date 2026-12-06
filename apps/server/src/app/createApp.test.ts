@@ -17,20 +17,25 @@ async function withApp(check: () => Promise<void>, run: (base: string) => Promis
 }
 
 test('healthy infrastructure returns minimal responses', async () => {
-  await withApp(async () => {}, async (base) => {
-    for (const path of ['/health/live', '/health/ready']) {
-      const response = await fetch(base + path);
-      expect(response.status).toBe(200);
-      expect(await response.json()).toEqual({ status: 'OK' });
-      expect(response.headers.get('cache-control')).toBe('no-store');
-    }
-    expect((await fetch(base + '/documents')).status).toBe(404);
-  });
+  await withApp(
+    async () => {},
+    async (base) => {
+      for (const path of ['/health/live', '/health/ready']) {
+        const response = await fetch(base + path);
+        expect(response.status).toBe(200);
+        expect(await response.json()).toEqual({ status: 'OK' });
+        expect(response.headers.get('cache-control')).toBe('no-store');
+      }
+      expect((await fetch(base + '/documents')).status).toBe(404);
+    },
+  );
 });
 
 test('database failure is concealed and readiness fails closed', async () => {
   await withApp(
-    async () => { throw new Error('synthetic private detail'); },
+    async () => {
+      throw new Error('synthetic private detail');
+    },
     async (base) => {
       const response = await fetch(base + '/health/ready');
       expect(response.status).toBe(503);
