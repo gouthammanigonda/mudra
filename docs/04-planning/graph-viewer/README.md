@@ -15,3 +15,9 @@ Impact mode is an undirected traversal of explicitly declared relationships to t
 
 ## Hybrid viewer (GRAPH-08–10)
 Cytoscape.js 3.35.0 is a documentation-only pinned candidate; install locally into a temporary directory with `npm install --prefix /tmp/mudra-graph-deps --ignore-scripts --no-save cytoscape@3.35.0`, then copy its dist/cytoscape.min.js into graph-viewer/vendor/ (untracked local asset). The Pages build stages the asset and license independently of application dependencies. Archify source is pinned to fb0725dfe2e5d9d43155c09e78d1cc6f4ab2ac0f (3.3.5); system.architecture.json is authored from DOC-013, not source-code runtime analysis. Rendering and browser verification are required before publishing. Default overview has only root and phase nodes; expand on demand. Dependency arrows point from dependent to prerequisite.
+
+## Compact presentation
+Owner requested compact text and denser UI on 2026-12-07 IST. Explorer chrome uses 11–13px labels, 16px heading, 30px desktop controls, larger touch targets and a viewport-height graph. Architecture index uses compact cards; generated Archify diagrams retain upstream renderer styling. No product design-reference changes or graph semantic changes.
+
+## Approved workspace revision (2026-12-07 IST)
+Owner selected workspace and UI-01–05, UI-07–10, UI-14–15; Graphite default. Panel width sliders provide keyboard resizing; minimap pans on click. Focus direction is explicit. Grouped layout uses containment ancestors, not inferred dependencies. Status projection reads explicit canonical status lines only; unmatched records remain Unknown. Compact generated Archify styling is a separate pending validation batch. No application or canonical HTML changes.

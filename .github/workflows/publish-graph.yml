@@ -52,6 +52,8 @@ jobs:
           cp "$RUNNER_TEMP/"*.architecture.html _graph_site/
           cp docs/04-planning/graph.json _graph_site/
           python3 -c 'import json,os; print(json.dumps({"sha":os.environ["GITHUB_SHA"]}))' > _graph_site/revision.json
+      - name: Project status projection
+        run: python3 docs/04-planning/graph-viewer/project-status.py docs/04-planning/PROJECT_STATUS.md docs/04-planning/graph.json _graph_site/status.json
       - name: Browser regression checks
         run: |
           mkdir -p "$RUNNER_TEMP/graph-browser"
