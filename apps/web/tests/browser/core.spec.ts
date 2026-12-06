@@ -76,13 +76,25 @@ test('nested preview popup and dialog stay inside Dark scope, outer application 
   const original = await page.getByRole('button', { name: 'Outer action' }).evaluate((node) => {
     return getComputedStyle(node).backgroundColor;
   });
-  await page.getByRole('combobox', { name: 'Preview selection' }).click();
-  await expect(preview.locator('.ant-select-dropdown')).toBeVisible();
-  await page.getByText('Sample choice', { exact: true }).click();
-  await page.getByRole('button', { name: 'Open preview dialog' }).click();
-  await expect(preview.getByRole('dialog', { name: 'Preview dialog' })).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(preview.getByRole('dialog', { name: 'Preview dialog' })).not.toBeVisible();
+  await test.step('Open and choose the preview option with keyboard and pointer', async () => {
+    const combobox = preview.getByRole('combobox', { name: 'Preview selection' });
+    await combobox.focus();
+    await expect(combobox).toBeFocused();
+    await combobox.press('ArrowDown');
+    const dropdown = preview.locator('.ant-select-dropdown');
+    await expect(dropdown).toBeVisible();
+    const option = dropdown.getByRole('option', { name: 'Sample choice', exact: true });
+    await expect(option).toBeVisible();
+    await option.click();
+    await expect(dropdown).not.toBeVisible();
+  });
+  await test.step('Open and dismiss the preview dialog', async () => {
+    await preview.getByRole('button', { name: 'Open preview dialog' }).click();
+    const dialog = preview.getByRole('dialog', { name: 'Preview dialog' });
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).not.toBeVisible();
+  });
   await expect(page.getByRole('button', { name: 'Outer action' })).toHaveCSS(
     'background-color',
     original,

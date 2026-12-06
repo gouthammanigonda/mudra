@@ -7,6 +7,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:6006',
     browserName: 'chromium',
+    actionTimeout: 5000,
     viewport: { width: 1100, height: 900 },
   },
   webServer: {

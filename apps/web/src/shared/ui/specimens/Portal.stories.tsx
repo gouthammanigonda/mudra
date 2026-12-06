@@ -15,6 +15,7 @@ function PreviewControls() {
       </Typography>
       <Select
         aria-label="Preview selection"
+        virtual={false}
         options={[{ label: 'Sample choice', value: 'sample' }]}
       />
       <Button label="Open preview dialog" onClick={() => setOpen(true)} />
