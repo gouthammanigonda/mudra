@@ -18,8 +18,8 @@
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
-- Current: WP-0402 Batch 02 — HTTP boundary main CI #33 passed; login abuse policy candidate CI #35 passed; integrated exact formatted files, main CI pending.
-- Next: verify login admission on main, then trusted Express transport with bounded requests and remaining endpoint/security contracts.
+- Current: WP-0402 Batch 02 — login policy candidate verified and integrated; opt-in Express transport candidate in verification.
+- Next: verify main login policy and candidate Express transport, then remaining endpoint policies and F-01/F-02 contract checks.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -289,3 +289,6 @@ Owner approved Cytoscape and Archify with existing graph pipeline preserved. Iso
 
 ## WP-0402 Batch 02 — login abuse policy integration — 2026-12-07 IST
 [Main CI #33](https://github.com/gouthammanigonda/mudra/actions/runs/47696156135) passed HTTP boundary and foundation checks. [Candidate CI #35](https://github.com/gouthammanigonda/mudra/actions/runs/47697122783) at `c1e703038a5f009ec0983c1a49435518b37c70ac` passed concurrent reservations, one-time success refunds, IP cap, HTTP gate, complete CI and zero audit advisories. Integrated exact formatted files on unchanged main `436a15d6e590fa005c8b6cb1928373d3a7d6a2b5`, with normal frozen-only CI and no temporary capture steps. SEC-05 limits remain provisional fixed-window testing thresholds; failures and in-flight attempts share five slots, ambiguous outcomes retain reservations, success refunds only original window. No schema change. Trusted IP normalization, transport limits, other route admission policies, scheduled cleanup, crash/boundary testing, reauthentication, remaining F-01/F-02 checks and public mounting remain open. Main CI pending. No paid provisioning.
+
+## WP-0402 Batch 02 — Express transport candidate — 2026-12-07 IST
+Candidate opt-in router with 8192-byte bounded raw-body parser, compressed body rejection, singleton header checks, UTF-8 validation, configured origin and cookie relay, direct socket peer IP normalization (including IPv4-mapped IPv6), no trust of forwarding headers. Real HTTP/MySQL smoke verifies oversize/origin/unsupported endpoint, secure cookie relay, spoofed IP ignored and login abuse gate. Synthetic other-route limits only; no public production entrypoint mount or approved deployment proxy topology. Candidate CI pending. Reverse proxy trust, production other-route policies, chunked/slow-body and header transport hardening, exact public auth contracts, F-01/F-02 remain open. No new dependencies/schema or paid resources.

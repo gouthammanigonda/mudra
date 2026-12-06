@@ -1,7 +1,7 @@
-import express from 'express';
+import express, { type Router } from 'express';
 import { randomUUID } from 'node:crypto';
 
-export function createApp(checkReady: () => Promise<void>) {
+export function createApp(checkReady: () => Promise<void>, identityRouter?: Router) {
   const app = express();
   app.disable('x-powered-by');
   app.use((_req, res, next) => {
@@ -27,6 +27,8 @@ export function createApp(checkReady: () => Promise<void>) {
       });
     }
   });
+  // Explicit injection only; the production entry point does not yet enable auth routes.
+  if (identityRouter) app.use('/api/auth', identityRouter);
   app.use((_req, res) => {
     res.status(404).json({
       error: {
