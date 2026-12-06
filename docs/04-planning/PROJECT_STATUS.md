@@ -18,7 +18,7 @@
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
-- Current: WP-0401 batch 05 — run #9 audit failed (3 critical, 7 high, 13 moderate, 3 low); remediation candidate branch pending verification.
+- Current: WP-0401 batch 05 — remediation run #10 failed strict ESLint peer resolution; compatible typescript-eslint pin corrected; verification pending.
 - Next: verify candidate package resolution and migration tests, recover generated lockfile, pin exact versions, remove branch-only generation step, rerun frozen audit and merge only after verification.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
@@ -259,3 +259,6 @@ Run #8 (47631344501) passed all checks at b947f9935d0e50124a1229809cf5474b14da36
 
 ## Dependency remediation candidate — 2026-12-06 IST
 Run #9 (47669504649) at 9ea5fd65846f673d9661dda3d85d7651bc6e7400 failed only dependency security gate: 26 findings including 3 critical and 7 high. Candidate pins derived from audit minima: Kysely 0.28.17, mysql2 3.23.1, Vite 6.4.4, Vitest 4.1.12, Zod 4.6.6, ESLint 10.16.0 / @eslint/js 10.0.0. typescript-eslint 8.x candidate resolution must be pinned exactly after compatible registry resolution. All choices subject to strict peer validation, compile/tests, real MySQL migration smoke and full audit; tinypool/minimatch transitive resolution must be inspected, not assumed patched. Candidate branch only may regenerate lock with read-only CI; main continues frozen and high/critical gate unchanged. No forced override, advisory exception or deployment. Major library version migrations are within approved stack; verify runtime validation/behavior before merging. Official compatibility references: https://eslint.org/version-support/ ; https://typescript-eslint.io/users/dependency-versions/ ; https://v4.vitest.dev/guide/migration ; https://zod.dev/v4/changelog .
+
+### Remediation peer correction
+Run #10 (47677976902) failed lock generation because the existing lock satisfied the broad typescript-eslint 8.x range but not ESLint 10 peer requirements. Upstream changelog records ESLint 10 support from 8.56.0; pin 8.74.0 (upstream published release) explicitly. References: https://typescript-eslint.io/users/dependency-versions/ and https://github.com/typescript-eslint/typescript-eslint/releases/tag/v8.74.0 . Strict peer checks retained; TypeScript/build/test/audit steps skipped on run #10, not passed. Candidate compatibility and audit still require execution.
