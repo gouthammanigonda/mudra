@@ -2,6 +2,7 @@ import type { Pool, RowDataPacket } from 'mysql2/promise';
 import { z } from 'zod';
 import type { createRecoveryAdmission } from './recovery-admission.js';
 import type { createRecoveryBridge } from './recovery-bridge.js';
+import type { createAccountCsrf } from './account-csrf.js';
 import type { createRecoveryDelivery } from './recovery-delivery.js';
 
 type Result =
@@ -17,6 +18,8 @@ interface RequestConfig {
   deliver: ReturnType<typeof createRecoveryDelivery>;
   maxInFlight?: number;
   reservationMs?: number;
+  // Fresh authenticated cookie/session check at deferred dispatch, not just admission.
+  csrf?: Pick<ReturnType<typeof createAccountCsrf>, 'authorize'>;
 }
 
 const emailSchema = z
@@ -43,14 +46,14 @@ export function createRecoveryRequest(config: RequestConfig) {
   const active = new Set<Promise<void>>();
   let stopping = false;
 
-  function schedule(email: string) {
+  function schedule(workFn: (deadline: number) => Promise<void>) {
     const deadline = performance.now() + reservationMs;
     const reservation = new Promise<void>((resolve) => {
       setTimeout(resolve, reservationMs);
     });
     const work = new Promise<void>((resolve) => {
       setImmediate(resolve);
-    }).then(() => dispatch(email, deadline));
+    }).then(() => workFn(deadline));
     const slot = Promise.allSettled([reservation, work]).then(() => {});
     active.add(slot);
     void slot.then(() => {
@@ -88,7 +91,37 @@ export function createRecoveryRequest(config: RequestConfig) {
         }
         // Recheck after awaited admission: shutdown may have started meanwhile.
         if (stopping || active.size >= maximum) return { kind: 'unavailable' };
-        schedule(email);
+        schedule((deadline) => dispatch(email, deadline));
+        return { kind: 'accepted' };
+      } catch {
+        return { kind: 'unavailable' };
+      }
+    },
+    // Server-only: the caller supplies the already authorized request and resolved account.
+    async verification(request: Request, account: { userId: string; email: string; sessionId: string }, trustedIp: string): Promise<Result> {
+      if (stopping || !config.csrf) return { kind: 'unavailable' };
+      try {
+        const decision = await config.admit('verification', trustedIp, account.email);
+        if (!decision.allowed) return { kind: 'limited', retryAfterSeconds: decision.retryAfterSeconds };
+        if (stopping || active.size >= maximum) return { kind: 'unavailable' };
+        const csrf = config.csrf;
+        // Retain only the minimal session proof in memory until dispatch; never log or persist it.
+        const headers = new Headers();
+        for (const name of ['cookie', 'origin', 'x-mudra-csrf']) {
+          const value = request.headers.get(name);
+          if (value) headers.set(name, value);
+        }
+        const proof = new Request(request.url, {method:'POST',headers});
+        schedule(async (deadline) => {
+          try {
+            const current = await csrf.authorize(proof);
+            if (current.kind !== 'authorized' || current.account.userId !== account.userId ||
+                current.account.sessionId !== account.sessionId || current.account.email !== account.email ||
+                current.account.emailVerified || performance.now() >= deadline) return;
+            const token = await config.bridge.issue(account.userId, 'VERIFY_EMAIL', headers.get('cookie') ?? undefined);
+            if (token && performance.now() < deadline) await config.deliver(account.userId, 'VERIFY_EMAIL', token);
+          } catch { /* fail closed; no sensitive output */ }
+        });
         return { kind: 'accepted' };
       } catch {
         return { kind: 'unavailable' };
