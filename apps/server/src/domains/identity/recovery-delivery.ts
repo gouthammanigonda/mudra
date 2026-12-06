@@ -43,15 +43,15 @@ export function createRecoveryDelivery(config: DeliveryConfig) {
       !userId ||
       Buffer.byteLength(userId) > 144 ||
       !token ||
-      Buffer.byteLength(token) > 8192
+      Buffer.byteLength(token) > 4096
     )
       return 'rejected';
     try {
       const to = await config.gate.deliveryTarget(userId, purpose, token);
       if (!to) return 'stale';
       const url = new URL(purpose === 'VERIFY_EMAIL' ? '/verify-email' : '/reset-password', origin);
-      // Proposed browser handoff; GET is read-only. F-02 confirmation contract remains pending.
-      url.hash = new URLSearchParams({ userId, token }).toString();
+      // Approved HTTP-REC-03 handoff; browser GET remains read-only.
+      url.hash = new URLSearchParams({ token }).toString();
       const verification = purpose === 'VERIFY_EMAIL';
       const mail: RecoveryMail = {
         to,

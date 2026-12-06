@@ -77,6 +77,13 @@ jobs:
           pnpm --filter @mudra/server exec tsx tests/integration/recovery-expiry.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/recovery-request.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/recovery-capacity.smoke.ts
+          pnpm --filter @mudra/server exec tsx tests/integration/recovery-http.smoke.ts
+      - name: Independently validate API specifications
+        run: |
+          python3 -m venv /tmp/mudra-contracts
+          /tmp/mudra-contracts/bin/pip install openapi-spec-validator==0.7.2
+          /tmp/mudra-contracts/bin/openapi-spec-validator docs/03-architecture/openapi.json
+          /tmp/mudra-contracts/bin/openapi-spec-validator docs/03-architecture/auth-recovery.openapi.json
       - run: python3 scripts/test_markdown_paths.py
       - run: python3 scripts/generate_graph.py --check
       - run: python3 scripts/test_graph.py
