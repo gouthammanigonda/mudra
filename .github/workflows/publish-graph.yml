@@ -56,6 +56,8 @@ jobs:
         run: python3 docs/04-planning/graph-viewer/compact-archify.py _graph_site
       - name: Project status projection
         run: python3 docs/04-planning/graph-viewer/project-status.py docs/04-planning/PROJECT_STATUS.md docs/04-planning/graph.json _graph_site/status.json
+      - name: Project source metadata
+        run: python3 docs/04-planning/graph-viewer/node-metadata.py docs/04-planning/graph.json _graph_site/node-meta.json
       - name: Browser regression checks
         run: |
           mkdir -p "$RUNNER_TEMP/graph-browser"

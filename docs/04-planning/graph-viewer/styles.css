@@ -29,3 +29,12 @@ button[aria-pressed=true]{border-color:var(--accent)}
 /* Hidden panels must not cause CSS grid auto-placement to shift visible panels. */
 @media(min-width:901px){#left-panel{grid-column:1;grid-row:1}#canvas-panel{grid-column:2;grid-row:1}#right-panel{grid-column:3;grid-row:1}}
 @media(max-width:900px){#left-panel,#canvas-panel,#right-panel{grid-column:1;grid-row:auto}}
+
+/* Canvas-only refinement; workspace controls remain unchanged. */
+#graph{background-image:radial-gradient(#30363d 0.7px,transparent 0.7px);background-size:18px 18px}
+body[data-theme=light] #graph{background-image:radial-gradient(#d0d7de .7px,transparent .7px)}
+#domain-boundaries{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.domain-boundary{position:absolute;border:1px solid var(--line);border-radius:8px;pointer-events:none}
+.domain-boundary span{position:absolute;top:-1px;left:8px;font-size:10px;color:var(--muted);background:var(--surface);padding:0 4px;white-space:nowrap}
+#node-preview{position:absolute;z-index:4;width:min(270px,calc(100% - 8px));padding:10px;border:1px solid var(--line);border-radius:7px;background:var(--surface);box-shadow:0 8px 22px #0005;pointer-events:none;font-size:12px;overflow-wrap:anywhere}
+#node-preview strong{display:block;font-size:13px}#node-preview p{margin:3px 0}#node-preview small{color:var(--muted)}#node-preview[hidden]{display:none}

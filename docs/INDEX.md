@@ -6,7 +6,7 @@
 |---|---|---|
 | DOC-001 | [Project Constitution](00-governance/PROJECT_CONSTITUTION.md) | Approved |
 | DOC-002 | [AI Agent Instructions](../AGENTS.md) | Approved |
-| DOC-003 | [Documentation Standards](00-governance/DOCUMENTATION_STANDARDS.md) | Approved direction v0.3 — GRAPH-01–10 |
+| DOC-003 | [Documentation Standards](00-governance/DOCUMENTATION_STANDARDS.md) | Approved direction v0.5 — GRAPH-01–10, workspace, GV-01–08 |
 | DOC-004 | [Master Roadmap](04-planning/MASTER_ROADMAP.md) | Approved |
 | DOC-005 | [Task & Approval Protocol](00-governance/TASK_APPROVAL_PROTOCOL.md) | Approved |
 | DOC-006 | [Product Vision](01-product/PRODUCT_VISION.md) | Approved |

@@ -97,3 +97,6 @@ Owner approved GRAPH-01–07 on 2026-12-06 IST. Maintain node declarations and e
 
 ## 18. Hybrid graph visualization (DOC-003 v0.3)
 GRAPH-08–10 approved by owner 2026-12-07 IST. Use Cytoscape for focused graph projections and Archify for curated architecture views. Keep tools isolated from application dependencies; preserve graph generation and validate browser behavior before publishing. Do not merge unverified visualization changes over parallel engineering work.
+
+## 19. Knowledge explorer presentation (DOC-003 v0.5)
+Owner approved GV-01–08 on 2026-12-07 IST. Preserve the Graphite workspace and use curved edges, type colors, distinct status glyphs, source-backed hover details and zoom-dependent labels. Keep graph data immutable to presentation changes; validate on an isolated branch against current main before merging.
