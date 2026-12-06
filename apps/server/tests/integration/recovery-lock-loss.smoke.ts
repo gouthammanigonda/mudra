@@ -27,11 +27,14 @@ const bridge = createRecoveryBridge({ database, locks, origin, secret, gateKey: 
 const email = 'recovery-lock-loss@example.invalid';
 const password = 'Synthetic-only-passphrase-123';
 const replacement = 'Synthetic-only-passphrase-456';
-const post = (path: string, body: object) => auth.handler(new Request(origin + '/api/auth/' + path, {
-  method: 'POST',
-  headers: { origin, 'content-type': 'application/json' },
-  body: JSON.stringify(body),
-}));
+const post = (path: string, body: object) =>
+  auth.handler(
+    new Request(origin + '/api/auth/' + path, {
+      method: 'POST',
+      headers: { origin, 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+  );
 try {
   const signup = await post('sign-up/email', { name: 'Synthetic', email, password });
   assert.equal(signup.status, 200);
@@ -45,7 +48,9 @@ try {
     await blocker.execute('SELECT id FROM account WHERE userId = ? FOR UPDATE', [userId]);
     // Prevent the password write, wait for the gate claim, then kill the lock-owning connection.
     operation = bridge.reset(userId, token, replacement).catch(() => false);
-    const name = createHash('sha256').update('mudra-identity-recovery:' + userId).digest('hex');
+    const name = createHash('sha256')
+      .update('mudra-identity-recovery:' + userId)
+      .digest('hex');
     let killed = false;
     for (let i = 0; i < 100; i++) {
       const [rows] = await database.execute<RowDataPacket[]>(
@@ -72,8 +77,12 @@ try {
   const fresh = await bridge.issue(userId, 'RESET_PASSWORD');
   assert.ok(fresh);
   assert.equal(await bridge.reset(userId, fresh, replacement), true);
-  console.log('Recovery lock loss: killed physical connection, no stale password write, consumed claim retained and fresh reset passed');
+  console.log(
+    'Recovery lock loss: killed physical connection, no stale password write, consumed claim retained and fresh reset passed',
+  );
 } finally {
-  await new Promise<void>((resolve, reject) => locks.end((error) => error ? reject(error) : resolve()));
+  await new Promise<void>((resolve, reject) =>
+    locks.end((error) => (error ? reject(error) : resolve())),
+  );
   await database.end();
 }

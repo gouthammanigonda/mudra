@@ -1,6 +1,8 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { Pool, PoolConnection, RowDataPacket, ResultSetHeader } from 'mysql2/promise';
 
+export type TokenGateConnection = Pick<PoolConnection, 'execute' | 'beginTransaction' | 'commit' | 'rollback'>;
+
 export type IdentityTokenPurpose = 'VERIFY_EMAIL' | 'RESET_PASSWORD';
 
 // Internal gate only. Callers must obtain user ID/token from trusted library callbacks.
@@ -19,10 +21,17 @@ export function createIdentityTokenGate(pool: Pool, key: Buffer) {
   }
 
   return {
-    async issue(userId: string, purpose: IdentityTokenPurpose, token: string, pinned?: PoolConnection): Promise<boolean> {
+    async issue(
+      userId: string,
+      purpose: IdentityTokenPurpose,
+      token: string,
+      pinned?: TokenGateConnection,
+    ): Promise<boolean> {
       const fingerprint = digest(purpose, token);
       const seconds = purpose === 'VERIFY_EMAIL' ? 86400 : 1800;
-      const connection = pinned ?? (await pool.getConnection());
+      const owned = pinned ? undefined : await pool.getConnection();
+      const connection = pinned ?? owned;
+      if (!connection) throw new Error('Identity token connection unavailable');
       try {
         await connection.beginTransaction();
         // Lock a stable parent even for the first issuance. Exact ID comparison is mandatory.
@@ -64,13 +73,20 @@ export function createIdentityTokenGate(pool: Pool, key: Buffer) {
         await connection.rollback();
         throw new Error('Identity token issuance unavailable');
       } finally {
-        if (!pinned) connection.release();
+        owned?.release();
       }
     },
 
-    async claim(userId: string, purpose: IdentityTokenPurpose, token: string, pinned?: PoolConnection): Promise<boolean> {
+    async claim(
+      userId: string,
+      purpose: IdentityTokenPurpose,
+      token: string,
+      pinned?: TokenGateConnection,
+    ): Promise<boolean> {
       const fingerprint = digest(purpose, token);
-      const connection = pinned ?? (await pool.getConnection());
+      const owned = pinned ? undefined : await pool.getConnection();
+      const connection = pinned ?? owned;
+      if (!connection) throw new Error('Identity token connection unavailable');
       try {
         await connection.beginTransaction();
         const [users] = await connection.execute<RowDataPacket[]>(
@@ -93,7 +109,7 @@ export function createIdentityTokenGate(pool: Pool, key: Buffer) {
         await connection.rollback();
         throw new Error('Identity token claim unavailable');
       } finally {
-        if (!pinned) connection.release();
+        owned?.release();
       }
     },
   };

@@ -1,10 +1,10 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHash } from 'node:crypto';
 import { betterAuth } from 'better-auth';
-import type { Pool, PoolConnection, RowDataPacket } from 'mysql2/promise';
+import type { Pool, RowDataPacket } from 'mysql2/promise';
 import type { Pool as LockPool, PoolConnection as RawConnection } from 'mysql2';
 import { Kysely, MysqlDialect } from 'kysely';
-import { createIdentityTokenGate, type IdentityTokenPurpose } from './token-gate.js';
+import { createIdentityTokenGate, type IdentityTokenPurpose, type TokenGateConnection } from './token-gate.js';
 
 interface RecoveryConfig {
   database: Pool;
@@ -46,49 +46,54 @@ export function createRecoveryBridge(config: RecoveryConfig) {
     }
     context.token = token;
   }
-  const makeAuth = (db: Kysely<Record<string, never>>) => betterAuth({
-    database: { db, type: 'mysql', transaction: false },
-    baseURL: config.origin,
-    basePath: '/api/auth',
-    secret: config.secret,
-    trustedOrigins: [config.origin],
-    logger: { disabled: true },
-    emailAndPassword: {
-      enabled: true,
-      minPasswordLength: 12,
-      maxPasswordLength: 128,
-      resetPasswordTokenExpiresIn: 1800,
-      revokeSessionsOnPasswordReset: true,
-      sendResetPassword: async ({ user, token }) => {
-        capture(user.id, 'RESET_PASSWORD', token);
+  const makeAuth = (db: Kysely<Record<string, never>>) =>
+    betterAuth({
+      database: { db, type: 'mysql', transaction: false },
+      baseURL: config.origin,
+      basePath: '/api/auth',
+      secret: config.secret,
+      trustedOrigins: [config.origin],
+      logger: { disabled: true },
+      emailAndPassword: {
+        enabled: true,
+        minPasswordLength: 12,
+        maxPasswordLength: 128,
+        resetPasswordTokenExpiresIn: 1800,
+        revokeSessionsOnPasswordReset: true,
+        sendResetPassword: async ({ user, token }) => {
+          capture(user.id, 'RESET_PASSWORD', token);
+        },
       },
-    },
-    emailVerification: {
-      expiresIn: 86400,
-      sendOnSignUp: false,
-      autoSignInAfterVerification: false,
-      sendVerificationEmail: async ({ user, url }) => {
-        const parsed = new URL(url);
-        if (parsed.origin !== config.origin || parsed.pathname !== '/api/auth/verify-email') {
-          throw new Error('Unexpected verification URL');
-        }
-        capture(user.id, 'VERIFY_EMAIL', parsed.searchParams.get('token') ?? '');
+      emailVerification: {
+        expiresIn: 86400,
+        sendOnSignUp: false,
+        autoSignInAfterVerification: false,
+        sendVerificationEmail: async ({ user, url }) => {
+          const parsed = new URL(url);
+          if (parsed.origin !== config.origin || parsed.pathname !== '/api/auth/verify-email') {
+            throw new Error('Unexpected verification URL');
+          }
+          capture(user.id, 'VERIFY_EMAIL', parsed.searchParams.get('token') ?? '');
+        },
       },
-    },
-    session: { expiresIn: 604800, disableSessionRefresh: true, cookieCache: { enabled: false } },
-    advanced: { useSecureCookies: true },
-  });
+      session: { expiresIn: 604800, disableSessionRefresh: true, cookieCache: { enabled: false } },
+      advanced: { useSecureCookies: true },
+    });
 
   // One physical connection owns the lock AND every gate/library write. Never reconnect mid-operation.
   async function locked<T>(
     userId: string,
-    work: (connection: PoolConnection, db: Kysely<Record<string, never>>) => Promise<T>,
+    work: (connection: TokenGateConnection, db: Kysely<Record<string, never>>) => Promise<T>,
   ): Promise<T> {
     const raw = await new Promise<RawConnection>((resolve, reject) => {
-      config.locks.getConnection((error, connection) => error ? reject(error) : resolve(connection));
+      config.locks.getConnection((error, connection) =>
+        error ? reject(error) : resolve(connection),
+      );
     });
     const connection = raw.promise();
-    const name = createHash('sha256').update('mudra-identity-recovery:' + userId).digest('hex');
+    const name = createHash('sha256')
+      .update('mudra-identity-recovery:' + userId)
+      .digest('hex');
     // Kysely's pool facade returns only the acquired physical connection; release is scope-owned.
     const pinned = new Proxy(raw, {
       get(target, property) {
@@ -100,13 +105,20 @@ export function createRecoveryBridge(config: RecoveryConfig) {
     const db = new Kysely<Record<string, never>>({
       dialect: new MysqlDialect({
         pool: {
-          getConnection(callback) { callback(null, pinned); },
-          end(callback) { callback(null); },
+          getConnection(callback) {
+            callback(null, pinned);
+          },
+          end(callback) {
+            callback(null);
+          },
         },
       }),
     });
     try {
-      const [rows] = await connection.execute<RowDataPacket[]>('SELECT GET_LOCK(?, 5) AS acquired', [name]);
+      const [rows] = await connection.execute<RowDataPacket[]>(
+        'SELECT GET_LOCK(?, 5) AS acquired',
+        [name],
+      );
       if (Number(rows[0]?.acquired) !== 1) throw new Error('Recovery operation busy');
       return await work(connection, db);
     } finally {
@@ -116,7 +128,7 @@ export function createRecoveryBridge(config: RecoveryConfig) {
     }
   }
 
-  async function account(connection: PoolConnection, userId: string) {
+  async function account(connection: TokenGateConnection, userId: string) {
     const [rows] = await connection.execute<RowDataPacket[]>(
       'SELECT email, emailVerified FROM `user` WHERE id = ? AND BINARY id = BINARY ?',
       [userId, userId],
@@ -174,8 +186,14 @@ export function createRecoveryBridge(config: RecoveryConfig) {
         // Claim committed first. Library password change + session revocation share a transaction
         // on the lock-owning connection. A rejected or interrupted operation cannot commit partial writes.
         return db.transaction().execute(async (trx) => {
-          const result = await post(makeAuth(trx), 'reset-password', { token, newPassword: password });
-          if (!result.ok || result.headers.getSetCookie().some((value) => value.includes('session_token='))) {
+          const result = await post(makeAuth(trx), 'reset-password', {
+            token,
+            newPassword: password,
+          });
+          if (
+            !result.ok ||
+            result.headers.getSetCookie().some((value) => value.includes('session_token='))
+          ) {
             throw new Error('Recovery reset rejected');
           }
           return true;
@@ -191,7 +209,8 @@ export function createRecoveryBridge(config: RecoveryConfig) {
         url.searchParams.set('token', token);
         return db.transaction().execute(async (trx) => {
           await makeAuth(trx).handler(new Request(url));
-          if (!(await account(connection, userId)).verified) throw new Error('Verification rejected');
+          if (!(await account(connection, userId)).verified)
+            throw new Error('Verification rejected');
           return true;
         });
       });

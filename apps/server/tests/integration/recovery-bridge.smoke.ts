@@ -89,6 +89,8 @@ try {
     'Recovery bridge: actual library reissue, one-time claim, reset revocation and new issue passed',
   );
 } finally {
-  await new Promise<void>((resolve, reject) => locks.end((error) => error ? reject(error) : resolve()));
+  await new Promise<void>((resolve, reject) =>
+    locks.end((error) => (error ? reject(error) : resolve())),
+  );
   await database.end();
 }

@@ -132,6 +132,8 @@ try {
     'Recovery security: cross-account, raw-route denial, gate expiry and lock contention passed',
   );
 } finally {
-  await new Promise<void>((resolve, reject) => locks.end((error) => error ? reject(error) : resolve()));
+  await new Promise<void>((resolve, reject) =>
+    locks.end((error) => (error ? reject(error) : resolve())),
+  );
   await database.end();
 }
