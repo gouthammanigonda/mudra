@@ -1,0 +1,87 @@
+import { createHmac } from 'node:crypto';
+import type { Pool, RowDataPacket } from 'mysql2/promise';
+
+interface RatePolicy {
+  name: string;
+  limit: number;
+  windowSeconds: number;
+}
+
+export interface RateDecision {
+  allowed: boolean;
+  retryAfterSeconds: number;
+}
+
+// The caller supplies a canonical, trusted scope. Never trust forwarded IP headers directly.
+export function createRateLimiter(pool: Pool, key: Buffer) {
+  if (key.length < 32) throw new Error('Invalid rate-limit key');
+  const secret = Buffer.from(key);
+
+  return {
+    async consume(policy: RatePolicy, scope: readonly string[]): Promise<RateDecision> {
+      const { name, limit, windowSeconds } = policy;
+      if (
+        !/^[a-z0-9_-]{1,48}$/.test(name) ||
+        !Number.isSafeInteger(limit) ||
+        limit < 1 ||
+        limit > 1000000 ||
+        !Number.isSafeInteger(windowSeconds) ||
+        windowSeconds < 1 ||
+        windowSeconds > 86400 ||
+        scope.length === 0 ||
+        scope.length > 4 ||
+        scope.some((part) => !part || Buffer.byteLength(part) > 1024)
+      ) {
+        throw new Error('Invalid rate-limit policy or scope');
+      }
+
+      const digest = createHmac('sha256', secret)
+        .update(JSON.stringify([name, ...scope]))
+        .digest();
+      const connection = await pool.getConnection();
+      try {
+        await connection.beginTransaction();
+        const [clock] = await connection.query<RowDataPacket[]>(
+          'SELECT FLOOR(UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))) AS nowSeconds',
+        );
+        const now = Number(clock[0]?.nowSeconds);
+        if (!Number.isSafeInteger(now) || now <= 0) throw new Error('Invalid database clock');
+        const start = now - (now % windowSeconds);
+        const end = start + windowSeconds;
+        const utc = (seconds: number) =>
+          new Date(seconds * 1000).toISOString().slice(0, 23).replace('T', ' ');
+        const windowStart = utc(start);
+        const expiresAt = utc(end);
+        await connection.execute(
+          `INSERT INTO rate_limit_counter (policy, scope_digest, window_start, count, expires_at)
+           VALUES (?, ?, ?, 1, ?)
+           ON DUPLICATE KEY UPDATE count = LEAST(count + 1, ?)`,
+          [name, digest, windowStart, expiresAt, limit + 1],
+        );
+        const [rows] = await connection.execute<RowDataPacket[]>(
+          `SELECT count FROM rate_limit_counter
+           WHERE policy = ? AND scope_digest = ? AND window_start = ? FOR UPDATE`,
+          [name, digest, windowStart],
+        );
+        const count = Number(rows[0]?.count);
+        if (rows.length !== 1 || !Number.isSafeInteger(count) || count < 1) {
+          throw new Error('Invalid rate-limit counter');
+        }
+        await connection.commit();
+        const allowed = count <= limit;
+        return { allowed, retryAfterSeconds: allowed ? 0 : Math.max(1, end - now) };
+      } catch {
+        await connection.rollback();
+        throw new Error('Rate limiter unavailable');
+      } finally {
+        connection.release();
+      }
+    },
+
+    async purgeExpired(): Promise<void> {
+      await pool.execute(
+        'DELETE FROM rate_limit_counter WHERE expires_at <= UTC_TIMESTAMP(3) LIMIT 1000',
+      );
+    },
+  };
+}
