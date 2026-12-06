@@ -74,6 +74,7 @@ jobs:
           pnpm --filter @mudra/server exec tsx tests/integration/recovery-security.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/recovery-lock-loss.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/recovery-delivery.smoke.ts
+          pnpm --filter @mudra/server exec tsx tests/integration/recovery-expiry.smoke.ts
       - run: python3 scripts/test_markdown_paths.py
       - run: python3 scripts/generate_graph.py --check
       - run: python3 scripts/test_graph.py
