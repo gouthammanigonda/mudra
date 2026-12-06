@@ -19,12 +19,12 @@
 | DOC-013 | [High-Level System Architecture](03-architecture/HLD.md) | Batches 01–04 approved; WP-0301 Done |
 | DOC-014 | [Frontend Architecture](03-architecture/FRONTEND_ARCHITECTURE.md) | Approved v0.1 — Batch 03 |
 | DOC-015 | [Backend and Worker Architecture](03-architecture/BACKEND_ARCHITECTURE.md) | Approved v0.1 — Batch 04 |
-| DOC-016 | [Logical database model](03-architecture/database/LOGICAL_MODEL.md) | v0.2 delegated reconciliation |
-| DOC-017 | [Physical database schema](03-architecture/database/PHYSICAL_SCHEMA.md) | v0.3 delegated reconciliation |
+| DOC-016 | [Logical database model](03-architecture/database/LOGICAL_MODEL.md) | v0.2 + CR-002 approved amendment |
+| DOC-017 | [Physical database schema](03-architecture/database/PHYSICAL_SCHEMA.md) | v0.3 + CR-002 approved amendment |
 | DOC-018 | [Data consistency contracts](03-architecture/database/CONSISTENCY_CONTRACTS.md) | v0.3 delegated reconciliation |
 | DOC-019 | [REST API contracts](03-architecture/API_CONTRACTS.md) | v0.3 delegated reconciliation |
 | DOC-020 | [Consolidated database and API validation](03-architecture/database/CONSOLIDATED_VALIDATION.md) | Approved v0.1 — Batch 05 |
-| DOC-021 | [Identity and session security](03-architecture/security/IDENTITY_AND_SESSIONS.md) | Approved v0.1 — WP-0303 Batch 01 |
+| DOC-021 | [Identity and session security](03-architecture/security/IDENTITY_AND_SESSIONS.md) | Approved v0.1 + CR-002 |
 | DOC-022 | [Document authorization and guest access](03-architecture/security/DOCUMENT_AUTHORIZATION.md) | Approved v0.1 — Batch 02 |
 | DOC-023 | [Private storage and data protection](03-architecture/security/PRIVATE_STORAGE.md) | Approved v0.1 — Batch 03 |
 | DOC-024 | [Threat model and operation security matrix](03-architecture/security/THREAT_MODEL.md) | Approved v0.1 — Batch 04 |
@@ -61,3 +61,5 @@ Additional product, design, architecture, quality and release documents will be 
 [Graph explorer source](04-planning/graph-viewer/index.html) — generated graph; Pages deployment subject to configuration and verification.
 
 [Architecture diagram sources](04-planning/graph-viewer/README.md) — curated approved topology, not runtime evidence.
+
+[CR-002 — approved latest-only identity token gate](04-planning/PROJECT_STATUS.md#cr-002).

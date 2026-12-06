@@ -17,7 +17,7 @@ Logical entities and relationships only. Names are candidates, not physical sche
 
 ## 2. Entity inventory
 
-The following 27 application entities are proposed, in addition to library-managed Better Auth tables. Logical entities need not map one-to-one to physical tables.
+The following 28 application entities are proposed, in addition to library-managed Better Auth tables. Logical entities need not map one-to-one to physical tables.
 
 | Logical entity | Purpose / ownership |
 |---|---|
@@ -41,6 +41,7 @@ The following 27 application entities are proposed, in addition to library-manag
 | notification | Logical invitation/cancellation/completion delivery per recipient/address, provider evidence separate from lifecycle. |
 | notification_secret | Restricted short-lived encrypted delivery material bound to notification and grant. |
 | rate_limit_counter | Durable privacy-aware abuse counters; not owner rolling operation quotas. |
+| identity_token_gate | One current library token digest per account and purpose, issued/expiry/consumed clocks; latest-only and single-use. |
 | notification_event | Deduplicated provider event and safe status metadata. |
 | job | Durable work/outbox, type, logical dedupe identity, lease/fence, attempts and schedule; no raw secrets or signing values. |
 | activity_event | Owner-only safe activity, actor/time/order/operation identity. |
@@ -253,3 +254,8 @@ Security additions: [DOC-025](../security/SECURITY_CONSOLIDATION.md). Guest inac
   }
 ]
 -->
+
+
+## CR-002 — owner-approved recovery gate amendment
+CR-002 v0.1 RCV-01–03 approved by product owner (2026-12-07 IST, 2026-12-06 21:32:51 UTC, explicit go-ahead following review), proposal commit 485e60403e60aca77370abf281d77422d57d6ae0; implementation and F-01/F-02 acceptance remain pending.
+See [approved CR-002](../../04-planning/PROJECT_STATUS.md#cr-002) for exact contract. The baseline now includes 28 application tables plus four library tables; 46 Mudra REST operations unchanged. Library-owned hashing, token validation and sessions remain; controlled latest-only digest gate, atomic single-use claim, fail-closed ambiguous results, fixed same-origin confirmation and no raw-token logging. No new public payload contract or UI change approved. Historical counts and approvals remain historical. Verify issuance/consumption ordering, expiry, replay, account isolation, delivery, revocation and raw-route bypass before enabling recovery.
