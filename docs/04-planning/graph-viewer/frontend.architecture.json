@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Mudra — Frontend dependency layers",
+    "subtitle": "DOC-014 · approved direction, not runtime evidence",
+    "output": "frontend.architecture.html",
+    "quality_profile": "standard",
+    "feedback_links": false
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "app",
+      "type": "frontend",
+      "label": "Application shell",
+      "sublabel": "Routing and providers"
+    },
+    {
+      "id": "feature",
+      "type": "frontend",
+      "label": "Feature modules",
+      "sublabel": "Auth, preparation, signing"
+    },
+    {
+      "id": "shared",
+      "type": "frontend",
+      "label": "Shared primitives",
+      "sublabel": "UI, PDF, HTTP"
+    },
+    {
+      "id": "packages",
+      "type": "backend",
+      "label": "Pure workspace packages",
+      "sublabel": "Contracts, tokens, geometry"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Server API",
+      "sublabel": "Authoritative state"
+    }
+  ],
+  "connections": [
+    {
+      "id": "link-0",
+      "from": "app",
+      "to": "feature",
+      "label": "Compose public interfaces"
+    },
+    {
+      "id": "link-1",
+      "from": "feature",
+      "to": "shared",
+      "label": "Reuse primitives"
+    },
+    {
+      "id": "link-2",
+      "from": "shared",
+      "to": "packages",
+      "label": "Pure imports"
+    },
+    {
+      "id": "link-3",
+      "from": "shared",
+      "to": "api",
+      "label": "Authorized fetch"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Source and limitations",
+      "items": [
+        "DOC-014",
+        "Approved design projection; implementation and provider feasibility tracked separately."
+      ]
+    }
+  ]
+}

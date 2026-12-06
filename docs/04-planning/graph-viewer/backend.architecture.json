@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Mudra — Backend request path",
+    "subtitle": "DOC-015 · approved direction, not runtime evidence",
+    "output": "backend.architecture.html",
+    "quality_profile": "standard",
+    "feedback_links": false
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "request",
+      "type": "external",
+      "label": "HTTPS request",
+      "sublabel": "Same origin"
+    },
+    {
+      "id": "guards",
+      "type": "security",
+      "label": "Request guards",
+      "sublabel": "Rate and size limits"
+    },
+    {
+      "id": "actor",
+      "type": "security",
+      "label": "Resolve actor",
+      "sublabel": "Registered or guest"
+    },
+    {
+      "id": "validate",
+      "type": "backend",
+      "label": "Zod validation",
+      "sublabel": "Reject malformed input"
+    },
+    {
+      "id": "service",
+      "type": "backend",
+      "label": "Application service",
+      "sublabel": "Thin controller delegates"
+    },
+    {
+      "id": "policy",
+      "type": "security",
+      "label": "Action policy",
+      "sublabel": "Deny by default"
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "MySQL transaction",
+      "sublabel": "Recheck and persist"
+    },
+    {
+      "id": "response",
+      "type": "backend",
+      "label": "Response projection",
+      "sublabel": "Allowlisted fields"
+    }
+  ],
+  "connections": [
+    {
+      "id": "link-0",
+      "from": "request",
+      "to": "guards",
+      "label": "Request"
+    },
+    {
+      "id": "link-1",
+      "from": "guards",
+      "to": "actor",
+      "label": "Resolve"
+    },
+    {
+      "id": "link-2",
+      "from": "actor",
+      "to": "validate",
+      "label": "Validate"
+    },
+    {
+      "id": "link-3",
+      "from": "validate",
+      "to": "service",
+      "label": "Invoke"
+    },
+    {
+      "id": "link-4",
+      "from": "service",
+      "to": "policy",
+      "label": "Authorize"
+    },
+    {
+      "id": "link-5",
+      "from": "policy",
+      "to": "db",
+      "label": "Allowed action"
+    },
+    {
+      "id": "link-6",
+      "from": "db",
+      "to": "response",
+      "label": "Committed state"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Source and limitations",
+      "items": [
+        "DOC-015",
+        "Approved design projection; implementation and provider feasibility tracked separately."
+      ]
+    }
+  ]
+}

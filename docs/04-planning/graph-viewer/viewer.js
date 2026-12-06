@@ -29,7 +29,7 @@ function projection(){
   else edges=edges.filter(e=>e.type==='depends_on');
  }else ids=new Set(graph.nodes.map(n=>n.id));
  if(edge!=='all')edges=edges.filter(e=>e.type===edge);
- if(type!=='all'){const keep=new Set([...ids].filter(id=>byId.get(id)?.type===type));if(selected)keep.add(selected);for(const e of edges){if(ids.has(e.from)&&ids.has(e.to)&&(keep.has(e.from)||keep.has(e.to))){/* retain direct context in separate pass below */}}const neighbors=neighborhood(keep,edges.filter(e=>ids.has(e.from)&&ids.has(e.to)),1);ids=neighbors;}
+ if(type!=='all'){const keep=new Set([...ids].filter(id=>byId.get(id)?.type===type));if(selected)keep.add(selected);const neighbors=neighborhood(keep,edges.filter(e=>ids.has(e.from)&&ids.has(e.to)),1);ids=neighbors;}
  edges=edges.filter(e=>ids.has(e.from)&&ids.has(e.to));
  return {nodes:graph.nodes.filter(n=>ids.has(n.id)),edges};
 }
@@ -40,11 +40,12 @@ function render(){
  const tree=view==='overview'||view==='contains'||view==='depends_on';
  const layout=tree?{name:'breadthfirst',directed:true,spacingFactor:1.75,roots:view==='depends_on'?undefined:['PLAN-000'],padding:45,animate:false}:{name:'cose',idealEdgeLength:190,nodeRepulsion:18000,nodeOverlap:35,componentSpacing:140,padding:50,animate:false,randomize:false,numIter:600};
  cy.layout(layout).run();cy.fit(undefined,45);if(selected)cy.getElementById(selected).select();
+ $('graph').dataset.nodes=String(cy.nodes().length);$('graph').dataset.edges=String(cy.edges().length);
  $('summary').textContent=p.nodes.length+' / '+graph.nodes.length+' nodes · '+p.edges.length+' / '+graph.edges.length+' edges · '+revision.slice(0,12);
  records();inspect();
 }
 function records(){const q=$('search').value.trim().toLowerCase(),list=$('records');list.replaceChildren();for(const n of graph.nodes.filter(n=>!q||(n.id+' '+n.title).toLowerCase().includes(q))){const item=el('div','');item.setAttribute('role','listitem');const b=el('button',n.id+' — '+n.title);b.setAttribute('aria-pressed',String(n.id===selected));b.onclick=()=>choose(n.id,true);item.append(b);list.append(item);}}
-function choose(id,fromList=false){selected=id;const view=$('view').value;if(view==='overview'||view==='contains'){if(fromList){let current=id;while(current){expanded.add(current);current=graph.edges.find(e=>e.type==='contains'&&e.to===current)?.from;}}else expanded.has(id)?expanded.delete(id):expanded.add(id);}render();}
+function choose(id,fromList=false){selected=id;const view=$('view').value;if(view==='overview'||view==='contains'){if(fromList){let current=id;while(current){expanded.add(current);current=graph.edges.find(e=>e.type==='contains'&&e.to===current)?.from;}}else if(id!=='PLAN-000') expanded.has(id)?expanded.delete(id):expanded.add(id);}render();}
 function inspect(){const box=$('detail');box.replaceChildren();if(!selected){box.textContent='Select a record to inspect incoming and outgoing relationships.';return;}const n=byId.get(selected);box.append(el('strong',n.id+' — '+n.title));const a=el('a','Open canonical source');a.href='https://github.com/gouthammanigonda/mudra/blob/'+encodeURIComponent(revision)+'/'+n.path.split('/').map(encodeURIComponent).join('/')+(n.anchor?'#'+encodeURIComponent(n.anchor):'');box.append(a);const focus=el('button','Explore connected records');focus.onclick=()=>{$('view').value='impact';render();};box.append(focus);for(const e of graph.edges.filter(e=>e.from===selected||e.to===selected)){const id=e.from===selected?e.to:e.from,b=el('button',(e.from===selected?'→ ':'← ')+e.type+' · '+id+' — '+byId.get(id).title);b.onclick=()=>choose(id,true);box.append(b);}}
 async function init(){try{
  if(typeof cytoscape!=='function')throw Error('Cytoscape asset missing; follow local setup in README.');

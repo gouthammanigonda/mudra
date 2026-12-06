@@ -36,6 +36,11 @@ jobs:
           git clone --no-checkout https://github.com/tt-a1i/archify.git "$RUNNER_TEMP/archify"
           git -C "$RUNNER_TEMP/archify" checkout --detach fb0725dfe2e5d9d43155c09e78d1cc6f4ab2ac0f
           node "$RUNNER_TEMP/archify/archify/bin/archify.mjs" finalize architecture docs/04-planning/graph-viewer/system.architecture.json "$RUNNER_TEMP/system.architecture.html" --quality showcase --json
+      - name: Render focused architecture diagrams
+        run: |
+          for name in frontend backend identity recipient finalization deployment; do
+            node "$RUNNER_TEMP/archify/archify/bin/archify.mjs" finalize architecture "docs/04-planning/graph-viewer/$name.architecture.json" "$RUNNER_TEMP/$name.architecture.html" --quality standard --json
+          done
       - name: Stage only public graph and viewer
         run: |
           mkdir -p _graph_site
@@ -44,9 +49,22 @@ jobs:
           cp "$RUNNER_TEMP/graph-deps/node_modules/cytoscape/dist/cytoscape.min.js" _graph_site/vendor/
           cp "$RUNNER_TEMP/graph-deps/node_modules/cytoscape/LICENSE" _graph_site/vendor/CYTOSCAPE-LICENSE
           cp "$RUNNER_TEMP/archify/LICENSE" _graph_site/vendor/ARCHIFY-LICENSE
-          cp "$RUNNER_TEMP/system.architecture.html" _graph_site/
+          cp "$RUNNER_TEMP/"*.architecture.html _graph_site/
           cp docs/04-planning/graph.json _graph_site/
           python3 -c 'import json,os; print(json.dumps({"sha":os.environ["GITHUB_SHA"]}))' > _graph_site/revision.json
+      - name: Browser regression checks
+        run: |
+          mkdir -p "$RUNNER_TEMP/graph-browser"
+          printf '%s\n' '{"name":"mudra-graph-browser","version":"1.0.0","private":true,"dependencies":{"playwright":"1.58.2"}}' > "$RUNNER_TEMP/graph-browser/package.json"
+          npm install --prefix "$RUNNER_TEMP/graph-browser" --ignore-scripts --package-lock-only --no-audit
+          npm ci --prefix "$RUNNER_TEMP/graph-browser" --ignore-scripts --no-audit
+          npm audit --prefix "$RUNNER_TEMP/graph-browser" --audit-level=high
+          "$RUNNER_TEMP/graph-browser/node_modules/.bin/playwright" install chromium
+          cp docs/04-planning/graph-viewer/browser-test.cjs "$RUNNER_TEMP/graph-browser/"
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory _graph_site &
+          server=$!
+          trap 'kill "$server"' EXIT
+          node "$RUNNER_TEMP/graph-browser/browser-test.cjs"
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
         with:
           path: _graph_site

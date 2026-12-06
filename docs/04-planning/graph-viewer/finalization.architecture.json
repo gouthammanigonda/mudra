@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Mudra — Signing and finalization",
+    "subtitle": "DOC-013 / DOC-015 · approved direction, not runtime evidence",
+    "output": "finalization.architecture.html",
+    "quality_profile": "standard",
+    "feedback_links": false
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "signer",
+      "type": "frontend",
+      "label": "Assigned signer",
+      "sublabel": "Own values only"
+    },
+    {
+      "id": "submit",
+      "type": "security",
+      "label": "Submit service",
+      "sublabel": "Authorize and lock once"
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "MySQL transaction",
+      "sublabel": "Last signer queues job"
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "Durable worker",
+      "sublabel": "Lease and bounded retries"
+    },
+    {
+      "id": "storage",
+      "type": "cloud",
+      "label": "Private storage",
+      "sublabel": "Immutable inputs / staged output"
+    },
+    {
+      "id": "verify",
+      "type": "backend",
+      "label": "PDF verification",
+      "sublabel": "Geometry and SHA-256"
+    },
+    {
+      "id": "publish",
+      "type": "backend",
+      "label": "Guarded publication",
+      "sublabel": "Completed + notification jobs"
+    }
+  ],
+  "connections": [
+    {
+      "id": "link-0",
+      "from": "signer",
+      "to": "submit",
+      "label": "Submit"
+    },
+    {
+      "id": "link-1",
+      "from": "submit",
+      "to": "db",
+      "label": "Atomic transition"
+    },
+    {
+      "id": "link-2",
+      "from": "db",
+      "to": "worker",
+      "label": "Claim finalization"
+    },
+    {
+      "id": "link-3",
+      "from": "worker",
+      "to": "storage",
+      "label": "Read inputs / stage"
+    },
+    {
+      "id": "link-4",
+      "from": "worker",
+      "to": "verify",
+      "label": "Validate output"
+    },
+    {
+      "id": "link-5",
+      "from": "verify",
+      "to": "publish",
+      "label": "Verified only"
+    },
+    {
+      "id": "link-6",
+      "from": "publish",
+      "to": "db",
+      "label": "Atomic publication"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Source and limitations",
+      "items": [
+        "DOC-013 / DOC-015",
+        "Approved design projection; implementation and provider feasibility tracked separately."
+      ]
+    }
+  ]
+}
