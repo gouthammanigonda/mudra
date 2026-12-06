@@ -12,6 +12,7 @@
     "migrate": "node --env-file-if-exists=.env dist/entrypoints/migrate.js"
   },
   "dependencies": {
+    "better-auth": "1.7.29",
     "express": "5.1.0",
     "kysely": "0.28.17",
     "mysql2": "3.23.1",

@@ -2,7 +2,7 @@
 
 > **Canonical visual references (owner direction, 2026-12-01 IST):** [Design system HTML](../../design-reference/design-system.html) · [All 26 screens — revision 02](../../design-reference/index.html). These two Git-tracked HTML files are the sole current visual source of truth. Approved requirements, business rules, permissions and screen/flow specifications still govern behavior; prototypes do not override them. Historical design-tool artifacts and source-archive copies are not alternative authorities.
 
-- Phase: PHASE-004 — Implementation (WP-0401 complete; WP-0402 ready).
+- Phase: PHASE-004 — Implementation (WP-0401 complete; WP-0402 in progress).
 - PHASE-002: Done — G2 explicitly approved, 2026-12-01 IST; exact DOC-012 v0.21, canonical HTML references and tracked deferred validation.
 - PHASE-001: Done — G1 approved by product owner, 2026-12-01 IST (2026-11-30 UTC), all 15 features, 26 requirements, acceptance criteria, release boundaries and explicit deferrals (conversation).
 - PHASE-000: Done — G0 approved by product owner, 2026-11-29 (conversation, message UTC).
@@ -18,8 +18,8 @@
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
-- Current: WP-0401 Done — DEP-01–04 implemented and verified on main; WP-0402 identity foundation ready.
-- Next: WP-0402 Batch 01 — pin and audit Better Auth, generate and review identity schema, integrate explicit migrations and verify with real MySQL before exposing auth routes.
+- Current: WP-0402 Batch 01 — Better Auth 1.7.29 candidate verified; explicit identity migrations committed, main CI pending.
+- Next: verify reviewed identity migrations and schema on main; then implement approved registration/login/session contracts with F-01/F-02 controls.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -265,3 +265,6 @@ Owner approved proposal v0.1 DEP-01–04 on 2026-12-06 IST against main `5183788
 
 ## WP-0401 foundation closeout — 2026-12-07 IST
 Main `c057fb8f0522b71104d881b511e58ed7d2333a86` [CI run #18](https://github.com/gouthammanigonda/mudra/actions/runs/47689020405) completed successfully; all job steps inspected, audit log reports zero info/low/moderate/high/critical advisories. Frozen install, formatting, typecheck, lint, boundary tests, unit tests, builds, MySQL connectivity and synthetic migration application/repeat-run smoke, documentation checks passed. DEP-01–04 complete; WP-0401 closed for foundation acceptance only. Health readiness is connectivity-only, worker is a connectivity probe, no domain schema or functional product screens accepted. WP-0402 ready under G3-F; F-01 and F-02 remain binding. No paid resources or new material approval. First batch: pin/audit Better Auth, review generated identity schema against DOC-017/021/025, implement explicit migration and verify real MySQL; no public auth endpoints until their contracts and security conditions are implemented. Graph publication is separate from main product prioritization.
+
+## WP-0402 Batch 01 — identity schema implementation — 2026-12-07 IST
+[Candidate CI #20](https://github.com/gouthammanigonda/mudra/actions/runs/47689967826) at `5b11f200bb748ef55071a253ff09bc508b591cb7` passed strict-peer/frozen installation, existing foundation checks, generated four core tables and isolated signup/session/logout; audit zero all severities. Better Auth 1.7.29 pinned; runner lockfile SHA-256 `e83425710a5131fb2f269740529c549d41e8cd7c95853e22715e67429b4b493c`. Generated user.id varchar(36), utf8mb4_0900_ai_ci, InnoDB. Reviewed exact generated DDL (including library camelCase/timestamp(3) columns, no declared account/session user FKs, case-insensitive default collation). Explicit forward-only table migrations and schema equality test replace automatic generation in runtime path. MySQL DDL is nontransactional: fail closed on drift/partial application and inspect before controlled forward repair; no automatic destructive rollback. Existing synthetic migration probe remains CI-only. Before identity acceptance verify referential integrity and cleanup, token comparison and library cookie/session protections, UTC server/session timezone, email normalization, reset/reissue, inactivity, OAuth, rate limits and CSRF; no policy waiver or new public routes. Main CI pending; no paid provisioning.

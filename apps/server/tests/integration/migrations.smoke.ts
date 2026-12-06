@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { sql, type MigrationProvider } from 'kysely';
 import { loadConfig } from '../../src/app/config.js';
 import { createDatabase } from '../../src/infrastructure/database/database.js';
-import { migrateDatabase } from '../../src/infrastructure/database/migrations.js';
+import { migrateDatabase, reviewedMigrations } from '../../src/infrastructure/database/migrations.js';
 
 // Disposable CI database only; never register the synthetic table as domain DDL.
 const config = loadConfig();
@@ -12,7 +12,8 @@ const db = createDatabase(config);
 const provider: MigrationProvider = {
   async getMigrations() {
     return {
-      '0000_synthetic_foundation_probe': {
+      ...(await reviewedMigrations.getMigrations()),
+      '9999_synthetic_foundation_probe': {
         async up(connection) {
           await connection.schema
             .createTable('synthetic_migration_probe')

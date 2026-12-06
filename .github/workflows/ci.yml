@@ -55,6 +55,14 @@ jobs:
         run: |
           pnpm --filter @mudra/server migrate
           pnpm --filter @mudra/server exec tsx tests/integration/migrations.smoke.ts
+      - name: Reviewed identity schema and isolated auth smoke
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: ${{ job.services.mysql.ports[3306] }}
+          DB_NAME: mudra_test
+          DB_USER: mudra_test
+          DB_PASSWORD: synthetic-test-only
+        run: pnpm --filter @mudra/server exec tsx tests/integration/identity-schema.smoke.ts
       - run: python3 scripts/test_markdown_paths.py
       - run: python3 scripts/generate_graph.py --check
       - run: python3 scripts/test_graph.py
