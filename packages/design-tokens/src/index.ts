@@ -373,3 +373,51 @@ export function validateThemeContrast(colors: SemanticColors) {
 export function getLinkColor(colors: SemanticColors, background: 'canvas' | 'surface') {
   return contrastRatio(colors.primary, colors[background]) >= 4.5 ? colors.primary : colors.text;
 }
+
+/** Approved role sizes at the 14px reference scale; render in relative units. */
+export function getTypographyTokens(input: unknown) {
+  const values = parseEditableTheme(input);
+  const scale = values.baseFontSize / 14;
+  const role = (size: number, lineHeight: number, weight: number, minimum = 0) =>
+    Object.freeze({
+      size: Math.max(minimum, Math.round(size * scale)),
+      lineHeight: Math.round(lineHeight * scale),
+      weight,
+    });
+
+  return Object.freeze({
+    uiFamily: values.uiFamily === 'Inter' ? 'Inter, system-ui, sans-serif' : 'system-ui, sans-serif',
+    displayFamily: '"Archivo Black", Inter, system-ui, sans-serif',
+    hero: role(48, 52, 400),
+    heroMobile: role(36, 42, 400),
+    pageTitle: role(32, 38, 400),
+    pageTitleMobile: role(28, 34, 400),
+    metric: role(56, 60, 400),
+    metricMobile: role(44, 50, 400),
+    sectionTitle: role(20, 28, 700),
+    cardTitle: role(16, 24, values.emphasisWeight),
+    body: role(14, 22, values.bodyWeight),
+    longReading: role(16, 24, values.bodyWeight),
+    label: role(14, 20, values.emphasisWeight),
+    mobileInput: role(16, 24, values.bodyWeight, 16),
+    supporting: role(13, 20, values.bodyWeight),
+    metadata: role(12, 18, 500, 12),
+    eyebrow: role(12, 18, 600),
+  });
+}
+
+export function resolveTheme(preset: Preset, input: unknown = getPresetEditableTheme(preset)) {
+  const editable = parseEditableTheme(input);
+  const colors = resolveThemeColors(preset, editable);
+  return Object.freeze({
+    preset,
+    editable,
+    colors,
+    typography: getTypographyTokens(editable),
+    radius: getRadiusTokens(editable.baseRadius),
+    density: getDensityDimensions(editable.density),
+    spacing: spacingScale,
+    shadow: themeShadows[editable.shadow],
+    contrastFailures: Object.freeze(validateThemeContrast(colors)),
+  });
+}
