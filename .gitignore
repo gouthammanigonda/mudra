@@ -5,3 +5,7 @@ node_modules/
 !.env.example
 dist/
 coverage/
+storybook-static/
+playwright-report/
+test-results/
+apps/web/public/font-licenses/

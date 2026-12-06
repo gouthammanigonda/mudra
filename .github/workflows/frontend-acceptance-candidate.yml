@@ -1,0 +1,74 @@
+name: Frontend acceptance candidate
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/frontend-acceptance-candidate.yml'
+      - 'apps/web/**'
+permissions:
+  contents: read
+jobs:
+  candidate:
+    if: github.head_ref == 'frontend/storybook-browser-acceptance'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@10.11.0
+      - name: Resolve exact approved dependency candidates
+        run: |
+          set -eu
+          SB="$(npm view storybook@latest version)"
+          PW="$(npm view @playwright/test@latest version)"
+          AXE="$(npm view @axe-core/playwright@latest version)"
+          INTER="$(npm view @fontsource/inter@latest version)"
+          ARCHIVO="$(npm view @fontsource/archivo-black@latest version)"
+          pnpm --filter @mudra/web add --save-exact --save-dev "storybook@$SB" "@storybook/react-vite@$SB" "@playwright/test@$PW" "@axe-core/playwright@$AXE" --strict-peer-dependencies
+          pnpm --filter @mudra/web add --save-exact "@fontsource/inter@$INTER" "@fontsource/archivo-black@$ARCHIVO" --strict-peer-dependencies
+          node --input-type=module <<'JS'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          const p='apps/web/package.json';
+          const m=JSON.parse(readFileSync(p,'utf8'));
+          m.scripts['fonts:licenses']='node scripts/font-licenses.mjs';
+          m.scripts.dev='pnpm fonts:licenses && pnpm tokens:build && vite --host 127.0.0.1';
+          m.scripts.build='pnpm fonts:licenses && pnpm tokens:build && tsc --noEmit && vite build';
+          m.scripts.storybook='pnpm fonts:licenses && pnpm tokens:build && storybook dev -p 6006 --host 127.0.0.1';
+          m.scripts['build:storybook']='pnpm fonts:licenses && pnpm tokens:build && storybook build';
+          m.scripts['test:browser']='playwright test';
+          writeFileSync(p,JSON.stringify(m,null,2)+'\n');
+          JS
+      - run: pnpm install --frozen-lockfile --strict-peer-dependencies
+      - name: Format candidate frontend files
+        run: pnpm exec prettier --write apps/web
+      - name: Exact candidate source handoff
+        run: |
+          node --input-type=module <<'JS'
+          import {readFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          const paths=['apps/web/package.json','pnpm-lock.yaml','apps/web/.storybook/main.ts','apps/web/.storybook/preview.ts','apps/web/src/shared/styles/fonts.ts','apps/web/scripts/font-licenses.mjs','apps/web/src/shared/ui/specimens/CoreSpecimens.tsx','apps/web/src/shared/ui/specimens/specimens.scss','apps/web/src/shared/ui/specimens/Core.stories.tsx','apps/web/src/shared/ui/specimens/Portal.stories.tsx','apps/web/playwright.config.ts','apps/web/tests/browser/core.spec.ts','apps/web/src/main.tsx'];
+          for(const p of paths){
+            const data=readFileSync(p,'utf8');
+            console.log('MUDRA_FILE_BEGIN '+p);
+            for(const line of data.match(/[^\n]*\n|[^\n]+$/g)??[]) console.log('MUDRA_FILE_LINE '+JSON.stringify(line));
+            console.log('MUDRA_FILE_END '+p+' '+createHash('sha256').update(data).digest('hex'));
+          }
+          JS
+      - run: pnpm format:check
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test:boundaries
+      - run: pnpm test
+      - run: pnpm --filter @mudra/web build
+      - run: pnpm --filter @mudra/web build:storybook
+      - run: pnpm --filter @mudra/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @mudra/web test:browser
+      - name: Report and enforce dependency audit
+        if: always()
+        run: |
+          pnpm audit --json > "$RUNNER_TEMP/mudra-audit.json" || true
+          node scripts/check-dependency-audit.mjs "$RUNNER_TEMP/mudra-audit.json"
