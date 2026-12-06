@@ -1,5 +1,5 @@
 // Exact built-in color values from design-reference/design-system.html.
-// Initial subset only; custom theme derivation and full validation follow WP-0407.
+// Shared pure token foundation; custom theme and full component validation are separate slices.
 const palettes = {
   Light: {
     canvas: '#FAF4ED',
@@ -123,4 +123,60 @@ export function contrastRatio(first: string, second: string): number {
   const a = luminance(first);
   const b = luminance(second);
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+/** Rounded 8-bit sRGB interpolation, matching the canonical HTML reference. */
+function mixColor(first: string, second: string, fraction: number): string {
+  const channels = [1, 3, 5].map((offset) => {
+    const a = Number.parseInt(first.slice(offset, offset + 2), 16);
+    const b = Number.parseInt(second.slice(offset, offset + 2), 16);
+    return Math.round(a * (1 - fraction) + b * fraction)
+      .toString(16)
+      .padStart(2, '0');
+  });
+  return `#${channels.join('').toUpperCase()}`;
+}
+
+/** Built-in semantic colors, including approved interactive state derivations. */
+export function getPresetSemanticColors(name: Preset) {
+  const colors = getPresetColors(name);
+  const darkBase = name === 'Dark' || name === 'Afterglow';
+  const primaryTarget = darkBase ? colors.onPrimary : colors.text;
+
+  return Object.freeze({
+    ...colors,
+    primaryHover: mixColor(colors.primary, primaryTarget, 0.08),
+    primaryPressed: mixColor(colors.primary, primaryTarget, 0.16),
+    secondaryHover: mixColor(colors.surface, colors.text, 0.06),
+    secondaryPressed: mixColor(colors.surface, colors.text, 0.12),
+    separator: mixColor(colors.surface, colors.controlBorder, 0.2),
+  });
+}
+
+const densityDimensions = {
+  Compact: { controlMinHeight: 32, rowMinHeight: 40, controlPadding: 8 },
+  Default: { controlMinHeight: 40, rowMinHeight: 48, controlPadding: 12 },
+  Comfortable: { controlMinHeight: 48, rowMinHeight: 56, controlPadding: 16 },
+} as const;
+
+export type Density = keyof typeof densityDimensions;
+
+export function getDensityDimensions(density: Density) {
+  return Object.freeze({ ...densityDimensions[density] });
+}
+
+export const spacingScale = Object.freeze([0, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64]);
+
+/** Approved radius derivation; reject invalid inputs rather than clamping them. */
+export function getRadiusTokens(baseRadius = 8) {
+  if (!Number.isInteger(baseRadius) || baseRadius < 4 || baseRadius > 16 || baseRadius % 2 !== 0) {
+    throw new Error('Base radius must be an even integer between 4 and 16');
+  }
+
+  return Object.freeze({
+    control: baseRadius,
+    card: Math.min(baseRadius + 4, 24),
+    major: Math.min(baseRadius + 8, 24),
+    small: Math.max(baseRadius - 4, 0),
+  });
 }
