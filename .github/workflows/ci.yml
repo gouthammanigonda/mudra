@@ -29,12 +29,6 @@ jobs:
         with:
           node-version: '24'
       - run: npm install --global pnpm@10.11.0
-      - name: Generate candidate lockfile on remediation branch only
-        if: github.event_name == 'push' && github.ref == 'refs/heads/foundation-dependency-remediation'
-        run: |
-          pnpm install --lockfile-only --no-frozen-lockfile --strict-peer-dependencies
-          sha256sum pnpm-lock.yaml
-          sed 's/^/MUDRA_LOCK:/' pnpm-lock.yaml
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile --strict-peer-dependencies
       - run: pnpm typecheck

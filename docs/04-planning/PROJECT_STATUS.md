@@ -18,8 +18,8 @@
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
-- Current: WP-0401 batch 05 — remediation run #11 passed with zero high/critical findings; remaining Vite moderate advisory patch committed on candidate branch.
-- Next: verify Vite patch CI and audit, recover and commit exact generated lockfile, remove temporary generation, verify frozen candidate CI before merging to main.
+- Current: WP-0401 batch 05 — remediation run #12 passed with zero reported vulnerabilities; exact generated lockfile committed on candidate branch; frozen candidate CI pending.
+- Next: verify frozen candidate CI before fast-forwarding main; then formatting, readiness and final foundation acceptance.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -265,3 +265,6 @@ Run #10 (47677976902) failed lock generation because the existing lock satisfied
 
 ### Remediation run #11 and remaining advisory
 [Run #11](https://github.com/gouthammanigonda/mudra/actions/runs/47682608698) at 72da63460f83af5d96228449c61ed6733fecc0fc passed strict peer resolution, frozen install against generated candidate lock, all existing checks, MySQL migration smoke and high/critical audit gate. Audit counts: info 0, low 0, moderate 1, high 0, critical 0. Remaining Vite 6.4.4 advisory https://github.com/advisories/GHSA-8g5g-mxqh-grgj reports patched >=6.4.5; pin 6.4.5 on remediation branch and regenerate lock using existing read-only CI process. No exceptions; patch availability, compatibility and fresh audit pending. Main unchanged; no foundation acceptance yet.
+
+### Remediation run #12 — verified candidate
+Run #12 (47683202841) at 7f2a6611fc4d88c2b1209d6576cbc54b12d8a65d passed all steps and reported zero info/low/moderate/high/critical vulnerabilities. Recovered all 3061 lockfile lines from runner output, independently matched SHA-256 4984f42802c9fc242a36e93dd5fa488849ceb987b37b208a671a8004a036abb9. Committed exact lock and removed temporary generation step; strict frozen installation retained. All candidate pins exact. No claim of post-commit verification or merge until new CI passes. Historical run #9 audit and run #10 peer failure remain recorded. No security waivers.
