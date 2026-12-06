@@ -18,8 +18,8 @@
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
-- Current: WP-0401 batch 05 — remediation run #10 failed strict ESLint peer resolution; compatible typescript-eslint pin corrected; verification pending.
-- Next: verify candidate package resolution and migration tests, recover generated lockfile, pin exact versions, remove branch-only generation step, rerun frozen audit and merge only after verification.
+- Current: WP-0401 batch 05 — remediation run #11 passed with zero high/critical findings; remaining Vite moderate advisory patch committed on candidate branch.
+- Next: verify Vite patch CI and audit, recover and commit exact generated lockfile, remove temporary generation, verify frozen candidate CI before merging to main.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -262,3 +262,6 @@ Run #9 (47669504649) at 9ea5fd65846f673d9661dda3d85d7651bc6e7400 failed only dep
 
 ### Remediation peer correction
 Run #10 (47677976902) failed lock generation because the existing lock satisfied the broad typescript-eslint 8.x range but not ESLint 10 peer requirements. Upstream changelog records ESLint 10 support from 8.56.0; pin 8.74.0 (upstream published release) explicitly. References: https://typescript-eslint.io/users/dependency-versions/ and https://github.com/typescript-eslint/typescript-eslint/releases/tag/v8.74.0 . Strict peer checks retained; TypeScript/build/test/audit steps skipped on run #10, not passed. Candidate compatibility and audit still require execution.
+
+### Remediation run #11 and remaining advisory
+[Run #11](https://github.com/gouthammanigonda/mudra/actions/runs/47682608698) at 72da63460f83af5d96228449c61ed6733fecc0fc passed strict peer resolution, frozen install against generated candidate lock, all existing checks, MySQL migration smoke and high/critical audit gate. Audit counts: info 0, low 0, moderate 1, high 0, critical 0. Remaining Vite 6.4.4 advisory https://github.com/advisories/GHSA-8g5g-mxqh-grgj reports patched >=6.4.5; pin 6.4.5 on remediation branch and regenerate lock using existing read-only CI process. No exceptions; patch availability, compatibility and fresh audit pending. Main unchanged; no foundation acceptance yet.
