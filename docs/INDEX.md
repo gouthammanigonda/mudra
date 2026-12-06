@@ -63,3 +63,7 @@ Additional product, design, architecture, quality and release documents will be 
 [Architecture diagram sources](04-planning/graph-viewer/README.md) — curated approved topology, not runtime evidence.
 
 [CR-002 — approved latest-only identity token gate](04-planning/PROJECT_STATUS.md#cr-002).
+
+## Approved recovery HTTP contract v0.1 — 2026-12-07 IST
+Recovery HTTP contract v0.1 HTTP-REC-01–04 explicitly approved by product owner 2026-12-07 IST (2026-12-06 23:11:48 UTC), against proposal commit `f193340cf48f8f0c681f237698dc068122998d7e`. [Exact approved contract](04-planning/PROJECT_STATUS.md#recovery-http-contract-v01--f-02-review-approved). Four controlled /api/auth recovery/verification operations separate from unchanged 46 /api/v1 operations; token-only fragment, explicit POST confirmation, authenticated verification resend with session-bound CSRF, public bootstrap header and generic responses. No raw library bypass. No schema, scope, visual or paid provider change. Implementation and acceptance pending; F-01/F-02 remain binding.
+[Approved recovery OpenAPI v0.1](03-architecture/auth-recovery.openapi.json) — four separate auth operations; implementation/validation pending.
