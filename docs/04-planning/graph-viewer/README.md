@@ -24,3 +24,6 @@ Owner selected workspace and UI-01–05, UI-07–10, UI-14–15; Graphite defaul
 
 ## Node and edge refinement (DOC-003 v0.5)
 GV-01–08 approved 2026-12-07 IST. Type-tinted nodes, separate status glyphs, curved Cytoscape edges with contextual labels, 250ms source-backed hover preview, temporary connection highlighting, grouped domain bounds and zoom-dependent labels. Source metadata is optional; omitted when not explicitly extractable. Existing inspector remains the keyboard/touch selection path. No graph semantic changes. CI and visual inspection pending.
+
+## Publication CI reliability
+Run #47712807241 stalled in Browser regression checks after graph generation, tests and validation succeeded. Live job logs were unavailable at investigation time; exact stalled statement is unverified. Browser waits are bounded (15s default, 30s navigation), diagnostic phase markers identify the last check, and the browser step/build have 6/15-minute limits. PR checks use a separate per-PR concurrency group; main Pages publication stays serialized. No assertions are removed and publication still requires successful browser verification. Existing runs keep their original workflow configuration and may need manual cancellation. Validation of this repair is pending CI.
