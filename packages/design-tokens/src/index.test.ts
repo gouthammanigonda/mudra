@@ -118,7 +118,9 @@ test('custom foreground and status tints are derived without changing the base',
   expect(resolveTheme('Light').colors).toEqual(getPresetSemanticColors('Light'));
   const unreadable = resolveTheme('Light', { ...base, primary: '#FFFFFF', text: '#FFFFFF' });
   expect(unreadable.colors.onPrimary).toBe('#171717');
-  expect(unreadable.contrastFailures.some((failure) => failure.component === 'Body text')).toBe(true);
+  expect(unreadable.contrastFailures.some((failure) => failure.component === 'Body text')).toBe(
+    true,
+  );
   const mutedPrimary = resolveTheme('Light', { ...base, primary: '#BBBBBB' });
   expect(getLinkColor(mutedPrimary.colors, 'surface')).toBe(base.text);
 });

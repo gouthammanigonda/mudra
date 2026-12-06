@@ -142,7 +142,7 @@ export function getPresetSemanticColors(name: Preset) {
   return deriveInteractiveColors(name, getPresetColors(name));
 }
 
-type CoreColors = { [Key in keyof ReturnType<typeof getPresetColors>]: string };
+type CoreColors = { -readonly [Key in keyof ReturnType<typeof getPresetColors>]: string };
 
 function deriveInteractiveColors(name: Preset, colors: CoreColors) {
   const darkBase = name === 'Dark' || name === 'Afterglow';
@@ -260,7 +260,8 @@ export function parseEditableTheme(input: unknown): Readonly<EditableTheme> {
     colors[key] = value.toUpperCase();
   }
 
-  const { uiFamily, bodyWeight, emphasisWeight, baseFontSize, baseRadius, density, shadow } = values;
+  const { uiFamily, bodyWeight, emphasisWeight, baseFontSize, baseRadius, density, shadow } =
+    values;
   if (uiFamily !== 'Inter' && uiFamily !== 'system sans-serif') {
     throw new Error('Invalid UI font family');
   }
@@ -386,7 +387,8 @@ export function getTypographyTokens(input: unknown) {
     });
 
   return Object.freeze({
-    uiFamily: values.uiFamily === 'Inter' ? 'Inter, system-ui, sans-serif' : 'system-ui, sans-serif',
+    uiFamily:
+      values.uiFamily === 'Inter' ? 'Inter, system-ui, sans-serif' : 'system-ui, sans-serif',
     displayFamily: '"Archivo Black", Inter, system-ui, sans-serif',
     hero: role(48, 52, 400),
     heroMobile: role(36, 42, 400),
