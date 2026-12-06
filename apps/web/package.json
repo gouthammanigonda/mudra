@@ -3,12 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
-    "build": "tsc --noEmit && vite build",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "dev": "pnpm tokens:build && vite --host 127.0.0.1",
+    "build": "pnpm tokens:build && tsc --noEmit && vite build",
+    "typecheck": "pnpm tokens:build && tsc --noEmit",
+    "test": "pnpm tokens:build && vitest run",
+    "tokens:build": "pnpm --filter @mudra/design-tokens build"
   },
   "dependencies": {
+    "@mudra/design-tokens": "workspace:*",
     "@tanstack/react-query": "5.108.6",
     "antd": "6.7.2",
     "react": "19.1.0",

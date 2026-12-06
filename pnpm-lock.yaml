@@ -63,6 +63,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@mudra/design-tokens':
+        specifier: workspace:*
+        version: link:../../packages/design-tokens
       '@tanstack/react-query':
         specifier: 5.108.6
         version: 5.108.6(@types/react@19.1.6)(react@19.1.0)

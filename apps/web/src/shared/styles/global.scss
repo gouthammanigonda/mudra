@@ -1,0 +1,61 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.mudra-scope {
+  min-height: 100vh;
+  background: var(--canvas);
+  color: var(--text);
+  font-family: var(--ui);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-body-line-height);
+
+  button,
+  input,
+  textarea,
+  select {
+    color: inherit;
+    font: inherit;
+  }
+
+  a {
+    color: var(--link-canvas);
+    text-underline-offset: 3px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+.foundation-page {
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: var(--space-32);
+
+  h1 {
+    font-family: var(--display);
+    font-size: var(--type-page-title-size);
+    font-weight: var(--type-page-title-weight);
+    line-height: var(--type-page-title-line-height);
+    letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 767px) {
+  .foundation-page {
+    padding: var(--space-16);
+
+    h1 {
+      font-size: var(--type-page-title-mobile-size);
+      line-height: var(--type-page-title-mobile-line-height);
+    }
+  }
+}
