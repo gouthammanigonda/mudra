@@ -18,8 +18,8 @@
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
-- Current: WP-0402 — token gate main CI #48 passed; recovery bridge candidate CI #49 passed and exact files integrated; main CI pending.
-- Next: verify main recovery bridge; test recovery operation admission, delivery boundary, lock loss and expiry; no public activation until F-01/F-02 pass.
+- Current: WP-0402 — recovery bridge main CI #51 passed; recovery admission/security candidate #52 passed, integrated exact files; main CI pending.
+- Next: blocker-first: lock-loss safety, exact expiry, generic response timing and secure delivery before additional identity features.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -318,3 +318,6 @@ CR-002 v0.1 RCV-01–03 approved by product owner (2026-12-07 IST, 2026-12-06 21
 
 ## Graph node refinement — 2026-12-07 IST
 Owner approved DOC-003 v0.5 GV-01–08; PR #4 implements reference-inspired nodes, curved edges and source-backed previews. Engineering CI 47705738934 passed; graph CI 47705738959 passed generation, Archify rendering, status and metadata projection, but browser hover dismissal timed out. Explicit pointer exit/cancel and window blur handlers committed at 4152dad; original regression retained. Reconciled recovery bridge main f9957f68ce4a25c8045efe737914da40f9f4c10b. Combined CI, merge, live deployment and visual verification pending. No application or canonical design changes.
+
+## WP-0402 — recovery admission integration — 2026-12-07 IST
+[Main CI #51](https://github.com/gouthammanigonda/mudra/actions/runs/47706600271) and [candidate CI #52](https://github.com/gouthammanigonda/mudra/actions/runs/47706734224) at `ec3787830db5c156c5f57791deab51029f18a655` passed, including durable delivery admission, cross-account, raw-route denial, gate expiry and lock contention, zero advisories. Exact formatted files integrated on current main after concurrent graph PR #4; graph work preserved. Main CI pending. Owner directed blocker-first execution: no OAuth/frontend advance before recovery blockers resolved. Mid-operation lock loss remains P0; candidate must bind lock, gate and library writes to same physical DB connection and verify interruption/rollback. No public activation.
