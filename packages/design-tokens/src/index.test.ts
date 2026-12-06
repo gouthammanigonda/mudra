@@ -1,11 +1,16 @@
 import { expect, test } from 'vitest';
 import {
   contrastRatio,
+  editableColorKeys,
   getDensityDimensions,
+  getLinkColor,
   getPresetColors,
+  getPresetEditableTheme,
   getPresetSemanticColors,
   getRadiusTokens,
+  parseEditableTheme,
   presetNames,
+  resolveTheme,
   spacingScale,
 } from './index.js';
 
@@ -64,4 +69,77 @@ test('approved sizing tokens and rejection of invalid radii', () => {
   for (const value of [3, 5, 8.5, 18, NaN, Infinity]) {
     expect(() => getRadiusTokens(value)).toThrow();
   }
+});
+
+test('all five defaults preserve canonical colors and pass the initial contrast matrix', () => {
+  for (const preset of presetNames) {
+    const theme = resolveTheme(preset);
+    expect(theme.colors).toEqual(getPresetSemanticColors(preset));
+    expect(theme.contrastFailures).toEqual([]);
+    expect(Object.keys(theme.editable)).toHaveLength(20);
+    expect(theme.typography.body).toEqual({ size: 14, lineHeight: 22, weight: 400 });
+  }
+  expect(editableColorKeys).toHaveLength(13);
+});
+
+test('custom colors are normalized and invalid or unapproved input is rejected', () => {
+  const base = getPresetEditableTheme('Light');
+  const custom = parseEditableTheme({ ...base, primary: '#abcdef' });
+  expect(custom.primary).toBe('#ABCDEF');
+  expect(base.primary).toBe('#A34630');
+  expect(Object.isFrozen(custom)).toBe(true);
+  for (const input of [
+    { ...base, primary: '#fff' },
+    { ...base, primary: '#12345678' },
+    { ...base, primary: 'var(--unsafe)' },
+    { ...base, onPrimary: '#FFFFFF' },
+    { ...base, uiFamily: 'Other' },
+    { ...base, bodyWeight: 600 },
+    { ...base, emphasisWeight: 400 },
+    { ...base, baseFontSize: 14.5 },
+    { ...base, baseFontSize: 19 },
+    { ...base, baseRadius: 7 },
+    { ...base, density: 'Tiny' },
+    { ...base, shadow: 'custom' },
+    {},
+    null,
+    [],
+  ]) {
+    expect(() => parseEditableTheme(input)).toThrow();
+  }
+});
+
+test('custom foreground and status tints are derived without changing the base', () => {
+  const base = getPresetEditableTheme('Light');
+  const theme = resolveTheme('Light', { ...base, primary: '#000000', success: '#000000' });
+  expect(theme.colors.onPrimary).toBe('#FFFFFF');
+  expect(theme.colors.successTint).toBe('#E0E0E0');
+  expect(theme.colors.warningTint).toBe(getPresetColors('Light').warningTint);
+  expect(resolveTheme('Light').colors).toEqual(getPresetSemanticColors('Light'));
+  const unreadable = resolveTheme('Light', { ...base, primary: '#FFFFFF', text: '#FFFFFF' });
+  expect(unreadable.colors.onPrimary).toBe('#171717');
+  expect(unreadable.contrastFailures.some((failure) => failure.component === 'Body text')).toBe(true);
+  const mutedPrimary = resolveTheme('Light', { ...base, primary: '#BBBBBB' });
+  expect(getLinkColor(mutedPrimary.colors, 'surface')).toBe(base.text);
+});
+
+test('custom typography and density preserve fixed role weights and layout bounds', () => {
+  const theme = resolveTheme('Dark', {
+    ...getPresetEditableTheme('Dark'),
+    baseFontSize: 18,
+    baseRadius: 16,
+    density: 'Comfortable',
+    uiFamily: 'system sans-serif',
+    bodyWeight: 500,
+    emphasisWeight: 700,
+    shadow: 'Raised',
+  });
+  expect(theme.typography.body).toEqual({ size: 18, lineHeight: 28, weight: 500 });
+  expect(theme.typography.cardTitle.weight).toBe(700);
+  expect(theme.typography.hero.weight).toBe(400);
+  expect(theme.typography.metadata.weight).toBe(500);
+  expect(theme.typography.mobileInput.size).toBe(21);
+  expect(theme.radius.major).toBe(24);
+  expect(theme.density.controlMinHeight).toBe(48);
+  expect(theme.shadow).toBe('0 8px 24px #00000024');
 });
