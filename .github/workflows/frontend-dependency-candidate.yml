@@ -1,0 +1,45 @@
+name: Frontend dependency candidate
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/frontend-dependency-candidate.yml'
+permissions:
+  contents: read
+jobs:
+  candidate:
+    if: github.head_ref == 'frontend/design-system-foundation'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@10.11.0
+      - run: pnpm install --frozen-lockfile --strict-peer-dependencies
+      - name: Resolve approved frontend dependencies with exact pins
+        run: |
+          pnpm --filter @mudra/web add --save-exact react-router-dom @tanstack/react-query zustand antd
+          pnpm --filter @mudra/web add --save-exact --save-dev sass
+          pnpm install --frozen-lockfile --strict-peer-dependencies
+      - run: pnpm --filter @mudra/web typecheck
+      - run: pnpm --filter @mudra/web test
+      - run: pnpm --filter @mudra/web build
+      - name: Report and enforce dependency audit
+        run: |
+          pnpm audit --json > "$RUNNER_TEMP/mudra-audit.json" || true
+          node scripts/check-dependency-audit.mjs "$RUNNER_TEMP/mudra-audit.json"
+      - name: Candidate manifests and lockfile handoff
+        run: |
+          sha256sum apps/web/package.json pnpm-lock.yaml
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          for name in ["apps/web/package.json", "pnpm-lock.yaml"]:
+              print("MUDRA_FILE_BEGIN " + name)
+              for line in Path(name).read_text().splitlines(keepends=True):
+                  print("MUDRA_FILE_LINE " + json.dumps(line, ensure_ascii=True))
+              print("MUDRA_FILE_END " + name)
+          PY
