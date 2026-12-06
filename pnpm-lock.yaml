@@ -83,6 +83,28 @@ importers:
         specifier: 3.2.3
         version: 3.2.3(@types/node@24.0.0)(tsx@4.19.4)
 
+  packages/contracts:
+    dependencies:
+      zod:
+        specifier: 3.25.56
+        version: 3.25.56
+    devDependencies:
+      vitest:
+        specifier: 3.2.3
+        version: 3.2.3(@types/node@24.0.0)(tsx@4.19.4)
+
+  packages/design-tokens:
+    devDependencies:
+      vitest:
+        specifier: 3.2.3
+        version: 3.2.3(@types/node@24.0.0)(tsx@4.19.4)
+
+  packages/pdf-geometry:
+    devDependencies:
+      vitest:
+        specifier: 3.2.3
+        version: 3.2.3(@types/node@24.0.0)(tsx@4.19.4)
+
 packages:
 
   '@babel/code-frame@7.29.17':

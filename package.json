@@ -10,9 +10,9 @@
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "lint": "eslint apps",
-    "format": "prettier --write apps",
-    "format:check": "prettier --check apps",
+    "lint": "eslint apps packages",
+    "format": "prettier --write apps packages",
+    "format:check": "prettier --check apps packages",
     "dev:web": "pnpm --filter @mudra/web dev",
     "dev:api": "pnpm --filter @mudra/server dev",
     "dev:worker": "pnpm --filter @mudra/server worker"
