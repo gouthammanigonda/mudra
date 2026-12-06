@@ -38,6 +38,19 @@ export function createIdentityTokenGate(pool: Pool, key: Buffer) {
   }
 
   return {
+    // Lookup is not authority: the existing locked claim must recheck every condition.
+    async resolveCurrentUser(purpose: IdentityTokenPurpose, token: string): Promise<string | null> {
+      const fingerprint = digest(purpose, token);
+      const [rows] = await pool.execute<RowDataPacket[]>(
+        `SELECT user_id FROM identity_token_gate
+         WHERE token_digest = ? AND purpose = ?
+           AND consumed_at IS NULL AND expires_at > UTC_TIMESTAMP(3)`,
+        [fingerprint, purpose],
+      );
+      return rows.length === 1 && typeof rows[0]?.user_id === 'string'
+        ? rows[0].user_id as string
+        : null;
+    },
     // Internal delivery lookup: do not accept a caller-supplied destination.
     async deliveryTarget(userId: string, purpose: IdentityTokenPurpose, token: string) {
       const fingerprint = digest(purpose, token);
