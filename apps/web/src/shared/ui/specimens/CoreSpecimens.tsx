@@ -1,7 +1,14 @@
 import { getPresetEditableTheme, type Density, type Preset } from '@mudra/design-tokens';
 import { useState } from 'react';
 import { ThemeScope } from '../../theme/ThemeScope';
-import { Button, DocumentIllustration, Icon, Link, Typography, type TypographyRole } from '../index';
+import {
+  Button,
+  DocumentIllustration,
+  Icon,
+  Link,
+  Typography,
+  type TypographyRole,
+} from '../index';
 import './specimens.scss';
 
 export const typographySpecimens: readonly { role: TypographyRole; text: string }[] = [
@@ -26,7 +33,11 @@ export function CoreSpecimens({ preset, density }: CoreSpecimenProps) {
   return (
     <ThemeScope
       mode="preview"
-      selection={{ kind: 'custom', preset, editable: { ...getPresetEditableTheme(preset), density } }}
+      selection={{
+        kind: 'custom',
+        preset,
+        editable: { ...getPresetEditableTheme(preset), density },
+      }}
     >
       <main className="mudra-specimens">
         <Typography as="h1" role="page-title">

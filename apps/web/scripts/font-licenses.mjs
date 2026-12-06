@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { log } from 'node:console';
+import { URL } from 'node:url';
 
 const directory = new URL('../public/font-licenses/', import.meta.url);
 mkdirSync(directory, { recursive: true });

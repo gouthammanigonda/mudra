@@ -7,7 +7,9 @@ const densities = ['Compact', 'Default', 'Comfortable'];
 for (const preset of presets) {
   for (const density of densities) {
     test(`${preset} / ${density}: rendered controls and WCAG scan`, async ({ page }) => {
-      await page.goto(`/iframe.html?id=core-foundations--specimens&args=preset:${preset};density:${density}`);
+      await page.goto(
+        `/iframe.html?id=core-foundations--specimens&args=preset:${preset};density:${density}`,
+      );
       const scope = page.locator('.mudra-scope');
       await expect(scope).toHaveAttribute('data-theme', preset);
       await expect(page.getByRole('heading', { name: 'Mudra core components' })).toBeVisible();
@@ -20,7 +22,9 @@ for (const preset of presets) {
       await expect(page.getByRole('status')).toHaveText('Activations: 1');
       await expect(page.getByRole('button', { name: 'Unavailable', exact: true })).toBeDisabled();
       await expect(page.getByRole('button', { name: 'Sending...' })).toBeDisabled();
-      await expect(page.getByRole('link', { name: 'Unavailable link' })).not.toHaveAttribute('href');
+      await expect(page.getByRole('link', { name: 'Unavailable link' })).not.toHaveAttribute(
+        'href',
+      );
       const results = await new AxeBuilder({ page })
         .include('.mudra-scope')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
@@ -45,7 +49,9 @@ test('320px reflow, larger root text, touch targets, reduced motion and actual f
       document.fonts.load('700 16px Inter'),
       document.fonts.load('400 16px "Archivo Black"'),
     ]);
-    return faces.map((group) => group.length > 0 && group.every((face) => face.status === 'loaded'));
+    return faces.map(
+      (group) => group.length > 0 && group.every((face) => face.status === 'loaded'),
+    );
   });
   expect(loaded).toEqual([true, true, true, true, true]);
   const small = page.getByRole('button', { name: 'Small', exact: true });
@@ -77,5 +83,8 @@ test('nested preview popup and dialog stay inside Dark scope, outer application 
   await expect(preview.getByRole('dialog', { name: 'Preview dialog' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(preview.getByRole('dialog', { name: 'Preview dialog' })).not.toBeVisible();
-  await expect(page.getByRole('button', { name: 'Outer action' })).toHaveCSS('background-color', original);
+  await expect(page.getByRole('button', { name: 'Outer action' })).toHaveCSS(
+    'background-color',
+    original,
+  );
 });

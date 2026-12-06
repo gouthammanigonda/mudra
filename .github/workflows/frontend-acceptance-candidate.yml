@@ -20,28 +20,9 @@ jobs:
         with:
           node-version: '24'
       - run: npm install --global pnpm@10.11.0
-      - name: Resolve exact approved dependency candidates
+      - name: Verify candidate dependency handoff
         run: |
-          set -eu
-          SB="$(npm view storybook@latest version)"
-          PW="$(npm view @playwright/test@latest version)"
-          AXE="$(npm view @axe-core/playwright@latest version)"
-          INTER="$(npm view @fontsource/inter@latest version)"
-          ARCHIVO="$(npm view @fontsource/archivo-black@latest version)"
-          pnpm --filter @mudra/web add --save-exact --save-dev "storybook@$SB" "@storybook/react-vite@$SB" "@playwright/test@$PW" "@axe-core/playwright@$AXE" --strict-peer-dependencies
-          pnpm --filter @mudra/web add --save-exact "@fontsource/inter@$INTER" "@fontsource/archivo-black@$ARCHIVO" --strict-peer-dependencies
-          node --input-type=module <<'JS'
-          import {readFileSync,writeFileSync} from 'node:fs';
-          const p='apps/web/package.json';
-          const m=JSON.parse(readFileSync(p,'utf8'));
-          m.scripts['fonts:licenses']='node scripts/font-licenses.mjs';
-          m.scripts.dev='pnpm fonts:licenses && pnpm tokens:build && vite --host 127.0.0.1';
-          m.scripts.build='pnpm fonts:licenses && pnpm tokens:build && tsc --noEmit && vite build';
-          m.scripts.storybook='pnpm fonts:licenses && pnpm tokens:build && storybook dev -p 6006 --host 127.0.0.1';
-          m.scripts['build:storybook']='pnpm fonts:licenses && pnpm tokens:build && storybook build';
-          m.scripts['test:browser']='playwright test';
-          writeFileSync(p,JSON.stringify(m,null,2)+'\n');
-          JS
+          printf '%s\n' '30be60d921ffa2a73a5b01803a25eef7930a9262bc1a31f70a338b154b12b962  apps/web/package.json' '3e3662a3855a46b6b814ce3aa923d88501d53df3a30db5386c6a2fe0b0e8be8e  pnpm-lock.yaml' | sha256sum -c -
       - run: pnpm install --frozen-lockfile --strict-peer-dependencies
       - name: Format candidate frontend files
         run: pnpm exec prettier --write apps/web
