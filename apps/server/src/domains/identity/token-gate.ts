@@ -1,0 +1,90 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import type { Pool, RowDataPacket, ResultSetHeader } from 'mysql2/promise';
+
+export type IdentityTokenPurpose = 'VERIFY_EMAIL' | 'RESET_PASSWORD';
+
+// Internal gate only. Callers must obtain user ID/token from trusted library callbacks.
+export function createIdentityTokenGate(pool: Pool, key: Buffer) {
+  if (key.length < 32) throw new Error('Invalid token gate key');
+  const secret = Buffer.from(key);
+
+  function digest(purpose: IdentityTokenPurpose, token: string) {
+    if (purpose !== 'VERIFY_EMAIL' && purpose !== 'RESET_PASSWORD') {
+      throw new Error('Invalid token purpose');
+    }
+    if (!token || Buffer.byteLength(token) > 8192) throw new Error('Invalid identity token');
+    return createHmac('sha256', secret).update(JSON.stringify([purpose, token])).digest();
+  }
+
+  return {
+    async issue(userId: string, purpose: IdentityTokenPurpose, token: string): Promise<boolean> {
+      const fingerprint = digest(purpose, token);
+      const seconds = purpose === 'VERIFY_EMAIL' ? 86400 : 1800;
+      const connection = await pool.getConnection();
+      try {
+        await connection.beginTransaction();
+        // Lock a stable parent even for the first issuance. Exact ID comparison is mandatory.
+        const [users] = await connection.execute<RowDataPacket[]>(
+          'SELECT id FROM `user` WHERE id = ? AND BINARY id = BINARY ? FOR UPDATE',
+          [userId, userId],
+        );
+        if (users.length !== 1) throw new Error('Unknown account');
+        const [rows] = await connection.execute<RowDataPacket[]>(
+          'SELECT token_digest FROM identity_token_gate WHERE user_id = ? AND purpose = ? FOR UPDATE',
+          [userId, purpose],
+        );
+        const previous = rows[0]?.token_digest;
+        // Some library tokens may repeat within a clock tick. Never renew or revive an identical token.
+        if (Buffer.isBuffer(previous) && timingSafeEqual(previous, fingerprint)) {
+          await connection.commit();
+          return false;
+        }
+        await connection.execute(
+          `INSERT INTO identity_token_gate
+             (user_id, purpose, token_digest, issued_at, expires_at, consumed_at)
+           VALUES (?, ?, ?, UTC_TIMESTAMP(3), TIMESTAMPADD(SECOND, ?, UTC_TIMESTAMP(3)), NULL)
+           ON DUPLICATE KEY UPDATE
+             token_digest = ?, issued_at = UTC_TIMESTAMP(3),
+             expires_at = TIMESTAMPADD(SECOND, ?, UTC_TIMESTAMP(3)), consumed_at = NULL`,
+          [userId, purpose, fingerprint, seconds, fingerprint, seconds],
+        );
+        await connection.commit();
+        return true;
+      } catch {
+        await connection.rollback();
+        throw new Error('Identity token issuance unavailable');
+      } finally {
+        connection.release();
+      }
+    },
+
+    async claim(userId: string, purpose: IdentityTokenPurpose, token: string): Promise<boolean> {
+      const fingerprint = digest(purpose, token);
+      const connection = await pool.getConnection();
+      try {
+        await connection.beginTransaction();
+        const [users] = await connection.execute<RowDataPacket[]>(
+          'SELECT id FROM `user` WHERE id = ? AND BINARY id = BINARY ? FOR UPDATE',
+          [userId, userId],
+        );
+        if (users.length !== 1) {
+          await connection.commit();
+          return false;
+        }
+        const [result] = await connection.execute<ResultSetHeader>(
+          `UPDATE identity_token_gate SET consumed_at = UTC_TIMESTAMP(3)
+           WHERE user_id = ? AND purpose = ? AND token_digest = ?
+             AND consumed_at IS NULL AND expires_at > UTC_TIMESTAMP(3)`,
+          [userId, purpose, fingerprint],
+        );
+        await connection.commit();
+        return result.affectedRows === 1;
+      } catch {
+        await connection.rollback();
+        throw new Error('Identity token claim unavailable');
+      } finally {
+        connection.release();
+      }
+    },
+  };
+}
