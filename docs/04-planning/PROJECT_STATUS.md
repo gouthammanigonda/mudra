@@ -18,7 +18,7 @@
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
-- Current: WP-0402 Batch 02 — identity core verified; rate-limit CI #26 formatting failure corrected; candidate session-activity guard added, CI pending.
+- Current: WP-0402 Batch 02 — CI #28 stopped at formatting; corrected inactivity files and added passive library session retrieval assertion, CI pending.
 - Next: verify durable limiter and session-activity guard, then integrate approved policies, request guards and safe projections.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
@@ -277,3 +277,6 @@ Main `c057fb8f0522b71104d881b511e58ed7d2333a86` [CI run #18](https://github.com/
 
 ## WP-0402 Batch 02 — inactivity guard and formatting correction — 2026-12-07 IST
 [CI #26](https://github.com/gouthammanigonda/mudra/actions/runs/47694496742) failed formatting in rate-limit.smoke.ts; downstream tests skipped. Corrected test formatting without changing CI. Added internal candidate session-activity guard using library session.updatedAt with refresh disabled, exact session/user matching, DB-time idle/absolute cutoffs and transactional qualifying activity touch; passive check cannot extend inactivity. Existing core smoke extended for owner mismatch, passive vs qualifying touch, stale rejection and unchanged expiration. New CI pending. Confirm library updatedAt is not modified by passive session retrieval or other hooks and that freshAge semantics remain correct before route integration; no public session guard or idle revocation claim. No schema changes or paid resources.
+
+## WP-0402 Batch 02 — CI #28 correction — 2026-12-07 IST
+[CI #28](https://github.com/gouthammanigonda/mudra/actions/runs/47694730721) failed Prettier in session-activity.ts and identity-core.smoke.ts. Rate-limit formatting passed but runtime tests were skipped. Simplified formatting in both files and added explicit Better Auth get-session passive-read clock assertion. No CI gate changes. Runtime behavior, rate-limit concurrency and freshAge interaction remain unverified. No public routes enabled. For subsequent multi-file batches, use a disposable branch to run pinned formatter and full CI before integrating exact files on main where local formatter is unavailable.

@@ -29,10 +29,8 @@ export async function checkSessionActivity(
     );
     const allowed = rows.length === 1;
     if (allowed && qualifyingActivity) {
-      await connection.execute(
-        'UPDATE session SET updatedAt = CURRENT_TIMESTAMP(3) WHERE id = ?',
-        [identity.sessionId],
-      );
+      const touchSql = 'UPDATE session SET updatedAt = CURRENT_TIMESTAMP(3) WHERE id = ?';
+      await connection.execute(touchSql, [identity.sessionId]);
     }
     await connection.commit();
     return allowed;

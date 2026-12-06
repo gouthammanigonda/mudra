@@ -94,6 +94,8 @@ try {
     return clock[0];
   };
   const before = await readClock();
+  assert.equal((await (await session(fresh)).json()).user.email, email);
+  assert.deepEqual(await readClock(), before);
   assert.equal(await checkSessionActivity(database, identity, false), true);
   assert.deepEqual(await readClock(), before);
   assert.equal(await checkSessionActivity(database, identity, true), true);
@@ -108,7 +110,7 @@ try {
   const idle = await readClock();
   assert.equal(await checkSessionActivity(database, identity, false), false);
   assert.deepEqual(await readClock(), idle);
-  console.log('Session activity: passive read, qualifying touch, idle rejection and expiry cap passed');
+  console.log('Session activity: passive read, touch, idle rejection and expiry cap passed');
   await database.query('UPDATE session SET expiresAt = ? WHERE userId = ?', [
     new Date(Date.now() - 60000),
     current.user.id,
