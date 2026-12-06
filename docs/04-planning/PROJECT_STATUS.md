@@ -18,8 +18,8 @@
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
-- Current: WP-0402 — CR-002 approved; recovery token gate implementation pending; F-01/F-02 remain open.
-- Next: implement and verify approved identity_token_gate migration and repository, then controlled library integration.
+- Current: WP-0402 — CR-002 approved, token gate candidate CI #47 passed; exact formatted migration/service/tests integrated; main CI pending.
+- Next: verify main token gate CI, then controlled Better Auth issuance and consumption integration; F-01/F-02 remain open.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -309,3 +309,6 @@ PR #3 (DOC-003 v0.4): engineering CI 47700263069 passed, graph CI 47700263082 pa
 
 ## CR-002 approval — 2026-12-07 IST
 CR-002 v0.1 RCV-01–03 approved by product owner (2026-12-07 IST, 2026-12-06 21:32:51 UTC, explicit go-ahead following review), proposal commit 485e60403e60aca77370abf281d77422d57d6ae0; implementation and F-01/F-02 acceptance remain pending. No requirement waived. Schema baseline 28 application tables, four auth tables, 46 REST operations. No migration executed yet.
+
+## WP-0402 — CR-002 token gate integration — 2026-12-07 IST
+[Main CI #45](https://github.com/gouthammanigonda/mudra/actions/runs/47704673281) passed governing-document reconciliation. [Candidate CI #47](https://github.com/gouthammanigonda/mudra/actions/runs/47704787838) at `f379716c74ab4538a54f61ab9962118889d4313a` passed real MySQL migration, repeat-run, reissue, concurrent claim, replay, account/purpose isolation, cross-account digest collision rejection, expiration and restart checks, full CI and zero audit advisories. Integrated exact formatted files onto `3d53467fbc01c69efa8f5d94fb23c9cd9772be1e`. Main CI pending. Standalone gate only; actual Better Auth callback integration, verified issuance order, expiry alignment, crash outcomes, email delivery, raw-route bypass and remaining F-01/F-02 checks open. No public activation or paid resources.

@@ -33,6 +33,24 @@ export const reviewedMigrations: MigrationProvider = {
           ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`.execute(db);
         },
       },
+      '0006_identity_token_gate': {
+        async up(db) {
+          await sql`CREATE TABLE identity_token_gate (
+            user_id VARCHAR(36) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+            purpose VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+            token_digest BINARY(32) NOT NULL,
+            issued_at DATETIME(3) NOT NULL,
+            expires_at DATETIME(3) NOT NULL,
+            consumed_at DATETIME(3) NULL,
+            PRIMARY KEY (user_id, purpose),
+            UNIQUE KEY identity_token_digest_uk (token_digest),
+            INDEX identity_token_expiry_idx (expires_at),
+            CONSTRAINT identity_token_user_fk FOREIGN KEY (user_id) REFERENCES \`user\` (id)
+              ON DELETE RESTRICT ON UPDATE RESTRICT,
+            CHECK (purpose IN ('VERIFY_EMAIL', 'RESET_PASSWORD'))
+          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci`.execute(db);
+        },
+      },
     };
   },
 };
