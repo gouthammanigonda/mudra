@@ -9,6 +9,9 @@ const assert=require('node:assert/strict');
   await page.waitForFunction(()=>document.querySelector('#graph').dataset.nodes);
   const count=()=>page.locator('#graph').getAttribute('data-nodes').then(Number);
   const initial=await count();assert.equal(initial,8);
+  assert.ok(await page.locator('h1').evaluate(e=>parseFloat(getComputedStyle(e).fontSize)<=18),'compact heading');
+  assert.ok(await page.locator('#graph').evaluate(e=>e.clientHeight>=650),'desktop graph space');
+  assert.ok(await page.locator('#search').evaluate(e=>e.clientHeight>=28),'usable control height');
   await page.locator('#search').fill('WP-0402');
   await page.locator('#records button').first().click();
   assert.ok(await count()>initial);
@@ -26,6 +29,8 @@ const assert=require('node:assert/strict');
   assert.ok(await page.locator('#graph').isVisible());
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile horizontal overflow');
   await page.getByRole('link',{name:'Architecture diagrams'}).click();
+  assert.equal(await page.locator('.diagram-card').count(),7);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'architecture mobile overflow');
   for(const name of ['system','frontend','backend','identity','recipient','finalization','deployment']){
    const res=await page.request.get('http://127.0.0.1:8765/'+name+'.architecture.html');assert.equal(res.status(),200);
   }
