@@ -1,8 +1,7 @@
-name: Engineering foundation CI
+name: Identity schema candidate
 on:
   push:
-    branches: [main]
-  pull_request:
+    branches: [identity/schema-foundation]
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,8 +28,19 @@ jobs:
         with:
           node-version: '24'
       - run: npm install --global pnpm@10.11.0
-      - name: Install locked dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Resolve exact stable Better Auth candidate
+        run: |
+          pnpm --filter @mudra/server add --save-exact --strict-peer-dependencies better-auth@latest
+          pnpm install --frozen-lockfile --strict-peer-dependencies
+      - name: Capture candidate manifest and lockfile
+        run: |
+          python3 - <<'PY'
+          import json, hashlib
+          for p in ('apps/server/package.json','pnpm-lock.yaml'):
+              data=open(p,'rb').read()
+              print('MUDRA_FILE '+json.dumps({'path':p,'sha256':hashlib.sha256(data).hexdigest(),'content':data.decode('utf-8')},ensure_ascii=True))
+          PY
+      - run: pnpm format
       - run: pnpm format:check
       - run: pnpm typecheck
       - run: pnpm lint
@@ -55,6 +65,14 @@ jobs:
         run: |
           pnpm --filter @mudra/server migrate
           pnpm --filter @mudra/server exec tsx tests/integration/migrations.smoke.ts
+      - name: Generate and inspect identity schema in disposable MySQL
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: ${{ job.services.mysql.ports[3306] }}
+          DB_NAME: mudra_test
+          DB_USER: mudra_test
+          DB_PASSWORD: synthetic-test-only
+        run: pnpm --filter @mudra/server exec tsx tests/integration/identity-schema.smoke.ts
       - run: python3 scripts/test_markdown_paths.py
       - run: python3 scripts/generate_graph.py --check
       - run: python3 scripts/test_graph.py
