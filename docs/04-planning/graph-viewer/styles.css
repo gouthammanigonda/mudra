@@ -23,3 +23,5 @@ button[aria-pressed=true]{border-color:var(--accent)}
 .workbench:fullscreen{background:var(--surface);overflow:auto}
 .workbench.fullscreen-fallback{position:fixed;inset:0;z-index:20;background:var(--surface);overflow:auto}
 @media(max-width:900px){.workbench .workspace,.workbench .workspace.left-hidden,.workbench .workspace.right-hidden,.workbench .workspace.left-hidden.right-hidden{grid-template-columns:minmax(0,1fr)}#left-panel .toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}#graph{height:55vh;min-height:300px}#minimap{max-width:30%}}
+
+#groups{display:flex;gap:4px;flex-wrap:wrap}#groups:not(:empty){margin-bottom:6px}#groups button{font-size:11px;min-height:26px}body[data-theme=light] .hint,body[data-theme=light] #legend{color:var(--muted)}
