@@ -1,13 +1,15 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHash } from 'node:crypto';
 import { betterAuth } from 'better-auth';
-import type { Pool, RowDataPacket } from 'mysql2/promise';
+import type { Pool, PoolConnection, RowDataPacket } from 'mysql2/promise';
+import type { Pool as LockPool, PoolConnection as RawConnection } from 'mysql2';
+import { Kysely, MysqlDialect } from 'kysely';
 import { createIdentityTokenGate, type IdentityTokenPurpose } from './token-gate.js';
 
 interface RecoveryConfig {
   database: Pool;
   // Separate bounded connection pool for named locks; library queries must not wait on it.
-  locks: Pool;
+  locks: LockPool;
   origin: string;
   secret: string;
   gateKey: Buffer;
@@ -22,7 +24,6 @@ interface Capture {
 // Internal bridge only. Account resolution, admission, delivery and HTTP contracts are separate.
 export function createRecoveryBridge(config: RecoveryConfig) {
   if (
-    config.database === config.locks ||
     new URL(config.origin).origin !== config.origin ||
     !config.origin.startsWith('https://') ||
     Buffer.byteLength(config.secret) < 32
@@ -45,8 +46,8 @@ export function createRecoveryBridge(config: RecoveryConfig) {
     }
     context.token = token;
   }
-  const auth = betterAuth({
-    database: config.database,
+  const makeAuth = (db: Kysely<Record<string, never>>) => betterAuth({
+    database: { db, type: 'mysql', transaction: false },
     baseURL: config.origin,
     basePath: '/api/auth',
     secret: config.secret,
@@ -78,44 +79,45 @@ export function createRecoveryBridge(config: RecoveryConfig) {
     advanced: { useSecureCookies: true },
   });
 
-  async function locked<T>(userId: string, work: () => Promise<T>): Promise<T> {
-    const connection = await config.locks.getConnection();
-    const name = createHash('sha256')
-      .update('mudra-identity-recovery:' + userId)
-      .digest('hex');
-    let acquired = false;
-    let discard = false;
+  // One physical connection owns the lock AND every gate/library write. Never reconnect mid-operation.
+  async function locked<T>(
+    userId: string,
+    work: (connection: PoolConnection, db: Kysely<Record<string, never>>) => Promise<T>,
+  ): Promise<T> {
+    const raw = await new Promise<RawConnection>((resolve, reject) => {
+      config.locks.getConnection((error, connection) => error ? reject(error) : resolve(connection));
+    });
+    const connection = raw.promise();
+    const name = createHash('sha256').update('mudra-identity-recovery:' + userId).digest('hex');
+    // Kysely's pool facade returns only the acquired physical connection; release is scope-owned.
+    const pinned = new Proxy(raw, {
+      get(target, property) {
+        if (property === 'release') return () => {};
+        const value: unknown = Reflect.get(target, property, target);
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    });
+    const db = new Kysely<Record<string, never>>({
+      dialect: new MysqlDialect({
+        pool: {
+          getConnection(callback) { callback(null, pinned); },
+          end(callback) { callback(null); },
+        },
+      }),
+    });
     try {
-      const [rows] = await connection.execute<RowDataPacket[]>(
-        'SELECT GET_LOCK(?, 5) AS acquired',
-        [name],
-      );
-      acquired = Number(rows[0]?.acquired) === 1;
-      if (!acquired) throw new Error('Recovery operation busy');
-      return await work();
-    } catch (error) {
-      // An ambiguous acquisition must never return a possibly lock-holding session to the pool.
-      if (!acquired) discard = true;
-      throw error;
+      const [rows] = await connection.execute<RowDataPacket[]>('SELECT GET_LOCK(?, 5) AS acquired', [name]);
+      if (Number(rows[0]?.acquired) !== 1) throw new Error('Recovery operation busy');
+      return await work(connection, db);
     } finally {
-      if (acquired) {
-        try {
-          const [rows] = await connection.execute<RowDataPacket[]>(
-            'SELECT RELEASE_LOCK(?) AS released',
-            [name],
-          );
-          if (Number(rows[0]?.released) !== 1) discard = true;
-        } catch {
-          discard = true;
-        }
-      }
-      if (discard) connection.destroy();
-      else connection.release();
+      // Destroy, not release: uncertain lock/transaction state cannot contaminate the pool.
+      raw.destroy();
+      await db.destroy();
     }
   }
 
-  async function account(userId: string) {
-    const [rows] = await config.database.execute<RowDataPacket[]>(
+  async function account(connection: PoolConnection, userId: string) {
+    const [rows] = await connection.execute<RowDataPacket[]>(
       'SELECT email, emailVerified FROM `user` WHERE id = ? AND BINARY id = BINARY ?',
       [userId, userId],
     );
@@ -125,7 +127,7 @@ export function createRecoveryBridge(config: RecoveryConfig) {
     return { email: rows[0].email as string, verified: Boolean(rows[0].emailVerified) };
   }
 
-  function post(path: string, body: object, cookie?: string) {
+  function post(auth: ReturnType<typeof makeAuth>, path: string, body: object, cookie?: string) {
     return auth.handler(
       new Request(config.origin + '/api/auth/' + path, {
         method: 'POST',
@@ -146,44 +148,52 @@ export function createRecoveryBridge(config: RecoveryConfig) {
       purpose: IdentityTokenPurpose,
       cookie?: string,
     ): Promise<string | null> {
-      return locked(userId, async () => {
-        const current = await account(userId);
+      return locked(userId, async (connection, db) => {
+        const current = await account(connection, userId);
         if (purpose === 'VERIFY_EMAIL' && current.verified) return null;
+        const auth = makeAuth(db);
         const context: Capture = { userId, purpose };
         const response = await captures.run(context, () =>
           purpose === 'VERIFY_EMAIL'
-            ? post('send-verification-email', { email: current.email }, cookie)
-            : post('request-password-reset', {
+            ? post(auth, 'send-verification-email', { email: current.email }, cookie)
+            : post(auth, 'request-password-reset', {
                 email: current.email,
                 redirectTo: config.origin + '/reset-password',
               }),
         );
         if (!response.ok || !context.token) return null;
-        const issued = await gate.issue(userId, purpose, context.token);
+        const issued = await gate.issue(userId, purpose, context.token, connection);
         return issued ? context.token : null;
       });
     },
 
     async reset(userId: string, token: string, password: string): Promise<boolean> {
       if (password.length < 12 || password.length > 128) return false;
-      return locked(userId, async () => {
-        if (!(await gate.claim(userId, 'RESET_PASSWORD', token))) return false;
-        const result = await post('reset-password', { token, newPassword: password });
-        return (
-          result.ok &&
-          !result.headers.getSetCookie().some((value) => value.includes('session_token='))
-        );
+      return locked(userId, async (connection, db) => {
+        if (!(await gate.claim(userId, 'RESET_PASSWORD', token, connection))) return false;
+        // Claim committed first. Library password change + session revocation share a transaction
+        // on the lock-owning connection. A rejected or interrupted operation cannot commit partial writes.
+        return db.transaction().execute(async (trx) => {
+          const result = await post(makeAuth(trx), 'reset-password', { token, newPassword: password });
+          if (!result.ok || result.headers.getSetCookie().some((value) => value.includes('session_token='))) {
+            throw new Error('Recovery reset rejected');
+          }
+          return true;
+        });
       });
     },
 
     async verify(userId: string, token: string): Promise<boolean> {
-      return locked(userId, async () => {
-        if (!(await gate.claim(userId, 'VERIFY_EMAIL', token))) return false;
+      return locked(userId, async (connection, db) => {
+        if (!(await gate.claim(userId, 'VERIFY_EMAIL', token, connection))) return false;
         // Internal library call only. Never expose a GET mutation to a browser/link scanner.
         const url = new URL('/api/auth/verify-email', config.origin);
         url.searchParams.set('token', token);
-        await auth.handler(new Request(url));
-        return (await account(userId)).verified;
+        return db.transaction().execute(async (trx) => {
+          await makeAuth(trx).handler(new Request(url));
+          if (!(await account(connection, userId)).verified) throw new Error('Verification rejected');
+          return true;
+        });
       });
     },
   };
