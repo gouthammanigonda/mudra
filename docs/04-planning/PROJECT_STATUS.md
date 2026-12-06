@@ -18,8 +18,8 @@
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
-- Current: WP-0402 Batch 02 — CI #28 stopped at formatting; corrected inactivity files and added passive library session retrieval assertion, CI pending.
-- Next: verify durable limiter and session-activity guard, then integrate approved policies, request guards and safe projections.
+- Current: WP-0402 Batch 02 — CI #29 verified durable limiter and inactivity guard; candidate HTTP boundary in verification.
+- Next: verify candidate HTTP boundary, reconcile auth projections, wire production abuse policy and trusted transport before public routes.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -280,3 +280,6 @@ Main `c057fb8f0522b71104d881b511e58ed7d2333a86` [CI run #18](https://github.com/
 
 ## WP-0402 Batch 02 — CI #28 correction — 2026-12-07 IST
 [CI #28](https://github.com/gouthammanigonda/mudra/actions/runs/47694730721) failed Prettier in session-activity.ts and identity-core.smoke.ts. Rate-limit formatting passed but runtime tests were skipped. Simplified formatting in both files and added explicit Better Auth get-session passive-read clock assertion. No CI gate changes. Runtime behavior, rate-limit concurrency and freshAge interaction remain unverified. No public routes enabled. For subsequent multi-file batches, use a disposable branch to run pinned formatter and full CI before integrating exact files on main where local formatter is unavailable.
+
+## WP-0402 Batch 02 — guarded HTTP boundary — 2026-12-07 IST
+[Main CI #29](https://github.com/gouthammanigonda/mudra/actions/runs/47695223626) at `83ab840b97d547ce4baa563344fb40c444851c9f` passed full CI, rate-limit concurrency/saturation/isolation/restart/cleanup, inactivity passive read/touch/rejection/absolute cap and audit zero advisories. Candidate internal HTTP boundary allowlists four existing library operations, strict origin and input validation, safe token-free response projection, passive idle check and mandatory injected admission gate. Synthetic test limits only; no public API contract finalized or route mounted. Transport streaming body limits, trusted IP, actual failed-attempt policy, cleanup scheduling, fresh reauthentication and remaining F-01/F-02 obligations pending. Candidate branch CI formats and tests before main integration.
