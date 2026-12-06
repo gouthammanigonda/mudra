@@ -8,7 +8,8 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "start": "node dist/entrypoints/api.js"
+    "start": "node dist/entrypoints/api.js",
+    "migrate": "node --env-file-if-exists=.env dist/entrypoints/migrate.js"
   },
   "dependencies": {
     "express": "5.1.0",

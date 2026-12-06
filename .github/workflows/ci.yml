@@ -31,6 +31,11 @@ jobs:
       - run: npm install --global pnpm@10.11.0
       - name: Install foundation dependencies (initial lock generation)
         run: pnpm install --no-frozen-lockfile
+      - name: Temporary read-only lockfile handoff
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          sha256sum pnpm-lock.yaml
+          sed 's/^/MUDRA_LOCK:/' pnpm-lock.yaml
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
@@ -43,6 +48,16 @@ jobs:
           DB_USER: mudra_test
           DB_PASSWORD: synthetic-test-only
         run: node apps/server/dist/entrypoints/worker.js
+      - name: MySQL migration application and repeat-run smoke
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: ${{ job.services.mysql.ports[3306] }}
+          DB_NAME: mudra_test
+          DB_USER: mudra_test
+          DB_PASSWORD: synthetic-test-only
+        run: |
+          pnpm --filter @mudra/server migrate
+          pnpm --filter @mudra/server exec tsx tests/integration/migrations.smoke.ts
       - run: python3 scripts/test_markdown_paths.py
       - run: python3 scripts/validate_graph.py
       - name: Upload generated lockfile for review

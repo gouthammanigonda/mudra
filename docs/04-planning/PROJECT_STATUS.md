@@ -18,8 +18,8 @@
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
-- Current: WP-0401 batch 01 — run #2 typecheck/lint/3 tests/build/MySQL smoke passed; graph validator failed on installed dependency README; tracked-file fix and regression test committed.
-- Next: verify CI run #3, retrieve and review generated pnpm lockfile, enforce frozen install; complete remaining foundation tasks.
+- Current: WP-0401 batch 02 — run #3 all checks passed; migration runner and real MySQL repeat-run smoke added; lockfile transfer pending.
+- Next: verify batch 02 CI, commit reviewed lockfile and freeze installs, complete remaining boundary and foundation acceptance checks.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -238,3 +238,6 @@ Initial engineering scaffold only. Health routes reconcile OpenAPI Health/Error 
 
 ## WP-0401 CI run #2 and correction
 [Run #2](https://github.com/gouthammanigonda/mudra/actions/runs/47568462588) at 6867f6fb5ead513a12f38b98b8d48f182bfbed8a passed typecheck, lint, 3 Vitest tests, both builds and real MySQL worker connectivity. Graph check failed on untracked Express README missing Contributing.md; lockfile artifact skipped. Validator now checks all Git-tracked Markdown and preserves graph/anchor/link assertions. Added regression test proving untracked dependency Markdown excluded. CI results for correction pending. No checks waived.
+
+## WP-0401 batch 02 — 2026-12-06 IST
+[Run #3](https://github.com/gouthammanigonda/mudra/actions/runs/47613927520) at 28b37d835fd356541cb65569edaa29c15fc6014a completed successfully, including graph and dependency-exclusion regression and lockfile artifact 15972736026. Downloaded ZIP digest matched GitHub SHA-256 301eef9284a7b1e44aa1ba55f176f8eb6ee3d9b723663d44fdf12f5045c87181; extracted lock SHA-256 aa0219b439e1958da41d593c94c773953ea811e4ec544be981d5ebbd90f94283, 377 package/snapshot entries with integrity values. Connector cannot transfer local file bytes directly; temporary CI log handoff of dependency metadata only, no secrets, no write permission; remove after lock committed. Added explicit Kysely migration command with empty reviewed registry, synthetic disposable MySQL migration/repeat no-op smoke; no app schema yet. No startup migrations or automatic down. Actual auth schema review and migration acceptance remain WP-0402. New CI verification pending.
