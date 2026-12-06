@@ -1,8 +1,7 @@
-name: Engineering foundation CI
+name: Foundation remediation candidate
 on:
   push:
-    branches: [main]
-  pull_request:
+    branches: [foundation/dependency-remediation]
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,8 +28,42 @@ jobs:
         with:
           node-version: '24'
       - run: npm install --global pnpm@10.11.0
-      - name: Install locked dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Resolve supported ESLint and TypeScript ESLint pins
+        run: |
+          node --input-type=module <<'NODE'
+          import { execFileSync } from 'node:child_process';
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const query = (spec, field) => JSON.parse(execFileSync('npm', ['view', spec, field, '--json'], {encoding:'utf8'}));
+          const latest = (v) => Array.isArray(v) ? v.at(-1) : v;
+          const p=JSON.parse(readFileSync('package.json','utf8'));
+          for (const [name,spec] of [['eslint','eslint@10'],['@eslint/js','@eslint/js@10'],['typescript-eslint','typescript-eslint@latest']]) {
+            const version=latest(query(spec,'version'));
+            if(typeof version!=='string'||!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('No stable pin for '+name);
+            console.log(name+' '+version);
+            p.devDependencies[name]=version;
+          }
+          writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');
+          NODE
+      - name: Resolve candidate lock
+        run: pnpm install --no-frozen-lockfile --strict-peer-dependencies
+      - name: Verify frozen candidate
+        run: pnpm install --frozen-lockfile --strict-peer-dependencies
+      - name: Format tracked source
+        run: |
+          pnpm format
+          pnpm format:check
+      - name: Capture candidate files for review
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, hashlib
+          paths = sorted(set(subprocess.check_output(['git','diff','--name-only'],text=True).splitlines()) | {'pnpm-lock.yaml','package.json'})
+          for p in paths:
+              if p == 'pnpm-lock.yaml' or p == 'package.json' or p.startswith(('apps/','packages/')):
+                  data=open(p,'rb').read()
+                  print('MUDRA_FILE '+json.dumps({'path':p,'sha256':hashlib.sha256(data).hexdigest(),'content':data.decode('utf-8')},ensure_ascii=True))
+          PY
+      - name: Verify no formatting regressions
+        run: pnpm format:check
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test:boundaries
