@@ -18,28 +18,31 @@ jobs:
         with:
           node-version: '24'
       - run: npm install --global pnpm@10.11.0
+      - name: Verify exact dependency candidate handoff
+        run: |
+          printf '%s\n' '5b83a464945fdf9ef65a324d0db1962ee5bcb9f0fab673365bb1b35f2158baf5  apps/web/package.json' '43ea1676d414788e25ef4b1f4680d991e57d66b95223d9d0ddf6b9002d45fff0  pnpm-lock.yaml' | sha256sum -c
       - run: pnpm install --frozen-lockfile --strict-peer-dependencies
-      - name: Resolve approved frontend dependencies with exact pins
+      - name: Format exact token sources using locked Prettier
+        run: pnpm exec prettier --write packages/design-tokens/src/index.ts packages/design-tokens/src/index.test.ts
+      - name: Formatted token source handoff
         run: |
-          pnpm --filter @mudra/web add --save-exact react-router-dom @tanstack/react-query zustand antd
-          pnpm --filter @mudra/web add --save-exact --save-dev sass
-          pnpm install --frozen-lockfile --strict-peer-dependencies
-      - run: pnpm --filter @mudra/web typecheck
-      - run: pnpm --filter @mudra/web test
-      - run: pnpm --filter @mudra/web build
-      - name: Report and enforce dependency audit
-        run: |
-          pnpm audit --json > "$RUNNER_TEMP/mudra-audit.json" || true
-          node scripts/check-dependency-audit.mjs "$RUNNER_TEMP/mudra-audit.json"
-      - name: Candidate manifests and lockfile handoff
-        run: |
-          sha256sum apps/web/package.json pnpm-lock.yaml
+          sha256sum packages/design-tokens/src/index.ts packages/design-tokens/src/index.test.ts
           python3 - <<'PY'
           from pathlib import Path
           import json
-          for name in ["apps/web/package.json", "pnpm-lock.yaml"]:
+          for name in ["packages/design-tokens/src/index.ts", "packages/design-tokens/src/index.test.ts"]:
               print("MUDRA_FILE_BEGIN " + name)
               for line in Path(name).read_text().splitlines(keepends=True):
                   print("MUDRA_FILE_LINE " + json.dumps(line, ensure_ascii=True))
               print("MUDRA_FILE_END " + name)
           PY
+      - run: pnpm format:check
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test:boundaries
+      - run: pnpm test
+      - run: pnpm build
+      - name: Report and enforce dependency audit
+        run: |
+          pnpm audit --json > "$RUNNER_TEMP/mudra-audit.json" || true
+          node scripts/check-dependency-audit.mjs "$RUNNER_TEMP/mudra-audit.json"
