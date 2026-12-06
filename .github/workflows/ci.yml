@@ -29,13 +29,8 @@ jobs:
         with:
           node-version: '24'
       - run: npm install --global pnpm@10.11.0
-      - name: Install foundation dependencies (initial lock generation)
-        run: pnpm install --no-frozen-lockfile
-      - name: Temporary read-only lockfile handoff
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
-          sha256sum pnpm-lock.yaml
-          sed 's/^/MUDRA_LOCK:/' pnpm-lock.yaml
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
@@ -60,10 +55,3 @@ jobs:
           pnpm --filter @mudra/server exec tsx tests/integration/migrations.smoke.ts
       - run: python3 scripts/test_markdown_paths.py
       - run: python3 scripts/validate_graph.py
-      - name: Upload generated lockfile for review
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: foundation-lockfile
-          path: pnpm-lock.yaml
-          if-no-files-found: error
-          retention-days: 1
