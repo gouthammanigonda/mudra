@@ -1,7 +1,10 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { Pool, PoolConnection, RowDataPacket, ResultSetHeader } from 'mysql2/promise';
 
-export type TokenGateConnection = Pick<PoolConnection, 'execute' | 'beginTransaction' | 'commit' | 'rollback'>;
+export type TokenGateConnection = Pick<
+  PoolConnection,
+  'execute' | 'beginTransaction' | 'commit' | 'rollback'
+>;
 
 export type IdentityTokenPurpose = 'VERIFY_EMAIL' | 'RESET_PASSWORD';
 

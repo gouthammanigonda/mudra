@@ -4,7 +4,11 @@ import { betterAuth } from 'better-auth';
 import type { Pool, RowDataPacket } from 'mysql2/promise';
 import type { Pool as LockPool, PoolConnection as RawConnection } from 'mysql2';
 import { Kysely, MysqlDialect } from 'kysely';
-import { createIdentityTokenGate, type IdentityTokenPurpose, type TokenGateConnection } from './token-gate.js';
+import {
+  createIdentityTokenGate,
+  type IdentityTokenPurpose,
+  type TokenGateConnection,
+} from './token-gate.js';
 
 interface RecoveryConfig {
   database: Pool;
@@ -128,6 +132,21 @@ export function createRecoveryBridge(config: RecoveryConfig) {
     }
   }
 
+  // Better Auth performs adapter schema checks through db.connection(), which is not
+  // supported on a Kysely Transaction. The scoped dialect already pins every query
+  // to one physical connection, so use that connection's transaction explicitly.
+  async function atomic<T>(connection: TokenGateConnection, work: () => Promise<T>): Promise<T> {
+    await connection.beginTransaction();
+    try {
+      const result = await work();
+      await connection.commit();
+      return result;
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    }
+  }
+
   async function account(connection: TokenGateConnection, userId: string) {
     const [rows] = await connection.execute<RowDataPacket[]>(
       'SELECT email, emailVerified FROM `user` WHERE id = ? AND BINARY id = BINARY ?',
@@ -185,8 +204,8 @@ export function createRecoveryBridge(config: RecoveryConfig) {
         if (!(await gate.claim(userId, 'RESET_PASSWORD', token, connection))) return false;
         // Claim committed first. Library password change + session revocation share a transaction
         // on the lock-owning connection. A rejected or interrupted operation cannot commit partial writes.
-        return db.transaction().execute(async (trx) => {
-          const result = await post(makeAuth(trx), 'reset-password', {
+        return atomic(connection, async () => {
+          const result = await post(makeAuth(db), 'reset-password', {
             token,
             newPassword: password,
           });
@@ -207,8 +226,8 @@ export function createRecoveryBridge(config: RecoveryConfig) {
         // Internal library call only. Never expose a GET mutation to a browser/link scanner.
         const url = new URL('/api/auth/verify-email', config.origin);
         url.searchParams.set('token', token);
-        return db.transaction().execute(async (trx) => {
-          await makeAuth(trx).handler(new Request(url));
+        return atomic(connection, async () => {
+          await makeAuth(db).handler(new Request(url));
           if (!(await account(connection, userId)).verified)
             throw new Error('Verification rejected');
           return true;

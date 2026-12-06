@@ -327,3 +327,6 @@ Candidate pins gate claim, library writes and named lock to one physical MySQL c
 
 ### P0 recovery connection-loss candidate correction
 CI #56 stopped at TypeScript TS2379: mysql2 callback PoolConnection.promise() declarations expose Pool rather than PoolConnection. Corrected gate/bridge to require only the execute and transaction methods actually used; scope owner retains connection release responsibility. No cast, no disabled check, no change to physical connection design. Main CI #55 passed. Failure injection not yet executed; BLK-01 remains open.
+
+### P0 recovery connection-loss runtime correction
+[CI #57](https://github.com/gouthammanigonda/mudra/actions/runs/47708153027) passed formatting/typecheck/lint/unit/build/migration but failed existing recovery bridge smoke: Better Auth 1.7.29 schema inspection calls Kysely connection(), unsupported on a Transaction object. Candidate keeps the existing scoped pinned dialect, passes the root Kysely instance to Better Auth (adapter transactions disabled), and explicitly begins/commits/rolls back on the same physical connection. No assertion weakened; interrupted-operation test remains unexecuted. Verify no nested transaction or implicit commit, actual session revocation and injected connection loss before integration. Main unchanged.
