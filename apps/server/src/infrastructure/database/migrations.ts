@@ -20,6 +20,19 @@ export const reviewedMigrations: MigrationProvider = {
       '0002_identity_account': createIdentityTable(identitySchema.account),
       '0003_identity_session': createIdentityTable(identitySchema.session),
       '0004_identity_verification': createIdentityTable(identitySchema.verification),
+      '0005_rate_limit_counter': {
+        async up(db) {
+          await sql`CREATE TABLE rate_limit_counter (
+            policy VARCHAR(48) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+            scope_digest BINARY(32) NOT NULL,
+            window_start DATETIME(3) NOT NULL,
+            count INT UNSIGNED NOT NULL,
+            expires_at DATETIME(3) NOT NULL,
+            PRIMARY KEY (policy, scope_digest, window_start),
+            INDEX rate_limit_expiry_idx (expires_at)
+          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`.execute(db);
+        },
+      },
     };
   },
 };

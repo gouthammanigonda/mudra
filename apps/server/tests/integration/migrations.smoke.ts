@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { sql, type MigrationProvider } from 'kysely';
 import { loadConfig } from '../../src/app/config.js';
 import { createDatabase } from '../../src/infrastructure/database/database.js';
-import { migrateDatabase, reviewedMigrations } from '../../src/infrastructure/database/migrations.js';
+import {
+  migrateDatabase,
+  reviewedMigrations,
+} from '../../src/infrastructure/database/migrations.js';
 
 // Disposable CI database only; never register the synthetic table as domain DDL.
 const config = loadConfig();
