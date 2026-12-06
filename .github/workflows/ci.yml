@@ -62,7 +62,9 @@ jobs:
           DB_NAME: mudra_test
           DB_USER: mudra_test
           DB_PASSWORD: synthetic-test-only
-        run: pnpm --filter @mudra/server exec tsx tests/integration/identity-schema.smoke.ts
+        run: |
+          pnpm --filter @mudra/server exec tsx tests/integration/identity-schema.smoke.ts
+          pnpm --filter @mudra/server exec tsx tests/integration/identity-core.smoke.ts
       - run: python3 scripts/test_markdown_paths.py
       - run: python3 scripts/generate_graph.py --check
       - run: python3 scripts/test_graph.py
