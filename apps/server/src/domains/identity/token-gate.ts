@@ -24,6 +24,22 @@ export function createIdentityTokenGate(pool: Pool, key: Buffer) {
   }
 
   return {
+    // Internal delivery lookup: do not accept a caller-supplied destination.
+    async deliveryTarget(userId: string, purpose: IdentityTokenPurpose, token: string) {
+      const fingerprint = digest(purpose, token);
+      const [rows] = await pool.execute<RowDataPacket[]>(
+        `SELECT u.email FROM identity_token_gate g
+         JOIN \`user\` u ON u.id = g.user_id
+         WHERE g.user_id = ? AND BINARY g.user_id = BINARY ?
+           AND g.purpose = ? AND g.token_digest = ?
+           AND g.consumed_at IS NULL AND g.expires_at > UTC_TIMESTAMP(3)
+           AND (g.purpose <> 'VERIFY_EMAIL' OR u.emailVerified = 0)`,
+        [userId, userId, purpose, fingerprint],
+      );
+      return rows.length === 1 && typeof rows[0]?.email === 'string'
+        ? (rows[0].email as string)
+        : null;
+    },
     async issue(
       userId: string,
       purpose: IdentityTokenPurpose,
