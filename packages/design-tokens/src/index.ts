@@ -139,7 +139,12 @@ function mixColor(first: string, second: string, fraction: number): string {
 
 /** Built-in semantic colors, including approved interactive state derivations. */
 export function getPresetSemanticColors(name: Preset) {
-  const colors = getPresetColors(name);
+  return deriveInteractiveColors(name, getPresetColors(name));
+}
+
+type CoreColors = { [Key in keyof ReturnType<typeof getPresetColors>]: string };
+
+function deriveInteractiveColors(name: Preset, colors: CoreColors) {
   const darkBase = name === 'Dark' || name === 'Afterglow';
   const primaryTarget = darkBase ? colors.onPrimary : colors.text;
 
@@ -179,4 +184,192 @@ export function getRadiusTokens(baseRadius = 8) {
     major: Math.min(baseRadius + 8, 24),
     small: Math.max(baseRadius - 4, 0),
   });
+}
+
+export const editableColorKeys = Object.freeze([
+  'primary',
+  'secondary',
+  'accentSoft',
+  'canvas',
+  'surface',
+  'text',
+  'muted',
+  'controlBorder',
+  'focus',
+  'success',
+  'warning',
+  'error',
+  'info',
+] as const);
+
+export const themeShadows = Object.freeze({
+  None: 'none',
+  Subtle: '0 2px 8px #00000014',
+  Raised: '0 8px 24px #00000024',
+} as const);
+
+type EditableColor = (typeof editableColorKeys)[number];
+
+export type EditableTheme = Record<EditableColor, string> & {
+  uiFamily: 'Inter' | 'system sans-serif';
+  bodyWeight: 400 | 500;
+  emphasisWeight: 600 | 700;
+  baseFontSize: number;
+  baseRadius: number;
+  density: Density;
+  shadow: keyof typeof themeShadows;
+};
+
+export function getPresetEditableTheme(preset: Preset): Readonly<EditableTheme> {
+  const colors = getPresetColors(preset);
+  const editableColors = Object.fromEntries(
+    editableColorKeys.map((key) => [key, colors[key]]),
+  ) as Record<EditableColor, string>;
+  return Object.freeze({
+    ...editableColors,
+    uiFamily: 'Inter',
+    bodyWeight: 400,
+    emphasisWeight: 600,
+    baseFontSize: 14,
+    baseRadius: 8,
+    density: 'Default',
+    shadow: 'Subtle',
+  });
+}
+
+/** Accept only the approved editable values. This is not the persistence/API envelope. */
+export function parseEditableTheme(input: unknown): Readonly<EditableTheme> {
+  if (typeof input !== 'object' || input === null || Array.isArray(input)) {
+    throw new Error('Theme values must be an object');
+  }
+  const values = input as Record<string, unknown>;
+  const expected = Object.keys(getPresetEditableTheme('Light'));
+  if (
+    Object.keys(values).length !== expected.length ||
+    expected.some((key) => !Object.hasOwn(values, key))
+  ) {
+    throw new Error('Theme must contain exactly the approved editable keys');
+  }
+
+  const colors = {} as Record<EditableColor, string>;
+  for (const key of editableColorKeys) {
+    const value = values[key];
+    if (typeof value !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(value)) {
+      throw new Error(`Invalid color: ${key}`);
+    }
+    colors[key] = value.toUpperCase();
+  }
+
+  const { uiFamily, bodyWeight, emphasisWeight, baseFontSize, baseRadius, density, shadow } = values;
+  if (uiFamily !== 'Inter' && uiFamily !== 'system sans-serif') {
+    throw new Error('Invalid UI font family');
+  }
+  if (bodyWeight !== 400 && bodyWeight !== 500) throw new Error('Invalid body weight');
+  if (emphasisWeight !== 600 && emphasisWeight !== 700) {
+    throw new Error('Invalid emphasis weight');
+  }
+  if (
+    typeof baseFontSize !== 'number' ||
+    !Number.isInteger(baseFontSize) ||
+    baseFontSize < 14 ||
+    baseFontSize > 18
+  ) {
+    throw new Error('Invalid base font size');
+  }
+  if (typeof baseRadius !== 'number') throw new Error('Invalid base radius');
+  getRadiusTokens(baseRadius);
+  if (density !== 'Compact' && density !== 'Default' && density !== 'Comfortable') {
+    throw new Error('Invalid density');
+  }
+  if (shadow !== 'None' && shadow !== 'Subtle' && shadow !== 'Raised') {
+    throw new Error('Invalid shadow');
+  }
+  return Object.freeze({
+    ...colors,
+    uiFamily,
+    bodyWeight,
+    emphasisWeight,
+    baseFontSize,
+    baseRadius,
+    density,
+    shadow,
+  });
+}
+
+const statusKeys = ['success', 'warning', 'error', 'info'] as const;
+
+export function resolveThemeColors(preset: Preset, input: unknown) {
+  const values = parseEditableTheme(input);
+  const base = getPresetColors(preset);
+  const colors: CoreColors = { ...base };
+  for (const key of editableColorKeys) colors[key] = values[key];
+
+  if (colors.primary !== base.primary) {
+    colors.onPrimary =
+      contrastRatio(colors.primary, '#FFFFFF') >= contrastRatio(colors.primary, '#171717')
+        ? '#FFFFFF'
+        : '#171717';
+  }
+  for (const key of statusKeys) {
+    if (colors[key] !== base[key] || colors.surface !== base.surface) {
+      colors[`${key}Tint`] = mixColor(colors.surface, colors[key], 0.12);
+    }
+  }
+  return deriveInteractiveColors(preset, colors);
+}
+
+type SemanticColors = ReturnType<typeof resolveThemeColors>;
+type ColorRole = keyof SemanticColors;
+type ContrastCheck = readonly [ColorRole, ColorRole, number, string];
+
+function getContrastChecks(): ContrastCheck[] {
+  const checks: ContrastCheck[] = [
+    ['text', 'canvas', 4.5, 'Body text'],
+    ['text', 'surface', 4.5, 'Surface text'],
+    ['muted', 'canvas', 4.5, 'Supporting text'],
+    ['muted', 'surface', 4.5, 'Supporting text'],
+    ['controlBorder', 'canvas', 3, 'Control boundary'],
+    ['focus', 'canvas', 3, 'Focus ring'],
+    ['text', 'accentSoft', 4.5, 'Selected and accent text'],
+    ['controlBorder', 'accentSoft', 3, 'Selected boundary'],
+    ['focus', 'accentSoft', 3, 'Selected focus ring'],
+    ['primary', 'accentSoft', 3, 'Selected indicator'],
+    ['error', 'canvas', 4.5, 'Error message'],
+    ['error', 'surface', 4.5, 'Error message'],
+  ];
+  for (const state of ['primary', 'primaryHover', 'primaryPressed'] as const) {
+    checks.push(
+      ['onPrimary', state, 4.5, 'Primary button label'],
+      [state, 'canvas', 3, 'Primary button boundary'],
+      [state, 'surface', 3, 'Primary button boundary'],
+    );
+  }
+  for (const state of ['surface', 'secondaryHover', 'secondaryPressed'] as const) {
+    checks.push(
+      ['secondary', state, 4.5, 'Secondary button label'],
+      ['text', state, 4.5, 'Row text'],
+      ['controlBorder', state, 3, 'Secondary button boundary'],
+      ['focus', state, 3, 'Focus ring'],
+    );
+  }
+  for (const key of statusKeys) checks.push([key, `${key}Tint`, 4.5, 'Status label']);
+  return checks;
+}
+
+/** Initial approved contrast matrix; rendered component checks are still required. */
+export function validateThemeContrast(colors: SemanticColors) {
+  return getContrastChecks()
+    .map(([foreground, background, minimum, component]) => ({
+      foreground,
+      background,
+      minimum,
+      component,
+      ratio: contrastRatio(colors[foreground], colors[background]),
+    }))
+    .filter((check) => check.ratio < check.minimum);
+}
+
+/** An underlined link can use text color when the primary role is not readable. */
+export function getLinkColor(colors: SemanticColors, background: 'canvas' | 'surface') {
+  return contrastRatio(colors.primary, colors[background]) >= 4.5 ? colors.primary : colors.text;
 }
