@@ -26,7 +26,10 @@ jobs:
       - run: node --check docs/04-planning/graph-viewer/viewer.js
       - name: Install isolated Cytoscape distribution
         run: |
-          npm install --prefix "$RUNNER_TEMP/graph-deps" --ignore-scripts --no-save cytoscape@3.35.0
+          mkdir -p "$RUNNER_TEMP/graph-deps"
+          printf '%s\n' '{"name":"mudra-graph-deps","version":"1.0.0","private":true,"dependencies":{"cytoscape":"3.35.0"}}' > "$RUNNER_TEMP/graph-deps/package.json"
+          npm install --prefix "$RUNNER_TEMP/graph-deps" --ignore-scripts --package-lock-only --no-audit
+          npm ci --prefix "$RUNNER_TEMP/graph-deps" --ignore-scripts --no-audit
           npm audit --prefix "$RUNNER_TEMP/graph-deps" --audit-level=high
       - name: Render pinned Archify architecture
         run: |
