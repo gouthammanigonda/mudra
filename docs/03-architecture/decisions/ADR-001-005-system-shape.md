@@ -58,3 +58,68 @@ WP-0301 Batch 01. Approved by product owner 2026-12-01 IST, exact [DOC-013 v0.1]
 - Rationale: Feature boundaries in React and domain boundaries in Node.js, with shared design system, explicit adapters and centralized access policies.
 - Consequences: Module interfaces, dependency rules and transaction orchestration need detailed design.
 - Supersession: none.
+
+<!-- mudra-graph
+[
+  {
+    "id": "ADR-001",
+    "type": "decision",
+    "title": "Modular monolith + worker",
+    "anchor": "adr-001",
+    "edges": [
+      {
+        "to": "DOC-013",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-002",
+    "type": "decision",
+    "title": "MySQL-backed durable jobs",
+    "anchor": "adr-002",
+    "edges": [
+      {
+        "to": "DOC-013",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-003",
+    "type": "decision",
+    "title": "Private object storage",
+    "anchor": "adr-003",
+    "edges": [
+      {
+        "to": "DOC-013",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-004",
+    "type": "decision",
+    "title": "Single repository + same public origin",
+    "anchor": "adr-004",
+    "edges": [
+      {
+        "to": "DOC-013",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-005",
+    "type": "decision",
+    "title": "Feature-oriented frontend + domain-oriented backend",
+    "anchor": "adr-005",
+    "edges": [
+      {
+        "to": "DOC-013",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

@@ -671,3 +671,131 @@ Reference: [owner-reviewed HTML revision 02](../../design-reference/index.html).
 
 ## CR-001 — Owner-approved overlap amendment (2026-12-06 IST)
 Preserve canonical screen layout; CMP-30 and UI-013 wording only updated to advisory warning. Independently select/focus overlapping fields; retain keyboard/signing navigator access even for coincident rectangles. No new visual layout or confirmation step.
+
+<!-- mudra-graph
+[
+  {
+    "id": "DOC-011",
+    "type": "document",
+    "title": "Wireframes",
+    "edges": [
+      {
+        "to": "DOC-010",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-008",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-009",
+        "type": "depends_on"
+      },
+      {
+        "to": "UI-006",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-007",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-008",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-009",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-022",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-001",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-002",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-003",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-004",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-005",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-010",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-011",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-012",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-013",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-014",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-015",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-017",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-016",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-018",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-019",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-020",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-021",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-025",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-023",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-024",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-026",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

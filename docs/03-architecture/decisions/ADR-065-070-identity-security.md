@@ -33,3 +33,80 @@ Revision v0.1; Approved; owner; 2026-12-02 IST. Decision: Provisional abuse limi
 ## ADR-070 — SEC-06
 
 Revision v0.1; Approved; owner; 2026-12-02 IST. Decision: Mandatory security verification. Options: approved approach versus custom or less restrictive mechanisms described in DOC-021. Rationale and consequences: DOC-021 SEC-06; actual configuration and tests pending. Supersession: none.
+
+<!-- mudra-graph
+[
+  {
+    "id": "ADR-065",
+    "type": "decision",
+    "title": "Better Auth and safe account linking",
+    "anchor": "adr-065",
+    "edges": [
+      {
+        "to": "DOC-021",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-066",
+    "type": "decision",
+    "title": "Verification and recovery with revocation",
+    "anchor": "adr-066",
+    "edges": [
+      {
+        "to": "DOC-021",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-067",
+    "type": "decision",
+    "title": "Opaque cookie sessions and provisional lifetimes",
+    "anchor": "adr-067",
+    "edges": [
+      {
+        "to": "DOC-021",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-068",
+    "type": "decision",
+    "title": "Same-origin CSRF and browser protection",
+    "anchor": "adr-068",
+    "edges": [
+      {
+        "to": "DOC-021",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-069",
+    "type": "decision",
+    "title": "Provisional abuse limits and secret management",
+    "anchor": "adr-069",
+    "edges": [
+      {
+        "to": "DOC-021",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-070",
+    "type": "decision",
+    "title": "Mandatory security verification",
+    "anchor": "adr-070",
+    "edges": [
+      {
+        "to": "DOC-021",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

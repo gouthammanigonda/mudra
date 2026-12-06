@@ -6,7 +6,7 @@
 |---|---|---|
 | DOC-001 | [Project Constitution](00-governance/PROJECT_CONSTITUTION.md) | Approved |
 | DOC-002 | [AI Agent Instructions](../AGENTS.md) | Approved |
-| DOC-003 | [Documentation Standards](00-governance/DOCUMENTATION_STANDARDS.md) | Approved |
+| DOC-003 | [Documentation Standards](00-governance/DOCUMENTATION_STANDARDS.md) | Approved v0.2 — GRAPH-01–07 |
 | DOC-004 | [Master Roadmap](04-planning/MASTER_ROADMAP.md) | Approved |
 | DOC-005 | [Task & Approval Protocol](00-governance/TASK_APPROVAL_PROTOCOL.md) | Approved |
 | DOC-006 | [Product Vision](01-product/PRODUCT_VISION.md) | Approved |
@@ -57,3 +57,5 @@ Additional product, design, architecture, quality and release documents will be 
 [Feasibility evidence](03-architecture/FEASIBILITY_EVIDENCE.md) · [Isolated pre-G3 CI](../.github/workflows/pre-g3-feasibility.yml)
 
 [CR-001 — approved overlap policy](01-product/BUSINESS_RULES.md#cr-001).
+
+[Graph explorer source](04-planning/graph-viewer/index.html) — generated graph; Pages deployment subject to configuration and verification.

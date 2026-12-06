@@ -26,3 +26,68 @@ Accepted under delegated authority, 2026-12-06 IST. Owner-only details, protecte
 ## ADR-093 — REC-05
 
 Accepted under delegated authority, 2026-12-06 IST. Security direction closeout and verification obligations. Alternatives, rationale, constraints and verification: DOC-025 REC-05. Conditional feasibility remains open.
+
+<!-- mudra-graph
+[
+  {
+    "id": "ADR-089",
+    "type": "decision",
+    "title": "Restricted encrypted delivery secrets and guest activity",
+    "anchor": "adr-089",
+    "edges": [
+      {
+        "to": "DOC-025",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-090",
+    "type": "decision",
+    "title": "Persistent MySQL abuse counters and independently recoverable purge ledger",
+    "anchor": "adr-090",
+    "edges": [
+      {
+        "to": "DOC-025",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-091",
+    "type": "decision",
+    "title": "Guest logout, explicit recipient context and CSRF",
+    "anchor": "adr-091",
+    "edges": [
+      {
+        "to": "DOC-025",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-092",
+    "type": "decision",
+    "title": "Owner-only details, protected delivery and synthetic-data encryption boundary",
+    "anchor": "adr-092",
+    "edges": [
+      {
+        "to": "DOC-025",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-093",
+    "type": "decision",
+    "title": "Security direction closeout and verification obligations",
+    "anchor": "adr-093",
+    "edges": [
+      {
+        "to": "DOC-025",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

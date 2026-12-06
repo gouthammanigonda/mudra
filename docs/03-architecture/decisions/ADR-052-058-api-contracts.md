@@ -38,3 +38,92 @@ Revision v0.1; Approved; owner; 2026-12-01 IST. Decision: Verified email webhook
 ## ADR-058 — API-07
 
 Revision v0.1; Approved; owner; 2026-12-01 IST. Decision: Concurrency, idempotency and reconciliation. Rationale and consequences: DOC-019; exact security integration and runtime verification remain pending.
+
+<!-- mudra-graph
+[
+  {
+    "id": "ADR-052",
+    "type": "decision",
+    "title": "Versioned REST, envelopes, errors and library-owned auth",
+    "anchor": "adr-052",
+    "edges": [
+      {
+        "to": "DOC-019",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-053",
+    "type": "decision",
+    "title": "Dashboard, documents, uploads and revision-aware configuration",
+    "anchor": "adr-053",
+    "edges": [
+      {
+        "to": "DOC-019",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-054",
+    "type": "decision",
+    "title": "Activation, owner actions, activity and AI",
+    "anchor": "adr-054",
+    "edges": [
+      {
+        "to": "DOC-019",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-055",
+    "type": "decision",
+    "title": "Recipient access, marks, signing, viewing and final access",
+    "anchor": "adr-055",
+    "edges": [
+      {
+        "to": "DOC-019",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-056",
+    "type": "decision",
+    "title": "Theme CRUD, preferences and validated import/export",
+    "anchor": "adr-056",
+    "edges": [
+      {
+        "to": "DOC-019",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-057",
+    "type": "decision",
+    "title": "Verified email webhook and health endpoints",
+    "anchor": "adr-057",
+    "edges": [
+      {
+        "to": "DOC-019",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-058",
+    "type": "decision",
+    "title": "Concurrency, idempotency and reconciliation",
+    "anchor": "adr-058",
+    "edges": [
+      {
+        "to": "DOC-019",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

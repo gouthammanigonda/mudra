@@ -1,0 +1,44 @@
+name: Publish Mudra knowledge graph
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mudra-graph-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.event.repository.visibility == 'public' && github.repository == 'gouthammanigonda/mudra' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 scripts/generate_graph.py --check
+      - run: python3 scripts/test_graph.py
+      - run: python3 scripts/validate_graph.py
+      - run: node --check docs/04-planning/graph-viewer/viewer.js
+      - name: Stage only public graph and viewer
+        run: |
+          mkdir -p _graph_site
+          cp docs/04-planning/graph-viewer/{index.html,viewer.js,styles.css} _graph_site/
+          cp docs/04-planning/graph.json _graph_site/
+          python3 -c 'import json,os; print(json.dumps({"sha":os.environ["GITHUB_SHA"]}))' > _graph_site/revision.json
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
+        with:
+          path: _graph_site
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e

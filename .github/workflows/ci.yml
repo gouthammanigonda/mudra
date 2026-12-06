@@ -55,6 +55,8 @@ jobs:
           pnpm --filter @mudra/server migrate
           pnpm --filter @mudra/server exec tsx tests/integration/migrations.smoke.ts
       - run: python3 scripts/test_markdown_paths.py
+      - run: python3 scripts/generate_graph.py --check
+      - run: python3 scripts/test_graph.py
       - run: python3 scripts/validate_graph.py
       - name: Report locked dependency advisories (all severities)
         run: pnpm audit --json > "$RUNNER_TEMP/mudra-audit.json"

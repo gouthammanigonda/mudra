@@ -91,3 +91,6 @@ Owner withdrew temporary delegation on 2026-12-06 IST and explicitly approved G3
 
 ## 16. Conditional G3 approval
 Owner approved DOC-028 v0.4 G3-A–F on 2026-12-06 IST against 4ca92f743f48c02a36b14e259b7098313624e388. PHASE-004 authorized, starting WP-0401. [Mandatory residual checkpoints](docs/03-architecture/ARCHITECTURE_READINESS.md#g3-final) remain binding. No paid provisioning, deployment approval or security waiver. Material changes require owner approval; routine implementation within approved contracts does not.
+
+## 17. Graph automation (DOC-003 v0.2)
+Owner approved GRAPH-01–07 on 2026-12-06 IST. Maintain node declarations and explicit typed edges in canonical Markdown; regenerate with `python3 scripts/generate_graph.py`, run `python3 scripts/generate_graph.py --check`, `python3 scripts/test_graph.py` and `python3 scripts/validate_graph.py` before committing meaningful batches. Do not hand-edit generated graph.json or infer dependencies from references. Keep implementation tasks and tests linked to approved requirements, and report missing semantic traceability. Pages publication is conditional on public visibility and verified configuration.

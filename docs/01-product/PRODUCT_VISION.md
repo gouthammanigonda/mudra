@@ -52,3 +52,19 @@ No separate platform admin portal, cross-user administrative document access, su
 - Exact screen inventory, acceptance criteria and technical architecture.
 
 No unresolved implementation detail is authorized by this draft. WP-0102 follows owner approval of this revision.
+
+<!-- mudra-graph
+[
+  {
+    "id": "DOC-006",
+    "type": "document",
+    "title": "Product Vision",
+    "edges": [
+      {
+        "to": "DOC-007",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

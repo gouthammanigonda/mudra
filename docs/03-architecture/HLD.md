@@ -151,3 +151,143 @@ Owner approved exact DOC-014 v0.1, FE-01–07 without changes, 2026-12-01 IST; [
 ## WP-0301 closeout
 
 DOC-015 v0.1 BE-01–07 approved without changes at `f584daa27de92746f58dcabc88f762dbe81f224d`. [ADR-024–030](decisions/ADR-024-030-backend-architecture.md). All four batches approved; conditional feasibility, security, exact contracts and deployment/testing remain open for WP-0302–0305. Begin [DOC-016 logical database model](database/LOGICAL_MODEL.md).
+
+<!-- mudra-graph
+[
+  {
+    "id": "DOC-013",
+    "type": "document",
+    "title": "High-Level System Architecture",
+    "edges": [
+      {
+        "to": "DOC-007",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-008",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-009",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-010",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-011",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-012",
+        "type": "depends_on"
+      },
+      {
+        "to": "REQ-001",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-002",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-003",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-004",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-005",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-006",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-007",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-008",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-009",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-010",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-011",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-012",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-013",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-014",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-015",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-016",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-017",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-018",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-019",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-020",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-021",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-022",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-023",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-024",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-025",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-026",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

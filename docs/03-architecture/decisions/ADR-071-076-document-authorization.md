@@ -33,3 +33,80 @@ Revision v0.1; Approved; owner; 2026-12-02 IST. Decision: Guest activity and acc
 ## ADR-076 — AUTHZ-06
 
 Revision v0.1; Approved; owner; 2026-12-02 IST. Decision: Mandatory authorization verification. Alternatives and rationale: DOC-022 AUTHZ-06; implementation, compatibility and security tests pending. Supersession: none.
+
+<!-- mudra-graph
+[
+  {
+    "id": "ADR-071",
+    "type": "decision",
+    "title": "Explicit owner, account-recipient and guest contexts",
+    "anchor": "adr-071",
+    "edges": [
+      {
+        "to": "DOC-022",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-072",
+    "type": "decision",
+    "title": "Role, lifecycle and scoped response projections",
+    "anchor": "adr-072",
+    "edges": [
+      {
+        "to": "DOC-022",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-073",
+    "type": "decision",
+    "title": "Opaque 256-bit invitations, digests and separate guest sessions",
+    "anchor": "adr-073",
+    "edges": [
+      {
+        "to": "DOC-022",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-074",
+    "type": "decision",
+    "title": "Expiry, replacement, revocation and final grants",
+    "anchor": "adr-074",
+    "edges": [
+      {
+        "to": "DOC-022",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-075",
+    "type": "decision",
+    "title": "Guest activity and access-context contracts",
+    "anchor": "adr-075",
+    "edges": [
+      {
+        "to": "DOC-022",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-076",
+    "type": "decision",
+    "title": "Mandatory authorization verification",
+    "anchor": "adr-076",
+    "edges": [
+      {
+        "to": "DOC-022",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

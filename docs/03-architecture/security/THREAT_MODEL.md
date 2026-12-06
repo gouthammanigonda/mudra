@@ -69,3 +69,35 @@ THR-01–05 approved without changes at `c88f498a95aa3225d1cfd4caa1c876e354b1d09
 
 
 Reconciliation v0.2 under delegated authority: 46 operations including guest logout; owner detail correction restores approved DOC-019 boundary. Historical review statements refer to 45-operation baseline. [DOC-025](SECURITY_CONSOLIDATION.md) governs current details.
+
+<!-- mudra-graph
+[
+  {
+    "id": "DOC-024",
+    "type": "document",
+    "title": "Threat model and operation security matrix",
+    "edges": [
+      {
+        "to": "DOC-017",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-019",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-021",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-022",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-023",
+        "type": "depends_on"
+      }
+    ]
+  }
+]
+-->

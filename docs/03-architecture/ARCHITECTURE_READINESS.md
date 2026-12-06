@@ -58,3 +58,123 @@ Owner explicitly approved DOC-028 v0.4, decisions G3-A–F, against 4ca92f743f48
 | F-06 | Independent recovery ledger, key lifecycle and restore drills before G5 release approval |
 
 Failing architecture assumptions reopen impacted decisions before dependent functionality. No live data, provider account, deployment, or paid provisioning authorized. G3 is not G4/G5/G6, production security certification, or evidence of full feature acceptance. Owner review of material changes remains mandatory. Initial CI evidence remains at the exact tested commits; no new tests claimed by this approval.
+
+<!-- mudra-graph
+[
+  {
+    "id": "DOC-028",
+    "type": "document",
+    "title": "G3 readiness register",
+    "edges": [
+      {
+        "to": "DOC-027",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-026",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-025",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-019",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-017",
+        "type": "depends_on"
+      }
+    ]
+  },
+  {
+    "id": "G3-01",
+    "type": "decision",
+    "title": "Pre-G3 feasibility scope and execution",
+    "anchor": "g3-01",
+    "edges": [
+      {
+        "to": "DOC-028",
+        "type": "relates_to"
+      },
+      {
+        "to": "DOC-026",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "G3-A",
+    "type": "decision",
+    "title": "Architecture",
+    "anchor": "g3-final",
+    "edges": [
+      {
+        "to": "DOC-028",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "G3-B",
+    "type": "decision",
+    "title": "Database and API",
+    "anchor": "g3-final",
+    "edges": [
+      {
+        "to": "DOC-028",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "G3-C",
+    "type": "decision",
+    "title": "Security",
+    "anchor": "g3-final",
+    "edges": [
+      {
+        "to": "DOC-028",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "G3-D",
+    "type": "decision",
+    "title": "Residual verification checkpoints",
+    "anchor": "g3-final",
+    "edges": [
+      {
+        "to": "DOC-028",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "G3-E",
+    "type": "decision",
+    "title": "Conditional deployment",
+    "anchor": "g3-final",
+    "edges": [
+      {
+        "to": "DOC-028",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "G3-F",
+    "type": "decision",
+    "title": "Implementation authorization",
+    "anchor": "g3-final",
+    "edges": [
+      {
+        "to": "DOC-028",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

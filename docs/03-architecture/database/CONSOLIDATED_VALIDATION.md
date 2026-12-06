@@ -61,3 +61,143 @@ Contract checks executed: JSON parse, inventory equality, unique IDs, path param
 ## Closeout — 2026-12-02 IST
 
 Owner approved VAL-01–06 without changes. Reconciled DOC-017/018/019 v0.2 and OpenAPI v0.2, 45 operations, 40 paths, 673 resolved references. JSON parsing, inventory equality, unique IDs, required path parameters and security references checked. Independent standards validation and full schema equivalence not executed. [ADR-059–064](../decisions/ADR-059-064-consolidated-contracts.md). WP-0302 Done for contract direction; outstanding checks retained in WP-0303/0304/G3.
+
+<!-- mudra-graph
+[
+  {
+    "id": "DOC-020",
+    "type": "document",
+    "title": "Consolidated database and API validation",
+    "edges": [
+      {
+        "to": "DOC-016",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-017",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-018",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-019",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-008",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-009",
+        "type": "depends_on"
+      },
+      {
+        "to": "REQ-001",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-002",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-003",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-004",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-005",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-006",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-007",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-008",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-009",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-010",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-011",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-012",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-013",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-014",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-015",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-016",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-017",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-018",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-019",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-020",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-021",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-022",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-023",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-024",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-025",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-026",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

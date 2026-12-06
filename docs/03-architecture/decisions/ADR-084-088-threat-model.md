@@ -28,3 +28,68 @@ Revision v0.1; Approved; product owner; 2026-12-06 IST. Decision: API security r
 ## ADR-088 — THR-05
 
 Revision v0.1; Approved; product owner; 2026-12-06 IST. Decision: Evidence and release-blocking conditions. Rationale, risks and consequences: DOC-024 THR-05. Runtime verification remains pending. Supersession: none.
+
+<!-- mudra-graph
+[
+  {
+    "id": "ADR-084",
+    "type": "decision",
+    "title": "Threat boundaries and misuse cases",
+    "anchor": "adr-084",
+    "edges": [
+      {
+        "to": "DOC-024",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-085",
+    "type": "decision",
+    "title": "45-operation security matrix and separate auth/worker tests",
+    "anchor": "adr-085",
+    "edges": [
+      {
+        "to": "DOC-024",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-086",
+    "type": "decision",
+    "title": "Security schema reconciliation direction",
+    "anchor": "adr-086",
+    "edges": [
+      {
+        "to": "DOC-024",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-087",
+    "type": "decision",
+    "title": "API security reconciliation direction",
+    "anchor": "adr-087",
+    "edges": [
+      {
+        "to": "DOC-024",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-088",
+    "type": "decision",
+    "title": "Evidence and release-blocking conditions",
+    "anchor": "adr-088",
+    "edges": [
+      {
+        "to": "DOC-024",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

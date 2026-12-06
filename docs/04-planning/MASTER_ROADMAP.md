@@ -112,4 +112,1144 @@ Canonical companion: graph.json (same directory once installed). Dependency dire
 See [Project status](PROJECT_STATUS.md) for the current execution state and approval evidence. The approved roadmap scope and gates remain unchanged.
 
 ## Validation and limitations
-Graph contains only roadmap work packages, not detailed product requirements or implementation tasks. Validate IDs, edge endpoints, unique containment parents and acyclic dependencies. Paths refer to the initialized repository layout. The bootstrap baseline was verified; subsequent changes require validation. Roadmap v0.1 is approved; detailed feature scope remains unapproved.
+Graph includes roadmap, requirements, design and architecture records; implementation tasks and tests are added as documented. DOC-003 v0.2 defines generation. Validate IDs, edge endpoints, unique containment parents and acyclic dependencies. Paths refer to the initialized repository layout. The bootstrap baseline was verified; subsequent changes require validation. Roadmap v0.1 is approved; detailed feature scope remains unapproved.
+
+<!-- mudra-graph
+[
+  {
+    "id": "PLAN-000",
+    "type": "plan",
+    "title": "Mudra master roadmap",
+    "anchor": "plan-000",
+    "edges": [
+      {
+        "to": "PHASE-000",
+        "type": "contains"
+      },
+      {
+        "to": "PHASE-001",
+        "type": "contains"
+      },
+      {
+        "to": "PHASE-002",
+        "type": "contains"
+      },
+      {
+        "to": "PHASE-003",
+        "type": "contains"
+      },
+      {
+        "to": "PHASE-004",
+        "type": "contains"
+      },
+      {
+        "to": "PHASE-005",
+        "type": "contains"
+      },
+      {
+        "to": "PHASE-006",
+        "type": "contains"
+      }
+    ]
+  },
+  {
+    "id": "PHASE-000",
+    "type": "phase",
+    "title": "Initialization",
+    "anchor": "phase-000",
+    "edges": [
+      {
+        "to": "WP-0001",
+        "type": "contains"
+      },
+      {
+        "to": "WP-0002",
+        "type": "contains"
+      }
+    ]
+  },
+  {
+    "id": "WP-0001",
+    "type": "work_package",
+    "title": "Governance baseline",
+    "anchor": "wp-0001",
+    "edges": []
+  },
+  {
+    "id": "WP-0002",
+    "type": "work_package",
+    "title": "Repository bootstrap",
+    "anchor": "wp-0002",
+    "edges": [
+      {
+        "to": "WP-0001",
+        "type": "depends_on"
+      }
+    ]
+  },
+  {
+    "id": "PHASE-001",
+    "type": "phase",
+    "title": "Product discovery",
+    "anchor": "phase-001",
+    "edges": [
+      {
+        "to": "WP-0101",
+        "type": "contains"
+      },
+      {
+        "to": "WP-0102",
+        "type": "contains"
+      },
+      {
+        "to": "WP-0103",
+        "type": "contains"
+      },
+      {
+        "to": "WP-0104",
+        "type": "contains"
+      }
+    ]
+  },
+  {
+    "id": "WP-0101",
+    "type": "work_package",
+    "title": "Product vision",
+    "anchor": "wp-0101",
+    "edges": [
+      {
+        "to": "WP-0002",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-006",
+        "type": "contains"
+      }
+    ]
+  },
+  {
+    "id": "WP-0102",
+    "type": "work_package",
+    "title": "Feature discovery",
+    "anchor": "wp-0102",
+    "edges": [
+      {
+        "to": "WP-0101",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-007",
+        "type": "contains"
+      }
+    ]
+  },
+  {
+    "id": "WP-0103",
+    "type": "work_package",
+    "title": "Business rules",
+    "anchor": "wp-0103",
+    "edges": [
+      {
+        "to": "WP-0102",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-008",
+        "type": "contains"
+      },
+      {
+        "to": "CR-001",
+        "type": "contains"
+      }
+    ]
+  },
+  {
+    "id": "WP-0104",
+    "type": "work_package",
+    "title": "Requirements approval",
+    "anchor": "wp-0104",
+    "edges": [
+      {
+        "to": "WP-0103",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-009",
+        "type": "contains"
+      }
+    ]
+  },
+  {
+    "id": "PHASE-002",
+    "type": "phase",
+    "title": "UI/UX design",
+    "anchor": "phase-002",
+    "edges": [
+      {
+        "to": "WP-0201",
+        "type": "contains"
+      },
+      {
+        "to": "WP-0202",
+        "type": "contains"
+      },
+      {
+        "to": "WP-0203",
+        "type": "contains"
+      },
+      {
+        "to": "WP-0204",
+        "type": "contains"
+      },
+      {
+        "to": "WP-0205",
+        "type": "contains"
+      }
+    ]
+  },
+  {
+    "id": "WP-0201",
+    "type": "work_package",
+    "title": "User flows and sitemap",
+    "anchor": "wp-0201",
+    "edges": [
+      {
+        "to": "WP-0104",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-010",
+        "type": "contains"
+      }
+    ]
+  },
+  {
+    "id": "WP-0202",
+    "type": "work_package",
+    "title": "Wireframes",
+    "anchor": "wp-0202",
+    "edges": [
+      {
+        "to": "WP-0201",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-011",
+        "type": "contains"
+      }
+    ]
+  },
+  {
+    "id": "WP-0203",
+    "type": "work_package",
+    "title": "Design system",
+    "anchor": "wp-0203",
+    "edges": [
+      {
+        "to": "WP-0202",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-012",
+        "type": "contains"
+      }
+    ]
+  },
+  {
+    "id": "WP-0204",
+    "type": "work_package",
+    "title": "High-fidelity screens",
+    "anchor": "wp-0204",
+    "edges": [
+      {
+        "to": "WP-0203",
+        "type": "depends_on"
+      }
+    ]
+  },
+  {
+    "id": "WP-0205",
+    "type": "work_package",
+    "title": "Prototype and approval",
+    "anchor": "wp-0205",
+    "edges": [
+      {
+        "to": "WP-0204",
+        "type": "depends_on"
+      }
+    ]
+  },
+  {
+    "id": "PHASE-003",
+    "type": "phase",
+    "title": "System design",
+    "anchor": "phase-003",
+    "edges": [
+      {
+        "to": "WP-0301",
+        "type": "contains"
+      },
+      {
+        "to": "WP-0302",
+        "type": "contains"
+      },
+      {
+        "to": "WP-0303",
+        "type": "contains"
+      },
+      {
+        "to": "WP-0304",
+        "type": "contains"
+      },
+      {
+        "to": "WP-0305",
+        "type": "contains"
+      }
+    ]
+  },
+  {
+    "id": "WP-0301",
+    "type": "work_package",
+    "title": "Architecture and ADRs",
+    "anchor": "wp-0301",
+    "edges": [
+      {
+        "to": "WP-0205",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-013",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-001",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-002",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-003",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-004",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-005",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-006",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-007",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-008",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-009",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-010",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-011",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-012",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-013",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-014",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-015",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-016",
+        "type": "contains"
+      },
+      {
+        "to": "DOC-014",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-017",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-018",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-019",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-020",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-021",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-022",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-023",
+        "type": "contains"
+      },
+      {
+        "to": "DOC-015",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-024",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-025",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-026",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-027",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-028",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-029",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-030",
+        "type": "contains"
+      }
+    ]
+  },
+  {
+    "id": "WP-0302",
+    "type": "work_package",
+    "title": "Data and API contracts",
+    "anchor": "wp-0302",
+    "edges": [
+      {
+        "to": "WP-0301",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-016",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-031",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-032",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-033",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-034",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-035",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-036",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-037",
+        "type": "contains"
+      },
+      {
+        "to": "DOC-017",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-038",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-039",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-040",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-041",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-042",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-043",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-044",
+        "type": "contains"
+      },
+      {
+        "to": "DOC-018",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-045",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-046",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-047",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-048",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-049",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-050",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-051",
+        "type": "contains"
+      },
+      {
+        "to": "DOC-019",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-052",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-053",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-054",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-055",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-056",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-057",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-058",
+        "type": "contains"
+      },
+      {
+        "to": "DOC-020",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-059",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-060",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-061",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-062",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-063",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-064",
+        "type": "contains"
+      }
+    ]
+  },
+  {
+    "id": "WP-0303",
+    "type": "work_package",
+    "title": "Security and storage",
+    "anchor": "wp-0303",
+    "edges": [
+      {
+        "to": "WP-0301",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-021",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-065",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-066",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-067",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-068",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-069",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-070",
+        "type": "contains"
+      },
+      {
+        "to": "DOC-022",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-071",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-072",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-073",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-074",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-075",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-076",
+        "type": "contains"
+      },
+      {
+        "to": "DOC-023",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-077",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-078",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-079",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-080",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-081",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-082",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-083",
+        "type": "contains"
+      },
+      {
+        "to": "DOC-024",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-084",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-085",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-086",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-087",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-088",
+        "type": "contains"
+      },
+      {
+        "to": "DOC-025",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-089",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-090",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-091",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-092",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-093",
+        "type": "contains"
+      }
+    ]
+  },
+  {
+    "id": "WP-0304",
+    "type": "work_package",
+    "title": "Test and deployment strategy",
+    "anchor": "wp-0304",
+    "edges": [
+      {
+        "to": "WP-0301",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-026",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-094",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-095",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-096",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-097",
+        "type": "contains"
+      },
+      {
+        "to": "ADR-098",
+        "type": "contains"
+      },
+      {
+        "to": "DOC-027",
+        "type": "contains"
+      }
+    ]
+  },
+  {
+    "id": "WP-0305",
+    "type": "work_package",
+    "title": "Architecture approval",
+    "anchor": "wp-0305",
+    "edges": [
+      {
+        "to": "WP-0302",
+        "type": "depends_on"
+      },
+      {
+        "to": "WP-0303",
+        "type": "depends_on"
+      },
+      {
+        "to": "WP-0304",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-028",
+        "type": "contains"
+      },
+      {
+        "to": "G3-01",
+        "type": "contains"
+      },
+      {
+        "to": "G3-02",
+        "type": "contains"
+      },
+      {
+        "to": "G3-A",
+        "type": "contains"
+      },
+      {
+        "to": "G3-B",
+        "type": "contains"
+      },
+      {
+        "to": "G3-C",
+        "type": "contains"
+      },
+      {
+        "to": "G3-D",
+        "type": "contains"
+      },
+      {
+        "to": "G3-E",
+        "type": "contains"
+      },
+      {
+        "to": "G3-F",
+        "type": "contains"
+      }
+    ]
+  },
+  {
+    "id": "PHASE-004",
+    "type": "phase",
+    "title": "Implementation",
+    "anchor": "phase-004",
+    "edges": [
+      {
+        "to": "WP-0401",
+        "type": "contains"
+      },
+      {
+        "to": "WP-0402",
+        "type": "contains"
+      },
+      {
+        "to": "WP-0403",
+        "type": "contains"
+      },
+      {
+        "to": "WP-0404",
+        "type": "contains"
+      },
+      {
+        "to": "WP-0405",
+        "type": "contains"
+      },
+      {
+        "to": "WP-0406",
+        "type": "contains"
+      },
+      {
+        "to": "WP-0407",
+        "type": "contains"
+      },
+      {
+        "to": "WP-0408",
+        "type": "contains"
+      }
+    ]
+  },
+  {
+    "id": "WP-0401",
+    "type": "work_package",
+    "title": "Engineering foundation",
+    "anchor": "wp-0401",
+    "edges": [
+      {
+        "to": "WP-0305",
+        "type": "depends_on"
+      }
+    ]
+  },
+  {
+    "id": "WP-0402",
+    "type": "work_package",
+    "title": "Identity foundation",
+    "anchor": "wp-0402",
+    "edges": [
+      {
+        "to": "WP-0401",
+        "type": "depends_on"
+      }
+    ]
+  },
+  {
+    "id": "WP-0403",
+    "type": "work_package",
+    "title": "Document foundation",
+    "anchor": "wp-0403",
+    "edges": [
+      {
+        "to": "WP-0401",
+        "type": "depends_on"
+      },
+      {
+        "to": "WP-0402",
+        "type": "depends_on"
+      }
+    ]
+  },
+  {
+    "id": "WP-0404",
+    "type": "work_package",
+    "title": "Editor workflow",
+    "anchor": "wp-0404",
+    "edges": [
+      {
+        "to": "WP-0403",
+        "type": "depends_on"
+      }
+    ]
+  },
+  {
+    "id": "WP-0405",
+    "type": "work_package",
+    "title": "Request workflow",
+    "anchor": "wp-0405",
+    "edges": [
+      {
+        "to": "WP-0404",
+        "type": "depends_on"
+      },
+      {
+        "to": "WP-0402",
+        "type": "depends_on"
+      }
+    ]
+  },
+  {
+    "id": "WP-0406",
+    "type": "work_package",
+    "title": "Signing workflow",
+    "anchor": "wp-0406",
+    "edges": [
+      {
+        "to": "WP-0405",
+        "type": "depends_on"
+      }
+    ]
+  },
+  {
+    "id": "WP-0407",
+    "type": "work_package",
+    "title": "Supporting experience",
+    "anchor": "wp-0407",
+    "edges": [
+      {
+        "to": "WP-0405",
+        "type": "depends_on"
+      },
+      {
+        "to": "WP-0406",
+        "type": "depends_on"
+      }
+    ]
+  },
+  {
+    "id": "WP-0408",
+    "type": "work_package",
+    "title": "Integration checkpoint",
+    "anchor": "wp-0408",
+    "edges": [
+      {
+        "to": "WP-0406",
+        "type": "depends_on"
+      },
+      {
+        "to": "WP-0407",
+        "type": "depends_on"
+      }
+    ]
+  },
+  {
+    "id": "PHASE-005",
+    "type": "phase",
+    "title": "Quality and release readiness",
+    "anchor": "phase-005",
+    "edges": [
+      {
+        "to": "WP-0501",
+        "type": "contains"
+      },
+      {
+        "to": "WP-0502",
+        "type": "contains"
+      },
+      {
+        "to": "WP-0503",
+        "type": "contains"
+      },
+      {
+        "to": "WP-0504",
+        "type": "contains"
+      }
+    ]
+  },
+  {
+    "id": "WP-0501",
+    "type": "work_package",
+    "title": "Regression and end-to-end",
+    "anchor": "wp-0501",
+    "edges": [
+      {
+        "to": "WP-0408",
+        "type": "depends_on"
+      }
+    ]
+  },
+  {
+    "id": "WP-0502",
+    "type": "work_package",
+    "title": "Security and privacy review",
+    "anchor": "wp-0502",
+    "edges": [
+      {
+        "to": "WP-0408",
+        "type": "depends_on"
+      }
+    ]
+  },
+  {
+    "id": "WP-0503",
+    "type": "work_package",
+    "title": "UX and performance review",
+    "anchor": "wp-0503",
+    "edges": [
+      {
+        "to": "WP-0408",
+        "type": "depends_on"
+      }
+    ]
+  },
+  {
+    "id": "WP-0504",
+    "type": "work_package",
+    "title": "Release approval",
+    "anchor": "wp-0504",
+    "edges": [
+      {
+        "to": "WP-0501",
+        "type": "depends_on"
+      },
+      {
+        "to": "WP-0502",
+        "type": "depends_on"
+      },
+      {
+        "to": "WP-0503",
+        "type": "depends_on"
+      }
+    ]
+  },
+  {
+    "id": "PHASE-006",
+    "type": "phase",
+    "title": "Deployment",
+    "anchor": "phase-006",
+    "edges": [
+      {
+        "to": "WP-0601",
+        "type": "contains"
+      },
+      {
+        "to": "WP-0602",
+        "type": "contains"
+      },
+      {
+        "to": "WP-0603",
+        "type": "contains"
+      }
+    ]
+  },
+  {
+    "id": "WP-0601",
+    "type": "work_package",
+    "title": "Staging and operations",
+    "anchor": "wp-0601",
+    "edges": [
+      {
+        "to": "WP-0504",
+        "type": "depends_on"
+      }
+    ]
+  },
+  {
+    "id": "WP-0602",
+    "type": "work_package",
+    "title": "Production deployment",
+    "anchor": "wp-0602",
+    "edges": [
+      {
+        "to": "WP-0601",
+        "type": "depends_on"
+      }
+    ]
+  },
+  {
+    "id": "WP-0603",
+    "type": "work_package",
+    "title": "Portfolio handoff",
+    "anchor": "wp-0603",
+    "edges": [
+      {
+        "to": "WP-0602",
+        "type": "depends_on"
+      }
+    ]
+  }
+]
+-->

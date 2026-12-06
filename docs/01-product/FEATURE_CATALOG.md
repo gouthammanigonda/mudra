@@ -246,3 +246,252 @@ Outstanding decisions by next work stage:
 6. Theme engine: owner selections recorded in FEAT-013–015; Ant Design with Mudra design system layer, Storybook proposed, five built-in themes, three custom themes per user, controlled tokens, Theme Studio, JSON import/export, persistence and personal/guest scope. Module 05 approved.
 
 All five modules' selected requirements, including the Module 02 AI amendment and Ant Design direction, are approved. Consolidated scope approval of v0.11 and session-only undo/redo amendment in v0.12 are recorded; WP-0102 is complete. Approval of the consolidated catalog does not approve proposed supporting rules, provisional priorities, open technical details or implementation. Resolve detailed behavior in WP-0103 and acceptance criteria in WP-0104; detailed API, database, remaining library choices and screen designs remain deferred.
+
+<!-- mudra-graph
+[
+  {
+    "id": "DOC-007",
+    "type": "document",
+    "title": "Feature Catalog",
+    "edges": [
+      {
+        "to": "FEAT-001",
+        "type": "contains"
+      },
+      {
+        "to": "FEAT-002",
+        "type": "contains"
+      },
+      {
+        "to": "FEAT-003",
+        "type": "contains"
+      },
+      {
+        "to": "FEAT-004",
+        "type": "contains"
+      },
+      {
+        "to": "FEAT-005",
+        "type": "contains"
+      },
+      {
+        "to": "FEAT-006",
+        "type": "contains"
+      },
+      {
+        "to": "FEAT-007",
+        "type": "contains"
+      },
+      {
+        "to": "FEAT-008",
+        "type": "contains"
+      },
+      {
+        "to": "FEAT-009",
+        "type": "contains"
+      },
+      {
+        "to": "FEAT-010",
+        "type": "contains"
+      },
+      {
+        "to": "FEAT-011",
+        "type": "contains"
+      },
+      {
+        "to": "FEAT-012",
+        "type": "contains"
+      },
+      {
+        "to": "FEAT-013",
+        "type": "contains"
+      },
+      {
+        "to": "FEAT-014",
+        "type": "contains"
+      },
+      {
+        "to": "FEAT-015",
+        "type": "contains"
+      }
+    ]
+  },
+  {
+    "id": "FEAT-001",
+    "type": "feature",
+    "title": "Account access",
+    "anchor": "feat-001",
+    "edges": []
+  },
+  {
+    "id": "FEAT-002",
+    "type": "feature",
+    "title": "Recipient access",
+    "anchor": "feat-002",
+    "edges": []
+  },
+  {
+    "id": "FEAT-003",
+    "type": "feature",
+    "title": "PDF upload and draft",
+    "anchor": "feat-003",
+    "edges": [
+      {
+        "to": "FEAT-001",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "FEAT-004",
+    "type": "feature",
+    "title": "Recipient configuration",
+    "anchor": "feat-004",
+    "edges": [
+      {
+        "to": "FEAT-003",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "FEAT-005",
+    "type": "feature",
+    "title": "PDF editor",
+    "anchor": "feat-005",
+    "edges": [
+      {
+        "to": "FEAT-003",
+        "type": "relates_to"
+      },
+      {
+        "to": "FEAT-004",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "FEAT-006",
+    "type": "feature",
+    "title": "Self-signing",
+    "anchor": "feat-006",
+    "edges": [
+      {
+        "to": "FEAT-005",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "FEAT-007",
+    "type": "feature",
+    "title": "Send request",
+    "anchor": "feat-007",
+    "edges": [
+      {
+        "to": "FEAT-005",
+        "type": "relates_to"
+      },
+      {
+        "to": "FEAT-002",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "FEAT-008",
+    "type": "feature",
+    "title": "Recipient signing",
+    "anchor": "feat-008",
+    "edges": [
+      {
+        "to": "FEAT-007",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "FEAT-009",
+    "type": "feature",
+    "title": "Read-only viewing",
+    "anchor": "feat-009",
+    "edges": [
+      {
+        "to": "FEAT-007",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "FEAT-010",
+    "type": "feature",
+    "title": "Document finalization",
+    "anchor": "feat-010",
+    "edges": [
+      {
+        "to": "FEAT-003",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "FEAT-011",
+    "type": "feature",
+    "title": "Owner document management",
+    "anchor": "feat-011",
+    "edges": [
+      {
+        "to": "FEAT-001",
+        "type": "relates_to"
+      },
+      {
+        "to": "FEAT-003",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "FEAT-012",
+    "type": "feature",
+    "title": "Document activity logs",
+    "anchor": "feat-012",
+    "edges": [
+      {
+        "to": "FEAT-011",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "FEAT-013",
+    "type": "feature",
+    "title": "Shared design system",
+    "anchor": "feat-013",
+    "edges": []
+  },
+  {
+    "id": "FEAT-014",
+    "type": "feature",
+    "title": "Default themes",
+    "anchor": "feat-014",
+    "edges": [
+      {
+        "to": "FEAT-013",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "FEAT-015",
+    "type": "feature",
+    "title": "Custom theme",
+    "anchor": "feat-015",
+    "edges": [
+      {
+        "to": "FEAT-014",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

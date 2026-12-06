@@ -38,3 +38,92 @@ Fence access before deletion, protect shared references and replay purges before
 ## ADR-083 — STOR-07 — Storage and privacy verification
 
 Require negative tests, recovery fixtures and provider checks. Record actual results before release.
+
+<!-- mudra-graph
+[
+  {
+    "id": "ADR-077",
+    "type": "decision",
+    "title": "Private object storage and provider evaluation",
+    "anchor": "adr-077",
+    "edges": [
+      {
+        "to": "DOC-023",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-078",
+    "type": "decision",
+    "title": "Authorized proxy delivery",
+    "anchor": "adr-078",
+    "edges": [
+      {
+        "to": "DOC-023",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-079",
+    "type": "decision",
+    "title": "Bounded PDF and mark ingestion",
+    "anchor": "adr-079",
+    "edges": [
+      {
+        "to": "DOC-023",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-080",
+    "type": "decision",
+    "title": "Encrypted notification secrets",
+    "anchor": "adr-080",
+    "edges": [
+      {
+        "to": "DOC-023",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-081",
+    "type": "decision",
+    "title": "Consent and AI data minimization",
+    "anchor": "adr-081",
+    "edges": [
+      {
+        "to": "DOC-023",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-082",
+    "type": "decision",
+    "title": "Fenced deletion and backup recovery",
+    "anchor": "adr-082",
+    "edges": [
+      {
+        "to": "DOC-023",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-083",
+    "type": "decision",
+    "title": "Storage and privacy verification",
+    "anchor": "adr-083",
+    "edges": [
+      {
+        "to": "DOC-023",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

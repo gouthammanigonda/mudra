@@ -33,3 +33,80 @@ Revision v0.1; Approved; owner; 2026-12-02 IST. Decision: Machine-readable API p
 ## ADR-064 — VAL-06
 
 Revision v0.1; Approved; owner; 2026-12-02 IST. Decision: WP-0302 contract-direction closeout. Rationale and consequences: approved DOC-020 section 2; remaining verification retained.
+
+<!-- mudra-graph
+[
+  {
+    "id": "ADR-059",
+    "type": "decision",
+    "title": "Owner-scoped first-upload staging",
+    "anchor": "adr-059",
+    "edges": [
+      {
+        "to": "DOC-020",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-060",
+    "type": "decision",
+    "title": "File removal, local calendar filtering and active-theme rename",
+    "anchor": "adr-060",
+    "edges": [
+      {
+        "to": "DOC-020",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-061",
+    "type": "decision",
+    "title": "Meaningful timestamps, finalization generation, cancellation reason and indexes",
+    "anchor": "adr-061",
+    "edges": [
+      {
+        "to": "DOC-020",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-062",
+    "type": "decision",
+    "title": "Protected own-mark retrieval and PDF rendering",
+    "anchor": "adr-062",
+    "edges": [
+      {
+        "to": "DOC-020",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-063",
+    "type": "decision",
+    "title": "Machine-readable API proposal with tracked gaps",
+    "anchor": "adr-063",
+    "edges": [
+      {
+        "to": "DOC-020",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-064",
+    "type": "decision",
+    "title": "WP-0302 contract-direction closeout",
+    "anchor": "adr-064",
+    "edges": [
+      {
+        "to": "DOC-020",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

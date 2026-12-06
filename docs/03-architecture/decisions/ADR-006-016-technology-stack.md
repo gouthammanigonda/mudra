@@ -124,3 +124,140 @@ WP-0301 Batch 02; owner approved TECH-01–11 with no requested changes, exact [
 - Rationale: Preserve opt-in feature while limiting privacy/cost exposure
 - Consequences: No provider, API key or external data transmission approved; evaluate synthetic fixtures, consent, accuracy, failure, cost.
 - Supersession: none.
+
+<!-- mudra-graph
+[
+  {
+    "id": "ADR-006",
+    "type": "decision",
+    "title": "Language, runtime and workspace",
+    "anchor": "adr-006",
+    "edges": [
+      {
+        "to": "DOC-013",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-007",
+    "type": "decision",
+    "title": "Frontend state and routing",
+    "anchor": "adr-007",
+    "edges": [
+      {
+        "to": "DOC-013",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-008",
+    "type": "decision",
+    "title": "Design system",
+    "anchor": "adr-008",
+    "edges": [
+      {
+        "to": "DOC-013",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-009",
+    "type": "decision",
+    "title": "Backend API",
+    "anchor": "adr-009",
+    "edges": [
+      {
+        "to": "DOC-013",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-010",
+    "type": "decision",
+    "title": "Database access",
+    "anchor": "adr-010",
+    "edges": [
+      {
+        "to": "DOC-013",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-011",
+    "type": "decision",
+    "title": "PDF editing",
+    "anchor": "adr-011",
+    "edges": [
+      {
+        "to": "DOC-013",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-012",
+    "type": "decision",
+    "title": "Conditional PDF finalization",
+    "anchor": "adr-012",
+    "edges": [
+      {
+        "to": "DOC-013",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-013",
+    "type": "decision",
+    "title": "External services",
+    "anchor": "adr-013",
+    "edges": [
+      {
+        "to": "DOC-013",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-014",
+    "type": "decision",
+    "title": "Durable jobs",
+    "anchor": "adr-014",
+    "edges": [
+      {
+        "to": "DOC-013",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-015",
+    "type": "decision",
+    "title": "Testing and engineering",
+    "anchor": "adr-015",
+    "edges": [
+      {
+        "to": "DOC-013",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-016",
+    "type": "decision",
+    "title": "AI suggestions",
+    "anchor": "adr-016",
+    "edges": [
+      {
+        "to": "DOC-013",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

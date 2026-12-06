@@ -40,3 +40,63 @@ Owner approved SEC-01–06 without changes at `1db7c16d950a6eedd642dbe3756ddde12
 
 ## Current reconciliation
 [DOC-025](SECURITY_CONSOLIDATION.md) and ADR-089–093 govern current delegated security contracts, including 27 tables and 46 operations. Prior provisional implementation details remain conditional; no runtime verification.
+
+<!-- mudra-graph
+[
+  {
+    "id": "DOC-021",
+    "type": "document",
+    "title": "Identity and session security",
+    "edges": [
+      {
+        "to": "DOC-008",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-009",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-015",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-017",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-018",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-019",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-020",
+        "type": "depends_on"
+      },
+      {
+        "to": "REQ-001",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-002",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-003",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-022",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-026",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

@@ -313,3 +313,1279 @@ Selections submitted by product owner (2026-11-30 UTC) against DOC-010 v0.1; rem
 
 ## Exit criteria
 Owner approves functional sitemap, role-based access/navigation boundaries, screen inventory, journeys and the nine selections; main navigation arrangement remains expressly deferred to WP-0202. All 26 requirements traced to at least one screen and flow; all proposed surfaces trace to approved requirements. Screen/flow records are not implemented or visually approved. Next WP-0202 wireframes only after WP-0201 approval.
+
+<!-- mudra-graph
+[
+  {
+    "id": "DOC-010",
+    "type": "document",
+    "title": "User Flows and Sitemap",
+    "edges": [
+      {
+        "to": "DOC-009",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-008",
+        "type": "depends_on"
+      },
+      {
+        "to": "UI-001",
+        "type": "contains"
+      },
+      {
+        "to": "UI-002",
+        "type": "contains"
+      },
+      {
+        "to": "UI-003",
+        "type": "contains"
+      },
+      {
+        "to": "UI-004",
+        "type": "contains"
+      },
+      {
+        "to": "UI-005",
+        "type": "contains"
+      },
+      {
+        "to": "UI-006",
+        "type": "contains"
+      },
+      {
+        "to": "UI-007",
+        "type": "contains"
+      },
+      {
+        "to": "UI-008",
+        "type": "contains"
+      },
+      {
+        "to": "UI-009",
+        "type": "contains"
+      },
+      {
+        "to": "UI-010",
+        "type": "contains"
+      },
+      {
+        "to": "UI-011",
+        "type": "contains"
+      },
+      {
+        "to": "UI-012",
+        "type": "contains"
+      },
+      {
+        "to": "UI-013",
+        "type": "contains"
+      },
+      {
+        "to": "UI-014",
+        "type": "contains"
+      },
+      {
+        "to": "UI-015",
+        "type": "contains"
+      },
+      {
+        "to": "UI-016",
+        "type": "contains"
+      },
+      {
+        "to": "UI-017",
+        "type": "contains"
+      },
+      {
+        "to": "UI-018",
+        "type": "contains"
+      },
+      {
+        "to": "UI-019",
+        "type": "contains"
+      },
+      {
+        "to": "UI-020",
+        "type": "contains"
+      },
+      {
+        "to": "UI-021",
+        "type": "contains"
+      },
+      {
+        "to": "UI-022",
+        "type": "contains"
+      },
+      {
+        "to": "UI-023",
+        "type": "contains"
+      },
+      {
+        "to": "UI-024",
+        "type": "contains"
+      },
+      {
+        "to": "UI-025",
+        "type": "contains"
+      },
+      {
+        "to": "UI-026",
+        "type": "contains"
+      },
+      {
+        "to": "FLOW-001",
+        "type": "contains"
+      },
+      {
+        "to": "FLOW-002",
+        "type": "contains"
+      },
+      {
+        "to": "FLOW-003",
+        "type": "contains"
+      },
+      {
+        "to": "FLOW-004",
+        "type": "contains"
+      },
+      {
+        "to": "FLOW-005",
+        "type": "contains"
+      },
+      {
+        "to": "FLOW-006",
+        "type": "contains"
+      },
+      {
+        "to": "FLOW-007",
+        "type": "contains"
+      },
+      {
+        "to": "FLOW-008",
+        "type": "contains"
+      },
+      {
+        "to": "FLOW-009",
+        "type": "contains"
+      },
+      {
+        "to": "FLOW-010",
+        "type": "contains"
+      }
+    ]
+  },
+  {
+    "id": "UI-001",
+    "type": "screen",
+    "title": "Sign in",
+    "anchor": "ui-001",
+    "edges": [
+      {
+        "to": "REQ-001",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-003",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "UI-002",
+    "type": "screen",
+    "title": "Register",
+    "anchor": "ui-002",
+    "edges": [
+      {
+        "to": "REQ-001",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "UI-003",
+    "type": "screen",
+    "title": "Verify email",
+    "anchor": "ui-003",
+    "edges": [
+      {
+        "to": "REQ-001",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "UI-004",
+    "type": "screen",
+    "title": "Forgot password",
+    "anchor": "ui-004",
+    "edges": [
+      {
+        "to": "REQ-001",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "UI-005",
+    "type": "screen",
+    "title": "Reset password",
+    "anchor": "ui-005",
+    "edges": [
+      {
+        "to": "REQ-001",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "UI-006",
+    "type": "screen",
+    "title": "Dashboard",
+    "anchor": "ui-006",
+    "edges": [
+      {
+        "to": "REQ-001",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-020",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "UI-007",
+    "type": "screen",
+    "title": "Documents",
+    "anchor": "ui-007",
+    "edges": [
+      {
+        "to": "REQ-002",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-017",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-018",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-020",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "UI-008",
+    "type": "screen",
+    "title": "Document details",
+    "anchor": "ui-008",
+    "edges": [
+      {
+        "to": "REQ-002",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-015",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-016",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-017",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-018",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-019",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-020",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-021",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "UI-009",
+    "type": "screen",
+    "title": "Profile and account settings",
+    "anchor": "ui-009",
+    "edges": [
+      {
+        "to": "REQ-001",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "UI-010",
+    "type": "screen",
+    "title": "Upload PDFs — Step 1",
+    "anchor": "ui-010",
+    "edges": [
+      {
+        "to": "REQ-004",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-005",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "UI-011",
+    "type": "screen",
+    "title": "Recipients — Step 2",
+    "anchor": "ui-011",
+    "edges": [
+      {
+        "to": "REQ-005",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-006",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-014",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "UI-012",
+    "type": "screen",
+    "title": "PDF preparation — Step 3",
+    "anchor": "ui-012",
+    "edges": [
+      {
+        "to": "REQ-005",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-006",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-007",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-008",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-009",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "UI-013",
+    "type": "screen",
+    "title": "Configuration review",
+    "anchor": "ui-013",
+    "edges": [
+      {
+        "to": "REQ-009",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-014",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "UI-014",
+    "type": "screen",
+    "title": "Send request — Step 4",
+    "anchor": "ui-014",
+    "edges": [
+      {
+        "to": "REQ-009",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-014",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-017",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "UI-015",
+    "type": "screen",
+    "title": "Request sent confirmation",
+    "anchor": "ui-015",
+    "edges": [
+      {
+        "to": "REQ-009",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-017",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-020",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "UI-016",
+    "type": "screen",
+    "title": "Recipient access resolution",
+    "anchor": "ui-016",
+    "edges": [
+      {
+        "to": "REQ-001",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-002",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-003",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-015",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "UI-017",
+    "type": "screen",
+    "title": "Signing workspace — recipient or self-only Step 4",
+    "anchor": "ui-017",
+    "edges": [
+      {
+        "to": "REQ-002",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-003",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-010",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-011",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-012",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-013",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-014",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "UI-018",
+    "type": "screen",
+    "title": "Signature/initials creation",
+    "anchor": "ui-018",
+    "edges": [
+      {
+        "to": "REQ-011",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-012",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "UI-019",
+    "type": "screen",
+    "title": "Signing review",
+    "anchor": "ui-019",
+    "edges": [
+      {
+        "to": "REQ-010",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-011",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-013",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "UI-020",
+    "type": "screen",
+    "title": "Signing completion / waiting",
+    "anchor": "ui-020",
+    "edges": [
+      {
+        "to": "REQ-013",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-015",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-016",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-019",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "UI-021",
+    "type": "screen",
+    "title": "Read-only PDF viewer",
+    "anchor": "ui-021",
+    "edges": [
+      {
+        "to": "REQ-002",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-003",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-015",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-019",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "UI-022",
+    "type": "screen",
+    "title": "Appearance settings",
+    "anchor": "ui-022",
+    "edges": [
+      {
+        "to": "REQ-022",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-023",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-024",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-026",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "UI-023",
+    "type": "screen",
+    "title": "Theme Studio",
+    "anchor": "ui-023",
+    "edges": [
+      {
+        "to": "REQ-023",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-024",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-025",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-026",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "UI-024",
+    "type": "screen",
+    "title": "Developer component showcase",
+    "anchor": "ui-024",
+    "edges": [
+      {
+        "to": "REQ-023",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "UI-025",
+    "type": "screen",
+    "title": "Access unavailable",
+    "anchor": "ui-025",
+    "edges": [
+      {
+        "to": "REQ-001",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-002",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-003",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-015",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-016",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-020",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "UI-026",
+    "type": "screen",
+    "title": "Global loading/error/empty states",
+    "anchor": "ui-026",
+    "edges": [
+      {
+        "to": "REQ-005",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-013",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-017",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-019",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-020",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-023",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-026",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "FLOW-001",
+    "type": "flow",
+    "title": "Account registration and access",
+    "anchor": "flow-001",
+    "edges": [
+      {
+        "to": "UI-001",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-002",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-003",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-004",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-005",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-006",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-009",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-025",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-001",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-002",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-003",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "FLOW-002",
+    "type": "flow",
+    "title": "Owner document preparation",
+    "anchor": "flow-002",
+    "edges": [
+      {
+        "to": "UI-006",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-007",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-010",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-011",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-012",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-013",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-004",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-005",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-006",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-007",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-008",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-009",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "FLOW-003",
+    "type": "flow",
+    "title": "External request and owner parallel signing",
+    "anchor": "flow-003",
+    "edges": [
+      {
+        "to": "UI-013",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-014",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-015",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-008",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-016",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-017",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-002",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-003",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-009",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-014",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-016",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-017",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "FLOW-004",
+    "type": "flow",
+    "title": "Self-only signing",
+    "anchor": "flow-004",
+    "edges": [
+      {
+        "to": "UI-013",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-017",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-018",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-019",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-020",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-021",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-008",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-009",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-010",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-011",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-012",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-013",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-014",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-015",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-019",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "FLOW-005",
+    "type": "flow",
+    "title": "Guest and registered recipient entry",
+    "anchor": "flow-005",
+    "edges": [
+      {
+        "to": "UI-001",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-003",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-007",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-016",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-017",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-020",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-021",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-025",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-001",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-002",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-003",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-013",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-015",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "FLOW-006",
+    "type": "flow",
+    "title": "Recipient signing and submission",
+    "anchor": "flow-006",
+    "edges": [
+      {
+        "to": "UI-017",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-018",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-019",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-020",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-021",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-025",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-010",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-011",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-012",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-013",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-015",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-016",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-019",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "FLOW-007",
+    "type": "flow",
+    "title": "Viewer and final PDF access",
+    "anchor": "flow-007",
+    "edges": [
+      {
+        "to": "UI-016",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-021",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-025",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-002",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-003",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-015",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-019",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-020",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "FLOW-008",
+    "type": "flow",
+    "title": "Owner management and recovery",
+    "anchor": "flow-008",
+    "edges": [
+      {
+        "to": "UI-006",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-007",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-008",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-010",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-025",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-002",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-003",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-016",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-017",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-018",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-019",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-020",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-021",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "FLOW-009",
+    "type": "flow",
+    "title": "Appearance and custom themes",
+    "anchor": "flow-009",
+    "edges": [
+      {
+        "to": "UI-009",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-022",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-023",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-026",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-022",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-023",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-024",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-025",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-026",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "FLOW-010",
+    "type": "flow",
+    "title": "Shared components and responsive states",
+    "anchor": "flow-010",
+    "edges": [
+      {
+        "to": "UI-010",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-012",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-017",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-021",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-022",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-023",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-024",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-026",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-007",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-010",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-015",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-022",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-023",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-024",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-026",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

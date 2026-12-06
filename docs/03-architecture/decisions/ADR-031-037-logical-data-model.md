@@ -38,3 +38,92 @@ Revision v0.1; Approved; product owner; 2026-12-01 IST. Decision: DB-06, Relatio
 ## ADR-037 — Account themes and revision-scoped AI suggestions
 
 Revision v0.1; Approved; product owner; 2026-12-01 IST. Decision: DB-07, Account themes and revision-scoped AI suggestions. Rationale and consequences: see approved DOC-016 section 4; exact physical implementation requires further review.
+
+<!-- mudra-graph
+[
+  {
+    "id": "ADR-031",
+    "type": "decision",
+    "title": "Stable document/file/page/recipient/field identities",
+    "anchor": "adr-031",
+    "edges": [
+      {
+        "to": "DOC-016",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-032",
+    "type": "decision",
+    "title": "Separate registered identity and recipient grants/sessions",
+    "anchor": "adr-032",
+    "edges": [
+      {
+        "to": "DOC-016",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-033",
+    "type": "decision",
+    "title": "Frozen activated configuration and separate immutable submissions",
+    "anchor": "adr-033",
+    "edges": [
+      {
+        "to": "DOC-016",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-034",
+    "type": "decision",
+    "title": "Private object references, independent duplicates and staged final artifacts",
+    "anchor": "adr-034",
+    "edges": [
+      {
+        "to": "DOC-016",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-035",
+    "type": "decision",
+    "title": "Durable jobs, dedupe, notifications and safe activity",
+    "anchor": "adr-035",
+    "edges": [
+      {
+        "to": "DOC-016",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-036",
+    "type": "decision",
+    "title": "Relational core, bounded JSON, opaque UUID direction and UTC",
+    "anchor": "adr-036",
+    "edges": [
+      {
+        "to": "DOC-016",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-037",
+    "type": "decision",
+    "title": "Account themes and revision-scoped AI suggestions",
+    "anchor": "adr-037",
+    "edges": [
+      {
+        "to": "DOC-016",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

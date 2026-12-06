@@ -1,8 +1,10 @@
 import json, re
+from generate_graph import generate
 from pathlib import Path
 from graphlib import TopologicalSorter
 root = Path(__file__).resolve().parents[1]
 g = json.loads((root/'docs/04-planning/graph.json').read_text())
+assert g == generate(root), 'Generated graph differs from declarations'
 ids = [n['id'] for n in g['nodes']]
 assert len(ids) == len(set(ids)), 'Duplicate IDs'
 parents = {}

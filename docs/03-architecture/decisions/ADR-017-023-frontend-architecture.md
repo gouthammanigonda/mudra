@@ -73,3 +73,92 @@ Owner approved FE-01–07 without changes for exact [DOC-014 v0.1](../FRONTEND_A
 - Decision: Lazy loading, scheduled PDF renders and cleanup, accessibility and visual verification.
 - Rationale and consequences: Measure 50-page fixtures and actual browser behavior; no test pass inferred.
 - Supersession: none.
+
+<!-- mudra-graph
+[
+  {
+    "id": "ADR-017",
+    "type": "decision",
+    "title": "Feature boundaries and workspace",
+    "anchor": "adr-017",
+    "edges": [
+      {
+        "to": "DOC-014",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-018",
+    "type": "decision",
+    "title": "Routing and layout",
+    "anchor": "adr-018",
+    "edges": [
+      {
+        "to": "DOC-014",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-019",
+    "type": "decision",
+    "title": "State and API ownership",
+    "anchor": "adr-019",
+    "edges": [
+      {
+        "to": "DOC-014",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-020",
+    "type": "decision",
+    "title": "Autosave and history",
+    "anchor": "adr-020",
+    "edges": [
+      {
+        "to": "DOC-014",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-021",
+    "type": "decision",
+    "title": "Design system and theme architecture",
+    "anchor": "adr-021",
+    "edges": [
+      {
+        "to": "DOC-014",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-022",
+    "type": "decision",
+    "title": "PDF workspace",
+    "anchor": "adr-022",
+    "edges": [
+      {
+        "to": "DOC-014",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-023",
+    "type": "decision",
+    "title": "Frontend performance and quality",
+    "anchor": "adr-023",
+    "edges": [
+      {
+        "to": "DOC-014",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

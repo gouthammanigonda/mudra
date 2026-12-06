@@ -33,3 +33,131 @@ Owner-approved DOC-028 v0.4 checkpoint assignments supersede historical pre-G3 t
 
 ## CR-001 — Owner-approved overlap amendment (2026-12-06 IST)
 WP-0404/0405/0406 acceptance must exercise partial/full overlap, same/different signer, touching edges, unchanged bounds/role/required validation, autosave/reload and otherwise-valid activation, keyboard and next/previous access, final rendering repeatability and all submitted values. WP-0407 retains rejection of duplicate/overlapping AI candidates. Geometry detector test does not establish policy acceptance. No tests executed by this amendment.
+
+<!-- mudra-graph
+[
+  {
+    "id": "DOC-026",
+    "type": "document",
+    "title": "Testing and verification strategy",
+    "edges": [
+      {
+        "to": "DOC-009",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-024",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-025",
+        "type": "depends_on"
+      },
+      {
+        "to": "REQ-001",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-002",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-003",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-004",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-005",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-006",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-007",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-008",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-009",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-010",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-011",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-012",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-013",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-014",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-015",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-016",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-017",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-018",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-019",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-020",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-021",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-022",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-023",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-024",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-025",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-026",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

@@ -3,7 +3,7 @@
 > **Canonical visual references (owner direction, 2026-12-01 IST):** [Design system HTML](../../design-reference/design-system.html) · [All 26 screens — revision 02](../../design-reference/index.html). These two Git-tracked HTML files are the sole current visual source of truth. Approved requirements, business rules, permissions and screen/flow specifications still govern behavior; prototypes do not override them. Historical design-tool artifacts and source-archive copies are not alternative authorities.
 
 - ID: DOC-003
-- Version: 0.1
+- Version: 0.2
 - Status: Approved
 - Approval: Product owner, 2026-11-29, exact revision v0.1 (conversation)
 - Governing documents: DOC-001 v0.1 and DOC-002 v0.1 (approved)
@@ -59,7 +59,7 @@ Use DOC, PC, AI, REQ, FEAT, UI, FLOW, ADR, API, DB, TASK, TEST and BUG prefixes.
 Each substantial record contains ID, title, revision, approval state, accountable role, canonical location, related IDs and last meaningful update. Execution status is separate from approval state and finalized in DOC-005. Record approval evidence (date, approver and decision) and the exact approved revision. Use ISO dates (YYYY-MM-DD). Proposed, Approved, Superseded and Rejected are approval states. A new material revision is proposed while the previous approved revision remains authoritative. Use v0.x for initial drafts; after approval retain the exact approved revision rather than silently renumbering. Git commits preserve historical text.
 
 ## 6. Graph and hierarchy
-Keep a canonical machine-readable graph in docs/04-planning/graph.json. Markdown and Mermaid views are derived from it, not independently maintained copies. Nodes have id, type, title and path (optional anchor). Edges have from, to and type. Approval and task status live in the relevant canonical records, not duplicated in graph.json.
+Keep structured node and edge declarations in their canonical Markdown source files. docs/04-planning/graph.json is the deterministic generated machine-readable projection; never edit it by hand. Markdown/Mermaid graph views and the interactive viewer derive from that projection. Nodes have id, type, title and path (optional anchor). Edges have from, to and type. Approval and task status live in the relevant canonical records, not duplicated in graph.json.
 
 Edge direction and meaning:
 - contains: parent -> child; defines decomposition, no cycles; one canonical parent per node in the planning tree.
@@ -82,6 +82,24 @@ Tree and dependency views are projections of the same graph. A node may have sev
 }
 ```
 
+### 6.1 Graph automation — approved GRAPH-01–07
+
+- GRAPH-01: Each graph record is declared in a JSON array inside a Markdown HTML comment beginning with the exact line `<!-- mudra-graph` and ending with the exact line `-->`. The source file supplies the path; the record supplies id, type, title, optional anchor and an edges array. Multiple records can share a file. The generator scans docs/**/*.md and root AGENTS.md / README.md; references in prose are not declarations.
+- GRAPH-02: Each edge is explicit, with to and type, originating at the declared node. Declare containment on the parent, not the child. Never infer dependencies from mentions. Add a containment edge for every new non-root record.
+- GRAPH-03: Migration preserves all 246 existing nodes and 1,173 typed edges from 9ea5fd65846f673d9661dda3d85d7651bc6e7400; existing IDs and anchors remain stable.
+- GRAPH-04: The standalone explorer reads graph.json, with network, containment, dependency and neighbor exploration, search, filtering and source links.
+- GRAPH-05: Generate using `python3 scripts/generate_graph.py`; verify using `python3 scripts/generate_graph.py --check`, `python3 scripts/test_graph.py` and `python3 scripts/validate_graph.py`. CI rejects drift, duplicate IDs/edges, invalid edge types/endpoints, missing anchors, multiple parents, unreachable records and containment/dependency cycles. Graph validation is structural, not proof of semantic completeness.
+- GRAPH-06: Publish only viewer files and validated graph data through GitHub Pages on main, for the public repository; Pages settings and successful deployment must be verified. Do not publish private data or provision paid infrastructure.
+- GRAPH-07: Every meaningful documentation/implementation batch must add the relevant records and relationships, regenerate, validate and commit them together. CI checks drift; it never rewrites main.
+
+Example declaration payload (place inside the comment delimiters described above; not a real task):
+
+```json
+[{"id":"TASK-001","type":"task","title":"Example task","edges":[{"to":"FEAT-005","type":"implements"}]}]
+```
+
+Also add an explicit contains edge from the appropriate existing parent in its own declaration. Anchors must point to existing explicit HTML IDs. Use unique stable IDs, not duplicated references.
+
 ## 7. Minimum useful templates
 Requirement: objective, actor, behavior, business rules, acceptance criteria, exclusions, links.
 Feature: scope, user flow, dependencies, related screens/API/data, acceptance criteria and failure cases.
@@ -101,4 +119,4 @@ INDEX.md links to governance, product, design, architecture, planning, quality a
 Use clear English, concise Markdown, relative links, fenced examples and Mermaid where useful. Distinguish examples from approved requirements. Document failure cases and limitations, not only happy paths. Keep design assets and version references traceable. Use synthetic examples, redact sensitive information, and never claim unrun tests passed. Prefer one useful record over several redundant files. Documentation is done when relevant links resolve, decisions and states are accurate, and another developer can continue the work.
 
 ## 11. Current boundaries
-No application code, Git repository, graph renderer or validation tooling is created by this document. The proposed graph schema and directory layout require approval. DOC-004 will establish the actual roadmap and DOC-005 the task workflow. Graph examples are illustrative only.
+Graph automation direction GRAPH-01–07 is approved in v0.2; actual execution and deployment evidence are recorded separately. Graph examples are illustrative only. Product scope and release gates are unchanged.

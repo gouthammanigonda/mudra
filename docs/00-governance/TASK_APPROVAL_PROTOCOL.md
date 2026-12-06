@@ -85,3 +85,6 @@ Report task ID, outcome, changed files, acceptance results, commands/tests and a
 
 ## 12. Gate G0 and next action
 DOC-001 through DOC-004 approved. DOC-005 proposed. After approval, bootstrap actual Git repository and consolidate approved documents, index, status and graph. Verify canonical paths and graph integrity. Record G0 evidence and obtain gate approval before Phase 01 discovery. Hosting, external repository creation and deployment require appropriate access. No application code is authorized yet.
+
+## Graph traceability (DOC-003 v0.2)
+For meaningful documentation or implementation batches, the Definition of Done requires explicit node/edge declarations, generated graph synchronization and successful graph checks. Existing approved requirements remain authoritative; test records are not evidence of passing tests until actual results are recorded. See [DOC-003](DOCUMENTATION_STANDARDS.md).

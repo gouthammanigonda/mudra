@@ -27,3 +27,95 @@ REC-01 secret/session schema details; REC-02 durable counters and independently 
 
 ## Reconciliation record
 REC-01–05 accepted by engineering lead under owner delegation, not individual owner review. ADR-089–093. Physical/logical/consistency/API contracts updated; OpenAPI 46 operations. 27 application tables excluding Better Auth. Exact cookie/CSRF bootstrap, PDF transport, provider and ledger feasibility remain G3 blockers. No runtime validation. [Next: test strategy](../TEST_STRATEGY.md).
+
+<!-- mudra-graph
+[
+  {
+    "id": "DOC-025",
+    "type": "document",
+    "title": "Consolidated security reconciliation",
+    "edges": [
+      {
+        "to": "DOC-021",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-022",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-023",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-024",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-017",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-018",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-019",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-008",
+        "type": "depends_on"
+      },
+      {
+        "to": "REQ-001",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-002",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-003",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-004",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-008",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-012",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-013",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-015",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-017",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-019",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-020",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-021",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

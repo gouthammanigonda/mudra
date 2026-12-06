@@ -42,3 +42,92 @@ Revision v0.1; Approved; owner; 2026-12-01 IST. Decision: Staged publication, re
 
 ## CR-001 — Owner-approved overlap amendment (2026-12-06 IST)
 ADR-047/050/051 clarification: approved CR-001 replaces manual overlap as an activation blocker with advisory detection; native geometry, validation of all other invariants, deterministic immutable final layering and verified publication remain binding. See [CR-001](../../01-product/BUSINESS_RULES.md#cr-001). No new schema or provider decision.
+
+<!-- mudra-graph
+[
+  {
+    "id": "ADR-045",
+    "type": "decision",
+    "title": "UTC event timestamps, ISO 8601, date-only fields and revisions",
+    "anchor": "adr-045",
+    "edges": [
+      {
+        "to": "DOC-018",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-046",
+    "type": "decision",
+    "title": "Short transactions, consistent row locks and revision-aware autosave",
+    "anchor": "adr-046",
+    "edges": [
+      {
+        "to": "DOC-018",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-047",
+    "type": "decision",
+    "title": "Atomic activation, submission and lifecycle transitions",
+    "anchor": "adr-047",
+    "edges": [
+      {
+        "to": "DOC-018",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-048",
+    "type": "decision",
+    "title": "Scoped operation keys, deduplicated events and transactional quotas",
+    "anchor": "adr-048",
+    "edges": [
+      {
+        "to": "DOC-018",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-049",
+    "type": "decision",
+    "title": "Durable claims, leases, fencing and provisional timing",
+    "anchor": "adr-049",
+    "edges": [
+      {
+        "to": "DOC-018",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-050",
+    "type": "decision",
+    "title": "Native PDF coordinates, affine transforms and canonical serialization conditional on fixtures",
+    "anchor": "adr-050",
+    "edges": [
+      {
+        "to": "DOC-018",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-051",
+    "type": "decision",
+    "title": "Staged publication, reference-safe cleanup, purge fencing and seven-day failed-finalization notice",
+    "anchor": "adr-051",
+    "edges": [
+      {
+        "to": "DOC-018",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

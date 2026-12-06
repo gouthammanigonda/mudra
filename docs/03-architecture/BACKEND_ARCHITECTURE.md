@@ -180,3 +180,175 @@ Owner approved BE-01–07 without changes, exact v0.1 at `f584daa27de92746f58dca
 
 ## CR-001 — Owner-approved overlap amendment (2026-12-06 IST)
 Do not reject otherwise-valid activation for manual overlap; preserve authorization, frozen revisions, required marks and bounds. Finalizer renders every submitted value in stable order from immutable configuration, independent of submission or retry order; verify representative overlaps and unchanged original pages before publication.
+
+<!-- mudra-graph
+[
+  {
+    "id": "DOC-015",
+    "type": "document",
+    "title": "Backend and Worker Architecture",
+    "edges": [
+      {
+        "to": "DOC-013",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-014",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-008",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-009",
+        "type": "depends_on"
+      },
+      {
+        "to": "ADR-001",
+        "type": "depends_on"
+      },
+      {
+        "to": "ADR-002",
+        "type": "depends_on"
+      },
+      {
+        "to": "ADR-003",
+        "type": "depends_on"
+      },
+      {
+        "to": "ADR-004",
+        "type": "depends_on"
+      },
+      {
+        "to": "ADR-009",
+        "type": "depends_on"
+      },
+      {
+        "to": "ADR-010",
+        "type": "depends_on"
+      },
+      {
+        "to": "ADR-012",
+        "type": "depends_on"
+      },
+      {
+        "to": "ADR-013",
+        "type": "depends_on"
+      },
+      {
+        "to": "ADR-014",
+        "type": "depends_on"
+      },
+      {
+        "to": "ADR-016",
+        "type": "depends_on"
+      },
+      {
+        "to": "REQ-001",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-002",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-003",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-004",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-005",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-006",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-007",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-008",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-009",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-010",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-011",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-012",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-013",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-014",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-015",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-016",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-017",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-018",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-019",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-020",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-021",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-022",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-023",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-024",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-025",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-026",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

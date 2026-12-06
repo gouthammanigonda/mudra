@@ -66,3 +66,92 @@ Owner approved all BE-01–07 without changes, exact [DOC-015 v0.1](../BACKEND_A
 - Decision: Same-origin SPA/API, private worker/storage, controlled migrations and isolated environments.
 - Rationale and consequences: Actual hosting, costs, capacity and security settings pending.
 - Supersession: none.
+
+<!-- mudra-graph
+[
+  {
+    "id": "ADR-024",
+    "type": "decision",
+    "title": "Backend modules",
+    "anchor": "adr-024",
+    "edges": [
+      {
+        "to": "DOC-015",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-025",
+    "type": "decision",
+    "title": "Request authorization",
+    "anchor": "adr-025",
+    "edges": [
+      {
+        "to": "DOC-015",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-026",
+    "type": "decision",
+    "title": "Transaction boundaries",
+    "anchor": "adr-026",
+    "edges": [
+      {
+        "to": "DOC-015",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-027",
+    "type": "decision",
+    "title": "Durable worker",
+    "anchor": "adr-027",
+    "edges": [
+      {
+        "to": "DOC-015",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-028",
+    "type": "decision",
+    "title": "PDF finalization",
+    "anchor": "adr-028",
+    "edges": [
+      {
+        "to": "DOC-015",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-029",
+    "type": "decision",
+    "title": "Provider adapters and scheduled jobs",
+    "anchor": "adr-029",
+    "edges": [
+      {
+        "to": "DOC-015",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-030",
+    "type": "decision",
+    "title": "Deployment topology",
+    "anchor": "adr-030",
+    "edges": [
+      {
+        "to": "DOC-015",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

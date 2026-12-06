@@ -212,3 +212,771 @@ Batch 01 approved; account link reissue mechanics, retention and lifecycle bound
 ## CR-001 — Owner-approved overlap amendment (2026-12-06 IST)
 <a id="cr-001"></a>
 Owner explicitly approved Option B, DOC-008 v0.12 and DOC-009 v0.3, against 70a59174b9876aa0d8cb43deae93da6bed04c3fc, 2026-12-06 08:59:24 UTC. Supersedes only REQ-007/009 overlap send block; REQ-019 deterministic rendering obligation clarified, not permission to hide values. Keep warnings in editor and review, allow sending and self-only activation, independent field access, no out-of-bounds or authorization relaxation. REQ-008 AI candidate overlap rejection unchanged. Exact stable render order to be reconciled with existing finalizer contract before implementation; no schema change authorized or required by this amendment. Other rules and gates remain approved.
+
+<!-- mudra-graph
+[
+  {
+    "id": "DOC-008",
+    "type": "document",
+    "title": "Business Rules",
+    "edges": [
+      {
+        "to": "DOC-007",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-001",
+        "type": "contains"
+      },
+      {
+        "to": "REQ-002",
+        "type": "contains"
+      },
+      {
+        "to": "REQ-003",
+        "type": "contains"
+      },
+      {
+        "to": "REQ-004",
+        "type": "contains"
+      },
+      {
+        "to": "REQ-005",
+        "type": "contains"
+      },
+      {
+        "to": "REQ-006",
+        "type": "contains"
+      },
+      {
+        "to": "REQ-007",
+        "type": "contains"
+      },
+      {
+        "to": "REQ-008",
+        "type": "contains"
+      },
+      {
+        "to": "REQ-009",
+        "type": "contains"
+      },
+      {
+        "to": "REQ-010",
+        "type": "contains"
+      },
+      {
+        "to": "REQ-011",
+        "type": "contains"
+      },
+      {
+        "to": "REQ-012",
+        "type": "contains"
+      },
+      {
+        "to": "REQ-013",
+        "type": "contains"
+      },
+      {
+        "to": "REQ-014",
+        "type": "contains"
+      },
+      {
+        "to": "REQ-015",
+        "type": "contains"
+      },
+      {
+        "to": "REQ-016",
+        "type": "contains"
+      },
+      {
+        "to": "REQ-017",
+        "type": "contains"
+      },
+      {
+        "to": "REQ-018",
+        "type": "contains"
+      },
+      {
+        "to": "REQ-019",
+        "type": "contains"
+      },
+      {
+        "to": "REQ-020",
+        "type": "contains"
+      },
+      {
+        "to": "REQ-021",
+        "type": "contains"
+      },
+      {
+        "to": "REQ-022",
+        "type": "contains"
+      },
+      {
+        "to": "REQ-023",
+        "type": "contains"
+      },
+      {
+        "to": "REQ-024",
+        "type": "contains"
+      },
+      {
+        "to": "REQ-025",
+        "type": "contains"
+      },
+      {
+        "to": "REQ-026",
+        "type": "contains"
+      }
+    ]
+  },
+  {
+    "id": "REQ-001",
+    "type": "requirement",
+    "title": "Identity and account access",
+    "anchor": "req-001",
+    "edges": [
+      {
+        "to": "FEAT-001",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-002",
+        "type": "specifies"
+      }
+    ]
+  },
+  {
+    "id": "REQ-002",
+    "type": "requirement",
+    "title": "Per-document roles and isolation",
+    "anchor": "req-002",
+    "edges": [
+      {
+        "to": "FEAT-002",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-004",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-006",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-008",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-009",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-011",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-012",
+        "type": "specifies"
+      }
+    ]
+  },
+  {
+    "id": "REQ-003",
+    "type": "requirement",
+    "title": "Invitation and request validity",
+    "anchor": "req-003",
+    "edges": [
+      {
+        "to": "FEAT-002",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-007",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-008",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-009",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-011",
+        "type": "specifies"
+      }
+    ]
+  },
+  {
+    "id": "REQ-004",
+    "type": "requirement",
+    "title": "PDF validation and file limits",
+    "anchor": "req-004",
+    "edges": [
+      {
+        "to": "FEAT-003",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-005",
+        "type": "specifies"
+      }
+    ]
+  },
+  {
+    "id": "REQ-005",
+    "type": "requirement",
+    "title": "Draft persistence and file changes",
+    "anchor": "req-005",
+    "edges": [
+      {
+        "to": "FEAT-003",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-005",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-007",
+        "type": "specifies"
+      }
+    ]
+  },
+  {
+    "id": "REQ-006",
+    "type": "requirement",
+    "title": "Recipient configuration",
+    "anchor": "req-006",
+    "edges": [
+      {
+        "to": "FEAT-004",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-006",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-007",
+        "type": "specifies"
+      }
+    ]
+  },
+  {
+    "id": "REQ-007",
+    "type": "requirement",
+    "title": "Field configuration and editor invariants",
+    "anchor": "req-007",
+    "edges": [
+      {
+        "to": "FEAT-004",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-005",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-008",
+        "type": "specifies"
+      }
+    ]
+  },
+  {
+    "id": "REQ-008",
+    "type": "requirement",
+    "title": "AI-assisted field suggestions",
+    "anchor": "req-008",
+    "edges": [
+      {
+        "to": "FEAT-005",
+        "type": "specifies"
+      }
+    ]
+  },
+  {
+    "id": "REQ-009",
+    "type": "requirement",
+    "title": "Pre-send validation and review",
+    "anchor": "req-009",
+    "edges": [
+      {
+        "to": "FEAT-003",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-004",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-005",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-006",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-007",
+        "type": "specifies"
+      }
+    ]
+  },
+  {
+    "id": "REQ-010",
+    "type": "requirement",
+    "title": "Signing journey and field navigation",
+    "anchor": "req-010",
+    "edges": [
+      {
+        "to": "FEAT-005",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-006",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-008",
+        "type": "specifies"
+      }
+    ]
+  },
+  {
+    "id": "REQ-011",
+    "type": "requirement",
+    "title": "Signer field value validation",
+    "anchor": "req-011",
+    "edges": [
+      {
+        "to": "FEAT-005",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-008",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-010",
+        "type": "specifies"
+      }
+    ]
+  },
+  {
+    "id": "REQ-012",
+    "type": "requirement",
+    "title": "Signature and initials creation",
+    "anchor": "req-012",
+    "edges": [
+      {
+        "to": "FEAT-006",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-008",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-010",
+        "type": "specifies"
+      }
+    ]
+  },
+  {
+    "id": "REQ-013",
+    "type": "requirement",
+    "title": "Signing autosave, resume and submission",
+    "anchor": "req-013",
+    "edges": [
+      {
+        "to": "FEAT-002",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-006",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-007",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-008",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-010",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-012",
+        "type": "specifies"
+      }
+    ]
+  },
+  {
+    "id": "REQ-014",
+    "type": "requirement",
+    "title": "Owner-as-signer timing and self-sign flow",
+    "anchor": "req-014",
+    "edges": [
+      {
+        "to": "FEAT-004",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-006",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-007",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-008",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-010",
+        "type": "specifies"
+      }
+    ]
+  },
+  {
+    "id": "REQ-015",
+    "type": "requirement",
+    "title": "Viewer and post-completion access",
+    "anchor": "req-015",
+    "edges": [
+      {
+        "to": "FEAT-002",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-008",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-009",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-010",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-011",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-012",
+        "type": "specifies"
+      }
+    ]
+  },
+  {
+    "id": "REQ-016",
+    "type": "requirement",
+    "title": "Document lifecycle and transition guards",
+    "anchor": "req-016",
+    "edges": [
+      {
+        "to": "FEAT-003",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-006",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-007",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-008",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-010",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-011",
+        "type": "specifies"
+      }
+    ]
+  },
+  {
+    "id": "REQ-017",
+    "type": "requirement",
+    "title": "Recipient progress and invitation delivery",
+    "anchor": "req-017",
+    "edges": [
+      {
+        "to": "FEAT-002",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-007",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-008",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-009",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-011",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-012",
+        "type": "specifies"
+      }
+    ]
+  },
+  {
+    "id": "REQ-018",
+    "type": "requirement",
+    "title": "Owner actions, duplication and archive",
+    "anchor": "req-018",
+    "edges": [
+      {
+        "to": "FEAT-003",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-004",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-005",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-010",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-011",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-012",
+        "type": "specifies"
+      }
+    ]
+  },
+  {
+    "id": "REQ-019",
+    "type": "requirement",
+    "title": "Automatic finalization and recovery",
+    "anchor": "req-019",
+    "edges": [
+      {
+        "to": "FEAT-006",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-008",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-010",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-011",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-012",
+        "type": "specifies"
+      }
+    ]
+  },
+  {
+    "id": "REQ-020",
+    "type": "requirement",
+    "title": "Document listing, dashboard and retention",
+    "anchor": "req-020",
+    "edges": [
+      {
+        "to": "FEAT-001",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-002",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-003",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-010",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-011",
+        "type": "specifies"
+      }
+    ]
+  },
+  {
+    "id": "REQ-021",
+    "type": "requirement",
+    "title": "Activity timeline and event semantics",
+    "anchor": "req-021",
+    "edges": [
+      {
+        "to": "FEAT-007",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-008",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-009",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-010",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-011",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-012",
+        "type": "specifies"
+      }
+    ]
+  },
+  {
+    "id": "REQ-022",
+    "type": "requirement",
+    "title": "Theme scope and preset selection",
+    "anchor": "req-022",
+    "edges": [
+      {
+        "to": "FEAT-013",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-014",
+        "type": "specifies"
+      }
+    ]
+  },
+  {
+    "id": "REQ-023",
+    "type": "requirement",
+    "title": "Controlled tokens and accessibility validation",
+    "anchor": "req-023",
+    "edges": [
+      {
+        "to": "FEAT-013",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-015",
+        "type": "specifies"
+      }
+    ]
+  },
+  {
+    "id": "REQ-024",
+    "type": "requirement",
+    "title": "Theme Studio and custom theme management",
+    "anchor": "req-024",
+    "edges": [
+      {
+        "to": "FEAT-014",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-015",
+        "type": "specifies"
+      }
+    ]
+  },
+  {
+    "id": "REQ-025",
+    "type": "requirement",
+    "title": "Versioned JSON import and export",
+    "anchor": "req-025",
+    "edges": [
+      {
+        "to": "FEAT-015",
+        "type": "specifies"
+      }
+    ]
+  },
+  {
+    "id": "REQ-026",
+    "type": "requirement",
+    "title": "Theme persistence and synchronization",
+    "anchor": "req-026",
+    "edges": [
+      {
+        "to": "FEAT-014",
+        "type": "specifies"
+      },
+      {
+        "to": "FEAT-015",
+        "type": "specifies"
+      }
+    ]
+  },
+  {
+    "id": "CR-001",
+    "type": "decision",
+    "title": "Manual field overlap advisory policy",
+    "anchor": "cr-001",
+    "edges": [
+      {
+        "to": "REQ-007",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-009",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-019",
+        "type": "relates_to"
+      },
+      {
+        "to": "DOC-009",
+        "type": "relates_to"
+      },
+      {
+        "to": "WP-0404",
+        "type": "relates_to"
+      },
+      {
+        "to": "WP-0405",
+        "type": "relates_to"
+      },
+      {
+        "to": "WP-0406",
+        "type": "relates_to"
+      },
+      {
+        "to": "ADR-050",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

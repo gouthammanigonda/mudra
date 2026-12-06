@@ -191,3 +191,155 @@ Approval of this revision authorizes frontend architecture direction, not final 
 ## Batch 03 approval — 2026-12-01 IST
 
 Owner approved FE-01–07 without changes for exact v0.1 at `f259af9b514309fffd922cea32fc3d844ec9564c`. [ADR-017–023](decisions/ADR-017-023-frontend-architecture.md) record the decisions. Detailed contracts, geometry feasibility and production validation remain required; G3 pending.
+
+<!-- mudra-graph
+[
+  {
+    "id": "DOC-014",
+    "type": "document",
+    "title": "Frontend Architecture",
+    "edges": [
+      {
+        "to": "DOC-013",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-012",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-011",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-010",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-009",
+        "type": "depends_on"
+      },
+      {
+        "to": "ADR-005",
+        "type": "depends_on"
+      },
+      {
+        "to": "ADR-007",
+        "type": "depends_on"
+      },
+      {
+        "to": "ADR-008",
+        "type": "depends_on"
+      },
+      {
+        "to": "ADR-011",
+        "type": "depends_on"
+      },
+      {
+        "to": "UI-001",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-002",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-003",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-004",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-005",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-006",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-007",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-008",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-009",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-010",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-011",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-012",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-013",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-014",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-015",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-016",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-017",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-018",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-019",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-020",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-021",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-022",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-023",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-024",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-025",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-026",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

@@ -552,3 +552,75 @@ Owner explicitly directed that the two Git-tracked standalone HTML files be the 
 ## G2 consolidated approval — 2026-12-01 IST
 
 Product owner explicitly approved: “I approve G2 and DOC-012 v0.21, including the canonical HTML design references and previously documented deferred validation requirements. Record approval in GitHub and begin WP-0301 High-Level System Architecture.” Approval applies to exact v0.21 at commit `962a97985ece290b5046309546c531e010ca23e9`; only approval metadata and this record appended. WP-0203/0204/0205 and PHASE-002 closed for design review. Historical pending statements remain checkpoint history. All production component-state/token, font/rendering, accessibility, real PDF overlay/embedding and actual backend/auth/API integration checks remain required and are carried into [DOC-013](../03-architecture/HLD.md). No visual asset, business rule, or palette changed. G3 remains pending.
+
+<!-- mudra-graph
+[
+  {
+    "id": "DOC-012",
+    "type": "document",
+    "title": "Design System & Visual Identity",
+    "edges": [
+      {
+        "to": "DOC-011",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-008",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-009",
+        "type": "depends_on"
+      },
+      {
+        "to": "REQ-022",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-023",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-024",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-025",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-026",
+        "type": "relates_to"
+      },
+      {
+        "to": "FEAT-013",
+        "type": "relates_to"
+      },
+      {
+        "to": "FEAT-014",
+        "type": "relates_to"
+      },
+      {
+        "to": "FEAT-015",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-022",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-023",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-024",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-026",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

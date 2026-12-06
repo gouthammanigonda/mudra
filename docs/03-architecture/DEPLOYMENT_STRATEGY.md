@@ -25,3 +25,43 @@ No specific free host selected, no account provisioned, no actual cost guarantee
 <a id="g3-02"></a>
 ## G3-02 — Owner-approved conditional infrastructure direction
 Approved 2026-12-06 IST against 7e8bb6338c5bad03c21abe0294768a1e892ee5ea: (1) Oracle Always Free non-upgraded account as preferred compute candidate, (2) DuckDNS and free HTTPS (ACME/Let's Encrypt), (3) evaluate Brevo through existing email adapter, retaining Resend as alternative, (4) mandatory independent backups, private storage and zero-cost verification before release. No account creation, paid provisioning, provider switch or G3 approval implied. Compose topology on persistent VM: reverse proxy serving SPA/API same origin, private MySQL 8.4, worker, persistent private storage adapter. Actual VM availability, CPU architecture/image compatibility, quotas, sender activation, signature verification, link fragment compatibility, retention, independent backup/ledger storage and hard cost boundary remain release blockers. Use non-upgraded account only; no paid resources or overages. No public DB/storage. Candidate choice does not waive G3-01 architecture-critical feasibility checks. If provider cannot meet constraints, reopen decision rather than silently drop scope.
+
+<!-- mudra-graph
+[
+  {
+    "id": "DOC-027",
+    "type": "document",
+    "title": "Zero-cost deployment strategy",
+    "edges": [
+      {
+        "to": "DOC-026",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-025",
+        "type": "depends_on"
+      },
+      {
+        "to": "DOC-013",
+        "type": "depends_on"
+      }
+    ]
+  },
+  {
+    "id": "G3-02",
+    "type": "decision",
+    "title": "Conditional zero-cost infrastructure",
+    "anchor": "g3-02",
+    "edges": [
+      {
+        "to": "DOC-027",
+        "type": "relates_to"
+      },
+      {
+        "to": "DOC-028",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

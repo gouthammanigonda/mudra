@@ -28,3 +28,68 @@ Isolated environments and controlled CI/CD. See DOC-027 for alternatives, trade-
 Backup, purge recovery and rollback. See DOC-027 for alternatives, trade-offs and verification. Status: delegated conditional direction.
 
 G3-02, owner-approved 2026-12-06 IST: ADR-095/096/098 conditional direction refined by [DOC-027 v0.2](../DEPLOYMENT_STRATEGY.md#g3-02). Oracle Always Free, DuckDNS/ACME, Brevo evaluation, independent recovery and zero-cost checks. No provider switch or deployment approved.
+
+<!-- mudra-graph
+[
+  {
+    "id": "ADR-094",
+    "type": "decision",
+    "title": "Zero recurring cost boundary",
+    "anchor": "adr-094",
+    "edges": [
+      {
+        "to": "DOC-027",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-095",
+    "type": "decision",
+    "title": "Free persistent compute and private storage topology",
+    "anchor": "adr-095",
+    "edges": [
+      {
+        "to": "DOC-027",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-096",
+    "type": "decision",
+    "title": "Free email and local-first AI",
+    "anchor": "adr-096",
+    "edges": [
+      {
+        "to": "DOC-027",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-097",
+    "type": "decision",
+    "title": "Isolated environments and controlled CI/CD",
+    "anchor": "adr-097",
+    "edges": [
+      {
+        "to": "DOC-027",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "ADR-098",
+    "type": "decision",
+    "title": "Backup, purge recovery and rollback",
+    "anchor": "adr-098",
+    "edges": [
+      {
+        "to": "DOC-027",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->
