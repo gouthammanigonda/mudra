@@ -43,10 +43,12 @@ jobs:
           DB_USER: mudra_test
           DB_PASSWORD: synthetic-test-only
         run: node apps/server/dist/entrypoints/worker.js
+      - run: python3 scripts/test_markdown_paths.py
       - run: python3 scripts/validate_graph.py
       - name: Upload generated lockfile for review
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: foundation-lockfile
           path: pnpm-lock.yaml
+          if-no-files-found: error
           retention-days: 1

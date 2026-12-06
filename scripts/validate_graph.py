@@ -21,7 +21,8 @@ for n in g['nodes']:
     p = root/n['path']
     assert p.is_file(), p
     if n.get('anchor'): assert f'id="{n["anchor"]}"' in p.read_text(), n
-for p in root.rglob('*.md'):
+from markdown_paths import tracked_markdown
+for p in tracked_markdown(root):
     for link in re.findall(r'\]\(([^)]+)\)',p.read_text()):
         if '://' in link or link.startswith('#'): continue
         assert (p.parent/link.split('#')[0]).exists(), (p,link)
