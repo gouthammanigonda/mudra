@@ -1,6 +1,7 @@
 @use './fields/fields';
 @use './fields/choices';
 @use './fields/theme-controls';
+@use './navigation/navigation';
 
 .mudra-scope {
   .mudra-type {

@@ -1,0 +1,231 @@
+.mudra-scope {
+  .mudra-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .mudra-tabs {
+    min-width: 0;
+  }
+
+  .mudra-tab-list {
+    display: flex;
+    gap: var(--space-16);
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--separator);
+
+    button {
+      min-height: max(2rem, var(--control));
+      padding: var(--space-8) 0;
+      background: transparent;
+      color: var(--muted);
+      border: 0;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+
+      &[aria-selected='true'] {
+        border-bottom-color: var(--primary);
+        color: var(--text);
+        font-weight: var(--type-label-weight);
+      }
+
+      &:disabled {
+        cursor: default;
+        color: var(--muted);
+      }
+
+      &:not(:disabled):hover {
+        background: var(--secondary-hover);
+      }
+    }
+  }
+
+  .mudra-tab-panel {
+    padding-block: var(--space-16);
+    overflow-wrap: anywhere;
+  }
+
+  .mudra-segment-group {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+
+  .mudra-segment-group legend {
+    margin-bottom: var(--space-4);
+    padding: 0;
+  }
+
+  .mudra-segments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius);
+    background: var(--canvas);
+  }
+
+  .mudra-segment {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    cursor: pointer;
+
+    input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+
+    span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: max(2rem, var(--control));
+      padding: var(--space-4) var(--space-12);
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      overflow-wrap: anywhere;
+      color: var(--text);
+    }
+
+    input:checked + span {
+      background: var(--surface);
+      border-color: var(--control-border);
+      font-weight: var(--type-label-weight);
+    }
+
+    input:focus-visible + span {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    input:disabled + span {
+      color: var(--muted);
+      cursor: default;
+    }
+  }
+
+  .mudra-navigation {
+    display: grid;
+    gap: var(--space-8);
+    max-width: 14rem;
+    min-width: 0;
+
+    a {
+      display: flex;
+      align-items: center;
+      gap: var(--space-12);
+      padding: var(--space-12);
+      min-height: max(44px, var(--control));
+      border-radius: var(--radius);
+      color: var(--text);
+      text-decoration: none;
+      overflow-wrap: anywhere;
+
+      &[aria-current='page'] {
+        background: var(--accent-soft);
+        font-weight: var(--type-label-weight);
+      }
+
+      &:hover {
+        background: var(--secondary-hover);
+      }
+    }
+
+    &[data-collapsed='true'] {
+      width: max-content;
+      max-width: 100%;
+
+      a {
+        justify-content: center;
+        min-width: 44px;
+      }
+    }
+  }
+
+  .mudra-stepper ol {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8);
+    margin: 0;
+    padding: 0;
+  }
+
+  .mudra-stepper li {
+    min-width: 0;
+    max-width: 100%;
+
+    button,
+    .mudra-step-label {
+      display: flex;
+      align-items: center;
+      gap: var(--space-8);
+      min-height: max(2rem, var(--control));
+      padding: var(--space-4) var(--space-8);
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      border-radius: var(--radius);
+      overflow-wrap: anywhere;
+    }
+
+    button {
+      cursor: pointer;
+
+      &:hover {
+        background: var(--secondary-hover);
+      }
+    }
+  }
+
+  .mudra-step-number {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.875rem;
+    height: 1.875rem;
+    border: 1px solid var(--control-border);
+    border-radius: 50%;
+  }
+
+  .mudra-stepper li[data-state='active'] .mudra-step-number {
+    background: var(--primary);
+    color: var(--on-primary);
+    border-color: var(--primary);
+  }
+
+  .mudra-stepper li[data-state='error'] .mudra-step-number {
+    border-color: var(--error);
+    color: var(--error);
+  }
+
+  .mudra-step-error {
+    color: var(--error);
+    font-size: var(--type-metadata-size);
+  }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .mudra-scope {
+    .mudra-tab-list button,
+    .mudra-segment span,
+    .mudra-stepper li button,
+    .mudra-stepper li .mudra-step-label {
+      min-height: max(44px, var(--control));
+    }
+  }
+}
