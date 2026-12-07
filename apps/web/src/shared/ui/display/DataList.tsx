@@ -66,7 +66,9 @@ export function DataList<Row>({
                     >
                       {column.label}
                       {sort?.key === column.key && (
-                        <span aria-hidden="true">{sort.direction === 'ascending' ? ' ↑' : ' ↓'}</span>
+                        <span aria-hidden="true">
+                          {sort.direction === 'ascending' ? ' ↑' : ' ↓'}
+                        </span>
                       )}
                     </button>
                   ) : (
@@ -134,7 +136,9 @@ export function Pagination({
   const end = Math.min(page * pageSize, total);
   return (
     <nav className="mudra-pagination" aria-label="Pagination">
-      <span>{start}–{end} of {total}</span>
+      <span>
+        {start}–{end} of {total}
+      </span>
       <div className="mudra-pagination-actions">
         <Button
           label="Previous page"
@@ -142,7 +146,9 @@ export function Pagination({
           disabled={pending || page === 1}
           onClick={() => onPageChange(page - 1)}
         />
-        <span>Page {page} of {pages}</span>
+        <span>
+          Page {page} of {pages}
+        </span>
         <Button
           label="Next page"
           variant="secondary"

@@ -32,12 +32,7 @@ export function FilterToolbar({
         placeholder={searchLabel}
       />
       {children}
-      <Button
-        label="Clear filters"
-        variant="tertiary"
-        disabled={resetDisabled}
-        onClick={onReset}
-      />
+      <Button label="Clear filters" variant="tertiary" disabled={resetDisabled} onClick={onReset} />
     </section>
   );
 }

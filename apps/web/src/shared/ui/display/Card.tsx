@@ -46,7 +46,6 @@ export function SummaryCard({
     <button
       type="button"
       className={`mudra-summary-card${emphasis ? ' mudra-summary-card--emphasis' : ''}`}
-      aria-label={`${label}: ${value} View documents`}
       disabled={disabled}
       onClick={onSelect}
     >

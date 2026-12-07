@@ -20,7 +20,10 @@ test('summary card has one named native action and decorative art', () => {
     <SummaryCard label="Action required" value={2} emphasis onSelect={() => undefined} />,
   );
   expect(html.match(/<button/g)).toHaveLength(1);
-  expect(html).toContain('aria-label="Action required: 2 View documents"');
+  expect(html).toContain('Action required');
+  expect(html).toContain('>2</span>');
+  expect(html).toContain('View documents');
+  expect(html).not.toContain('aria-label=');
   expect(html).toContain('type="button"');
   expect(html).toContain('aria-hidden="true"');
   expect(() =>

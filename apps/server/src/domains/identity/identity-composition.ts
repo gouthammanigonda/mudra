@@ -7,14 +7,13 @@ import { createRecoveryBridge } from './recovery-bridge.js';
 import { createIdentityTokenGate } from './token-gate.js';
 import { createRecoveryDelivery, type RecoveryMailTransport } from './recovery-delivery.js';
 import { createRateLimiter } from './rate-limit.js';
-import { createLoginAdmission } from './login-admission.js';
+import { createCoreAdmission } from './core-admission.js';
 import { createRecoveryAdmission } from './recovery-admission.js';
 import { createRecoveryRequest } from './recovery-request.js';
 import { createSignupVerification } from './signup-verification.js';
-import { createIdentityBoundary, type AuthAction } from './http-boundary.js';
+import { createCoreHttpBoundary } from './core-http-boundary.js';
 import { createRecoveryHttpBoundary } from './recovery-http-boundary.js';
 import { createIdentityRouter } from './http-router.js';
-import type { RateDecision } from './rate-limit.js';
 
 interface Config {
   database: Pool;
@@ -25,12 +24,6 @@ interface Config {
   rateKey: Buffer;
   csrfKey: Buffer;
   transport: RecoveryMailTransport;
-  // Other core admission policies still need exact review; cannot omit them.
-  admitCore: (
-    action: Exclude<AuthAction, 'sign-in/email'>,
-    ip: string,
-    email?: string,
-  ) => Promise<RateDecision>;
   reservationMs?: number;
 }
 
@@ -64,7 +57,7 @@ export function createIdentityComposition(config: Config) {
     gateKey: config.gateKey,
   });
   const limiter = createRateLimiter(config.database, config.rateKey);
-  const login = createLoginAdmission(limiter);
+  const admission = createCoreAdmission(limiter);
   const deliver = createRecoveryDelivery({
     origin: config.origin,
     gate,
@@ -83,13 +76,12 @@ export function createIdentityComposition(config: Config) {
     csrf,
     service: requests,
   });
-  const core = createIdentityBoundary({
+  const core = createCoreHttpBoundary({
     auth,
-    database: config.database,
     origin: config.origin,
+    csrf,
     signupVerification,
-    admit: (action, ip, email) =>
-      action === 'sign-in/email' ? login(ip, email ?? '') : config.admitCore(action, ip, email),
+    admit: admission,
   });
   const recovery = createRecoveryHttpBoundary({
     origin: config.origin,
@@ -131,7 +123,7 @@ export function createIdentityComposition(config: Config) {
   const router = createIdentityRouter(config.origin, guard(core), guard(recovery));
   return {
     router,
-    // Internal only, until the existing get-session wire contract is approved.
+    // Internal access for service integration tests.
     csrf,
     async stopAndDrain(timeoutMs: number): Promise<boolean> {
       if (!Number.isInteger(timeoutMs) || timeoutMs < 0 || timeoutMs > 120000)

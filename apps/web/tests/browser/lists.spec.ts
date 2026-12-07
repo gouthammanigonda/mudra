@@ -15,14 +15,19 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await expect(table.getByRole('row')).toHaveCount(2);
       await expect(page.getByRole('button', { name: 'Next page' })).toBeDisabled();
       await table.getByRole('button', { name: 'Updated' }).click();
-      await expect(table.getByRole('columnheader', { name: 'Updated' })).toHaveAttribute('aria-sort', 'ascending');
+      await expect(table.getByRole('columnheader', { name: 'Updated' })).toHaveAttribute(
+        'aria-sort',
+        'ascending',
+      );
       const search = page.getByRole('searchbox', { name: 'Search documents' });
       await search.fill('rental');
       await expect(table.getByRole('row')).toHaveCount(2);
       await table.getByRole('button', { name: 'View Rental agreement' }).click();
       await expect(page.getByRole('status')).toHaveText('Selected: Rental agreement');
       await search.fill('unmatched');
-      await expect(page.getByText('No matching documents. Try changing your filters.')).toBeVisible();
+      await expect(
+        page.getByText('No matching documents. Try changing your filters.'),
+      ).toBeVisible();
       await page.getByRole('button', { name: 'Clear filters' }).click();
       await expect(table.getByRole('row')).toHaveCount(3);
       await page.getByRole('combobox', { name: 'Status', exact: true }).selectOption('Completed');
