@@ -1,0 +1,96 @@
+.mudra-scope {
+  .mudra-card {
+    display: grid;
+    gap: var(--space-12);
+    min-width: 0;
+    padding: var(--space-16);
+    background: var(--card-bg);
+    color: var(--text);
+    border: 1px solid var(--separator);
+    border-radius: var(--card-radius);
+    box-shadow: var(--shadow);
+    overflow-wrap: anywhere;
+  }
+
+  .mudra-card--emphasis {
+    background: var(--accent-soft);
+    border-radius: var(--major-radius);
+  }
+
+  .mudra-summary-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    align-content: start;
+    gap: var(--space-8);
+    min-width: 0;
+    width: 100%;
+    padding: var(--space-20);
+    color: var(--text);
+    background: var(--canvas);
+    border: 1px solid var(--control-border);
+    border-radius: var(--card-radius);
+    text-align: start;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+
+    &:not(:disabled):hover {
+      background: var(--secondary-hover);
+    }
+
+    &:not(:disabled):active {
+      background: var(--secondary-pressed);
+    }
+
+    &:disabled {
+      border-style: dashed;
+      cursor: default;
+    }
+  }
+
+  .mudra-summary-card--emphasis {
+    background: var(--accent-soft);
+    border-radius: var(--major-radius);
+  }
+
+  .mudra-summary-label {
+    font-weight: var(--type-label-weight);
+  }
+
+  .mudra-summary-art {
+    display: block;
+    width: min(100%, 7rem);
+    justify-self: end;
+  }
+
+  .mudra-summary-action {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .mudra-status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    max-width: 100%;
+    padding: 0.1875rem 0.5625rem;
+    border-radius: 999px;
+    font-size: var(--type-metadata-size);
+    line-height: var(--type-metadata-line-height);
+    font-weight: var(--type-label-weight);
+    background: var(--accent-soft);
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  @each $tone in success, warning, error, info {
+    .mudra-status--#{$tone} {
+      background: var(--#{$tone}-tint);
+      color: var(--#{$tone});
+    }
+  }
+}
