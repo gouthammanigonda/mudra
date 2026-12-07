@@ -5,8 +5,8 @@ import type { createIdentity } from './identity.js';
 import { checkSessionActivity } from './session-activity.js';
 
 const sessionData = z.object({
-  user: z.object({ id: z.string().min(1), email: z.email(), emailVerified: z.boolean() }),
-  session: z.object({ id: z.string().min(1), userId: z.string().min(1) }),
+  user: z.object({ id: z.string().min(1), email: z.email(), emailVerified: z.boolean(), name: z.string() }),
+  session: z.object({ id: z.string().min(1), userId: z.string().min(1), expiresAt: z.string() }),
 });
 
 type AccountContext = {
@@ -14,6 +14,8 @@ type AccountContext = {
   sessionId: string;
   email: string;
   emailVerified: boolean;
+  name: string;
+  expiresAt: string;
 };
 type Authorization =
   | { kind: 'authorized'; account: AccountContext }
@@ -66,13 +68,27 @@ export function createAccountCsrf(config: Config) {
       sessionId: parsed.session.id,
       email: parsed.user.email,
       emailVerified: parsed.user.emailVerified,
+      name: parsed.user.name,
+      expiresAt: new Date(parsed.session.expiresAt).toISOString(),
     };
     return (await checkSessionActivity(config.database, account, false)) ? account : null;
   }
 
   return {
-    // Internal bootstrap only, no new endpoint. Existing authorized session/context response
-    // can return this proof after its precise wire contract is reconciled. No activity touch.
+    // Approved CORE-02 session projection from the exact same resolved session as the proof.
+    async inspect(request: Request) {
+      const suppliedOrigin = request.headers.get('origin');
+      if (request.method !== 'GET' ||
+          (suppliedOrigin !== null && suppliedOrigin !== config.origin) ||
+          request.headers.get('x-mudra-csrf') !== 'bootstrap') return null;
+      const account = await resolve(request);
+      return account ? {
+        user: {id:account.userId,name:account.name,email:account.email,emailVerified:account.emailVerified},
+        session: {expiresAt:account.expiresAt},
+        csrfToken: proof(account),
+      } : null;
+    },
+    // Internal signup handoff; no activity touch.
     async bootstrap(request: Request): Promise<string | null> {
       const suppliedOrigin = request.headers.get('origin');
       if (

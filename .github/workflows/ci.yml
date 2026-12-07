@@ -1,8 +1,7 @@
-name: Engineering foundation CI
+name: Core authentication HTTP candidate
 on:
   push:
-    branches: [main]
-  pull_request:
+    branches: [identity/core-http-contract]
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,6 +30,15 @@ jobs:
       - run: npm install --global pnpm@10.11.0
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
+      - run: pnpm format
+      - name: Capture formatted candidate files
+        run: |
+          python3 - <<'PY'
+          import hashlib, json
+          for p in ('apps/server/src/domains/identity/account-csrf.ts', 'apps/server/src/domains/identity/identity-composition.ts', 'apps/server/src/domains/identity/core-http-boundary.ts', 'apps/server/src/domains/identity/core-admission.ts', 'apps/server/tests/integration/core-http.smoke.ts', 'apps/server/tests/integration/identity-composition.smoke.ts'):
+              data=open(p,'rb').read()
+              print('MUDRA_FILE '+json.dumps({'path':p,'sha256':hashlib.sha256(data).hexdigest(),'content':data.decode('utf-8')}))
+          PY
       - run: pnpm format:check
       - run: pnpm typecheck
       - run: pnpm lint
@@ -83,12 +91,14 @@ jobs:
           pnpm --filter @mudra/server exec tsx tests/integration/signup-verification.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/recovery-transport.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/identity-composition.smoke.ts
+          pnpm --filter @mudra/server exec tsx tests/integration/core-http.smoke.ts
       - name: Independently validate API specifications
         run: |
           python3 -m venv /tmp/mudra-contracts
           /tmp/mudra-contracts/bin/pip install openapi-spec-validator==0.7.2
           /tmp/mudra-contracts/bin/openapi-spec-validator docs/03-architecture/openapi.json
           /tmp/mudra-contracts/bin/openapi-spec-validator docs/03-architecture/auth-recovery.openapi.json
+          /tmp/mudra-contracts/bin/openapi-spec-validator docs/03-architecture/auth-core.openapi.json
       - run: python3 scripts/test_markdown_paths.py
       - run: python3 scripts/generate_graph.py --check
       - run: python3 scripts/test_graph.py

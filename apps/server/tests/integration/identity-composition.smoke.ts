@@ -50,7 +50,6 @@ const dependencies = {
     await barrier;
     return 'accepted' as const;
   },
-  admitCore: async () => ({ allowed: true, retryAfterSeconds: 0 }),
 };
 assert.throws(() => createIdentityComposition({ ...dependencies, csrfKey: gateKey }));
 const identity = createIdentityComposition(dependencies);
@@ -63,7 +62,7 @@ try {
   const base = 'http://127.0.0.1:' + addr.port;
   const signup = await fetch(base + '/api/auth/sign-up/email', {
     method: 'POST',
-    headers: { origin, 'content-type': 'application/json' },
+    headers: { origin, 'content-type': 'application/json', 'x-mudra-csrf': 'bootstrap' },
     body: JSON.stringify({
       email: 'composition-smoke@example.invalid',
       name: 'Synthetic',
@@ -94,12 +93,12 @@ try {
     }),
   );
   assert.ok(proof);
-  const session = await fetch(base + '/api/auth/get-session', { headers: { cookie } });
+  const session = await fetch(base + '/api/auth/get-session', { headers: { cookie, 'x-mudra-csrf': 'bootstrap' } });
   assert.equal(session.status, 200);
-  assert.equal((await session.json()).user.email, 'composition-smoke@example.invalid');
+  assert.equal((await session.json()).data.user.email, 'composition-smoke@example.invalid');
   // Shutdown refuses fresh core and recovery requests and retains real unfinished work.
   assert.equal(await identity.stopAndDrain(20), false);
-  const stopped = await fetch(base + '/api/auth/get-session', { headers: { cookie } });
+  const stopped = await fetch(base + '/api/auth/get-session', { headers: { cookie, 'x-mudra-csrf': 'bootstrap' } });
   assert.equal(stopped.status, 503);
   const rejected = await fetch(base + '/api/auth/recovery/request', {
     method: 'POST',
