@@ -1,0 +1,120 @@
+import { getPresetEditableTheme, presetNames } from '@mudra/design-tokens';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
+import { ThemeScope } from '../../theme/ThemeScope';
+import { Textarea, TextInput, Typography } from '../index';
+import type { CoreSpecimenProps } from './CoreSpecimens';
+import './specimens.scss';
+
+export function TextFieldSpecimens({ preset, density }: CoreSpecimenProps) {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('not-an-email');
+  const [password, setPassword] = useState('');
+  const [search, setSearch] = useState('');
+  const [number, setNumber] = useState('14');
+  const [hex, setHex] = useState('#123456');
+  const [message, setMessage] = useState('');
+  return (
+    <ThemeScope
+      mode="preview"
+      selection={{
+        kind: 'custom',
+        preset,
+        editable: { ...getPresetEditableTheme(preset), density },
+      }}
+    >
+      <main className="mudra-specimens">
+        <Typography as="h1" role="page-title">
+          Text fields
+        </Typography>
+        <section className="mudra-specimen-panel">
+          <Typography as="h2" role="section-title">
+            CMP-05 Text input
+          </Typography>
+          <TextInput
+            label="Document title"
+            value={name}
+            onValueChange={setName}
+            required
+            hint="Give the document a clear title."
+            maxLength={120}
+            placeholder="Service agreement"
+          />
+          <TextInput
+            label="Email"
+            kind="email"
+            value={email}
+            onValueChange={setEmail}
+            error={email.includes('@') ? undefined : 'Enter a valid email address.'}
+          />
+          <TextInput
+            label="Password"
+            kind="password"
+            value={password}
+            onValueChange={setPassword}
+            allowPasswordReveal
+            autoComplete="new-password"
+          />
+          <TextInput
+            label="Search"
+            kind="search"
+            value={search}
+            onValueChange={setSearch}
+            size="small"
+          />
+          <TextInput
+            label="Font size"
+            kind="number"
+            value={number}
+            onValueChange={setNumber}
+            min={14}
+            max={18}
+            step={1}
+            size="large"
+          />
+          <TextInput label="Primary color" kind="hex" value={hex} onValueChange={setHex} />
+          <TextInput
+            label="Read-only title"
+            value="Sample document"
+            onValueChange={() => undefined}
+            readOnly
+          />
+          <TextInput label="Unavailable input" value="" onValueChange={() => undefined} disabled />
+        </section>
+        <section className="mudra-specimen-panel">
+          <Typography as="h2" role="section-title">
+            CMP-06 Textarea
+          </Typography>
+          <Textarea
+            label="Message"
+            value={message}
+            onValueChange={setMessage}
+            maxLength={1000}
+            hint="Optional message for a recipient."
+          />
+          <Textarea
+            label="Read-only message"
+            value="Sample content"
+            onValueChange={() => undefined}
+            readOnly
+          />
+          <Textarea label="Unavailable message" value="" onValueChange={() => undefined} disabled />
+        </section>
+      </main>
+    </ThemeScope>
+  );
+}
+
+const meta = {
+  title: 'Forms/Text fields',
+  component: TextFieldSpecimens,
+  args: { preset: 'Light', density: 'Default' },
+  argTypes: {
+    preset: { control: 'select', options: [...presetNames] },
+    density: { control: 'select', options: ['Compact', 'Default', 'Comfortable'] },
+  },
+} satisfies Meta<typeof TextFieldSpecimens>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+export const Specimens: Story = {};
