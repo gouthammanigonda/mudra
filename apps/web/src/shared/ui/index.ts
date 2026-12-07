@@ -18,3 +18,5 @@ export { DataList, Pagination, type Column, type SortDirection } from './display
 export { FilterToolbar } from './display/FilterToolbar';
 export { OverflowMenu, ContextPopover, HelpTooltip, type OverflowAction } from './overlays/Disclosure';
 export { Dialog, Sheet } from './overlays/ScopedOverlay';
+export { Notice, Announcement, Toast, type FeedbackTone, type ToastMessage } from './feedback/Feedback';
+export { ContentState, LoadingState } from './feedback/States';
