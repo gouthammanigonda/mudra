@@ -17,7 +17,11 @@ export function TextFieldSpecimens({ preset, density }: CoreSpecimenProps) {
   return (
     <ThemeScope
       mode="preview"
-      selection={{ kind: 'custom', preset, editable: { ...getPresetEditableTheme(preset), density } }}
+      selection={{
+        kind: 'custom',
+        preset,
+        editable: { ...getPresetEditableTheme(preset), density },
+      }}
     >
       <main className="mudra-specimens">
         <Typography as="h1" role="page-title">

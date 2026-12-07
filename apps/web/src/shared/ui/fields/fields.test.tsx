@@ -36,7 +36,13 @@ test('disabled, read-only and password controls retain native semantics', () => 
   );
   expect(disabled).toContain('disabled=""');
   const password = renderToStaticMarkup(
-    <TextInput label="Password" kind="password" value="" onValueChange={noop} allowPasswordReveal />,
+    <TextInput
+      label="Password"
+      kind="password"
+      value=""
+      onValueChange={noop}
+      allowPasswordReveal
+    />,
   );
   expect(password).toContain('type="password"');
   expect(password).toContain('aria-label="Show password"');

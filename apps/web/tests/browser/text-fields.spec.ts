@@ -37,7 +37,9 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await expect(page.getByLabel('Unavailable input')).toBeDisabled();
       const message = page.getByRole('textbox', { name: 'Message', exact: true });
       await message.fill('Hello');
-      await expect(message).toHaveAccessibleDescription('Optional message for a recipient. 5 / 1000');
+      await expect(message).toHaveAccessibleDescription(
+        'Optional message for a recipient. 5 / 1000',
+      );
       await expect(message).toHaveAttribute('maxlength', '1000');
     });
   }
