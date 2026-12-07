@@ -18,8 +18,8 @@
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
-- Current: WP-0402 — verification resend main CI #99 passed; signup verification candidate #100 passed, integrated exact files; main CI pending.
-- Next: raw HTTP transport hardening, CSRF bootstrap/logout wire reconciliation, composition and lifecycle, then session/OAuth/profile/frontend integration. Retain F-01/F-02 acceptance.
+- Current: WP-0402 — signup verification verified on main #106; recovery Express transport candidate #103 passed and integrated exact files; main CI pending.
+- Next: server composition/lifecycle, CSRF bootstrap and core auth wire reconciliation, then session/OAuth/profile/frontend integration. Retain F-01/F-02 acceptance.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -422,3 +422,6 @@ After verified CI #89 and merged PR #7, started `frontend/core-ui-components` at
 ## Parallel frontend foundation — DS-B01 acceptance tooling integration — 2026-12-07 IST
 
 Reconciled [engineering CI #102](https://github.com/gouthammanigonda/mudra/actions/runs/47828456416) and [browser acceptance #2](https://github.com/gouthammanigonda/mudra/actions/runs/47828456443) passed at `1b998bf4d9528d1c0adae713abfafe03867be219`; PR #10 merged at `c373cdecf0a51955a6516a2e74d2d31123aa46c1`, verified current main. Permanent Storybook/browser tooling, approved local UI fonts and license generation integrated. Main CI pending. Automated CMP-01–04 coverage is green in tested scope; full visual/manual and variant-state acceptance remains open, no family marked finally complete. DS-B02A started on dependent branch; CMP-05/06 implementation and tests pending verification. No public showcase route, signature font or backend change.
+
+## WP-0402 — recovery Express transport integration — 2026-12-07 IST
+[Main CI #106](https://github.com/gouthammanigonda/mudra/actions/runs/47829010607) passed signup verification and parallel frontend acceptance tooling. [Candidate CI #103](https://github.com/gouthammanigonda/mudra/actions/runs/47828497480) at `2521d2bd6d120ffae33e4a97d459d651923aaac2` passed exact raw path, duplicate headers, UTF-8/size/encoding, scanner denial, no ETag, trusted peer and all four recovery operations; zero advisories. Exact two formatted files integrated on latest main preserving concurrent frontend changes; main CI pending. Test-only router injection, not public activation. Browser bootstrap/core auth wire reconciliation, secure composition and shutdown, proxy/TLS/body deadlines, signup abuse and provider/browser acceptance remain open. No new schema, dependencies, visual changes or paid resources.
