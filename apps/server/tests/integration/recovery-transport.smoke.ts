@@ -144,7 +144,14 @@ try {
         req.end(body);
       },
     );
-  const common = ['Origin', origin, 'Content-Type', 'application/json', 'X-Mudra-CSRF', 'bootstrap'];
+  const common = [
+    'Origin',
+    origin,
+    'Content-Type',
+    'application/json',
+    'X-Mudra-CSRF',
+    'bootstrap',
+  ];
   const empty = Buffer.from('{}');
   for (const path of [
     '/api/auth/unknown/../recovery/request',
