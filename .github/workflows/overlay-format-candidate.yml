@@ -1,5 +1,7 @@
 name: Overlay formatting handoff
 on:
+  push:
+    branches: [frontend/scoped-overlays]
   pull_request:
     paths:
       - '.github/workflows/overlay-format-candidate.yml'
@@ -7,7 +9,7 @@ permissions:
   contents: read
 jobs:
   format:
-    if: github.head_ref == 'frontend/scoped-overlays'
+    if: github.ref == 'refs/heads/frontend/scoped-overlays' || github.head_ref == 'frontend/scoped-overlays'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
