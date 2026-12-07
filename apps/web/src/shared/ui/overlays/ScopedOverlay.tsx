@@ -1,0 +1,77 @@
+import { Drawer, Modal } from 'antd';
+import type { ReactNode } from 'react';
+import { useThemeScope } from '../../theme/ThemeScope';
+
+type OverlayProps = {
+  title: string;
+  open: boolean;
+  children: ReactNode;
+  footer?: ReactNode;
+  onClose: () => void;
+  onClosed?: () => void;
+  pending?: boolean;
+};
+
+/** Controlled overlays never use document.body or global Ant Design static APIs. */
+export function Dialog({
+  title,
+  open,
+  children,
+  footer,
+  onClose,
+  onClosed,
+  pending = false,
+  wide = false,
+}: OverlayProps & { wide?: boolean }) {
+  const { portalHost } = useThemeScope();
+  return (
+    <Modal
+      title={title}
+      open={open}
+      footer={footer ?? null}
+      onCancel={onClose}
+      afterClose={onClosed}
+      getContainer={() => portalHost}
+      className="mudra-dialog"
+      width={wide ? 760 : 440}
+      maskClosable={false}
+      closable={!pending}
+      keyboard={!pending}
+      destroyOnHidden
+    >
+      {children}
+    </Modal>
+  );
+}
+
+export function Sheet({
+  title,
+  open,
+  children,
+  footer,
+  onClose,
+  onClosed,
+  pending = false,
+}: OverlayProps) {
+  const { portalHost } = useThemeScope();
+  return (
+    <Drawer
+      title={title}
+      open={open}
+      footer={footer}
+      onClose={onClose}
+      afterOpenChange={(visible) => {
+        if (!visible) onClosed?.();
+      }}
+      getContainer={() => portalHost}
+      className="mudra-sheet"
+      width={420}
+      maskClosable={false}
+      closable={!pending}
+      keyboard={!pending}
+      destroyOnHidden
+    >
+      {children}
+    </Drawer>
+  );
+}
