@@ -82,6 +82,7 @@ jobs:
           pnpm --filter @mudra/server exec tsx tests/integration/verification-resend.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/signup-verification.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/recovery-transport.smoke.ts
+          pnpm --filter @mudra/server exec tsx tests/integration/identity-composition.smoke.ts
       - name: Independently validate API specifications
         run: |
           python3 -m venv /tmp/mudra-contracts

@@ -83,15 +83,7 @@ export function Checkbox({
 }
 
 /** A boolean setting; the parent owns any explicit Apply/Save action. */
-export function Switch({
-  label,
-  id,
-  name,
-  hint,
-  disabled,
-  checked,
-  onCheckedChange,
-}: SwitchProps) {
+export function Switch({ label, id, name, hint, disabled, checked, onCheckedChange }: SwitchProps) {
   const generatedId = useId();
   const fieldId = id ?? generatedId;
   return (
@@ -176,8 +168,16 @@ export function RadioGroup({
           </label>
         );
       })}
-      {hint && <p className="mudra-field-hint" id={`${id}-hint`}>{hint}</p>}
-      {error && <p className="mudra-field-error" id={`${id}-error`}>{error}</p>}
+      {hint && (
+        <p className="mudra-field-hint" id={`${id}-hint`}>
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p className="mudra-field-error" id={`${id}-error`}>
+          {error}
+        </p>
+      )}
       {allowClear && !required && (
         <Button
           variant="tertiary"
