@@ -29,9 +29,7 @@ test('mixed checkbox is explicit and switch retains checkbox semantics', () => {
     <Checkbox label="Select all" checked={false} indeterminate onCheckedChange={noop} />,
   );
   expect(checkbox).toContain('aria-checked="mixed"');
-  const toggle = renderToStaticMarkup(
-    <Switch label="Show hints" checked onCheckedChange={noop} />,
-  );
+  const toggle = renderToStaticMarkup(<Switch label="Show hints" checked onCheckedChange={noop} />);
   expect(toggle).toContain('role="switch"');
   expect(toggle).toContain('checked=""');
 });

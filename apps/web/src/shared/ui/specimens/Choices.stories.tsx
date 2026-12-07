@@ -22,12 +22,20 @@ export function ChoiceSpecimens({ preset, density }: CoreSpecimenProps) {
   return (
     <ThemeScope
       mode="preview"
-      selection={{ kind: 'custom', preset, editable: { ...getPresetEditableTheme(preset), density } }}
+      selection={{
+        kind: 'custom',
+        preset,
+        editable: { ...getPresetEditableTheme(preset), density },
+      }}
     >
       <main className="mudra-specimens">
-        <Typography as="h1" role="page-title">Choice controls</Typography>
+        <Typography as="h1" role="page-title">
+          Choice controls
+        </Typography>
         <section className="mudra-specimen-panel">
-          <Typography as="h2" role="section-title">CMP-07 Select</Typography>
+          <Typography as="h2" role="section-title">
+            CMP-07 Select
+          </Typography>
           <Select
             label="Recipient role"
             value={role}
@@ -37,10 +45,18 @@ export function ChoiceSpecimens({ preset, density }: CoreSpecimenProps) {
             required
             error={role === '' ? 'Choose a recipient role.' : undefined}
           />
-          <Select label="Unavailable select" value="signer" onValueChange={() => undefined} options={options} disabled />
+          <Select
+            label="Unavailable select"
+            value="signer"
+            onValueChange={() => undefined}
+            options={options}
+            disabled
+          />
         </section>
         <section className="mudra-specimen-panel">
-          <Typography as="h2" role="section-title">CMP-08 Checkbox</Typography>
+          <Typography as="h2" role="section-title">
+            CMP-08 Checkbox
+          </Typography>
           <Checkbox label="Required field" checked={selected} onCheckedChange={setSelected} />
           <Checkbox
             label="Select all recipients"
@@ -51,14 +67,29 @@ export function ChoiceSpecimens({ preset, density }: CoreSpecimenProps) {
               setMixed(false);
             }}
           />
-          <Checkbox label="Unavailable checkbox" checked={false} onCheckedChange={() => undefined} disabled />
+          <Checkbox
+            label="Unavailable checkbox"
+            checked={false}
+            onCheckedChange={() => undefined}
+            disabled
+          />
         </section>
         <section className="mudra-specimen-panel">
-          <Typography as="h2" role="section-title">CMP-09 Radio group</Typography>
-          <RadioGroup label="Role preference" options={options} value={radio} onValueChange={setRadio} allowClear />
+          <Typography as="h2" role="section-title">
+            CMP-09 Radio group
+          </Typography>
+          <RadioGroup
+            label="Role preference"
+            options={options}
+            value={radio}
+            onValueChange={setRadio}
+            allowClear
+          />
         </section>
         <section className="mudra-specimen-panel">
-          <Typography as="h2" role="section-title">CMP-10 Switch</Typography>
+          <Typography as="h2" role="section-title">
+            CMP-10 Switch
+          </Typography>
           <Switch label="Show hints" checked={showHints} onCheckedChange={setShowHints} />
           <Switch label="Unavailable setting" checked onCheckedChange={() => undefined} disabled />
         </section>
