@@ -15,13 +15,11 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       });
       await action.press('Enter');
       await expect(page.getByRole('status')).toHaveText('Selected: Action required');
-      await page
-        .getByRole('button', { name: 'Drafts: 5 View documents', exact: true })
-        .press('Space');
+      const drafts = page.getByRole('button', { name: 'Drafts: 5 View documents', exact: true });
+      await drafts.press('Space');
       await expect(page.getByRole('status')).toHaveText('Selected: Drafts');
-      await expect(
-        page.getByRole('button', { name: 'Unavailable summary: 0 View documents' }),
-      ).toBeDisabled();
+      const unavailable = page.getByRole('button', { name: 'Unavailable summary: 0 View documents' });
+      await expect(unavailable).toBeDisabled();
       await expect(page.getByText('Finalization failed', { exact: true })).toBeVisible();
       await expect(page.getByText('Delivery failed', { exact: true })).toBeVisible();
       const results = await new AxeBuilder({ page })
@@ -36,7 +34,8 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
 test('cards and badges reflow at 320px and enlarged root text', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto('/iframe.html?id=display-cards-and-status--specimens');
-  await expect(page.getByRole('button', { name: 'Action required: 2 View documents' })).toBeVisible();
+  const action = page.getByRole('button', { name: 'Action required: 2 View documents' });
+  await expect(action).toBeVisible();
   const scope = page.locator('.mudra-scope');
   expect(await scope.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
   await page.addStyleTag({ content: 'html { font-size: 200%; }' });
