@@ -12,7 +12,8 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await date.fill('2028-02-29');
       await expect(date).toHaveValue('2028-02-29');
       await expect(date).toHaveAccessibleDescription('Date: 29/02/2028');
-      await page.getByRole('button', { name: 'Clear date' }).click();
+      await expect(page.getByRole('button', { name: 'Clear unavailable date' })).toBeDisabled();
+      await page.getByRole('button', { name: 'Clear signing date' }).click();
       await expect(date).toHaveValue('');
       await expect(page.getByLabel('Unavailable date')).toBeDisabled();
       const radius = page.getByRole('slider', { name: 'Radius' });

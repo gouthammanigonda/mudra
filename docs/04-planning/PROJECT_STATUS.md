@@ -472,3 +472,5 @@ Dependent candidate from choice controls `c0144865f287318aa28ac795669d2ddf5e69e1
 Reconciled with formatted choice parent `88b9822f245c575cf4a17aa1f386a7477188328b`; inherited recovery and choice format workflows removed, only date/theme formatter remains. Combined CI required.
 
 [Date/theme formatter #1](https://github.com/gouthammanigonda/mudra/actions/runs/47858798323) produced nine exact formatted frontend files; independently verified each SHA-256 from encoded handoff. Applied sources and removed temporary formatter. Final normal CI and browser tests required; no tests removed or acceptance claimed.
+
+[Engineering #121](https://github.com/gouthammanigonda/mudra/actions/runs/47858994769) passed; [browser #14](https://github.com/gouthammanigonda/mudra/actions/runs/47858994752) failed due to duplicate generic Clear date accessible names in a fixture with enabled and disabled date controls. Clear actions now include their field label and aria-controls; test checks disabled clear separately and targets the named enabled action. No checks removed. Fresh CI required.

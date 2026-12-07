@@ -60,7 +60,8 @@ export function DateControl({
           {!required && !readOnly && (
             <Button
               variant="secondary"
-              label="Clear date"
+              label={`Clear ${label.toLowerCase()}`}
+              aria-controls={attributes.id}
               disabled={disabled || value === ''}
               onClick={() => onValueChange('')}
             />
