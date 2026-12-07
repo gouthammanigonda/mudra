@@ -4,7 +4,9 @@ import { createPool, type RowDataPacket } from 'mysql2/promise';
 import { createPool as createLockPool } from 'mysql2';
 import { loadConfig } from '../../src/app/config.js';
 import { createIdentity } from '../../src/domains/identity/identity.js';
-import { createIdentityBoundary } from '../../src/domains/identity/http-boundary.js';
+import { createAccountCsrf } from '../../src/domains/identity/account-csrf.js';
+import { createCoreAdmission } from '../../src/domains/identity/core-admission.js';
+import { createCoreHttpBoundary } from '../../src/domains/identity/core-http-boundary.js';
 import { createRecoveryBridge } from '../../src/domains/identity/recovery-bridge.js';
 import { createRateLimiter } from '../../src/domains/identity/rate-limit.js';
 import { createRecoveryAdmission } from '../../src/domains/identity/recovery-admission.js';
@@ -30,11 +32,13 @@ const auth = createIdentity({ database, origin, secret });
 const bridge = createRecoveryBridge({ database, locks, origin, secret, gateKey });
 const limiter = createRateLimiter(database, randomBytes(32));
 const admission = createRecoveryAdmission(limiter);
-const boundary = createIdentityBoundary({
+const csrf = createAccountCsrf({ database, origin, auth, key: randomBytes(32) });
+const boundary = createCoreHttpBoundary({
   auth,
-  database,
   origin,
-  admit: async () => ({ allowed: true, retryAfterSeconds: 0 }),
+  csrf,
+  signupVerification: async () => {},
+  admit: createCoreAdmission(limiter),
 });
 const password = 'Synthetic-only-passphrase-123';
 const replacement = 'Synthetic-only-passphrase-456';

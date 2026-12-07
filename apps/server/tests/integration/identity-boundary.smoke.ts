@@ -3,7 +3,9 @@ import { randomBytes } from 'node:crypto';
 import { createPool } from 'mysql2/promise';
 import { loadConfig } from '../../src/app/config.js';
 import { createIdentity } from '../../src/domains/identity/identity.js';
-import { createIdentityBoundary } from '../../src/domains/identity/http-boundary.js';
+import { createCoreHttpBoundary } from '../../src/domains/identity/core-http-boundary.js';
+import { createAccountCsrf } from '../../src/domains/identity/account-csrf.js';
+import { createCoreAdmission } from '../../src/domains/identity/core-admission.js';
 import { createRateLimiter } from '../../src/domains/identity/rate-limit.js';
 
 const config = loadConfig();
@@ -20,13 +22,14 @@ const database = createPool({
 const origin = 'https://mudra.example.invalid';
 const auth = createIdentity({ database, origin, secret: randomBytes(32).toString('hex') });
 const limiter = createRateLimiter(database, randomBytes(32));
-const boundary = createIdentityBoundary({
+const csrf = createAccountCsrf({ database, origin, auth, key: randomBytes(32) });
+const boundary = createCoreHttpBoundary({
   auth,
-  database,
   origin,
-  // Synthetic limits only; production policy wiring is a separate acceptance task.
-  admit: (action, ip) =>
-    limiter.consume({ name: 'boundary-smoke', limit: 20, windowSeconds: 86400 }, [action, ip]),
+  csrf,
+  // Delivery is tested separately through the full signup service.
+  signupVerification: async () => {},
+  admit: createCoreAdmission(limiter),
 });
 const email = 'boundary-smoke@example.invalid';
 const password = 'Synthetic-only-passphrase-123';
@@ -38,6 +41,7 @@ const post = (path: string, body: object, cookie?: string, requestOrigin = origi
       headers: {
         'content-type': 'application/json',
         origin: requestOrigin,
+        'x-mudra-csrf': 'bootstrap',
         ...(cookie ? { cookie } : {}),
       },
       body: JSON.stringify(body),
@@ -45,7 +49,12 @@ const post = (path: string, body: object, cookie?: string, requestOrigin = origi
     ip,
   );
 const session = (cookie: string) =>
-  boundary(new Request(origin + '/api/auth/get-session', { headers: { cookie } }), ip);
+  boundary(
+    new Request(origin + '/api/auth/get-session', {
+      headers: { cookie, 'x-mudra-csrf': 'bootstrap' },
+    }),
+    ip,
+  );
 
 try {
   assert.equal((await post('delete-user', {})).status, 404);
@@ -73,7 +82,9 @@ try {
   );
   const signup = await post('sign-up/email', { name: 'Synthetic', email, password });
   assert.equal(signup.status, 200);
-  const payload = await signup.json();
+  const envelope = await signup.json();
+  assert.deepEqual(Object.keys(envelope), ['data']);
+  const payload = envelope.data;
   assert.deepEqual(Object.keys(payload), ['user']);
   assert.deepEqual(Object.keys(payload.user).sort(), ['email', 'emailVerified', 'id', 'name']);
   assert.equal(payload.user.email, email);
@@ -85,7 +96,8 @@ try {
   const result = await session(cookie);
   assert.equal(result.status, 200);
   assert.equal(result.headers.get('cache-control'), 'private, no-store');
-  const current = await result.json();
+  const current = (await result.json()).data;
+  assert.match(current.csrfToken, /^[A-Za-z0-9_-]{43}$/);
   assert.deepEqual(Object.keys(current.session), ['expiresAt']);
   assert.equal(current.user.id, payload.user.id);
   assert.equal((await post('sign-in/email', { email, password: 'incorrect' })).status, 401);
@@ -94,15 +106,19 @@ try {
      updatedAt = CURRENT_TIMESTAMP(3) - INTERVAL 25 HOUR WHERE userId = ?`,
     [payload.user.id],
   );
-  assert.equal(await (await session(cookie)).json(), null);
+  assert.deepEqual(await (await session(cookie)).json(), { data: null });
   assert.equal((await post('sign-out', {}, cookie)).status, 200);
-  const denied = createIdentityBoundary({
+  const denied = createCoreHttpBoundary({
     auth,
-    database,
     origin,
+    csrf,
+    signupVerification: async () => {},
     admit: async () => ({ allowed: false, retryAfterSeconds: 30 }),
   });
-  const blocked = await denied(new Request(origin + '/api/auth/get-session'), ip);
+  const blocked = await denied(
+    new Request(origin + '/api/auth/get-session', { headers: { 'x-mudra-csrf': 'bootstrap' } }),
+    ip,
+  );
   assert.equal(blocked.status, 429);
   assert.equal(blocked.headers.get('retry-after'), '30');
   console.log('HTTP boundary: allowlist, origin, token-free projection, idle and rate gate passed');
