@@ -1,0 +1,60 @@
+.mudra-scope {
+  .mudra-range-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    min-width: 0;
+  }
+
+  .mudra-range {
+    width: 100%;
+    min-width: 0;
+    min-height: var(--control);
+    margin: 0;
+    accent-color: var(--primary);
+  }
+
+  .mudra-range-row output {
+    flex: none;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mudra-color-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-12);
+    align-items: start;
+    min-width: 0;
+  }
+
+  .mudra-color-picker {
+    background: var(--input-bg);
+    padding: var(--space-4);
+    cursor: pointer;
+  }
+
+  .mudra-color-picker:disabled,
+  .mudra-range:disabled {
+    cursor: default;
+  }
+
+  input[type='date'] {
+    color-scheme: light;
+  }
+}
+
+.mudra-scope[data-theme='Dark'] input[type='date'],
+.mudra-scope[data-theme='Afterglow'] input[type='date'] {
+  color-scheme: dark;
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .mudra-scope .mudra-range {
+    min-height: max(44px, var(--control));
+  }
+
+  .mudra-scope .mudra-color-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
