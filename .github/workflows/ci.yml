@@ -32,6 +32,12 @@ jobs:
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
       - run: pnpm format:check
+      - name: Verify one core auth boundary
+        run: |
+          test ! -f apps/server/src/domains/identity/http-boundary.ts
+          if git grep -n -E 'createIdentityBoundary|identity/http-boundary\.js|\./http-boundary\.js' -- apps packages; then
+            exit 1
+          fi
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test:boundaries

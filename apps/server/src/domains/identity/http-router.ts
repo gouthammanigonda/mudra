@@ -2,7 +2,7 @@ import express, { type ErrorRequestHandler } from 'express';
 import { isIP } from 'node:net';
 import { randomUUID } from 'node:crypto';
 import type { createRecoveryHttpBoundary } from './recovery-http-boundary.js';
-import type { createIdentityBoundary } from './http-boundary.js';
+import type { createCoreHttpBoundary } from './core-http-boundary.js';
 
 const maxBytes = 8192;
 const selectedHeaders = [
@@ -60,7 +60,7 @@ function reject(res: express.Response, status: number, code: string) {
 
 export function createIdentityRouter(
   origin: string,
-  boundary: ReturnType<typeof createIdentityBoundary>,
+  boundary: ReturnType<typeof createCoreHttpBoundary>,
   recovery?: ReturnType<typeof createRecoveryHttpBoundary>,
 ) {
   const router = express.Router({ caseSensitive: true, strict: true });

@@ -1,7 +1,7 @@
 import { isIP } from 'node:net';
 import type { createRateLimiter } from './rate-limit.js';
 import { createLoginAdmission } from './login-admission.js';
-import type { AuthAction } from './http-boundary.js';
+export type AuthAction = 'sign-up/email' | 'sign-in/email' | 'sign-out' | 'get-session';
 
 // Approved CORE-03 provisional fixed-window policies; never trust forwarded client IP.
 export function createCoreAdmission(limiter: ReturnType<typeof createRateLimiter>) {
