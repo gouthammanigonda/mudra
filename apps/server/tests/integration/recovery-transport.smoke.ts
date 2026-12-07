@@ -193,13 +193,16 @@ try {
       .status,
     415,
   );
-  const bearer = ['Bearer', 'synthetic-fixture'].join(' ');
-  const unauthorized = await raw('/api/auth/recovery/request', empty, [
-    ...common,
-    'Authorization',
-    bearer,
-  ]);
-  assert.equal(unauthorized.status, 400);
+  assert.equal(
+    (
+      await raw('/api/auth/recovery/request', empty, [
+        ...common,
+        'Authorization',
+        'Bearer synthetic',
+      ])
+    ).status,
+    400,
+  );
   assert.equal(
     (await raw('/api/auth/recovery/request', Buffer.alloc(0), common, 'GET')).status,
     405,
