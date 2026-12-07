@@ -1,0 +1,28 @@
+.mudra-specimens {
+  display: grid;
+  gap: var(--space-16);
+  padding: var(--space-16);
+  min-width: 0;
+}
+
+.mudra-specimen-panel {
+  display: grid;
+  gap: var(--space-12);
+  min-width: 0;
+  padding: var(--space-16);
+  background: var(--surface);
+  border: 1px solid var(--separator);
+  border-radius: var(--card-radius);
+}
+
+.mudra-specimen-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.mudra-specimen-art {
+  width: min(100%, 8rem);
+}

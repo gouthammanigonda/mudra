@@ -1,0 +1,40 @@
+name: Frontend component acceptance
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/web/**'
+      - 'packages/design-tokens/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/frontend-components.yml'
+  pull_request:
+    paths:
+      - 'apps/web/**'
+      - 'packages/design-tokens/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/frontend-components.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  components:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@10.11.0
+      - run: pnpm install --frozen-lockfile --strict-peer-dependencies
+      - run: pnpm --filter @mudra/web build:storybook
+      - run: pnpm --filter @mudra/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @mudra/web test:browser
+      - name: Print synthetic browser failure context
+        if: failure()
+        run: |
+          if [ -d apps/web/test-results ]; then
+            find apps/web/test-results -name error-context.md -type f -print -exec cat {} \;
+          fi
