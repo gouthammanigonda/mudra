@@ -5,7 +5,9 @@ import { loadConfig } from '../../src/app/config.js';
 import { createRateLimiter } from '../../src/domains/identity/rate-limit.js';
 import { createLoginAdmission } from '../../src/domains/identity/login-admission.js';
 import { createIdentity } from '../../src/domains/identity/identity.js';
-import { createIdentityBoundary } from '../../src/domains/identity/http-boundary.js';
+import { createAccountCsrf } from '../../src/domains/identity/account-csrf.js';
+import { createCoreAdmission } from '../../src/domains/identity/core-admission.js';
+import { createCoreHttpBoundary } from '../../src/domains/identity/core-http-boundary.js';
 
 const config = loadConfig();
 assert.equal(process.env.CI, 'true');
@@ -46,17 +48,11 @@ try {
 
   const origin = 'https://mudra.example.invalid';
   const auth = createIdentity({ database, origin, secret: randomBytes(32).toString('hex') });
-  const boundary = createIdentityBoundary({
-    auth,
-    database,
-    origin,
-    admit: (action, address, account) =>
-      action === 'sign-in/email'
-        ? admit(address, account ?? '')
-        : limiter.consume({ name: 'login-test-other', limit: 30, windowSeconds: 900 }, [
-            action,
-            address,
-          ]),
+  const csrf = createAccountCsrf({ database, origin, auth, key: randomBytes(32) });
+  const boundary = createCoreHttpBoundary({
+    auth, origin, csrf,
+    signupVerification: async () => {},
+    admit: createCoreAdmission(limiter),
   });
   const password = 'Synthetic-only-passphrase-123';
   const account = 'login-admission@example.invalid';
@@ -64,7 +60,7 @@ try {
     boundary(
       new Request(origin + '/api/auth/' + path, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', origin },
+        headers: { 'content-type': 'application/json', origin, 'x-mudra-csrf': 'bootstrap' },
         body: JSON.stringify(body),
       }),
       '192.0.2.44',

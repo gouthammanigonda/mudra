@@ -35,7 +35,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import hashlib, json, base64
-          for p in ('apps/server/src/domains/identity/core-http-boundary.ts', 'apps/server/src/domains/identity/core-admission.ts', 'apps/server/src/domains/identity/http-router.ts', 'apps/server/tests/integration/identity-boundary.smoke.ts', 'apps/server/tests/integration/identity-transport.smoke.ts', 'apps/server/tests/integration/signup-verification.smoke.ts', 'apps/server/tests/integration/recovery-transport.smoke.ts'):
+          for p in ('apps/server/src/domains/identity/core-http-boundary.ts', 'apps/server/src/domains/identity/core-admission.ts', 'apps/server/src/domains/identity/http-router.ts', 'apps/server/tests/integration/identity-boundary.smoke.ts', 'apps/server/tests/integration/identity-transport.smoke.ts', 'apps/server/tests/integration/signup-verification.smoke.ts', 'apps/server/tests/integration/recovery-transport.smoke.ts', 'apps/server/tests/integration/login-admission.smoke.ts', 'apps/server/tests/integration/recovery-security.smoke.ts'):
               data=open(p,'rb').read()
               print('MUDRA_FILE_B64 '+json.dumps({'path':p,'sha256':hashlib.sha256(data).hexdigest(),'base64':base64.b64encode(data).decode('ascii')}))
           PY
