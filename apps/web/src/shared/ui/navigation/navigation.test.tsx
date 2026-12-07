@@ -18,7 +18,7 @@ test('tabs expose selection, linked panels and only one tab stop', () => {
   );
   expect(html).toContain('role="tablist"');
   expect(html).toContain('aria-selected="true"');
-  expect(html).toContain('tabIndex="-1"');
+  expect(html).toContain('tabindex="-1"');
   expect(html).toContain('role="tabpanel"');
   expect(html).not.toContain('Appearance panel');
 });

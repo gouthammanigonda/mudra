@@ -53,7 +53,10 @@ export function Stepper({ label, steps, onStepChange }: Props) {
                   {content}
                 </button>
               ) : (
-                <span className="mudra-step-label" aria-current={step.state === 'active' ? 'step' : undefined}>
+                <span
+                  className="mudra-step-label"
+                  aria-current={step.state === 'active' ? 'step' : undefined}
+                >
                   {content}
                 </span>
               )}

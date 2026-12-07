@@ -20,11 +20,7 @@ export function NavigationList({ label, items, activeId, collapsed = false }: Pr
     throw new Error('Navigation requires a label and unique item IDs');
   }
   return (
-    <nav
-      aria-label={label}
-      className="mudra-navigation"
-      data-collapsed={collapsed || undefined}
-    >
+    <nav aria-label={label} className="mudra-navigation" data-collapsed={collapsed || undefined}>
       {items.map((item) => (
         <a
           key={item.id}

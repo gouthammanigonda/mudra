@@ -21,9 +21,13 @@ export function NavigationSpecimens({ preset, density }: CoreSpecimenProps) {
       }}
     >
       <main className="mudra-specimens">
-        <Typography as="h1" role="page-title">Navigation components</Typography>
+        <Typography as="h1" role="page-title">
+          Navigation components
+        </Typography>
         <section className="mudra-specimen-panel">
-          <Typography as="h2" role="section-title">CMP-13 Tabs and segmented control</Typography>
+          <Typography as="h2" role="section-title">
+            CMP-13 Tabs and segmented control
+          </Typography>
           <Tabs
             label="Settings tabs"
             value={tab}
@@ -46,7 +50,9 @@ export function NavigationSpecimens({ preset, density }: CoreSpecimenProps) {
           />
         </section>
         <section className="mudra-specimen-panel">
-          <Typography as="h2" role="section-title">CMP-14 Navigation list</Typography>
+          <Typography as="h2" role="section-title">
+            CMP-14 Navigation list
+          </Typography>
           <Button
             label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             variant="secondary"
@@ -65,7 +71,9 @@ export function NavigationSpecimens({ preset, density }: CoreSpecimenProps) {
           />
         </section>
         <section className="mudra-specimen-panel">
-          <Typography as="h2" role="section-title">CMP-15 Preparation stepper</Typography>
+          <Typography as="h2" role="section-title">
+            CMP-15 Preparation stepper
+          </Typography>
           <Stepper
             label="Preparation steps"
             onStepChange={setVisited}

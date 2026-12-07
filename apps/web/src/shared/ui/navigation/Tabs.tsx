@@ -35,9 +35,8 @@ export function Tabs({ label, items, value, onValueChange }: Props) {
     event.preventDefault();
     const target = items[next];
     if (!target) return;
-    const buttons = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
-      '[role="tab"]',
-    );
+    const buttons =
+      event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
     buttons?.[next]?.focus();
     onValueChange(target.value);
   }
