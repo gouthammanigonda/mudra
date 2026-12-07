@@ -20,19 +20,50 @@ export function DateThemeSpecimens({ preset, density }: CoreSpecimenProps) {
   return (
     <ThemeScope
       mode="preview"
-      selection={{ kind: 'custom', preset, editable: { ...getPresetEditableTheme(preset), density } }}
+      selection={{
+        kind: 'custom',
+        preset,
+        editable: { ...getPresetEditableTheme(preset), density },
+      }}
     >
       <main className="mudra-specimens">
-        <Typography as="h1" role="page-title">Date and theme controls</Typography>
+        <Typography as="h1" role="page-title">
+          Date and theme controls
+        </Typography>
         <section className="mudra-specimen-panel">
-          <Typography as="h2" role="section-title">CMP-11 Date</Typography>
+          <Typography as="h2" role="section-title">
+            CMP-11 Date
+          </Typography>
           <DateControl label="Signing date" value={date} onValueChange={setDate} />
-          <DateControl label="Unavailable date" value="2026-12-01" disabled onValueChange={() => undefined} />
+          <DateControl
+            label="Unavailable date"
+            value="2026-12-01"
+            disabled
+            onValueChange={() => undefined}
+          />
         </section>
         <section className="mudra-specimen-panel">
-          <Typography as="h2" role="section-title">CMP-12 Slider and color</Typography>
-          <Slider label="Radius" value={radius} min={4} max={16} step={2} unit="px" onValueChange={setRadius} />
-          <Slider label="Font size" value={fontSize} min={14} max={18} step={1} unit="px" onValueChange={setFontSize} />
+          <Typography as="h2" role="section-title">
+            CMP-12 Slider and color
+          </Typography>
+          <Slider
+            label="Radius"
+            value={radius}
+            min={4}
+            max={16}
+            step={2}
+            unit="px"
+            onValueChange={setRadius}
+          />
+          <Slider
+            label="Font size"
+            value={fontSize}
+            min={14}
+            max={18}
+            step={1}
+            unit="px"
+            onValueChange={setFontSize}
+          />
           <ColorPicker
             label="Primary color"
             color={color}

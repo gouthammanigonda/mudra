@@ -53,7 +53,8 @@ export function Slider({
             onChange={(event) => onValueChange(event.currentTarget.valueAsNumber)}
           />
           <output htmlFor={attributes.id} aria-live="off">
-            {value}{unit ? ' ' + unit : ''}
+            {value}
+            {unit ? ' ' + unit : ''}
           </output>
         </div>
       )}

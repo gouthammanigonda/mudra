@@ -37,7 +37,10 @@ export function DateControl({
   }
   const display = value === '' ? 'Date format: DD/MM/YYYY.' : 'Date: ' + formatDateOnly(value);
   return (
-    <Field {...{ label, id, error, required, disabled, size }} hint={[hint, display].filter(Boolean).join(' ')}>
+    <Field
+      {...{ label, id, error, required, disabled, size }}
+      hint={[hint, display].filter(Boolean).join(' ')}
+    >
       {(attributes) => (
         <div className="mudra-field-control-row">
           <input
