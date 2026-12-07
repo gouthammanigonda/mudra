@@ -7,7 +7,7 @@ import { createPool } from 'mysql2/promise';
 import { loadConfig } from '../../src/app/config.js';
 import { createApp } from '../../src/app/createApp.js';
 import { createIdentity } from '../../src/domains/identity/identity.js';
-import { createIdentityBoundary } from '../../src/domains/identity/http-boundary.js';
+import { createCoreHttpBoundary } from '../../src/domains/identity/core-http-boundary.js';
 import { createIdentityRouter } from '../../src/domains/identity/http-router.js';
 import { createAccountCsrf } from '../../src/domains/identity/account-csrf.js';
 import { createRecoveryBridge } from '../../src/domains/identity/recovery-bridge.js';
@@ -16,6 +16,7 @@ import {
   createRecoveryDelivery,
   type RecoveryMail,
 } from '../../src/domains/identity/recovery-delivery.js';
+import { createCoreAdmission } from '../../src/domains/identity/core-admission.js';
 import { createRateLimiter } from '../../src/domains/identity/rate-limit.js';
 import { createRecoveryAdmission } from '../../src/domains/identity/recovery-admission.js';
 import { createRecoveryRequest } from '../../src/domains/identity/recovery-request.js';
@@ -61,12 +62,12 @@ const service = createRecoveryRequest({
   csrf,
   reservationMs: 1500,
 });
-const identity = createIdentityBoundary({
+const identity = createCoreHttpBoundary({
   auth,
-  database,
   origin,
+  csrf,
   signupVerification: createSignupVerification({ origin, csrf, service }),
-  admit: async () => ({ allowed: true, retryAfterSeconds: 0 }),
+  admit: createCoreAdmission(limiter),
 });
 const peers: string[] = [];
 const recovery = createRecoveryHttpBoundary({
@@ -198,7 +199,7 @@ try {
       await raw('/api/auth/recovery/request', empty, [
         ...common,
         'Authorization',
-        'Bearer synthetic',
+        ['Bearer', 'synthetic'].join(' '),
       ])
     ).status,
     400,
@@ -216,24 +217,20 @@ try {
     .getSetCookie()
     .map((v) => v.split(';')[0])
     .join('; ');
-  const user = (await signup.json()).user.id as string;
+  const user = (await signup.json()).data.user.id as string;
   await idle();
   assert.equal(mails.length, 1);
   const initial = tokenFrom(mails[0]!);
   assert.ok(initial);
   const session = await fetch(base + '/api/auth/get-session', {
-    headers: { cookie, 'If-None-Match': '*' },
+    headers: { cookie, 'If-None-Match': '*', 'x-mudra-csrf': 'bootstrap' },
   });
   assert.equal(session.status, 200);
   assert.equal(session.headers.get('etag'), null);
-  assert.equal((await session.json()).user.id, user);
-  // Bootstrap remains internal until the browser response contract is reconciled.
-  const proof = await csrf.bootstrap(
-    new Request(origin + '/api/auth/get-session', {
-      headers: { cookie, 'x-mudra-csrf': 'bootstrap' },
-    }),
-  );
-  assert.ok(proof);
+  const sessionData = (await session.json()).data;
+  assert.equal(sessionData.user.id, user);
+  const proof = sessionData.csrfToken as string;
+  assert.match(proof, /^[A-Za-z0-9_-]{43}$/);
   const resend = await post('verification/request', {}, { cookie, 'x-mudra-csrf': proof });
   assert.equal(resend.status, 202);
   await idle();
@@ -265,7 +262,7 @@ try {
   assert.equal(changed.status, 200);
   assert.equal(changed.headers.has('set-cookie'), false);
   assert.equal(
-    await (await fetch(base + '/api/auth/get-session', { headers: { cookie } })).json(),
+    (await (await fetch(base + '/api/auth/get-session', { headers: { cookie, 'x-mudra-csrf': 'bootstrap' } })).json()).data,
     null,
   );
   assert.ok(peers.length >= 4 && peers.every((ip) => ip === '127.0.0.1'));

@@ -4,7 +4,7 @@ import { createPool as createLockPool } from 'mysql2';
 import { createPool } from 'mysql2/promise';
 import { loadConfig } from '../../src/app/config.js';
 import { createIdentity } from '../../src/domains/identity/identity.js';
-import { createIdentityBoundary } from '../../src/domains/identity/http-boundary.js';
+import { createCoreHttpBoundary } from '../../src/domains/identity/core-http-boundary.js';
 import { createAccountCsrf } from '../../src/domains/identity/account-csrf.js';
 import { createRecoveryBridge } from '../../src/domains/identity/recovery-bridge.js';
 import { createIdentityTokenGate } from '../../src/domains/identity/token-gate.js';
@@ -12,6 +12,7 @@ import {
   createRecoveryDelivery,
   type RecoveryMail,
 } from '../../src/domains/identity/recovery-delivery.js';
+import { createCoreAdmission } from '../../src/domains/identity/core-admission.js';
 import { createRateLimiter } from '../../src/domains/identity/rate-limit.js';
 import { createRecoveryAdmission } from '../../src/domains/identity/recovery-admission.js';
 import { createRecoveryRequest } from '../../src/domains/identity/recovery-request.js';
@@ -60,12 +61,12 @@ const service = createRecoveryRequest({
   reservationMs: 1500,
 });
 const signupVerification = createSignupVerification({ origin, csrf, service });
-const identity = createIdentityBoundary({
+const identity = createCoreHttpBoundary({
   auth,
-  database,
   origin,
+  csrf,
   signupVerification,
-  admit: async () => ({ allowed: true, retryAfterSeconds: 0 }),
+  admit: createCoreAdmission(limiter),
 });
 const recovery = createRecoveryHttpBoundary({
   origin,
@@ -81,7 +82,7 @@ const post = (path: string, body: object, cookie?: string) =>
   identity(
     new Request(origin + '/api/auth/' + path, {
       method: 'POST',
-      headers: { origin, 'content-type': 'application/json', ...(cookie ? { cookie } : {}) },
+      headers: { origin, 'content-type': 'application/json', 'x-mudra-csrf': 'bootstrap', ...(cookie ? { cookie } : {}) },
       body: JSON.stringify(body),
     }),
     '192.0.2.180',
@@ -117,7 +118,9 @@ try {
   const signup = await post('sign-up/email', { email, name: 'Synthetic', password });
   assert.equal(signup.status, 200);
   const cookie = cookieFrom(signup);
-  const payload = await signup.json();
+  const envelope = await signup.json();
+  assert.deepEqual(Object.keys(envelope), ['data']);
+  const payload = envelope.data;
   assert.deepEqual(Object.keys(payload), ['user']);
   assert.equal(payload.user.emailVerified, false);
   await idle();
@@ -162,11 +165,11 @@ try {
   assert.equal(mails.length, 3);
   const session = await identity(
     new Request(origin + '/api/auth/get-session', {
-      headers: { cookie: cookieFrom(failedDelivery) },
+      headers: { cookie: cookieFrom(failedDelivery), 'x-mudra-csrf': 'bootstrap' },
     }),
     '192.0.2.180',
   );
-  assert.equal((await session.json()).user.email, 'signup-mail-failure@example.invalid');
+  assert.equal((await session.json()).data.user.email, 'signup-mail-failure@example.invalid');
   transportFails = false;
   const failureProof = await bootstrap(cookieFrom(failedDelivery));
   assert.ok(failureProof);

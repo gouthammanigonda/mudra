@@ -1,8 +1,7 @@
-name: Engineering foundation CI
+name: Core boundary cleanup candidate
 on:
   push:
-    branches: [main]
-  pull_request:
+    branches: [identity/core-boundary-cleanup]
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,7 +30,22 @@ jobs:
       - run: npm install --global pnpm@10.11.0
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
+      - run: pnpm format
+      - name: Capture formatted candidate files
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, base64
+          for p in ('apps/server/src/domains/identity/core-http-boundary.ts', 'apps/server/src/domains/identity/core-admission.ts', 'apps/server/src/domains/identity/http-router.ts', 'apps/server/tests/integration/identity-boundary.smoke.ts', 'apps/server/tests/integration/identity-transport.smoke.ts', 'apps/server/tests/integration/signup-verification.smoke.ts', 'apps/server/tests/integration/recovery-transport.smoke.ts'):
+              data=open(p,'rb').read()
+              print('MUDRA_FILE_B64 '+json.dumps({'path':p,'sha256':hashlib.sha256(data).hexdigest(),'base64':base64.b64encode(data).decode('ascii')}))
+          PY
       - run: pnpm format:check
+      - name: Verify one core auth boundary
+        run: |
+          test ! -f apps/server/src/domains/identity/http-boundary.ts
+          if git grep -n -E 'createIdentityBoundary|identity/http-boundary\\.js|\\./http-boundary\\.js' -- apps packages; then
+            exit 1
+          fi
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test:boundaries

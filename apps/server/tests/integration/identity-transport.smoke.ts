@@ -5,9 +5,10 @@ import { createPool } from 'mysql2/promise';
 import { loadConfig } from '../../src/app/config.js';
 import { createApp } from '../../src/app/createApp.js';
 import { createIdentity } from '../../src/domains/identity/identity.js';
-import { createIdentityBoundary } from '../../src/domains/identity/http-boundary.js';
+import { createCoreHttpBoundary } from '../../src/domains/identity/core-http-boundary.js';
 import { createIdentityRouter, normalizePeerIp } from '../../src/domains/identity/http-router.js';
-import { createLoginAdmission } from '../../src/domains/identity/login-admission.js';
+import { createCoreAdmission } from '../../src/domains/identity/core-admission.js';
+import { createAccountCsrf } from '../../src/domains/identity/account-csrf.js';
 import { createRateLimiter } from '../../src/domains/identity/rate-limit.js';
 
 const config = loadConfig();
@@ -24,20 +25,15 @@ const database = createPool({
 const origin = 'https://mudra.example.invalid';
 const auth = createIdentity({ database, origin, secret: randomBytes(32).toString('hex') });
 const limiter = createRateLimiter(database, randomBytes(32));
-const login = createLoginAdmission(limiter);
+const admission = createCoreAdmission(limiter);
+const csrf = createAccountCsrf({ database, origin, auth, key: randomBytes(32) });
 const peers: string[] = [];
-const boundary = createIdentityBoundary({
-  auth,
-  database,
-  origin,
+const boundary = createCoreHttpBoundary({
+  auth, origin, csrf,
+  signupVerification: async () => {},
   admit: (action, ip, email) => {
     peers.push(ip);
-    return action === 'sign-in/email'
-      ? login(ip, email ?? '')
-      : limiter.consume({ name: 'transport-test-only', limit: 30, windowSeconds: 900 }, [
-          action,
-          ip,
-        ]);
+    return admission(action, ip, email);
   },
 });
 const app = createApp(async () => {}, createIdentityRouter(origin, boundary));
@@ -53,7 +49,7 @@ try {
   const post = (path: string, body: string, headers: Record<string, string> = {}) =>
     fetch(base + '/api/auth/' + path, {
       method: 'POST',
-      headers: { origin, 'content-type': 'application/json', ...headers },
+      headers: { origin, 'content-type': 'application/json', 'x-mudra-csrf': 'bootstrap', ...headers },
       body,
     });
   assert.equal((await post('sign-up/email', 'x'.repeat(8193))).status, 413);
@@ -75,14 +71,16 @@ try {
   );
   assert.equal(signup.status, 200);
   assert.equal(peers.at(-1), '127.0.0.1');
-  assert.deepEqual(Object.keys(await signup.json()), ['user']);
+  assert.deepEqual(Object.keys((await signup.json()).data), ['user']);
   const cookies = signup.headers.getSetCookie();
   assert.ok(cookies.some((cookie) => /session_token=.*;.*HttpOnly/i.test(cookie)));
   const cookie = cookies.map((value) => value.split(';')[0]).join('; ');
-  const session = await fetch(base + '/api/auth/get-session', { headers: { cookie } });
+  const session = await fetch(base + '/api/auth/get-session', { headers: { cookie, 'x-mudra-csrf': 'bootstrap' } });
   assert.equal(session.status, 200);
   assert.equal(session.headers.get('cache-control'), 'private, no-store');
-  assert.equal((await session.json()).user.email, email);
+  const current = (await session.json()).data;
+  assert.equal(current.user.email, email);
+  assert.match(current.csrfToken, /^[A-Za-z0-9_-]{43}$/);
   for (let i = 0; i < 5; i++) {
     const failed = await post('sign-in/email', JSON.stringify({ email, password: 'wrong' }), {
       'x-forwarded-for': '192.0.2.' + i,
@@ -95,9 +93,9 @@ try {
   assert.equal(denied.status, 429);
   assert.ok(Number(denied.headers.get('retry-after')) > 0);
   assert.ok(peers.every((peer) => peer === '127.0.0.1'));
-  assert.equal((await post('sign-out', '{}', { cookie })).status, 200);
-  const revoked = await fetch(base + '/api/auth/get-session', { headers: { cookie } });
-  assert.equal(await revoked.json(), null);
+  assert.equal((await post('sign-out', '{}', { cookie, 'x-mudra-csrf': current.csrfToken })).status, 200);
+  const revoked = await fetch(base + '/api/auth/get-session', { headers: { cookie, 'x-mudra-csrf': 'bootstrap' } });
+  assert.deepEqual(await revoked.json(), { data: null });
   console.log('Express transport: body cap, origin, cookie relay, peer IP and login abuse passed');
 } finally {
   await new Promise<void>((resolve) => server.close(() => resolve()));

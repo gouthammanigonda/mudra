@@ -5,7 +5,7 @@ import type { createIdentity } from './identity.js';
 import type { createAccountCsrf } from './account-csrf.js';
 import type { createSignupVerification } from './signup-verification.js';
 import type { createCoreAdmission } from './core-admission.js';
-import type { AuthAction } from './http-boundary.js';
+import type { AuthAction } from './core-admission.js';
 
 const email = z
   .string()
@@ -38,8 +38,7 @@ interface Config {
   admit: ReturnType<typeof createCoreAdmission>;
 }
 
-// CORE-01–03: sole core boundary for the composed server. Legacy isolated probes
-// do not establish public compatibility. Express must enforce raw target/body limits.
+// CORE-01–03: sole core boundary. Express must enforce raw target/body limits.
 export function createCoreHttpBoundary(config: Config) {
   if (new URL(config.origin).origin !== config.origin || !config.origin.startsWith('https://'))
     throw new Error('Invalid core auth origin');
