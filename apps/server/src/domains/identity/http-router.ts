@@ -1,9 +1,14 @@
 import express, { type ErrorRequestHandler } from 'express';
 import { isIP } from 'node:net';
+import { randomUUID } from 'node:crypto';
+import type { createRecoveryHttpBoundary } from './recovery-http-boundary.js';
 import type { createIdentityBoundary } from './http-boundary.js';
 
 const maxBytes = 8192;
-const selectedHeaders = ['origin', 'content-type', 'cookie', 'authorization'] as const;
+const selectedHeaders = ['origin', 'content-type', 'cookie', 'authorization', 'x-mudra-csrf'] as const;
+const singletonHeaders = [...selectedHeaders, 'content-encoding', 'host', 'content-length', 'transfer-encoding'];
+const corePaths = new Set(['/api/auth/get-session', '/api/auth/sign-in/email', '/api/auth/sign-up/email', '/api/auth/sign-out']);
+const recoveryPaths = new Set(['/api/auth/recovery/request', '/api/auth/recovery/confirm', '/api/auth/verification/request', '/api/auth/verification/confirm']);
 
 // Direct socket peers only. Reverse-proxy trust requires deployment-specific verification.
 export function normalizePeerIp(address: string): string {
@@ -19,12 +24,17 @@ export function normalizePeerIp(address: string): string {
 }
 
 function reject(res: express.Response, status: number, code: string) {
-  res.status(status).json({ code, message: 'Authentication request could not be completed' });
+  const requestId = String(res.getHeader('X-Request-Id') ?? randomUUID());
+  res.setHeader('X-Request-Id', requestId);
+  res.status(status).type('application/json').end(JSON.stringify({
+    error: {code, message: 'Authentication request could not be completed', requestId},
+  }));
 }
 
 export function createIdentityRouter(
   origin: string,
   boundary: ReturnType<typeof createIdentityBoundary>,
+  recovery?: ReturnType<typeof createRecoveryHttpBoundary>,
 ) {
   const router = express.Router({ caseSensitive: true, strict: true });
   router.use((_req, res, next) => {
@@ -34,8 +44,23 @@ export function createIdentityRouter(
     next();
   });
   router.use((req, res, next) => {
+    // Match the raw target before constructing a WHATWG URL; normalization must not grant access.
+    const target = req.originalUrl;
+    const rawPath = target.split('?')[0] ?? '';
+    if (!corePaths.has(rawPath) && !recoveryPaths.has(rawPath)) {
+      reject(res, 404, 'RESOURCE_UNAVAILABLE');
+      return;
+    }
+    if (target !== rawPath) {
+      reject(res, 400, 'INVALID_REQUEST');
+      return;
+    }
+    if (recoveryPaths.has(rawPath) && !recovery) {
+      reject(res, 404, 'RESOURCE_UNAVAILABLE');
+      return;
+    }
     // Reject ambiguous singleton headers instead of accepting Node's merged representation.
-    for (const name of selectedHeaders) {
+    for (const name of singletonHeaders) {
       const count = req.rawHeaders.filter(
         (value, i) => i % 2 === 0 && value.toLowerCase() === name,
       ).length;
@@ -48,13 +73,29 @@ export function createIdentityRouter(
       reject(res, 415, 'UNSUPPORTED_MEDIA');
       return;
     }
+    if (req.headers.authorization !== undefined) {
+      reject(res, 400, 'INVALID_REQUEST');
+      return;
+    }
+    const expectedMethod = rawPath === '/api/auth/get-session' ? 'GET' : 'POST';
+    if (req.method !== expectedMethod) {
+      res.setHeader('Allow', expectedMethod);
+      reject(res, 405, 'INVALID_METHOD');
+      return;
+    }
+    // Early rejection avoids buffering cross-origin unsafe requests.
+    if ((expectedMethod === 'POST' || req.headers.origin !== undefined) &&
+        req.headers.origin !== origin) {
+      reject(res, 403, 'INVALID_ORIGIN');
+      return;
+    }
     next();
   });
   router.use(express.raw({ type: () => true, limit: maxBytes, inflate: false }));
   router.use(async (req, res) => {
     try {
       // Never use request Host or forwarded headers to construct the upstream URL.
-      if (!req.originalUrl.startsWith('/api/auth/') || req.originalUrl.includes('\\')) {
+      if (!corePaths.has(req.originalUrl) && !recoveryPaths.has(req.originalUrl)) {
         reject(res, 404, 'RESOURCE_UNAVAILABLE');
         return;
       }
@@ -83,7 +124,9 @@ export function createIdentityRouter(
           return;
         }
       }
-      const response = await boundary(
+      const handler = recoveryPaths.has(req.originalUrl) ? recovery : boundary;
+      if (!handler) { reject(res, 404, 'RESOURCE_UNAVAILABLE'); return; }
+      const response = await handler(
         new Request(origin + req.originalUrl, {
           method: req.method,
           headers,
@@ -96,7 +139,8 @@ export function createIdentityRouter(
       }
       const cookies = response.headers.getSetCookie();
       if (cookies.length) res.setHeader('Set-Cookie', cookies);
-      res.status(response.status).send(Buffer.from(await response.arrayBuffer()));
+      // Do not let Express generate ETags or turn protected responses into 304s.
+      res.status(response.status).end(Buffer.from(await response.arrayBuffer()));
     } catch {
       reject(res, 503, 'TEMPORARY_UNAVAILABLE');
     }

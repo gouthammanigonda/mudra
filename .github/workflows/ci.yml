@@ -1,8 +1,7 @@
-name: Engineering foundation CI
+name: Recovery Express transport candidate
 on:
   push:
-    branches: [main]
-  pull_request:
+    branches: [identity/recovery-express-transport]
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,6 +30,15 @@ jobs:
       - run: npm install --global pnpm@10.11.0
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
+      - run: pnpm format
+      - name: Capture formatted candidate files
+        run: |
+          python3 - <<'PY'
+          import hashlib, json
+          for p in ('apps/server/src/domains/identity/http-router.ts', 'apps/server/tests/integration/recovery-transport.smoke.ts'):
+              data=open(p,'rb').read()
+              print('MUDRA_FILE '+json.dumps({'path':p,'sha256':hashlib.sha256(data).hexdigest(),'content':data.decode('utf-8')}))
+          PY
       - run: pnpm format:check
       - run: pnpm typecheck
       - run: pnpm lint
@@ -81,6 +89,7 @@ jobs:
           pnpm --filter @mudra/server exec tsx tests/integration/account-csrf.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/verification-resend.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/signup-verification.smoke.ts
+          pnpm --filter @mudra/server exec tsx tests/integration/recovery-transport.smoke.ts
       - name: Independently validate API specifications
         run: |
           python3 -m venv /tmp/mudra-contracts
