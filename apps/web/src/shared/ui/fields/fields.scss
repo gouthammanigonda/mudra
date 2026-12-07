@@ -1,0 +1,106 @@
+.mudra-scope {
+  .mudra-field {
+    --field-min: var(--control);
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .mudra-field--small {
+    --field-min: calc(var(--control) - 0.5rem);
+  }
+
+  .mudra-field--large {
+    --field-min: calc(var(--control) + 0.5rem);
+  }
+
+  .mudra-field-label {
+    font-size: var(--type-label-size);
+    line-height: var(--type-label-line-height);
+    font-weight: var(--type-label-weight);
+    overflow-wrap: anywhere;
+  }
+
+  .mudra-field-control-row {
+    display: flex;
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    min-width: 0;
+
+    .mudra-field-control {
+      flex: 1 1 8rem;
+    }
+  }
+
+  .mudra-field-control {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: max(2rem, var(--field-min));
+    padding: var(--space-8) var(--control-padding);
+    border: 1px solid var(--input-border);
+    border-radius: var(--radius);
+    background: var(--input-bg);
+    color: var(--text);
+    font-size: var(--type-body-size);
+    font-weight: var(--type-body-weight);
+    line-height: var(--type-body-line-height);
+
+    &::placeholder {
+      color: var(--muted);
+      opacity: 1;
+    }
+
+    &:read-only {
+      background: var(--canvas);
+    }
+
+    &[aria-invalid='true']:not(:disabled) {
+      border-color: var(--error);
+    }
+
+    &:disabled {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px dashed var(--control-border);
+      opacity: 1;
+      cursor: default;
+    }
+  }
+
+  .mudra-textarea {
+    min-height: max(6.25rem, var(--field-min));
+    resize: vertical;
+  }
+
+  .mudra-field-hint,
+  .mudra-field-error,
+  .mudra-field-count {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--type-metadata-size);
+    line-height: var(--type-metadata-line-height);
+    overflow-wrap: anywhere;
+  }
+
+  .mudra-field-error {
+    color: var(--error);
+  }
+
+  .mudra-field-count {
+    justify-self: end;
+  }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .mudra-scope .mudra-field-control {
+    min-height: max(44px, var(--field-min));
+    font-size: var(--type-mobile-input-size);
+    line-height: var(--type-mobile-input-line-height);
+  }
+
+  .mudra-scope .mudra-textarea {
+    min-height: max(6.25rem, var(--field-min));
+  }
+}
