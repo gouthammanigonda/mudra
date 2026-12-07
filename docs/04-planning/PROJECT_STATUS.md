@@ -18,8 +18,8 @@
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
-- Current: WP-0402 — approved core HTTP verified on main #143; legacy cleanup candidate #144 passed and integrated; main cleanup CI pending.
-- Next: verify main cleanup; then session activity/reauthentication, OAuth/profile/frontend. Retain F-01/F-02.
+- Current: WP-0402 — legacy cleanup verified on main #145, closed; session clock hardening candidate pending CI.
+- Next: verify session clock candidate, then qualifying activity integration/rotation and recent reauthentication; OAuth/profile/frontend. Retain F-01/F-02.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -522,3 +522,6 @@ Main [CI #137](https://github.com/gouthammanigonda/mudra/actions/runs/4788439841
 
 ## WP-0402 — legacy core boundary cleanup integration — 2026-12-07 IST
 [Main CI #143](https://github.com/gouthammanigonda/mudra/actions/runs/47885714161) verified approved core HTTP and all prior regressions. Cleanup [#139](https://github.com/gouthammanigonda/mudra/actions/runs/47884666674) caught two missed legacy imports before runtime tests; both migrated. [Candidate #144](https://github.com/gouthammanigonda/mudra/actions/runs/47885933935) at `ea6bda4ef346a407b8e2f2d5e7b90a4c9c50ea74` passed no-legacy-reference guard, all six migrated regression files, full CI, all three OpenAPI specs and zero dependency advisories. Nine exact base64 captures independently SHA-256 verified; deleted obsolete http-boundary.ts and made guard permanent; latest main frontend changes preserved. Main cleanup CI pending. No public contract/schema/dependency/design change or paid resources. Proceed to session security only after main cleanup verification.
+
+## WP-0402 — cleanup closeout and session-clock checkpoint — 2026-12-08 IST
+[Main CI #145](https://github.com/gouthammanigonda/mudra/actions/runs/47888473602) and graph #71 passed at `8ff0f777d1c95941040dfd3ba9e806439ca4ad53`; legacy cleanup verified and closed. Session clock hardening candidate `a2797003f7133dece9d9b0c81f227a924dd8e01c` on `identity/session-clock-hardening` evaluates time after row-lock acquisition, preserves absolute deadline and passive no-touch semantics. MySQL regression covers concurrent touches, idle deadline crossing during lock wait, expired/revoked/inconsistent clocks and session isolation. Candidate tests pending; no claim of runtime verification or production activation. No new public API, schema, dependencies, design or paid resources.
