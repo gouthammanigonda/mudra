@@ -1,5 +1,7 @@
 name: Feedback formatting handoff
 on:
+  push:
+    branches: [frontend/feedback-states]
   pull_request:
     paths:
       - '.github/workflows/feedback-format-candidate.yml'
@@ -7,7 +9,7 @@ permissions:
   contents: read
 jobs:
   format:
-    if: github.head_ref == 'frontend/feedback-states'
+    if: github.ref == 'refs/heads/frontend/feedback-states' || github.head_ref == 'frontend/feedback-states'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
