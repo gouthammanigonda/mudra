@@ -20,13 +20,11 @@ test('summary card has one named native action and decorative art', () => {
     <SummaryCard label="Action required" value={2} emphasis onSelect={() => undefined} />,
   );
   expect(html.match(/<button/g)).toHaveLength(1);
-  expect(html).toContain('aria-label="Action required: 2"');
+  expect(html).toContain('aria-label="Action required: 2 View documents"');
   expect(html).toContain('type="button"');
   expect(html).toContain('aria-hidden="true"');
   expect(() =>
-    renderToStaticMarkup(
-      <SummaryCard label="Drafts" value={-1} onSelect={() => undefined} />,
-    ),
+    renderToStaticMarkup(<SummaryCard label="Drafts" value={-1} onSelect={() => undefined} />),
   ).toThrow();
 });
 

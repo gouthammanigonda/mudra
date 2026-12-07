@@ -10,12 +10,7 @@ type CardProps = {
 };
 
 /** Content card; actions inside retain their own semantics. */
-export function Card({
-  title,
-  headingAs = 'h2',
-  variant = 'neutral',
-  children,
-}: CardProps) {
+export function Card({ title, headingAs = 'h2', variant = 'neutral', children }: CardProps) {
   const id = useId();
   if (!title.trim()) throw new Error('Card requires a visible title');
   return (
@@ -51,12 +46,14 @@ export function SummaryCard({
     <button
       type="button"
       className={`mudra-summary-card${emphasis ? ' mudra-summary-card--emphasis' : ''}`}
-      aria-label={`${label}: ${value}`}
+      aria-label={`${label}: ${value} View documents`}
       disabled={disabled}
       onClick={onSelect}
     >
       <span className="mudra-summary-label">{label}</span>
-      <Typography role="metric" as="span">{value}</Typography>
+      <Typography role="metric" as="span">
+        {value}
+      </Typography>
       {emphasis && (
         <span className="mudra-summary-art">
           <DocumentIllustration />
