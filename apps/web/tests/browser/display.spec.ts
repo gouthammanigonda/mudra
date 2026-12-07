@@ -18,7 +18,8 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       const drafts = page.getByRole('button', { name: 'Drafts: 5 View documents', exact: true });
       await drafts.press('Space');
       await expect(page.getByRole('status')).toHaveText('Selected: Drafts');
-      const unavailable = page.getByRole('button', { name: 'Unavailable summary: 0 View documents' });
+      const unavailableName = 'Unavailable summary: 0 View documents';
+      const unavailable = page.getByRole('button', { name: unavailableName });
       await expect(unavailable).toBeDisabled();
       await expect(page.getByText('Finalization failed', { exact: true })).toBeVisible();
       await expect(page.getByText('Delivery failed', { exact: true })).toBeVisible();
