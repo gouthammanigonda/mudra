@@ -1,0 +1,103 @@
+.mudra-scope {
+  .mudra-select {
+    // Unlike text fields, a select has no read-only mode.
+    background: var(--input-bg);
+
+    &:disabled {
+      background: var(--surface);
+    }
+  }
+
+  .mudra-choice-field,
+  .mudra-radio-group {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .mudra-radio-group {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .mudra-radio-group legend {
+    padding: 0;
+  }
+
+  .mudra-choice {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    min-height: var(--control);
+    min-width: 0;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .mudra-choice input {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex: none;
+    margin: 0;
+    accent-color: var(--primary);
+    cursor: inherit;
+  }
+
+  .mudra-choice input:disabled {
+    cursor: default;
+  }
+
+  .mudra-choice:has(input:disabled) {
+    color: var(--muted);
+    cursor: default;
+  }
+
+  .mudra-choice .mudra-switch {
+    appearance: none;
+    width: 2.625rem;
+    height: 1.5rem;
+    border: 1px solid var(--control-border);
+    border-radius: 1.5rem;
+    background: var(--surface);
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block-start: 0.1875rem;
+      inset-inline-start: 0.1875rem;
+      width: 1rem;
+      height: 1rem;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    &:checked {
+      background: var(--primary);
+      border-color: var(--primary);
+
+      &::before {
+        inset-inline-start: 1.3125rem;
+        background: var(--on-primary);
+      }
+    }
+
+    &:disabled {
+      border-style: dashed;
+      opacity: 0.75;
+    }
+  }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .mudra-scope .mudra-choice {
+    min-height: max(44px, var(--control));
+  }
+}
+
+@media (forced-colors: active) {
+  .mudra-scope .mudra-choice .mudra-switch {
+    appearance: auto;
+  }
+}
