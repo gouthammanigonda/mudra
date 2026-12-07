@@ -7,3 +7,5 @@ export { Textarea } from './fields/Textarea';
 export { type FieldSize } from './fields/Field';
 export { Select, type SelectOption } from './fields/Select';
 export { Checkbox, RadioGroup, Switch } from './fields/Choice';
+export { DateControl } from './fields/DateControl';
+export { Slider, ColorPicker } from './fields/ThemeControls';
