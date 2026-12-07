@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { Pool } from 'mysql2/promise';
 import type { createIdentity } from './identity.js';
 import { checkSessionActivity } from './session-activity.js';
+import type { createSignupVerification } from './signup-verification.js';
 import type { RateDecision } from './rate-limit.js';
 
 const userProjection = z.object({
@@ -33,6 +34,8 @@ interface BoundaryConfig {
   auth: ReturnType<typeof createIdentity>;
   database: Pool;
   origin: string;
+  // Required in full composition; isolated core tests can omit it.
+  signupVerification?: ReturnType<typeof createSignupVerification>;
   // Mandatory gate; transport must provide a canonical, trusted client IP.
   admit: (action: AuthAction, ip: string, email?: string) => Promise<RateDecision>;
 }
@@ -159,6 +162,12 @@ export function createIdentityBoundary(config: BoundaryConfig) {
       }
       const result = z.object({ user: userProjection }).parse(payload);
       if (action === 'sign-in/email') await decision.releaseOnSuccess?.();
+      if (action === 'sign-up/email' && !result.user.emailVerified && config.signupVerification) {
+        // Registration is already committed. Do not turn a delivery failure into a false signup failure.
+        try {
+          await config.signupVerification(result.user, cookies, trustedIp);
+        } catch { /* no raw token/cookie/provider logs; resend remains available */ }
+      }
       return json(200, { user: result.user }, cookies);
     } catch {
       return failure(503, 'TEMPORARY_UNAVAILABLE');
