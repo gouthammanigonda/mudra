@@ -68,7 +68,8 @@ try{
     const before=await row(first.sessionId);
     assert.equal(await checkSessionActivity(database,first,true),false);
     assert.deepEqual(await row(first.sessionId),before);
-    assert.equal(await inspect(firstCookie),null);
+    // The library may delete a library-expired row during inspection; keep it for the lock fixture.
+    if(clocks[2]!==now)assert.equal(await inspect(firstCookie),null);
   }
   // Real held InnoDB row lock crosses the idle deadline. The caller starts
   // during the valid window and must not revive it after the wait.
@@ -112,5 +113,7 @@ try{
   assert.equal(await inspect(firstCookie),null);
   assert.ok(await inspect(secondCookie));
   assert.deepEqual(await row(second.sessionId),other);
+  await database.execute('UPDATE session SET expiresAt=CURRENT_TIMESTAMP(3) WHERE id=?',[second.sessionId]);
+  assert.equal(await inspect(secondCookie),null);
   console.log('Session clock: exact expiry denial, post-lock clock, concurrent touches, passive reads, unchanged absolute deadline and revocation isolation passed');
 }finally{await database.end();}
