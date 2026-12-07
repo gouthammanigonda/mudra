@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
 import { z } from 'zod';
+import type { createAccountCsrf } from './account-csrf.js';
 import type { createRecoveryRequest } from './recovery-request.js';
 import type { createIdentityTokenGate, IdentityTokenPurpose } from './token-gate.js';
 import type { createRecoveryBridge } from './recovery-bridge.js';
@@ -9,6 +10,11 @@ import type { createRateLimiter } from './rate-limit.js';
 interface BoundaryConfig {
   origin: string;
   request: Pick<ReturnType<typeof createRecoveryRequest>, 'request'>;
+  // Mandatory in full composition; isolated public tests can omit it.
+  verification?: {
+    csrf: Pick<ReturnType<typeof createAccountCsrf>, 'authorize'>;
+    service: Pick<ReturnType<typeof createRecoveryRequest>, 'verification'>;
+  };
   gate: Pick<ReturnType<typeof createIdentityTokenGate>, 'resolveCurrentUser'>;
   bridge: Pick<ReturnType<typeof createRecoveryBridge>, 'reset' | 'verify'>;
   limiter: Pick<ReturnType<typeof createRateLimiter>, 'reserveFailure'>;
@@ -25,8 +31,8 @@ const verifyBody = z.strictObject({ token });
 const maxBodyBytes = 8192;
 const confirmationPolicy = { name: 'identity-confirm-ip-v1', limit: 10, windowSeconds: 900 };
 
-// Isolated Request boundary only. The raw Express path/stream/header guard and authenticated
-// verification resend must be completed before mounting. No direct library forwarding.
+// Isolated Request boundary only. Raw Express guards and composition remain required.
+// No direct library forwarding.
 export function createRecoveryHttpBoundary(config: BoundaryConfig) {
   if (new URL(config.origin).origin !== config.origin || !config.origin.startsWith('https://')) {
     throw new Error('Invalid recovery HTTP origin');
@@ -65,12 +71,15 @@ export function createRecoveryHttpBoundary(config: BoundaryConfig) {
           '/api/auth/recovery/request',
           '/api/auth/recovery/confirm',
           '/api/auth/verification/confirm',
+          '/api/auth/verification/request',
         ].includes(path)
       ) {
         return error(404, 'RESOURCE_UNAVAILABLE');
       }
       if (request.method !== 'POST') return error(405, 'INVALID_METHOD');
-      if (request.headers.get('x-mudra-csrf') !== 'bootstrap') return error(403, 'CSRF_INVALID');
+      const resend = path === '/api/auth/verification/request';
+      if (!resend && request.headers.get('x-mudra-csrf') !== 'bootstrap')
+        return error(403, 'CSRF_INVALID');
       const contentType = request.headers.get('content-type')?.trim().toLowerCase();
       if (!contentType || !/^application\/json(?:\s*;\s*charset\s*=\s*utf-8)?$/.test(contentType)) {
         return error(415, 'UNSUPPORTED_MEDIA');
@@ -83,6 +92,23 @@ export function createRecoveryHttpBoundary(config: BoundaryConfig) {
         value = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw));
       } catch {
         return error(400, 'INVALID_REQUEST');
+      }
+      if (resend) {
+        if (!z.strictObject({}).safeParse(value).success) return error(400, 'INVALID_REQUEST');
+        if (!config.verification) return error(503, 'TEMPORARY_UNAVAILABLE');
+        const authorization = await config.verification.csrf.authorize(request);
+        if (authorization.kind === 'unauthenticated') return error(401, 'AUTHENTICATION_REQUIRED');
+        if (authorization.kind === 'origin') return error(403, 'INVALID_ORIGIN');
+        if (authorization.kind !== 'authorized') return error(403, 'CSRF_INVALID');
+        const result = await config.verification.service.verification(
+          request,
+          authorization.account,
+          trustedIp,
+        );
+        if (result.kind === 'accepted') return respond(202, { data: { accepted: true } });
+        if (result.kind === 'limited')
+          return error(429, 'RATE_LIMIT', 'Try again later', result.retryAfterSeconds);
+        return error(503, 'TEMPORARY_UNAVAILABLE');
       }
       if (path === '/api/auth/recovery/request') {
         const parsed = emailBody.safeParse(value);

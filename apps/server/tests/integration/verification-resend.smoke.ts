@@ -1,0 +1,158 @@
+import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
+import { createPool as createLockPool } from 'mysql2';
+import { createPool } from 'mysql2/promise';
+import { loadConfig } from '../../src/app/config.js';
+import { createIdentity } from '../../src/domains/identity/identity.js';
+import { createAccountCsrf } from '../../src/domains/identity/account-csrf.js';
+import { createRecoveryBridge } from '../../src/domains/identity/recovery-bridge.js';
+import { createIdentityTokenGate } from '../../src/domains/identity/token-gate.js';
+import {
+  createRecoveryDelivery,
+  type RecoveryMail,
+} from '../../src/domains/identity/recovery-delivery.js';
+import { createRateLimiter } from '../../src/domains/identity/rate-limit.js';
+import { createRecoveryAdmission } from '../../src/domains/identity/recovery-admission.js';
+import { createRecoveryRequest } from '../../src/domains/identity/recovery-request.js';
+import { createRecoveryHttpBoundary } from '../../src/domains/identity/recovery-http-boundary.js';
+
+const config = loadConfig();
+assert.equal(process.env.CI, 'true');
+assert.equal(config.DB_NAME, 'mudra_test');
+const options = {
+  host: config.DB_HOST,
+  port: config.DB_PORT,
+  user: config.DB_USER,
+  password: config.DB_PASSWORD,
+  database: config.DB_NAME,
+  timezone: 'Z',
+  connectionLimit: 8,
+};
+const database = createPool(options);
+const locks = createLockPool({ ...options, connectionLimit: 4 });
+const origin = 'https://mudra.example.invalid';
+const secret = randomBytes(32).toString('hex');
+const gateKey = randomBytes(32);
+const auth = createIdentity({ database, origin, secret });
+const csrf = createAccountCsrf({ database, origin, auth, key: randomBytes(32) });
+const bridge = createRecoveryBridge({ database, locks, origin, secret, gateKey });
+const gate = createIdentityTokenGate(database, gateKey);
+const limiter = createRateLimiter(database, randomBytes(32));
+const mails: RecoveryMail[] = [];
+const deliver = createRecoveryDelivery({
+  origin,
+  gate,
+  transport: async (mail) => {
+    mails.push(mail);
+    return 'accepted';
+  },
+});
+const service = createRecoveryRequest({
+  database,
+  admit: createRecoveryAdmission(limiter),
+  bridge,
+  deliver,
+  csrf,
+  reservationMs: 1500,
+});
+const boundary = createRecoveryHttpBoundary({
+  origin,
+  request: service,
+  gate,
+  bridge,
+  limiter,
+  verification: { csrf, service },
+});
+const password = 'Synthetic-only-passphrase-123';
+const post = (path: string, body: object, cookie?: string) =>
+  auth.handler(
+    new Request(origin + '/api/auth/' + path, {
+      method: 'POST',
+      headers: { origin, 'content-type': 'application/json', ...(cookie ? { cookie } : {}) },
+      body: JSON.stringify(body),
+    }),
+  );
+const cookieFrom = (response: Response) =>
+  response.headers
+    .getSetCookie()
+    .map((v) => v.split(';')[0])
+    .join('; ');
+const bootstrap = (cookie: string) =>
+  csrf.bootstrap(
+    new Request(origin + '/api/auth/get-session', {
+      headers: { cookie, 'x-mudra-csrf': 'bootstrap' },
+    }),
+  );
+const resend = (cookie: string, proof: string, body: object = {}, ip = '192.0.2.170') =>
+  boundary(
+    new Request(origin + '/api/auth/verification/request', {
+      method: 'POST',
+      headers: {
+        origin,
+        'content-type': 'application/json',
+        'x-mudra-csrf': proof,
+        ...(cookie ? { cookie } : {}),
+      },
+      body: JSON.stringify(body),
+    }),
+    ip,
+  );
+async function idle() {
+  for (let i = 0; i < 300 && service.pending(); i++)
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(service.pending(), 0);
+}
+const tokenFrom = (mail: RecoveryMail) =>
+  new URLSearchParams(new URL(mail.text.split('\n\n')[1]!).hash.slice(1)).get('token');
+try {
+  const email = 'verification-resend@example.invalid';
+  const signup = await post('sign-up/email', { email, name: 'Synthetic', password });
+  assert.equal(signup.status, 200);
+  const user = (await signup.json()).user.id as string;
+  const first = cookieFrom(signup);
+  const secondLogin = await post('sign-in/email', { email, password });
+  assert.equal(secondLogin.status, 200);
+  const second = cookieFrom(secondLogin);
+  const firstProof = await bootstrap(first);
+  const secondProof = await bootstrap(second);
+  assert.ok(firstProof && secondProof);
+  assert.equal((await resend('', firstProof)).status, 401);
+  assert.equal((await resend(second, firstProof)).status, 403);
+  assert.equal((await resend(first, 'bootstrap')).status, 403);
+  assert.equal((await resend(first, firstProof, { email: 'other@example.invalid' })).status, 400);
+  const firstResponse = await resend(first, firstProof);
+  assert.equal(firstResponse.status, 202);
+  assert.deepEqual(await firstResponse.json(), { data: { accepted: true } });
+  await idle();
+  assert.equal(mails.length, 1);
+  assert.equal(mails[0]!.to, email);
+  const old = tokenFrom(mails[0]!);
+  assert.ok(old);
+  // JWT timestamps are second-granular; idle reservation guarantees separate ticks.
+  assert.equal((await resend(second, secondProof)).status, 202);
+  await idle();
+  assert.equal(mails.length, 2);
+  const latest = tokenFrom(mails[1]!);
+  assert.ok(latest && latest !== old);
+  assert.equal(await gate.resolveCurrentUser('VERIFY_EMAIL', old), null);
+  assert.equal(await gate.resolveCurrentUser('VERIFY_EMAIL', latest), user);
+  assert.equal(await bridge.verify(user, latest), true);
+  assert.equal((await resend(first, firstProof)).status, 202);
+  await idle();
+  assert.equal(mails.length, 2);
+  const limited = await resend(second, secondProof, {}, '192.0.2.171');
+  assert.equal(limited.status, 429);
+  assert.ok(Number(limited.headers.get('retry-after')) >= 1);
+  assert.equal((await post('sign-out', {}, first)).status, 200);
+  assert.equal((await resend(first, firstProof)).status, 401);
+  assert.equal(await service.stopAndDrain(2000), true);
+  console.log(
+    'Verification resend: authenticated session/CSRF, caller recipient denial, token replacement, verified no-op, shared address quota and revoked denial passed',
+  );
+} finally {
+  await service.stopAndDrain(5000);
+  await new Promise<void>((resolve, reject) =>
+    locks.end((error) => (error ? reject(error) : resolve())),
+  );
+  await database.end();
+}
