@@ -1,0 +1,83 @@
+.mudra-scope {
+  .mudra-disclosure,
+  .mudra-help-tooltip {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .mudra-disclosure-panel {
+    display: grid;
+    gap: var(--space-8);
+    padding: var(--space-12);
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow-wrap: anywhere;
+    margin-block-start: var(--space-4);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .mudra-tooltip-visible {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    padding: var(--space-8);
+    margin-block-start: var(--space-4);
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--control-border);
+    border-radius: var(--small-radius);
+    font-size: var(--type-supporting-size);
+    overflow-wrap: anywhere;
+  }
+
+  .mudra-dialog {
+    max-width: calc(100% - 2rem);
+
+    .ant-modal-container,
+    .ant-modal-content {
+      border: 1px solid var(--control-border);
+      border-radius: var(--major-radius);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .mudra-sheet {
+    overflow-wrap: anywhere;
+  }
+
+  .mudra-overlay-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: end;
+    gap: var(--space-8);
+  }
+
+  .ant-drawer-content-wrapper {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 767px) {
+  .mudra-scope .ant-drawer-content-wrapper {
+    width: 100% !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mudra-scope .ant-modal,
+  .mudra-scope .ant-modal-wrap,
+  .mudra-scope .ant-modal-mask,
+  .mudra-scope .ant-drawer-content-wrapper,
+  .mudra-scope .ant-drawer-mask {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
