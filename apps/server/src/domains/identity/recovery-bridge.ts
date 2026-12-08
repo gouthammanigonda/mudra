@@ -231,7 +231,8 @@ export function createRecoveryBridge(config: RecoveryConfig) {
     return locked(identity.userId, (connection, db) =>
       atomic(connection, async () => {
         const scope = [identity.sessionId, identity.sessionId, identity.userId, identity.userId];
-        const exact = 'id = ? AND BINARY id = BINARY ? AND userId = ? AND BINARY userId = BINARY ?';
+        const exact =
+          'id = ? AND BINARY id = BINARY ? AND userId = ? AND BINARY userId = BINARY ?';
         const [held] = await connection.execute<RowDataPacket[]>(
           `SELECT id FROM session WHERE ${exact} FOR UPDATE`,
           scope,

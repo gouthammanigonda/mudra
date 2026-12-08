@@ -154,8 +154,13 @@ try {
     await reset?.catch(() => {});
     await pending?.catch(() => {});
   }
-  assert.equal((await post('sign-in/email', { email: race.email, password: resetPassword })).status, 200);
-  assert.ok((await post('sign-in/email', { email: race.email, password: replacement })).status >= 400);
+  assert.equal(
+    (await post('sign-in/email', { email: race.email, password: resetPassword })).status,
+    200,
+  );
+  assert.ok(
+    (await post('sign-in/email', { email: race.email, password: replacement })).status >= 400,
+  );
 
   // Kill the physical connection owning both the shared named lock and
   // the transaction while it is blocked on the credential row.
@@ -177,9 +182,16 @@ try {
   }
   assert.ok(await session(killed.first));
   assert.ok(await session(killed.second));
-  assert.equal((await post('sign-in/email', { email: killed.email, password: original })).status, 200);
-  assert.ok((await post('sign-in/email', { email: killed.email, password: replacement })).status >= 400);
-  console.log('Password change guard: eligibility, session binding, aged proof, rotation, reset serialization and lock-loss rollback passed');
+  assert.equal(
+    (await post('sign-in/email', { email: killed.email, password: original })).status,
+    200,
+  );
+  assert.ok(
+    (await post('sign-in/email', { email: killed.email, password: replacement })).status >= 400,
+  );
+  console.log(
+    'Password change guard: eligibility, session binding, aged proof, rotation, reset serialization and lock-loss rollback passed',
+  );
 } finally {
   await new Promise<void>((resolve, reject) =>
     locks.end((error) => (error ? reject(error) : resolve())),

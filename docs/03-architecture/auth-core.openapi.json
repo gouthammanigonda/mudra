@@ -823,7 +823,6 @@
         "operationId": "changeAccountPassword",
         "description": "RA-01–04; verified credential account only. Active session and current password prove identity; all prior registered sessions revoked. No caller identity or revocation controls. No public activation until acceptance.",
         "security": [
-          {},
           {
             "accountCookie": []
           }
@@ -842,18 +841,10 @@
             "in": "header",
             "required": true,
             "schema": {
-              "oneOf": [
-                {
-                  "type": "string",
-                  "pattern": "^[A-Za-z0-9_-]{43}$"
-                },
-                {
-                  "type": "string",
-                  "const": "bootstrap"
-                }
-              ]
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{43}$"
             },
-            "description": "Active session requires matching proof; bootstrap only for absent/inactive session"
+            "description": "Matching session-bound CSRF proof required; bootstrap not accepted"
           }
         ],
         "requestBody": {
