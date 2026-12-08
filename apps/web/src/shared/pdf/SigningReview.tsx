@@ -69,7 +69,7 @@ export function SigningReview({
         <Button label="Back" variant="secondary" disabled={pending} onClick={onBack} />
         <Button
           label={finishLabel}
-          pendingLabel={pending ? 'Submitting…' : undefined}
+          {...(pending ? { pendingLabel: 'Submitting…' } : {})}
           disabled={!canFinish || hasIssues}
           onClick={onFinish}
         />

@@ -17,13 +17,7 @@ type Props = {
   onOpenFields?: () => void;
 };
 
-export function SigningNavigator({
-  fields,
-  currentId,
-  onSelect,
-  onReview,
-  onOpenFields,
-}: Props) {
+export function SigningNavigator({ fields, currentId, onSelect, onReview, onOpenFields }: Props) {
   const requiredFields = fields.filter((field) => field.required);
   const completedCount = requiredFields.filter((field) => field.state === 'complete').length;
   const currentIndex = fields.findIndex((field) => field.id === currentId);
@@ -109,9 +103,7 @@ export function SigningNavigator({
           onClick={() => nextRequired && onSelect(nextRequired.id)}
         />
         <Button label="Review" variant="secondary" onClick={onReview} />
-        {onOpenFields && (
-          <Button label="Your fields" variant="secondary" onClick={onOpenFields} />
-        )}
+        {onOpenFields && <Button label="Your fields" variant="secondary" onClick={onOpenFields} />}
       </div>
     </section>
   );

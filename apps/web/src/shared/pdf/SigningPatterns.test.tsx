@@ -45,3 +45,19 @@ test('waiting state never offers final PDF access', () => {
   expect(html).not.toContain('Download final PDF');
   expect(html).not.toContain('View final PDF');
 });
+
+test('pending review disables submission and editing', () => {
+  const html = renderToStaticMarkup(
+    <SigningReview
+      mode="sign"
+      items={[{ id: 'name', label: 'Name', value: 'Alex Morgan' }]}
+      canFinish
+      pending
+      onEdit={() => undefined}
+      onBack={() => undefined}
+      onFinish={() => undefined}
+    />,
+  );
+  expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Submitting…"/);
+  expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Edit Name"/);
+});
