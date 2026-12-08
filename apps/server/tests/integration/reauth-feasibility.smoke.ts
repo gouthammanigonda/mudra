@@ -41,9 +41,7 @@ const cookieFrom = (response: Response) =>
     .join('; ');
 const session = async (cookie: string) =>
   (
-    await auth.handler(
-      new Request(origin + '/api/auth/get-session', { headers: { cookie } }),
-    )
+    await auth.handler(new Request(origin + '/api/auth/get-session', { headers: { cookie } }))
   ).json();
 const rejected = (response: Response) => response.status >= 400 && response.status < 500;
 
