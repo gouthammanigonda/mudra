@@ -3,7 +3,7 @@
   "info": {
     "title": "Mudra controlled core authentication",
     "version": "0.2.0",
-    "description": "Owner-approved CORE-01–03, separate from four recovery and 46 domain operations. Signup-only residual enumeration accepted with rate limits. No raw library routes. RA-01–04 approved password-change operation; implementation and acceptance pending."
+    "description": "Owner-approved CORE-01–03, separate from four recovery and 46 domain operations. Signup-only residual enumeration accepted with rate limits. No raw library routes. RA-01–04 approved password-change operation; implementation and acceptance pending. RT-01: successful password change invalidates outstanding reset links atomically."
   },
   "servers": [
     {
@@ -821,7 +821,7 @@
     "/change-password": {
       "post": {
         "operationId": "changeAccountPassword",
-        "description": "RA-01–04; verified credential account only. Active session and current password prove identity; all prior registered sessions revoked. No caller identity or revocation controls. No public activation until acceptance.",
+        "description": "RA-01–04; verified credential account only. Active session and current password prove identity; all prior registered sessions revoked. No caller identity or revocation controls. No public activation until acceptance. RT-01: all outstanding reset links for this account become invalid atomically with the change; failed change does not invalidate them.",
         "security": [
           {
             "accountCookie": []

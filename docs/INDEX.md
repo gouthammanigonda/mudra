@@ -73,3 +73,5 @@ Core authentication HTTP contract v0.1 CORE-01–03 explicitly approved by produ
 [Core authentication OpenAPI](03-architecture/auth-core.openapi.json) — approved contract, implementation pending.
 
 [WP-0402 identity test traceability matrix](04-planning/IDENTITY_TEST_MATRIX.md) — evidence register v0.1, scoped test results and open cases. [Approved sensitive-operation contract v0.1](04-planning/PROJECT_STATUS.md#reauth-http-v01) — RA-01–04, owner approved 2026-12-08 IST; implementation pending.
+
+[Approved RT-01 reset-link invalidation v0.1](04-planning/PROJECT_STATUS.md#identity-reset-link-amendment) — owner approved 2026-12-08 IST; implementation and verification pending.

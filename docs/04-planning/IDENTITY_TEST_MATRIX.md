@@ -32,3 +32,5 @@ Guard evidence (AUTH-T19 partial): [CI](https://github.com/gouthammanigonda/mudr
 HTTP evidence: [normal candidate CI](https://github.com/gouthammanigonda/mudra/actions/runs/48040560167) passed on 20a7b1f13b48d3e60ad9dd82d74996b25fe03ece; exact route, quota/refund, safe errors, rotation and shutdown covered. Additional final security regression pending; not public acceptance.
 
 Final regression preflight failed only on HTTP test formatting (48084948373); added runtime cases not executed. Prior full preflight CI 48084709577 passed. RT-01 reset-link invalidation proposal and Google feasibility prerequisites in [project status](PROJECT_STATUS.md#identity-reset-link-amendment); no new acceptance claimed.
+
+RT-01 approved at 5a7ddd47a143a4b7ce96515da320ee4c35e4526b; planned gate revocation, two race orderings, rollback, delivery and purpose/account isolation checks. Latest expanded regression retry 48085988281 failed formatting only, runtime not executed.
