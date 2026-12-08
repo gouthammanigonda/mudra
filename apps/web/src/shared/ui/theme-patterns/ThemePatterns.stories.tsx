@@ -5,58 +5,84 @@ import {
   type Preset,
 } from '@mudra/design-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ThemeScope } from '../../theme/ThemeScope';
-import { Button, StatusIndicator, TextInput, Typography } from '../index';
+import { Button, Select, StatusIndicator, TextInput, Typography } from '../index';
 import type { CoreSpecimenProps } from '../specimens/CoreSpecimens';
 import '../specimens/specimens.scss';
-import { ComponentCatalog, type CatalogEntry } from './ComponentCatalog';
+import { ComponentCatalog } from './ComponentCatalog';
+import { getCatalogEntries } from './catalogEntries';
 import { ThemeCard } from './ThemeCard';
 import { ThemeStudio, getColorDrafts, isThemeHex, type ColorDrafts } from './ThemeStudio';
 
-function CatalogSpecimen() {
-  const [disabled, setDisabled] = useState(false);
+const buttonVariants = ['Primary', 'Secondary', 'Tertiary', 'Destructive', 'Icon-only'] as const;
+const buttonSizes = ['Small', 'Medium', 'Large'] as const;
+const buttonStates = ['Default', 'Disabled', 'Pending'] as const;
+
+function catalogOptions(values: readonly string[]) {
+  return values.map((value) => ({ label: value, value }));
+}
+
+function ButtonSpecimen() {
+  const [variant, setVariant] = useState<(typeof buttonVariants)[number]>('Primary');
+  const [size, setSize] = useState<(typeof buttonSizes)[number]>('Medium');
+  const [state, setState] = useState('Default');
+  const buttonAppearance =
+    variant === 'Icon-only'
+      ? ({ variant: 'icon', icon: 'more' } as const)
+      : { variant: variant.toLowerCase() as Lowercase<Exclude<typeof variant, 'Icon-only'>> };
+
+  return (
+    <div className="mudra-catalog-playground">
+      <div className="mudra-catalog-preview">
+        <Button
+          label="Example action"
+          size={size.toLowerCase() as Lowercase<typeof size>}
+          {...buttonAppearance}
+          disabled={state === 'Disabled'}
+          {...(state === 'Pending' ? { pendingLabel: 'Working…' } : {})}
+        />
+      </div>
+      <div className="mudra-catalog-controls">
+        <Select
+          label="Button variant"
+          value={variant}
+          options={catalogOptions(buttonVariants)}
+          onValueChange={(value) => setVariant(value as typeof variant)}
+        />
+        <Select
+          label="Button size"
+          value={size}
+          options={catalogOptions(buttonSizes)}
+          onValueChange={(value) => setSize(value as typeof size)}
+        />
+        <Select
+          label="Button state"
+          value={state}
+          options={catalogOptions(buttonStates)}
+          onValueChange={setState}
+        />
+      </div>
+    </div>
+  );
+}
+
+function CatalogSpecimen({ preset, density }: CoreSpecimenProps) {
   const [title, setTitle] = useState('Example agreement');
-  const entries: CatalogEntry[] = [
-    {
-      id: 'CMP-03',
-      name: 'Button',
-      category: 'Actions',
-      variants: 'Primary, secondary, disabled',
-      tokens: ['--primary → --button-bg', '--on-primary → --button-fg'],
-      specimen: (
-        <div className="mudra-theme-actions">
-          <Button label="Example action" disabled={disabled} />
-          <Button
-            label="Toggle disabled"
-            variant="secondary"
-            onClick={() => setDisabled(!disabled)}
-          />
-        </div>
-      ),
-    },
-    {
-      id: 'CMP-05',
-      name: 'Text input',
-      category: 'Inputs',
-      variants: 'Controlled text',
-      tokens: ['--control-border → --input-border', '--surface → --input-bg'],
-      specimen: <TextInput label="Example title" value={title} onValueChange={setTitle} />,
-    },
-    {
-      id: 'CMP-17',
-      name: 'Status indicator',
-      category: 'Feedback',
-      variants: 'Success and warning',
-      tokens: ['--success', '--success-tint', '--warning'],
-      specimen: (
-        <div className="mudra-theme-actions">
-          <StatusIndicator label="Complete" tone="success" />
-          <StatusIndicator label="Required" tone="warning" />
-        </div>
-      ),
-    },
-  ];
+  const specimens: Record<string, ReactNode> = {
+    'CMP-03': <ButtonSpecimen />,
+    'CMP-05': <TextInput label="Example title" value={title} onValueChange={setTitle} />,
+    'CMP-17': (
+      <div className="mudra-theme-actions">
+        <StatusIndicator label="Complete" tone="success" />
+        <StatusIndicator label="Required" tone="warning" />
+      </div>
+    ),
+  };
+  const entries = getCatalogEntries(preset, density).map((entry) => ({
+    ...entry,
+    specimen: specimens[entry.id],
+  }));
   return <ComponentCatalog entries={entries} />;
 }
 
@@ -65,11 +91,18 @@ function StudioSpecimen({ preset, density }: CoreSpecimenProps) {
   const [values, setValues] = useState<EditableTheme>(initial);
   const [drafts, setDrafts] = useState<ColorDrafts>(getColorDrafts(initial));
   const [message, setMessage] = useState('');
+  const hasUnsavedChanges =
+    Object.keys(initial).some(
+      (key) => initial[key as keyof EditableTheme] !== values[key as keyof EditableTheme],
+    ) ||
+    Object.entries(drafts).some(
+      ([key, draft]) => draft.toUpperCase() !== initial[key as keyof ColorDrafts],
+    );
 
   function changeColor(key: keyof ColorDrafts, value: string) {
     setDrafts((current) => ({ ...current, [key]: value }));
     // Invalid input remains visible but never reaches the token resolver.
-    if (isThemeHex(value)) setValues((current) => ({ ...current, [key]: value }));
+    if (isThemeHex(value)) setValues((current) => ({ ...current, [key]: value.toUpperCase() }));
   }
 
   function reset(theme: EditableTheme) {
@@ -83,6 +116,7 @@ function StudioSpecimen({ preset, density }: CoreSpecimenProps) {
         preset={preset}
         values={values}
         colorDrafts={drafts}
+        hasUnsavedChanges={hasUnsavedChanges}
         onChange={setValues}
         onColorChange={changeColor}
         onReset={() => reset(initial)}
@@ -114,7 +148,7 @@ export function ThemePatterns({ preset, density }: CoreSpecimenProps) {
           Theme and showcase patterns
         </Typography>
         <p>Synthetic specimens. No account settings are changed.</p>
-        <section className="mudra-specimen-panel">
+        <section className="mudra-specimen-panel" id="theme-cards">
           <Typography as="h2" role="section-title">
             CMP-34 Theme cards
           </Typography>
@@ -147,7 +181,7 @@ export function ThemePatterns({ preset, density }: CoreSpecimenProps) {
             {message}
           </p>
         </section>
-        <section className="mudra-specimen-panel">
+        <section className="mudra-specimen-panel" id="theme-studio">
           <Typography as="h2" role="section-title">
             CMP-35 Theme Studio
           </Typography>
@@ -157,7 +191,7 @@ export function ThemePatterns({ preset, density }: CoreSpecimenProps) {
           <Typography as="h2" role="section-title">
             CMP-36 Component catalog
           </Typography>
-          <CatalogSpecimen />
+          <CatalogSpecimen preset={preset} density={density} />
         </section>
       </main>
     </ThemeScope>

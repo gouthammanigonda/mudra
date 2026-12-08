@@ -17,7 +17,7 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await expect(studio.locator('.mudra-theme-preview')).toHaveAttribute('data-width', 'mobile');
       const catalog = page.getByRole('region', { name: 'Component catalog' });
       await catalog.getByRole('searchbox', { name: 'Search components' }).fill('Button');
-      await catalog.getByRole('button', { name: 'Toggle disabled' }).click();
+      await catalog.getByRole('combobox', { name: 'Button state' }).selectOption('Disabled');
       await expect(catalog.getByRole('button', { name: 'Example action' })).toBeDisabled();
       const lightCard = page.getByRole('article', { name: 'Light theme' });
       await lightCard.getByRole('button', { name: 'Customize' }).click();
@@ -46,6 +46,8 @@ test('invalid draft blocks save and preserves outer appearance', async ({ page }
   await primary.fill('#ABC');
   await expect(studio.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
   await expect(primary).toHaveValue('#ABC');
+  await studio.getByRole('button', { name: 'Edit Primary', exact: true }).click();
+  await expect(primary).toBeFocused();
   await primary.fill('#000000');
   await expect(outer).toHaveAttribute('data-theme', 'Light');
   expect(await outer.evaluate((node) => getComputedStyle(node).getPropertyValue('--primary'))).toBe(
@@ -55,11 +57,101 @@ test('invalid draft blocks save and preserves outer appearance', async ({ page }
   await expect(studio.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
 });
 
+test('contrast summary focuses the specific editable color', async ({ page }) => {
+  await page.goto(route);
+  const studio = page.getByRole('region', { name: 'Theme Studio' });
+  const text = studio.getByRole('textbox', { name: 'Text hex', exact: true });
+  const background = studio.getByRole('textbox', { name: 'Background hex', exact: true });
+  await text.fill(await background.inputValue());
+  const issue = studio
+    .locator('.mudra-theme-issue')
+    .filter({ hasText: 'Body text: text / canvas' });
+  await expect(issue).toContainText('1.00:1 (requires 4.5:1)');
+  await issue.getByRole('button', { name: 'Edit Text', exact: true }).click();
+  await expect(text).toBeFocused();
+  await issue.getByRole('button', { name: 'Edit Background' }).click();
+  await expect(background).toBeFocused();
+  await expect(studio.getByRole('button', { name: 'Save & Apply' })).toBeDisabled();
+});
+
+test('reset to base only discards unsaved changes after confirmation', async ({ page }) => {
+  await page.goto(route);
+  const studio = page.getByRole('region', { name: 'Theme Studio' });
+  const primary = studio.getByRole('textbox', { name: 'Primary hex' });
+  const original = await primary.inputValue();
+  const reset = studio.getByRole('button', { name: 'Reset to base', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Reset to base theme?' });
+  await primary.fill('#ABC');
+  await reset.click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Keep editing' }).click();
+  await expect(reset).toBeFocused();
+  await expect(primary).toHaveValue('#ABC');
+  await reset.click();
+  await dialog.getByRole('button', { name: 'Reset to base', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(primary).toHaveValue(original);
+  await expect(studio.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
+  await reset.click();
+  await expect(dialog).toBeHidden();
+});
+
 test('theme patterns remain within 320px at 200 percent text', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto(route);
   await page.getByRole('heading', { name: 'Theme and showcase patterns' }).waitFor();
   await page.addStyleTag({ content: 'html { font-size: 200%; }' });
   const outer = page.locator('.mudra-preview').first();
+  const studio = page.getByRole('region', { name: 'Theme Studio' });
+  const panels = studio.getByRole('tablist', { name: 'Theme Studio panels' });
+  await expect(studio.getByRole('tabpanel', { name: 'Controls' })).toBeVisible();
+  await expect(studio.getByRole('tabpanel', { name: 'Preview' })).toBeHidden();
+  await expect(studio.getByRole('textbox', { name: 'Primary hex' })).toBeVisible();
   expect(await outer.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  const controlsTab = panels.getByRole('tab', { name: 'Controls' });
+  await controlsTab.focus();
+  await controlsTab.press('ArrowRight');
+  const preview = studio.getByRole('tabpanel', { name: 'Preview' });
+  await expect(preview).toBeVisible();
+  await expect(studio.getByRole('textbox', { name: 'Primary hex' })).toBeHidden();
+  await preview.getByRole('tab', { name: 'Form' }).click();
+  const form = preview.getByRole('tabpanel', { name: 'Form' });
+  const title = form.getByRole('textbox', { name: 'Document title' });
+  await title.fill('Example title');
+  await controlsTab.click();
+  await panels.getByRole('tab', { name: 'Preview' }).click();
+  await expect(title).toHaveValue('Example title');
+  expect(await outer.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+});
+
+test('catalog indexes all 36 families and opens the existing interactive stories', async ({
+  page,
+}) => {
+  await page.goto(route + '&args=preset:Dark;density:Comfortable');
+  const catalog = page.getByRole('region', { name: 'Component catalog' });
+  const matching = catalog.getByRole('group', { name: 'Matching components' }).getByRole('button');
+  await expect(matching).toHaveCount(36);
+  const familyIds = (await matching.allTextContents()).map((text) => text.slice(0, 6));
+  expect(familyIds).toEqual(
+    Array.from({ length: 36 }, (_, i) => 'CMP-' + String(i + 1).padStart(2, '0')),
+  );
+  const categories = catalog.getByRole('combobox', { name: 'Category' });
+  const search = catalog.getByRole('searchbox', { name: 'Search components' });
+  await search.fill('CMP-03');
+  await catalog.getByRole('combobox', { name: 'Button variant' }).selectOption('Icon-only');
+  await catalog.getByRole('combobox', { name: 'Button size' }).selectOption('Large');
+  await catalog.getByRole('combobox', { name: 'Button state' }).selectOption('Pending');
+  const button = catalog.getByRole('button', { name: 'Working…' });
+  await expect(button).toHaveAttribute('aria-busy', 'true');
+  await expect(button).toHaveClass(/mudra-button--icon mudra-button--large/);
+  await search.clear();
+  await categories.selectOption('PDF and signing');
+  await expect(matching).toHaveCount(6);
+  await search.fill('CMP-09');
+  await expect(catalog.getByRole('status')).toHaveText('No matching components.');
+  await search.fill('CMP-32');
+  await expect(matching).toHaveCount(1);
+  await catalog.getByRole('link', { name: 'Open Mark creation specimens' }).click();
+  await expect(page.getByRole('heading', { name: 'CMP-32 Mark creation' })).toBeVisible();
+  await expect(page.locator('.mudra-preview').first()).toHaveAttribute('data-theme', 'Dark');
 });

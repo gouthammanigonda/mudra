@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Button, Select, TextInput, Typography } from '../index';
+import { Button, Link, Select, TextInput, Typography } from '../index';
 import './theme-patterns.scss';
 
 export type CatalogEntry = {
@@ -8,7 +8,8 @@ export type CatalogEntry = {
   category: string;
   variants: string;
   tokens: readonly string[];
-  specimen: ReactNode;
+  specimen?: ReactNode;
+  specimenHref?: string;
 };
 
 export function ComponentCatalog({ entries }: { entries: readonly CatalogEntry[] }) {
@@ -40,7 +41,11 @@ export function ComponentCatalog({ entries }: { entries: readonly CatalogEntry[]
         ]}
         onValueChange={setCategory}
       />
-      <div className="mudra-theme-actions">
+      <div
+        className="mudra-theme-actions mudra-catalog-results"
+        role="group"
+        aria-label="Matching components"
+      >
         {matching.map((entry) => (
           <Button
             key={entry.id}
@@ -52,12 +57,12 @@ export function ComponentCatalog({ entries }: { entries: readonly CatalogEntry[]
         ))}
       </div>
       {selected ? (
-        <div className="mudra-theme-panel">
+        <div className="mudra-theme-panel" role="group" aria-label={selected.name + ' details'}>
           <Typography as="h4" role="card-title">
             {selected.name}
           </Typography>
           <p>{selected.variants}</p>
-          <p>Primitive → semantic → component → UI</p>
+          <p>Tokens</p>
           <ul>
             {selected.tokens.map((token) => (
               <li key={token}>
@@ -66,6 +71,13 @@ export function ComponentCatalog({ entries }: { entries: readonly CatalogEntry[]
             ))}
           </ul>
           {selected.specimen}
+          {selected.specimenHref && (
+            <Link
+              href={selected.specimenHref}
+              label={'Open ' + selected.name + ' specimens'}
+              background="surface"
+            />
+          )}
         </div>
       ) : (
         <p role="status">No matching components.</p>

@@ -31,6 +31,32 @@
     min-width: 0;
   }
 
+  .mudra-catalog-results {
+    max-block-size: 16rem;
+    overflow: auto;
+    padding: var(--space-8);
+  }
+
+  .mudra-catalog-playground {
+    display: grid;
+    gap: var(--space-12);
+  }
+
+  .mudra-catalog-preview {
+    display: grid;
+    place-items: center;
+    padding: var(--space-24);
+    border: 1px solid var(--separator);
+    border-radius: var(--card-radius);
+    background: var(--canvas);
+  }
+
+  .mudra-catalog-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: var(--space-12);
+  }
+
   .mudra-theme-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
@@ -67,9 +93,21 @@
 
   .mudra-studio {
     display: grid;
+    gap: var(--space-16);
+    min-width: 0;
+  }
+
+  .mudra-studio-columns {
+    display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
     gap: var(--space-16);
+  }
+
+  .mudra-studio-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
   }
 
   .mudra-theme-preview {
@@ -91,10 +129,19 @@
   .mudra-theme-validation {
     overflow-wrap: anywhere;
   }
+
+  .mudra-theme-issue {
+    margin-block: var(--space-8);
+    border-block-start: 1px solid var(--separator);
+
+    p {
+      margin-block: var(--space-8);
+    }
+  }
 }
 
 @media (max-width: 767px) {
-  .mudra-scope .mudra-studio {
-    grid-template-columns: minmax(0, 1fr);
+  .mudra-scope .mudra-studio-actions {
+    position: static;
   }
 }

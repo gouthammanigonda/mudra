@@ -1301,6 +1301,20 @@
       "anchor": "req-026"
     },
     {
+      "id": "TASK-001",
+      "type": "task",
+      "title": "Consolidated design-system review",
+      "path": "docs/04-planning/PROJECT_STATUS.md",
+      "anchor": "task-001"
+    },
+    {
+      "id": "TEST-001",
+      "type": "test",
+      "title": "Design-system specimen and Theme Studio component review",
+      "path": "docs/04-planning/PROJECT_STATUS.md",
+      "anchor": "test-001"
+    },
+    {
       "id": "UI-001",
       "type": "screen",
       "title": "Sign in",
@@ -6302,6 +6316,46 @@
       "type": "specifies"
     },
     {
+      "from": "TASK-001",
+      "to": "DOC-012",
+      "type": "implements"
+    },
+    {
+      "from": "TASK-001",
+      "to": "DOC-014",
+      "type": "implements"
+    },
+    {
+      "from": "TASK-001",
+      "to": "TEST-001",
+      "type": "contains"
+    },
+    {
+      "from": "TASK-001",
+      "to": "UI-023",
+      "type": "relates_to"
+    },
+    {
+      "from": "TASK-001",
+      "to": "UI-024",
+      "type": "relates_to"
+    },
+    {
+      "from": "TEST-001",
+      "to": "DOC-012",
+      "type": "relates_to"
+    },
+    {
+      "from": "TEST-001",
+      "to": "REQ-023",
+      "type": "verifies"
+    },
+    {
+      "from": "TEST-001",
+      "to": "REQ-024",
+      "type": "relates_to"
+    },
+    {
       "from": "UI-001",
       "to": "REQ-001",
       "type": "relates_to"
@@ -7460,6 +7514,11 @@
       "from": "WP-0305",
       "to": "WP-0304",
       "type": "depends_on"
+    },
+    {
+      "from": "WP-0401",
+      "to": "TASK-001",
+      "type": "contains"
     },
     {
       "from": "WP-0401",
