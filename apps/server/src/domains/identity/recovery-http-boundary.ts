@@ -104,6 +104,7 @@ export function createRecoveryHttpBoundary(config: BoundaryConfig) {
           request,
           authorization.account,
           trustedIp,
+          'verification-resend',
         );
         if (result.kind === 'accepted') return respond(202, { data: { accepted: true } });
         if (result.kind === 'limited')

@@ -52,7 +52,8 @@ export function Sheet({
   onClose,
   onClosed,
   pending = false,
-}: OverlayProps) {
+  placement = 'right',
+}: OverlayProps & { placement?: 'left' | 'right' }) {
   const { portalHost } = useThemeScope();
   return (
     <Drawer
@@ -65,6 +66,7 @@ export function Sheet({
       }}
       getContainer={() => portalHost}
       className="mudra-sheet"
+      placement={placement}
       width={420}
       maskClosable={false}
       closable={!pending}

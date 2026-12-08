@@ -31,3 +31,5 @@ export {
   type ToastMessage,
 } from './feedback/Feedback';
 export { ContentState, LoadingState } from './feedback/States';
+export { WorkspaceShell } from './navigation/WorkspaceShell';
+export { ResponsiveFilters } from './display/ResponsiveFilters';
