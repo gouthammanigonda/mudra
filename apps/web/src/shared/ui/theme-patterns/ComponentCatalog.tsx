@@ -1,0 +1,64 @@
+import { useState, type ReactNode } from 'react';
+import { Button, Select, TextInput, Typography } from '../index';
+import './theme-patterns.scss';
+
+export type CatalogEntry = {
+  id: string;
+  name: string;
+  category: string;
+  variants: string;
+  tokens: readonly string[];
+  specimen: ReactNode;
+};
+
+export function ComponentCatalog({ entries }: { entries: readonly CatalogEntry[] }) {
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('all');
+  const [selectedId, setSelectedId] = useState('');
+  const categories = [...new Set(entries.map((entry) => entry.category))];
+  const matching = entries.filter((entry) => {
+    const text = (entry.id + ' ' + entry.name).toLowerCase();
+    return (category === 'all' || entry.category === category) && text.includes(query.toLowerCase().trim());
+  });
+  const selected = matching.find((entry) => entry.id === selectedId) ?? matching[0];
+
+  return (
+    <section className="mudra-theme-panel" aria-label="Component catalog">
+      <Typography as="h3" role="card-title">Component catalog</Typography>
+      <TextInput label="Search components" kind="search" value={query} onValueChange={setQuery} />
+      <Select
+        label="Category"
+        value={category}
+        options={[
+          { label: 'All categories', value: 'all' },
+          ...categories.map((name) => ({ label: name, value: name })),
+        ]}
+        onValueChange={setCategory}
+      />
+      <div className="mudra-theme-actions">
+        {matching.map((entry) => (
+          <Button
+            key={entry.id}
+            label={entry.id + ' ' + entry.name}
+            variant="secondary"
+            aria-pressed={entry.id === selected?.id}
+            onClick={() => setSelectedId(entry.id)}
+          />
+        ))}
+      </div>
+      {selected ? (
+        <div className="mudra-theme-panel">
+          <Typography as="h4" role="card-title">{selected.name}</Typography>
+          <p>{selected.variants}</p>
+          <p>Primitive → semantic → component → UI</p>
+          <ul>
+            {selected.tokens.map((token) => <li key={token}><code>{token}</code></li>)}
+          </ul>
+          {selected.specimen}
+        </div>
+      ) : (
+        <p role="status">No matching components.</p>
+      )}
+    </section>
+  );
+}
