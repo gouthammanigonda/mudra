@@ -18,8 +18,8 @@
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
-- Current global work package: WP-0402 — RA-01–04 and RT-01 integrated and combined CI passed; F-01/F-02 open.
-- Next global: Google OAuth feasibility, secure account linking and profile as prerequisites permit; no WP-0403 production implementation yet.
+- Current global work package: WP-0402 — GA-01–05 approved; guarded Google feasibility passed, mailbox/retention and controlled HTTP verification pending; F-01/F-02 open.
+- Next global: complete Google feasibility, approved authentication boundary, linking disposition, profile and identity acceptance; then sequential WP-0403 through completion.
 - Current independent frontend: design system only, WP-0401 foundation follow-up; 33/36 initial families integrated. CMP-31–33 PR #27 verified and merged (52 web unit, 227 browser passed). Next CMP-34–36 presentation-only, then consolidated component review. No product screens mounted. See AGENTS.md sections 20–22.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
@@ -743,7 +743,7 @@ Parallel email-ownership decision candidate (PROPOSED, not approved): Google ide
 Guarded Google claim feasibility [full CI](https://github.com/gouthammanigonda/mudra/actions/runs/48092621996) passed on `5cbb1f0ced8c0fe0a964205b73b5bde320097971`: 62 Vitest, 27 identity integration scripts, all seven negative claims rejected, stable subject, replay and collision passed, three OpenAPI validators, graph 246/1173, zero advisories. Pinned formatter 48092607431 also passed; normal CI checked actual source, so no formatted-source substitution needed. Remove temporary workflow; exact tested TS unchanged. No live provider or production acceptance.
 
 <a id="google-auth-contract-v01"></a>
-### Google authentication contract v0.1 — PROPOSED (GA-01–05)
+### Google authentication contract v0.1 — APPROVED (GA-01–05)
 
 Governing REQ-001–003, DOC-021 SEC-01–06, ADR-065–070, UI-001/002/003/009, F-01/F-02. PHASE-004 conditional G3; WP-0402. No new UI, schema, provider or dependency approved by this proposal. Exact owner approval required before public contract implementation. Isolated test experiments may continue.
 
@@ -762,3 +762,5 @@ GA-02 isolated mailbox-policy feasibility implemented (PROPOSED behavior only): 
 Owner requested on 2026-12-08 IST (18:15:27 UTC, conversation) to execute eligible tasks one after another, verify tests and edge cases, commit and advance without repetitive go-ahead, report completion or real blockers, and stop at WP-0403 completion. This authorizes routine implementation within approved contracts; it does not waive WP-0402 dependency/F-01/F-02, F-03 acceptance, material security/API/schema/design approvals or paid provisioning. Current PHASE-004 conditional G3; WP-0402 Google feasibility first; WP-0403 production work not yet eligible. Owner's count of four tasks plus testing resembles current identity work; explicit stopping point WP-0403 preserved, do not silently substitute a package. Independent frontend 33/36 families integrated preserved.
 
 Mailbox candidate [normal CI](https://github.com/gouthammanigonda/mudra/actions/runs/48116966806) failed only at formatting; [pinned formatter](https://github.com/gouthammanigonda/mudra/actions/runs/48116949589) passed; exact source SHA-256 dba8534d447c62a3b0dfff593024f044d14b46018f25941ae150f305fa7da8e5 independently verified. Reconciled latest main `ce261e9f07c9e8dc41ecb7cfde80f414e03983ab` including CMP-31–33; temporary formatter removed from resulting tree. Combined runtime required, GA-01–05 remain proposed and not approved by generic execution authorization. No new production code, dependency, schema or public endpoint.
+
+Owner explicitly approved Google authentication contract v0.1 GA-01–05 exactly as proposed at `f4f5e12e76c5983360074a786ea0821225c7cfdc`, 2026-12-08 IST (18:17:37 UTC, conversation). Guarded server authorization-code flow, independent verified claims, authoritative mailbox classification and restricted verification, controlled Google start/callback, minimal provider data, no implicit linking; explicit linking remains disabled until separately reviewed. Sequential execution through WP-0403 within approved scope, mandatory verification at each checkpoint; no public mount before acceptance, paid provisioning, new UI/schema/dependency or waiver of F-01/F-02/F-03. Implementation and verification pending.
