@@ -679,7 +679,9 @@ try {
   console.log(
     'Google HTTP: strict start, fixed redirects, concurrent replay and stable account passed',
   );
-  // The repeated starts reach the same durable peer quota even across a window rollover.
+  await testExplicitLink();
+
+  // Exhaust the peer quota after every sign-in assertion that needs available capacity.
   let rateLimited = false;
   for (let attempt = 0; attempt < 61; attempt++) {
     const response = await originalFetch(local + '/api/auth/google/start', {
@@ -695,7 +697,6 @@ try {
     assert.equal(response.status, 200);
   }
   assert.equal(rateLimited, true);
-  await testExplicitLink();
 } finally {
   globalThis.fetch = originalFetch;
   // Initial mail keeps its full production reservation even after the synthetic send finishes.
