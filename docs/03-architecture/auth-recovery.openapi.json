@@ -369,7 +369,7 @@
         },
         "responses": {
           "202": {
-            "description": "Accepted; delivery not guaranteed",
+            "description": "Accepted authenticated resend; refreshes the current session inactivity clock without extending absolute lifetime. Delivery not guaranteed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -477,7 +477,7 @@
             }
           }
         },
-        "description": "Strict exact path, no query or Authorization header; all responses private/no-store, no-referrer, nosniff. GET/HEAD never consume a token."
+        "description": "Strict exact path, no query or Authorization header; all responses private/no-store, no-referrer, nosniff. DOC-021 v0.2 SA-01–03: only admitted authenticated resend refreshes inactivity; rejected requests and background delivery do not. GET/HEAD never consume a token."
       }
     },
     "/verification/confirm": {

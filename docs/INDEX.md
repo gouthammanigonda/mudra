@@ -24,7 +24,7 @@
 | DOC-018 | [Data consistency contracts](03-architecture/database/CONSISTENCY_CONTRACTS.md) | v0.3 delegated reconciliation |
 | DOC-019 | [REST API contracts](03-architecture/API_CONTRACTS.md) | v0.3 delegated reconciliation |
 | DOC-020 | [Consolidated database and API validation](03-architecture/database/CONSOLIDATED_VALIDATION.md) | Approved v0.1 — Batch 05 |
-| DOC-021 | [Identity and session security](03-architecture/security/IDENTITY_AND_SESSIONS.md) | Approved v0.1 + CR-002 |
+| DOC-021 | [Identity and session security](03-architecture/security/IDENTITY_AND_SESSIONS.md) | Approved v0.2 SA-01–03 + CR-002 |
 | DOC-022 | [Document authorization and guest access](03-architecture/security/DOCUMENT_AUTHORIZATION.md) | Approved v0.1 — Batch 02 |
 | DOC-023 | [Private storage and data protection](03-architecture/security/PRIVATE_STORAGE.md) | Approved v0.1 — Batch 03 |
 | DOC-024 | [Threat model and operation security matrix](03-architecture/security/THREAT_MODEL.md) | Approved v0.1 — Batch 04 |

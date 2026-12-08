@@ -4,6 +4,7 @@ import type { createRecoveryAdmission } from './recovery-admission.js';
 import type { createRecoveryBridge } from './recovery-bridge.js';
 import type { createAccountCsrf } from './account-csrf.js';
 import type { createRecoveryDelivery } from './recovery-delivery.js';
+import { checkSessionActivity } from './session-activity.js';
 
 type Result =
   | { kind: 'accepted' }
@@ -102,6 +103,7 @@ export function createRecoveryRequest(config: RequestConfig) {
       request: Request,
       account: { userId: string; email: string; sessionId: string },
       trustedIp: string,
+      activity?: 'verification-resend',
     ): Promise<Result> {
       if (stopping || !config.csrf) return { kind: 'unavailable' };
       try {
@@ -117,8 +119,16 @@ export function createRecoveryRequest(config: RequestConfig) {
           if (value) headers.set(name, value);
         }
         const proof = new Request(request.url, { method: 'POST', headers });
+        // SA-01–03: only the explicit HTTP resend may touch the clock. Reserve a
+        // slot synchronously before starting the DB check; shutdown drains it too.
+        const admitted = Promise.resolve().then(() =>
+          activity === 'verification-resend'
+            ? checkSessionActivity(config.database, account, true)
+            : true,
+        );
         schedule(async (deadline) => {
           try {
+            if (!(await admitted)) return;
             const current = await csrf.authorize(proof);
             if (
               current.kind !== 'authorized' ||
@@ -140,7 +150,9 @@ export function createRecoveryRequest(config: RequestConfig) {
             /* fail closed; no sensitive output */
           }
         });
-        return { kind: 'accepted' };
+        // A revoked/expired session cannot revive while waiting for admission.
+        // A reservation admitted before shutdown is owned by the drain.
+        return (await admitted) ? { kind: 'accepted' } : { kind: 'unavailable' };
       } catch {
         return { kind: 'unavailable' };
       }
