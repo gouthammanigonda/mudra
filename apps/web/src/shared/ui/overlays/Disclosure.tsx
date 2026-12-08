@@ -4,10 +4,11 @@ import { Button } from '../Button';
 type DisclosureProps = {
   label: string;
   children: (close: () => void) => ReactNode;
+  avatarInitials?: string | undefined;
 };
 
 /** Disclosure with normal button/tab semantics, not an ARIA application menu. */
-function Disclosure({ label, children }: DisclosureProps) {
+function Disclosure({ label, children, avatarInitials }: DisclosureProps) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -46,14 +47,28 @@ function Disclosure({ label, children }: DisclosureProps) {
         }
       }}
     >
-      <Button
-        ref={trigger}
-        label={label}
-        variant="secondary"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen((value) => !value)}
-      />
+      {avatarInitials ? (
+        <button
+          ref={trigger}
+          type="button"
+          className="mudra-avatar"
+          aria-label={label + ' ' + avatarInitials}
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen((value) => !value)}
+        >
+          {avatarInitials}
+        </button>
+      ) : (
+        <Button
+          ref={trigger}
+          label={label}
+          variant="secondary"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen((value) => !value)}
+        />
+      )}
       <div id={id} className="mudra-disclosure-panel" hidden={!open}>
         {open && children(close)}
       </div>
@@ -72,15 +87,17 @@ export type OverflowAction = {
 export function OverflowMenu({
   label = 'More actions',
   actions,
+  avatarInitials,
 }: {
   label?: string;
   actions: readonly OverflowAction[];
+  avatarInitials?: string;
 }) {
   if (new Set(actions.map((action) => action.id)).size !== actions.length) {
     throw new Error('Overflow actions require unique identifiers');
   }
   return (
-    <Disclosure label={label}>
+    <Disclosure label={label} avatarInitials={avatarInitials}>
       {(close) =>
         actions.map((action) => (
           <Button

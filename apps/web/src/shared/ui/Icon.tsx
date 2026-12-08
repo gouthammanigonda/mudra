@@ -13,6 +13,7 @@ const paths = {
   grid: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   settings:
     'M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5.6 5.6l2 2 M16.4 16.4l2 2 M16.4 7.6l2-2 M5.6 18.4l2-2 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+  menu: 'M3 6h18M3 12h18M3 18h18',
   external: 'M13 4h7v7 M20 4l-9 9 M10 4H4v16h16v-6',
 } as const;
 

@@ -6,6 +6,7 @@
 @use './display/list';
 @use './overlays/overlays';
 @use './feedback/feedback';
+@use './navigation/workspace';
 
 .mudra-scope {
   .mudra-type {

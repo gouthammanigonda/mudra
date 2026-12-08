@@ -12,10 +12,11 @@ type Props = {
   items: readonly NavigationItem[];
   activeId?: string;
   collapsed?: boolean;
+  onNavigate?: (id: string) => void;
 };
 
 /** Native link semantics; route matching and shell ownership stay with the application. */
-export function NavigationList({ label, items, activeId, collapsed = false }: Props) {
+export function NavigationList({ label, items, activeId, collapsed = false, onNavigate }: Props) {
   if (!label.trim() || new Set(items.map((item) => item.id)).size !== items.length) {
     throw new Error('Navigation requires a label and unique item IDs');
   }
@@ -25,6 +26,7 @@ export function NavigationList({ label, items, activeId, collapsed = false }: Pr
         <a
           key={item.id}
           href={item.href}
+          onClick={() => onNavigate?.(item.id)}
           title={collapsed ? item.label : undefined}
           aria-current={activeId === item.id ? 'page' : undefined}
         >
