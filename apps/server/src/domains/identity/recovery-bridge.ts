@@ -208,7 +208,136 @@ export function createRecoveryBridge(config: RecoveryConfig) {
     );
   }
 
+  // Internal RA-01–03 credential mutation; caller has already checked origin,
+  // CSRF and admission. Recheck the exact active session under the shared guard.
+  async function changePassword(
+    identity: { userId: string; sessionId: string },
+    cookie: string,
+    currentPassword: string,
+    newPassword: string,
+  ): Promise<
+    | { kind: 'changed'; cookie: string }
+    | { kind: 'unauthenticated' | 'ineligible' | 'invalid-credentials' }
+  > {
+    if (
+      !cookie ||
+      currentPassword.length < 1 ||
+      currentPassword.length > 128 ||
+      newPassword.length < 12 ||
+      newPassword.length > 128
+    ) {
+      throw new Error('Invalid credential mutation input');
+    }
+    return locked(identity.userId, (connection, db) =>
+      atomic(connection, async () => {
+        const scope = [identity.sessionId, identity.sessionId, identity.userId, identity.userId];
+        const exact = 'id = ? AND BINARY id = BINARY ? AND userId = ? AND BINARY userId = BINARY ?';
+        const [held] = await connection.execute<RowDataPacket[]>(
+          `SELECT id FROM session WHERE ${exact} FOR UPDATE`,
+          scope,
+        );
+        if (held.length !== 1) return { kind: 'unauthenticated' };
+        const [active] = await connection.execute<RowDataPacket[]>(
+          `SELECT id FROM session WHERE ${exact}
+           AND expiresAt > CURRENT_TIMESTAMP(3)
+           AND createdAt > CURRENT_TIMESTAMP(3) - INTERVAL 7 DAY
+           AND updatedAt > CURRENT_TIMESTAMP(3) - INTERVAL 24 HOUR
+           AND updatedAt BETWEEN createdAt AND CURRENT_TIMESTAMP(3)
+           FOR UPDATE`,
+          scope,
+        );
+        if (active.length !== 1) return { kind: 'unauthenticated' };
+        const auth = makeAuth(db);
+        const readSession = async (sessionCookie: string) => {
+          const response = await auth.handler(
+            new Request(config.origin + '/api/auth/get-session', {
+              headers: { cookie: sessionCookie },
+            }),
+          );
+          if (!response.ok) throw new Error('Credential session resolution unavailable');
+          return response.json();
+        };
+        const current = await readSession(cookie);
+        if (
+          current?.session?.id !== identity.sessionId ||
+          current?.session?.userId !== identity.userId ||
+          current?.user?.id !== identity.userId
+        ) {
+          return { kind: 'unauthenticated' };
+        }
+        if (!(await account(connection, identity.userId)).verified) return { kind: 'ineligible' };
+        const [credentials] = await connection.execute<RowDataPacket[]>(
+          `SELECT id FROM account WHERE userId = ? AND BINARY userId = BINARY ?
+           AND BINARY providerId = BINARY 'credential' AND password IS NOT NULL FOR UPDATE`,
+          [identity.userId, identity.userId],
+        );
+        if (credentials.length !== 1) return { kind: 'ineligible' };
+        // Recheck idle/absolute deadline after any account-row lock wait.
+        const [stillActive] = await connection.execute<RowDataPacket[]>(
+          `SELECT id FROM session WHERE ${exact}
+           AND expiresAt > CURRENT_TIMESTAMP(3)
+           AND createdAt > CURRENT_TIMESTAMP(3) - INTERVAL 7 DAY
+           AND updatedAt > CURRENT_TIMESTAMP(3) - INTERVAL 24 HOUR
+           AND updatedAt BETWEEN createdAt AND CURRENT_TIMESTAMP(3)
+           FOR UPDATE`,
+          scope,
+        );
+        if (stillActive.length !== 1) return { kind: 'unauthenticated' };
+        const result = await post(
+          auth,
+          'change-password',
+          { currentPassword, newPassword, revokeOtherSessions: true },
+          cookie,
+        );
+        if (!result.ok) {
+          // Only a recognized credential rejection may escape as a normal denial.
+          const failure = await result.json();
+          if (
+            (result.status === 400 || result.status === 401) &&
+            failure?.code === 'INVALID_PASSWORD'
+          ) {
+            return { kind: 'invalid-credentials' };
+          }
+          throw new Error('Credential mutation unavailable');
+        }
+        const cookies = result.headers.getSetCookie();
+        const replacements = cookies.filter((value) =>
+          value.startsWith('__Secure-better-auth.session_token='),
+        );
+        if (replacements.length !== 1) throw new Error('Missing replacement session');
+        const replacement = replacements[0]!;
+        if (
+          !/;\\s*Secure(?:;|$)/i.test(replacement) ||
+          !/;\\s*HttpOnly(?:;|$)/i.test(replacement) ||
+          !/;\\s*SameSite=Lax(?:;|$)/i.test(replacement) ||
+          !/;\\s*Path=\\/(?:;|$)/i.test(replacement) ||
+          /;\\s*Domain=/i.test(replacement)
+        ) {
+          throw new Error('Invalid replacement cookie attributes');
+        }
+        const next = await readSession(replacement.split(';')[0]!);
+        if (
+          !next?.session?.id ||
+          next.session.id === identity.sessionId ||
+          next.session.userId !== identity.userId ||
+          next.user?.id !== identity.userId
+        ) {
+          throw new Error('Replacement identity unavailable');
+        }
+        const [sessions] = await connection.execute<RowDataPacket[]>(
+          'SELECT id FROM session WHERE userId = ? AND BINARY userId = BINARY ? FOR UPDATE',
+          [identity.userId, identity.userId],
+        );
+        if (sessions.length !== 1 || sessions[0]?.id !== next.session.id) {
+          throw new Error('Credential session rotation incomplete');
+        }
+        return { kind: 'changed', cookie: replacement };
+      }),
+    );
+  }
+
   return {
+    changePassword,
     // Returned token is internal delivery material, never a browser response or log field.
     async issue(
       userId: string,
