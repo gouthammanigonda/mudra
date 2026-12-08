@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
-import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto';
+import { createHash, createHmac, generateKeyPairSync, randomBytes, sign } from 'node:crypto';
 import { once } from 'node:events';
 import { createIdentity } from '../../src/domains/identity/identity.js';
+import { createRecoveryBridge } from '../../src/domains/identity/recovery-bridge.js';
 import { createPool as createLockPool } from 'mysql2';
 import { createPool, type RowDataPacket } from 'mysql2/promise';
 import { createApp } from '../../src/app/createApp.js';
@@ -106,7 +107,14 @@ async function accountRows(email: string) {
   return rows;
 }
 
-let exchange: { code: string; challenge: string; token: string } | undefined;
+let exchange:
+  | {
+      code: string;
+      challenge: string;
+      token: string;
+      beforeReply?: () => Promise<void>;
+    }
+  | undefined;
 let exchangeCount = 0;
 const originalFetch = globalThis.fetch;
 // Allow only the synthetic token and key endpoints; never reach the real provider.
@@ -125,9 +133,10 @@ globalThis.fetch = async (input, init) => {
   const verifier = form.get('code_verifier');
   assert.ok(verifier);
   assert.equal(createHash('sha256').update(verifier).digest('base64url'), exchange.challenge);
-  const token = exchange.token;
+  const { token, beforeReply } = exchange;
   exchange = undefined;
   exchangeCount++;
+  await beforeReply?.();
   return Response.json({
     id_token: token,
     access_token: 'synthetic-access-only',
@@ -205,6 +214,283 @@ async function complete(token: string, repeatConcurrently = false) {
     params,
     cookies,
   };
+}
+
+const linkOkay = origin + '/settings/profile?google=linked';
+const linkDenied = origin + '/settings/profile?google=failed';
+const cookiePair = (cookie: string) => cookie.split(';')[0]!;
+const sessionCookie = (response: Response) =>
+  response.headers
+    .getSetCookie()
+    .find((value) => value.startsWith('__Secure-better-auth.session_token='));
+
+async function browserSession(cookie: string) {
+  const response = await originalFetch(local + '/api/auth/get-session', {
+    headers: { cookie, 'x-mudra-csrf': 'bootstrap' },
+  });
+  assert.equal(response.status, 200);
+  return (await response.json()).data;
+}
+
+async function linkAccount(label: string, verified = true) {
+  const email = 'google-link-' + label + '@example.invalid';
+  const signup = await post('sign-up/email', { email, name: 'Link ' + label, password });
+  assert.equal(signup.status, 200);
+  const cookie = cookiePair(sessionCookie(signup)!);
+  if (verified) await database.execute('UPDATE `user` SET emailVerified=1 WHERE email=?', [email]);
+  const account = await browserSession(cookie);
+  assert.ok(account);
+  return { cookie, email, id: account.user.id as string };
+}
+
+async function linkStart(cookie: string, body: object = { currentPassword: password }) {
+  const session = await browserSession(cookie);
+  assert.ok(session);
+  return originalFetch(local + '/api/auth/google/link/start', {
+    method: 'POST',
+    headers: { ...startHeaders, cookie, 'x-mudra-csrf': session.csrfToken },
+    body: JSON.stringify(body),
+  });
+}
+
+async function pendingLink(cookie: string) {
+  const response = await linkStart(cookie);
+  assert.equal(response.status, 200, 'Explicit linking must use the server-only password API');
+  const stateCookie = response.headers.getSetCookie();
+  assert.equal(stateCookie.length, 1);
+  assert.match(stateCookie[0]!, /^__Secure-better-auth[.]link_state=/);
+  const body = await response.json();
+  assert.deepEqual(Object.keys(body.data), ['authorizationUrl']);
+  const url = new URL(body.data.authorizationUrl);
+  const state = url.searchParams.get('state');
+  const challenge = url.searchParams.get('code_challenge');
+  assert.ok(state && challenge);
+  const code = randomBytes(24).toString('hex');
+  const cookies = cookiePair(stateCookie[0]!);
+  const params = new URLSearchParams({ state, code });
+  return { cookies, params, challenge, code, state };
+}
+
+async function verifyLink(
+  pending: Awaited<ReturnType<typeof pendingLink>>,
+  cookie: string,
+  token: string,
+  beforeReply?: () => Promise<void>,
+) {
+  const prior = exchangeCount;
+  exchange = {
+    code: pending.code,
+    challenge: pending.challenge,
+    token,
+    ...(beforeReply ? { beforeReply } : {}),
+  };
+  const response = await callbackRequest(pending.params, cookie + '; ' + pending.cookies);
+  assert.equal(exchangeCount, prior + 1);
+  assert.equal(exchange, undefined);
+  assert.equal(response.status, 303);
+  return response;
+}
+
+async function assertRotationRollback() {
+  const owner = await linkAccount('rollback');
+  const second = await post('sign-in/email', { email: owner.email, password });
+  const otherCookie = cookiePair(sessionCookie(second)!);
+  const started = await pendingLink(owner.cookie);
+  const [sessions] = await database.execute<RowDataPacket[]>(
+    'SELECT id FROM session WHERE userId = ? ORDER BY createdAt DESC',
+    [owner.id],
+  );
+  const blocker = await database.getConnection();
+  let pending: Promise<Response> | undefined;
+  try {
+    await blocker.beginTransaction();
+    await blocker.execute('SELECT id FROM session WHERE id = ? FOR UPDATE', [sessions[0]?.id]);
+    pending = verifyLink(
+      started,
+      owner.cookie,
+      idToken('synthetic-link-rollback', owner.email, {}),
+    );
+    const scope = createHash('sha256')
+      .update('mudra-google-state:' + started.state)
+      .digest('hex');
+    let killed = false;
+    for (let attempt = 0; attempt < 150; attempt++) {
+      const [locked] = await database.execute<RowDataPacket[]>('SELECT IS_USED_LOCK(?) AS owner', [
+        scope,
+      ]);
+      const connectionId = Number(locked[0]?.owner);
+      const [queries] = await database.query<RowDataPacket[]>('SHOW FULL PROCESSLIST');
+      const operation = queries.find((row) => Number(row.Id) === connectionId)?.Info;
+      if (
+        Number.isSafeInteger(connectionId) &&
+        connectionId > 0 &&
+        typeof operation === 'string' &&
+        /delete from [`" ]*session/i.test(operation)
+      ) {
+        // At this point the credential insert happened in the same transaction as rotation.
+        await database.query('KILL CONNECTION ' + connectionId);
+        killed = true;
+        break;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    assert.equal(killed, true, 'Expected the callback to wait on its session revocation');
+  } finally {
+    await blocker.rollback();
+    blocker.release();
+  }
+  assert.equal((await pending)?.headers.get('location'), linkDenied);
+  assert.equal((await accountRows(owner.email)).length, 1);
+  assert.ok(await browserSession(owner.cookie));
+  assert.ok(await browserSession(otherCookie));
+  assert.equal(
+    (await callbackRequest(started.params, owner.cookie + '; ' + started.cookies)).headers.get(
+      'location',
+    ),
+    linkDenied,
+  );
+}
+
+async function testExplicitLink() {
+  const owner = await linkAccount('owner');
+  const other = await linkAccount('other');
+  const unverified = await linkAccount('unverified', false);
+  const second = await post('sign-in/email', { email: owner.email, password });
+  const secondCookie = cookiePair(sessionCookie(second)!);
+  assert.equal((await linkStart(unverified.cookie)).status, 403);
+  assert.equal((await linkStart(owner.cookie, { currentPassword: 'wrong password' })).status, 401);
+  assert.equal(
+    (await linkStart(owner.cookie, { currentPassword: password, provider: 'google' })).status,
+    400,
+  );
+  const started = await pendingLink(owner.cookie);
+  const before = exchangeCount;
+  assert.equal(
+    (await callbackRequest(started.params, started.cookies)).headers.get('location'),
+    linkDenied,
+  );
+  assert.equal(
+    (await callbackRequest(started.params, secondCookie + '; ' + started.cookies)).headers.get(
+      'location',
+    ),
+    linkDenied,
+  );
+  assert.equal(
+    (await callbackRequest(started.params, other.cookie + '; ' + started.cookies)).headers.get(
+      'location',
+    ),
+    linkDenied,
+  );
+  assert.equal(exchangeCount, before);
+
+  const linkedSubject = 'synthetic-explicit-link-owner';
+  const token = idToken(linkedSubject, owner.email, {});
+  const success = await verifyLink(started, owner.cookie, token);
+  assert.equal(success.headers.get('location'), linkOkay);
+  const issued = success.headers.getSetCookie();
+  assert.equal(issued.length, 1);
+  const current = cookiePair(sessionCookie(success)!);
+  assert.ok((await browserSession(current))?.user.id === owner.id);
+  assert.equal(await browserSession(owner.cookie), null);
+  assert.equal(await browserSession(secondCookie), null);
+  assert.ok(await browserSession(other.cookie));
+
+  const accounts = await accountRows(owner.email);
+  const saved = accounts.find((row) => row.providerId === 'google');
+  assert.equal(accounts.length, 2);
+  assert.equal(saved?.id, owner.id);
+  assert.equal(saved?.accountId, linkedSubject);
+  assert.equal(saved?.name, 'Link owner');
+  for (const field of [
+    'accessToken',
+    'refreshToken',
+    'idToken',
+    'accessTokenExpiresAt',
+    'refreshTokenExpiresAt',
+  ])
+    assert.equal(saved?.[field], null);
+  const repeat = await callbackRequest(started.params, current + '; ' + started.cookies);
+  assert.equal(repeat.headers.get('location'), linkDenied);
+  assert.equal(exchangeCount, before + 1);
+
+  // The first response may be lost. A new explicitly authorized attempt returns idempotent success.
+  const retry = await verifyLink(await pendingLink(current), current, token);
+  assert.equal(retry.headers.get('location'), linkOkay);
+  assert.equal(retry.headers.getSetCookie().length, 0);
+  assert.ok(await browserSession(current));
+  assert.deepEqual(await accountRows(owner.email), accounts);
+
+  const collision = await verifyLink(
+    await pendingLink(other.cookie),
+    other.cookie,
+    idToken(linkedSubject, other.email, {}),
+  );
+  assert.equal(collision.headers.get('location'), linkDenied);
+  assert.equal((await accountRows(other.email)).length, 1);
+  const mismatch = await verifyLink(
+    await pendingLink(other.cookie),
+    other.cookie,
+    idToken('synthetic-link-mismatch', owner.email, {}),
+  );
+  assert.equal(mismatch.headers.get('location'), linkDenied);
+
+  const expired = await pendingLink(other.cookie);
+  const key = createHmac('sha256', gateKey)
+    .update(JSON.stringify(['state', expired.state]))
+    .digest('hex');
+  await database.execute(
+    'UPDATE verification SET expiresAt=CURRENT_TIMESTAMP(3) - INTERVAL 1 SECOND WHERE identifier=?',
+    ['mudra:google-link:' + key],
+  );
+  const beforeExpiry = exchangeCount;
+  assert.equal(
+    (await callbackRequest(expired.params, other.cookie + '; ' + expired.cookies)).headers.get(
+      'location',
+    ),
+    linkDenied,
+  );
+  assert.equal(exchangeCount, beforeExpiry);
+
+  const changed = await linkAccount('reset');
+  const bridge = createRecoveryBridge({ database, locks, origin, secret, gateKey });
+  const reset = await bridge.issue(changed.id, 'RESET_PASSWORD');
+  assert.ok(reset);
+  const raced = await verifyLink(
+    await pendingLink(changed.cookie),
+    changed.cookie,
+    idToken('synthetic-link-reset', changed.email, {}),
+    async () => {
+      assert.equal(
+        await bridge.reset(changed.id, reset, 'Synthetic-new-link-reset-password'),
+        true,
+      );
+    },
+  );
+  assert.equal(raced.headers.get('location'), linkDenied);
+  assert.equal((await accountRows(changed.email)).length, 1);
+  assert.equal(await browserSession(changed.cookie), null);
+  const cancelled = await pendingLink(other.cookie);
+  const cancelParams = new URLSearchParams({ state: cancelled.state, error: 'access_denied' });
+  assert.equal(
+    (await callbackRequest(cancelParams, other.cookie + '; ' + cancelled.cookies)).headers.get(
+      'location',
+    ),
+    linkDenied,
+  );
+  await assertRotationRollback();
+
+  const limited = await linkAccount('quota');
+  for (let attempt = 0; attempt < 5; attempt++)
+    assert.equal(
+      (await linkStart(limited.cookie, { currentPassword: 'Wrong password' })).status,
+      401,
+    );
+  const denial = await linkStart(limited.cookie);
+  assert.equal(denial.status, 429);
+  assert.ok(Number(denial.headers.get('retry-after')) > 0);
+  console.log(
+    'Google link: password proof, rotation, rollback, collisions, expiry, reset race, quota and idempotent retry passed',
+  );
 }
 
 try {
@@ -404,6 +690,7 @@ try {
     assert.equal(response.status, 200);
   }
   assert.equal(rateLimited, true);
+  await testExplicitLink();
 } finally {
   globalThis.fetch = originalFetch;
   // Initial mail keeps its full production reservation even after the synthetic send finishes.

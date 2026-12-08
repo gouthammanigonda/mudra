@@ -8,6 +8,7 @@ import {
   googleCallbackPath,
   googleCallbackMaxBytes,
   googleStartPath,
+  googleLinkStartPath,
   type createGoogleHttpBoundary,
 } from './google-http-boundary.js';
 
@@ -75,7 +76,9 @@ export function createIdentityRouter(
 ) {
   const corePaths = new Set(baseCorePaths);
   if (allowPasswordChange) corePaths.add('/api/auth/change-password');
-  const googlePaths = new Set(google ? [googleStartPath, googleCallbackPath] : []);
+  const googlePaths = new Set(
+    google ? [googleStartPath, googleLinkStartPath, googleCallbackPath] : [],
+  );
   const handles = (path: string) =>
     corePaths.has(path) ||
     recoveryPaths.has(path) ||

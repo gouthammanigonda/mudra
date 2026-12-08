@@ -47,6 +47,7 @@ export function googleProvider(
   origin: string,
   credentials: GoogleCredentials,
   lockAccounts?: () => Promise<void>,
+  checkLink?: (identity: { subject: string; email: string; ownerId?: string }) => Promise<boolean>,
 ): GoogleOptions {
   const { clientId, clientSecret } = credentials;
   if (
@@ -78,7 +79,7 @@ export function googleProvider(
       await lockAccounts?.();
       // A provider subject must not silently change or rebind the local mailbox.
       const [owners] = await database.execute<RowDataPacket[]>(
-        "SELECT u.email, u.emailVerified, a.accountId FROM account a JOIN `user` u ON u.id=a.userId WHERE a.providerId='google' AND a.accountId=?",
+        "SELECT u.id, u.email, u.emailVerified, a.accountId FROM account a JOIN `user` u ON u.id=a.userId WHERE a.providerId='google' AND a.accountId=?",
         [sub],
       );
       if (
@@ -87,13 +88,26 @@ export function googleProvider(
           (owners[0]?.accountId !== sub || owners[0]?.email !== normalizedEmail))
       )
         return null;
+      if (
+        checkLink &&
+        !(await checkLink({
+          subject: sub,
+          email: normalizedEmail,
+          ...(typeof owners[0]?.id === 'string' ? { ownerId: owners[0].id } : {}),
+        }))
+      )
+        return null;
       const domain = normalizedEmail.slice(normalizedEmail.lastIndexOf('@') + 1);
       const authoritative = domain === 'gmail.com' || hd?.toLowerCase() === domain;
       return {
         user: {
           email: normalizedEmail,
           name,
-          emailVerified: owners.length === 1 ? Boolean(owners[0]?.emailVerified) : authoritative,
+          emailVerified: checkLink
+            ? true
+            : owners.length === 1
+              ? Boolean(owners[0]?.emailVerified)
+              : authoritative,
         },
         data: {
           ...profile.data,

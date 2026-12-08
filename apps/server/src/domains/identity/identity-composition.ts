@@ -18,6 +18,7 @@ import { createCoreHttpBoundary } from './core-http-boundary.js';
 import { createRecoveryHttpBoundary } from './recovery-http-boundary.js';
 import { createIdentityRouter } from './http-router.js';
 import { createGoogleHttpBoundary } from './google-http-boundary.js';
+import { createGoogleLink } from './google-link.js';
 import type { GoogleCredentials } from './google-provider.js';
 import { withPinnedIdentityConnection } from './pinned-identity-connection.js';
 
@@ -139,6 +140,13 @@ export function createIdentityComposition(config: Config) {
       csrf,
       limiter,
       signupVerification,
+      link: createGoogleLink({
+        identity: { ...identityConfig, google: config.google },
+        locks: config.locks,
+        proofKey: config.gateKey,
+        csrf,
+        limiter,
+      }),
       callback: (request, state) =>
         withPinnedIdentityConnection(config.locks, async ({ db, connection, lock }) => {
           // State is read and deleted by the library in separate queries.
