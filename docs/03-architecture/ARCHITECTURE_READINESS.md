@@ -207,3 +207,7 @@ Owner explicitly approved RT-01 reset-link invalidation v0.1 exactly as proposed
 ## Approved Google authentication contract v0.1 — GA-01–05
 
 Owner explicitly approved Google authentication contract v0.1 GA-01–05 exactly as proposed at `f4f5e12e76c5983360074a786ea0821225c7cfdc`, 2026-12-08 IST (18:17:37 UTC, conversation). Guarded server authorization-code flow, independent verified claims, authoritative mailbox classification and restricted verification, controlled Google start/callback, minimal provider data, no implicit linking; explicit linking remains disabled until separately reviewed. Sequential execution through WP-0403 within approved scope, mandatory verification at each checkpoint; no public mount before acceptance, paid provisioning, new UI/schema/dependency or waiver of F-01/F-02/F-03. Implementation and verification pending. [Exact approved contract](../04-planning/PROJECT_STATUS.md#google-auth-contract-v01).
+
+## WP-0402 Google sign-in checkpoint — 2026-12-09 IST
+
+Owner-approved GA-01–04 verified in [combined CI #232](https://github.com/gouthammanigonda/mudra/actions/runs/48136339416) and integrated as PR #26. The isolated Express/MySQL tests use synthetic provider and email responses. The GA-03 OpenAPI passed independent validation. Explicit Google linking disposition, exact profile contract, live provider and end-to-end browser acceptance remain open. See the [exact evidence and approval checklist](../04-planning/PROJECT_STATUS.md#wp-0402-google-http-checkpoint). F-01/F-02 remain mandatory.
