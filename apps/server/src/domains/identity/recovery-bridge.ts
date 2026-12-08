@@ -91,7 +91,7 @@ export function createRecoveryBridge(config: RecoveryConfig) {
     work: (connection: TokenGateConnection, db: Kysely<Record<string, never>>) => Promise<T>,
   ): Promise<T> {
     return withPinnedIdentityConnection(config.locks, async ({ connection, db, lock }) => {
-      await lock('mudra-identity-recovery:' + userId);
+      await lock('mudra-identity-recovery:' + userId, 'Recovery operation busy');
       return work(connection, db);
     });
   }

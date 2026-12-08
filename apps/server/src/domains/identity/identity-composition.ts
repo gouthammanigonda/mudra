@@ -136,6 +136,7 @@ export function createIdentityComposition(config: Config) {
       auth,
       csrf,
       limiter,
+      signupVerification,
       callback: (request, state) =>
         withPinnedIdentityConnection(config.locks, async ({ db, connection, lock }) => {
           // State is read and deleted by the library in separate queries.

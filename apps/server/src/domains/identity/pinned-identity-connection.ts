@@ -8,7 +8,7 @@ export async function withPinnedIdentityConnection<T>(
   work: (scope: {
     connection: ReturnType<PoolConnection['promise']>;
     db: Kysely<Record<string, never>>;
-    lock: (scope: string) => Promise<void>;
+    lock: (scope: string, busyMessage?: string) => Promise<void>;
   }) => Promise<T>,
 ): Promise<T> {
   const raw = await new Promise<PoolConnection>((resolve, reject) => {
@@ -39,13 +39,13 @@ export async function withPinnedIdentityConnection<T>(
     return await work({
       connection,
       db,
-      async lock(scope) {
+      async lock(scope, busyMessage = 'Identity operation busy') {
         const name = createHash('sha256').update(scope).digest('hex');
         const [rows] = await connection.execute<RowDataPacket[]>(
           'SELECT GET_LOCK(?, 5) AS acquired',
           [name],
         );
-        if (Number(rows[0]?.acquired) !== 1) throw new Error('Identity operation busy');
+        if (Number(rows[0]?.acquired) !== 1) throw new Error(busyMessage);
       },
     });
   } finally {

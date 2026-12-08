@@ -7,7 +7,7 @@ import { createPool, type RowDataPacket } from 'mysql2/promise';
 import { createApp } from '../../src/app/createApp.js';
 import { createIdentityComposition } from '../../src/domains/identity/identity-composition.js';
 import { loadConfig } from '../../src/app/config.js';
-import { createRecoveryBridge } from '../../src/domains/identity/recovery-bridge.js';
+import type { RecoveryMail } from '../../src/domains/identity/recovery-delivery.js';
 
 const config = loadConfig();
 assert.equal(process.env.CI, 'true');
@@ -29,7 +29,7 @@ const clientId = 'synthetic-claims.apps.googleusercontent.com';
 const password = 'Synthetic-only-collision-password-123';
 const secret = randomBytes(32).toString('hex');
 const gateKey = randomBytes(32);
-const bridge = createRecoveryBridge({ database, locks, origin, secret, gateKey });
+const mails: RecoveryMail[] = [];
 
 // Re-run the existing proof through the application identity configuration.
 const auth = createIdentity({
@@ -46,7 +46,10 @@ const identity = createIdentityComposition({
   gateKey,
   rateKey: randomBytes(32),
   csrfKey: randomBytes(32),
-  transport: async () => 'accepted',
+  transport: async (mail) => {
+    mails.push(mail);
+    return 'accepted';
+  },
   google: { clientId, clientSecret: 'synthetic-claims-only' },
 });
 const server = createApp(async () => {}, identity.router).listen(0, '127.0.0.1');
@@ -320,11 +323,24 @@ try {
   assert.equal(newHostedClaim.location, origin + '/verify-email');
   assert.deepEqual(await accountRows(externalEmail), restrictedRows);
 
-  const userId = restrictedRows[0]?.id as string;
-  const verification = await bridge.issue(userId, 'VERIFY_EMAIL', restricted.sessionCookie);
+  for (let wait = 0; wait < 200 && mails.length === 0; wait++)
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.deepEqual(
+    mails.map((mail) => mail.to),
+    [externalEmail],
+  );
+  const link = mails[0]?.text.split('\n\n')[1];
+  assert.ok(link);
+  const verification = new URLSearchParams(new URL(link).hash.slice(1)).get('token');
   assert.ok(verification);
-  assert.equal(await bridge.verify(userId, verification), true);
-  assert.equal(await bridge.verify(userId, verification), false);
+  const confirm = () =>
+    originalFetch(local + '/api/auth/verification/confirm', {
+      method: 'POST',
+      headers: startHeaders,
+      body: JSON.stringify({ token: verification }),
+    });
+  assert.equal((await confirm()).status, 200);
+  assert.equal((await confirm()).status, 422);
   assert.equal(Boolean((await accountRows(externalEmail))[0]?.emailVerified), true);
   const verifiedAgain = await complete(externalToken);
   assert.equal(verifiedAgain.authenticated, true);

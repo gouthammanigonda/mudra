@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { createAccountCsrf } from './account-csrf.js';
 import type { createIdentity } from './identity.js';
 import type { createRateLimiter } from './rate-limit.js';
+import type { createSignupVerification } from './signup-verification.js';
 
 export const googleStartPath = '/api/auth/google/start';
 export const googleCallbackPath = '/api/auth/callback/google';
@@ -13,6 +14,8 @@ const stateName = '__Secure-better-auth.state';
 const sessionName = '__Secure-better-auth.session_token';
 const googleAuthorization = 'https://accounts.google.com/o/oauth2/v2/auth';
 const failurePath = '/sign-in?error=google_sign_in_failed';
+const dashboardPath = '/dashboard';
+const verificationPath = '/verify-email';
 const signedValue = /^[A-Za-z0-9._~%=-]+$/;
 const callbackMetadata = new Set([
   'scope',
@@ -33,6 +36,7 @@ interface Config {
   csrf: Pick<ReturnType<typeof createAccountCsrf>, 'inspect'>;
   limiter: Pick<ReturnType<typeof createRateLimiter>, 'consume'>;
   callback: (request: Request, state: string) => Promise<Response>;
+  signupVerification: ReturnType<typeof createSignupVerification>;
 }
 
 function safeCookie(cookie: string, name: string, clear = false): string | undefined {
@@ -172,10 +176,12 @@ export function createGoogleHttpBoundary(config: Config) {
         const cookies = result.headers.getSetCookie();
         const clearState = cookies.filter((cookie) => safeCookie(cookie, stateName, true));
         if (clearState.length === 1) headers.append('set-cookie', clearState[0]!);
+        const location = result.headers.get('location');
+        const newAccount = location === config.origin + verificationPath;
         if (
           params.has('error') ||
           result.status !== 302 ||
-          result.headers.get('location') !== config.origin + '/dashboard'
+          (!newAccount && location !== config.origin + dashboardPath)
         )
           return redirect(failurePath);
         const sessionCookies = cookies.filter((cookie) => safeCookie(cookie, sessionName));
@@ -183,8 +189,15 @@ export function createGoogleHttpBoundary(config: Config) {
         const session = sessionCookies[0]!;
         const identity = await account(safeCookie(session, sessionName) ?? null);
         if (!identity) return redirect(failurePath);
+        if (newAccount && !identity.user.emailVerified) {
+          try {
+            await config.signupVerification(identity.user, [session], ip);
+          } catch {
+            // The account is committed, and verification can be requested again.
+          }
+        }
         headers.append('set-cookie', session);
-        return redirect(identity.user.emailVerified ? '/dashboard' : '/verify-email');
+        return redirect(identity.user.emailVerified ? dashboardPath : verificationPath);
       }
 
       if (url.search) return fail(400, 'INVALID_REQUEST');
@@ -220,7 +233,9 @@ export function createGoogleHttpBoundary(config: Config) {
           headers: { origin: config.origin, 'content-type': 'application/json' },
           body: JSON.stringify({
             provider: 'google',
-            callbackURL: config.origin + '/dashboard',
+            callbackURL: config.origin + dashboardPath,
+            // This internal marker identifies first sign-in; the boundary picks the public path.
+            newUserCallbackURL: config.origin + verificationPath,
             disableRedirect: true,
           }),
         }),
