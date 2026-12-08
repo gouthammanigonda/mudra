@@ -1,0 +1,94 @@
+.mudra-scope {
+  .mudra-dropzone {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-8);
+    min-width: 0;
+    padding: var(--space-24);
+    border: 2px dashed var(--control-border);
+    border-radius: var(--card-radius);
+    background: var(--canvas);
+    text-align: center;
+    overflow-wrap: anywhere;
+
+    p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    &[data-disabled='true'] {
+      cursor: default;
+    }
+  }
+
+  .mudra-upload-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-12);
+    min-height: var(--row);
+    min-width: 0;
+    padding-block: var(--space-12);
+    border-bottom: 1px solid var(--separator);
+    overflow-wrap: anywhere;
+  }
+
+  .mudra-upload-format {
+    display: grid;
+    place-items: center;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    max-width: 100%;
+    padding: var(--space-4);
+    color: var(--text);
+    background: var(--accent-soft);
+    border-radius: var(--small-radius);
+    font-size: var(--type-metadata-size);
+    font-weight: var(--type-label-weight);
+  }
+
+  .mudra-upload-info {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-4);
+    flex: 1 1 10rem;
+    min-width: 0;
+
+    progress {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      accent-color: var(--primary);
+    }
+  }
+
+  .mudra-upload-details {
+    color: var(--muted);
+    font-size: var(--type-metadata-size);
+  }
+
+  .mudra-upload-error {
+    margin: 0;
+    color: var(--error);
+  }
+
+  .mudra-upload-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 767px) {
+  .mudra-scope {
+    .mudra-dropzone {
+      padding: var(--space-12);
+    }
+
+    .mudra-upload-info {
+      flex-basis: 100%;
+    }
+  }
+}
