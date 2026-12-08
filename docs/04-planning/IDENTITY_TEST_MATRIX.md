@@ -21,7 +21,7 @@ Revision v0.1 — evidence register, 2026-12-08 IST. Not a new governing require
 | AUTH-T15 | SEC-01/02/03/06 | reauth-feasibility | Wrong password/cross-origin denied, password change, old and other sessions revoked, distinct replacement, unrelated account unchanged | Combined candidate passed; merged |
 | AUTH-T16 | SEC-03/06 | reauth-feasibility | Observe aged session with correct current password; actual 200 | Prior candidate passed; policy RA-01 approved; implementation pending |
 | AUTH-T17 | F-02 | CI independent OpenAPI validation | All three specs valid, selected real HTTP envelope/status assertions | Main passed; not exhaustive runtime schema compliance |
-| AUTH-T18 | SEC-01/06, F-01 | google-oauth-feasibility (partial) | Google verified/unverified claims, state/redirect, collision and explicit link reauth | Open |
+| AUTH-T18 | SEC-01/06, F-01 | google-oauth-feasibility, google-claims-feasibility (partial) | Google verified/unverified claims, state/redirect, collision and explicit link reauth | Open |
 | AUTH-T19 | SEC-02/03/05, F-01/F-02 | password-change-guard, password-change-http | Controlled password change, eligibility, concurrency/reset serialization, failure limits, ambiguity, exact contract | Integrated; combined CI passed; public identity acceptance open |
 | AUTH-T20 | SEC-02/04/06, F-01/F-02 | Not implemented | Live email, full browser auth, profile permissions, deployment/proxy/cache/CSRF acceptance | Open |
 
@@ -42,3 +42,6 @@ PR #24 merged at `a09748cca078ec9b7075c4d5ce4849ead778e873` after [combined CI](
 AUTH-T18 initial Google probe [CI](https://github.com/gouthammanigonda/mudra/actions/runs/48089543390) passed authorization initiation/state/PKCE and direct ID-token denial; nonce absent, signed claim exchange and collision/linking tests open. Combined CI pending.
 
 AUTH-T18 [raw callback CI](https://github.com/gouthammanigonda/mudra/actions/runs/48091578470) failed five invalid provider-claim cases; positive identity/replay/collision assertions reached/passed. Guarded getUserInfo with pinned exported verifyGoogleIdToken and strict profile validation under feasibility, all negative assertions retained. Runtime pending; F-01/F-02 open.
+
+Guarded Google claim feasibility [full CI](https://github.com/gouthammanigonda/mudra/actions/runs/48092621996) passed on `5cbb1f0ced8c0fe0a964205b73b5bde320097971`: 62 Vitest, 27 identity integration scripts, all seven negative claims rejected, stable subject, replay and collision passed, three OpenAPI validators, graph 246/1173, zero advisories. Pinned formatter 48092607431 also passed; normal CI checked actual source, so no formatted-source substitution needed. Remove temporary workflow; exact tested TS unchanged. No live provider or production acceptance.
+GA-01–05 proposed in [status](PROJECT_STATUS.md#google-auth-contract-v01); mailbox verification, token retention, public HTTP, explicit linking and live provider evidence remain open.
