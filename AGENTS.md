@@ -111,7 +111,11 @@ Current independent frontend track: finish initial CMP-01–36 implementations a
 
 Keep work in progress small; fix and verify the current candidate before opening the next frontend batch. After each checkpoint update the existing status, identify tested commit and outstanding evidence, separate integrated from accepted, and distinguish engineering blockers from owner actions. This does not require repeated owner approval for routine in-scope work. Reconfirm scope rather than inventing new planning documents or changing approved visuals, contracts or architecture.
 
-## 21. Pre-submission engineering preflight — 2026-12-08 IST
+## 21. Readable implementation and comments — 2026-12-08 IST
+
+Owner direction: write human-readable code and include useful comments in new implementation from this checkpoint onward. Follow PC-06/07/14 and AGENTS sections 5 and 10. Use descriptive names, small cohesive functions, logical spacing and straightforward control flow. Comment non-obvious intent, business rules, invariants, security boundaries, edge cases and reasons for consequential implementation choices. Use concise component/function documentation where responsibilities or contracts are not obvious. Do not narrate every statement, duplicate types or add stale/noisy comments. Keep comments accurate when changing code. Retain existing Prettier rules and normal verification. Do not perform a broad retrospective formatting/comment-only refactor or delay the active design-system batch; address genuine maintainability defects in scope and use existing quality and portfolio-handoff checkpoints for consolidated review and interview walkthroughs. No new phase, dependency, feature or gate.
+
+## 22. Pre-submission engineering preflight — 2026-12-08 IST
 
 Owner directed resolution of recurring formatting failures (10:29:13 UTC). For each source batch, use the repository-pinned Node/pnpm/dependencies (`pnpm install --frozen-lockfile`), run `pnpm exec prettier --write` on explicitly changed source paths, inspect the diff, then run `pnpm preflight` before submitting a review-ready candidate. Run `pnpm preflight:full` for meaningful source batches; record actual output and exact revision. Keep normal CI formatting/type/lint/boundary/unit/build/MySQL/API/graph/audit gates unchanged. Do not use unpinned formatters, manually guess formatting, disable assertions, format unrelated work, or claim unexecuted checks.
 

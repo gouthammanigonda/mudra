@@ -22,9 +22,11 @@ Revision v0.1 — evidence register, 2026-12-08 IST. Not a new governing require
 | AUTH-T16 | SEC-03/06 | reauth-feasibility | Observe aged session with correct current password; actual 200 | Prior candidate passed; policy RA-01 approved; implementation pending |
 | AUTH-T17 | F-02 | CI independent OpenAPI validation | All three specs valid, selected real HTTP envelope/status assertions | Main passed; not exhaustive runtime schema compliance |
 | AUTH-T18 | SEC-01/06, F-01 | Not implemented | Google verified/unverified claims, state/redirect, collision and explicit link reauth | Open |
-| AUTH-T19 | SEC-02/03/05, F-01/F-02 | Not implemented | Controlled password change, eligibility, concurrency/reset serialization, failure limits, ambiguity, exact contract | Open; RA-01–04 approved; implementation pending |
+| AUTH-T19 | SEC-02/03/05, F-01/F-02 | password-change-guard, password-change-http | Controlled password change, eligibility, concurrency/reset serialization, failure limits, ambiguity, exact contract | Candidate passed guard and HTTP; final regression pending |
 | AUTH-T20 | SEC-02/04/06, F-01/F-02 | Not implemented | Live email, full browser auth, profile permissions, deployment/proxy/cache/CSRF acceptance | Open |
 
 Each script has multiple assertions. No percentage coverage claim. Tests run in disposable MySQL 8.4 with synthetic fixtures; isolated library calls and local Express HTTP requests are not live deployment or independent penetration testing. Update evidence with exact commit/run when behavior changes; preserve failures and skipped cases. F-01/F-02 remain mandatory before identity acceptance.
 
 Guard evidence (AUTH-T19 partial): [CI](https://github.com/gouthammanigonda/mudra/actions/runs/48027591845) passed eligibility, session binding, aged proof, rotation, reset serialization and physical lock-loss rollback at 3eacb958e8130743465ce0ae6d65d0365ff3d33b. HTTP, quota, reverse race and ambiguity acceptance remain open; combined CI pending.
+
+HTTP evidence: [normal candidate CI](https://github.com/gouthammanigonda/mudra/actions/runs/48040560167) passed on 20a7b1f13b48d3e60ad9dd82d74996b25fe03ece; exact route, quota/refund, safe errors, rotation and shutdown covered. Additional final security regression pending; not public acceptance.
