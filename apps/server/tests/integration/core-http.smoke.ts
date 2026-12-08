@@ -128,7 +128,19 @@ try {
     401,
     'AUTHENTICATION_FAILED',
   );
-  const secondLogin = await post('sign-in/email', { email, password });
+  // An ambient valid cookie must never be reused as the new login credential.
+  // Failed authentication must not replace the existing cookie or touch its activity.
+  const [priorFailure] = await database.execute<RowDataPacket[]>(
+    'SELECT id, updatedAt, expiresAt FROM session WHERE userId=? ORDER BY id', [uid],
+  );
+  const failedWithCookie = await post('sign-in/email', {email,password:'wrong'}, {cookie:first});
+  await check(failedWithCookie,401,'AUTHENTICATION_FAILED');
+  assert.equal(failedWithCookie.headers.getSetCookie().length,0);
+  const [afterFailure] = await database.execute<RowDataPacket[]>(
+    'SELECT id, updatedAt, expiresAt FROM session WHERE userId=? ORDER BY id', [uid],
+  );
+  assert.deepEqual(afterFailure,priorFailure);
+  const secondLogin = await post('sign-in/email', { email, password }, {cookie:first});
   const second = cookieFrom(secondLogin);
   await check(secondLogin, 200);
   assert.notEqual(first, second);
@@ -140,6 +152,16 @@ try {
   assert.deepEqual(Object.keys(firstSession.session), ['expiresAt']);
   assert.match(firstSession.csrfToken, /^[A-Za-z0-9_-]{43}$/);
   assert.notEqual(firstSession.csrfToken, secondSession.csrfToken);
+  const [beforeDenied] = await database.execute<RowDataPacket[]>(
+    'SELECT id, updatedAt, expiresAt FROM session WHERE userId=? ORDER BY id',[uid],
+  );
+  await check(await session(first,{'x-mudra-csrf':'wrong'}),403,'CSRF_INVALID');
+  await check(await post('verification/request',{}, {cookie:first,'x-mudra-csrf':secondSession.csrfToken}),403,'CSRF_INVALID');
+  await check(await post('verification/request',{email:'other@example.invalid'}, {cookie:first,'x-mudra-csrf':firstSession.csrfToken}),400,'INVALID_REQUEST');
+  const [afterDenied] = await database.execute<RowDataPacket[]>(
+    'SELECT id, updatedAt, expiresAt FROM session WHERE userId=? ORDER BY id',[uid],
+  );
+  assert.deepEqual(afterDenied,beforeDenied);
   await check(
     await post('sign-out', {}, { cookie: first, 'x-mudra-csrf': secondSession.csrfToken }),
     403,

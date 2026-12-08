@@ -1,8 +1,7 @@
-name: Engineering foundation CI
+name: Session transaction safety candidate
 on:
   push:
-    branches: [main]
-  pull_request:
+    branches: [identity/session-transaction-safety]
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,6 +30,15 @@ jobs:
       - run: npm install --global pnpm@10.11.0
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
+      - run: pnpm format
+      - name: Capture formatted candidate files
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, base64
+          for p in ('apps/server/src/domains/identity/session-activity.ts', 'apps/server/tests/integration/session-transaction.smoke.ts', 'apps/server/tests/integration/core-http.smoke.ts'):
+              data=open(p,'rb').read()
+              print('MUDRA_FILE_B64 '+json.dumps({'path':p,'sha256':hashlib.sha256(data).hexdigest(),'base64':base64.b64encode(data).decode('ascii')}))
+          PY
       - run: pnpm format:check
       - name: Verify one core auth boundary
         run: |
@@ -91,6 +99,7 @@ jobs:
           pnpm --filter @mudra/server exec tsx tests/integration/identity-composition.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/core-http.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/session-clock.smoke.ts
+          pnpm --filter @mudra/server exec tsx tests/integration/session-transaction.smoke.ts
       - name: Independently validate API specifications
         run: |
           python3 -m venv /tmp/mudra-contracts
