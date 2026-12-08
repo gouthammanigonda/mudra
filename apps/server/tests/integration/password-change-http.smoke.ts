@@ -262,6 +262,8 @@ try {
     secret,
     gateKey: randomBytes(32),
   });
+  const ambiguousReset = await bridge.issue(ambiguous.userId, 'RESET_PASSWORD');
+  assert.ok(ambiguousReset);
   const boundary = createCoreHttpBoundary({
     origin,
     auth,
@@ -293,6 +295,7 @@ try {
   await denied(await boundary(request, uncertainPeer), 503, 'TEMPORARY_UNAVAILABLE');
   assert.equal(await rawSession(ambiguous.first), null);
   assert.equal(await rawSession(ambiguous.second), null);
+  assert.equal(await bridge.reset(ambiguous.userId, ambiguousReset, original), false);
   assert.equal(
     (await postLibrary('sign-in/email', { email: ambiguous.email, password: replacement })).status,
     200,

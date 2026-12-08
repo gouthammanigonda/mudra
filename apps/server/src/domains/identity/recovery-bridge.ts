@@ -331,6 +331,14 @@ export function createRecoveryBridge(config: RecoveryConfig) {
         if (sessions.length !== 1 || sessions[0]?.id !== next.session.id) {
           throw new Error('Credential session rotation incomplete');
         }
+        // RT-01: consume the old reset gate before the credential transaction commits.
+        // The same per-user guard also serializes token issuance and reset claims.
+        await connection.execute(
+          `UPDATE identity_token_gate SET consumed_at = UTC_TIMESTAMP(3)
+           WHERE user_id = ? AND BINARY user_id = BINARY ?
+             AND purpose = 'RESET_PASSWORD' AND consumed_at IS NULL`,
+          [identity.userId, identity.userId],
+        );
         return { kind: 'changed', cookie: replacement };
       }),
     );
