@@ -6,7 +6,13 @@ import { getColorDrafts, isThemeHex } from './ThemeStudio';
 
 test('active preset cannot be applied again', () => {
   const html = renderToStaticMarkup(
-    <ThemeCard name="Light" preset="Light" active onApply={() => undefined} onCustomize={() => undefined} />,
+    <ThemeCard
+      name="Light"
+      preset="Light"
+      active
+      onApply={() => undefined}
+      onCustomize={() => undefined}
+    />,
   );
   expect(html).toContain('Active');
   expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Apply"/);

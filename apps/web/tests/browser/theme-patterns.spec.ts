@@ -19,6 +19,13 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await catalog.getByRole('searchbox', { name: 'Search components' }).fill('Button');
       await catalog.getByRole('button', { name: 'Toggle disabled' }).click();
       await expect(catalog.getByRole('button', { name: 'Example action' })).toBeDisabled();
+      const lightCard = page.getByRole('article', { name: 'Light theme' });
+      await lightCard.getByRole('button', { name: 'Customize' }).click();
+      await expect(page.getByRole('status', { name: 'Card action feedback' })).toHaveText(
+        'Customize Light',
+      );
+      await catalog.getByRole('searchbox', { name: 'Search components' }).fill('Status indicator');
+      await expect(catalog.getByRole('button', { name: 'CMP-17 Status indicator' })).toBeVisible();
       const results = await new AxeBuilder({ page })
         .include('.mudra-preview')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
@@ -33,13 +40,17 @@ test('invalid draft blocks save and preserves outer appearance', async ({ page }
   const outer = page.locator('.mudra-preview').first();
   const studio = page.getByRole('region', { name: 'Theme Studio' });
   const primary = studio.getByRole('textbox', { name: 'Primary hex' });
-  const before = await outer.evaluate((node) => getComputedStyle(node).getPropertyValue('--primary'));
+  const before = await outer.evaluate((node) =>
+    getComputedStyle(node).getPropertyValue('--primary'),
+  );
   await primary.fill('#ABC');
   await expect(studio.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
   await expect(primary).toHaveValue('#ABC');
   await primary.fill('#000000');
   await expect(outer).toHaveAttribute('data-theme', 'Light');
-  expect(await outer.evaluate((node) => getComputedStyle(node).getPropertyValue('--primary'))).toBe(before);
+  expect(await outer.evaluate((node) => getComputedStyle(node).getPropertyValue('--primary'))).toBe(
+    before,
+  );
   await studio.getByRole('button', { name: 'Reset', exact: true }).click();
   await expect(studio.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
 });

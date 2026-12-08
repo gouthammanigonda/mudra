@@ -6,7 +6,16 @@ import {
 } from '@mudra/design-tokens';
 import { useId, useState } from 'react';
 import { ThemeScope } from '../../theme/ThemeScope';
-import { Button, ColorPicker, Select, Slider, SummaryCard, Tabs, TextInput, Typography } from '../index';
+import {
+  Button,
+  ColorPicker,
+  Select,
+  Slider,
+  SummaryCard,
+  Tabs,
+  TextInput,
+  Typography,
+} from '../index';
 import './theme-patterns.scss';
 
 type ColorKey = (typeof editableColorKeys)[number];
@@ -91,7 +100,9 @@ export function ThemeStudio({
               label={colorLabels[key]}
               color={values[key]}
               hexDraft={colorDrafts[key]}
-              {...(!isThemeHex(colorDrafts[key]) ? { error: 'Enter an opaque six-digit hex color.' } : {})}
+              {...(!isThemeHex(colorDrafts[key])
+                ? { error: 'Enter an opaque six-digit hex color.' }
+                : {})}
               onHexChange={(value) => onColorChange(key, value)}
             />
           ))}
@@ -151,14 +162,16 @@ export function ThemeStudio({
           />
         </fieldset>
         <div className="mudra-theme-validation">
-          <p role="status">{canSave ? 'Theme validation passed.' : 'Resolve theme validation issues.'}</p>
+          <p role="status">
+            {canSave ? 'Theme validation passed.' : 'Resolve theme validation issues.'}
+          </p>
           {invalidColors.map((key) => (
             <p key={key}>{colorLabels[key]}: invalid hex input.</p>
           ))}
           {theme.contrastFailures.map((issue) => (
             <p key={issue.component + issue.foreground + issue.background}>
-              {issue.component}: {issue.foreground} / {issue.background} — {issue.ratio.toFixed(2)}:1
-              (requires {issue.minimum}:1)
+              {issue.component}: {issue.foreground} / {issue.background} — {issue.ratio.toFixed(2)}
+              :1 (requires {issue.minimum}:1)
             </p>
           ))}
           {editingActive && <p>Changes to the active theme require Save &amp; Apply.</p>}
@@ -166,7 +179,12 @@ export function ThemeStudio({
         <div className="mudra-theme-actions">
           <Button label="Reset" variant="secondary" onClick={onReset} />
           <Button label="Reset to base" variant="secondary" onClick={onResetBase} />
-          <Button label="Save" variant="secondary" disabled={!canSave || editingActive} onClick={onSave} />
+          <Button
+            label="Save"
+            variant="secondary"
+            disabled={!canSave || editingActive}
+            onClick={onSave}
+          />
           <Button label="Save & Apply" disabled={!canSave} onClick={onSaveApply} />
         </div>
       </div>
@@ -211,12 +229,16 @@ function PreviewContent({ tab }: { tab: string }) {
     <div className="mudra-theme-preview-content">
       {tab === 'dashboard' ? (
         <>
-          <Typography as="h3" role="section-title">Dashboard</Typography>
+          <Typography as="h3" role="section-title">
+            Dashboard
+          </Typography>
           <SummaryCard label="Action required" value={2} emphasis onSelect={() => undefined} />
         </>
       ) : (
         <>
-          <Typography as="h3" role="section-title">New document</Typography>
+          <Typography as="h3" role="section-title">
+            New document
+          </Typography>
           <TextInput label="Document title" value={title} onValueChange={setTitle} />
           <div className="mudra-theme-actions">
             <Button label="Continue" disabled={!title.trim()} />

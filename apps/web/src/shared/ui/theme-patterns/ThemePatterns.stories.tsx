@@ -1,4 +1,9 @@
-import { getPresetEditableTheme, presetNames, type EditableTheme, type Preset } from '@mudra/design-tokens';
+import {
+  getPresetEditableTheme,
+  presetNames,
+  type EditableTheme,
+  type Preset,
+} from '@mudra/design-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { ThemeScope } from '../../theme/ThemeScope';
@@ -22,7 +27,11 @@ function CatalogSpecimen() {
       specimen: (
         <div className="mudra-theme-actions">
           <Button label="Example action" disabled={disabled} />
-          <Button label="Toggle disabled" variant="secondary" onClick={() => setDisabled(!disabled)} />
+          <Button
+            label="Toggle disabled"
+            variant="secondary"
+            onClick={() => setDisabled(!disabled)}
+          />
         </div>
       ),
     },
@@ -40,7 +49,12 @@ function CatalogSpecimen() {
       category: 'Feedback',
       variants: 'Success and warning',
       tokens: ['--success', '--success-tint', '--warning'],
-      specimen: <div className="mudra-theme-actions"><StatusIndicator label="Complete" tone="success" /><StatusIndicator label="Required" tone="warning" /></div>,
+      specimen: (
+        <div className="mudra-theme-actions">
+          <StatusIndicator label="Complete" tone="success" />
+          <StatusIndicator label="Required" tone="warning" />
+        </div>
+      ),
     },
   ];
   return <ComponentCatalog entries={entries} />;
@@ -76,7 +90,7 @@ function StudioSpecimen({ preset, density }: CoreSpecimenProps) {
         onSave={() => setMessage('Save requested — specimen only')}
         onSaveApply={() => setMessage('Save & Apply requested — specimen only')}
       />
-      <p aria-label="Theme action feedback">{message}</p>
+      <p role="status" aria-label="Theme action feedback">{message}</p>
     </>
   );
 }
@@ -85,12 +99,23 @@ export function ThemePatterns({ preset, density }: CoreSpecimenProps) {
   const [active, setActive] = useState<Preset>(preset);
   const [message, setMessage] = useState('');
   return (
-    <ThemeScope mode="preview" selection={{ kind: 'custom', preset, editable: { ...getPresetEditableTheme(preset), density } }}>
+    <ThemeScope
+      mode="preview"
+      selection={{
+        kind: 'custom',
+        preset,
+        editable: { ...getPresetEditableTheme(preset), density },
+      }}
+    >
       <main className="mudra-specimens">
-        <Typography as="h1" role="page-title">Theme and showcase patterns</Typography>
+        <Typography as="h1" role="page-title">
+          Theme and showcase patterns
+        </Typography>
         <p>Synthetic specimens. No account settings are changed.</p>
         <section className="mudra-specimen-panel">
-          <Typography as="h2" role="section-title">CMP-34 Theme cards</Typography>
+          <Typography as="h2" role="section-title">
+            CMP-34 Theme cards
+          </Typography>
           <div className="mudra-theme-grid">
             {presetNames.map((name) => (
               <ThemeCard
@@ -116,14 +141,18 @@ export function ThemePatterns({ preset, density }: CoreSpecimenProps) {
               }))}
             />
           </div>
-          <p aria-label="Card action feedback">{message}</p>
+          <p role="status" aria-label="Card action feedback">{message}</p>
         </section>
         <section className="mudra-specimen-panel">
-          <Typography as="h2" role="section-title">CMP-35 Theme Studio</Typography>
+          <Typography as="h2" role="section-title">
+            CMP-35 Theme Studio
+          </Typography>
           <StudioSpecimen key={preset + density} preset={preset} density={density} />
         </section>
         <section className="mudra-specimen-panel">
-          <Typography as="h2" role="section-title">CMP-36 Component catalog</Typography>
+          <Typography as="h2" role="section-title">
+            CMP-36 Component catalog
+          </Typography>
           <CatalogSpecimen />
         </section>
       </main>
