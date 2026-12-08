@@ -49,6 +49,28 @@ const auth = betterAuth({
   emailAndPassword: { enabled: true, minPasswordLength: 12, maxPasswordLength: 128 },
   account: {
     accountLinking: { enabled: false, disableImplicitLinking: true },
+    updateAccountOnSignIn: false,
+    storeAccountCookie: false,
+  },
+  databaseHooks: {
+    account: {
+      create: {
+        async before(account) {
+          if (account.providerId !== 'google') return;
+          // GA-04: sign-in does not require any stored provider bearer credentials.
+          return {
+            data: {
+              ...account,
+              accessToken: null,
+              refreshToken: null,
+              idToken: null,
+              accessTokenExpiresAt: null,
+              refreshTokenExpiresAt: null,
+            },
+          };
+        },
+      },
+    },
   },
   socialProviders: {
     google: {
@@ -56,6 +78,8 @@ const auth = betterAuth({
       clientSecret: 'synthetic-claims-only',
       redirectURI: callback,
       disableIdTokenSignIn: true,
+      accessType: 'online',
+      overrideUserInfoOnSignIn: false,
       async getUserInfo(tokens) {
         if (!tokens.idToken) return null;
         const claims = await verifyGoogleIdToken({
@@ -65,7 +89,14 @@ const auth = betterAuth({
         const profile = verifiedProfile.safeParse(claims);
         if (!profile.success) return null;
         const { sub, email, name, hd } = profile.data;
-        // GA-02 feasibility only: Google may not own the mailbox domain.
+        // A returning provider subject may not silently rebind the local mailbox.
+        const [owners] = await database.execute<RowDataPacket[]>(
+          "SELECT u.email FROM account a JOIN `user` u ON u.id=a.userId WHERE a.providerId='google' AND a.accountId=?",
+          [sub],
+        );
+        if (owners.length > 1 || (owners.length === 1 && owners[0]?.email !== email.toLowerCase()))
+          return null;
+        // GA-02: Google may not own the mailbox domain.
         const domain = email.slice(email.lastIndexOf('@') + 1).toLowerCase();
         const authoritative = domain === 'gmail.com' || hd?.toLowerCase() === domain;
         return {
@@ -118,7 +149,8 @@ function post(path: string, body: object) {
 
 async function accountRows(email: string) {
   const [rows] = await database.execute<RowDataPacket[]>(
-    'SELECT u.id, u.emailVerified, a.providerId, a.accountId ' +
+    'SELECT u.id, u.name, u.emailVerified, a.providerId, a.accountId, ' +
+      'a.accessToken, a.refreshToken, a.idToken, a.accessTokenExpiresAt, a.refreshTokenExpiresAt ' +
       'FROM `user` u LEFT JOIN account a ON u.id=a.userId WHERE u.email=?',
     [email],
   );
@@ -150,6 +182,7 @@ globalThis.fetch = async (input, init) => {
   return Response.json({
     id_token: token,
     access_token: 'synthetic-access-only',
+    refresh_token: 'synthetic-refresh-only',
     token_type: 'Bearer',
     expires_in: 300,
     scope: 'openid email profile',
@@ -201,9 +234,25 @@ try {
   assert.equal(initialRows[0]?.accountId, subject);
   assert.equal(initialRows[0]?.providerId, 'google');
   assert.equal(Boolean(initialRows[0]?.emailVerified), true);
-  const again = await complete(idToken(subject, email, { hd: 'example.invalid' }));
+  const tokenFields = [
+    'accessToken',
+    'refreshToken',
+    'idToken',
+    'accessTokenExpiresAt',
+    'refreshTokenExpiresAt',
+  ];
+  for (const field of tokenFields) assert.equal(initialRows[0]?.[field], null);
+  const again = await complete(
+    idToken(subject, email, { hd: 'example.invalid', name: 'Different provider name' }),
+  );
   assert.equal(again.authenticated, true);
   assert.deepEqual(await accountRows(email), initialRows);
+  const changedEmail = 'google-claims-changed-email@example.invalid';
+  const changed = await complete(idToken(subject, changedEmail, { hd: 'example.invalid' }));
+  assert.equal(changed.authenticated, false);
+  assert.deepEqual(await accountRows(changedEmail), []);
+  assert.deepEqual(await accountRows(email), initialRows);
+  console.log('Google retention probe: no persisted provider tokens; email and name preserved');
 
   const beforeReplay = exchangeCount;
   const replay = await auth.handler(new Request(first.url, { headers: { cookie: first.cookies } }));
