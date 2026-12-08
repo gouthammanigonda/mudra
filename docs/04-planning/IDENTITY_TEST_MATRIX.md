@@ -26,3 +26,5 @@ Revision v0.1 — evidence register, 2026-12-08 IST. Not a new governing require
 | AUTH-T20 | SEC-02/04/06, F-01/F-02 | Not implemented | Live email, full browser auth, profile permissions, deployment/proxy/cache/CSRF acceptance | Open |
 
 Each script has multiple assertions. No percentage coverage claim. Tests run in disposable MySQL 8.4 with synthetic fixtures; isolated library calls and local Express HTTP requests are not live deployment or independent penetration testing. Update evidence with exact commit/run when behavior changes; preserve failures and skipped cases. F-01/F-02 remain mandatory before identity acceptance.
+
+Guard evidence (AUTH-T19 partial): [CI](https://github.com/gouthammanigonda/mudra/actions/runs/48027591845) passed eligibility, session binding, aged proof, rotation, reset serialization and physical lock-loss rollback at 3eacb958e8130743465ce0ae6d65d0365ff3d33b. HTTP, quota, reverse race and ambiguity acceptance remain open; combined CI pending.
