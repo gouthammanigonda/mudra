@@ -370,6 +370,8 @@ try {
     },
     { name: 'wrong-audience', claims: { aud: 'wrong-client' }, wrongSignature: false },
     { name: 'expired-token', claims: { exp: 1 }, wrongSignature: false },
+    { name: 'missing-expiry', claims: { exp: undefined }, wrongSignature: false },
+    { name: 'wrong-authorized-party', claims: { azp: 'other-client' }, wrongSignature: false },
     { name: 'wrong-signature', claims: {}, wrongSignature: true },
   ];
   const failures: string[] = [];
@@ -386,9 +388,9 @@ try {
   console.log(
     'Google HTTP: strict start, fixed redirects, concurrent replay and stable account passed',
   );
-  // The previous requests and these starts share the same durable peer quota.
+  // The repeated starts reach the same durable peer quota even across a window rollover.
   let rateLimited = false;
-  for (let attempt = 0; attempt < 31; attempt++) {
+  for (let attempt = 0; attempt < 61; attempt++) {
     const response = await originalFetch(local + '/api/auth/google/start', {
       method: 'POST',
       headers: startHeaders,
@@ -404,7 +406,8 @@ try {
   assert.equal(rateLimited, true);
 } finally {
   globalThis.fetch = originalFetch;
-  assert.equal(await identity.stopAndDrain(5000), true);
+  // Initial mail keeps its full production reservation even after the synthetic send finishes.
+  const drained = await identity.stopAndDrain(15000);
   await new Promise<void>((resolve, reject) =>
     server.close((error) => (error ? reject(error) : resolve())),
   );
@@ -412,4 +415,5 @@ try {
     locks.end((error) => (error ? reject(error) : resolve())),
   );
   await database.end();
+  assert.equal(drained, true, 'Identity stopped within the recovery reservation budget');
 }
