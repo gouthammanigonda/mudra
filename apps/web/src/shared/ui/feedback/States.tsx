@@ -23,8 +23,12 @@ export function ContentState({ kind, title, message, action }: StateProps) {
             <DocumentIllustration />
           </div>
         )}
-        <Typography as="h3" role="section-title">{title}</Typography>
-        <Typography as="p" role="body">{message}</Typography>
+        <Typography as="h3" role="section-title">
+          {title}
+        </Typography>
+        <Typography as="p" role="body">
+          {message}
+        </Typography>
         {action && <Button label={action.label} onClick={action.onSelect} />}
       </section>
     );
@@ -32,9 +36,7 @@ export function ContentState({ kind, title, message, action }: StateProps) {
   return (
     <section className="mudra-content-state mudra-content-state--notice" aria-label={title}>
       <Notice title={title} message={message} tone={kind === 'error' ? 'error' : 'warning'} />
-      {action && (
-        <Button label={action.label} variant="secondary" onClick={action.onSelect} />
-      )}
+      {action && <Button label={action.label} variant="secondary" onClick={action.onSelect} />}
     </section>
   );
 }

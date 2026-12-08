@@ -27,31 +27,16 @@ export function Notice({ title, message, tone, onDismiss }: Props) {
         <p>{message}</p>
       </div>
       {onDismiss && (
-        <Button
-          label={`Dismiss ${title}`}
-          variant="icon"
-          icon="close"
-          onClick={onDismiss}
-        />
+        <Button label={`Dismiss ${title}`} variant="icon" icon="close" onClick={onDismiss} />
       )}
     </div>
   );
 }
 
 /** Keep mounted before a message changes; one announcement channel per event. */
-export function Announcement({
-  message,
-  urgent = false,
-}: {
-  message: string;
-  urgent?: boolean;
-}) {
+export function Announcement({ message, urgent = false }: { message: string; urgent?: boolean }) {
   return (
-    <div
-      className="mudra-visually-hidden"
-      role={urgent ? 'alert' : 'status'}
-      aria-atomic="true"
-    >
+    <div className="mudra-visually-hidden" role={urgent ? 'alert' : 'status'} aria-atomic="true">
       {message}
     </div>
   );
@@ -71,7 +56,10 @@ export function Toast({
   return (
     <>
       <Announcement message={!urgent && message ? message.title + '. ' + message.message : ''} />
-      <Announcement urgent message={urgent && message ? message.title + '. ' + message.message : ''} />
+      <Announcement
+        urgent
+        message={urgent && message ? message.title + '. ' + message.message : ''}
+      />
       {message && (
         <div className="mudra-toast">
           <Notice {...message} onDismiss={onDismiss} />

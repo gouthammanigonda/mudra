@@ -20,29 +20,75 @@ export function FeedbackSpecimens({ preset, density }: CoreSpecimenProps) {
   return (
     <ThemeScope
       mode="preview"
-      selection={{ kind: 'custom', preset, editable: { ...getPresetEditableTheme(preset), density } }}
+      selection={{
+        kind: 'custom',
+        preset,
+        editable: { ...getPresetEditableTheme(preset), density },
+      }}
     >
       <main className="mudra-specimens">
-        <Typography as="h1" role="page-title">Feedback and states</Typography>
+        <Typography as="h1" role="page-title">
+          Feedback and states
+        </Typography>
         <section className="mudra-specimen-panel">
-          <Typography as="h2" role="section-title">CMP-22 Feedback</Typography>
+          <Typography as="h2" role="section-title">
+            CMP-22 Feedback
+          </Typography>
           <Notice tone="success" title="Saved" message="Your changes have been saved." />
           <Notice tone="warning" title="Review required" message="One required field is missing." />
           <Notice tone="error" title="Upload failed" message="Try uploading the file again." />
           <Notice tone="info" title="Finalizing" message="Your PDF is being prepared." />
-          <Button label="Show saved toast" onClick={() => setToast({ tone: 'success', title: 'Saved toast', message: 'Draft saved.' })} />
-          <Button label="Show error toast" onClick={() => setToast({ tone: 'error', title: 'Error toast', message: 'Could not save.' })} />
+          <Button
+            label="Show saved toast"
+            onClick={() =>
+              setToast({ tone: 'success', title: 'Saved toast', message: 'Draft saved.' })
+            }
+          />
+          <Button
+            label="Show error toast"
+            onClick={() =>
+              setToast({ tone: 'error', title: 'Error toast', message: 'Could not save.' })
+            }
+          />
           <Toast message={toast} onDismiss={() => setToast(null)} />
           <Button label="Save" pendingLabel="Saving..." />
           <LoadingState label="Loading documents" />
         </section>
         <section className="mudra-specimen-panel">
-          <Typography as="h2" role="section-title">CMP-23 Content states</Typography>
-          <ContentState kind="empty" title="No documents yet" message="Create your first request." action={{ label: 'New document', onSelect: () => setToast({ tone: 'info', title: 'New document', message: 'Sample action.' }) }} />
-          <ContentState kind="no-match" title="No matching documents" message="Try changing your filters." />
-          <ContentState kind="unavailable" title="Link expired" message="Ask the document owner for a new link." />
-          <ContentState kind="error" title="Could not load" message="Please try again." action={{ label: 'Retry', onSelect: () => setRetried(true) }} />
-          <ContentState kind="conflict" title="Changes conflict" message="Review the latest version before continuing." />
+          <Typography as="h2" role="section-title">
+            CMP-23 Content states
+          </Typography>
+          <ContentState
+            kind="empty"
+            title="No documents yet"
+            message="Create your first request."
+            action={{
+              label: 'New document',
+              onSelect: () =>
+                setToast({ tone: 'info', title: 'New document', message: 'Sample action.' }),
+            }}
+          />
+          <ContentState
+            kind="no-match"
+            title="No matching documents"
+            message="Try changing your filters."
+          />
+          <ContentState
+            kind="unavailable"
+            title="Link expired"
+            message="Ask the document owner for a new link."
+          />
+          <ContentState
+            kind="error"
+            title="Could not load"
+            message="Please try again."
+            action={{ label: 'Retry', onSelect: () => setRetried(true) }}
+          />
+          <ContentState
+            kind="conflict"
+            title="Changes conflict"
+            message="Review the latest version before continuing."
+          />
           {retried && <p>Retry requested.</p>}
         </section>
       </main>

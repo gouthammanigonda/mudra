@@ -23,7 +23,11 @@ test('toast uses mounted polite and urgent announcement regions', () => {
 
 test('access states cannot invent recovery actions', () => {
   const html = renderToStaticMarkup(
-    <ContentState kind="unavailable" title="Link expired" message="Ask the owner for a new link." />,
+    <ContentState
+      kind="unavailable"
+      title="Link expired"
+      message="Ask the owner for a new link."
+    />,
   );
   expect(html).toContain('Link expired');
   expect(html).not.toContain('<button');

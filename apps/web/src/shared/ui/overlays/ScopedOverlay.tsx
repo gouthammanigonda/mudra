@@ -30,7 +30,7 @@ export function Dialog({
       open={open}
       footer={footer ?? null}
       onCancel={onClose}
-      afterClose={onClosed}
+      afterClose={() => onClosed?.()}
       getContainer={() => portalHost}
       className="mudra-dialog"
       width={wide ? 760 : 440}
