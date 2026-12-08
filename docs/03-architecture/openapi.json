@@ -640,9 +640,7 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "maxLength": 120,
-                    "minLength": 1,
-                    "description": "Trimmed to 1–120 characters on the server."
+                    "description": "Client supplies a string. The server trims surrounding whitespace, then requires 1–120 characters. The transport applies an 8192-byte limit to the entire JSON request."
                   }
                 },
                 "required": [
