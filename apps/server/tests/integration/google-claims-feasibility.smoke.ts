@@ -365,6 +365,7 @@ async function testExplicitLink() {
   );
   const started = await pendingLink(owner.cookie);
   const before = exchangeCount;
+  assert.equal((await callbackRequest(started.params)).headers.get('location'), linkDenied);
   assert.equal(
     (await callbackRequest(started.params, started.cookies)).headers.get('location'),
     linkDenied,

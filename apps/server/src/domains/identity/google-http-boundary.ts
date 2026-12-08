@@ -185,7 +185,7 @@ export function createGoogleHttpBoundary(config: Config) {
         const stateCookie = stateCookieFromRequest(request);
         const state = params?.get('state');
         const fallback = linkCookie && !stateCookie ? linkFailurePath : failurePath;
-        if (!params || !state || (!stateCookie && !linkCookie)) return redirect(fallback);
+        if (!params || !state) return redirect(fallback);
         const admitted = await config.limiter.consume(
           { name: 'google-callback-ip-v1', limit: 60, windowSeconds: 900 },
           [ip],
