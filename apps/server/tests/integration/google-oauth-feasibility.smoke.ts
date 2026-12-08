@@ -102,9 +102,7 @@ try {
   forged.searchParams.set('state', randomBytes(24).toString('hex'));
   const rejection = await auth.handler(new Request(forged, { headers: { cookie } }));
   assert.notEqual(rejection.status, 200);
-  assert.ok(
-    !rejection.headers.getSetCookie().some((value) => value.includes('session_token=')),
-  );
+  assert.ok(!rejection.headers.getSetCookie().some((value) => value.includes('session_token=')));
   assert.equal(outboundRequests, 0);
   assert.deepEqual(await counts(), before);
 
@@ -116,8 +114,13 @@ try {
   assert.equal(outboundRequests, 0);
   assert.deepEqual(await counts(), before);
 
-  console.log('Google OAuth probe: fixed callback, state, PKCE, invalid state and direct token denial');
-  console.log('Google OAuth probe: nonce on authorization URL', authorize.searchParams.has('nonce'));
+  console.log(
+    'Google OAuth probe: fixed callback, state, PKCE, invalid state and direct token denial',
+  );
+  console.log(
+    'Google OAuth probe: nonce on authorization URL',
+    authorize.searchParams.has('nonce'),
+  );
 } finally {
   globalThis.fetch = originalFetch;
   await database.end();
