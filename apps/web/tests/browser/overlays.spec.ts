@@ -21,11 +21,15 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await expect(menu).toHaveAttribute('aria-expanded', 'false');
       const info = preview.getByRole('button', { name: 'Document information' });
       await info.click();
-      await expect(preview.getByText('Final PDF availability depends on completion.')).toBeVisible();
+      await expect(
+        preview.getByText('Final PDF availability depends on completion.'),
+      ).toBeVisible();
       await info.press('Escape');
       const help = preview.getByRole('button', { name: 'Help', exact: true });
       await help.focus();
-      await expect(help).toHaveAccessibleDescription('The final PDF is available after completion.');
+      await expect(help).toHaveAccessibleDescription(
+        'The final PDF is available after completion.',
+      );
       await expect(preview.locator('.mudra-tooltip-visible')).toBeVisible();
       await help.press('Escape');
       await expect(preview.locator('.mudra-tooltip-visible')).toHaveCount(0);

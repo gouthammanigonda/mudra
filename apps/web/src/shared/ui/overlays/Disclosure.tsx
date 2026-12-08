@@ -135,7 +135,11 @@ export function HelpTooltip({ label, text }: { label: string; text: string }) {
         }}
         onBlur={() => setFocused(false)}
       />
-      <span id={id} role="tooltip" className={open ? 'mudra-tooltip-visible' : 'mudra-visually-hidden'}>
+      <span
+        id={id}
+        role="tooltip"
+        className={open ? 'mudra-tooltip-visible' : 'mudra-visually-hidden'}
+      >
         {text}
       </span>
     </div>
