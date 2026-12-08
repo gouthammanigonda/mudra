@@ -56,7 +56,11 @@ export function ComponentCatalog({ entries }: { entries: readonly CatalogEntry[]
           />
         ))}
       </div>
-      {selected ? (
+      {/* Keep the status mounted so filtering updates an existing live region. */}
+      <p role="status" className={selected ? 'mudra-visually-hidden' : undefined}>
+        {selected ? '' : 'No matching components.'}
+      </p>
+      {selected && (
         <div className="mudra-theme-panel" role="group" aria-label={selected.name + ' details'}>
           <Typography as="h4" role="card-title">
             {selected.name}
@@ -79,8 +83,6 @@ export function ComponentCatalog({ entries }: { entries: readonly CatalogEntry[]
             />
           )}
         </div>
-      ) : (
-        <p role="status">No matching components.</p>
       )}
     </section>
   );

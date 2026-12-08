@@ -4,7 +4,7 @@ import {
   type EditableTheme,
   type Preset,
 } from '@mudra/design-tokens';
-import { useId, useState } from 'react';
+import { type FocusEvent, useId, useRef, useState } from 'react';
 import { ThemeScope } from '../../theme/ThemeScope';
 import { useWorkspaceViewport } from '../navigation/viewport';
 import {
@@ -109,6 +109,7 @@ export function ThemeStudio({
 }: Props) {
   const id = useId();
   const mobile = useWorkspaceViewport() === 'mobile';
+  const actionsRef = useRef<HTMLDivElement>(null);
   const [studioTab, setStudioTab] = useState('controls');
   const [previewTab, setPreviewTab] = useState('dashboard');
   const [previewWidth, setPreviewWidth] = useState('desktop');
@@ -117,6 +118,20 @@ export function ThemeStudio({
   const theme = resolveTheme(preset, values);
   const invalidColors = editableColorKeys.filter((key) => !isThemeHex(colorDrafts[key]));
   const canSave = invalidColors.length === 0 && theme.contrastFailures.length === 0;
+
+  function keepFocusAboveActions({ target, currentTarget }: FocusEvent<HTMLDivElement>) {
+    if (!currentTarget.contains(target)) return;
+
+    // Measure after the browser has scrolled the newly focused control into view.
+    requestAnimationFrame(() => {
+      const actions = actionsRef.current;
+      if (!actions || document.activeElement !== target) return;
+
+      if (target.getBoundingClientRect().bottom > actions.getBoundingClientRect().top) {
+        target.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+      }
+    });
+  }
 
   function change<Key extends keyof EditableTheme>(key: Key, value: EditableTheme[Key]) {
     onChange({ ...values, [key]: value });
@@ -299,12 +314,12 @@ export function ThemeStudio({
           ]}
         />
       ) : (
-        <div className="mudra-studio-columns">
+        <div className="mudra-studio-columns" onFocus={keepFocusAboveActions}>
           {controls}
           {preview}
         </div>
       )}
-      <div className="mudra-theme-panel mudra-studio-actions">
+      <div className="mudra-theme-panel mudra-studio-actions" ref={actionsRef}>
         {mobile && studioTab === 'preview' && !canSave && (
           <p>Resolve validation issues in Controls to save.</p>
         )}

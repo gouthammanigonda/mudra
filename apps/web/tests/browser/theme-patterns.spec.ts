@@ -124,6 +124,27 @@ test('theme patterns remain within 320px at 200 percent text', async ({ page }) 
   expect(await outer.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
 });
 
+test('the desktop action bar leaves keyboard focus visible', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto(route);
+  const studio = page.getByRole('region', { name: 'Theme Studio' });
+  const radius = studio.getByRole('slider', { name: 'Base radius' });
+  await radius.waitFor();
+
+  for (let step = 0; step < 80; step += 1) {
+    await page.keyboard.press('Tab');
+    if (await radius.evaluate((element) => element === document.activeElement)) break;
+  }
+  await expect(radius).toBeFocused();
+  await expect
+    .poll(async () => {
+      const control = await radius.boundingBox();
+      const actions = await studio.locator('.mudra-studio-actions').boundingBox();
+      return !!control && !!actions && control.y >= 0 && control.y + control.height <= actions.y;
+    })
+    .toBe(true);
+});
+
 test('catalog indexes all 36 families and opens the existing interactive stories', async ({
   page,
 }) => {
@@ -137,6 +158,8 @@ test('catalog indexes all 36 families and opens the existing interactive stories
   );
   const categories = catalog.getByRole('combobox', { name: 'Category' });
   const search = catalog.getByRole('searchbox', { name: 'Search components' });
+  const searchStatus = catalog.getByRole('status');
+  await expect(searchStatus).toBeEmpty();
   await search.fill('CMP-03');
   await catalog.getByRole('combobox', { name: 'Button variant' }).selectOption('Icon-only');
   await catalog.getByRole('combobox', { name: 'Button size' }).selectOption('Large');
@@ -148,9 +171,10 @@ test('catalog indexes all 36 families and opens the existing interactive stories
   await categories.selectOption('PDF and signing');
   await expect(matching).toHaveCount(6);
   await search.fill('CMP-09');
-  await expect(catalog.getByRole('status')).toHaveText('No matching components.');
+  await expect(searchStatus).toHaveText('No matching components.');
   await search.fill('CMP-32');
   await expect(matching).toHaveCount(1);
+  await expect(searchStatus).toBeEmpty();
   await catalog.getByRole('link', { name: 'Open Mark creation specimens' }).click();
   await expect(page.getByRole('heading', { name: 'CMP-32 Mark creation' })).toBeVisible();
   await expect(page.locator('.mudra-preview').first()).toHaveAttribute('data-theme', 'Dark');
