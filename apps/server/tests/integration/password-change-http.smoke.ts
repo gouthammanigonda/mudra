@@ -6,6 +6,9 @@ import { createPool, type RowDataPacket } from 'mysql2/promise';
 import { loadConfig } from '../../src/app/config.js';
 import { createApp } from '../../src/app/createApp.js';
 import { createIdentity } from '../../src/domains/identity/identity.js';
+import { createCoreHttpBoundary } from '../../src/domains/identity/core-http-boundary.js';
+import { createCoreAdmission } from '../../src/domains/identity/core-admission.js';
+import { createRecoveryBridge } from '../../src/domains/identity/recovery-bridge.js';
 import { createIdentityComposition } from '../../src/domains/identity/identity-composition.js';
 import { createRateLimiter } from '../../src/domains/identity/rate-limit.js';
 import { createPasswordChangeAdmission } from '../../src/domains/identity/password-change-admission.js';
@@ -125,6 +128,25 @@ try {
     );
     return rows[0];
   };
+  const expired = await fixture('change-http-expired');
+  await database.execute(
+    'UPDATE session SET createdAt=CURRENT_TIMESTAMP(3)-INTERVAL 2 DAY,updatedAt=CURRENT_TIMESTAMP(3)-INTERVAL 24 HOUR WHERE id=?',
+    [expired.sessionId],
+  );
+  await denied(await change(expired.first, expired.proof), 401, 'AUTHENTICATION_REQUIRED');
+
+  // A synthetic provider-only account has no password to change.
+  const providerOnly = await fixture('change-http-provider-only');
+  await database.execute(
+    "UPDATE account SET providerId='google',password=NULL WHERE userId=?",
+    [providerOnly.userId],
+  );
+  await denied(
+    await change(providerOnly.first, providerOnly.proof),
+    403,
+    'ACCOUNT_ACTION_UNAVAILABLE',
+  );
+
   const initial = await clock();
   await denied(await change('', f.proof), 401, 'AUTHENTICATION_REQUIRED');
   await denied(await change(f.first, 'bootstrap'), 403, 'CSRF_INVALID');
@@ -232,6 +254,62 @@ try {
   const restarted = createPasswordChangeAdmission(createRateLimiter(database, rateKey));
   assert.equal((await restarted(peer, 'new-scope')).allowed, false);
   assert.equal((await restarted('192.0.2.232', other.userId)).allowed, true);
+  // Inject loss of the mutation result after a real database commit.
+  // The boundary must not return a success envelope or a replacement cookie.
+  const ambiguous = await fixture('change-http-ambiguous');
+  const limiter = createRateLimiter(database, rateKey);
+  const bridge = createRecoveryBridge({
+    database,
+    locks,
+    origin,
+    secret,
+    gateKey: randomBytes(32),
+  });
+  const boundary = createCoreHttpBoundary({
+    origin,
+    auth,
+    csrf: identity.csrf,
+    signupVerification: async () => {},
+    admit: createCoreAdmission(limiter),
+    passwordChange: {
+      admit: createPasswordChangeAdmission(limiter),
+      bridge: {
+        async changePassword(...args) {
+          const result = await bridge.changePassword(...args);
+          assert.equal(result.kind, 'changed');
+          throw new Error('Synthetic lost result after commit');
+        },
+      },
+    },
+  });
+  const request = new Request(origin + '/api/auth/change-password', {
+    method: 'POST',
+    headers: {
+      origin,
+      cookie: ambiguous.first,
+      'content-type': 'application/json',
+      'x-mudra-csrf': ambiguous.proof,
+    },
+    body: JSON.stringify(body),
+  });
+  const uncertainPeer = '192.0.2.233';
+  await denied(await boundary(request, uncertainPeer), 503, 'TEMPORARY_UNAVAILABLE');
+  assert.equal(await rawSession(ambiguous.first), null);
+  assert.equal(await rawSession(ambiguous.second), null);
+  assert.equal(
+    (await postLibrary('sign-in/email', { email: ambiguous.email, password: replacement })).status,
+    200,
+  );
+  assert.ok(
+    (await postLibrary('sign-in/email', { email: ambiguous.email, password: original })).status >= 400,
+  );
+  // An uncertain outcome retains the reservation, rather than refunding it.
+  const afterUncertain = await Promise.all(
+    Array.from({ length: 5 }, () => admit(uncertainPeer, ambiguous.userId)),
+  );
+  assert.equal(afterUncertain.filter((value) => value.allowed).length, 4);
+  console.log('Password change HTTP: provider-only, expiry and lost-result reconciliation passed');
+
   assert.equal(await identity.stopAndDrain(5000), true);
   await denied(await change(other.first, other.proof), 503, 'TEMPORARY_UNAVAILABLE');
   console.log(

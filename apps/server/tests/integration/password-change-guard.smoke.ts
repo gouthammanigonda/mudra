@@ -164,6 +164,67 @@ try {
     (await post('sign-in/email', { email: race.email, password: replacement })).status >= 400,
   );
 
+  // Two valid sessions submit the same old password. The shared guard must
+  // let only one change commit; the other must see its revoked session.
+  const competing = await fixture('change-guard-competing');
+  const alternate = 'Synthetic-only-password-alternate';
+  const secondSession = await session(competing.second);
+  const outcomes = await Promise.all([
+    change(competing),
+    bridge.changePassword(
+      { userId: competing.userId, sessionId: secondSession.session.id as string },
+      competing.second,
+      original,
+      alternate,
+    ),
+  ]);
+  assert.equal(outcomes.filter((value) => value.kind === 'changed').length, 1);
+  assert.equal(outcomes.filter((value) => value.kind === 'unauthenticated').length, 1);
+  const winner = outcomes.find((value) => value.kind === 'changed');
+  assert.ok(winner);
+  assert.equal(await session(competing.first), null);
+  assert.equal(await session(competing.second), null);
+  assert.equal((await session(winner.cookie.split(';')[0]!)).user.id, competing.userId);
+
+  // Reverse the earlier reset race: change owns the guard, then reset queues.
+  // This observes the existing valid recovery token policy, not a new policy.
+  const reverse = await fixture('change-guard-reverse');
+  const reverseToken = await bridge.issue(reverse.userId, 'RESET_PASSWORD');
+  assert.ok(reverseToken);
+  const reverseBlocker = await database.getConnection();
+  let changing: ReturnType<typeof change> | undefined;
+  let resetting: Promise<boolean> | undefined;
+  try {
+    await reverseBlocker.beginTransaction();
+    await reverseBlocker.execute('SELECT id FROM account WHERE userId=? FOR UPDATE', [
+      reverse.userId,
+    ]);
+    changing = change(reverse);
+    void changing.catch(() => {});
+    await lockHolder(reverse.userId);
+    resetting = bridge.reset(reverse.userId, reverseToken, resetPassword);
+    void resetting.catch(() => {});
+    await reverseBlocker.commit();
+    const changed = await changing;
+    assert.equal(changed.kind, 'changed');
+    assert.equal(await resetting, true);
+    if (changed.kind !== 'changed') throw new Error('Expected serialized change');
+    assert.equal(await session(changed.cookie.split(';')[0]!), null);
+  } finally {
+    await reverseBlocker.rollback();
+    reverseBlocker.release();
+    await changing?.catch(() => {});
+    await resetting?.catch(() => {});
+  }
+  assert.equal(
+    (await post('sign-in/email', { email: reverse.email, password: resetPassword })).status,
+    200,
+  );
+  assert.ok(
+    (await post('sign-in/email', { email: reverse.email, password: replacement })).status >= 400,
+  );
+  console.log('Password change guard: concurrent changes and reverse reset ordering passed');
+
   // Kill the physical connection owning both the shared named lock and
   // the transaction while it is blocked on the credential row.
   const killed = await fixture('change-guard-lock-loss');
