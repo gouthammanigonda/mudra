@@ -82,4 +82,4 @@ Core authentication HTTP contract v0.1 CORE-01–03 explicitly approved by produ
 
 [Controlled Google authentication OpenAPI v0.1](03-architecture/auth-google.openapi.json) — GA-01–05 sign-in contract, validated in CI #232. [WP-0402 checkpoint and remaining decisions](04-planning/PROJECT_STATUS.md#wp-0402-google-http-checkpoint).
 
-[Approved Profile API v0.1](03-architecture/API_CONTRACTS.md#approved-profile-api-v01--profile-0102) · [Approved explicit Google linking backend contract](04-planning/PROJECT_STATUS.md#wp-0402-google-link-contract-v01).
+[Approved Profile API v0.1](03-architecture/API_CONTRACTS.md#approved-profile-api-v01--profile-0102) · [Approved explicit Google linking backend contract](04-planning/PROJECT_STATUS.md#wp-0402-google-link-contract-v01) — integrated and verified in isolated MySQL CI. Live acceptance remains open.

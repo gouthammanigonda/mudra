@@ -211,3 +211,7 @@ Owner explicitly approved Google authentication contract v0.1 GA-01–05 exactly
 ## WP-0402 Google sign-in checkpoint — 2026-12-09 IST
 
 Owner-approved GA-01–04 verified in [combined CI #232](https://github.com/gouthammanigonda/mudra/actions/runs/48136339416) and integrated as PR #26. The isolated Express/MySQL tests use synthetic provider and email responses. The GA-03 OpenAPI passed independent validation. Explicit Google linking disposition, exact profile contract, live provider and end-to-end browser acceptance remain open. See the [exact evidence and approval checklist](../04-planning/PROJECT_STATUS.md#wp-0402-google-http-checkpoint). F-01/F-02 remain mandatory.
+
+## WP-0402 explicit Google linking checkpoint — 2026-12-09 IST
+
+Owner-approved LINK-01A–05 integrated as PR #32 after [CI #247](https://github.com/gouthammanigonda/mudra/actions/runs/48160284972). Synthetic provider and MySQL tests proved same-session linking, credential checks, rollback on physical connection loss and recovery racing the provider exchange. [Remaining live acceptance checks](../04-planning/PROJECT_STATUS.md#wp-0402-google-link-contract-v01) remain mandatory for F-01/F-02.
