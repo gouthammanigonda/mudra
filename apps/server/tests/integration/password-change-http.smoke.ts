@@ -137,10 +137,9 @@ try {
 
   // A synthetic provider-only account has no password to change.
   const providerOnly = await fixture('change-http-provider-only');
-  await database.execute(
-    "UPDATE account SET providerId='google',password=NULL WHERE userId=?",
-    [providerOnly.userId],
-  );
+  await database.execute("UPDATE account SET providerId='google',password=NULL WHERE userId=?", [
+    providerOnly.userId,
+  ]);
   const providerAttempt = await change(providerOnly.first, providerOnly.proof);
   await denied(providerAttempt, 403, 'ACCOUNT_ACTION_UNAVAILABLE');
 
