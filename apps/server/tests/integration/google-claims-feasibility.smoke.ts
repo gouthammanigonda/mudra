@@ -46,7 +46,12 @@ const auth = betterAuth({
 });
 const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const wrongKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey;
-const jwk = { ...publicKey.export({ format: 'jwk' }), kid: 'fixture-key', alg: 'RS256', use: 'sig' };
+const jwk = {
+  ...publicKey.export({ format: 'jwk' }),
+  kid: 'fixture-key',
+  alg: 'RS256',
+  use: 'sig',
+};
 const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url');
 
 function idToken(subject: string, email: string, overrides: object, wrongSignature = false) {
@@ -182,7 +187,11 @@ try {
   // Measure every negative claim independently; any accepted identity blocks the probe.
   const cases = [
     { name: 'unverified-email', claims: { email_verified: false }, wrongSignature: false },
-    { name: 'wrong-issuer', claims: { iss: 'https://issuer.example.invalid' }, wrongSignature: false },
+    {
+      name: 'wrong-issuer',
+      claims: { iss: 'https://issuer.example.invalid' },
+      wrongSignature: false,
+    },
     { name: 'wrong-audience', claims: { aud: 'wrong-client' }, wrongSignature: false },
     { name: 'expired-token', claims: { exp: 1 }, wrongSignature: false },
     { name: 'wrong-signature', claims: {}, wrongSignature: true },
