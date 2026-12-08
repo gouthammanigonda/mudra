@@ -53,6 +53,6 @@ test('timeline preserves server order and timestamps without edit actions', () =
     />,
   );
   expect(html.indexOf('Later event')).toBeLessThan(html.indexOf('Earlier event'));
-  expect(html).toContain('datetime="2026-12-08T05:12:00Z"');
+  expect(html).toMatch(/<time datetime="2026-12-08T05:12:00Z">10:42<\/time>/i);
   expect(html).not.toContain('<button');
 });

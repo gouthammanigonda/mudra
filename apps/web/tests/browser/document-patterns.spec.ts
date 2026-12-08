@@ -28,6 +28,10 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       const timeline = page.getByRole('list', { name: 'Activity timeline' });
       await expect(timeline.getByRole('listitem')).toHaveCount(3);
       await expect(timeline.getByRole('listitem').first()).toContainText('Alex signed');
+      await expect(timeline.locator('time').first()).toHaveAttribute(
+        'datetime',
+        '2026-12-08T05:12:00Z',
+      );
       await expect(timeline.getByRole('button')).toHaveCount(0);
       const results = await new AxeBuilder({ page })
         .include('.mudra-preview')

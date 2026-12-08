@@ -1,0 +1,28 @@
+# WP-0402 — Identity test traceability matrix
+
+Revision v0.1 — evidence register, 2026-12-08 IST. Not a new governing requirement or final acceptance. [DOC-021](../03-architecture/security/IDENTITY_AND_SESSIONS.md), [DOC-028](../03-architecture/ARCHITECTURE_READINESS.md), approved core/recovery contracts and [CI workflow](../../.github/workflows/ci.yml) govern. IDs below are local traceability labels, not new graph nodes. Test paths relative to `apps/server/tests/integration/`. Evidence: [session security main](https://github.com/gouthammanigonda/mudra/actions/runs/48016311343); [reauth candidate](https://github.com/gouthammanigonda/mudra/actions/runs/48017195436). Results apply only to those revisions. Reconciled candidate CI pending.
+
+| ID | Requirement / decision | Script(s) | Assertion / expected behavior | Evidence |
+| --- | --- | --- | --- | --- |
+| AUTH-T01 | SEC-01/03 | identity-schema, identity-core | Reviewed schema, registration, valid/invalid login, cookie scope, expiry, logout | Main passed |
+| AUTH-T02 | SEC-03, CORE-01–03 | core-http | Existing cookie cannot authenticate failed login or be reused by successful login; distinct session ID/token digest; independent logout | Main passed |
+| AUTH-T03 | SEC-03 | session-clock | 7-day absolute, 24-hour idle, inconsistent timestamp denial, passive reads, eight concurrent touches | Main passed |
+| AUTH-T04 | SEC-03 | session-clock | Expiry and revocation during real row-lock wait cannot revive session; other session unchanged | Main passed |
+| AUTH-T05 | SA-01–03 | verification-resend | Admitted resend touches exact session; createdAt/expiresAt unchanged; invalid, limited, capacity/shutdown/expired requests and dispatch do not touch | Main passed |
+| AUTH-T06 | SEC-04 | account-csrf, core-http | Session-bound proof, cross-session/user/origin rejection, key rotation, no passive touch | Main passed |
+| AUTH-T07 | SEC-04/05 | identity-boundary, identity-transport, recovery-transport | Allowed routes only, request/header/encoding/body validation, no raw bypass, trusted peer | Main passed |
+| AUTH-T08 | SEC-05 | rate-limit, login-admission | Durable concurrency, quotas, restart, cleanup, one-time success refund | Main passed |
+| AUTH-T09 | SEC-02, CR-002 | token-gate, recovery-bridge, recovery-expiry | Latest-only digest gate, expiry, one concurrent claim, replay/purpose/account isolation, reset revocation | Main passed |
+| AUTH-T10 | SEC-02, CR-002 | recovery-security, recovery-lock-loss | Lock contention/loss, cross-account rejection, consumed claim retained, no stale password write | Main passed |
+| AUTH-T11 | SEC-02/05 | recovery-request, recovery-capacity | Generic acknowledgement, bounded capacity, delayed provider, overrun and drain | Main passed; timing sample not production proof |
+| AUTH-T12 | SEC-02, HTTP-REC-01–04 | recovery-delivery, recovery-http | Fixed fragment links, safe DTOs, recipient binding, scanner denial, confirmation limits, revocation | Main passed; fake transport |
+| AUTH-T13 | SEC-02, CORE-01 | signup-verification | Initial bound delivery, shared quota, replacement, provider failure | Main passed; fake transport |
+| AUTH-T14 | SEC-04/05 | identity-composition | Distinct keys, wiring and shutdown | Main passed |
+| AUTH-T15 | SEC-01/02/03/06 | reauth-feasibility | Wrong password/cross-origin denied, password change, old and other sessions revoked, distinct replacement, unrelated account unchanged | Prior candidate passed; combined CI pending |
+| AUTH-T16 | SEC-03/06 | reauth-feasibility | Observe aged session with correct current password; actual 200 | Prior candidate passed; policy RA-01 proposed |
+| AUTH-T17 | F-02 | CI independent OpenAPI validation | All three specs valid, selected real HTTP envelope/status assertions | Main passed; not exhaustive runtime schema compliance |
+| AUTH-T18 | SEC-01/06, F-01 | Not implemented | Google verified/unverified claims, state/redirect, collision and explicit link reauth | Open |
+| AUTH-T19 | SEC-02/03/05, F-01/F-02 | Not implemented | Controlled password change, eligibility, concurrency/reset serialization, failure limits, ambiguity, exact contract | Open; RA-01–04 proposed |
+| AUTH-T20 | SEC-02/04/06, F-01/F-02 | Not implemented | Live email, full browser auth, profile permissions, deployment/proxy/cache/CSRF acceptance | Open |
+
+Each script has multiple assertions. No percentage coverage claim. Tests run in disposable MySQL 8.4 with synthetic fixtures; isolated library calls and local Express HTTP requests are not live deployment or independent penetration testing. Update evidence with exact commit/run when behavior changes; preserve failures and skipped cases. F-01/F-02 remain mandatory before identity acceptance.
