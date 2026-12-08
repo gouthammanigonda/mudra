@@ -419,6 +419,10 @@ async function testExplicitLink() {
   assert.equal(retry.headers.getSetCookie().length, 0);
   assert.ok(await browserSession(current));
   assert.deepEqual(await accountRows(owner.email), accounts);
+  const googleLogin = await complete(token);
+  assert.equal(googleLogin.location, origin + '/dashboard');
+  assert.ok(googleLogin.sessionCookie);
+  assert.equal((await browserSession(googleLogin.sessionCookie)).user.id, owner.id);
 
   const collision = await verifyLink(
     await pendingLink(other.cookie),
