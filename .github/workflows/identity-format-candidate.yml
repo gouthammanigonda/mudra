@@ -19,8 +19,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Format and capture Google claims probe source
         run: |
-          pnpm exec prettier --write apps/server/tests/integration/google-claims-feasibility.smoke.ts
-          for file in apps/server/tests/integration/google-claims-feasibility.smoke.ts; do
+          pnpm exec prettier --write apps/server/src/domains/identity/identity.ts apps/server/src/domains/identity/google-provider.ts apps/server/tests/integration/google-claims-feasibility.smoke.ts
+          for file in apps/server/src/domains/identity/identity.ts apps/server/src/domains/identity/google-provider.ts apps/server/tests/integration/google-claims-feasibility.smoke.ts; do
             echo "FORMAT_FILE $file"
             sha256sum "$file"
             base64 -w 0 "$file"

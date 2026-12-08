@@ -1,11 +1,13 @@
 import { betterAuth } from 'better-auth';
 import type { Pool } from 'mysql2/promise';
+import { googleProvider, type GoogleCredentials } from './google-provider.js';
 
 export interface IdentityConfig {
   database: Pool;
   origin: string;
   secret: string;
   allowInsecureLocalDevelopment?: boolean;
+  google?: GoogleCredentials;
 }
 
 // Internal identity core. Do not mount public routes before F-01/F-02 controls pass.
@@ -29,6 +31,35 @@ export function createIdentity(config: IdentityConfig) {
     basePath: '/api/auth',
     secret: config.secret,
     trustedOrigins: [config.origin],
+    logger: { disabled: true },
+    ...(config.google ? {
+      socialProviders: { google: googleProvider(config.database, config.origin, config.google) },
+      account: {
+        accountLinking: { enabled: false, disableImplicitLinking: true },
+        updateAccountOnSignIn: false,
+        storeAccountCookie: false,
+      },
+    } : {}),
+    databaseHooks: {
+      account: {
+        create: {
+          async before(account) {
+            if (account.providerId !== 'google') return;
+            // GA-04: retain only the provider identity, never bearer credentials.
+            return {
+              data: {
+                ...account,
+                accessToken: null,
+                refreshToken: null,
+                idToken: null,
+                accessTokenExpiresAt: null,
+                refreshTokenExpiresAt: null,
+              },
+            };
+          },
+        },
+      },
+    },
     emailAndPassword: {
       enabled: true,
       minPasswordLength: 12,

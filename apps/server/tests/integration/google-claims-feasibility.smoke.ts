@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto';
-import { betterAuth } from 'better-auth';
-import { verifyGoogleIdToken } from 'better-auth/social-providers';
-import { z } from 'zod';
+import { createIdentity } from '../../src/domains/identity/identity.js';
 import { createPool as createLockPool } from 'mysql2';
 import { createPool, type RowDataPacket } from 'mysql2/promise';
 import { loadConfig } from '../../src/app/config.js';
@@ -29,85 +27,12 @@ const password = 'Synthetic-only-collision-password-123';
 const secret = randomBytes(32).toString('hex');
 const bridge = createRecoveryBridge({ database, locks, origin, secret, gateKey: randomBytes(32) });
 
-// Check claims before creating or linking a local account.
-const verifiedProfile = z.object({
-  sub: z.string().min(1).max(255),
-  email: z.email().max(254),
-  email_verified: z.literal(true),
-  name: z.string().min(1).max(120),
-  hd: z.string().min(1).max(253).optional(),
-});
-
-// Probe the supported verifier inside the real callback; no production routes.
-const auth = betterAuth({
+// Re-run the existing proof through the application identity configuration.
+const auth = createIdentity({
   database,
-  baseURL: origin,
-  basePath: '/api/auth',
+  origin,
   secret,
-  trustedOrigins: [origin],
-  logger: { disabled: true },
-  emailAndPassword: { enabled: true, minPasswordLength: 12, maxPasswordLength: 128 },
-  account: {
-    accountLinking: { enabled: false, disableImplicitLinking: true },
-    updateAccountOnSignIn: false,
-    storeAccountCookie: false,
-  },
-  databaseHooks: {
-    account: {
-      create: {
-        async before(account) {
-          if (account.providerId !== 'google') return;
-          // GA-04: sign-in does not require any stored provider bearer credentials.
-          return {
-            data: {
-              ...account,
-              accessToken: null,
-              refreshToken: null,
-              idToken: null,
-              accessTokenExpiresAt: null,
-              refreshTokenExpiresAt: null,
-            },
-          };
-        },
-      },
-    },
-  },
-  socialProviders: {
-    google: {
-      clientId,
-      clientSecret: 'synthetic-claims-only',
-      redirectURI: callback,
-      disableIdTokenSignIn: true,
-      accessType: 'online',
-      overrideUserInfoOnSignIn: false,
-      async getUserInfo(tokens) {
-        if (!tokens.idToken) return null;
-        const claims = await verifyGoogleIdToken({
-          token: tokens.idToken,
-          audience: clientId,
-        });
-        const profile = verifiedProfile.safeParse(claims);
-        if (!profile.success) return null;
-        const { sub, email, name, hd } = profile.data;
-        // A returning provider subject may not silently rebind the local mailbox.
-        const [owners] = await database.execute<RowDataPacket[]>(
-          "SELECT u.email FROM account a JOIN `user` u ON u.id=a.userId WHERE a.providerId='google' AND a.accountId=?",
-          [sub],
-        );
-        if (owners.length > 1 || (owners.length === 1 && owners[0]?.email !== email.toLowerCase()))
-          return null;
-        // GA-02: Google may not own the mailbox domain.
-        const domain = email.slice(email.lastIndexOf('@') + 1).toLowerCase();
-        const authoritative = domain === 'gmail.com' || hd?.toLowerCase() === domain;
-        return {
-          user: { id: sub, email, name, emailVerified: authoritative },
-          data: profile.data,
-        };
-      },
-    },
-  },
-  session: { expiresIn: 604800, disableSessionRefresh: true, cookieCache: { enabled: false } },
-  advanced: { useSecureCookies: true },
+  google: { clientId, clientSecret: 'synthetic-claims-only' },
 });
 const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const wrongKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey;
