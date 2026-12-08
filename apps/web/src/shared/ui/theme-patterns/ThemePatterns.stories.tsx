@@ -90,7 +90,9 @@ function StudioSpecimen({ preset, density }: CoreSpecimenProps) {
         onSave={() => setMessage('Save requested — specimen only')}
         onSaveApply={() => setMessage('Save & Apply requested — specimen only')}
       />
-      <p role="status" aria-label="Theme action feedback">{message}</p>
+      <p role="status" aria-label="Theme action feedback">
+        {message}
+      </p>
     </>
   );
 }
@@ -141,7 +143,9 @@ export function ThemePatterns({ preset, density }: CoreSpecimenProps) {
               }))}
             />
           </div>
-          <p role="status" aria-label="Card action feedback">{message}</p>
+          <p role="status" aria-label="Card action feedback">
+            {message}
+          </p>
         </section>
         <section className="mudra-specimen-panel">
           <Typography as="h2" role="section-title">
