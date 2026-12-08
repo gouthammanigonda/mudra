@@ -1,0 +1,87 @@
+.mudra-scope {
+  .mudra-signing-panel {
+    display: grid;
+    gap: var(--space-12);
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    p {
+      margin: 0;
+    }
+
+    progress {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+  }
+
+  .mudra-signing-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8);
+    min-width: 0;
+  }
+
+  .mudra-signing-list {
+    display: grid;
+    gap: var(--space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    min-width: 0;
+  }
+
+  .mudra-signing-row,
+  .mudra-review-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    width: 100%;
+    min-width: 0;
+    min-height: var(--control);
+    padding: var(--space-12);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  .mudra-signing-row {
+    cursor: pointer;
+
+    &[aria-current='true'] {
+      border-color: var(--primary);
+      background: var(--accent-soft);
+      text-decoration: underline;
+    }
+  }
+
+  .mudra-mark-preview {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-8);
+    min-width: 0;
+    min-height: 5rem;
+    padding: var(--space-12);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .mudra-mark-error {
+    color: var(--error);
+  }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .mudra-scope .mudra-signing-row {
+    min-height: 44px;
+  }
+}
