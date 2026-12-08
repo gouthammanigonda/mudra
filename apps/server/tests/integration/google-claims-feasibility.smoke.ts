@@ -254,7 +254,9 @@ try {
   const mismatch = await complete(mismatchToken);
   assert.equal(mismatch.authenticated, true);
   assert.equal(Boolean((await accountRows(mismatchEmail))[0]?.emailVerified), false);
-  console.log('Google mailbox probe: restricted login, gated verification, replay and domain match');
+  console.log(
+    'Google mailbox probe: restricted login, gated verification, replay and domain match',
+  );
 
   // Measure every negative claim independently; any accepted identity blocks the probe.
   const cases = [
