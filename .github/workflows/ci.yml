@@ -31,18 +31,14 @@ jobs:
       - run: npm install --global pnpm@10.11.0
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
-      - run: pnpm format:check
       - name: Verify one core auth boundary
         run: |
           test ! -f apps/server/src/domains/identity/http-boundary.ts
           if git grep -n -E 'createIdentityBoundary|identity/http-boundary\.js|\./http-boundary\.js' -- apps packages; then
             exit 1
           fi
-      - run: pnpm typecheck
-      - run: pnpm lint
-      - run: pnpm test:boundaries
-      - run: pnpm test
-      - run: pnpm build
+      - name: Preflight and build (same locked checks)
+        run: pnpm preflight:full
       - name: MySQL worker connectivity smoke
         env:
           DB_HOST: 127.0.0.1
@@ -92,6 +88,8 @@ jobs:
           pnpm --filter @mudra/server exec tsx tests/integration/core-http.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/session-clock.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/reauth-feasibility.smoke.ts
+          pnpm --filter @mudra/server exec tsx tests/integration/password-change-guard.smoke.ts
+          pnpm --filter @mudra/server exec tsx tests/integration/password-change-http.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/google-oauth-feasibility.smoke.ts
       - name: Independently validate API specifications
         run: |
