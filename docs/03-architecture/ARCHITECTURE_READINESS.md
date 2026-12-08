@@ -195,3 +195,7 @@ Core authentication HTTP contract v0.1 CORE-01–03 explicitly approved by produ
 ## Approved registered session activity — 2026-12-08 IST
 
 Owner explicitly approved DOC-021 v0.2 SA-01–03 on 2026-12-08 IST (07:55:16 UTC, conversation). SA-01: explicit allowlist of qualifying session activities. SA-02: only admitted, authenticated verification resend extends inactivity in the current identity routes. SA-03: passive requests, rejected requests and background work never extend inactivity. No change to seven-day absolute or 24-hour inactivity limits, independent sessions, payloads, schema or UI. See DOC-021 v0.2 / ADR-067. Only authenticated admitted verification resend touches the clock; existing HTTP envelopes/statuses and OpenAPI operations unchanged. Implementation candidate and F-01/F-02 verification pending.
+
+## Approved sensitive-operation contract v0.1 — RA-01–04
+
+Owner explicitly approved sensitive-operation contract v0.1 RA-01–04 exactly as proposed at `0434546832077d89a132dccd9013ceb0f091b998`, 2026-12-08 IST (08:56:34 UTC, conversation). Current-password proof for this operation, strict verified credential-account POST, rotation/revocation, shared per-user credential guard, safe errors and provisional durable limits. No Google linking approval, new UI, schema, dependency or paid resource. Implementation/acceptance pending; F-01/F-02 remain binding. [Exact approved contract](../04-planning/PROJECT_STATUS.md#reauth-http-v01).
