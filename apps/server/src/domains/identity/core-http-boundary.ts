@@ -151,7 +151,6 @@ export function createCoreHttpBoundary(config: Config) {
           address = result.data.email;
         }
       }
-      if (action === 'change-password') return fail(400, 'INVALID_REQUEST');
       const decision = await config.admit(action, ip, address);
       if (!decision.allowed) return fail(429, 'RATE_LIMIT', decision.retryAfterSeconds);
       if (read) return respond(200, { data: await config.csrf.inspect(request) });
