@@ -3,13 +3,15 @@ import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto'
 import { betterAuth } from 'better-auth';
 import { verifyGoogleIdToken } from 'better-auth/social-providers';
 import { z } from 'zod';
+import { createPool as createLockPool } from 'mysql2';
 import { createPool, type RowDataPacket } from 'mysql2/promise';
 import { loadConfig } from '../../src/app/config.js';
+import { createRecoveryBridge } from '../../src/domains/identity/recovery-bridge.js';
 
 const config = loadConfig();
 assert.equal(process.env.CI, 'true');
 assert.equal(config.DB_NAME, 'mudra_test');
-const database = createPool({
+const databaseOptions = {
   host: config.DB_HOST,
   port: config.DB_PORT,
   user: config.DB_USER,
@@ -17,11 +19,15 @@ const database = createPool({
   database: config.DB_NAME,
   timezone: 'Z',
   connectionLimit: 4,
-});
+};
+const database = createPool(databaseOptions);
+const locks = createLockPool(databaseOptions);
 const origin = 'https://mudra.example.invalid';
 const callback = origin + '/api/auth/callback/google';
 const clientId = 'synthetic-claims.apps.googleusercontent.com';
 const password = 'Synthetic-only-collision-password-123';
+const secret = randomBytes(32).toString('hex');
+const bridge = createRecoveryBridge({ database, locks, origin, secret, gateKey: randomBytes(32) });
 
 // Check claims before creating or linking a local account.
 const verifiedProfile = z.object({
@@ -29,6 +35,7 @@ const verifiedProfile = z.object({
   email: z.email().max(254),
   email_verified: z.literal(true),
   name: z.string().min(1).max(120),
+  hd: z.string().min(1).max(253).optional(),
 });
 
 // Probe the supported verifier inside the real callback; no production routes.
@@ -36,7 +43,7 @@ const auth = betterAuth({
   database,
   baseURL: origin,
   basePath: '/api/auth',
-  secret: randomBytes(32).toString('hex'),
+  secret,
   trustedOrigins: [origin],
   logger: { disabled: true },
   emailAndPassword: { enabled: true, minPasswordLength: 12, maxPasswordLength: 128 },
@@ -57,9 +64,12 @@ const auth = betterAuth({
         });
         const profile = verifiedProfile.safeParse(claims);
         if (!profile.success) return null;
-        const { sub, email, name } = profile.data;
+        const { sub, email, name, hd } = profile.data;
+        // GA-02 feasibility only: Google may not own the mailbox domain.
+        const domain = email.slice(email.lastIndexOf('@') + 1).toLowerCase();
+        const authoritative = domain === 'gmail.com' || hd?.toLowerCase() === domain;
         return {
-          user: { id: sub, email, name, emailVerified: true },
+          user: { id: sub, email, name, emailVerified: authoritative },
           data: profile.data,
         };
       },
@@ -175,6 +185,7 @@ async function complete(token: string) {
     .find((value) => value.startsWith('__Secure-better-auth.session_token='));
   return {
     authenticated: Boolean(sessionCookie?.split(';')[0]?.split('=')[1]),
+    sessionCookie: sessionCookie?.split(';')[0],
     url,
     cookies,
   };
@@ -183,14 +194,14 @@ async function complete(token: string) {
 try {
   const email = 'google-claims-valid@example.invalid';
   const subject = 'synthetic-google-stable-subject';
-  const first = await complete(idToken(subject, email, {}));
+  const first = await complete(idToken(subject, email, { hd: 'example.invalid' }));
   assert.equal(first.authenticated, true);
   const initialRows = await accountRows(email);
   assert.equal(initialRows.length, 1);
   assert.equal(initialRows[0]?.accountId, subject);
   assert.equal(initialRows[0]?.providerId, 'google');
   assert.equal(Boolean(initialRows[0]?.emailVerified), true);
-  const again = await complete(idToken(subject, email, {}));
+  const again = await complete(idToken(subject, email, { hd: 'example.invalid' }));
   assert.equal(again.authenticated, true);
   assert.deepEqual(await accountRows(email), initialRows);
 
@@ -204,9 +215,46 @@ try {
   assert.equal(signup.status, 200);
   await database.execute('UPDATE `user` SET emailVerified=1 WHERE email=?', [collision]);
   const originalAccount = await accountRows(collision);
-  const collisionAttempt = await complete(idToken('synthetic-collision-subject', collision, {}));
+  const collisionToken = idToken('synthetic-collision-subject', collision, {
+    hd: 'example.invalid',
+  });
+  const collisionAttempt = await complete(collisionToken);
   assert.equal(collisionAttempt.authenticated, false);
   assert.deepEqual(await accountRows(collision), originalAccount);
+
+  // A third-party mailbox remains restricted until Mudra verifies ownership.
+  const externalEmail = 'google-claims-external@example.invalid';
+  const externalSubject = 'synthetic-google-external-subject';
+  const externalToken = idToken(externalSubject, externalEmail, {});
+  const restricted = await complete(externalToken);
+  assert.equal(restricted.authenticated, true);
+  assert.ok(restricted.sessionCookie);
+  const restrictedRows = await accountRows(externalEmail);
+  assert.equal(restrictedRows.length, 1);
+  assert.equal(restrictedRows[0]?.accountId, externalSubject);
+  assert.equal(Boolean(restrictedRows[0]?.emailVerified), false);
+  const externalAgain = await complete(externalToken);
+  assert.equal(externalAgain.authenticated, true);
+  assert.deepEqual(await accountRows(externalEmail), restrictedRows);
+
+  const userId = restrictedRows[0]?.id as string;
+  const verification = await bridge.issue(userId, 'VERIFY_EMAIL', restricted.sessionCookie);
+  assert.ok(verification);
+  assert.equal(await bridge.verify(userId, verification), true);
+  assert.equal(await bridge.verify(userId, verification), false);
+  assert.equal(Boolean((await accountRows(externalEmail))[0]?.emailVerified), true);
+  const verifiedAgain = await complete(externalToken);
+  assert.equal(verifiedAgain.authenticated, true);
+  assert.equal(Boolean((await accountRows(externalEmail))[0]?.emailVerified), true);
+
+  const mismatchEmail = 'google-claims-domain-mismatch@example.invalid';
+  const mismatchToken = idToken('synthetic-mismatch-subject', mismatchEmail, {
+    hd: 'different.example.invalid',
+  });
+  const mismatch = await complete(mismatchToken);
+  assert.equal(mismatch.authenticated, true);
+  assert.equal(Boolean((await accountRows(mismatchEmail))[0]?.emailVerified), false);
+  console.log('Google mailbox probe: restricted login, gated verification, replay and domain match');
 
   // Measure every negative claim independently; any accepted identity blocks the probe.
   const cases = [
@@ -236,5 +284,8 @@ try {
   console.log('Google claim probe: stable subject, replay and account collision passed');
 } finally {
   globalThis.fetch = originalFetch;
+  await new Promise<void>((resolve, reject) =>
+    locks.end((error) => (error ? reject(error) : resolve())),
+  );
   await database.end();
 }
