@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Mudra controlled Google authentication",
-    "version": "0.1.0",
-    "description": "Owner-approved GA-01\u201305. The two operations are exercised in isolated composition. Production activation and F-01/F-02 acceptance remain pending."
+    "version": "0.2.0",
+    "description": "Owner-approved GA-01–05 and explicit linking backend contract v0.1 (LINK-01A–05). The guarded composition exercises all three operations. Public activation and F-01/F-02 acceptance remain pending."
   },
   "servers": [
     {
@@ -204,10 +204,14 @@
     "/callback/google": {
       "get": {
         "operationId": "finishGoogleSignIn",
-        "description": "Top-level browser navigation. Exactly one code or error and one state are required. The request target is bounded to 4096 bytes. Known Google metadata has no application effect and is discarded. Unknown or duplicate query parameters fail closed. The private state cookie is checked before token exchange.",
+        "description": "Top-level browser navigation. Exactly one code or error and one state are required. The request target is bounded to 4096 bytes. Known Google metadata has no application effect and is discarded. Unknown or duplicate query parameters fail closed. The private state cookie is checked before token exchange. Explicit linking additionally requires the original active account session, a matching verified local and Google email, and a single-use link proof no older than five minutes.",
         "security": [
           {
             "googleState": []
+          },
+          {
+            "googleLinkState": [],
+            "accountSession": []
           }
         ],
         "parameters": [
@@ -317,7 +321,7 @@
         ],
         "responses": {
           "303": {
-            "description": "Same-origin redirect to /dashboard (verified), /verify-email (restricted), or /sign-in?error=google_sign_in_failed. Cancellation, rejected exchanges and callback quota exhaustion use the same failure redirect. No provider error or token is returned.",
+            "description": "Same-origin redirect to /dashboard (verified), /verify-email (restricted), or /sign-in?error=google_sign_in_failed. Cancellation, rejected exchanges and callback quota exhaustion use the same failure redirect. No provider error or token is returned. Explicit linking redirects to /settings/profile?google=linked or /settings/profile?google=failed. An idempotent link returns no new session cookie.",
             "headers": {
               "Cache-Control": {
                 "schema": {
@@ -348,7 +352,7 @@
                 "schema": {
                   "type": "string",
                   "format": "uri",
-                  "pattern": "^https://[^/]+/(dashboard|verify-email|sign-in[?]error=google_sign_in_failed)$"
+                  "pattern": "^https://[^/]+/(dashboard|verify-email|sign-in[?]error=google_sign_in_failed|settings/profile[?]google=(linked|failed))$"
                 }
               },
               "Set-Cookie": {
@@ -373,6 +377,277 @@
           }
         }
       }
+    },
+    "/google/link/start": {
+      "post": {
+        "operationId": "startGoogleAccountLink",
+        "description": "Require an active verified password account and fresh password confirmation. The direct peer and account-plus-peer password failure quotas apply independently of sign-in. No identity or provider can be selected by the client.",
+        "security": [
+          {
+            "accountSession": [],
+            "accountCsrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "currentPassword"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "currentPassword": {
+                    "type": "string",
+                    "format": "password",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password confirmed. Returns the Google authorization URL and the secure, host-only link state cookie.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "private, no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Explicit linking state cookie (__Secure-better-auth.link_state), with a five-minute maximum lifetime."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "authorizationUrl"
+                      ],
+                      "properties": {
+                        "authorizationUrl": {
+                          "type": "string",
+                          "format": "uri",
+                          "pattern": "^https://accounts[.]google[.]com/o/oauth2/v2/auth[?]"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "description": "Missing or invalid session, or failed password confirmation.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "private, no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin or session-bound CSRF proof was invalid, or the session does not belong to an eligible verified password account.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "private, no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicting stored Google link records. No account changes were made.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "private, no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMedia"
+          },
+          "429": {
+            "description": "The peer start quota or the account-plus-peer password failure quota was reached.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "private, no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "summary": "Start explicit Google linking for the signed-in account"
+      }
     }
   },
   "components": {
@@ -381,6 +656,21 @@
         "type": "apiKey",
         "name": "__Secure-better-auth.state",
         "in": "cookie"
+      },
+      "googleLinkState": {
+        "type": "apiKey",
+        "name": "__Secure-better-auth.link_state",
+        "in": "cookie"
+      },
+      "accountSession": {
+        "type": "apiKey",
+        "name": "__Secure-better-auth.session_token",
+        "in": "cookie"
+      },
+      "accountCsrf": {
+        "type": "apiKey",
+        "name": "X-Mudra-CSRF",
+        "in": "header"
       }
     },
     "schemas": {

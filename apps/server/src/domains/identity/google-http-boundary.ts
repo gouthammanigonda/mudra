@@ -5,15 +5,20 @@ import type { createAccountCsrf } from './account-csrf.js';
 import type { createIdentity } from './identity.js';
 import type { createRateLimiter } from './rate-limit.js';
 import type { createSignupVerification } from './signup-verification.js';
+import type { createGoogleLink } from './google-link.js';
 
+export const googleLinkStartPath = '/api/auth/google/link/start';
 export const googleStartPath = '/api/auth/google/start';
 export const googleCallbackPath = '/api/auth/callback/google';
 export const googleCallbackMaxBytes = 4096;
 
 const stateName = '__Secure-better-auth.state';
-const sessionName = '__Secure-better-auth.session_token';
+export const linkStateName = '__Secure-better-auth.link_state';
+export const accountSessionName = '__Secure-better-auth.session_token';
 const googleAuthorization = 'https://accounts.google.com/o/oauth2/v2/auth';
 const failurePath = '/sign-in?error=google_sign_in_failed';
+export const linkSuccessPath = '/settings/profile?google=linked';
+export const linkFailurePath = '/settings/profile?google=failed';
 const dashboardPath = '/dashboard';
 const verificationPath = '/verify-email';
 const signedValue = /^[A-Za-z0-9._~%=-]+$/;
@@ -27,6 +32,7 @@ const callbackMetadata = new Set([
   'error_uri',
 ]);
 const startBody = z.strictObject({});
+const linkStartBody = z.strictObject({ currentPassword: z.string().min(1).max(128) });
 const startOutput = z.object({ url: z.url() });
 
 interface Config {
@@ -37,9 +43,10 @@ interface Config {
   limiter: Pick<ReturnType<typeof createRateLimiter>, 'consume'>;
   callback: (request: Request, state: string) => Promise<Response>;
   signupVerification: ReturnType<typeof createSignupVerification>;
+  link: ReturnType<typeof createGoogleLink>;
 }
 
-function safeCookie(cookie: string, name: string, clear = false): string | undefined {
+export function safeCookie(cookie: string, name: string, clear = false): string | undefined {
   const [pair, ...attributes] = cookie.split(';').map((part) => part.trim());
   if (!pair?.startsWith(name + '=')) return;
   const value = pair.slice(name.length + 1);
@@ -53,13 +60,13 @@ function safeCookie(cookie: string, name: string, clear = false): string | undef
   return pair;
 }
 
-function stateCookieFromRequest(request: Request) {
+function stateCookieFromRequest(request: Request, name = stateName) {
   const matches = (request.headers.get('cookie') ?? '')
     .split(';')
     .map((value) => value.trim())
-    .filter((value) => value.startsWith(stateName + '='));
+    .filter((value) => value.startsWith(name + '='));
   const cookie = matches[0];
-  return matches.length === 1 && cookie && signedValue.test(cookie.slice(stateName.length + 1))
+  return matches.length === 1 && cookie && signedValue.test(cookie.slice(name.length + 1))
     ? cookie
     : null;
 }
@@ -90,7 +97,7 @@ function callbackParams(url: URL): URLSearchParams | null {
   return error ? new URLSearchParams({ error, state }) : null;
 }
 
-function authorizationUrl(value: string, config: Config) {
+function authorizationUrl(value: string, config: Pick<Config, 'origin' | 'clientId'>) {
   const url = new URL(value);
   const params = url.searchParams;
   const scopes = params.get('scope')?.split(' ').sort().join(' ');
@@ -110,6 +117,21 @@ function authorizationUrl(value: string, config: Config) {
   )
     throw new Error('Unexpected provider authorization response');
   return url.href;
+}
+
+export async function validatedGoogleStart(
+  response: Response,
+  config: Pick<Config, 'origin' | 'clientId'>,
+  cookieName: string,
+) {
+  if (!response.ok) throw new Error('Google authorization unavailable');
+  const url = authorizationUrl(startOutput.parse(await response.json()).url, config);
+  const cookies = response.headers
+    .getSetCookie()
+    .filter((cookie) => safeCookie(cookie, cookieName));
+  const state = new URL(url).searchParams.get('state');
+  if (cookies.length !== 1 || !state) throw new Error('Google state unavailable');
+  return { url, state, cookie: cookies[0]! };
 }
 
 export function createGoogleHttpBoundary(config: Config) {
@@ -148,7 +170,10 @@ export function createGoogleHttpBoundary(config: Config) {
     )
       return fail(400, 'INVALID_REQUEST');
     const isCallback = url.pathname === googleCallbackPath;
-    if (!isCallback && url.pathname !== googleStartPath) return fail(404, 'RESOURCE_UNAVAILABLE');
+    const isLinkStart = url.pathname === googleLinkStartPath;
+    const linkCookie = isCallback ? stateCookieFromRequest(request, linkStateName) : null;
+    if (!isCallback && !isLinkStart && url.pathname !== googleStartPath)
+      return fail(404, 'RESOURCE_UNAVAILABLE');
     const method = isCallback ? 'GET' : 'POST';
     if (request.method !== method) {
       headers.set('allow', method);
@@ -159,16 +184,31 @@ export function createGoogleHttpBoundary(config: Config) {
         const params = callbackParams(url);
         const stateCookie = stateCookieFromRequest(request);
         const state = params?.get('state');
-        if (!params || !state || !stateCookie) return redirect(failurePath);
+        const fallback = linkCookie && !stateCookie ? linkFailurePath : failurePath;
+        if (!params || !state) return redirect(fallback);
         const admitted = await config.limiter.consume(
           { name: 'google-callback-ip-v1', limit: 60, windowSeconds: 900 },
           [ip],
         );
-        if (!admitted.allowed || (await account(request.headers.get('cookie'))))
-          return redirect(failurePath);
+        if (!admitted.allowed) return redirect(fallback);
+        const callbackUrl = config.origin + googleCallbackPath + '?' + params.toString();
+        const link = await config.link.finish({
+          state,
+          callbackUrl,
+          stateCookie: linkCookie,
+          request,
+          cancelled: params.has('error'),
+        });
+        if (link) {
+          if (link.kind !== 'linked') return redirect(linkFailurePath);
+          if (link.cookie) headers.append('set-cookie', link.cookie);
+          return redirect(linkSuccessPath);
+        }
+        if (!stateCookie || (await account(request.headers.get('cookie'))))
+          return redirect(fallback);
 
         const result = await config.callback(
-          new Request(config.origin + googleCallbackPath + '?' + params.toString(), {
+          new Request(callbackUrl, {
             headers: { cookie: stateCookie },
           }),
           state,
@@ -184,10 +224,10 @@ export function createGoogleHttpBoundary(config: Config) {
           (!newAccount && location !== config.origin + dashboardPath)
         )
           return redirect(failurePath);
-        const sessionCookies = cookies.filter((cookie) => safeCookie(cookie, sessionName));
+        const sessionCookies = cookies.filter((cookie) => safeCookie(cookie, accountSessionName));
         if (sessionCookies.length !== 1) return redirect(failurePath);
         const session = sessionCookies[0]!;
-        const identity = await account(safeCookie(session, sessionName) ?? null);
+        const identity = await account(safeCookie(session, accountSessionName) ?? null);
         if (!identity) return redirect(failurePath);
         if (newAccount && !identity.user.emailVerified) {
           try {
@@ -202,21 +242,39 @@ export function createGoogleHttpBoundary(config: Config) {
 
       if (url.search) return fail(400, 'INVALID_REQUEST');
       if (request.headers.get('origin') !== config.origin) return fail(403, 'INVALID_ORIGIN');
-      if (request.headers.get('x-mudra-csrf') !== 'bootstrap') return fail(403, 'CSRF_INVALID');
+      if (!isLinkStart && request.headers.get('x-mudra-csrf') !== 'bootstrap')
+        return fail(403, 'CSRF_INVALID');
       const contentType = request.headers.get('content-type')?.trim().toLowerCase() ?? '';
       if (!/^application\/json(?:\s*;\s*charset\s*=\s*utf-8)?$/.test(contentType))
         return fail(415, 'UNSUPPORTED_MEDIA');
       const bytes = await request.arrayBuffer();
       if (bytes.byteLength > 8192) return fail(413, 'REQUEST_TOO_LARGE');
+      let value: unknown;
       try {
-        if (
-          !startBody.safeParse(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)))
-            .success
-        )
-          return fail(400, 'INVALID_REQUEST');
+        value = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
       } catch {
         return fail(400, 'INVALID_REQUEST');
       }
+      if (isLinkStart) {
+        const input = linkStartBody.safeParse(value);
+        if (!input.success) return fail(400, 'INVALID_REQUEST');
+        const result = await config.link.start(request, ip, input.data.currentPassword);
+        if (result.kind === 'started') {
+          headers.append('set-cookie', result.cookie);
+          return Response.json({ data: { authorizationUrl: result.url } }, { headers });
+        }
+        if (result.kind === 'limited') {
+          headers.set('retry-after', String(result.retryAfterSeconds));
+          return fail(429, 'RATE_LIMIT');
+        }
+        if (result.kind === 'origin') return fail(403, 'INVALID_ORIGIN');
+        if (result.kind === 'csrf') return fail(403, 'CSRF_INVALID');
+        if (result.kind === 'unauthenticated') return fail(401, 'AUTHENTICATION_REQUIRED');
+        if (result.kind === 'invalid-password') return fail(401, 'INVALID_CREDENTIALS');
+        if (result.kind === 'conflict') return fail(409, 'LINK_CONFLICT');
+        return fail(403, 'ACCOUNT_ACTION_UNAVAILABLE');
+      }
+      if (!startBody.safeParse(value).success) return fail(400, 'INVALID_REQUEST');
       const admitted = await config.limiter.consume(
         { name: 'google-start-ip-v1', limit: 30, windowSeconds: 900 },
         [ip],
@@ -240,16 +298,12 @@ export function createGoogleHttpBoundary(config: Config) {
           }),
         }),
       );
-      if (!response.ok) return fail(503, 'TEMPORARY_UNAVAILABLE');
-      const result = authorizationUrl(startOutput.parse(await response.json()).url, config);
-      const cookies = response.headers
-        .getSetCookie()
-        .filter((cookie) => safeCookie(cookie, stateName));
-      if (cookies.length !== 1) return fail(503, 'TEMPORARY_UNAVAILABLE');
-      headers.append('set-cookie', cookies[0]!);
-      return Response.json({ data: { authorizationUrl: result } }, { headers });
+      const result = await validatedGoogleStart(response, config, stateName);
+      headers.append('set-cookie', result.cookie);
+      return Response.json({ data: { authorizationUrl: result.url } }, { headers });
     } catch {
-      return isCallback ? redirect(failurePath) : fail(503, 'TEMPORARY_UNAVAILABLE');
+      if (isCallback) return redirect(linkCookie ? linkFailurePath : failurePath);
+      return fail(503, 'TEMPORARY_UNAVAILABLE');
     }
   };
 }

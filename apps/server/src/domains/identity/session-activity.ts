@@ -13,7 +13,7 @@ function sessionScope({ sessionId, userId }: SessionIdentity): string[] {
 
 // The caller has authenticated the cookie and holds a transaction on this connection.
 export async function lockSession(
-  connection: PoolConnection,
+  connection: Pick<PoolConnection, 'execute'>,
   identity: SessionIdentity,
 ): Promise<boolean> {
   const [locked] = await connection.execute<RowDataPacket[]>(
@@ -25,7 +25,7 @@ export async function lockSession(
 
 // Sample the database clock after obtaining locks. A locking read can wait past expiry.
 export async function readLockedSessionClock(
-  connection: PoolConnection,
+  connection: Pick<PoolConnection, 'execute'>,
   identity: SessionIdentity,
 ): Promise<string | null> {
   const [valid] = await connection.execute<RowDataPacket[]>(
