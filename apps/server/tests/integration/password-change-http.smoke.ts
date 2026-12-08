@@ -69,7 +69,11 @@ try {
     fetch(base + 'get-session', { headers: { cookie, 'x-mudra-csrf': 'bootstrap' } });
   async function fixture(name: string, verified = true) {
     const email = name + '@example.invalid';
-    const signup = await postLibrary('sign-up/email', { email, name: 'Synthetic', password: original });
+    const signup = await postLibrary('sign-up/email', {
+      email,
+      name: 'Synthetic',
+      password: original,
+    });
     assert.equal(signup.status, 200);
     const first = cookieFrom(signup);
     const session = await rawSession(first);
@@ -130,19 +134,51 @@ try {
     403,
     'INVALID_ORIGIN',
   );
-  await denied(await change(f.first, f.proof, { ...body, userId: other.userId }), 400, 'INVALID_REQUEST');
-  await denied(await change(f.first, f.proof, { ...body, revokeOtherSessions: false }), 400, 'INVALID_REQUEST');
-  await denied(await change(f.first, f.proof, { ...body, newPassword: 'short' }), 400, 'INVALID_REQUEST');
-  await denied(await change(f.first, f.proof, body, { 'content-type': 'text/plain' }), 415, 'UNSUPPORTED_MEDIA');
-  await denied(await change(f.first, f.proof, { ...body, newPassword: 'x'.repeat(9000) }), 413, 'REQUEST_TOO_LARGE');
-  await denied(await fetch(base + 'change-password', { headers: { cookie: f.first } }), 405, 'INVALID_METHOD');
+  await denied(
+    await change(f.first, f.proof, { ...body, userId: other.userId }),
+    400,
+    'INVALID_REQUEST',
+  );
+  await denied(
+    await change(f.first, f.proof, { ...body, revokeOtherSessions: false }),
+    400,
+    'INVALID_REQUEST',
+  );
+  await denied(
+    await change(f.first, f.proof, { ...body, newPassword: 'short' }),
+    400,
+    'INVALID_REQUEST',
+  );
+  await denied(
+    await change(f.first, f.proof, body, { 'content-type': 'text/plain' }),
+    415,
+    'UNSUPPORTED_MEDIA',
+  );
+  await denied(
+    await change(f.first, f.proof, { ...body, newPassword: 'x'.repeat(9000) }),
+    413,
+    'REQUEST_TOO_LARGE',
+  );
+  await denied(
+    await fetch(base + 'change-password', { headers: { cookie: f.first } }),
+    405,
+    'INVALID_METHOD',
+  );
   await denied(await change(unverified.first, unverified.proof), 403, 'ACCOUNT_ACTION_UNAVAILABLE');
-  await denied(await fetch(base + 'set-password', { method: 'POST', headers: { origin } }), 404, 'RESOURCE_UNAVAILABLE');
+  await denied(
+    await fetch(base + 'set-password', { method: 'POST', headers: { origin } }),
+    404,
+    'RESOURCE_UNAVAILABLE',
+  );
   assert.deepEqual(await clock(), initial);
 
   // Four failures then a correct change. The confirmed success refunds only its reservation.
   for (let i = 0; i < 4; i++) {
-    await denied(await change(f.first, f.proof, { ...body, currentPassword: 'incorrect-password' }), 401, 'INVALID_CREDENTIALS');
+    await denied(
+      await change(f.first, f.proof, { ...body, currentPassword: 'incorrect-password' }),
+      401,
+      'INVALID_CREDENTIALS',
+    );
   }
   assert.deepEqual(await clock(), initial);
   const changed = await change(f.first, f.proof);
@@ -165,12 +201,20 @@ try {
     'INVALID_CREDENTIALS',
   );
   await denied(
-    await change(nextCookie, next.csrfToken, { currentPassword: replacement, newPassword: original }),
+    await change(nextCookie, next.csrfToken, {
+      currentPassword: replacement,
+      newPassword: original,
+    }),
     429,
     'RATE_LIMIT',
   );
-  assert.equal((await postLibrary('sign-in/email', { email: f.email, password: replacement })).status, 200);
-  assert.ok((await postLibrary('sign-in/email', { email: f.email, password: original })).status >= 400);
+  assert.equal(
+    (await postLibrary('sign-in/email', { email: f.email, password: replacement })).status,
+    200,
+  );
+  assert.ok(
+    (await postLibrary('sign-in/email', { email: f.email, password: original })).status >= 400,
+  );
 
   // Independent durable quota: concurrent reservations, refund once, peer cap, restart persistence.
   const admit = createPasswordChangeAdmission(createRateLimiter(database, rateKey));
@@ -183,7 +227,8 @@ try {
   await reserved.releaseOnSuccess();
   assert.equal((await admit(peer, other.userId)).allowed, true);
   assert.equal((await admit(peer, other.userId)).allowed, false);
-  for (let i = 0; i < 20; i++) assert.equal((await admit(peer, 'synthetic-scope-' + i)).allowed, true);
+  for (let i = 0; i < 20; i++)
+    assert.equal((await admit(peer, 'synthetic-scope-' + i)).allowed, true);
   const restarted = createPasswordChangeAdmission(createRateLimiter(database, rateKey));
   assert.equal((await restarted(peer, 'new-scope')).allowed, false);
   assert.equal((await restarted('192.0.2.232', other.userId)).allowed, true);

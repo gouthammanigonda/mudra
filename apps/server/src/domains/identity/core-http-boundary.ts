@@ -116,8 +116,7 @@ export function createCoreHttpBoundary(config: Config) {
           if (!input.success) return fail(400, 'INVALID_REQUEST');
           const authorization = await config.csrf.authorize(request);
           if (authorization.kind === 'origin') return fail(403, 'INVALID_ORIGIN');
-          if (authorization.kind === 'unauthenticated')
-            return fail(401, 'AUTHENTICATION_REQUIRED');
+          if (authorization.kind === 'unauthenticated') return fail(401, 'AUTHENTICATION_REQUIRED');
           if (authorization.kind !== 'authorized') return fail(403, 'CSRF_INVALID');
           const cookie = request.headers.get('cookie');
           if (!cookie) return fail(401, 'AUTHENTICATION_REQUIRED');
