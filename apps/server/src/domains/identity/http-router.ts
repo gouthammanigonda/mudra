@@ -3,6 +3,12 @@ import { isIP } from 'node:net';
 import { randomUUID } from 'node:crypto';
 import type { createRecoveryHttpBoundary } from './recovery-http-boundary.js';
 import type { createCoreHttpBoundary } from './core-http-boundary.js';
+import {
+  googleCallbackPath,
+  googleCallbackMaxBytes,
+  googleStartPath,
+  type createGoogleHttpBoundary,
+} from './google-http-boundary.js';
 
 const maxBytes = 8192;
 const selectedHeaders = [
@@ -63,9 +69,11 @@ export function createIdentityRouter(
   boundary: ReturnType<typeof createCoreHttpBoundary>,
   recovery?: ReturnType<typeof createRecoveryHttpBoundary>,
   allowPasswordChange = false,
+  google?: ReturnType<typeof createGoogleHttpBoundary>,
 ) {
   const corePaths = new Set(baseCorePaths);
   if (allowPasswordChange) corePaths.add('/api/auth/change-password');
+  const googlePaths = new Set(google ? [googleStartPath, googleCallbackPath] : []);
   const router = express.Router({ caseSensitive: true, strict: true });
   router.use((_req, res, next) => {
     res.setHeader('Cache-Control', 'private, no-store');
@@ -77,11 +85,16 @@ export function createIdentityRouter(
     // Match the raw target before constructing a WHATWG URL; normalization must not grant access.
     const target = req.originalUrl;
     const rawPath = target.split('?')[0] ?? '';
-    if (!corePaths.has(rawPath) && !recoveryPaths.has(rawPath)) {
+    if (!corePaths.has(rawPath) && !recoveryPaths.has(rawPath) && !googlePaths.has(rawPath)) {
       reject(res, 404, 'RESOURCE_UNAVAILABLE');
       return;
     }
-    if (target !== rawPath) {
+    const googleCallback = rawPath === googleCallbackPath;
+    if (
+      googleCallback
+        ? Buffer.byteLength(target) > googleCallbackMaxBytes || target.includes('#')
+        : target !== rawPath
+    ) {
       reject(res, 400, 'INVALID_REQUEST');
       return;
     }
@@ -107,7 +120,7 @@ export function createIdentityRouter(
       reject(res, 400, 'INVALID_REQUEST');
       return;
     }
-    const expectedMethod = rawPath === '/api/auth/get-session' ? 'GET' : 'POST';
+    const expectedMethod = rawPath === '/api/auth/get-session' || googleCallback ? 'GET' : 'POST';
     if (req.method !== expectedMethod) {
       res.setHeader('Allow', expectedMethod);
       reject(res, 405, 'INVALID_METHOD');
@@ -115,6 +128,7 @@ export function createIdentityRouter(
     }
     // Early rejection avoids buffering cross-origin unsafe requests.
     if (
+      !googleCallback &&
       (expectedMethod === 'POST' || req.headers.origin !== undefined) &&
       req.headers.origin !== origin
     ) {
@@ -127,7 +141,8 @@ export function createIdentityRouter(
   router.use(async (req, res) => {
     try {
       // Never use request Host or forwarded headers to construct the upstream URL.
-      if (!corePaths.has(req.originalUrl) && !recoveryPaths.has(req.originalUrl)) {
+      const rawPath = req.originalUrl.split('?')[0] ?? '';
+      if (!corePaths.has(rawPath) && !recoveryPaths.has(rawPath) && !googlePaths.has(rawPath)) {
         reject(res, 404, 'RESOURCE_UNAVAILABLE');
         return;
       }
@@ -156,7 +171,11 @@ export function createIdentityRouter(
           return;
         }
       }
-      const handler = recoveryPaths.has(req.originalUrl) ? recovery : boundary;
+      const handler = googlePaths.has(rawPath)
+        ? google
+        : recoveryPaths.has(rawPath)
+          ? recovery
+          : boundary;
       if (!handler) {
         reject(res, 404, 'RESOURCE_UNAVAILABLE');
         return;

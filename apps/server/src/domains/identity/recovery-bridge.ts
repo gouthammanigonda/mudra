@@ -1,9 +1,9 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { createHash } from 'node:crypto';
 import { betterAuth } from 'better-auth';
 import type { Pool, RowDataPacket } from 'mysql2/promise';
-import type { Pool as LockPool, PoolConnection as RawConnection } from 'mysql2';
-import { Kysely, MysqlDialect } from 'kysely';
+import type { Pool as LockPool } from 'mysql2';
+import type { Kysely } from 'kysely';
+import { withPinnedIdentityConnection } from './pinned-identity-connection.js';
 import {
   createIdentityTokenGate,
   tokenGateClock,
@@ -90,47 +90,10 @@ export function createRecoveryBridge(config: RecoveryConfig) {
     userId: string,
     work: (connection: TokenGateConnection, db: Kysely<Record<string, never>>) => Promise<T>,
   ): Promise<T> {
-    const raw = await new Promise<RawConnection>((resolve, reject) => {
-      config.locks.getConnection((error, connection) =>
-        error ? reject(error) : resolve(connection),
-      );
+    return withPinnedIdentityConnection(config.locks, async ({ connection, db, lock }) => {
+      await lock('mudra-identity-recovery:' + userId, 'Recovery operation busy');
+      return work(connection, db);
     });
-    const connection = raw.promise();
-    const name = createHash('sha256')
-      .update('mudra-identity-recovery:' + userId)
-      .digest('hex');
-    // Kysely's pool facade returns only the acquired physical connection; release is scope-owned.
-    const pinned = new Proxy(raw, {
-      get(target, property) {
-        if (property === 'release') return () => {};
-        const value: unknown = Reflect.get(target, property, target);
-        return typeof value === 'function' ? value.bind(target) : value;
-      },
-    });
-    const db = new Kysely<Record<string, never>>({
-      dialect: new MysqlDialect({
-        pool: {
-          getConnection(callback) {
-            callback(null, pinned);
-          },
-          end(callback) {
-            callback(null);
-          },
-        },
-      }),
-    });
-    try {
-      const [rows] = await connection.execute<RowDataPacket[]>(
-        'SELECT GET_LOCK(?, 5) AS acquired',
-        [name],
-      );
-      if (Number(rows[0]?.acquired) !== 1) throw new Error('Recovery operation busy');
-      return await work(connection, db);
-    } finally {
-      // Destroy, not release: uncertain lock/transaction state cannot contaminate the pool.
-      raw.destroy();
-      await db.destroy();
-    }
   }
 
   // Better Auth performs adapter schema checks through db.connection(), which is not

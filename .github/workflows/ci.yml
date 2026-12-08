@@ -90,6 +90,8 @@ jobs:
           pnpm --filter @mudra/server exec tsx tests/integration/reauth-feasibility.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/password-change-guard.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/password-change-http.smoke.ts
+          pnpm --filter @mudra/server exec tsx tests/integration/google-oauth-feasibility.smoke.ts
+          pnpm --filter @mudra/server exec tsx tests/integration/google-claims-feasibility.smoke.ts
       - name: Independently validate API specifications
         run: |
           python3 -m venv /tmp/mudra-contracts
@@ -97,6 +99,7 @@ jobs:
           /tmp/mudra-contracts/bin/openapi-spec-validator docs/03-architecture/openapi.json
           /tmp/mudra-contracts/bin/openapi-spec-validator docs/03-architecture/auth-recovery.openapi.json
           /tmp/mudra-contracts/bin/openapi-spec-validator docs/03-architecture/auth-core.openapi.json
+          /tmp/mudra-contracts/bin/openapi-spec-validator docs/03-architecture/auth-google.openapi.json
       - run: python3 scripts/test_markdown_paths.py
       - run: python3 scripts/generate_graph.py --check
       - run: python3 scripts/test_graph.py
