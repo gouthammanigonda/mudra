@@ -1,5 +1,13 @@
 import { useId } from 'react';
-import { Button, DocumentIllustration, Icon, Select, StatusIndicator, TextInput, Typography } from '../../../shared/ui';
+import {
+  Button,
+  DocumentIllustration,
+  Icon,
+  Select,
+  StatusIndicator,
+  TextInput,
+  Typography,
+} from '../../../shared/ui';
 import './document-patterns.scss';
 
 export type RecipientRole = 'signer' | 'viewer';
@@ -208,7 +216,11 @@ export function ActivityTimeline({ entries }: { entries: readonly ActivityEntry[
           <Typography as="span" role="metadata">
             {entry.actorLabel} · <time dateTime={entry.occurredAt}>{entry.timeLabel}</time>
           </Typography>
-          {entry.safeDetail && <Typography as="p" role="supporting">{entry.safeDetail}</Typography>}
+          {entry.safeDetail && (
+            <Typography as="p" role="supporting">
+              {entry.safeDetail}
+            </Typography>
+          )}
         </li>
       ))}
     </ol>
