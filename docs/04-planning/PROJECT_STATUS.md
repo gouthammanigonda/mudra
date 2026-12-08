@@ -18,8 +18,8 @@
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
-- Current global work package: WP-0402 — RA-01–04/RT-01 candidate fully verified; combined reconciliation pending; F-01/F-02 remain open.
-- Next global: integrate verified password-change candidate after combined CI; parallel Google OAuth feasibility, then secure linking/profile as prerequisites permit.
+- Current global work package: WP-0402 — RA-01–04 and RT-01 integrated and combined CI passed; F-01/F-02 open.
+- Next global: Google OAuth feasibility, secure account linking and profile as prerequisites permit; no WP-0403 production implementation yet.
 - Current independent frontend: design system only, WP-0401 foundation follow-up; 30/36 initial families integrated. CMP-28–30 PR #25 verified and merged (48 web unit, 211 browser passed). Next CMP-31–33 presentation-only, CMP-34–36 and consolidated review. No product screens mounted. See AGENTS.md sections 20–21.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
@@ -697,3 +697,7 @@ RT-01 candidate implemented: consume outstanding reset gate within the password-
 [Normal CI](https://github.com/gouthammanigonda/mudra/actions/runs/48087507769) passed at `539710a86dd6260fe652a391b620fde17368eba0`: 59 Vitest, 25 identity integration scripts, three OpenAPI validators, graph 246/1173 and zero advisories; concurrent changes, both reset orderings, reset-gate invalidation and preservation, provider-only/expired rejection and lost-result reconciliation passed. Merge attempt rejected because main advanced concurrently to `8d1c1fb2aa5ee2af0c1510b956fdb193054ab59f` (PR #25 CMP-28–30). Preserve exact frontend blobs, owner simple English comment refinement and preflight section 22. No backend source/test changes. Fresh combined CI required; main integration not claimed. PHASE-004 conditional G3 / WP-0402 / RA-01–04 and RT-01; parallel Google probe PR #26. No public activation or owner action needed. F-01/F-02 remain open.
 
 Reconciled subsequent frontend documentation-only checkpoint `fd683c18b01ac4504d7a8cce7e3d6d17c0040d38`. Preserved all frontend code and status history; combined CI required.
+
+## RA-01–04 and RT-01 integration — 2026-12-08 IST
+
+PR #24 merged at `a09748cca078ec9b7075c4d5ce4849ead778e873` after [combined CI](https://github.com/gouthammanigonda/mudra/actions/runs/48089105656) passed on `f37de66bc1df8cc6929cd3538ab65f536b8ede15` (62 Vitest, 25 identity integration scripts, three OpenAPI validators, graph 246/1173, zero reported advisories). Verified merged tree has zero differences from tested candidate. RA-01–04 and RT-01 integrated, including preflight section 22; no public activation or F-01/F-02 closure. Post-merge main CI pending. Next Google OAuth feasibility PR #26, then safe linking/profile under approved scope.
