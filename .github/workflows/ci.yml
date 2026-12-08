@@ -93,6 +93,7 @@ jobs:
           pnpm --filter @mudra/server exec tsx tests/integration/session-clock.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/reauth-feasibility.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/password-change-guard.smoke.ts
+          pnpm --filter @mudra/server exec tsx tests/integration/password-change-http.smoke.ts
       - name: Independently validate API specifications
         run: |
           python3 -m venv /tmp/mudra-contracts
