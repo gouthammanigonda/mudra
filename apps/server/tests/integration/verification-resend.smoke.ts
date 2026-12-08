@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { createPool as createLockPool } from 'mysql2';
-import { createPool } from 'mysql2/promise';
+import { createPool, type RowDataPacket } from 'mysql2/promise';
 import { loadConfig } from '../../src/app/config.js';
 import { createIdentity } from '../../src/domains/identity/identity.js';
 import { createAccountCsrf } from '../../src/domains/identity/account-csrf.js';
@@ -83,8 +83,14 @@ const bootstrap = (cookie: string) =>
       headers: { cookie, 'x-mudra-csrf': 'bootstrap' },
     }),
   );
-const resend = (cookie: string, proof: string, body: object = {}, ip = '192.0.2.170') =>
-  boundary(
+const resend = (
+  cookie: string,
+  proof: string,
+  body: object = {},
+  ip = '192.0.2.170',
+  handler = boundary,
+) =>
+  handler(
     new Request(origin + '/api/auth/verification/request', {
       method: 'POST',
       headers: {
@@ -113,6 +119,28 @@ try {
   const secondLogin = await post('sign-in/email', { email, password });
   assert.equal(secondLogin.status, 200);
   const second = cookieFrom(secondLogin);
+  const rawSession = async (cookie: string) => {
+    const response = await auth.handler(
+      new Request(origin + '/api/auth/get-session', { headers: { cookie } }),
+    );
+    return (await response.json()).session.id as string;
+  };
+  const firstId = await rawSession(first);
+  const secondId = await rawSession(second);
+  const clock = async (id: string) => {
+    const [rows] = await database.execute<RowDataPacket[]>(
+      'SELECT createdAt, updatedAt, expiresAt FROM session WHERE id=?',
+      [id],
+    );
+    assert.equal(rows.length, 1);
+    return rows[0]!;
+  };
+  await database.execute(
+    'UPDATE session SET createdAt=CURRENT_TIMESTAMP(3)-INTERVAL 2 HOUR,updatedAt=CURRENT_TIMESTAMP(3)-INTERVAL 1 HOUR WHERE userId=?',
+    [user],
+  );
+  const initialFirst = await clock(firstId);
+  const initialSecond = await clock(secondId);
   const firstProof = await bootstrap(first);
   const secondProof = await bootstrap(second);
   assert.ok(firstProof && secondProof);
@@ -120,10 +148,18 @@ try {
   assert.equal((await resend(second, firstProof)).status, 403);
   assert.equal((await resend(first, 'bootstrap')).status, 403);
   assert.equal((await resend(first, firstProof, { email: 'other@example.invalid' })).status, 400);
+  assert.deepEqual(await clock(firstId), initialFirst);
+  assert.deepEqual(await clock(secondId), initialSecond);
   const firstResponse = await resend(first, firstProof);
   assert.equal(firstResponse.status, 202);
   assert.deepEqual(await firstResponse.json(), { data: { accepted: true } });
+  const touched = await clock(firstId);
+  assert.ok(touched.updatedAt.getTime() > initialFirst.updatedAt.getTime());
+  assert.deepEqual(touched.createdAt, initialFirst.createdAt);
+  assert.deepEqual(touched.expiresAt, initialFirst.expiresAt);
+  assert.deepEqual(await clock(secondId), initialSecond);
   await idle();
+  assert.deepEqual(await clock(firstId), touched);
   assert.equal(mails.length, 1);
   assert.equal(mails[0]!.to, email);
   const old = tokenFrom(mails[0]!);
@@ -140,9 +176,87 @@ try {
   assert.equal((await resend(first, firstProof)).status, 202);
   await idle();
   assert.equal(mails.length, 2);
+  const beforeLimit = await clock(secondId);
+  assert.ok(beforeLimit.updatedAt.getTime() > initialSecond.updatedAt.getTime());
   const limited = await resend(second, secondProof, {}, '192.0.2.171');
   assert.equal(limited.status, 429);
   assert.ok(Number(limited.headers.get('retry-after')) >= 1);
+  assert.deepEqual(await clock(secondId), beforeLimit);
+  await database.execute(
+    'UPDATE session SET createdAt=CURRENT_TIMESTAMP(3)-INTERVAL 2 DAY,updatedAt=CURRENT_TIMESTAMP(3)-INTERVAL 24 HOUR WHERE id=?',
+    [secondId],
+  );
+  const expired = await clock(secondId);
+  assert.equal((await resend(second, secondProof)).status, 401);
+  assert.deepEqual(await clock(secondId), expired);
+  // A separate dispatcher with an isolated quota makes capacity denial deterministic.
+  const capacityLimiter = createRateLimiter(database, randomBytes(32));
+  const capacity = createRecoveryRequest({
+    database,
+    admit: createRecoveryAdmission(capacityLimiter),
+    bridge,
+    deliver,
+    csrf,
+    maxInFlight: 1,
+    reservationMs: 3000,
+  });
+  const capacityBoundary = createRecoveryHttpBoundary({
+    origin,
+    request: capacity,
+    gate,
+    bridge,
+    limiter: capacityLimiter,
+    verification: { csrf, service: capacity },
+  });
+  const sendCapacity = () => resend(first, firstProof, {}, '192.0.2.172', capacityBoundary);
+  try {
+    assert.equal((await sendCapacity()).status, 202);
+    const accepted = await clock(firstId);
+    assert.equal(capacity.pending(), 1);
+    assert.equal((await sendCapacity()).status, 503);
+    assert.deepEqual(await clock(firstId), accepted);
+    assert.equal(await capacity.stopAndDrain(5000), true);
+    assert.equal((await sendCapacity()).status, 503);
+    assert.deepEqual(await clock(firstId), accepted);
+  } finally {
+    await capacity.stopAndDrain(5000);
+  }
+  // Expiry can happen between passive authorization and durable admission.
+  const raceLimiter = createRateLimiter(database, randomBytes(32));
+  const raceAdmit = createRecoveryAdmission(raceLimiter);
+  const race = createRecoveryRequest({
+    database,
+    admit: async (...args) => {
+      const decision = await raceAdmit(...args);
+      await database.execute(
+        'UPDATE session SET createdAt=CURRENT_TIMESTAMP(3)-INTERVAL 2 DAY,updatedAt=CURRENT_TIMESTAMP(3)-INTERVAL 24 HOUR WHERE id=?',
+        [firstId],
+      );
+      return decision;
+    },
+    bridge,
+    deliver,
+    csrf,
+    reservationMs: 100,
+  });
+  const raceBoundary = createRecoveryHttpBoundary({
+    origin,
+    request: race,
+    gate,
+    bridge,
+    limiter: raceLimiter,
+    verification: { csrf, service: race },
+  });
+  try {
+    assert.equal((await resend(first, firstProof, {}, '192.0.2.173', raceBoundary)).status, 503);
+    const rejected = await clock(firstId);
+    assert.ok(rejected.updatedAt.getTime() < Date.now() - 23 * 60 * 60 * 1000);
+    assert.equal(await race.stopAndDrain(2000), true);
+    assert.deepEqual(await clock(firstId), rejected);
+    assert.equal(mails.length, 2);
+  } finally {
+    await race.stopAndDrain(5000);
+  }
   assert.equal((await post('sign-out', {}, first)).status, 200);
   assert.equal((await resend(first, firstProof)).status, 401);
   assert.equal(await service.stopAndDrain(2000), true);
