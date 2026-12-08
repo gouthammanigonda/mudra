@@ -8,6 +8,7 @@ import { createIdentityTokenGate } from './token-gate.js';
 import { createRecoveryDelivery, type RecoveryMailTransport } from './recovery-delivery.js';
 import { createRateLimiter } from './rate-limit.js';
 import { createCoreAdmission } from './core-admission.js';
+import { createPasswordChangeAdmission } from './password-change-admission.js';
 import { createRecoveryAdmission } from './recovery-admission.js';
 import { createRecoveryRequest } from './recovery-request.js';
 import { createSignupVerification } from './signup-verification.js';
@@ -82,6 +83,7 @@ export function createIdentityComposition(config: Config) {
     csrf,
     signupVerification,
     admit: admission,
+    passwordChange: { bridge, admit: createPasswordChangeAdmission(limiter) },
   });
   const recovery = createRecoveryHttpBoundary({
     origin: config.origin,
@@ -120,7 +122,7 @@ export function createIdentityComposition(config: Config) {
         active.delete(work);
       }
     };
-  const router = createIdentityRouter(config.origin, guard(core), guard(recovery));
+  const router = createIdentityRouter(config.origin, guard(core), guard(recovery), true);
   return {
     router,
     // Internal access for service integration tests.

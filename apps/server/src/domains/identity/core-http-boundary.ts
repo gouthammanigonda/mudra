@@ -6,6 +6,8 @@ import type { createAccountCsrf } from './account-csrf.js';
 import type { createSignupVerification } from './signup-verification.js';
 import type { createCoreAdmission } from './core-admission.js';
 import type { AuthAction } from './core-admission.js';
+import type { createPasswordChangeAdmission } from './password-change-admission.js';
+import type { createRecoveryBridge } from './recovery-bridge.js';
 
 const email = z
   .string()
@@ -18,17 +20,22 @@ const signup = login.extend({
   name: z.string().trim().min(1).max(120),
   password: z.string().min(12).max(128),
 });
+const changePassword = z.strictObject({
+  currentPassword: z.string().min(1).max(128),
+  newPassword: z.string().min(12).max(128),
+});
 const user = z.object({
   id: z.string(),
   name: z.string(),
   email: z.email(),
   emailVerified: z.boolean(),
 });
-const paths: Readonly<Record<string, AuthAction>> = {
+const paths: Readonly<Record<string, AuthAction | 'change-password'>> = {
   '/api/auth/sign-up/email': 'sign-up/email',
   '/api/auth/sign-in/email': 'sign-in/email',
   '/api/auth/get-session': 'get-session',
   '/api/auth/sign-out': 'sign-out',
+  '/api/auth/change-password': 'change-password',
 };
 interface Config {
   origin: string;
@@ -36,6 +43,10 @@ interface Config {
   csrf: ReturnType<typeof createAccountCsrf>;
   signupVerification: ReturnType<typeof createSignupVerification>;
   admit: ReturnType<typeof createCoreAdmission>;
+  passwordChange?: {
+    bridge: Pick<ReturnType<typeof createRecoveryBridge>, 'changePassword'>;
+    admit: ReturnType<typeof createPasswordChangeAdmission>;
+  };
 }
 
 // CORE-01–03: sole core boundary. Express must enforce raw target/body limits.
@@ -74,13 +85,16 @@ export function createCoreHttpBoundary(config: Config) {
         return fail(400, 'INVALID_REQUEST');
       const action = paths[url.pathname];
       if (!action || !Object.hasOwn(paths, url.pathname)) return fail(404, 'RESOURCE_UNAVAILABLE');
+      if (action === 'change-password' && !config.passwordChange)
+        return fail(404, 'RESOURCE_UNAVAILABLE');
       const read = action === 'get-session';
       if (request.method !== (read ? 'GET' : 'POST')) return fail(405, 'INVALID_METHOD');
       const origin = request.headers.get('origin');
       if ((!read || origin !== null) && origin !== config.origin)
         return fail(403, 'INVALID_ORIGIN');
       const supplied = request.headers.get('x-mudra-csrf');
-      if (action !== 'sign-out' && supplied !== 'bootstrap') return fail(403, 'CSRF_INVALID');
+      if (action !== 'sign-out' && action !== 'change-password' && supplied !== 'bootstrap')
+        return fail(403, 'CSRF_INVALID');
       let body: object | undefined;
       let address: string | undefined;
       if (!read) {
@@ -94,6 +108,37 @@ export function createCoreHttpBoundary(config: Config) {
           parsed = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
         } catch {
           return fail(400, 'INVALID_REQUEST');
+        }
+        if (action === 'change-password') {
+          const service = config.passwordChange;
+          if (!service) return fail(404, 'RESOURCE_UNAVAILABLE');
+          const input = changePassword.safeParse(parsed);
+          if (!input.success) return fail(400, 'INVALID_REQUEST');
+          const authorization = await config.csrf.authorize(request);
+          if (authorization.kind === 'origin') return fail(403, 'INVALID_ORIGIN');
+          if (authorization.kind === 'unauthenticated') return fail(401, 'AUTHENTICATION_REQUIRED');
+          if (authorization.kind !== 'authorized') return fail(403, 'CSRF_INVALID');
+          const cookie = request.headers.get('cookie');
+          if (!cookie) return fail(401, 'AUTHENTICATION_REQUIRED');
+          if (!authorization.account.emailVerified) return fail(403, 'ACCOUNT_ACTION_UNAVAILABLE');
+          const admission = await service.admit(ip, authorization.account.userId);
+          if (!admission.allowed) return fail(429, 'RATE_LIMIT', admission.retryAfterSeconds);
+          const outcome = await service.bridge.changePassword(
+            authorization.account,
+            cookie,
+            input.data.currentPassword,
+            input.data.newPassword,
+          );
+          if (outcome.kind === 'unauthenticated') return fail(401, 'AUTHENTICATION_REQUIRED');
+          if (outcome.kind === 'ineligible') return fail(403, 'ACCOUNT_ACTION_UNAVAILABLE');
+          if (outcome.kind === 'invalid-credentials') return fail(401, 'INVALID_CREDENTIALS');
+          if (outcome.kind !== 'changed') return fail(503, 'TEMPORARY_UNAVAILABLE');
+          try {
+            await admission.releaseOnSuccess?.();
+          } catch {
+            /* committed change; retain reservation, do not misreport failure */
+          }
+          return respond(200, { data: { success: true } }, [outcome.cookie]);
         }
         if (action === 'sign-out') {
           if (!z.strictObject({}).safeParse(parsed).success) return fail(400, 'INVALID_REQUEST');

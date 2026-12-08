@@ -13,6 +13,8 @@
     "lint": "eslint apps packages",
     "format": "prettier --write apps packages",
     "format:check": "prettier --check apps packages",
+    "preflight": "pnpm format:check && pnpm typecheck && pnpm lint && pnpm test:boundaries",
+    "preflight:full": "pnpm preflight && pnpm test && pnpm build",
     "dev:web": "pnpm --filter @mudra/web dev",
     "dev:api": "pnpm --filter @mudra/server dev",
     "dev:worker": "pnpm --filter @mudra/server worker",

@@ -1,6 +1,6 @@
 # WP-0402 — Identity test traceability matrix
 
-Revision v0.1 — evidence register, 2026-12-08 IST. Not a new governing requirement or final acceptance. [DOC-021](../03-architecture/security/IDENTITY_AND_SESSIONS.md), [DOC-028](../03-architecture/ARCHITECTURE_READINESS.md), approved core/recovery contracts and [CI workflow](../../.github/workflows/ci.yml) govern. IDs below are local traceability labels, not new graph nodes. Test paths relative to `apps/server/tests/integration/`. Evidence: [session security main](https://github.com/gouthammanigonda/mudra/actions/runs/48016311343); [reauth candidate](https://github.com/gouthammanigonda/mudra/actions/runs/48017195436). Results apply only to those revisions. Reconciled candidate CI pending.
+Revision v0.1 — evidence register, 2026-12-08 IST. Not a new governing requirement or final acceptance. [DOC-021](../03-architecture/security/IDENTITY_AND_SESSIONS.md), [DOC-028](../03-architecture/ARCHITECTURE_READINESS.md), approved core/recovery contracts and [CI workflow](../../.github/workflows/ci.yml) govern. IDs below are local traceability labels, not new graph nodes. Test paths relative to `apps/server/tests/integration/`. Evidence: [session security main](https://github.com/gouthammanigonda/mudra/actions/runs/48016311343); [reauth candidate](https://github.com/gouthammanigonda/mudra/actions/runs/48017195436). Results apply only to those revisions. Reconciled candidate CI passed at 0434546832077d89a132dccd9013ceb0f091b998 (run 48020289780); PR #22 merged, main verification pending.
 
 | ID | Requirement / decision | Script(s) | Assertion / expected behavior | Evidence |
 | --- | --- | --- | --- | --- |
@@ -18,11 +18,21 @@ Revision v0.1 — evidence register, 2026-12-08 IST. Not a new governing require
 | AUTH-T12 | SEC-02, HTTP-REC-01–04 | recovery-delivery, recovery-http | Fixed fragment links, safe DTOs, recipient binding, scanner denial, confirmation limits, revocation | Main passed; fake transport |
 | AUTH-T13 | SEC-02, CORE-01 | signup-verification | Initial bound delivery, shared quota, replacement, provider failure | Main passed; fake transport |
 | AUTH-T14 | SEC-04/05 | identity-composition | Distinct keys, wiring and shutdown | Main passed |
-| AUTH-T15 | SEC-01/02/03/06 | reauth-feasibility | Wrong password/cross-origin denied, password change, old and other sessions revoked, distinct replacement, unrelated account unchanged | Prior candidate passed; combined CI pending |
-| AUTH-T16 | SEC-03/06 | reauth-feasibility | Observe aged session with correct current password; actual 200 | Prior candidate passed; policy RA-01 proposed |
+| AUTH-T15 | SEC-01/02/03/06 | reauth-feasibility | Wrong password/cross-origin denied, password change, old and other sessions revoked, distinct replacement, unrelated account unchanged | Combined candidate passed; merged |
+| AUTH-T16 | SEC-03/06 | reauth-feasibility | Observe aged session with correct current password; actual 200 | Prior candidate passed; policy RA-01 approved; implementation pending |
 | AUTH-T17 | F-02 | CI independent OpenAPI validation | All three specs valid, selected real HTTP envelope/status assertions | Main passed; not exhaustive runtime schema compliance |
 | AUTH-T18 | SEC-01/06, F-01 | Not implemented | Google verified/unverified claims, state/redirect, collision and explicit link reauth | Open |
-| AUTH-T19 | SEC-02/03/05, F-01/F-02 | Not implemented | Controlled password change, eligibility, concurrency/reset serialization, failure limits, ambiguity, exact contract | Open; RA-01–04 proposed |
+| AUTH-T19 | SEC-02/03/05, F-01/F-02 | password-change-guard, password-change-http | Controlled password change, eligibility, concurrency/reset serialization, failure limits, ambiguity, exact contract | Candidate passed guard, HTTP and RT-01; combined reconciliation pending |
 | AUTH-T20 | SEC-02/04/06, F-01/F-02 | Not implemented | Live email, full browser auth, profile permissions, deployment/proxy/cache/CSRF acceptance | Open |
 
 Each script has multiple assertions. No percentage coverage claim. Tests run in disposable MySQL 8.4 with synthetic fixtures; isolated library calls and local Express HTTP requests are not live deployment or independent penetration testing. Update evidence with exact commit/run when behavior changes; preserve failures and skipped cases. F-01/F-02 remain mandatory before identity acceptance.
+
+Guard evidence (AUTH-T19 partial): [CI](https://github.com/gouthammanigonda/mudra/actions/runs/48027591845) passed eligibility, session binding, aged proof, rotation, reset serialization and physical lock-loss rollback at 3eacb958e8130743465ce0ae6d65d0365ff3d33b. HTTP, quota, reverse race and ambiguity acceptance remain open; combined CI pending.
+
+HTTP evidence: [normal candidate CI](https://github.com/gouthammanigonda/mudra/actions/runs/48040560167) passed on 20a7b1f13b48d3e60ad9dd82d74996b25fe03ece; exact route, quota/refund, safe errors, rotation and shutdown covered. Additional final security regression pending; not public acceptance.
+
+Final regression preflight failed only on HTTP test formatting (48084948373); added runtime cases not executed. Prior full preflight CI 48084709577 passed. RT-01 reset-link invalidation proposal and Google feasibility prerequisites in [project status](PROJECT_STATUS.md#identity-reset-link-amendment); no new acceptance claimed.
+
+RT-01 approved at 5a7ddd47a143a4b7ce96515da320ee4c35e4526b; planned gate revocation, two race orderings, rollback, delivery and purpose/account isolation checks. Latest expanded regression retry 48085988281 failed formatting only, runtime not executed.
+
+RT-01 final candidate [CI](https://github.com/gouthammanigonda/mudra/actions/runs/48087507769) passed on 539710a86dd6260fe652a391b620fde17368eba0; all added guard and HTTP assertions executed. Combined latest-main CI pending; no production or live provider claim.
