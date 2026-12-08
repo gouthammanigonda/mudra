@@ -141,11 +141,8 @@ try {
     "UPDATE account SET providerId='google',password=NULL WHERE userId=?",
     [providerOnly.userId],
   );
-  await denied(
-    await change(providerOnly.first, providerOnly.proof),
-    403,
-    'ACCOUNT_ACTION_UNAVAILABLE',
-  );
+  const providerAttempt = await change(providerOnly.first, providerOnly.proof);
+  await denied(providerAttempt, 403, 'ACCOUNT_ACTION_UNAVAILABLE');
 
   const initial = await clock();
   await denied(await change('', f.proof), 401, 'AUTHENTICATION_REQUIRED');
@@ -300,9 +297,11 @@ try {
     (await postLibrary('sign-in/email', { email: ambiguous.email, password: replacement })).status,
     200,
   );
-  assert.ok(
-    (await postLibrary('sign-in/email', { email: ambiguous.email, password: original })).status >= 400,
-  );
+  const oldCredential = await postLibrary('sign-in/email', {
+    email: ambiguous.email,
+    password: original,
+  });
+  assert.ok(oldCredential.status >= 400);
   // An uncertain outcome retains the reservation, rather than refunding it.
   const afterUncertain = await Promise.all(
     Array.from({ length: 5 }, () => admit(uncertainPeer, ambiguous.userId)),
