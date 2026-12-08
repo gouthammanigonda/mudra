@@ -43,6 +43,20 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
         await page.keyboard.press('Tab');
         expect(await dialog.evaluate((node) => node.contains(document.activeElement))).toBe(true);
       }
+      // Contrast must be measured after opening motion, not during alpha compositing.
+      await expect
+        .poll(() =>
+          dialog.evaluate((node) => {
+            for (let element: Element | null = node; element; element = element.parentElement) {
+              if (element.getAnimations().some((animation) => animation.playState === 'running')) {
+                return false;
+              }
+              if (getComputedStyle(element).opacity !== '1') return false;
+            }
+            return true;
+          }),
+        )
+        .toBe(true);
       const results = await new AxeBuilder({ page })
         .include('.mudra-preview')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
