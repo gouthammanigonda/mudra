@@ -80,6 +80,7 @@ export function createAccountCsrf(config: Config) {
   }
 
   return {
+    resolve,
     // Approved CORE-02 session projection from the exact same resolved session as the proof.
     async inspect(request: Request) {
       const suppliedOrigin = request.headers.get('origin');

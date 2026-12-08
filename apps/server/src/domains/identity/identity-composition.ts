@@ -3,6 +3,8 @@ import type { Pool } from 'mysql2/promise';
 import { timingSafeEqual } from 'node:crypto';
 import { createIdentity } from './identity.js';
 import { createAccountCsrf } from './account-csrf.js';
+import { createAccountProfile } from './account-profile.js';
+import { createProfileHttpBoundary } from './profile-http-boundary.js';
 import { createRecoveryBridge } from './recovery-bridge.js';
 import { createIdentityTokenGate } from './token-gate.js';
 import { createRecoveryDelivery, type RecoveryMailTransport } from './recovery-delivery.js';
@@ -149,12 +151,18 @@ export function createIdentityComposition(config: Config) {
           return callbackAuth.handler(request);
         }),
     });
+  const profile = createProfileHttpBoundary({
+    csrf,
+    profile: createAccountProfile(config.database),
+    limiter,
+  });
   const router = createIdentityRouter(
     config.origin,
     guard(core),
     guard(recovery),
     true,
     google && guard(google),
+    guard(profile),
   );
   return {
     router,

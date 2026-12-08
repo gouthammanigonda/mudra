@@ -86,6 +86,7 @@ jobs:
           pnpm --filter @mudra/server exec tsx tests/integration/recovery-transport.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/identity-composition.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/core-http.smoke.ts
+          pnpm --filter @mudra/server exec tsx tests/integration/profile-http.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/session-clock.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/reauth-feasibility.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/password-change-guard.smoke.ts
