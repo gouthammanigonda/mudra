@@ -94,11 +94,7 @@ export function PdfWorkspaceFrame({
           </Typography>
         )}
       </div>
-      <div
-        className="mudra-pdf-columns"
-        data-palette={paletteOpen}
-        data-inspector={inspectorOpen}
-      >
+      <div className="mudra-pdf-columns" data-palette={paletteOpen} data-inspector={inspectorOpen}>
         <section
           id={id + '-palette'}
           className="mudra-pdf-panel"
@@ -292,12 +288,7 @@ export function FieldProperties({
         />
       )}
       <div className="mudra-pdf-tools">
-        <Button
-          label="Duplicate"
-          variant="secondary"
-          disabled={disabled}
-          onClick={onDuplicate}
-        />
+        <Button label="Duplicate" variant="secondary" disabled={disabled} onClick={onDuplicate} />
         <Button label="Delete" variant="destructive" disabled={disabled} onClick={onDelete} />
       </div>
     </fieldset>
