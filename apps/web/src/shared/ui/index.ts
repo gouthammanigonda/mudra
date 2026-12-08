@@ -33,3 +33,4 @@ export {
 export { ContentState, LoadingState } from './feedback/States';
 export { WorkspaceShell } from './navigation/WorkspaceShell';
 export { ResponsiveFilters } from './display/ResponsiveFilters';
+export { Dropzone, UploadRow, type UploadItem } from './upload/Upload';
