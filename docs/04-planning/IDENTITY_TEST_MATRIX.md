@@ -22,7 +22,7 @@ Revision v0.1 — evidence register, 2026-12-08 IST. Not a new governing require
 | AUTH-T16 | SEC-03/06 | reauth-feasibility | Observe aged session with correct current password; actual 200 | Prior candidate passed; policy RA-01 approved; implementation pending |
 | AUTH-T17 | F-02 | CI independent OpenAPI validation | All three specs valid, selected real HTTP envelope/status assertions | Main passed; not exhaustive runtime schema compliance |
 | AUTH-T18 | SEC-01/06, F-01 | Not implemented | Google verified/unverified claims, state/redirect, collision and explicit link reauth | Open |
-| AUTH-T19 | SEC-02/03/05, F-01/F-02 | password-change-guard, password-change-http | Controlled password change, eligibility, concurrency/reset serialization, failure limits, ambiguity, exact contract | Candidate passed guard and HTTP; final regression pending |
+| AUTH-T19 | SEC-02/03/05, F-01/F-02 | password-change-guard, password-change-http | Controlled password change, eligibility, concurrency/reset serialization, failure limits, ambiguity, exact contract | Candidate passed guard, HTTP and RT-01; combined reconciliation pending |
 | AUTH-T20 | SEC-02/04/06, F-01/F-02 | Not implemented | Live email, full browser auth, profile permissions, deployment/proxy/cache/CSRF acceptance | Open |
 
 Each script has multiple assertions. No percentage coverage claim. Tests run in disposable MySQL 8.4 with synthetic fixtures; isolated library calls and local Express HTTP requests are not live deployment or independent penetration testing. Update evidence with exact commit/run when behavior changes; preserve failures and skipped cases. F-01/F-02 remain mandatory before identity acceptance.
@@ -34,3 +34,5 @@ HTTP evidence: [normal candidate CI](https://github.com/gouthammanigonda/mudra/a
 Final regression preflight failed only on HTTP test formatting (48084948373); added runtime cases not executed. Prior full preflight CI 48084709577 passed. RT-01 reset-link invalidation proposal and Google feasibility prerequisites in [project status](PROJECT_STATUS.md#identity-reset-link-amendment); no new acceptance claimed.
 
 RT-01 approved at 5a7ddd47a143a4b7ce96515da320ee4c35e4526b; planned gate revocation, two race orderings, rollback, delivery and purpose/account isolation checks. Latest expanded regression retry 48085988281 failed formatting only, runtime not executed.
+
+RT-01 final candidate [CI](https://github.com/gouthammanigonda/mudra/actions/runs/48087507769) passed on 539710a86dd6260fe652a391b620fde17368eba0; all added guard and HTTP assertions executed. Combined latest-main CI pending; no production or live provider claim.
