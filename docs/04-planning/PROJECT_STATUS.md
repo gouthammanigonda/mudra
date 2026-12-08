@@ -20,7 +20,7 @@
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
 - Current global work package: WP-0402 — RA-01–04 and RT-01 integrated; GA-01–04 merged and verified in the isolated identity composition; F-01/F-02 open.
 - Next global: Resolve profile v0.1 and explicit linking disposition, then complete live provider and browser acceptance. Owner stop point is WP-0402.
-- Current independent frontend: WP-0401 design-system follow-up. All 36 initial component families and the consolidated review batch are integrated. The [accessibility follow-up](#test-001-accessibility-follow-up) records the keyboard review, corrections and outstanding screen-reader verification. See AGENTS.md sections 20–22.
+- Current independent frontend: WP-0401 design-system follow-up. All 36 initial component families and both review batches are integrated. The engineering review is complete and manual screen-reader verification remains open. See the [accessibility follow-up](#test-001-accessibility-follow-up).
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -752,6 +752,8 @@ The browser suite tests component interactions and axe checks across the five pr
 
 <a id="test-001-accessibility-follow-up"></a>
 ### TEST-001 accessibility follow-up — 2026-12-09 IST
+
+[PR #30](https://github.com/gouthammanigonda/mudra/pull/30) merged at `d19e79d6d8d77322e065b9954ea5199318285488`. Its tree matches tested commit `6a57829c67b41f83149d7c8adf3197f722dc03ff`. [Engineering CI](https://github.com/gouthammanigonda/mudra/actions/runs/48149481801) and [frontend CI](https://github.com/gouthammanigonda/mudra/actions/runs/48149481810) passed. The browser suite passed all 248 cases on GitHub and locally. A repeat responsive sweep passed 96 renders across 16 Storybook groups with no detected page overflow or runtime errors. Graph and canonical HTML checks passed.
 
 The owner authorized completion of the frontend component review. At 1280 × 720, the Theme Studio action bar covered the Base radius slider during keyboard navigation. The regression failed on the integrated baseline. Theme Studio now brings a focused control above the sticky action bar when needed. The component catalog also keeps its search status live region mounted while the search result changes. Both changes preserve the approved component layouts and behavior.
 
