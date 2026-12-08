@@ -19,12 +19,12 @@ const singletonHeaders = [
   'content-length',
   'transfer-encoding',
 ];
-const corePaths = new Set([
+const baseCorePaths = [
   '/api/auth/get-session',
   '/api/auth/sign-in/email',
   '/api/auth/sign-up/email',
   '/api/auth/sign-out',
-]);
+];
 const recoveryPaths = new Set([
   '/api/auth/recovery/request',
   '/api/auth/recovery/confirm',
@@ -62,7 +62,10 @@ export function createIdentityRouter(
   origin: string,
   boundary: ReturnType<typeof createCoreHttpBoundary>,
   recovery?: ReturnType<typeof createRecoveryHttpBoundary>,
+  allowPasswordChange = false,
 ) {
+  const corePaths = new Set(baseCorePaths);
+  if (allowPasswordChange) corePaths.add('/api/auth/change-password');
   const router = express.Router({ caseSensitive: true, strict: true });
   router.use((_req, res, next) => {
     res.setHeader('Cache-Control', 'private, no-store');
