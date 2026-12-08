@@ -308,11 +308,11 @@ export function createRecoveryBridge(config: RecoveryConfig) {
         if (replacements.length !== 1) throw new Error('Missing replacement session');
         const replacement = replacements[0]!;
         if (
-          !/;\\s*Secure(?:;|$)/i.test(replacement) ||
-          !/;\\s*HttpOnly(?:;|$)/i.test(replacement) ||
-          !/;\\s*SameSite=Lax(?:;|$)/i.test(replacement) ||
-          !/;\\s*Path=\\/(?:;|$)/i.test(replacement) ||
-          /;\\s*Domain=/i.test(replacement)
+          !/;\s*Secure(?:;|$)/i.test(replacement) ||
+          !/;\s*HttpOnly(?:;|$)/i.test(replacement) ||
+          !/;\s*SameSite=Lax(?:;|$)/i.test(replacement) ||
+          !/;\s*Path=\/(?:;|$)/i.test(replacement) ||
+          /;\s*Domain=/i.test(replacement)
         ) {
           throw new Error('Invalid replacement cookie attributes');
         }
