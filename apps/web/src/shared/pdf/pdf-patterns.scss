@@ -1,0 +1,199 @@
+@use 'sass:list';
+
+// Fixed assignment palette from the canonical HTML, independent of theme inputs.
+$recipient-pairs: (
+  1: #2456a6 #eaf0ff,
+  2: #6336a6 #f1e8ff,
+  3: #146b65 #e1f5f1,
+  4: #a34630 #fce9df,
+  5: #952a75 #fae5f2,
+  6: #4d641c #eef5d7,
+  7: #46566b #e8eef5,
+  8: #805000 #fff1cd,
+  9: #a32435 #fde8ea,
+  10: #3946a0 #e8ebff,
+);
+
+.mudra-scope {
+  .mudra-pdf-frame {
+    display: grid;
+    gap: var(--space-8);
+    min-width: 0;
+    padding: var(--space-8);
+    border-radius: var(--card-radius);
+    background: var(--canvas);
+  }
+
+  .mudra-pdf-toolbar,
+  .mudra-pdf-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8);
+    min-width: 0;
+  }
+
+  .mudra-pdf-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+    min-width: 0;
+    align-items: start;
+  }
+
+  .mudra-pdf-panel {
+    display: grid;
+    gap: var(--space-12);
+    min-width: 0;
+    max-height: 32rem;
+    overflow: auto;
+    padding: var(--space-12);
+    border-radius: var(--small-radius);
+    background: var(--surface);
+    overflow-wrap: anywhere;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .mudra-pdf-pages {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: var(--space-16);
+    min-width: 0;
+    max-height: 32rem;
+    overflow: auto;
+    padding: var(--space-12);
+  }
+
+  .mudra-field-palette {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: var(--space-8);
+    min-width: 0;
+
+    [aria-pressed='true'] {
+      background: var(--accent-soft);
+      border-color: var(--primary);
+      text-decoration: underline;
+    }
+  }
+
+  .mudra-field-overlay {
+    --recipient-fg: #46566b;
+    --recipient-bg: #e8eef5;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    min-width: 0;
+    padding: 6px 8px;
+    border: 2px solid var(--recipient-fg);
+    border-radius: 4px;
+    box-shadow: 0 0 0 1px #fff;
+    background: var(--recipient-bg);
+    color: var(--recipient-fg);
+    font: inherit;
+    text-align: start;
+    overflow-wrap: anywhere;
+
+    &[data-slot='unassigned'] {
+      border-style: dashed;
+    }
+
+    &[data-selected='true'] {
+      outline: 2px solid #171717;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px #fff;
+    }
+
+    &[data-invalid='true'] {
+      text-decoration: underline;
+      text-decoration-style: wavy;
+    }
+
+    @each $slot, $pair in $recipient-pairs {
+      &[data-slot='#{$slot}'] {
+        --recipient-fg: #{list.nth($pair, 1)};
+        --recipient-bg: #{list.nth($pair, 2)};
+      }
+    }
+  }
+
+  button.mudra-field-overlay {
+    cursor: pointer;
+    min-height: 32px;
+  }
+
+  .mudra-overlay-handles {
+    pointer-events: none;
+
+    i {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border: 1px solid #171717;
+      background: #fff;
+
+      &:nth-child(1) {
+        top: -5px;
+        left: -5px;
+      }
+
+      &:nth-child(2) {
+        top: -5px;
+        right: -5px;
+      }
+
+      &:nth-child(3) {
+        bottom: -5px;
+        left: -5px;
+      }
+
+      &:nth-child(4) {
+        bottom: -5px;
+        right: -5px;
+      }
+    }
+  }
+
+  .mudra-field-properties {
+    display: grid;
+    gap: var(--space-12);
+    min-width: 0;
+    margin: 0;
+    padding: var(--space-8);
+    border: 1px solid var(--separator);
+    border-radius: var(--small-radius);
+
+    legend {
+      max-width: 100%;
+      font-weight: var(--type-label-weight);
+    }
+  }
+}
+
+@media (min-width: 1024px) {
+  .mudra-scope {
+    .mudra-pdf-columns[data-palette='true'][data-inspector='true'] {
+      grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) minmax(0, 16rem);
+    }
+
+    .mudra-pdf-columns[data-palette='true'][data-inspector='false'] {
+      grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+    }
+
+    .mudra-pdf-columns[data-palette='false'][data-inspector='true'] {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 16rem);
+    }
+  }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .mudra-scope button.mudra-field-overlay {
+    min-height: 44px;
+  }
+}
