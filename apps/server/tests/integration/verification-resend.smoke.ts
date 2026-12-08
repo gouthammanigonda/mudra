@@ -83,8 +83,14 @@ const bootstrap = (cookie: string) =>
       headers: { cookie, 'x-mudra-csrf': 'bootstrap' },
     }),
   );
-const resend = (cookie: string, proof: string, body: object = {}, ip = '192.0.2.170') =>
-  boundary(
+const resend = (
+  cookie: string,
+  proof: string,
+  body: object = {},
+  ip = '192.0.2.170',
+  handler = boundary,
+) =>
+  handler(
     new Request(origin + '/api/auth/verification/request', {
       method: 'POST',
       headers: {
@@ -183,6 +189,74 @@ try {
   const expired = await clock(secondId);
   assert.equal((await resend(second, secondProof)).status, 401);
   assert.deepEqual(await clock(secondId), expired);
+  // A separate dispatcher with an isolated quota makes capacity denial deterministic.
+  const capacityLimiter = createRateLimiter(database, randomBytes(32));
+  const capacity = createRecoveryRequest({
+    database,
+    admit: createRecoveryAdmission(capacityLimiter),
+    bridge,
+    deliver,
+    csrf,
+    maxInFlight: 1,
+    reservationMs: 3000,
+  });
+  const capacityBoundary = createRecoveryHttpBoundary({
+    origin,
+    request: capacity,
+    gate,
+    bridge,
+    limiter: capacityLimiter,
+    verification: { csrf, service: capacity },
+  });
+  const sendCapacity = () => resend(first, firstProof, {}, '192.0.2.172', capacityBoundary);
+  try {
+    assert.equal((await sendCapacity()).status, 202);
+    const accepted = await clock(firstId);
+    assert.equal(capacity.pending(), 1);
+    assert.equal((await sendCapacity()).status, 503);
+    assert.deepEqual(await clock(firstId), accepted);
+    assert.equal(await capacity.stopAndDrain(5000), true);
+    assert.equal((await sendCapacity()).status, 503);
+    assert.deepEqual(await clock(firstId), accepted);
+  } finally {
+    await capacity.stopAndDrain(5000);
+  }
+  // Expiry can happen between passive authorization and durable admission.
+  const raceLimiter = createRateLimiter(database, randomBytes(32));
+  const raceAdmit = createRecoveryAdmission(raceLimiter);
+  const race = createRecoveryRequest({
+    database,
+    admit: async (...args) => {
+      const decision = await raceAdmit(...args);
+      await database.execute(
+        'UPDATE session SET createdAt=CURRENT_TIMESTAMP(3)-INTERVAL 2 DAY,updatedAt=CURRENT_TIMESTAMP(3)-INTERVAL 24 HOUR WHERE id=?',
+        [firstId],
+      );
+      return decision;
+    },
+    bridge,
+    deliver,
+    csrf,
+    reservationMs: 100,
+  });
+  const raceBoundary = createRecoveryHttpBoundary({
+    origin,
+    request: race,
+    gate,
+    bridge,
+    limiter: raceLimiter,
+    verification: { csrf, service: race },
+  });
+  try {
+    assert.equal((await resend(first, firstProof, {}, '192.0.2.173', raceBoundary)).status, 503);
+    const rejected = await clock(firstId);
+    assert.ok(rejected.updatedAt.getTime() < Date.now() - 23 * 60 * 60 * 1000);
+    assert.equal(await race.stopAndDrain(2000), true);
+    assert.deepEqual(await clock(firstId), rejected);
+    assert.equal(mails.length, 2);
+  } finally {
+    await race.stopAndDrain(5000);
+  }
   assert.equal((await post('sign-out', {}, first)).status, 200);
   assert.equal((await resend(first, firstProof)).status, 401);
   assert.equal(await service.stopAndDrain(2000), true);
