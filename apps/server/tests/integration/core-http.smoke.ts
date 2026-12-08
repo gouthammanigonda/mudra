@@ -123,15 +123,36 @@ try {
   const blocked = await post('sign-up/email', { name: 'Other', email, password });
   assert.ok(Number(blocked.headers.get('retry-after')) >= 1);
   await check(blocked, 429, 'RATE_LIMIT');
-  await check(
-    await post('sign-in/email', { email, password: 'wrong' }),
-    401,
-    'AUTHENTICATION_FAILED',
+  // An ambient valid cookie must neither authenticate a failed login nor be reused
+  // by a successful login. Keep independent sessions under the approved core contract.
+  await database.execute('UPDATE session SET updatedAt=createdAt WHERE userId=?', [uid]);
+  const [preLogin] = await database.execute<RowDataPacket[]>(
+    'SELECT id, SHA2(token,256) AS tokenDigest, createdAt, updatedAt, expiresAt FROM session WHERE userId=?',
+    [uid],
   );
-  const secondLogin = await post('sign-in/email', { email, password });
+  assert.equal(preLogin.length, 1);
+  const failedLogin = await post('sign-in/email', { email, password: 'wrong' }, { cookie: first });
+  await check(failedLogin, 401, 'AUTHENTICATION_FAILED');
+  assert.equal(failedLogin.headers.getSetCookie().length, 0);
+  const [postFailure] = await database.execute<RowDataPacket[]>(
+    'SELECT id, SHA2(token,256) AS tokenDigest, createdAt, updatedAt, expiresAt FROM session WHERE userId=?',
+    [uid],
+  );
+  assert.deepEqual(postFailure, preLogin);
+  const secondLogin = await post('sign-in/email', { email, password }, { cookie: first });
   const second = cookieFrom(secondLogin);
   await check(secondLogin, 200);
   assert.notEqual(first, second);
+  const [postLogin] = await database.execute<RowDataPacket[]>(
+    'SELECT id, SHA2(token,256) AS tokenDigest, createdAt, updatedAt, expiresAt FROM session WHERE userId=?',
+    [uid],
+  );
+  assert.equal(postLogin.length, 2);
+  const originalSession = postLogin.find((row) => row.id === preLogin[0]!.id);
+  assert.deepEqual(originalSession, preLogin[0]);
+  const newSession = postLogin.find((row) => row.id !== preLogin[0]!.id);
+  assert.ok(newSession);
+  assert.notEqual(newSession.tokenDigest, preLogin[0]!.tokenDigest);
   const firstSession = (await check(await session(first), 200)).data;
   const secondSession = (await check(await session(second), 200)).data;
   assert.equal(firstSession.user.id, uid);
