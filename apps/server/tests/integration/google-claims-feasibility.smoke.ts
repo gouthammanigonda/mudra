@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto';
+import { once } from 'node:events';
 import { createIdentity } from '../../src/domains/identity/identity.js';
 import { createPool as createLockPool } from 'mysql2';
 import { createPool, type RowDataPacket } from 'mysql2/promise';
+import { createApp } from '../../src/app/createApp.js';
+import { createIdentityComposition } from '../../src/domains/identity/identity-composition.js';
 import { loadConfig } from '../../src/app/config.js';
 import { createRecoveryBridge } from '../../src/domains/identity/recovery-bridge.js';
 
@@ -25,7 +28,8 @@ const callback = origin + '/api/auth/callback/google';
 const clientId = 'synthetic-claims.apps.googleusercontent.com';
 const password = 'Synthetic-only-collision-password-123';
 const secret = randomBytes(32).toString('hex');
-const bridge = createRecoveryBridge({ database, locks, origin, secret, gateKey: randomBytes(32) });
+const gateKey = randomBytes(32);
+const bridge = createRecoveryBridge({ database, locks, origin, secret, gateKey });
 
 // Re-run the existing proof through the application identity configuration.
 const auth = createIdentity({
@@ -34,6 +38,23 @@ const auth = createIdentity({
   secret,
   google: { clientId, clientSecret: 'synthetic-claims-only' },
 });
+const identity = createIdentityComposition({
+  database,
+  locks,
+  origin,
+  secret,
+  gateKey,
+  rateKey: randomBytes(32),
+  csrfKey: randomBytes(32),
+  transport: async () => 'accepted',
+  google: { clientId, clientSecret: 'synthetic-claims-only' },
+});
+const server = createApp(async () => {}, identity.router).listen(0, '127.0.0.1');
+await once(server, 'listening');
+const address = server.address();
+assert.ok(address && typeof address !== 'string');
+const local = 'http://127.0.0.1:' + address.port;
+
 const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const wrongKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey;
 const jwk = {
@@ -114,45 +135,126 @@ globalThis.fetch = async (input, init) => {
   });
 };
 
-async function complete(token: string) {
-  const started = await post('sign-in/social', {
-    provider: 'google',
-    callbackURL: origin + '/dashboard',
-    disableRedirect: true,
+const startHeaders = { origin, 'content-type': 'application/json', 'x-mudra-csrf': 'bootstrap' };
+const failure = origin + '/sign-in?error=google_sign_in_failed';
+
+async function begin() {
+  const started = await originalFetch(local + '/api/auth/google/start', {
+    method: 'POST',
+    headers: startHeaders,
+    body: '{}',
   });
   assert.equal(started.status, 200);
-  const authorization = new URL((await started.json()).url);
+  assert.equal(started.headers.get('cache-control'), 'private, no-store');
+  const output = await started.json();
+  assert.deepEqual(Object.keys(output.data), ['authorizationUrl']);
+  const authorization = new URL(output.data.authorizationUrl);
   const state = authorization.searchParams.get('state');
   const challenge = authorization.searchParams.get('code_challenge');
   assert.ok(state && challenge);
+  const stateCookies = started.headers.getSetCookie();
+  assert.equal(stateCookies.length, 1);
+  assert.match(stateCookies[0]!, /^__Secure-better-auth[.]state=/);
+  const cookies = stateCookies[0]!.split(';')[0]!;
+  return { state, challenge, cookies };
+}
+
+function callbackRequest(params: URLSearchParams, cookie?: string) {
+  return originalFetch(local + '/api/auth/callback/google?' + params, {
+    redirect: 'manual',
+    ...(cookie ? { headers: { cookie } } : {}),
+  });
+}
+
+async function complete(token: string, repeatConcurrently = false) {
+  const { state, challenge, cookies } = await begin();
   const code = randomBytes(24).toString('hex');
-  const cookies = started.headers
-    .getSetCookie()
-    .map((value) => value.split(';')[0])
-    .join('; ');
-  const url = new URL(callback);
-  url.searchParams.set('code', code);
-  url.searchParams.set('state', state);
+  const params = new URLSearchParams({ code, state, authuser: '0', scope: 'openid email profile' });
   exchange = { code, challenge, token };
   const before = exchangeCount;
-  const response = await auth.handler(new Request(url, { headers: { cookie: cookies } }));
+  const attempts = await Promise.all([
+    callbackRequest(params, cookies),
+    ...(repeatConcurrently ? [callbackRequest(params, cookies)] : []),
+  ]);
   assert.equal(exchangeCount, before + 1);
   assert.equal(exchange, undefined);
+  for (const response of attempts) {
+    assert.equal(response.status, 303);
+    assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
+    assert.ok(
+      [failure, origin + '/dashboard', origin + '/verify-email'].includes(
+        response.headers.get('location') ?? '',
+      ),
+    );
+  }
+  const successes = attempts.filter((response) => response.headers.get('location') !== failure);
+  if (repeatConcurrently) assert.equal(successes.length, 1);
+  const response = successes[0] ?? attempts[0]!;
+  const location = response.headers.get('location');
   const sessionCookie = response.headers
     .getSetCookie()
     .find((value) => value.startsWith('__Secure-better-auth.session_token='));
+  assert.equal(Boolean(sessionCookie), location !== failure);
   return {
-    authenticated: Boolean(sessionCookie?.split(';')[0]?.split('=')[1]),
+    authenticated: Boolean(sessionCookie),
     sessionCookie: sessionCookie?.split(';')[0],
-    url,
+    location,
+    params,
     cookies,
   };
 }
 
 try {
+  const rawSignIn = await originalFetch(local + '/api/auth/sign-in/social', { method: 'POST' });
+  assert.equal(rawSignIn.status, 404);
+  const rawLink = await originalFetch(local + '/api/auth/link-social', { method: 'POST' });
+  assert.equal(rawLink.status, 404);
+  const startGet = await originalFetch(local + '/api/auth/google/start');
+  assert.equal(startGet.status, 405);
+  const startWithBody = await originalFetch(local + '/api/auth/google/start', {
+    method: 'POST',
+    headers: startHeaders,
+    body: JSON.stringify({ returnTo: '/anywhere' }),
+  });
+  assert.equal(startWithBody.status, 400);
+  const startWithoutBootstrap = await originalFetch(local + '/api/auth/google/start', {
+    method: 'POST',
+    headers: { origin, 'content-type': 'application/json' },
+    body: '{}',
+  });
+  assert.equal(startWithoutBootstrap.status, 403);
+  const startWrongOrigin = await originalFetch(local + '/api/auth/google/start', {
+    method: 'POST',
+    headers: { ...startHeaders, origin: 'https://other.example.invalid' },
+    body: '{}',
+  });
+  assert.equal(startWrongOrigin.status, 403);
+  const cancelled = await begin();
+  const cancel = new URLSearchParams({ error: 'access_denied', state: cancelled.state });
+  assert.equal((await callbackRequest(cancel, cancelled.cookies)).headers.get('location'), failure);
+  const noCookie = await callbackRequest(
+    new URLSearchParams({ code: 'synthetic', state: cancelled.state }),
+  );
+  assert.equal(noCookie.headers.get('location'), failure);
+  const duplicated = new URLSearchParams({ code: 'synthetic', state: cancelled.state });
+  duplicated.append('state', cancelled.state);
+  assert.equal(
+    (await callbackRequest(duplicated, cancelled.cookies)).headers.get('location'),
+    failure,
+  );
+  assert.equal(exchangeCount, 0);
+
   const email = 'google-claims-valid@example.invalid';
   const subject = 'synthetic-google-stable-subject';
-  const first = await complete(idToken(subject, email, { hd: 'example.invalid' }));
+  const first = await complete(idToken(subject, email, { hd: 'example.invalid' }), true);
+  assert.equal(first.location, origin + '/dashboard');
+  assert.ok(first.sessionCookie);
+  const startWhileSignedIn = await originalFetch(local + '/api/auth/google/start', {
+    method: 'POST',
+    headers: { ...startHeaders, cookie: first.sessionCookie },
+    body: '{}',
+  });
+  assert.equal(startWhileSignedIn.status, 403);
   assert.equal(first.authenticated, true);
   const initialRows = await accountRows(email);
   assert.equal(initialRows.length, 1);
@@ -180,7 +282,8 @@ try {
   console.log('Google retention probe: no persisted provider tokens; email and name preserved');
 
   const beforeReplay = exchangeCount;
-  const replay = await auth.handler(new Request(first.url, { headers: { cookie: first.cookies } }));
+  const replay = await callbackRequest(first.params, first.cookies);
+  assert.equal(replay.headers.get('location'), failure);
   assert.ok(!replay.headers.getSetCookie().some((value) => value.includes('session_token=')));
   assert.equal(exchangeCount, beforeReplay);
 
@@ -203,12 +306,18 @@ try {
   const restricted = await complete(externalToken);
   assert.equal(restricted.authenticated, true);
   assert.ok(restricted.sessionCookie);
+  assert.equal(restricted.location, origin + '/verify-email');
   const restrictedRows = await accountRows(externalEmail);
   assert.equal(restrictedRows.length, 1);
   assert.equal(restrictedRows[0]?.accountId, externalSubject);
   assert.equal(Boolean(restrictedRows[0]?.emailVerified), false);
   const externalAgain = await complete(externalToken);
   assert.equal(externalAgain.authenticated, true);
+  assert.deepEqual(await accountRows(externalEmail), restrictedRows);
+  const newHostedClaim = await complete(
+    idToken(externalSubject, externalEmail, { hd: 'example.invalid' }),
+  );
+  assert.equal(newHostedClaim.location, origin + '/verify-email');
   assert.deepEqual(await accountRows(externalEmail), restrictedRows);
 
   const userId = restrictedRows[0]?.id as string;
@@ -219,6 +328,7 @@ try {
   assert.equal(Boolean((await accountRows(externalEmail))[0]?.emailVerified), true);
   const verifiedAgain = await complete(externalToken);
   assert.equal(verifiedAgain.authenticated, true);
+  assert.equal(verifiedAgain.location, origin + '/dashboard');
   assert.equal(Boolean((await accountRows(externalEmail))[0]?.emailVerified), true);
 
   const mismatchEmail = 'google-claims-domain-mismatch@example.invalid';
@@ -257,9 +367,31 @@ try {
     if (!rejected) failures.push(test.name);
   }
   assert.deepEqual(failures, [], 'Provider claim acceptance requires security review');
-  console.log('Google claim probe: stable subject, replay and account collision passed');
+  console.log(
+    'Google HTTP: strict start, fixed redirects, concurrent replay and stable account passed',
+  );
+  // The previous requests and these starts share the same durable peer quota.
+  let rateLimited = false;
+  for (let attempt = 0; attempt < 31; attempt++) {
+    const response = await originalFetch(local + '/api/auth/google/start', {
+      method: 'POST',
+      headers: startHeaders,
+      body: '{}',
+    });
+    if (response.status === 429) {
+      assert.ok(Number(response.headers.get('retry-after')) > 0);
+      rateLimited = true;
+      break;
+    }
+    assert.equal(response.status, 200);
+  }
+  assert.equal(rateLimited, true);
 } finally {
   globalThis.fetch = originalFetch;
+  assert.equal(await identity.stopAndDrain(5000), true);
+  await new Promise<void>((resolve, reject) =>
+    server.close((error) => (error ? reject(error) : resolve())),
+  );
   await new Promise<void>((resolve, reject) =>
     locks.end((error) => (error ? reject(error) : resolve())),
   );

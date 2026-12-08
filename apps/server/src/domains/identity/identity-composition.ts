@@ -15,6 +15,9 @@ import { createSignupVerification } from './signup-verification.js';
 import { createCoreHttpBoundary } from './core-http-boundary.js';
 import { createRecoveryHttpBoundary } from './recovery-http-boundary.js';
 import { createIdentityRouter } from './http-router.js';
+import { createGoogleHttpBoundary } from './google-http-boundary.js';
+import type { GoogleCredentials } from './google-provider.js';
+import { withPinnedIdentityConnection } from './pinned-identity-connection.js';
 
 interface Config {
   database: Pool;
@@ -26,6 +29,7 @@ interface Config {
   csrfKey: Buffer;
   transport: RecoveryMailTransport;
   reservationMs?: number;
+  google?: GoogleCredentials;
 }
 
 // Internal composition only. No startup environment loading, paid transport or public
@@ -38,11 +42,13 @@ export function createIdentityComposition(config: Config) {
   ) {
     throw new Error('Identity keys must be distinct 32-byte secrets');
   }
-  const auth = createIdentity({
+  const identityConfig = {
     database: config.database,
     origin: config.origin,
     secret: config.secret,
-  });
+    ...(config.google ? { google: config.google } : {}),
+  };
+  const auth = createIdentity(identityConfig);
   const csrf = createAccountCsrf({
     database: config.database,
     origin: config.origin,
@@ -122,7 +128,33 @@ export function createIdentityComposition(config: Config) {
         active.delete(work);
       }
     };
-  const router = createIdentityRouter(config.origin, guard(core), guard(recovery), true);
+  const google =
+    config.google &&
+    createGoogleHttpBoundary({
+      origin: config.origin,
+      clientId: config.google.clientId,
+      auth,
+      csrf,
+      limiter,
+      callback: (request, state) =>
+        withPinnedIdentityConnection(config.locks, async ({ db, connection, lock }) => {
+          // State is read and deleted by the library in separate queries.
+          await lock('mudra-google-state:' + state);
+          const callbackAuth = createIdentity(identityConfig, {
+            db,
+            connection,
+            lockAccounts: () => lock('mudra-google-accounts'),
+          });
+          return callbackAuth.handler(request);
+        }),
+    });
+  const router = createIdentityRouter(
+    config.origin,
+    guard(core),
+    guard(recovery),
+    true,
+    google && guard(google),
+  );
   return {
     router,
     // Internal access for service integration tests.

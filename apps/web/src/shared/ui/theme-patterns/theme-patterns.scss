@@ -1,0 +1,100 @@
+.mudra-scope {
+  .mudra-theme-panel,
+  .mudra-theme-card,
+  .mudra-theme-group {
+    display: grid;
+    gap: var(--space-12);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .mudra-theme-card,
+  .mudra-theme-panel {
+    padding: var(--space-12);
+    border: 1px solid var(--separator);
+    border-radius: var(--card-radius);
+    background: var(--surface);
+  }
+
+  .mudra-theme-group {
+    margin: 0;
+    padding: var(--space-12);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius);
+  }
+
+  .mudra-theme-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8);
+    min-width: 0;
+  }
+
+  .mudra-theme-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-12);
+  }
+
+  .mudra-theme-thumbnail {
+    padding: var(--space-12);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius);
+    background: var(--canvas);
+    color: var(--text);
+  }
+
+  .mudra-theme-mini-surface {
+    display: grid;
+    gap: var(--space-8);
+    padding: var(--space-12);
+    border-radius: var(--radius);
+    background: var(--surface);
+
+    strong {
+      font-family: var(--display);
+    }
+
+    span {
+      justify-self: start;
+      padding: var(--space-8);
+      border-radius: var(--radius);
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+  }
+
+  .mudra-studio {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-16);
+  }
+
+  .mudra-theme-preview {
+    min-width: 0;
+
+    &[data-width='mobile'] {
+      width: min(100%, 24rem);
+    }
+  }
+
+  .mudra-theme-preview-content {
+    display: grid;
+    gap: var(--space-12);
+    min-width: 0;
+    padding: var(--space-12);
+    background: var(--canvas);
+  }
+
+  .mudra-theme-validation {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 767px) {
+  .mudra-scope .mudra-studio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
