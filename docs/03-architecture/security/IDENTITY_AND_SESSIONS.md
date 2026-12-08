@@ -130,3 +130,7 @@ Owner explicitly approved RT-01 reset-link invalidation v0.1 exactly as proposed
 ## Approved Google authentication contract v0.1 — GA-01–05
 
 Owner explicitly approved Google authentication contract v0.1 GA-01–05 exactly as proposed at `f4f5e12e76c5983360074a786ea0821225c7cfdc`, 2026-12-08 IST (18:17:37 UTC, conversation). Guarded server authorization-code flow, independent verified claims, authoritative mailbox classification and restricted verification, controlled Google start/callback, minimal provider data, no implicit linking; explicit linking remains disabled until separately reviewed. Sequential execution through WP-0403 within approved scope, mandatory verification at each checkpoint; no public mount before acceptance, paid provisioning, new UI/schema/dependency or waiver of F-01/F-02/F-03. Implementation and verification pending. [Exact approved contract](../../04-planning/PROJECT_STATUS.md#google-auth-contract-v01).
+
+### PROFILE-01/02 — approved passive profile access
+
+The [profile v0.1 approval](../../04-planning/PROJECT_STATUS.md#wp-0402-profile-and-linking-review) confirms the exact active account cookie on reads and writes, with same-origin session-bound CSRF proof on writes. Both operations are passive under SA-01–03. Name changes hold the exact session through the mutation and recheck its deadline after lock waits. Verification and credentials are outside the profile update. The separate [linking contract](../../04-planning/PROJECT_STATUS.md#wp-0402-google-link-contract-v01) is proposed.

@@ -28,7 +28,7 @@ export function createApp(checkReady: () => Promise<void>, identityRouter?: Rout
     }
   });
   // Explicit injection only; the production entry point does not yet enable auth routes.
-  if (identityRouter) app.use('/api/auth', identityRouter);
+  if (identityRouter) app.use(['/api/auth', '/api/v1/me'], identityRouter);
   app.use((_req, res) => {
     res.status(404).json({
       error: {

@@ -23,7 +23,8 @@ Revision v0.1 — evidence register, 2026-12-08 IST. Not a new governing require
 | AUTH-T17 | F-02 | CI independent OpenAPI validation | All three specs valid, selected real HTTP envelope/status assertions | Main passed; not exhaustive runtime schema compliance |
 | AUTH-T18 | SEC-01/06, F-01 | google-oauth-feasibility, google-claims-feasibility (partial) | Google verified/unverified claims, state/redirect, collision and explicit link reauth | Open |
 | AUTH-T19 | SEC-02/03/05, F-01/F-02 | password-change-guard, password-change-http | Controlled password change, eligibility, concurrency/reset serialization, failure limits, ambiguity, exact contract | Integrated; combined CI passed; public identity acceptance open |
-| AUTH-T20 | SEC-02/04/06, F-01/F-02 | Not implemented | Live email, full browser auth, profile permissions, deployment/proxy/cache/CSRF acceptance | Open |
+| AUTH-T20 | SEC-02/04/06, F-01/F-02 | Planned | Live email, full browser auth, deployment/proxy/cache/CSRF acceptance | Open |
+| AUTH-T21 | PROFILE-01/02, SA-01–03, F-02 | profile-http | Owned profile scope, explicit name-only update, CSRF and same-origin, session expiry after lock wait, no update to session clocks, rate limit | Candidate |
 
 Each script has multiple assertions. No percentage coverage claim. Tests run in disposable MySQL 8.4 with synthetic fixtures; isolated library calls and local Express HTTP requests are not live deployment or independent penetration testing. Update evidence with exact commit/run when behavior changes; preserve failures and skipped cases. F-01/F-02 remain mandatory before identity acceptance.
 

@@ -14,15 +14,26 @@
     "/me": {
       "get": {
         "operationId": "getMe",
-        "summary": "none",
-        "description": "none -> account profile, verification state, safe settings",
+        "summary": "Read own profile",
+        "description": "Read the profile for the exact active account cookie. Verified and unverified accounts are eligible. The read does not extend inactivity.",
         "x-actor-policy": "A",
         "x-requirements": "001",
-        "x-contract-status": "proposed",
-        "parameters": [],
+        "x-contract-status": "approved-profile-v0.1",
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Exact configured app origin. Optional on GET."
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Successful response; 202 is accepted, not completed",
+            "description": "The active account profile. Response is private and never cached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -45,11 +56,29 @@
                   "type": "string",
                   "const": "private, no-store"
                 }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
               }
             }
           },
           "400": {
-            "description": "Malformed request",
+            "description": "Malformed request, ambiguous headers, or invalid name.",
             "content": {
               "application/json": {
                 "schema": {
@@ -62,12 +91,30 @@
                 "schema": {
                   "type": "string",
                   "const": "private, no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
                 }
               }
             }
           },
           "401": {
-            "description": "Authentication context invalid",
+            "description": "The request has no active account session.",
             "content": {
               "application/json": {
                 "schema": {
@@ -80,12 +127,30 @@
                 "schema": {
                   "type": "string",
                   "const": "private, no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
                 }
               }
             }
           },
           "403": {
-            "description": "Action forbidden",
+            "description": "Invalid Origin or, for PATCH, missing or invalid session-bound CSRF proof.",
             "content": {
               "application/json": {
                 "schema": {
@@ -99,47 +164,29 @@
                   "type": "string",
                   "const": "private, no-store"
                 }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource unavailable",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "headers": {
-              "Cache-Control": {
+              },
+              "Referrer-Policy": {
                 "schema": {
                   "type": "string",
-                  "const": "private, no-store"
+                  "const": "no-referrer"
                 }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "headers": {
-              "Cache-Control": {
+              },
+              "X-Content-Type-Options": {
                 "schema": {
                   "type": "string",
-                  "const": "private, no-store"
+                  "const": "nosniff"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
                 }
               }
             }
           },
           "413": {
-            "description": "Too large",
+            "description": "Request body exceeds 8192 bytes.",
             "content": {
               "application/json": {
                 "schema": {
@@ -152,12 +199,30 @@
                 "schema": {
                   "type": "string",
                   "const": "private, no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
                 }
               }
             }
           },
           "415": {
-            "description": "Unsupported media",
+            "description": "Unsupported content type or content encoding.",
             "content": {
               "application/json": {
                 "schema": {
@@ -171,54 +236,29 @@
                   "type": "string",
                   "const": "private, no-store"
                 }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "headers": {
-              "Cache-Control": {
-                "schema": {
-                  "type": "string",
-                  "const": "private, no-store"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limit",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "description": "Seconds until retry"
               },
-              "Cache-Control": {
+              "Referrer-Policy": {
                 "schema": {
                   "type": "string",
-                  "const": "private, no-store"
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
                 }
               }
             }
           },
           "503": {
-            "description": "Temporary failure",
+            "description": "Identity service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -231,6 +271,24 @@
                 "schema": {
                   "type": "string",
                   "const": "private, no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
                 }
               }
             }
@@ -238,40 +296,32 @@
         },
         "security": [
           {
-            "accountSession": []
+            "profileAccountSession": []
           }
         ]
       },
       "patch": {
         "operationId": "patchMe",
-        "summary": "name",
-        "description": "name -> updated profile",
+        "summary": "Update own display name",
+        "description": "Accept only a display name. Trim surrounding whitespace and require 1–120 characters. The exact current account cookie, same Origin and its session-bound CSRF proof are required. No inactivity extension. Durable quota of 30 authenticated write attempts per peer in each 15-minute window.",
         "x-actor-policy": "A",
         "x-requirements": "001",
-        "x-contract-status": "proposed",
+        "x-contract-status": "approved-profile-v0.1",
         "parameters": [
           {
             "name": "Origin",
             "in": "header",
             "required": true,
-            "description": "Exact allowed same-origin browser origin",
             "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "X-Mudra-CSRF",
-            "in": "header",
-            "required": true,
-            "description": "Session-bound token; exchange bootstrap uses non-simple header before session exists; exact issuance pending feasibility",
-            "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Exact configured app origin. Optional on GET."
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response; 202 is accepted, not completed",
+            "description": "The active account profile. Response is private and never cached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -294,11 +344,29 @@
                   "type": "string",
                   "const": "private, no-store"
                 }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
               }
             }
           },
           "400": {
-            "description": "Malformed request",
+            "description": "Malformed request, ambiguous headers, or invalid name.",
             "content": {
               "application/json": {
                 "schema": {
@@ -311,12 +379,30 @@
                 "schema": {
                   "type": "string",
                   "const": "private, no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
                 }
               }
             }
           },
           "401": {
-            "description": "Authentication context invalid",
+            "description": "The request has no active account session.",
             "content": {
               "application/json": {
                 "schema": {
@@ -329,12 +415,30 @@
                 "schema": {
                   "type": "string",
                   "const": "private, no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
                 }
               }
             }
           },
           "403": {
-            "description": "Action forbidden",
+            "description": "Invalid Origin or, for PATCH, missing or invalid session-bound CSRF proof.",
             "content": {
               "application/json": {
                 "schema": {
@@ -348,47 +452,29 @@
                   "type": "string",
                   "const": "private, no-store"
                 }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource unavailable",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "headers": {
-              "Cache-Control": {
+              },
+              "Referrer-Policy": {
                 "schema": {
                   "type": "string",
-                  "const": "private, no-store"
+                  "const": "no-referrer"
                 }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "headers": {
-              "Cache-Control": {
+              },
+              "X-Content-Type-Options": {
                 "schema": {
                   "type": "string",
-                  "const": "private, no-store"
+                  "const": "nosniff"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
                 }
               }
             }
           },
           "413": {
-            "description": "Too large",
+            "description": "Request body exceeds 8192 bytes.",
             "content": {
               "application/json": {
                 "schema": {
@@ -401,12 +487,30 @@
                 "schema": {
                   "type": "string",
                   "const": "private, no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
                 }
               }
             }
           },
           "415": {
-            "description": "Unsupported media",
+            "description": "Unsupported content type or content encoding.",
             "content": {
               "application/json": {
                 "schema": {
@@ -420,29 +524,29 @@
                   "type": "string",
                   "const": "private, no-store"
                 }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "headers": {
-              "Cache-Control": {
+              },
+              "Referrer-Policy": {
                 "schema": {
                   "type": "string",
-                  "const": "private, no-store"
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
                 }
               }
             }
           },
           "429": {
-            "description": "Rate limit",
+            "description": "The authenticated write has exceeded the durable peer quota.",
             "content": {
               "application/json": {
                 "schema": {
@@ -452,22 +556,40 @@
             },
             "headers": {
               "Retry-After": {
+                "required": true,
                 "schema": {
                   "type": "integer",
-                  "minimum": 0
-                },
-                "description": "Seconds until retry"
+                  "minimum": 1
+                }
               },
               "Cache-Control": {
                 "schema": {
                   "type": "string",
                   "const": "private, no-store"
                 }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
               }
             }
           },
           "503": {
-            "description": "Temporary failure",
+            "description": "Identity service temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -481,13 +603,32 @@
                   "type": "string",
                   "const": "private, no-store"
                 }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
               }
             }
           }
         },
         "security": [
           {
-            "accountSession": []
+            "profileAccountSession": [],
+            "profileCsrf": []
           }
         ],
         "requestBody": {
@@ -499,7 +640,9 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "maxLength": 120
+                    "maxLength": 120,
+                    "minLength": 1,
+                    "description": "Trimmed to 1–120 characters on the server."
                   }
                 },
                 "required": [
@@ -510,7 +653,7 @@
             }
           }
         },
-        "x-csrf-status": "bootstrap and pinned library verification pending"
+        "x-csrf-status": "approved: proof from GET /api/auth/get-session bootstrap, bound to the active account session"
       }
     },
     "/dashboard": {
@@ -12253,6 +12396,16 @@
         "in": "header",
         "name": "X-PROVISIONAL-Webhook-Signature",
         "description": "Placeholder only; provider signature verification pending"
+      },
+      "profileAccountSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Secure-better-auth.session_token"
+      },
+      "profileCsrf": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Mudra-CSRF"
       }
     },
     "schemas": {
@@ -12342,8 +12495,7 @@
             "type": "string"
           },
           "name": {
-            "type": "string",
-            "maxLength": 120
+            "type": "string"
           },
           "email": {
             "type": "string",
@@ -12352,13 +12504,31 @@
           },
           "emailVerified": {
             "type": "boolean"
+          },
+          "signInMethods": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 2,
+            "items": {
+              "enum": [
+                "emailPassword",
+                "google"
+              ]
+            },
+            "description": "Configured sign-in methods in emailPassword, google order."
+          },
+          "canChangePassword": {
+            "type": "boolean",
+            "description": "True for a verified account with exactly one credential account containing a password."
           }
         },
         "required": [
           "id",
           "name",
           "email",
-          "emailVerified"
+          "emailVerified",
+          "signInMethods",
+          "canChangePassword"
         ],
         "additionalProperties": false
       },
