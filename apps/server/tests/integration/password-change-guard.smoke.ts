@@ -114,7 +114,9 @@ try {
   assert.equal(next.user.id, fresh.userId);
   assert.notEqual(next.session.id, fresh.sessionId);
   assert.ok(await session(other.first));
-  assert.ok((await post('sign-in/email', { email: fresh.email, password: original })).status >= 400);
+  assert.ok(
+    (await post('sign-in/email', { email: fresh.email, password: original })).status >= 400,
+  );
   assert.equal(
     (await post('sign-in/email', { email: fresh.email, password: replacement })).status,
     200,
