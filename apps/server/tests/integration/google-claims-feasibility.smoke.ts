@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto';
 import { betterAuth } from 'better-auth';
+import { verifyGoogleIdToken } from 'better-auth/social-providers';
+import { z } from 'zod';
 import { createPool, type RowDataPacket } from 'mysql2/promise';
 import { loadConfig } from '../../src/app/config.js';
 
@@ -21,7 +23,15 @@ const callback = origin + '/api/auth/callback/google';
 const clientId = 'synthetic-claims.apps.googleusercontent.com';
 const password = 'Synthetic-only-collision-password-123';
 
-// Isolated provider fixture; retain the library's real callback and identity checks.
+// Check claims before creating or linking a local account.
+const verifiedProfile = z.object({
+  sub: z.string().min(1).max(255),
+  email: z.email().max(254),
+  email_verified: z.literal(true),
+  name: z.string().min(1).max(120),
+});
+
+// Probe the supported verifier inside the real callback; no production routes.
 const auth = betterAuth({
   database,
   baseURL: origin,
@@ -39,6 +49,20 @@ const auth = betterAuth({
       clientSecret: 'synthetic-claims-only',
       redirectURI: callback,
       disableIdTokenSignIn: true,
+      async getUserInfo(tokens) {
+        if (!tokens.idToken) return null;
+        const claims = await verifyGoogleIdToken({
+          token: tokens.idToken,
+          audience: clientId,
+        });
+        const profile = verifiedProfile.safeParse(claims);
+        if (!profile.success) return null;
+        const { sub, email, name } = profile.data;
+        return {
+          user: { id: sub, email, name, emailVerified: true },
+          data: profile.data,
+        };
+      },
     },
   },
   session: { expiresIn: 604800, disableSessionRefresh: true, cookieCache: { enabled: false } },
@@ -187,6 +211,8 @@ try {
   // Measure every negative claim independently; any accepted identity blocks the probe.
   const cases = [
     { name: 'unverified-email', claims: { email_verified: false }, wrongSignature: false },
+    { name: 'missing-subject', claims: { sub: '' }, wrongSignature: false },
+    { name: 'malformed-email', claims: { email: 'not-an-address' }, wrongSignature: false },
     {
       name: 'wrong-issuer',
       claims: { iss: 'https://issuer.example.invalid' },
