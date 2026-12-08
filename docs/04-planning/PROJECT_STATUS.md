@@ -18,8 +18,8 @@
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
-- Current: WP-0402 — legacy cleanup verified on main #145, closed; session clock hardening candidate pending CI.
-- Next: verify session clock candidate, then qualifying activity integration/rotation and recent reauthentication; OAuth/profile/frontend. Retain F-01/F-02.
+- Current: WP-0402 — session clock candidate #147 passed; exact files integrated, main CI pending.
+- Next: main verification; qualifying activity and fixation/rotation probes; recent reauthentication, OAuth/profile/frontend. Retain F-01/F-02.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -525,3 +525,6 @@ Main [CI #137](https://github.com/gouthammanigonda/mudra/actions/runs/4788439841
 
 ## WP-0402 — cleanup closeout and session-clock checkpoint — 2026-12-08 IST
 [Main CI #145](https://github.com/gouthammanigonda/mudra/actions/runs/47888473602) and graph #71 passed at `8ff0f777d1c95941040dfd3ba9e806439ca4ad53`; legacy cleanup verified and closed. Session clock hardening candidate `a2797003f7133dece9d9b0c81f227a924dd8e01c` on `identity/session-clock-hardening` evaluates time after row-lock acquisition, preserves absolute deadline and passive no-touch semantics. MySQL regression covers concurrent touches, idle deadline crossing during lock wait, expired/revoked/inconsistent clocks and session isolation. Candidate tests pending; no claim of runtime verification or production activation. No new public API, schema, dependencies, design or paid resources.
+
+## WP-0402 — session clock integration — 2026-12-08 IST
+[Main CI #146](https://github.com/gouthammanigonda/mudra/actions/runs/47904535083) and graph #72 passed. [Candidate CI #147](https://github.com/gouthammanigonda/mudra/actions/runs/47904586372) at `a2797003f7133dece9d9b0c81f227a924dd8e01c` passed exact expiry denial, post-lock clock, concurrent touches, passive reads, unchanged absolute deadline and revocation isolation; zero advisories. Both formatted files independently SHA-256 verified and integrated with normal main CI invocation. Main verification pending. Session admission does not guarantee atomic authorization for later domain writes; retain transaction-level revalidation in respective modules. Qualifying activity integration and fixation/rotation/reauthentication acceptance remain open. No new public route, schema, dependency, visual change or paid resource.
