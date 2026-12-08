@@ -20,7 +20,7 @@
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
 - Current global work package: WP-0402 — RA-01–04 and RT-01 integrated; GA-01–04 merged and verified in the isolated identity composition; F-01/F-02 open.
 - Next global: Resolve profile v0.1 and explicit linking disposition, then complete live provider and browser acceptance. Owner stop point is WP-0402.
-- Current independent frontend: design system only, WP-0401 foundation follow-up; 36/36 initial families integrated. CMP-34–36 PR #28 verified and merged (54 web unit, 244 browser passed). Next consolidated component coverage, responsive/visual/accessibility review and owner acceptance. No product screens mounted. See AGENTS.md sections 20–22.
+- Current independent frontend: WP-0401 design-system follow-up, 36/36 initial families integrated. [Consolidated review](#task-001) adds the complete Storybook catalog and closes the tracked Theme Studio interaction gaps. Component evidence and remaining acceptance are recorded below. See AGENTS.md sections 20–22.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -729,6 +729,51 @@ PHASE-004 conditional G3; WP-0401 independent component follow-up; global WP-040
 ## CMP-34–36 integration — 2026-12-09 IST
 
 PR #28 merged at `1e41939ce10ccebc11d5c7dcaa2458a5f5fd6630` after [engineering CI](https://github.com/gouthammanigonda/mudra/actions/runs/48131205035) and [browser CI](https://github.com/gouthammanigonda/mudra/actions/runs/48131205287) passed on `b4b5bcdcc12b11e2db859398085cddbf2b6e41a4`. Exact merge tree and main readback verified; 54 web unit, 68 cumulative Vitest, 244 browser tests and full engineering checks passed. Temporary workflow removed. 36/36 initial families integrated, not complete variant/manual visual/accessibility acceptance. Start consolidated review within WP-0401 follow-up, before ready product-screen work; no new official gate. WP-0402 remains global active work package, F-01/F-02 remain open. Post-merge main CI pending.
+
+<a id="task-001"></a>
+## TASK-001 — Consolidated design-system review — 2026-12-09 IST
+
+PHASE-004 with conditional G3. The independent WP-0401 design-system follow-up uses DOC-012 v0.21, DOC-014 v0.1 FE-05/07, ADR-021/023, and DOC-011 UI-023/024. The current canonical HTML includes the approved CR-001 overlap wording. Both current Git blobs were checked against the repository and preserved.
+
+| Review item | Candidate coverage |
+|---|---|
+| CMP-01–36 | All 36 families are searchable by name or ID and filterable by category. Each entry describes depicted states and relevant tokens. Existing Storybook specimens provide the broader interactions. Buttons have a shared-component playground for variant, size, and idle/disabled/pending state. |
+| CMP-35 | Mobile Controls/Preview tabs, keyboard activation, dashboard/form panels, isolated tokens, and retained synthetic preview input across tab switches. Desktop keeps the two-column design-system layout and sticky actions. |
+| CMP-35 / REQ-023–024 | Invalid input and failed contrast pairs lead to the relevant hex controls. Save actions remain disabled while invalid. Reset to base asks for confirmation if it would replace unsaved edits. |
+
+<a id="test-001"></a>
+### TEST-001 — Component review evidence
+
+The browser suite tests component interactions and axe checks across the five presets and three densities, including Theme Studio focus, reset confirmation, mobile reflow and catalog navigation. Screenshot review samples compare the component presentation with the canonical HTML. Catalog coverage counts families and does not establish coverage of every state combination. Screen-reader/browser combinations, full screen assembly, live theme persistence and actual PDF backgrounds, mark fonts/embedding and signing acceptance remain open in their respective review or work packages. Owner acceptance of the component groundwork remains pending. Stop within the design-system follow-up. Global WP-0402 is tracked separately.
+
+<!-- mudra-graph
+[
+  {
+    "id": "TASK-001",
+    "type": "task",
+    "title": "Consolidated design-system review",
+    "anchor": "task-001",
+    "edges": [
+      {"to": "DOC-012", "type": "implements"},
+      {"to": "DOC-014", "type": "implements"},
+      {"to": "UI-023", "type": "relates_to"},
+      {"to": "UI-024", "type": "relates_to"},
+      {"to": "TEST-001", "type": "contains"}
+    ]
+  },
+  {
+    "id": "TEST-001",
+    "type": "test",
+    "title": "Design-system specimen and Theme Studio component review",
+    "anchor": "test-001",
+    "edges": [
+      {"to": "REQ-023", "type": "verifies"},
+      {"to": "REQ-024", "type": "relates_to"},
+      {"to": "DOC-012", "type": "relates_to"}
+    ]
+  }
+]
+-->
 
 ## Parallel Google OAuth feasibility candidate — 2026-12-08 IST
 

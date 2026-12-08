@@ -63,6 +63,7 @@ export function Slider({
 }
 
 type ColorPickerProps = Omit<FieldProps, 'required'> & {
+  hexId?: string;
   /** Last valid parsed color; independent of the raw editable draft. */
   color: string;
   hexDraft: string;
@@ -77,6 +78,7 @@ export function isOpaqueHex(value: string): boolean {
 export function ColorPicker({
   label,
   id,
+  hexId,
   hint,
   error,
   disabled,
@@ -100,6 +102,7 @@ export function ColorPicker({
         )}
       </Field>
       <TextInput
+        {...(hexId ? { id: hexId } : {})}
         label={label + ' hex'}
         kind="hex"
         value={hexDraft}

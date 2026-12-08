@@ -1010,6 +1010,10 @@ Graph includes roadmap, requirements, design and architecture records; implement
     "anchor": "wp-0401",
     "edges": [
       {
+        "to": "TASK-001",
+        "type": "contains"
+      },
+      {
         "to": "WP-0305",
         "type": "depends_on"
       }

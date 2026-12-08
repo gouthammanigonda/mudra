@@ -50,6 +50,8 @@
 
 [Project status](04-planning/PROJECT_STATUS.md) · [Planning graph](04-planning/graph.json)
 
+[WP-0401 design-system follow-up](04-planning/PROJECT_STATUS.md#task-001) · [component review evidence](04-planning/PROJECT_STATUS.md#test-001)
+
 Additional product, design, architecture, quality and release documents will be created when their phases begin. No empty placeholder documents are required.
 
 [Machine-readable OpenAPI proposal](03-architecture/openapi.json) — 46 operations, independently standards-validated; semantic verification required before each implementation.
