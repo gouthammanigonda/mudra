@@ -89,7 +89,12 @@ export function WorkspaceShell({
                 onClick={() => setOverride(!collapsed)}
               />
             </div>
-            <NavigationList label="Workspace" items={items} activeId={activeId} collapsed={collapsed} />
+            <NavigationList
+              label="Workspace"
+              items={items}
+              activeId={activeId}
+              collapsed={collapsed}
+            />
             {!collapsed && (
               <div className="mudra-workspace-foot">
                 <span>Personal workspace</span>

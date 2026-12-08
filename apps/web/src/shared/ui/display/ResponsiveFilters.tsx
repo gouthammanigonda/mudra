@@ -7,7 +7,15 @@ import { FilterToolbar } from './FilterToolbar';
 
 type Props = ComponentProps<typeof FilterToolbar>;
 
-function MobileFilters({ label, searchLabel, query, onQueryChange, onReset, resetDisabled, children }: Props) {
+function MobileFilters({
+  label,
+  searchLabel,
+  query,
+  onQueryChange,
+  onReset,
+  resetDisabled,
+  children,
+}: Props) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   return (
@@ -33,7 +41,12 @@ function MobileFilters({ label, searchLabel, query, onQueryChange, onReset, rese
         onClosed={() => trigger.current?.focus()}
         footer={
           <div className="mudra-overlay-actions">
-            <Button label="Clear filters" variant="tertiary" disabled={resetDisabled ?? false} onClick={onReset} />
+            <Button
+              label="Clear filters"
+              variant="tertiary"
+              disabled={resetDisabled ?? false}
+              onClick={onReset}
+            />
             <Button label="Done" onClick={() => setOpen(false)} />
           </div>
         }

@@ -28,7 +28,9 @@ function WorkspaceExamples() {
         { id: 'logout', label: 'Log out', onSelect: () => setAction('Log out') },
       ]}
     >
-      <Typography as="h1" role="page-title">Documents</Typography>
+      <Typography as="h1" role="page-title">
+        Documents
+      </Typography>
       <ResponsiveFilters
         label="Document filters"
         searchLabel="Search documents"
@@ -62,7 +64,11 @@ export function WorkspaceSpecimens({ preset, density }: CoreSpecimenProps) {
   return (
     <ThemeScope
       mode="preview"
-      selection={{ kind: 'custom', preset, editable: { ...getPresetEditableTheme(preset), density } }}
+      selection={{
+        kind: 'custom',
+        preset,
+        editable: { ...getPresetEditableTheme(preset), density },
+      }}
     >
       <WorkspaceExamples />
     </ThemeScope>

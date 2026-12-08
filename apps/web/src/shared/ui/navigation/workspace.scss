@@ -139,6 +139,17 @@
       padding-inline: var(--space-12);
     }
 
+    .mudra-workspace-header .mudra-workspace-cluster {
+      flex-wrap: wrap;
+      max-width: 100%;
+    }
+
+    .mudra-workspace-header .mudra-wordmark {
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
     .mudra-account-name {
       display: none;
     }

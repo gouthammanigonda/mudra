@@ -12,7 +12,10 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await expect(shell).toHaveAttribute('data-layout', 'expanded');
       await page.getByRole('button', { name: 'Collapse sidebar' }).click();
       await expect(shell).toHaveAttribute('data-layout', 'collapsed');
-      await expect(page.getByRole('link', { name: 'Documents' })).toHaveAttribute('aria-current', 'page');
+      await expect(page.getByRole('link', { name: 'Documents' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
       const account = page.getByRole('button', { name: 'Account menu AM' });
       await account.press('Enter');
       await page.getByRole('button', { name: 'Appearance', exact: true }).press('Enter');
@@ -55,6 +58,7 @@ test('tablet starts compact and mobile reflows at enlarged text', async ({ page 
   await page.goto('/iframe.html?id=navigation-workspace-shell--specimens');
   await expect(page.locator('.mudra-workspace-body')).toHaveAttribute('data-layout', 'collapsed');
   await page.setViewportSize({ width: 320, height: 900 });
+  await expect(page.locator('.mudra-workspace-body')).toHaveAttribute('data-layout', 'mobile');
   await page.addStyleTag({ content: 'html { font-size: 200%; }' });
   const scope = page.locator('.mudra-preview');
   expect(await scope.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
