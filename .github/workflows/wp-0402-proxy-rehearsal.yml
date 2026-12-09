@@ -22,7 +22,6 @@ jobs:
         options: --health-cmd="mysqladmin ping -h localhost" --health-interval=10s --health-timeout=5s --health-retries=12
     env:
       DB_HOST: 127.0.0.1
-      DB_PORT: ${{ job.services.mysql.ports[3306] }}
       DB_NAME: mudra_test
       DB_USER: mudra_test
       DB_PASSWORD: synthetic-test-only
@@ -36,7 +35,10 @@ jobs:
       - run: npm install --global pnpm@10.11.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm preflight
-      - run: pnpm --filter @mudra/server build && pnpm --filter @mudra/server migrate
+      - name: Build and migrate the test backend
+        env:
+          DB_PORT: ${{ job.services.mysql.ports[3306] }}
+        run: pnpm --filter @mudra/server build && pnpm --filter @mudra/server migrate
       - run: pnpm --filter @mudra/web exec playwright install --with-deps chromium
       - name: Install the isolated reverse proxy
         run: |
@@ -45,6 +47,7 @@ jobs:
           nginx -v
       - name: Verify HTTPS, browser identity and scoped logs
         env:
+          DB_PORT: ${{ job.services.mysql.ports[3306] }}
           MUDRA_TEST_PROXY_REHEARSAL: '1'
         run: |
           fixture=$(mktemp -d)
