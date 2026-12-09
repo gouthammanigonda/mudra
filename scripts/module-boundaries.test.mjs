@@ -13,6 +13,16 @@ test('frontend layers permit downward imports and reject reverse or cross-featur
   assert.ok(violation('apps/web/src/app/App.tsx', '../features/auth/internal.js'));
   assert.equal(violation('apps/web/src/app/App.tsx', '../features/auth/index.js'), null);
 });
+test('central API boundaries keep transport independent and expose domain entry points', () => {
+  const feature = 'apps/web/src/features/auth/page.tsx';
+  assert.equal(violation(feature, '../../api/auth/index.js'), null);
+  assert.ok(violation(feature, '../../api/auth/signIn.api.js'));
+  assert.ok(violation(feature, './api/signIn.api.js'));
+  assert.ok(violation('apps/web/src/shared/ui/button.ts', '../../api/auth/index.js'));
+  assert.ok(violation('apps/web/src/api/auth/signIn.api.ts', '../../features/auth/index.js'));
+  assert.ok(violation('apps/web/src/api/auth/signIn.api.ts', '../../app/App.js'));
+  assert.equal(violation('apps/web/src/api/auth/signIn.api.ts', '../apiClient.js'), null);
+});
 test('workspace and domain boundaries', () => {
   assert.ok(violation('packages/contracts/src/index.ts', '../../../apps/server/src/app/config.js'));
   assert.ok(violation('apps/web/src/main.tsx', '../../server/src/app/config.js'));

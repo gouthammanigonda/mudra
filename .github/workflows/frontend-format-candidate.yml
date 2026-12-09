@@ -19,10 +19,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Format and capture candidate source changes
         run: |
-          pnpm exec prettier --write apps/web/vite.config.ts apps/web/src/shared/config/apiProxy.ts apps/web/src/shared/config/apiProxy.test.ts apps/web/src/shared/api/ApiError.ts apps/web/src/shared/api/requestJson.ts apps/web/src/shared/api/requestJson.test.ts apps/web/src/features/auth/api/signIn.api.ts apps/web/src/features/auth/api/signIn.api.test.ts
+          pnpm exec prettier --write apps/web/vite.config.ts apps/web/src/shared/config/apiProxy.ts apps/web/src/shared/config/apiProxy.test.ts apps/web/src/api/ApiError.ts apps/web/src/api/apiClient.ts apps/web/src/api/auth/signIn.api.ts apps/web/src/api/auth/signIn.api.test.ts apps/web/src/api/apiClient.test.ts apps/web/src/api/auth/index.ts
           git diff --stat
           git diff
-          for file in $(git diff --name-only -- apps/web/vite.config.ts apps/web/src/shared/config/apiProxy.ts apps/web/src/shared/config/apiProxy.test.ts apps/web/src/shared/api/ApiError.ts apps/web/src/shared/api/requestJson.ts apps/web/src/shared/api/requestJson.test.ts apps/web/src/features/auth/api/signIn.api.ts apps/web/src/features/auth/api/signIn.api.test.ts); do
+          for file in $(git diff --name-only -- apps/web/vite.config.ts apps/web/src/shared/config/apiProxy.ts apps/web/src/shared/config/apiProxy.test.ts apps/web/src/api/ApiError.ts apps/web/src/api/apiClient.ts apps/web/src/api/auth/signIn.api.ts apps/web/src/api/auth/signIn.api.test.ts apps/web/src/api/apiClient.test.ts apps/web/src/api/auth/index.ts; do
             echo "FORMAT_FILE $file"
             sha256sum "$file"
             base64 -w 0 "$file"

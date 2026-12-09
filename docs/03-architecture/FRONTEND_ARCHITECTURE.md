@@ -4,11 +4,11 @@
 
 - ID: DOC-014
 - Work package: WP-0301, Batch 03
-- Revision: v0.1
-- Approval: Approved — exact v0.1, product owner, 2026-12-01 IST
+- Revision: v0.2
+- Approval: v0.1 approved 2026-12-01 IST; v0.2 centralized API structure approved by owner 2026-12-09 IST (conversation, 05:28:25 UTC). Remaining v0.1 decisions unchanged.
 - Execution: Done (architecture direction; implementation/contract verification deferred)
 - Accountable role: Product owner
-- Updated: 2026-12-01 IST
+- Updated: 2026-12-09 IST
 - Canonical location: docs/03-architecture/FRONTEND_ARCHITECTURE.md
 - Governing: [HLD](HLD.md), [system-shape ADRs](decisions/ADR-001-005-system-shape.md), [technology ADRs](decisions/ADR-006-016-technology-stack.md), [PRD](../01-product/PRD.md), [business rules](../01-product/BUSINESS_RULES.md), [screen inventory](../02-design/USER_FLOWS_AND_SITEMAP.md), [wireframes](../02-design/WIREFRAMES.md), [design system](../02-design/DESIGN_SYSTEM.md).
 
@@ -26,6 +26,13 @@ mudra/
           routing/
           layouts/
           App.tsx
+        api/               # Centralized transport and domain/screen API operations
+          apiClient.ts
+          ApiError.ts
+          auth/
+            signIn.api.ts
+            index.ts
+          # Other domains added only as needed
         features/
           auth/
           account/
@@ -39,7 +46,6 @@ mudra/
         shared/
           ui/              # Mudra DS, CMP families
           pdf/             # render surface / page / viewport / overlay primitives
-          api/             # HTTP transport, errors, query client configuration
           hooks/           # genuinely reusable hooks only
           lib/             # framework-independent helpers
           styles/          # reset, global layout and CSS token application
@@ -56,9 +62,9 @@ mudra/
   scripts/
 ```
 
-Typical feature (preparation): pages/, components/, hooks/, api/, store/, model/, tests/ only as needed. Route page coordinates data and views; components render or invoke feature actions; feature API layer owns query/mutation definitions; model holds pure validation/commands; store holds transient editor interaction state. Colocate small types/helpers and unit tests near code. Split files by responsibility when useful, not by a mandatory number of files.
+Typical feature (preparation): pages/, components/, hooks/, store/, model/, tests/ only as needed. Route page coordinates data and views; components render or invoke feature actions; central api/<domain>/ owns endpoint functions and response validation; feature hooks own query/mutation definitions; model holds pure validation/commands; store holds transient editor interaction state. Colocate small types/helpers and unit tests near code. Split files by responsibility when useful, not by a mandatory number of files.
 
-Dependency direction: app -> features -> shared -> pure workspace packages. App composes feature public entry points. Features do not import app or other feature internals; cross-feature flows compose at route/application boundary or explicitly shared public primitives. Shared UI/PDF cannot import feature stores or APIs; receive data/callbacks. Shared packages cannot import browser/server app code; contracts must not include secrets, database rows or server-only authorization implementations. No catch-all global store, duplicated vendor wrapper APIs, circular imports or speculative abstraction. Enforce via import lint rules and boundary tests in WP-0401. Use direct imports inside feature, small public exports at boundaries, no deep import across features. No mandatory barrel in every folder.
+Dependency direction: app -> features -> api or shared -> pure workspace packages. API code cannot depend on app, features or shared UI; shared presentation cannot import API functions. API domain modules expose narrow public entry points, and reuse a single operation rather than duplicating it across screens. App composes feature public entry points. Features do not import app or other feature internals; cross-feature flows compose at route/application boundary or explicitly shared public primitives. Shared UI/PDF cannot import feature stores or APIs; receive data/callbacks. Shared packages cannot import browser/server app code; contracts must not include secrets, database rows or server-only authorization implementations. No catch-all global store, duplicated vendor wrapper APIs, circular imports or speculative abstraction. Enforce via import lint rules and boundary tests in WP-0401. Use direct imports inside feature, small public exports at boundaries, no deep import across features. No mandatory barrel in every folder.
 
 ## 2. Screens, layouts and access
 
@@ -99,7 +105,8 @@ Registered and guest cache separation: use distinct context/query-client lifecyc
 ```mermaid
 flowchart TD
   P[Feature route / component] --> Q[Feature query or mutation hook]
-  Q --> T[Shared fetch transport]
+  Q --> F[Central domain API functions]
+  F --> T[Shared fetch transport]
   T --> A[Same-origin server API]
   A --> D[(Authoritative MySQL / private storage)]
   P --> S[Scoped editor command store]
@@ -178,7 +185,7 @@ Use Vitest for pure reducers/commands, token derivation, geometry, serialization
 
 | ID | Decision |
 |---|---|
-| FE-01 | Feature-oriented workspace + small shared pure packages, one-way dependency rules and colocated tests. |
+| FE-01 | Feature-oriented UI workspace with centralized api/ grouped by domain and screen/use case; small shared pure packages, one-way imports and colocated tests. |
 | FE-02 | React Router route groups, separate registered/public/guest/preparation/recipient layouts and scoped lazy loading; preserve screen IDs and server authorization. |
 | FE-03 | React Query for server state, scoped Zustand editor state, local/URL state where suitable; fetch transport plus narrow upload-progress adapter if required. |
 | FE-04 | Serialized revision-aware autosave, 2s idle, explicit save/submit reconciliation and per-session history, no sensitive browser persistence. |
@@ -190,7 +197,11 @@ Approval of this revision authorizes frontend architecture direction, not final 
 
 ## Batch 03 approval — 2026-12-01 IST
 
-Owner approved FE-01–07 without changes for exact v0.1 at `f259af9b514309fffd922cea32fc3d844ec9564c`. [ADR-017–023](decisions/ADR-017-023-frontend-architecture.md) record the decisions. Detailed contracts, geometry feasibility and production validation remain required; G3 pending.
+Owner approved FE-01–07 without changes for exact v0.1 at `f259af9b514309fffd922cea32fc3d844ec9564c`. [ADR-017–023](decisions/ADR-017-023-frontend-architecture.md) record the decisions. Detailed contracts, geometry feasibility and production validation remain required; G3 pending (historical v0.1 approval).
+
+### v0.2 — API organization amendment (2026-12-09 IST)
+
+Owner approved the centralized `src/api/` structure described in conversation at 05:28:25 UTC: one transport, module subdirectories, screen/use-case files and shared operations without duplication. React Query hooks stay in features; no new dependency, public API, schema, security or deployment change. G3 is conditionally approved and WP-0402 remains subject to F-01/F-02. Implementation and CI verification are tracked in PROJECT_STATUS.md.
 
 <!-- mudra-graph
 [

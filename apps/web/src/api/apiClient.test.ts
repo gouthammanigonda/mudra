@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { ApiError } from './ApiError';
-import { readData, requestJson } from './requestJson';
+import { readData, requestJson } from './apiClient';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -36,20 +36,18 @@ test('uses a relative API path, cookies, cancellation and explicit bootstrap pro
 });
 
 test('sends a JSON write once with explicit session proof', async () => {
-  const fetchMock = vi
-    .fn<typeof fetch>()
-    .mockResolvedValue(
-      jsonResponse(
-        {
-          error: {
-            code: 'FORBIDDEN',
-            message: 'private detail',
-            requestId: '12345678-1234-1234-1234-123456789abc',
-          },
+  const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+    jsonResponse(
+      {
+        error: {
+          code: 'FORBIDDEN',
+          message: 'private detail',
+          requestId: '12345678-1234-1234-1234-123456789abc',
         },
-        403,
-      ),
-    );
+      },
+      403,
+    ),
+  );
   vi.stubGlobal('fetch', fetchMock);
   await expect(
     requestJson(

@@ -1,5 +1,5 @@
-import { ApiError, isRecord } from '../../../shared/api/ApiError';
-import { readData, requestJson } from '../../../shared/api/requestJson';
+import { ApiError, isRecord } from '../ApiError';
+import { readData, requestJson } from '../apiClient';
 
 export interface SignInInput {
   email: string;
