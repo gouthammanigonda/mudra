@@ -70,3 +70,28 @@ Use the [approved WP-0402 acceptance scope](PROJECT_STATUS.md#wp-0402-google-lin
 | Deployed HTTP contract | Record applicable status codes, redirect paths, cookie attributes, cache policy and Origin/CSRF behavior through the test proxy. Review deployed logging for accidental credential or token capture. Keep only redacted evidence. |
 
 Record the tested commit, browser, route and outcome for each check. Keep AUTH-T20 and F-01/F-02 open until the remaining acceptance evidence is recorded and reviewed.
+
+### Run the backend checks on local HTTPS
+
+The [loopback runner](../../apps/server/tests/manual/identity-acceptance.ts) serves the approved backend routes on `127.0.0.1` and restricts mail delivery to one inbox. Use a disposable, migrated MySQL 8.4 database named `mudra_test`. Keep the runner and database on the same machine as the test browser. Each runner restart creates new identity keys, so use a fresh database and browser session for a new acceptance run. A hosted reverse proxy still needs its own acceptance evidence.
+
+1. In a Google OAuth test project, create a **Web application** client with the exact redirect URI `https://127.0.0.1:3443/api/auth/callback/google`. Add the controlled Google account as a test user. [Google OAuth configuration](https://developers.google.com/identity/protocols/oauth2/web-server)
+2. Use a sending-only Resend key with the account's own controlled inbox. The runner uses `onboarding@resend.dev`, which Resend limits to the address associated with that account. Use the same address for the password account and the Google identity in the linking test. [Resend test sender restriction](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain)
+3. Use a browser-trusted local certificate with IP subject alternative name `127.0.0.1`. Keep the certificate key and private env file outside the repository. Set `PORT=3443`, `DB_HOST=127.0.0.1`, `DB_NAME=mudra_test`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `MUDRA_TEST_TLS_CERT`, `MUDRA_TEST_TLS_KEY`, `MUDRA_TEST_GOOGLE_ID`, `MUDRA_TEST_GOOGLE_SECRET`, `MUDRA_TEST_RESEND_KEY` and `MUDRA_TEST_INBOX`. The TLS variables are paths to PEM files.
+4. With Node 24 and the pinned dependencies installed, run from `apps/server`. Substitute your private env file path.
+
+   ```sh
+   pnpm build
+   node --env-file=/absolute/path/to/test.env dist/entrypoints/migrate.js
+   node --env-file=/absolute/path/to/test.env --import tsx tests/manual/identity-acceptance.ts
+   ```
+
+5. Open `https://127.0.0.1:3443/api/v1/health/ready` in the test browser and use same-origin requests from that tab. For JSON POSTs set `Content-Type: application/json` and `X-Mudra-CSRF: bootstrap` unless the endpoint requires the active session proof. Use the [core](../03-architecture/auth-core.openapi.json), [recovery](../03-architecture/auth-recovery.openapi.json) and [Google](../03-architecture/auth-google.openapi.json) contracts for exact outcomes. Callback destinations expose the approved redirect URL in the browser and may show the backend fallback response.
+
+| Check | Local sequence |
+| --- | --- |
+| Sign-up and verification | POST `/api/auth/sign-up/email` with the controlled address, a name and a test password. Open the verification email in the same browser. Confirm the account is still unverified. Read `token` from the link fragment and POST `{token}` to `/api/auth/verification/confirm`. Verify the profile now reports `emailVerified: true`. |
+| Link and re-enter | Read `data.csrfToken` from `GET /api/auth/get-session` with the bootstrap header, and use it as `X-Mudra-CSRF` on `POST /api/auth/google/link/start` with `{currentPassword}`. Navigate to `data.authorizationUrl`, consent, and inspect the profile for both sign-in methods. In a clean session, POST `{}` to `/api/auth/google/start`, follow the returned URL and confirm the profile has the same account ID. Repeat the start-and-callback sequence with consent cancelled and record the failure redirect. |
+| Password reset | POST `{email}` to `/api/auth/recovery/request` and check the controlled inbox. POST `{token,newPassword}` to `/api/auth/recovery/confirm` using the token from the new link fragment. Verify the old password and existing sessions are rejected, then sign in with the new password. |
+
+Use the browser network panel to check response metadata. Record only redacted outcomes and fixed redirect paths. The CI smoke starts the runner over HTTPS with synthetic settings and checks Google initiation and session-state cookie attributes. It does not contact Google or Resend.
