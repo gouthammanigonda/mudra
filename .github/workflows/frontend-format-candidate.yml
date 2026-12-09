@@ -22,7 +22,7 @@ jobs:
           pnpm exec prettier --write apps/web/vite.config.ts apps/web/src/shared/config/apiProxy.ts apps/web/src/shared/config/apiProxy.test.ts apps/web/src/api/ApiError.ts apps/web/src/api/apiClient.ts apps/web/src/api/auth/signIn.api.ts apps/web/src/api/auth/signIn.api.test.ts apps/web/src/api/apiClient.test.ts apps/web/src/api/auth/index.ts
           git diff --stat
           git diff
-          for file in $(git diff --name-only -- apps/web/vite.config.ts apps/web/src/shared/config/apiProxy.ts apps/web/src/shared/config/apiProxy.test.ts apps/web/src/api/ApiError.ts apps/web/src/api/apiClient.ts apps/web/src/api/auth/signIn.api.ts apps/web/src/api/auth/signIn.api.test.ts apps/web/src/api/apiClient.test.ts apps/web/src/api/auth/index.ts; do
+          for file in $(git diff --name-only -- apps/web/vite.config.ts apps/web/src/shared/config/apiProxy.ts apps/web/src/shared/config/apiProxy.test.ts apps/web/src/api/ApiError.ts apps/web/src/api/apiClient.ts apps/web/src/api/auth/signIn.api.ts apps/web/src/api/auth/signIn.api.test.ts apps/web/src/api/apiClient.test.ts apps/web/src/api/auth/index.ts); do
             echo "FORMAT_FILE $file"
             sha256sum "$file"
             base64 -w 0 "$file"
