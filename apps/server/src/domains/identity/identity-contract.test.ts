@@ -208,14 +208,20 @@ describe('F-02 isolated identity HTTP contracts', () => {
     );
   });
 
-  it('characterizes the current unusual library logout 4xx mapping without claiming revocation', async () => {
+  it('maps unexpected upstream logout errors to 503 without claiming revocation', async () => {
     const f = fixture();
-    f.handler.mockResolvedValueOnce(Response.json({ internal: 'synthetic' }, { status: 400 }));
-    await safeError(
-      await f.core(request('/api/auth/sign-out', {}, 'POST', proof), peer),
-      400,
-      'AUTHENTICATION_FAILED',
-    );
+    for (const status of [400, 401, 403, 404, 500]) {
+      f.handler.mockResolvedValueOnce(Response.json({ internal: 'synthetic' }, { status }));
+      await safeError(
+        await f.core(request('/api/auth/sign-out', {}, 'POST', proof), peer),
+        503,
+        'TEMPORARY_UNAVAILABLE',
+      );
+    }
+    f.handler.mockResolvedValueOnce(new Response(null, { status: 429, headers: { 'retry-after': '17' } }));
+    const limited = await f.core(request('/api/auth/sign-out', {}, 'POST', proof), peer);
+    expect(limited.headers.get('retry-after')).toBe('17');
+    await safeError(limited, 429, 'RATE_LIMIT');
   });
 
   it('returns the approved rate-limit envelope and Retry-After before upstream work', async () => {
@@ -242,7 +248,7 @@ describe('F-02 isolated identity HTTP contracts', () => {
 
   it('checks ASCII and BMP signup limits, and checks non-BMP code-point length', async () => {
     const f = fixture();
-    // These are boundary observations, not a decision to redefine approved character limits.
+    // F02-A02-P1: public limits count Unicode code points, not UTF-16 units.
     for (const [name, password, status] of [
       ['a', 'a'.repeat(11), 400],
       ['a', 'a'.repeat(12), 200],
