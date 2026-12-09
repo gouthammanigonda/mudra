@@ -147,6 +147,48 @@
               }
             }
           },
+          "405": {
+            "description": "Shared transport rejection for an unsupported HTTP method (INVALID_METHOD).",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "private, no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string",
+                  "const": "POST"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "413": {
             "$ref": "#/components/responses/BodyTooLarge"
           },
@@ -184,7 +226,8 @@
                 "schema": {
                   "type": "integer",
                   "minimum": 1
-                }
+                },
+                "required": true
               }
             },
             "content": {
@@ -356,7 +399,7 @@
                 }
               },
               "Set-Cookie": {
-                "description": "State clearing and, on success only, the new Secure, HttpOnly, host-only account session cookie.",
+                "description": "Validated library state clearing on sign-in when returned; a validated new account session cookie on successful sign-in or first-time linking only. Idempotent explicit linking does not replace the session. The link proof is one-time and expires after at most five minutes; this does not assert browser link-state cookie clearing on the explicit-link callback.",
                 "schema": {
                   "type": "string"
                 }
@@ -365,6 +408,48 @@
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
+          },
+          "405": {
+            "description": "Shared transport rejection for an unsupported HTTP method (INVALID_METHOD).",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "private, no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string",
+                  "const": "GET"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "413": {
             "$ref": "#/components/responses/BodyTooLarge"
@@ -381,7 +466,7 @@
     "/google/link/start": {
       "post": {
         "operationId": "startGoogleAccountLink",
-        "description": "Require an active verified password account and fresh password confirmation. The direct peer and account-plus-peer password failure quotas apply independently of sign-in. No identity or provider can be selected by the client.",
+        "description": "Require an active verified password account and fresh password confirmation. The direct peer and account-plus-peer password failure quotas apply independently of sign-in. No identity or provider can be selected by the client. Require the matching 43-character session-bound X-Mudra-CSRF proof via the accountCsrf security scheme and the exact active account cookie; bootstrap is not accepted.",
         "security": [
           {
             "accountSession": [],
@@ -558,6 +643,48 @@
               }
             }
           },
+          "405": {
+            "description": "Shared transport rejection for an unsupported HTTP method (INVALID_METHOD).",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "private, no-store"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string",
+                  "const": "POST"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "409": {
             "description": "Conflicting stored Google link records. No account changes were made.",
             "headers": {
@@ -631,7 +758,8 @@
                 "schema": {
                   "type": "integer",
                   "minimum": 1
-                }
+                },
+                "required": true
               }
             },
             "content": {
@@ -670,7 +798,8 @@
       "accountCsrf": {
         "type": "apiKey",
         "name": "X-Mudra-CSRF",
-        "in": "header"
+        "in": "header",
+        "description": "Required matching 43-character base64url proof from GET /api/auth/get-session for explicit linking; bootstrap is not accepted. This header is declared as a security scheme together with the active account cookie."
       }
     },
     "schemas": {
