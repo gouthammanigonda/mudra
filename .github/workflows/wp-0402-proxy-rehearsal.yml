@@ -81,10 +81,12 @@ jobs:
           NGINX
           nginx -p "$fixture/" -c nginx.conf -e "$fixture/error.log" -t
           nginx -p "$fixture/" -c nginx.conf -e "$fixture/error.log"
-          curl --silent --show-error --fail --cacert "$fixture/cert.pem" \
+          status=$(curl --silent --show-error --fail --cacert "$fixture/cert.pem" \
+            --output /dev/null --write-out '%{http_code}' \
             -H 'Cookie: fixture=LOG_COOKIE_CANARY' \
             -H 'X-Mudra-CSRF: LOG_HEADER_CANARY' \
-            'https://127.0.0.1:3443/fixture/proxy-health?probe=LOG_QUERY_CANARY'
+            'https://127.0.0.1:3443/fixture/proxy-health?probe=LOG_QUERY_CANARY')
+          test "$status" = 204
           pnpm --filter @mudra/web exec playwright test --config playwright.identity.config.ts
           python3 - "$fixture" <<'PY'
           from pathlib import Path
