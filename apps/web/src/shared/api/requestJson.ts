@@ -80,7 +80,10 @@ export async function requestJson<T>(
 
   let payload: unknown;
   try {
-    if (response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() === 'application/json') {
+    if (
+      response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() ===
+      'application/json'
+    ) {
       payload = await response.json();
     }
   } catch (error) {

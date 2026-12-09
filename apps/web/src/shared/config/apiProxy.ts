@@ -15,7 +15,9 @@ export function resolveApiProxyTarget(value: string | undefined): string {
     url.search ||
     url.hash
   ) {
-    throw new Error('MUDRA_API_PROXY_TARGET must be an HTTP(S) origin without credentials or a path.');
+    throw new Error(
+      'MUDRA_API_PROXY_TARGET must be an HTTP(S) origin without credentials or a path.',
+    );
   }
   return url.origin;
 }
