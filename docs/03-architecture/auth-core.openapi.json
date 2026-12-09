@@ -285,6 +285,12 @@
                   "type": "string",
                   "format": "uuid"
                 }
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string",
+                  "const": "POST"
+                }
               }
             }
           },
@@ -747,6 +753,12 @@
                   "type": "string",
                   "format": "uuid"
                 }
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string",
+                  "const": "POST"
+                }
               }
             }
           },
@@ -1151,6 +1163,12 @@
                 "schema": {
                   "type": "string",
                   "format": "uuid"
+                }
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string",
+                  "const": "POST"
                 }
               }
             }
@@ -1581,6 +1599,12 @@
                 "schema": {
                   "type": "string",
                   "format": "uuid"
+                }
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string",
+                  "const": "GET"
                 }
               }
             }
@@ -2028,6 +2052,12 @@
                 "schema": {
                   "type": "string",
                   "format": "uuid"
+                }
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string",
+                  "const": "POST"
                 }
               }
             }

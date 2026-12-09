@@ -176,6 +176,16 @@ jobs:
           test "$code" = 403
           kill "$runner"
           wait "$runner"
+      - name: Install pinned Chromium for identity browser acceptance
+        run: pnpm --filter @mudra/web exec playwright install --with-deps chromium
+      - name: Isolated HTTPS browser identity acceptance
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: ${{ job.services.mysql.ports[3306] }}
+          DB_NAME: mudra_test
+          DB_USER: mudra_test
+          DB_PASSWORD: synthetic-test-only
+        run: pnpm --filter @mudra/web exec playwright test --config playwright.identity.config.ts
       - name: Independently validate API specifications
         run: |
           python3 -m venv /tmp/mudra-contracts
