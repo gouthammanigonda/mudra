@@ -7,7 +7,7 @@ test('UI-001 presents the approved sign-in controls and synthetic session handof
   await page.goto('/iframe.html?id=identity-sign-in--default');
   await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible();
   const email = page.getByLabel('Email address');
-  const password = page.getByLabel('Password', { exact: true });
+  const password = page.getByLabel(/^Password\b/);
   await expect(page.getByRole('link', { name: 'Forgot password?' })).toHaveAttribute(
     'href',
     '/forgot-password',
@@ -33,7 +33,7 @@ test('UI-001 presents the approved sign-in controls and synthetic session handof
 test('UI-001 failure preserves email and discards password', async ({ page }) => {
   await page.goto('/iframe.html?id=identity-sign-in--failure');
   const email = page.getByLabel('Email address');
-  const password = page.getByLabel('Password', { exact: true });
+  const password = page.getByLabel(/^Password\b/);
   await email.fill('synthetic@example.invalid');
   await password.fill('synthetic only');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();

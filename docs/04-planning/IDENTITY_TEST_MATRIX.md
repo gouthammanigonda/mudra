@@ -107,14 +107,14 @@ Set the private environment file as described above, with `MUDRA_TEST_MODE=local
 From the repository root, build the frontend and backend with pinned dependencies:
 
 ```sh
-pnpm --filter @mudra/web build
+pnpm --filter @mudra/web build --mode identity-acceptance
 pnpm --filter @mudra/server build
 cd apps/server
 node --env-file=/absolute/path/to/test.env dist/entrypoints/migrate.js
 node --env-file=/absolute/path/to/test.env --import tsx tests/manual/identity-acceptance.ts
 ```
 
-With built-web mode enabled, open https://127.0.0.1:3443/ in the browser; relative /api requests share that HTTPS origin. Rebuild the frontend after changes (no Vite hot reload in this mode). Without built-web mode, the runner serves only the backend. Do not use the standard HTTP Vite proxy for secure-cookie acceptance.
+With built-web mode enabled, open https://127.0.0.1:3443/sign-in. The acceptance build uses relative API paths on the same HTTPS origin. The session guard sends unverified accounts to a verification checkpoint and verified accounts to a dashboard checkpoint. These pages are test destinations for the guard. Rebuild after frontend changes. Without built-web mode, the runner serves only the backend. Use HTTPS for secure-cookie acceptance.
 
 Check readiness and signed-out session with certificate verification:
 
