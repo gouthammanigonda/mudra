@@ -215,3 +215,7 @@ Owner-approved GA-01–04 verified in [combined CI #232](https://github.com/gout
 ## WP-0402 explicit Google linking checkpoint — 2026-12-09 IST
 
 Owner-approved LINK-01A–05 integrated as PR #32 after [CI #247](https://github.com/gouthammanigonda/mudra/actions/runs/48160284972). Synthetic provider and MySQL tests proved same-session linking, credential checks, rollback on physical connection loss and recovery racing the provider exchange. [Remaining live acceptance checks](../04-planning/PROJECT_STATUS.md#wp-0402-google-link-contract-v01) remain mandatory for F-01/F-02.
+
+## WP-0402 local acceptance and F-02 reconciliation — 2026-12-09 IST
+
+Local Google, inbox, browser rotation and revocation evidence merged via PR #43. [Static identity operation review](../04-planning/IDENTITY_TEST_MATRIX.md#f-02-identity-operation-reconciliation--2026-12-09-ist) covers the 14 implemented operations only. Candidate documentation alignment does not change approved security or wire behavior. F-01/F-02 remain open for final review, applicable remaining live and deployed evidence, and runtime contract verification; no public activation or WP-0403.
