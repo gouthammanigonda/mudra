@@ -124,3 +124,9 @@ curl --cacert /absolute/path/to/cert.pem -H 'X-Mudra-CSRF: bootstrap' https://12
 ```
 
 Expect status OK and `{"data":null}` respectively. Use the approved sign-up/sign-in contracts with synthetic accounts; the account remains unverified and the applicable restricted UX must remain in force. Do not log cookie values, CSRF proofs or passwords. Candidate CI exercises the built web response, signup, password login, session lookup, disabled Google route and rejected cross-origin request. Actual CI and Mac browser results must be recorded separately; F-01/F-02 and AUTH-T20 remain open.
+
+#### Local CLI evidence — 2026-12-09 IST
+
+[PR #37](https://github.com/gouthammanigonda/mudra/pull/37) integrated at `4e09c1524fe64779d5b13fb41aa5be9d2fa0dab7`; the four changed files match the tested candidate. [Candidate CI #262](https://github.com/gouthammanigonda/mudra/actions/runs/48242271636) and [main engineering CI](https://github.com/gouthammanigonda/mudra/actions/runs/48244187168) completed successfully, including pinned preflight and the credential-free HTTPS smoke.
+
+Owner-reported Mac CLI checks (not independently executed by the engineering agent; local git SHA not explicitly reported): disposable MySQL 8.4 schema migrated with six migrations; HTTPS signed-out session returned `{"data":null}`; synthetic signup returned a user with unverified email; password login and cookie-backed session read returned the same account, seven-day absolute expiry and a session-bound CSRF proof; missing logout CSRF returned 403 CSRF_INVALID; owner confirmed successful logout and old-cookie session lookup returning null. No credential, cookie, user ID or CSRF value retained in this record. The incorrect-password check has not been confirmed locally. Browser trust/UI behavior, live Google sign-in/linking/cancellation, live inbox verification/reset and deployment proxy acceptance remain unverified. F-01/F-02 and AUTH-T20 remain open.
