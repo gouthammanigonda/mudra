@@ -218,7 +218,9 @@ describe('F-02 isolated identity HTTP contracts', () => {
         'TEMPORARY_UNAVAILABLE',
       );
     }
-    f.handler.mockResolvedValueOnce(new Response(null, { status: 429, headers: { 'retry-after': '17' } }));
+    f.handler.mockResolvedValueOnce(
+      new Response(null, { status: 429, headers: { 'retry-after': '17' } }),
+    );
     const limited = await f.core(request('/api/auth/sign-out', {}, 'POST', proof), peer);
     expect(limited.headers.get('retry-after')).toBe('17');
     await safeError(limited, 429, 'RATE_LIMIT');
