@@ -20,7 +20,7 @@
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
 - Current global work package: WP-0402 — RA-01–04, RT-01, GA-01–04, PROFILE-01/02 and LINK-01A–05 integrated and verified in the isolated identity composition; F-01/F-02 open.
 - Next global: Run live Google, inbox and browser acceptance on an authorized test environment before closing WP-0402. Owner stop point is WP-0402.
-- Current independent frontend: WP-0401 design-system follow-up. All 36 initial component families and both review batches are integrated. The engineering review is complete and manual screen-reader verification remains open. See the [accessibility follow-up](#test-001-accessibility-follow-up).
+- Current independent frontend: the WP-0401 design-system engineering review is complete. The owner deferred the manual screen-reader checks on 2026-12-09 IST so frontend work can proceed to Sign in (UI-001) under WP-0402. The manual checks remain unverified. See the [accessibility follow-up](#test-001-accessibility-follow-up).
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -752,6 +752,8 @@ The browser suite tests component interactions and axe checks across the five pr
 
 <a id="test-001-accessibility-follow-up"></a>
 ### TEST-001 accessibility follow-up — 2026-12-09 IST
+
+Owner direction, 2026-12-09 IST: defer the manual screen-reader checks from the current frontend checkpoint and proceed to the next frontend tasks. Keep the manual verification open as a follow-up. The next frontend slice begins with Sign in (UI-001), using the approved DOC-011 wireframe and DOC-014 frontend architecture.
 
 [PR #30](https://github.com/gouthammanigonda/mudra/pull/30) merged at `d19e79d6d8d77322e065b9954ea5199318285488`. Its tree matches tested commit `6a57829c67b41f83149d7c8adf3197f722dc03ff`. [Engineering CI](https://github.com/gouthammanigonda/mudra/actions/runs/48149481801) and [frontend CI](https://github.com/gouthammanigonda/mudra/actions/runs/48149481810) passed. The browser suite passed all 248 cases on GitHub and locally. A repeat responsive sweep passed 96 renders across 16 Storybook groups with no detected page overflow or runtime errors. Graph and canonical HTML checks passed.
 
