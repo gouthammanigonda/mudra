@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { betterAuth } from 'better-auth';
+import { currentPasswordSchema, libraryPasswordLimits, newPasswordSchema } from './password-policy.js';
 import type { Pool, RowDataPacket } from 'mysql2/promise';
 import type { Pool as LockPool } from 'mysql2';
 import type { Kysely } from 'kysely';
@@ -61,8 +62,7 @@ export function createRecoveryBridge(config: RecoveryConfig) {
       logger: { disabled: true },
       emailAndPassword: {
         enabled: true,
-        minPasswordLength: 12,
-        maxPasswordLength: 128,
+        ...libraryPasswordLimits,
         resetPasswordTokenExpiresIn: 1800,
         revokeSessionsOnPasswordReset: true,
         sendResetPassword: async ({ user, token }) => {
@@ -184,10 +184,8 @@ export function createRecoveryBridge(config: RecoveryConfig) {
   > {
     if (
       !cookie ||
-      currentPassword.length < 1 ||
-      currentPassword.length > 128 ||
-      newPassword.length < 12 ||
-      newPassword.length > 128
+      !currentPasswordSchema.safeParse(currentPassword).success ||
+      !newPasswordSchema.safeParse(newPassword).success
     ) {
       throw new Error('Invalid credential mutation input');
     }
@@ -341,7 +339,7 @@ export function createRecoveryBridge(config: RecoveryConfig) {
     },
 
     async reset(userId: string, token: string, password: string): Promise<boolean> {
-      if (password.length < 12 || password.length > 128) return false;
+      if (!newPasswordSchema.safeParse(password).success) return false;
       return locked(userId, async (connection, db) => {
         if (!(await gate.claim(userId, 'RESET_PASSWORD', token, connection))) return false;
         // Claim committed first. Library password change + session revocation share a transaction
