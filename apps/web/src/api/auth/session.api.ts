@@ -41,14 +41,10 @@ export function getSession(signal?: AbortSignal): Promise<AccountSession | null>
 
 // The caller chooses proof from the resolved session. Never retry with weaker proof.
 export function signOut(proof: SignOutProof): Promise<void> {
-  return requestJson(
-    '/api/auth/sign-out',
-    { method: 'POST', csrf: proof, json: {} },
-    (body) => {
-      const data = readData(body);
-      if (!isRecord(data) || data.success !== true) {
-        throw new ApiError('INVALID_API_RESPONSE');
-      }
-    },
-  );
+  return requestJson('/api/auth/sign-out', { method: 'POST', csrf: proof, json: {} }, (body) => {
+    const data = readData(body);
+    if (!isRecord(data) || data.success !== true) {
+      throw new ApiError('INVALID_API_RESPONSE');
+    }
+  });
 }

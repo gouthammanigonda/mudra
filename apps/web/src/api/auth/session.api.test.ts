@@ -48,7 +48,10 @@ test.each([
 });
 
 test('session errors are not treated as anonymous sessions', async () => {
-  vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(response({ error: { code: 'UNAVAILABLE' } }, 503)));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn<typeof fetch>().mockResolvedValue(response({ error: { code: 'UNAVAILABLE' } }, 503)),
+  );
   await expect(getSession()).rejects.toMatchObject({ status: 503 });
 });
 
@@ -56,7 +59,10 @@ test('sign-out uses session-bound proof and requires a positive acknowledgement'
   const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(response({ data: { success: true } }));
   vi.stubGlobal('fetch', fetchMock);
   await expect(signOut({ kind: 'session', token: proof })).resolves.toBeUndefined();
-  expect(fetchMock).toHaveBeenCalledWith('/api/auth/sign-out', expect.objectContaining({ method: 'POST', body: '{}' }));
+  expect(fetchMock).toHaveBeenCalledWith(
+    '/api/auth/sign-out',
+    expect.objectContaining({ method: 'POST', body: '{}' }),
+  );
   expect((fetchMock.mock.calls[0]?.[1]?.headers as Headers).get('X-Mudra-CSRF')).toBe(proof);
 });
 
@@ -68,13 +74,20 @@ test('explicit anonymous sign-out sends bootstrap proof', async () => {
 });
 
 test('failed sign-out does not retry or silently downgrade proof', async () => {
-  const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(response({ error: { code: 'FORBIDDEN' } }, 403));
+  const fetchMock = vi
+    .fn<typeof fetch>()
+    .mockResolvedValue(response({ error: { code: 'FORBIDDEN' } }, 403));
   vi.stubGlobal('fetch', fetchMock);
   await expect(signOut({ kind: 'session', token: proof })).rejects.toMatchObject({ status: 403 });
   expect(fetchMock).toHaveBeenCalledTimes(1);
 });
 
 test('ambiguous or negative acknowledgement is not confirmed logout', async () => {
-  vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(response({ data: { success: false } })));
-  await expect(signOut({ kind: 'session', token: proof })).rejects.toMatchObject({ code: 'INVALID_API_RESPONSE' });
+  vi.stubGlobal(
+    'fetch',
+    vi.fn<typeof fetch>().mockResolvedValue(response({ data: { success: false } })),
+  );
+  await expect(signOut({ kind: 'session', token: proof })).rejects.toMatchObject({
+    code: 'INVALID_API_RESPONSE',
+  });
 });
