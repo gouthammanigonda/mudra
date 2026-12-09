@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { createServer as createHttpServer } from 'node:http';
 import { createServer } from 'node:https';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -180,8 +181,10 @@ try {
 } finally {
   rmSync(temporary, { recursive: true, force: true });
 }
-const server = createServer({ cert, key }, app);
-server.listen(3443, '127.0.0.1');
+// The private CI rehearsal terminates TLS at its reverse proxy.
+const proxyRehearsal = process.env.MUDRA_TEST_PROXY_REHEARSAL === '1';
+const server = proxyRehearsal ? createHttpServer(app) : createServer({ cert, key }, app);
+server.listen(proxyRehearsal ? 3444 : 3443, '127.0.0.1');
 let stopping = false;
 async function stop() {
   if (stopping) return;

@@ -1,0 +1,113 @@
+name: WP-0402 private reverse-proxy rehearsal
+on:
+  push:
+    branches: [test/wp-0402-proxy-rehearsal]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: synthetic-root-only
+          MYSQL_DATABASE: mudra_test
+          MYSQL_USER: mudra_test
+          MYSQL_PASSWORD: synthetic-test-only
+        ports:
+          - 3306/tcp
+        options: --health-cmd="mysqladmin ping -h localhost" --health-interval=10s --health-timeout=5s --health-retries=12
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: ${{ job.services.mysql.ports[3306] }}
+      DB_NAME: mudra_test
+      DB_USER: mudra_test
+      DB_PASSWORD: synthetic-test-only
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@10.11.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm preflight
+      - run: pnpm --filter @mudra/server build && pnpm --filter @mudra/server migrate
+      - run: pnpm --filter @mudra/web exec playwright install --with-deps chromium
+      - name: Install the isolated reverse proxy
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends nginx
+          nginx -v
+      - name: Verify HTTPS, browser identity and scoped logs
+        env:
+          MUDRA_TEST_PROXY_REHEARSAL: '1'
+        run: |
+          fixture=$(mktemp -d)
+          trap 'nginx -p "$fixture/" -c nginx.conf -e "$fixture/error.log" -s quit >/dev/null 2>&1 || true' EXIT
+          openssl req -new -newkey rsa:2048 -x509 -noenc -days 1 -subj /CN=127.0.0.1 \
+            -addext subjectAltName=IP:127.0.0.1 -keyout "$fixture/key.pem" \
+            -out "$fixture/cert.pem" 2>/dev/null
+          cat > "$fixture/nginx.conf" <<'NGINX'
+          pid nginx.pid;
+          error_log error.log crit;
+          events { worker_connections 64; }
+          http {
+            client_body_temp_path body;
+            proxy_temp_path proxy;
+            fastcgi_temp_path fastcgi;
+            uwsgi_temp_path uwsgi;
+            scgi_temp_path scgi;
+            log_format safe '$request_method $uri $status';
+            access_log access.log safe;
+
+            server {
+              listen 127.0.0.1:3443 ssl;
+              ssl_certificate cert.pem;
+              ssl_certificate_key key.pem;
+              location = /fixture/proxy-health { return 204; }
+              location / {
+                proxy_set_header Host $http_host;
+                proxy_set_header X-Forwarded-For $remote_addr;
+                proxy_set_header X-Forwarded-Proto https;
+                proxy_pass http://127.0.0.1:3444;
+              }
+            }
+          }
+          NGINX
+          nginx -p "$fixture/" -c nginx.conf -e "$fixture/error.log" -t
+          nginx -p "$fixture/" -c nginx.conf -e "$fixture/error.log"
+          curl --silent --show-error --fail --cacert "$fixture/cert.pem" \
+            -H 'Cookie: fixture=LOG_COOKIE_CANARY' \
+            -H 'X-Mudra-CSRF: LOG_HEADER_CANARY' \
+            'https://127.0.0.1:3443/fixture/proxy-health?probe=LOG_QUERY_CANARY'
+          pnpm --filter @mudra/web exec playwright test --config playwright.identity.config.ts
+          python3 - "$fixture" <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+
+          fixture = Path(sys.argv[1])
+          access = (fixture / 'access.log').read_text()
+          errors = (fixture / 'error.log').read_text()
+          rows = access.splitlines()
+          required = (
+              'GET /fixture/proxy-health 204',
+              'POST /api/auth/sign-up/email 200',
+              'GET /api/auth/get-session 200',
+              'GET /api/auth/callback/google 303',
+              'POST /api/auth/verification/confirm 200',
+              'POST /api/auth/recovery/confirm 200',
+          )
+          assert all(row in rows for row in required), 'Missing expected proxy access rows'
+          assert all(re.fullmatch(r'[A-Z]+ /[A-Za-z0-9/.-]* [0-9]{3}', row) for row in rows), (
+              'An access row includes unexpected fields'
+          )
+          prohibited = ('LOG_COOKIE_CANARY', 'LOG_HEADER_CANARY', 'LOG_QUERY_CANARY', 'session_token=')
+          assert not any(value in access + errors for value in prohibited), 'Sensitive field reached proxy logs'
+          print('Verified HTTPS proxy routes and method/path/status-only access logs.')
+          PY
