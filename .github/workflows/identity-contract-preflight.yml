@@ -18,9 +18,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Format only new test and emit reviewed synthetic source
         run: |
-          pnpm exec prettier --write apps/server/src/domains/identity/identity-contract.test.ts
+          pnpm exec prettier --write apps/server/src/domains/identity/identity-contract.test.ts apps/server/tests/integration/identity-unicode.smoke.ts
           git diff --stat
           echo FORMATTED_TEST_BEGIN
           cat apps/server/src/domains/identity/identity-contract.test.ts
           echo FORMATTED_TEST_END
+          echo FORMATTED_SMOKE_BEGIN
+          cat apps/server/tests/integration/identity-unicode.smoke.ts
+          echo FORMATTED_SMOKE_END
       - run: pnpm preflight:full
