@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Mudra controlled recovery HTTP contract",
-    "version": "0.1.1",
-    "description": "Owner-approved HTTP-REC-01–04. Isolated implementation integrated; acceptance pending. Separate from 46 domain operations. No raw Better Auth forwarding. Cookie name is pinned-library dependent; account-cookie scheme describes authenticated context, not a new cookie. Documentation reconciliation only; no approved operation or behavior change. Shared raw transport rejects unknown paths with 404 RESOURCE_UNAVAILABLE, unsupported methods with 405 INVALID_METHOD (Allow), ambiguous headers and invalid targets with 400 INVALID_REQUEST, and unsupported encoding with 415 UNSUPPORTED_MEDIA. All identity responses use private/no-store, no-referrer, nosniff and a request ID."
+    "version": "0.1.2",
+    "description": "Owner-approved HTTP-REC-01–04. Isolated implementation integrated; acceptance pending. Separate from 46 domain operations. No raw Better Auth forwarding. Cookie name is pinned-library dependent; account-cookie scheme describes authenticated context, not a new cookie. Documentation reconciliation only; no approved operation or behavior change. Shared raw transport rejects unknown paths with 404 RESOURCE_UNAVAILABLE, unsupported methods with 405 INVALID_METHOD (Allow), ambiguous headers and invalid targets with 400 INVALID_REQUEST, and unsupported encoding with 415 UNSUPPORTED_MEDIA. All identity responses use private/no-store, no-referrer, nosniff and a request ID. F02-A02-P1 approved: password minLength/maxLength count Unicode code points; no trimming or normalization in application validation. Internal library compatibility acceptance pending."
   },
   "servers": [
     {
