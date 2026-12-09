@@ -19,7 +19,8 @@ function deferred<T>() {
 }
 
 test('bootstrap resolves anonymous and verified states with separate clients', async () => {
-  const read = vi.fn<(signal: AbortSignal) => Promise<AccountSession | null>>()
+  const read = vi
+    .fn<(signal: AbortSignal) => Promise<AccountSession | null>>()
     .mockResolvedValueOnce(null)
     .mockResolvedValueOnce(account('a'));
   const controller = createSessionController({ read, revoke: vi.fn() });
@@ -38,7 +39,8 @@ test('bootstrap resolves anonymous and verified states with separate clients', a
 });
 
 test('account changes clear old query and mutation caches', async () => {
-  const read = vi.fn<(signal: AbortSignal) => Promise<AccountSession | null>>()
+  const read = vi
+    .fn<(signal: AbortSignal) => Promise<AccountSession | null>>()
     .mockResolvedValueOnce(account('a'))
     .mockResolvedValueOnce(account('b', false));
   const controller = createSessionController({ read, revoke: vi.fn() });
@@ -56,7 +58,8 @@ test('account changes clear old query and mutation caches', async () => {
 
 test('superseded responses cannot restore a previous account', async () => {
   const earlier = deferred<AccountSession | null>();
-  const read = vi.fn<(signal: AbortSignal) => Promise<AccountSession | null>>()
+  const read = vi
+    .fn<(signal: AbortSignal) => Promise<AccountSession | null>>()
     .mockReturnValueOnce(earlier.promise)
     .mockResolvedValueOnce(account('b'));
   const controller = createSessionController({ read, revoke: vi.fn() });
@@ -65,7 +68,10 @@ test('superseded responses cannot restore a previous account', async () => {
   expect(read.mock.calls[0]?.[0].aborted).toBe(true);
   earlier.resolve(account('a'));
   await first;
-  expect(controller.getSnapshot().state).toMatchObject({ kind: 'verified', account: { user: { id: 'b' } } });
+  expect(controller.getSnapshot().state).toMatchObject({
+    kind: 'verified',
+    account: { user: { id: 'b' } },
+  });
   controller.reset();
 });
 
@@ -102,7 +108,10 @@ test('logout clears local data before acknowledgement and serializes revocation'
 
 test('failed logout remains explicitly unconfirmed with no protected cache', async () => {
   const revoke = vi.fn().mockRejectedValue(new Error('offline'));
-  const controller = createSessionController({ read: vi.fn().mockResolvedValue(account('a')), revoke });
+  const controller = createSessionController({
+    read: vi.fn().mockResolvedValue(account('a')),
+    revoke,
+  });
   await controller.refresh();
   await expect(controller.logout()).resolves.toBe(false);
   expect(controller.getSnapshot()).toMatchObject({
@@ -115,7 +124,9 @@ test('failed logout remains explicitly unconfirmed with no protected cache', asy
 
 test('reset aborts pending bootstrap and prevents a late response from restoring state', async () => {
   const result = deferred<AccountSession | null>();
-  const read = vi.fn<(signal: AbortSignal) => Promise<AccountSession | null>>().mockReturnValue(result.promise);
+  const read = vi
+    .fn<(signal: AbortSignal) => Promise<AccountSession | null>>()
+    .mockReturnValue(result.promise);
   const controller = createSessionController({ read, revoke: vi.fn() });
   const pending = controller.refresh();
   controller.reset();
@@ -126,7 +137,10 @@ test('reset aborts pending bootstrap and prevents a late response from restoring
 });
 
 test('scope transitions notify consumers and unsubscribe safely', async () => {
-  const controller = createSessionController({ read: vi.fn().mockResolvedValue(null), revoke: vi.fn() });
+  const controller = createSessionController({
+    read: vi.fn().mockResolvedValue(null),
+    revoke: vi.fn(),
+  });
   const listener = vi.fn();
   const unsubscribe = controller.subscribe(listener);
   await controller.refresh();
