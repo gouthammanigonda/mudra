@@ -93,6 +93,7 @@ jobs:
           pnpm --filter @mudra/server exec tsx tests/integration/password-change-http.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/google-oauth-feasibility.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/google-claims-feasibility.smoke.ts
+          pnpm --filter @mudra/server exec tsx tests/integration/identity-unicode.smoke.ts
       - name: Loopback HTTPS identity acceptance runner smoke
         working-directory: apps/server
         env:

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
 import { z } from 'zod';
+import { currentPasswordSchema } from './password-policy.js';
 import type { createAccountCsrf } from './account-csrf.js';
 import type { createIdentity } from './identity.js';
 import type { createRateLimiter } from './rate-limit.js';
@@ -32,7 +33,7 @@ const callbackMetadata = new Set([
   'error_uri',
 ]);
 const startBody = z.strictObject({});
-const linkStartBody = z.strictObject({ currentPassword: z.string().min(1).max(128) });
+const linkStartBody = z.strictObject({ currentPassword: currentPasswordSchema });
 const startOutput = z.object({ url: z.url() });
 
 interface Config {
