@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Mudra controlled core authentication",
-    "version": "0.2.1",
-    "description": "Owner-approved CORE-01–03, separate from four recovery and 46 domain operations. Signup-only residual enumeration accepted with rate limits. No raw library routes. RA-01–04 approved password-change operation; isolated implementation integrated; acceptance pending. RT-01: successful password change invalidates outstanding reset links atomically. Documentation reconciliation only; no approved operation or behavior change. Shared raw transport rejects unknown paths with 404 RESOURCE_UNAVAILABLE, unsupported methods with 405 INVALID_METHOD (Allow), ambiguous headers and invalid targets with 400 INVALID_REQUEST, and unsupported encoding with 415 UNSUPPORTED_MEDIA. All identity responses use private/no-store, no-referrer, nosniff and a request ID."
+    "version": "0.2.2",
+    "description": "Owner-approved CORE-01–03, separate from four recovery and 46 domain operations. Signup-only residual enumeration accepted with rate limits. No raw library routes. RA-01–04 approved password-change operation; isolated implementation integrated; acceptance pending. RT-01: successful password change invalidates outstanding reset links atomically. Documentation reconciliation only; no approved operation or behavior change. Shared raw transport rejects unknown paths with 404 RESOURCE_UNAVAILABLE, unsupported methods with 405 INVALID_METHOD (Allow), ambiguous headers and invalid targets with 400 INVALID_REQUEST, and unsupported encoding with 415 UNSUPPORTED_MEDIA. All identity responses use private/no-store, no-referrer, nosniff and a request ID. F02-A02-P1 approved: password minLength/maxLength count Unicode code points; no trimming or normalization in application validation. Internal library compatibility acceptance pending. F02-A03-P1 approved exceptional logout failure mapping."
   },
   "servers": [
     {
@@ -1271,7 +1271,7 @@
             }
           },
           "503": {
-            "description": "TEMPORARY_UNAVAILABLE — Safe error",
+            "description": "TEMPORARY_UNAVAILABLE — Unexpected upstream failure after valid logout admission; no cookie or successful revocation claim. Recognized rate limit remains 429.",
             "content": {
               "application/json": {
                 "schema": {
