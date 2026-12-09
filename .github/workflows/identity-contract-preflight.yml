@@ -1,0 +1,26 @@
+name: Identity contract pinned preflight (temporary)
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@10.11.0
+      - run: pnpm install --frozen-lockfile
+      - name: Format only new test and emit reviewed synthetic source
+        run: |
+          pnpm exec prettier --write apps/server/src/domains/identity/identity-contract.test.ts
+          git diff --stat
+          echo FORMATTED_TEST_BEGIN
+          cat apps/server/src/domains/identity/identity-contract.test.ts
+          echo FORMATTED_TEST_END
+      - run: pnpm preflight:full
