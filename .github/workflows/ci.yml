@@ -102,7 +102,7 @@ jobs:
           DB_USER: mudra_test
           DB_PASSWORD: synthetic-test-only
           PORT: 3443
-          MUDRA_TEST_GOOGLE_ID: synthetic-client
+          MUDRA_TEST_GOOGLE_ID: synthetic-client.apps.googleusercontent.com
           MUDRA_TEST_GOOGLE_SECRET: synthetic-secret
           MUDRA_TEST_RESEND_KEY: synthetic-key
           MUDRA_TEST_INBOX: runner@example.invalid
