@@ -1,6 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import express from 'express';
 import { createServer } from 'node:https';
 import { createPool as createLockPool } from 'mysql2';
 import { createPool } from 'mysql2/promise';
@@ -14,6 +16,10 @@ const host = '127.0.0.1';
 const settings = z.object({
   MUDRA_TEST_TLS_CERT: z.string().min(1),
   MUDRA_TEST_TLS_KEY: z.string().min(1),
+  MUDRA_TEST_MODE: z.enum(['live', 'local']).default('live'),
+  MUDRA_TEST_WEB: z.enum(['0', '1']).default('0'),
+});
+const liveSettings = z.object({
   MUDRA_TEST_GOOGLE_ID: z.string().min(1),
   MUDRA_TEST_GOOGLE_SECRET: z.string().min(1),
   MUDRA_TEST_RESEND_KEY: z.string().min(1),
@@ -29,6 +35,11 @@ async function run() {
   }
 
   const env = result.data;
+  const local = env.MUDRA_TEST_MODE === 'local';
+  const live = local ? undefined : liveSettings.parse(process.env);
+  if (!local && env.MUDRA_TEST_WEB === '1') {
+    throw new Error('Built web serving is restricted to credential-free local mode');
+  }
   const tls = {
     cert: await readFile(env.MUDRA_TEST_TLS_CERT),
     key: await readFile(env.MUDRA_TEST_TLS_KEY),
@@ -56,13 +67,42 @@ async function run() {
       gateKey: randomBytes(32),
       rateKey: randomBytes(32),
       csrfKey: randomBytes(32),
-      google: { clientId: env.MUDRA_TEST_GOOGLE_ID, clientSecret: env.MUDRA_TEST_GOOGLE_SECRET },
-      transport: createAcceptanceMailTransport(env.MUDRA_TEST_RESEND_KEY, env.MUDRA_TEST_INBOX),
+      ...(live
+        ? {
+            google: {
+              clientId: live.MUDRA_TEST_GOOGLE_ID,
+              clientSecret: live.MUDRA_TEST_GOOGLE_SECRET,
+            },
+          }
+        : {}),
+      // Local mode never sends mail or claims successful delivery.
+      transport: live
+        ? createAcceptanceMailTransport(live.MUDRA_TEST_RESEND_KEY, live.MUDRA_TEST_INBOX)
+        : async () => 'rejected',
     });
     const app = createApp(async () => {
       await database.query('SELECT 1');
     }, identity.router);
-    const server = createServer(tls, app);
+    const web = express();
+    web.disable('x-powered-by');
+    if (local && env.MUDRA_TEST_WEB === '1') {
+      const dist = fileURLToPath(new URL('../../../web/dist/', import.meta.url));
+      const index = fileURLToPath(new URL('../../../web/dist/index.html', import.meta.url));
+      // Fail startup if the frontend has not been built; only serve the fixed dist directory.
+      await readFile(index);
+      web.use((req, res, next) => {
+        if (/^\/api(?:\/|\?|$)/i.test(req.originalUrl)) app(req, res);
+        else next();
+      });
+      web.use(express.static(dist, { dotfiles: 'deny', index: false, redirect: false }));
+      web.get('/{*path}', (_req, res) => {
+        res.setHeader('Cache-Control', 'no-store');
+        res.sendFile(index);
+      });
+    } else {
+      web.use(app);
+    }
+    const server = createServer(tls, web);
     server.requestTimeout = 15_000;
     const stop = () => server.close();
     process.once('SIGINT', stop);
@@ -70,7 +110,7 @@ async function run() {
     try {
       server.listen(config.PORT, host);
       await once(server, 'listening');
-      console.log('Identity acceptance ready at ' + origin);
+      console.log((local ? 'Local identity ready at ' : 'Identity acceptance ready at ') + origin);
       await once(server, 'close');
     } finally {
       process.off('SIGINT', stop);
