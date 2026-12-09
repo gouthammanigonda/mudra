@@ -183,8 +183,7 @@ export function createCoreHttpBoundary(config: Config) {
             Number.isSafeInteger(retry) && retry > 0 && retry <= 86400 ? retry : 60,
           );
         }
-        if (action === 'sign-out' || raw.status >= 500)
-          return fail(503, 'TEMPORARY_UNAVAILABLE');
+        if (action === 'sign-out' || raw.status >= 500) return fail(503, 'TEMPORARY_UNAVAILABLE');
         return fail(action === 'sign-in/email' ? 401 : 400, 'AUTHENTICATION_FAILED');
       }
       const cookies = raw.headers.getSetCookie();
