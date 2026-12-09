@@ -31,7 +31,10 @@ const identity = createIdentityComposition({
   rateKey: randomBytes(32),
   csrfKey: randomBytes(32),
   reservationMs: 5000,
-  google: { clientId: 'synthetic-unicode.apps.googleusercontent.com', clientSecret: 'synthetic-only' },
+  google: {
+    clientId: 'synthetic-unicode.apps.googleusercontent.com',
+    clientSecret: 'synthetic-only',
+  },
   transport: async (mail) => {
     mails.push({ to: mail.to, text: mail.text });
     return 'accepted';
@@ -162,14 +165,22 @@ try {
   observations.push({ case: 'login-after-change', status: login.status });
   assert.equal(login.status, 200);
   const secondCookie = cookieFrom(login);
+  // Eight signup deliveries may still hold their minimum five-second reservation.
+  // Allow those test reservations to expire before exercising recovery admission.
+  await new Promise((resolve) => setTimeout(resolve, 5500));
   assert.equal((await post('/api/auth/recovery/request', { email })).status, 202);
   const resetToken = await tokenFor('/reset-password');
   const resetPassword = '😀'.repeat(128);
   // Invalid inputs must not consume the recovery link or revoke active sessions.
-  assert.equal((await post('/api/auth/recovery/confirm', {
-    token: resetToken,
-    newPassword: tooLong,
-  })).status, 400);
+  assert.equal(
+    (
+      await post('/api/auth/recovery/confirm', {
+        token: resetToken,
+        newPassword: tooLong,
+      })
+    ).status,
+    400,
+  );
   assert.ok(await read(cookie));
   assert.ok(await read(secondCookie));
   const reset = await post('/api/auth/recovery/confirm', {
@@ -180,10 +191,15 @@ try {
   assert.equal(reset.status, 200);
   assert.equal(await read(cookie), null);
   assert.equal(await read(secondCookie), null);
-  assert.equal((await post('/api/auth/recovery/confirm', {
-    token: resetToken,
-    newPassword: resetPassword,
-  })).status, 422);
+  assert.equal(
+    (
+      await post('/api/auth/recovery/confirm', {
+        token: resetToken,
+        newPassword: resetPassword,
+      })
+    ).status,
+    422,
+  );
   assert.equal((await post('/api/auth/sign-in/email', { email, password: next })).status, 401);
   const after = await post('/api/auth/sign-in/email', { email, password: resetPassword });
   observations.push({ case: 'login-after-reset', status: after.status });
@@ -193,12 +209,25 @@ try {
   assert.equal(finalSession.user.name, maxName);
   // Equal-length inputs with a different suffix must not verify as the same password.
   const differentSuffix = '😀'.repeat(127) + '😁';
-  assert.equal((await post('/api/auth/sign-in/email', { email, password: differentSuffix })).status, 401);
+  assert.equal(
+    (await post('/api/auth/sign-in/email', { email, password: differentSuffix })).status,
+    401,
+  );
   const proof = finalSession.csrfToken as string;
-  const badLink = await post('/api/auth/google/link/start', { currentPassword: differentSuffix }, cookie, proof);
+  const badLink = await post(
+    '/api/auth/google/link/start',
+    { currentPassword: differentSuffix },
+    cookie,
+    proof,
+  );
   assert.equal(badLink.status, 401);
   assert.equal(badLink.headers.getSetCookie().length, 0);
-  const link = await post('/api/auth/google/link/start', { currentPassword: resetPassword }, cookie, proof);
+  const link = await post(
+    '/api/auth/google/link/start',
+    { currentPassword: resetPassword },
+    cookie,
+    proof,
+  );
   observations.push({ case: 'google-link-password-proof-max', status: link.status });
   assert.equal(link.status, 200);
   const authorizationUrl = new URL((await link.json()).data.authorizationUrl);
@@ -206,16 +235,26 @@ try {
   const state = authorizationUrl.searchParams.get('state');
   assert.ok(state);
   // Cancel the synthetic flow; do not contact Google or attach a credential.
-  const cancel = await fetch(base + '/api/auth/callback/google?' + new URLSearchParams({
-    state, error: 'access_denied',
-  }), {
-    redirect: 'manual',
-    headers: { cookie: cookie + '; ' + cookieFrom(link) },
-  });
+  const cancel = await fetch(
+    base +
+      '/api/auth/callback/google?' +
+      new URLSearchParams({
+        state,
+        error: 'access_denied',
+      }),
+    {
+      redirect: 'manual',
+      headers: { cookie: cookie + '; ' + cookieFrom(link) },
+    },
+  );
   assert.equal(cancel.status, 303);
   assert.equal(cancel.headers.get('location'), origin + '/settings/profile?google=failed');
   assert.equal((await read(cookie)).csrfToken, proof);
-  assert.equal((await post('/api/auth/reset-password', { token: resetToken, newPassword: resetPassword })).status, 404);
+  assert.equal(
+    (await post('/api/auth/reset-password', { token: resetToken, newPassword: resetPassword }))
+      .status,
+    404,
+  );
   console.log('UNICODE_CONTRACT_VERIFIED', JSON.stringify(observations));
   assert.equal(await identity.stopAndDrain(20000), true);
 } finally {
