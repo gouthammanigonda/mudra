@@ -169,7 +169,8 @@ export function createGoogleLink(config: Config) {
 
   return {
     async start(request: Request, ip: string, password: string): Promise<StartResult> {
-      if (!currentPasswordSchema.safeParse(password).success) throw new Error('Invalid password proof input');
+      if (!currentPasswordSchema.safeParse(password).success)
+        throw new Error('Invalid password proof input');
       const permission = await csrf.authorize(request);
       if (permission.kind !== 'authorized') return permission;
       const account = permission.account;
