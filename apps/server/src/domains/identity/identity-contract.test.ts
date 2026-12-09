@@ -77,9 +77,26 @@ function fixture() {
     limiter: { consume: admit },
   } as unknown as Parameters<typeof createProfileHttpBoundary>[0]);
   return {
-    core, recovery, google, me, handler, authorize, inspect, admit, signupVerification,
-    changePassword, recover, resend, resolveCurrentUser, reset, verify, reserveFailure,
-    refund, linkStart, linkFinish, readProfile,
+    core,
+    recovery,
+    google,
+    me,
+    handler,
+    authorize,
+    inspect,
+    admit,
+    signupVerification,
+    changePassword,
+    recover,
+    resend,
+    resolveCurrentUser,
+    reset,
+    verify,
+    reserveFailure,
+    refund,
+    linkStart,
+    linkFinish,
+    readProfile,
   };
 }
 
@@ -130,12 +147,25 @@ describe('F-02 isolated identity HTTP contracts', () => {
     ] as const;
     for (const [boundary, path, body] of cases) {
       await safeError(
-        await boundary(request(path, { ...body, userId: 'other' }, path === '/api/v1/me' ? 'PATCH' : 'POST'), peer),
+        await boundary(
+          request(path, { ...body, userId: 'other' }, path === '/api/v1/me' ? 'PATCH' : 'POST'),
+          peer,
+        ),
         400,
         'INVALID_REQUEST',
       );
     }
-    for (const dependency of [f.handler, f.admit, f.authorize, f.recover, f.resend, f.reset, f.verify, f.linkStart, f.readProfile])
+    for (const dependency of [
+      f.handler,
+      f.admit,
+      f.authorize,
+      f.recover,
+      f.resend,
+      f.reset,
+      f.verify,
+      f.linkStart,
+      f.readProfile,
+    ])
       expect(dependency).not.toHaveBeenCalled();
   });
 
@@ -143,7 +173,9 @@ describe('F-02 isolated identity HTTP contracts', () => {
     const f = fixture();
     const session = await f.core(request('/api/auth/get-session', undefined, 'GET'), peer);
     expect(session.status).toBe(200);
-    expect(await session.json()).toEqual({ data: { user, session: { expiresAt: account.expiresAt }, csrfToken: proof } });
+    expect(await session.json()).toEqual({
+      data: { user, session: { expiresAt: account.expiresAt }, csrfToken: proof },
+    });
     const me = await f.me(request('/api/v1/me', undefined, 'GET'), peer);
     expect(me.status).toBe(200);
     expect(await me.json()).toEqual({ data: profile });
@@ -153,7 +185,10 @@ describe('F-02 isolated identity HTTP contracts', () => {
 
   it('uses fixed callback failure redirect without forwarding malformed provider data', async () => {
     const f = fixture();
-    const result = await f.google(request('/api/auth/callback/google?state=invalid&code=fixture', undefined, 'GET'), peer);
+    const result = await f.google(
+      request('/api/auth/callback/google?state=invalid&code=fixture', undefined, 'GET'),
+      peer,
+    );
     expect(result.status).toBe(303);
     expect(result.headers.get('location')).toBe(origin + '/sign-in?error=google_sign_in_failed');
     expect(result.headers.get('cache-control')).toBe('private, no-store');
@@ -166,13 +201,21 @@ describe('F-02 isolated identity HTTP contracts', () => {
   it('maps dependency failure to 503 and does not acknowledge logout or issue a cookie', async () => {
     const f = fixture();
     f.handler.mockRejectedValueOnce(new Error('synthetic upstream failure'));
-    await safeError(await f.core(request('/api/auth/sign-out', {}, 'POST', proof), peer), 503, 'TEMPORARY_UNAVAILABLE');
+    await safeError(
+      await f.core(request('/api/auth/sign-out', {}, 'POST', proof), peer),
+      503,
+      'TEMPORARY_UNAVAILABLE',
+    );
   });
 
   it('characterizes the current unusual library logout 4xx mapping without claiming revocation', async () => {
     const f = fixture();
     f.handler.mockResolvedValueOnce(Response.json({ internal: 'synthetic' }, { status: 400 }));
-    await safeError(await f.core(request('/api/auth/sign-out', {}, 'POST', proof), peer), 400, 'AUTHENTICATION_FAILED');
+    await safeError(
+      await f.core(request('/api/auth/sign-out', {}, 'POST', proof), peer),
+      400,
+      'AUTHENTICATION_FAILED',
+    );
   });
 
   it('returns the approved rate-limit envelope and Retry-After before upstream work', async () => {
@@ -187,14 +230,17 @@ describe('F-02 isolated identity HTTP contracts', () => {
   it('preserves committed confirmation success if refund fails', async () => {
     const f = fixture();
     f.refund.mockRejectedValueOnce(new Error('synthetic refund failure'));
-    const result = await f.recovery(request('/api/auth/verification/confirm', { token: 'fixture' }), peer);
+    const result = await f.recovery(
+      request('/api/auth/verification/confirm', { token: 'fixture' }),
+      peer,
+    );
     expect(result.status).toBe(200);
     expect(await result.json()).toEqual({ data: { success: true } });
     expect(result.headers.getSetCookie()).toEqual([]);
     expect(f.verify).toHaveBeenCalledTimes(1);
   });
 
-  it('checks ASCII and BMP signup limits, and characterizes non-BMP UTF-16 length', async () => {
+  it('checks ASCII and BMP signup limits, and checks non-BMP code-point length', async () => {
     const f = fixture();
     // These are boundary observations, not a decision to redefine approved character limits.
     for (const [name, password, status] of [
@@ -203,11 +249,16 @@ describe('F-02 isolated identity HTTP contracts', () => {
       ['é'.repeat(120), 'é'.repeat(128), 200],
       ['a'.repeat(121), 'a'.repeat(12), 400],
       ['a', 'a'.repeat(129), 400],
-      ['😀'.repeat(60), '😀'.repeat(6), 200],
-      ['😀'.repeat(61), 'a'.repeat(12), 400],
-      ['a', '😀'.repeat(65), 400],
+      ['😀'.repeat(60), '😀'.repeat(6), 400],
+      ['😀'.repeat(120), '😀'.repeat(12), 200],
+      ['😀'.repeat(121), 'a'.repeat(12), 400],
+      ['a', '😀'.repeat(128), 200],
+      ['a', '😀'.repeat(129), 400],
     ] as const) {
-      const result = await f.core(request('/api/auth/sign-up/email', { ...signup, name, password }), peer);
+      const result = await f.core(
+        request('/api/auth/sign-up/email', { ...signup, name, password }),
+        peer,
+      );
       expect(result.status).toBe(status);
       if (status === 400) await safeError(result, 400, 'INVALID_REQUEST');
     }
@@ -215,12 +266,46 @@ describe('F-02 isolated identity HTTP contracts', () => {
 
   it('characterizes non-BMP password and name maxima at the remaining write boundaries', async () => {
     const f = fixture();
-    const tooLong = '😀'.repeat(65);
-    await safeError(await f.core(request('/api/auth/sign-in/email', { ...login, password: tooLong }), peer), 400, 'INVALID_REQUEST');
-    await safeError(await f.core(request('/api/auth/change-password', { ...passwordChange, newPassword: tooLong }, 'POST', proof), peer), 400, 'INVALID_REQUEST');
-    await safeError(await f.recovery(request('/api/auth/recovery/confirm', { token: 'fixture', newPassword: tooLong }), peer), 400, 'INVALID_REQUEST');
-    await safeError(await f.google(request('/api/auth/google/link/start', { currentPassword: tooLong }, 'POST', proof), peer), 400, 'INVALID_REQUEST');
-    await safeError(await f.me(request('/api/v1/me', { name: '😀'.repeat(61) }, 'PATCH', proof), peer), 400, 'INVALID_REQUEST');
+    const tooLong = '😀'.repeat(129);
+    await safeError(
+      await f.core(request('/api/auth/sign-in/email', { ...login, password: tooLong }), peer),
+      400,
+      'INVALID_REQUEST',
+    );
+    await safeError(
+      await f.core(
+        request(
+          '/api/auth/change-password',
+          { ...passwordChange, newPassword: tooLong },
+          'POST',
+          proof,
+        ),
+        peer,
+      ),
+      400,
+      'INVALID_REQUEST',
+    );
+    await safeError(
+      await f.recovery(
+        request('/api/auth/recovery/confirm', { token: 'fixture', newPassword: tooLong }),
+        peer,
+      ),
+      400,
+      'INVALID_REQUEST',
+    );
+    await safeError(
+      await f.google(
+        request('/api/auth/google/link/start', { currentPassword: tooLong }, 'POST', proof),
+        peer,
+      ),
+      400,
+      'INVALID_REQUEST',
+    );
+    await safeError(
+      await f.me(request('/api/v1/me', { name: '😀'.repeat(121) }, 'PATCH', proof), peer),
+      400,
+      'INVALID_REQUEST',
+    );
     expect(f.handler).not.toHaveBeenCalled();
     expect(f.changePassword).not.toHaveBeenCalled();
     expect(f.reset).not.toHaveBeenCalled();
