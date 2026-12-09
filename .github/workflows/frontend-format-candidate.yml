@@ -1,0 +1,32 @@
+name: Temporary frontend formatter handoff
+on:
+  push:
+    branches: [frontend/session-guards]
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@10.11.0
+      - run: pnpm install --frozen-lockfile
+      - name: Format and capture candidate source changes
+        run: |
+          pnpm exec prettier --write apps/web/src/app/providers/sessionExpiry.ts apps/web/src/app/providers/sessionExpiry.test.ts apps/web/src/app/providers/sessionController.ts apps/web/src/app/providers/sessionController.test.ts apps/web/src/app/providers/SessionProvider.tsx apps/web/src/app/routing/routeAccess.ts apps/web/src/app/routing/RouteGuard.tsx apps/web/src/app/routing/routeAccess.test.ts
+          git diff --stat
+          git diff
+          for file in $(git diff --name-only -- apps/web/src/app/providers/sessionExpiry.ts apps/web/src/app/providers/sessionExpiry.test.ts apps/web/src/app/providers/sessionController.ts apps/web/src/app/providers/sessionController.test.ts apps/web/src/app/providers/SessionProvider.tsx apps/web/src/app/routing/routeAccess.ts apps/web/src/app/routing/RouteGuard.tsx apps/web/src/app/routing/routeAccess.test.ts); do
+            echo "FORMAT_FILE $file"
+            sha256sum "$file"
+            base64 -w 0 "$file"
+            echo
+            echo "FORMAT_END"
+          done
+      - run: pnpm preflight:full

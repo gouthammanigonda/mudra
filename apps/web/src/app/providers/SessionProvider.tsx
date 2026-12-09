@@ -9,6 +9,7 @@ import {
 } from 'react';
 import type { SessionState } from '../../features/auth';
 import { createSessionController } from './sessionController';
+import { scheduleSessionExpiry } from './sessionExpiry';
 
 interface SessionContextValue {
   state: SessionState;
@@ -32,6 +33,32 @@ export function SessionProvider({
   useEffect(() => {
     void controller.refresh();
     return controller.reset;
+  }, [controller]);
+
+  const state = snapshot.state;
+  const expiresAt =
+    state.kind === 'verified' || state.kind === 'unverified'
+      ? state.account.session.expiresAt
+      : null;
+  useEffect(() => {
+    if (!expiresAt) return;
+    return scheduleSessionExpiry(expiresAt, () => {
+      void controller.revalidate();
+    });
+  }, [controller, expiresAt, snapshot.scope]);
+
+  useEffect(() => {
+    function revalidateWhenVisible() {
+      if (document.visibilityState === 'visible') void controller.revalidate();
+    }
+    window.addEventListener('focus', revalidateWhenVisible);
+    window.addEventListener('online', revalidateWhenVisible);
+    document.addEventListener('visibilitychange', revalidateWhenVisible);
+    return () => {
+      window.removeEventListener('focus', revalidateWhenVisible);
+      window.removeEventListener('online', revalidateWhenVisible);
+      document.removeEventListener('visibilitychange', revalidateWhenVisible);
+    };
   }, [controller]);
 
   return (
