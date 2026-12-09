@@ -1,29 +1,10 @@
 import { ApiError, isRecord } from '../ApiError';
 import { readData, requestJson } from '../apiClient';
+import { decodeIdentityUser, type IdentityUser } from './identityUser';
 
 export interface SignInInput {
   email: string;
   password: string;
-}
-
-export interface IdentityUser {
-  id: string;
-  name: string;
-  email: string;
-  emailVerified: boolean;
-}
-
-export function decodeIdentityUser(value: unknown): IdentityUser {
-  if (
-    !isRecord(value) ||
-    typeof value.id !== 'string' ||
-    typeof value.name !== 'string' ||
-    typeof value.email !== 'string' ||
-    typeof value.emailVerified !== 'boolean'
-  ) {
-    throw new ApiError('INVALID_API_RESPONSE');
-  }
-  return { id: value.id, name: value.name, email: value.email, emailVerified: value.emailVerified };
 }
 
 // UI-001 / CORE-01–03. No session token is exposed to the browser code.
