@@ -7,12 +7,12 @@ Owner approved FE-01–07 without changes for exact [DOC-014 v0.1](../FRONTEND_A
 <a id="adr-017"></a>
 ## ADR-017 — Feature boundaries and workspace
 
-- Revision: v0.1; Approval: Approved; Accountable: Product owner; Updated: 2026-12-01 IST.
+- Revision: v0.2; Approval: Approved structural amendment; Accountable: Product owner; Updated: 2026-12-09 IST.
 - Problem: FE-01 in DOC-014 v0.1.
 - Options: Feature-oriented frontend, shared pure packages, one-way imports, colocated tests; alternatives: Global layer-based folders; speculative shared abstractions.
-- Decision: Feature-oriented frontend, shared pure packages, one-way imports, colocated tests.
+- Decision: Feature-oriented frontend UI, centralized `src/api/` grouped by domain and screen/use case, shared pure packages, one-way imports, colocated tests. API functions may be reused across screens; feature hooks retain React Query ownership.
 - Rationale and consequences: Locality and clear ownership; enforce import boundaries; create folders only when needed.
-- Supersession: none.
+- Supersession: v0.2 amends API folder organization only; owner approved 2026-12-09 IST (05:28:25 UTC). See DOC-014 v0.2.
 
 <a id="adr-018"></a>
 ## ADR-018 — Routing and layout
@@ -27,10 +27,10 @@ Owner approved FE-01–07 without changes for exact [DOC-014 v0.1](../FRONTEND_A
 <a id="adr-019"></a>
 ## ADR-019 — State and API ownership
 
-- Revision: v0.1; Approval: Approved; Accountable: Product owner; Updated: 2026-12-01 IST.
+- Revision: v0.2; Approval: Approved structural amendment (DOC-014 v0.2); Accountable: Product owner; Updated: 2026-12-09 IST.
 - Problem: FE-03 in DOC-014 v0.1.
 - Options: React Query server state; scoped Zustand editor state; local/URL state; fetch transport with narrow upload adapter if needed; alternatives: Global store for all state; duplicate cache.
-- Decision: React Query server state; scoped Zustand editor state; local/URL state; fetch transport with narrow upload adapter if needed.
+- Decision: React Query server state in feature hooks; scoped Zustand editor state; local/URL state; centralized fetch transport and domain API functions with narrow upload adapter if needed.
 - Rationale and consequences: Scope sensitive data to actor/session; cancel and clear on transitions.
 - Supersession: none.
 

@@ -17,7 +17,7 @@
 | DOC-011 | [Wireframes](02-design/WIREFRAMES.md) | Approved |
 | DOC-012 | [Design System & Visual Identity](02-design/DESIGN_SYSTEM.md) | Approved v0.21 — G2 |
 | DOC-013 | [High-Level System Architecture](03-architecture/HLD.md) | Batches 01–04 approved; WP-0301 Done |
-| DOC-014 | [Frontend Architecture](03-architecture/FRONTEND_ARCHITECTURE.md) | Approved v0.1 — Batch 03 |
+| DOC-014 | [Frontend Architecture](03-architecture/FRONTEND_ARCHITECTURE.md) | Approved v0.2 — Batch 03 + centralized API amendment |
 | DOC-015 | [Backend and Worker Architecture](03-architecture/BACKEND_ARCHITECTURE.md) | Approved v0.1 — Batch 04 |
 | DOC-016 | [Logical database model](03-architecture/database/LOGICAL_MODEL.md) | v0.2 + CR-002 approved amendment |
 | DOC-017 | [Physical database schema](03-architecture/database/PHYSICAL_SCHEMA.md) | v0.3 + CR-002 approved amendment |

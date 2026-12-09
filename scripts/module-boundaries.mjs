@@ -27,8 +27,17 @@ export function violation(sourceFile, specifier) {
     const from = source.slice('apps/web/src/'.length).split('/');
     const to = target.slice('apps/web/src/'.length).split('/');
     if (source.startsWith('apps/web/src/') && target.startsWith('apps/web/src/')) {
-      if (from[0] === 'shared' && ['app', 'features', 'main.tsx'].includes(to[0])) {
-        return 'Shared frontend code must not depend on app or features';
+      if (from[0] === 'api' && ['app', 'features', 'shared', 'main.tsx'].includes(to[0])) {
+        return 'API code must not depend on app, features or shared presentation';
+      }
+      if (from[0] === 'shared' && ['app', 'features', 'api', 'main.tsx'].includes(to[0])) {
+        return 'Shared frontend code must not depend on app, features or API';
+      }
+      if (['app', 'features'].includes(from[0]) && to[0] === 'api' && to.length > 2 && !publicEntry(target)) {
+        return 'Use the API domain public entry point';
+      }
+      if (from[0] === 'features' && to[0] === 'features' && to[2] === 'api') {
+        return 'Endpoint functions belong in the centralized API directory';
       }
       if (from[0] === 'features') {
         if (to[0] === 'app' || to[0] === 'main.tsx') return 'Features must not import app composition';
