@@ -93,6 +93,37 @@ jobs:
           pnpm --filter @mudra/server exec tsx tests/integration/password-change-http.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/google-oauth-feasibility.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/google-claims-feasibility.smoke.ts
+      - name: Loopback HTTPS identity acceptance runner smoke
+        working-directory: apps/server
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: ${{ job.services.mysql.ports[3306] }}
+          DB_NAME: mudra_test
+          DB_USER: mudra_test
+          DB_PASSWORD: synthetic-test-only
+          PORT: 3443
+          MUDRA_TEST_GOOGLE_ID: synthetic-client
+          MUDRA_TEST_GOOGLE_SECRET: synthetic-secret
+          MUDRA_TEST_RESEND_KEY: synthetic-key
+          MUDRA_TEST_INBOX: runner@example.invalid
+        run: |
+          fixture=$(mktemp -d)
+          export MUDRA_TEST_TLS_CERT="$fixture/cert.pem" MUDRA_TEST_TLS_KEY="$fixture/key.pem"
+          openssl req -new -newkey rsa:2048 -x509 -noenc -days 1 -subj /CN=127.0.0.1 \
+            -addext subjectAltName=IP:127.0.0.1 -keyout "$MUDRA_TEST_TLS_KEY" \
+            -out "$MUDRA_TEST_TLS_CERT" 2>/dev/null
+          node --import tsx tests/manual/identity-acceptance.ts &
+          runner=$!
+          trap 'kill "$runner" 2>/dev/null || true; wait "$runner" || true; rm -rf "$fixture"' EXIT
+          origin=https://127.0.0.1:3443
+          curl --silent --fail --cacert "$MUDRA_TEST_TLS_CERT" --retry 10 \
+            --retry-connrefused --retry-delay 1 "$origin/api/v1/health/ready"
+          curl --silent --fail --cacert "$MUDRA_TEST_TLS_CERT" --dump-header "$fixture/headers" \
+            --output "$fixture/start.json" -H "Origin: $origin" -H 'X-Mudra-CSRF: bootstrap' \
+            -H 'Content-Type: application/json' -d '{}' "$origin/api/auth/google/start"
+          grep -Eiq '^set-cookie: __Secure-better-auth.state=.*; Secure' "$fixture/headers"
+          kill "$runner"
+          wait "$runner"
       - name: Independently validate API specifications
         run: |
           python3 -m venv /tmp/mudra-contracts
