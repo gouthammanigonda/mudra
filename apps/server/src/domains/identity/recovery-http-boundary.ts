@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
 import { z } from 'zod';
+import { newPasswordSchema } from './password-policy.js';
 import type { createAccountCsrf } from './account-csrf.js';
 import type { createRecoveryRequest } from './recovery-request.js';
 import type { createIdentityTokenGate, IdentityTokenPurpose } from './token-gate.js';
@@ -26,7 +27,7 @@ const token = z
   .min(1)
   .max(4096)
   .refine((value) => Buffer.byteLength(value) <= 4096);
-const resetBody = z.strictObject({ token, newPassword: z.string().min(12).max(128) });
+const resetBody = z.strictObject({ token, newPassword: newPasswordSchema });
 const verifyBody = z.strictObject({ token });
 const maxBodyBytes = 8192;
 const confirmationPolicy = { name: 'identity-confirm-ip-v1', limit: 10, windowSeconds: 900 };
