@@ -28,7 +28,9 @@ export function SignInPage({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<ReturnType<typeof validateSignIn>>({});
-  const [feedback, setFeedback] = useState(googleFailed ? 'Google sign-in was not completed. Try again or use email.' : '');
+  const [feedback, setFeedback] = useState(
+    googleFailed ? 'Google sign-in was not completed. Try again or use email.' : '',
+  );
   const [pending, setPending] = useState<'email' | 'google' | null>(null);
   const busy = useRef(false);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -100,7 +102,10 @@ export function SignInPage({
           autoComplete="username"
           placeholder="name@example.com"
           value={email}
-          onValueChange={(value) => { setEmail(value); setErrors((current) => ({ ...current, email: undefined })); }}
+          onValueChange={(value) => {
+            setEmail(value);
+            setErrors((current) => ({ ...current, email: undefined }));
+          }}
           error={errors.email}
           disabled={pending !== null}
           required
@@ -114,16 +119,27 @@ export function SignInPage({
           autoComplete="current-password"
           placeholder="Enter your password"
           value={password}
-          onValueChange={(value) => { setPassword(value); setErrors((current) => ({ ...current, password: undefined })); }}
+          onValueChange={(value) => {
+            setPassword(value);
+            setErrors((current) => ({ ...current, password: undefined }));
+          }}
           error={errors.password}
           disabled={pending !== null}
-          labelAction={<Link href="/forgot-password" label="Forgot password?" background="canvas" />}
+          labelAction={
+            <Link href="/forgot-password" label="Forgot password?" background="canvas" />
+          }
           allowPasswordReveal
           passwordRevealStyle="icon"
           required
           size="large"
         />
-        <Button type="submit" size="large" label="Sign in" disabled={pending !== null} {...(pending === 'email' ? { pendingLabel: 'Signing in…' } : {})} />
+        <Button
+          type="submit"
+          size="large"
+          label="Sign in"
+          disabled={pending !== null}
+          {...(pending === 'email' ? { pendingLabel: 'Signing in…' } : {})}
+        />
       </form>
     </AuthLayout>
   );

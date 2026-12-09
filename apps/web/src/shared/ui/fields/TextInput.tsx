@@ -57,7 +57,13 @@ export function TextInput({
   return (
     <Field {...fieldProps}>
       {(attributes) => (
-        <div className={iconReveal ? 'mudra-field-control-row mudra-field-control-row--reveal' : 'mudra-field-control-row'}>
+        <div
+          className={
+            iconReveal
+              ? 'mudra-field-control-row mudra-field-control-row--reveal'
+              : 'mudra-field-control-row'
+          }
+        >
           <input
             {...native}
             {...attributes}
@@ -70,7 +76,9 @@ export function TextInput({
           />
           {canReveal && (
             <Button
-              {...(iconReveal ? { variant: 'icon' as const, icon: 'eye' as const } : { variant: 'secondary' as const })}
+              {...(iconReveal
+                ? { variant: 'icon' as const, icon: 'eye' as const }
+                : { variant: 'secondary' as const })}
               label={visible ? 'Hide password' : 'Show password'}
               aria-pressed={visible}
               aria-controls={attributes.id}

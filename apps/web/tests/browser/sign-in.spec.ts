@@ -1,13 +1,21 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-test('UI-001 presents the approved sign-in controls and synthetic session handoff', async ({ page }) => {
+test('UI-001 presents the approved sign-in controls and synthetic session handoff', async ({
+  page,
+}) => {
   await page.goto('/iframe.html?id=identity-sign-in--default');
   await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible();
   const email = page.getByLabel('Email address');
   const password = page.getByLabel('Password', { exact: true });
-  await expect(page.getByRole('link', { name: 'Forgot password?' })).toHaveAttribute('href', '/forgot-password');
-  await expect(page.getByRole('link', { name: 'Create account' })).toHaveAttribute('href', '/register');
+  await expect(page.getByRole('link', { name: 'Forgot password?' })).toHaveAttribute(
+    'href',
+    '/forgot-password',
+  );
+  await expect(page.getByRole('link', { name: 'Create account' })).toHaveAttribute(
+    'href',
+    '/register',
+  );
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(email).toHaveAttribute('aria-invalid', 'true');
   await email.fill('synthetic@example.invalid');
@@ -29,11 +37,19 @@ test('UI-001 failure preserves email and discards password', async ({ page }) =>
   await email.fill('synthetic@example.invalid');
   await password.fill('synthetic only');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByText('Unable to sign in. Check your email and password, or try again.', { exact: true }).first()).toBeAttached();
+  await expect(
+    page
+      .getByText('Unable to sign in. Check your email and password, or try again.', { exact: true })
+      .first(),
+  ).toBeAttached();
   await expect(email).toHaveValue('synthetic@example.invalid');
   await expect(password).toHaveValue('');
   await page.getByRole('button', { name: 'Continue with Google' }).click();
-  await expect(page.getByText('Google sign-in was not completed. Try again or use email.', { exact: true }).first()).toBeAttached();
+  await expect(
+    page
+      .getByText('Google sign-in was not completed. Try again or use email.', { exact: true })
+      .first(),
+  ).toBeAttached();
 });
 
 for (const width of [320, 1440]) {
@@ -44,7 +60,10 @@ for (const width of [320, 1440]) {
     await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible();
     await expect(scope).toHaveAttribute('data-theme', 'Light');
     expect(await scope.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
-    const results = await new AxeBuilder({ page }).include('.mudra-scope').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    const results = await new AxeBuilder({ page })
+      .include('.mudra-scope')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
     expect(results.violations).toEqual([]);
   });
 }

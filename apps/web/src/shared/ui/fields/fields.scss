@@ -37,24 +37,24 @@
     min-width: 0;
 
     .mudra-field-control-row--reveal {
-    position: relative;
+      position: relative;
+
+      .mudra-field-control {
+        padding-inline-end: 3.5rem;
+      }
+
+      > .mudra-button {
+        position: absolute;
+        inset-inline-end: 2px;
+        inset-block: 2px;
+        width: 44px;
+        min-height: 0;
+        background: transparent;
+        border-color: transparent;
+      }
+    }
 
     .mudra-field-control {
-      padding-inline-end: 3.5rem;
-    }
-
-    > .mudra-button {
-      position: absolute;
-      inset-inline-end: 2px;
-      inset-block: 2px;
-      width: 44px;
-      min-height: 0;
-      background: transparent;
-      border-color: transparent;
-    }
-  }
-
-  .mudra-field-control {
       flex: 1 1 8rem;
     }
   }

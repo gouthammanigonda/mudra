@@ -9,8 +9,13 @@ function SignInSpecimen({ fail = false }: { fail?: boolean }) {
     <ThemeScope mode="public">
       <SignInPage
         actions={{
-          email: async () => { if (fail) throw new Error('synthetic'); },
-          google: async () => { if (fail) throw new Error('synthetic'); return 'https://accounts.google.com/o/oauth2/v2/auth?synthetic=1'; },
+          email: async () => {
+            if (fail) throw new Error('synthetic');
+          },
+          google: async () => {
+            if (fail) throw new Error('synthetic');
+            return 'https://accounts.google.com/o/oauth2/v2/auth?synthetic=1';
+          },
           redirect: () => setResult('Synthetic Google handoff'),
         }}
         onAuthenticated={async () => setResult('Synthetic session refresh')}
@@ -20,7 +25,11 @@ function SignInSpecimen({ fail = false }: { fail?: boolean }) {
   );
 }
 
-const meta = { title: 'Identity/Sign in', component: SignInSpecimen, parameters: { layout: 'fullscreen' } } satisfies Meta<typeof SignInSpecimen>;
+const meta = {
+  title: 'Identity/Sign in',
+  component: SignInSpecimen,
+  parameters: { layout: 'fullscreen' },
+} satisfies Meta<typeof SignInSpecimen>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
