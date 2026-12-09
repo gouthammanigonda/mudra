@@ -23,7 +23,9 @@ const locks = createLockPool(options);
 const origin = 'https://mudra.example.invalid';
 const mails: { to: string; text: string }[] = [];
 const identity = createIdentityComposition({
-  database, locks, origin,
+  database,
+  locks,
+  origin,
   secret: randomBytes(32).toString('hex'),
   gateKey: randomBytes(32),
   rateKey: randomBytes(32),
@@ -35,7 +37,10 @@ const identity = createIdentityComposition({
 });
 const server = createApp(async () => {}, identity.router).listen(0, '127.0.0.1');
 const cookieFrom = (response: Response) =>
-  response.headers.getSetCookie().map(value => value.split(';')[0]).join('; ');
+  response.headers
+    .getSetCookie()
+    .map((value) => value.split(';')[0])
+    .join('; ');
 
 try {
   await once(server, 'listening');
@@ -45,7 +50,12 @@ try {
   const post = (path: string, body: object, cookie = '', proof = 'bootstrap', method = 'POST') =>
     fetch(base + path, {
       method,
-      headers: { origin, 'content-type': 'application/json', 'x-mudra-csrf': proof, ...(cookie ? { cookie } : {}) },
+      headers: {
+        origin,
+        'content-type': 'application/json',
+        'x-mudra-csrf': proof,
+        ...(cookie ? { cookie } : {}),
+      },
       body: JSON.stringify(body),
     });
   const read = async (cookie: string) => {
@@ -70,7 +80,10 @@ try {
     const email = 'unicode-' + label + '@example.invalid';
     const result = await post('/api/auth/sign-up/email', { email, name, password });
     observations.push({ case: 'signup-' + label, status: result.status });
-    const [rows] = await database.execute<RowDataPacket[]>('SELECT name FROM `user` WHERE email=?', [email]);
+    const [rows] = await database.execute<RowDataPacket[]>(
+      'SELECT name FROM `user` WHERE email=?',
+      [email],
+    );
     if (result.status === 200) {
       assert.ok(!['nonbmp-over-max', 'nonbmp-under-min'].includes(label));
       assert.equal(rows.length, 1);
@@ -89,19 +102,23 @@ try {
   }
 
   const email = 'unicode-change-reset@example.invalid';
-  const signup = await post('/api/auth/sign-up/email', { email, name: 'Fixture', password: original });
+  const signup = await post('/api/auth/sign-up/email', {
+    email,
+    name: 'Fixture',
+    password: original,
+  });
   assert.equal(signup.status, 200);
   let cookie = cookieFrom(signup);
   const tokenFor = async (path: string) => {
     for (let i = 0; i < 250; i++) {
-      const mail = mails.find(value => value.to === email && value.text.includes(path));
+      const mail = mails.find((value) => value.to === email && value.text.includes(path));
       if (mail) {
         const url = new URL(mail.text.split('\n\n')[1]!);
         const token = new URLSearchParams(url.hash.slice(1)).get('token');
         assert.ok(token);
         return token;
       }
-      await new Promise(resolve => setTimeout(resolve, 20));
+      await new Promise((resolve) => setTimeout(resolve, 20));
     }
     throw new Error('Synthetic message not delivered');
   };
@@ -114,7 +131,12 @@ try {
   assert.equal((await patch.json()).data.name, maxName);
   assert.equal((await read(cookie)).user.name, maxName);
   const next = '😀'.repeat(65);
-  const changed = await post('/api/auth/change-password', { currentPassword: original, newPassword: next }, cookie, active.csrfToken);
+  const changed = await post(
+    '/api/auth/change-password',
+    { currentPassword: original, newPassword: next },
+    cookie,
+    active.csrfToken,
+  );
   observations.push({ case: 'change-nonbmp-65', status: changed.status });
   let current = original;
   if (changed.status === 200) {
@@ -132,7 +154,10 @@ try {
   assert.equal((await post('/api/auth/recovery/request', { email })).status, 202);
   const resetToken = await tokenFor('/reset-password');
   const resetPassword = '😀'.repeat(128);
-  const reset = await post('/api/auth/recovery/confirm', { token: resetToken, newPassword: resetPassword });
+  const reset = await post('/api/auth/recovery/confirm', {
+    token: resetToken,
+    newPassword: resetPassword,
+  });
   observations.push({ case: 'reset-nonbmp-max', status: reset.status });
   if (reset.status === 200) {
     assert.equal(await read(cookie), null);
@@ -148,7 +173,9 @@ try {
   assert.equal(await identity.stopAndDrain(5000), true);
 } finally {
   await identity.stopAndDrain(5000);
-  await new Promise<void>(resolve => server.close(() => resolve()));
-  await new Promise<void>((resolve, reject) => locks.end(error => error ? reject(error) : resolve()));
+  await new Promise<void>((resolve) => server.close(() => resolve()));
+  await new Promise<void>((resolve, reject) =>
+    locks.end((error) => (error ? reject(error) : resolve())),
+  );
   await database.end();
 }
