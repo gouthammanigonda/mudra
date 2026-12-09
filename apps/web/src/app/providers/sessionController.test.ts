@@ -5,7 +5,7 @@ import { createSessionController } from './sessionController';
 function account(id: string, verified = true): AccountSession {
   return {
     user: { id, name: 'Synthetic', email: 'test@example.invalid', emailVerified: verified },
-    session: { expiresAt: '2026-12-16T00:00:00.000Z' },
+    session: { expiresAt: new Date(Date.now() + 86_400_000).toISOString() },
     csrfToken: 'a'.repeat(43),
   };
 }
@@ -148,4 +148,77 @@ test('scope transitions notify consumers and unsubscribe safely', async () => {
   unsubscribe();
   controller.reset();
   expect(listener).toHaveBeenCalledTimes(2);
+});
+
+test('expired server response cannot expose an account or a query client', async () => {
+  const expired = account('a');
+  expired.session.expiresAt = new Date(Date.now() - 1000).toISOString();
+  const controller = createSessionController({
+    read: vi.fn().mockResolvedValue(expired),
+    revoke: vi.fn(),
+  });
+  await controller.refresh();
+  expect(controller.getSnapshot()).toMatchObject({
+    state: { kind: 'unavailable' },
+    client: null,
+  });
+});
+
+test('passive revalidation disposes the old scope when server reports expiry', async () => {
+  const read = vi
+    .fn<(signal: AbortSignal) => Promise<AccountSession | null>>()
+    .mockResolvedValueOnce(account('a'))
+    .mockResolvedValueOnce(null);
+  const controller = createSessionController({ read, revoke: vi.fn() });
+  await controller.refresh();
+  const previous = controller.getSnapshot().client!;
+  previous.setQueryData(['private'], 'old');
+  await controller.revalidate();
+  expect(previous.getQueryCache().getAll()).toHaveLength(0);
+  expect(controller.getSnapshot().state.kind).toBe('anonymous');
+  controller.reset();
+});
+
+test('passive revalidation coalesces concurrent foreground signals', async () => {
+  const next = deferred<AccountSession | null>();
+  const read = vi
+    .fn<(signal: AbortSignal) => Promise<AccountSession | null>>()
+    .mockResolvedValueOnce(account('a'))
+    .mockReturnValueOnce(next.promise);
+  const controller = createSessionController({ read, revoke: vi.fn() });
+  await controller.refresh();
+  const pending = controller.revalidate();
+  expect(controller.getSnapshot().client).toBeNull();
+  await controller.revalidate();
+  expect(read).toHaveBeenCalledTimes(2);
+  next.resolve(account('b'));
+  await pending;
+  expect(controller.getSnapshot().state).toMatchObject({
+    kind: 'verified',
+    account: { user: { id: 'b' } },
+  });
+  controller.reset();
+});
+
+test('foreground signals cannot reopen an unconfirmed logout or interrupt anonymous input', async () => {
+  const read = vi
+    .fn<(signal: AbortSignal) => Promise<AccountSession | null>>()
+    .mockResolvedValueOnce(null)
+    .mockResolvedValueOnce(account('a'));
+  const controller = createSessionController({
+    read,
+    revoke: vi.fn().mockRejectedValue(new Error('offline')),
+  });
+  await controller.refresh();
+  await controller.revalidate();
+  expect(read).toHaveBeenCalledTimes(1);
+  await controller.refresh();
+  await controller.logout();
+  await controller.revalidate();
+  expect(read).toHaveBeenCalledTimes(2);
+  expect(controller.getSnapshot()).toMatchObject({
+    logoutUnconfirmed: true,
+    state: { kind: 'unavailable' },
+    client: null,
+  });
 });

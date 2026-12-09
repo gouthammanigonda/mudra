@@ -2,6 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { getSession, signOut, type AccountSession, type SignOutProof } from '../../api/auth';
 import { resolveSessionState, type SessionState } from '../../features/auth';
 import { createScopeQueryClient } from './queryClient';
+import { isSessionExpired } from './sessionExpiry';
 
 interface SessionSnapshot {
   state: SessionState;
@@ -64,6 +65,11 @@ export function createSessionController(
       const account = await dependencies.read(controller.signal);
       // Ignore responses from a superseded read, logout or unmounted provider.
       if (generation !== revision) return;
+      if (account && isSessionExpired(account.session.expiresAt)) {
+        // The client clock is not authority; an inconsistent deadline cannot expose protected data.
+        clearScope({ kind: 'unavailable' }, snapshot.logoutUnconfirmed);
+        return;
+      }
       resolve(account);
     } catch {
       if (generation === revision) {
@@ -71,6 +77,15 @@ export function createSessionController(
       }
     } finally {
       if (pendingRead === controller) pendingRead = null;
+    }
+  }
+
+  async function revalidate(): Promise<void> {
+    const state = snapshot.state;
+    // Background signals must not restore protected content after an uncertain logout.
+    if (snapshot.logoutUnconfirmed || pendingRead || signingOut) return;
+    if (state.kind === 'verified' || state.kind === 'unverified') {
+      await refresh();
     }
   }
 
@@ -119,6 +134,7 @@ export function createSessionController(
       };
     },
     refresh,
+    revalidate,
     logout,
     reset,
   };
