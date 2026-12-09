@@ -246,3 +246,9 @@ Prior characterization CI [48357346426](https://github.com/gouthammanigonda/mudr
 The owner repeated first-time Google linking cancellation on the local HTTPS runner with a fresh verified password account in the disposable MySQL instance on loopback port 3310. Signup and Resend verification each returned HTTP 200. After the live Google flow, the browser reported the exact failure destination `/settings/profile?google=failed`. Both session and profile reads returned HTTP 200. The session-proof fingerprint matched the pre-link value, and the profile still listed only `emailPassword`.
 
 This owner-reported result completes the local live cancellation redirect and session-preservation check. The exact checkout SHA was not independently collected from the owner's Mac. Live verification for a non-authoritative Google mailbox and hosted proxy/logging checks remain outstanding under AUTH-T20, F-01 and F-02.
+
+### Live restricted Google mailbox verification — 2026-12-10 IST
+
+The owner configured the local HTTPS runner with a Resend test account and an Outlook inbox. Resend accepted a delivery check with HTTP 200 and the message arrived. First-time Google sign-in with the Outlook-based Google account returned to `/verify-email`. The session read returned HTTP 200 with an authenticated, unverified user. The Mudra verification email arrived at the Outlook inbox. The owner confirmed that opening its link left the session at HTTP 200 with the account still unverified and a token present in the link fragment. Explicit confirmation returned HTTP 200, and a fresh session read returned HTTP 200 with `emailVerified: true`.
+
+This is owner-reported evidence from the local HTTPS runner. The exact checkout SHA was not independently collected from the owner's Mac. The recorded local backend acceptance checks are complete. Hosted reverse-proxy behavior and deployed log review remain outstanding under AUTH-T20, F-01 and F-02.
