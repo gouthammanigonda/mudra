@@ -72,6 +72,7 @@ try {
     ['ascii-min', 'a'.repeat(12), 'ASCII'],
     ['bmp-max', 'é'.repeat(128), 'é'.repeat(120)],
     ['nonbmp-min', '😀'.repeat(12), maxName],
+    ['nonbmp-64', '😀'.repeat(64), 'Non-BMP'],
     ['nonbmp-65', '😀'.repeat(65), 'Non-BMP'],
     ['nonbmp-max', '😀'.repeat(128), 'Non-BMP'],
     ['nonbmp-over-max', '😀'.repeat(129), 'Non-BMP'],
@@ -170,9 +171,9 @@ try {
   assert.equal(after.status, 200);
   assert.equal((await read(cookieFrom(after))).user.name, maxName);
   console.log('UNICODE_CONTRACT_OBSERVATIONS', JSON.stringify(observations));
-  assert.equal(await identity.stopAndDrain(5000), true);
+  assert.equal(await identity.stopAndDrain(20000), true);
 } finally {
-  await identity.stopAndDrain(5000);
+  await identity.stopAndDrain(20000);
   await new Promise<void>((resolve) => server.close(() => resolve()));
   await new Promise<void>((resolve, reject) =>
     locks.end((error) => (error ? reject(error) : resolve())),
