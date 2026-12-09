@@ -2,6 +2,7 @@ import { createHmac, randomUUID } from 'node:crypto';
 import type { Pool as LockPool } from 'mysql2';
 import type { PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 import { z } from 'zod';
+import { currentPasswordSchema } from './password-policy.js';
 import { createIdentity, type IdentityConfig } from './identity.js';
 import type { createAccountCsrf } from './account-csrf.js';
 import type { createRateLimiter } from './rate-limit.js';
@@ -168,6 +169,7 @@ export function createGoogleLink(config: Config) {
 
   return {
     async start(request: Request, ip: string, password: string): Promise<StartResult> {
+      if (!currentPasswordSchema.safeParse(password).success) throw new Error('Invalid password proof input');
       const permission = await csrf.authorize(request);
       if (permission.kind !== 'authorized') return permission;
       const account = permission.account;
