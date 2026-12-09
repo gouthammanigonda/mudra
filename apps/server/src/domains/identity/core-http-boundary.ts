@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
 import { z } from 'zod';
+import { currentPasswordSchema, newPasswordSchema } from './password-policy.js';
 import type { createIdentity } from './identity.js';
 import type { createAccountCsrf } from './account-csrf.js';
 import type { createSignupVerification } from './signup-verification.js';
@@ -15,14 +16,14 @@ const email = z
   .max(254)
   .pipe(z.email())
   .transform((value) => value.toLowerCase());
-const login = z.strictObject({ email, password: z.string().min(1).max(128) });
+const login = z.strictObject({ email, password: currentPasswordSchema });
 const signup = login.extend({
   name: z.string().trim().min(1).max(120),
-  password: z.string().min(12).max(128),
+  password: newPasswordSchema,
 });
 const changePassword = z.strictObject({
-  currentPassword: z.string().min(1).max(128),
-  newPassword: z.string().min(12).max(128),
+  currentPassword: currentPasswordSchema,
+  newPassword: newPasswordSchema,
 });
 const user = z.object({
   id: z.string(),
@@ -182,7 +183,8 @@ export function createCoreHttpBoundary(config: Config) {
             Number.isSafeInteger(retry) && retry > 0 && retry <= 86400 ? retry : 60,
           );
         }
-        if (raw.status >= 500) return fail(503, 'TEMPORARY_UNAVAILABLE');
+        if (action === 'sign-out' || raw.status >= 500)
+          return fail(503, 'TEMPORARY_UNAVAILABLE');
         return fail(action === 'sign-in/email' ? 401 : 400, 'AUTHENTICATION_FAILED');
       }
       const cookies = raw.headers.getSetCookie();
