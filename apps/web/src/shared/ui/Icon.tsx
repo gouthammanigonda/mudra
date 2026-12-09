@@ -15,9 +15,10 @@ const paths = {
     'M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5.6 5.6l2 2 M16.4 16.4l2 2 M16.4 7.6l2-2 M5.6 18.4l2-2 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
   menu: 'M3 6h18M3 12h18M3 18h18',
   external: 'M13 4h7v7 M20 4l-9 9 M10 4H4v16h16v-6',
+  eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
 } as const;
 
-export type IconName = keyof typeof paths;
+export type IconName = keyof typeof paths | 'google';
 export type IconSize = 16 | 20 | 24;
 
 type Props = {
@@ -28,6 +29,17 @@ type Props = {
 
 export function Icon({ name, size = 20, label }: Props) {
   if (label !== undefined && !label.trim()) throw new Error('Icon label cannot be empty');
+
+  if (name === 'google') {
+    return (
+      <svg className="mudra-icon" viewBox="0 0 48 48" width={size} height={size} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} focusable="false">
+        <path d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.7c3.9-3.6 6-8.9 6-15z" fill="#4285F4" />
+        <path d="M24 44c5.5 0 10.1-1.8 13.5-4.5l-6.7-5.1c-1.8 1.2-4.1 1.9-6.8 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z" fill="#34A853" />
+        <path d="M12.6 27.9a12 12 0 0 1 0-7.8v-5.3H5.8a20 20 0 0 0 0 18.4z" fill="#FBBC05" />
+        <path d="M24 11.7c3 0 5.6 1 7.7 3l5.8-5.8A19.2 19.2 0 0 0 24 4 20 20 0 0 0 5.8 14.8l6.8 5.3c1.6-4.8 6.1-8.4 11.4-8.4z" fill="#EA4335" />
+      </svg>
+    );
+  }
 
   return (
     <svg

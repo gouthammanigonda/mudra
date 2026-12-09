@@ -1,0 +1,218 @@
+.mudra-scope {
+  .mudra-auth-shell {
+    min-height: 100svh;
+    display: grid;
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+    padding: var(--space-20);
+    gap: var(--space-20);
+    max-width: 1800px;
+    margin: auto;
+  }
+
+  .mudra-auth-art {
+    background: var(--accent-soft);
+    border-radius: var(--major-radius);
+    padding: clamp(28px, 4vw, 64px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  .mudra-auth-brand {
+    font-family: var(--display);
+    font-size: 1.875rem;
+    letter-spacing: -0.075em;
+    color: var(--text);
+
+    span {
+      color: var(--primary);
+    }
+  }
+
+  .mudra-auth-art .mudra-auth-brand {
+    font-size: 2.375rem;
+    align-self: flex-start;
+  }
+
+  .mudra-auth-art-head {
+    margin-top: 36px;
+
+    > p:last-child {
+      max-width: 350px;
+      font-size: 1rem;
+    }
+  }
+
+  .mudra-auth-art-title {
+    font: 400 clamp(3rem, 5.6vw, 5.375rem) / 0.99 var(--display);
+    letter-spacing: -0.035em;
+    margin: 12px 0 20px;
+
+    span {
+      color: var(--primary);
+    }
+  }
+
+  .mudra-auth-illustration {
+    width: min(100%, 440px);
+    align-self: center;
+    margin: 0 auto;
+  }
+
+  .mudra-auth-art-footer {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-16);
+    color: var(--muted);
+    border-top: 1px solid var(--control-border);
+    padding-top: var(--space-16);
+    font-size: var(--type-metadata-size);
+  }
+
+  .mudra-auth-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 20px 36px;
+  }
+
+  .mudra-auth-top {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    color: var(--muted);
+    min-height: 44px;
+
+    .mudra-auth-brand {
+      display: none;
+    }
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+
+  .mudra-auth-form {
+    width: min(100%, 400px);
+    margin: auto;
+    padding: var(--space-32) 0;
+
+    > .mudra-type--eyebrow {
+      color: var(--muted);
+    }
+
+    > h1 {
+      font-size: 2.25rem;
+      line-height: 1.15;
+      margin: 10px 0;
+    }
+
+    > .mudra-button,
+    form > .mudra-button {
+      width: 100%;
+      min-height: 48px;
+    }
+
+    > .mudra-button .mudra-icon {
+      width: 19px;
+      height: 19px;
+    }
+
+    .mudra-field {
+      margin-bottom: var(--space-16);
+    }
+
+    .mudra-field-control {
+      min-height: 48px;
+    }
+
+    .mudra-field-label-row > a {
+      font-size: var(--type-metadata-size);
+    }
+
+    .mudra-notice {
+      margin: 14px 0;
+    }
+  }
+
+  .mudra-auth-subtitle {
+    color: var(--muted);
+    margin: 0 0 28px;
+  }
+
+  .mudra-auth-divider {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    color: var(--muted);
+    font-size: var(--type-metadata-size);
+    margin: 22px 0;
+
+    &::before,
+    &::after {
+      content: '';
+      height: 1px;
+      background: var(--separator);
+      flex: 1;
+    }
+  }
+
+  .mudra-auth-bottom {
+    color: var(--muted);
+    font-size: var(--type-metadata-size);
+    text-align: center;
+    padding-top: var(--space-16);
+  }
+}
+
+@media (max-width: 1023px) {
+  .mudra-scope {
+    .mudra-auth-shell {
+      display: block;
+      padding: 0;
+    }
+
+    .mudra-auth-art {
+      display: none;
+    }
+
+    .mudra-auth-main {
+      min-height: 100svh;
+      padding: 20px 24px;
+    }
+
+    .mudra-auth-top {
+      justify-content: space-between;
+
+      .mudra-auth-brand {
+        display: inline-block;
+      }
+    }
+
+    .mudra-auth-form {
+      padding: 36px 0;
+
+      > h1 {
+        font-size: 2rem;
+      }
+    }
+  }
+}
+
+@media (max-width: 390px) {
+  .mudra-scope {
+    .mudra-auth-main {
+      padding: var(--space-16);
+    }
+
+    .mudra-auth-form > h1 {
+      font-size: 1.75rem;
+    }
+  }
+}
