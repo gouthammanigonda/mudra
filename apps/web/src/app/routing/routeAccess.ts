@@ -8,10 +8,7 @@ export type RouteDecision =
   | { kind: 'redirect'; to: '/sign-in' | '/verify-email' | '/dashboard' };
 
 // Only account navigation is handled here. Guest links and public recovery have separate flows.
-export function decideRouteAccess(
-  access: RouteAccess,
-  state: SessionState,
-): RouteDecision {
+export function decideRouteAccess(access: RouteAccess, state: SessionState): RouteDecision {
   if (state.kind === 'loading' || state.kind === 'unavailable') return { kind: state.kind };
   if (state.kind === 'anonymous') {
     return access === 'entry' ? { kind: 'allow' } : { kind: 'redirect', to: '/sign-in' };
