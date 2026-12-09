@@ -124,6 +124,57 @@ jobs:
           grep -Eiq '^set-cookie: __Secure-better-auth.state=.*; Secure' "$fixture/headers"
           kill "$runner"
           wait "$runner"
+      - name: Credential-free local identity smoke
+        working-directory: apps/server
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: ${{ job.services.mysql.ports[3306] }}
+          DB_NAME: mudra_test
+          DB_USER: mudra_test
+          DB_PASSWORD: synthetic-test-only
+          PORT: 3443
+          MUDRA_TEST_MODE: local
+          MUDRA_TEST_WEB: '1'
+        run: |
+          fixture=$(mktemp -d)
+          export MUDRA_TEST_TLS_CERT="$fixture/cert.pem" MUDRA_TEST_TLS_KEY="$fixture/key.pem"
+          openssl req -new -newkey rsa:2048 -x509 -noenc -days 1 -subj /CN=127.0.0.1 \
+            -addext subjectAltName=IP:127.0.0.1 -keyout "$MUDRA_TEST_TLS_KEY" \
+            -out "$MUDRA_TEST_TLS_CERT" 2>/dev/null
+          node --import tsx tests/manual/identity-acceptance.ts &
+          runner=$!
+          trap 'kill "$runner" 2>/dev/null || true; wait "$runner" || true; rm -rf "$fixture"' EXIT
+          origin=https://127.0.0.1:3443
+          curl --silent --fail --cacert "$MUDRA_TEST_TLS_CERT" --retry 10 \
+            --retry-connrefused --retry-delay 1 "$origin/api/v1/health/ready"
+          curl --silent --fail --cacert "$MUDRA_TEST_TLS_CERT" "$origin/" > "$fixture/web.html"
+          grep -q '<html' "$fixture/web.html"
+          curl --silent --fail --cacert "$MUDRA_TEST_TLS_CERT" \
+            -H 'X-Mudra-CSRF: bootstrap' "$origin/api/auth/get-session" > "$fixture/session.json"
+          python3 -c 'import json,sys; assert json.load(open(sys.argv[1])) == {"data": None}' "$fixture/session.json"
+          code=$(curl --silent --cacert "$MUDRA_TEST_TLS_CERT" -o /dev/null -w '%{http_code}' \
+            -H "Origin: $origin" -H 'X-Mudra-CSRF: bootstrap' -H 'Content-Type: application/json' \
+            -d '{}' "$origin/api/auth/google/start")
+          test "$code" = 404
+          curl --silent --fail --cacert "$MUDRA_TEST_TLS_CERT" \
+            -H "Origin: $origin" -H 'X-Mudra-CSRF: bootstrap' -H 'Content-Type: application/json' \
+            -d '{"name":"Local Fixture","email":"local-runner@example.invalid","password":"Synthetic-local-password-123"}' \
+            "$origin/api/auth/sign-up/email" > "$fixture/signup.json"
+          curl --silent --fail --cacert "$MUDRA_TEST_TLS_CERT" \
+            -H "Origin: $origin" -H 'X-Mudra-CSRF: bootstrap' -H 'Content-Type: application/json' \
+            -d '{"email":"local-runner@example.invalid","password":"Synthetic-local-password-123"}' \
+            --cookie-jar "$fixture/cookies" --dump-header "$fixture/headers" \
+            "$origin/api/auth/sign-in/email" > "$fixture/login.json"
+          grep -Eiq '^set-cookie: __Secure-better-auth.session_token=.*; Secure' "$fixture/headers"
+          curl --silent --fail --cacert "$MUDRA_TEST_TLS_CERT" --cookie "$fixture/cookies" \
+            -H 'X-Mudra-CSRF: bootstrap' "$origin/api/auth/get-session" > "$fixture/session.json"
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1]))["data"]; assert d["user"]["email"] == "local-runner@example.invalid" and d["user"]["emailVerified"] is False and d["csrfToken"]' "$fixture/session.json"
+          code=$(curl --silent --cacert "$MUDRA_TEST_TLS_CERT" -o /dev/null -w '%{http_code}' \
+            -H 'Origin: https://example.invalid' -H 'X-Mudra-CSRF: bootstrap' \
+            -H 'Content-Type: application/json' -d '{}' "$origin/api/auth/sign-in/email")
+          test "$code" = 403
+          kill "$runner"
+          wait "$runner"
       - name: Independently validate API specifications
         run: |
           python3 -m venv /tmp/mudra-contracts

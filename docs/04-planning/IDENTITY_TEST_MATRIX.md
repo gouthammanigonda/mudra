@@ -95,3 +95,32 @@ The [loopback runner](../../apps/server/tests/manual/identity-acceptance.ts) ser
 | Password reset | POST `{email}` to `/api/auth/recovery/request` and check the controlled inbox. POST `{token,newPassword}` to `/api/auth/recovery/confirm` using the token from the new link fragment. Verify the old password and existing sessions are rejected, then sign in with the new password. |
 
 Use the browser network panel to check response metadata. Record only redacted outcomes and fixed redirect paths. The CI smoke starts the runner over HTTPS with synthetic settings and checks Google initiation and session-state cookie attributes. It does not contact Google or Resend.
+
+### Credential-free local frontend integration (candidate)
+
+This is a loopback-only development mode of the manual acceptance runner, not a production entry point. It uses the real identity router and MySQL, preserves HTTPS cookies, exact Origin checks, CSRF and rate limits, and never enables Google or sends mail. Use only synthetic accounts; email verification and recovery delivery cannot complete in this mode. Do not change a database row to simulate verification. Live acceptance above is still required.
+
+Use a dedicated disposable `mudra_test` schema and a MySQL user granted privileges only on that schema. Do not point the runner at `mudra_dev` or production data. Run migrations with the same private environment file. On restart, the runner generates new keys; use a fresh disposable test database and browser session. Never drop a database containing work you want to preserve.
+
+Set the private environment file as described above, with `MUDRA_TEST_MODE=local` and optional `MUDRA_TEST_WEB=1`. No Google or Resend secrets are required. `DB_PORT` is the local published Docker port (for example 3307); the container still listens on 3306. Use a browser-trusted certificate for 127.0.0.1 and keep the private key outside the repository.
+
+From the repository root, build the frontend and backend with pinned dependencies:
+
+```sh
+pnpm --filter @mudra/web build
+pnpm --filter @mudra/server build
+cd apps/server
+node --env-file=/absolute/path/to/test.env dist/entrypoints/migrate.js
+node --env-file=/absolute/path/to/test.env --import tsx tests/manual/identity-acceptance.ts
+```
+
+With built-web mode enabled, open https://127.0.0.1:3443/ in the browser; relative /api requests share that HTTPS origin. Rebuild the frontend after changes (no Vite hot reload in this mode). Without built-web mode, the runner serves only the backend. Do not use the standard HTTP Vite proxy for secure-cookie acceptance.
+
+Check readiness and signed-out session with certificate verification:
+
+```sh
+curl --cacert /absolute/path/to/cert.pem https://127.0.0.1:3443/api/v1/health/ready
+curl --cacert /absolute/path/to/cert.pem -H 'X-Mudra-CSRF: bootstrap' https://127.0.0.1:3443/api/auth/get-session
+```
+
+Expect status OK and `{"data":null}` respectively. Use the approved sign-up/sign-in contracts with synthetic accounts; the account remains unverified and the applicable restricted UX must remain in force. Do not log cookie values, CSRF proofs or passwords. Candidate CI exercises the built web response, signup, password login, session lookup, disabled Google route and rejected cross-origin request. Actual CI and Mac browser results must be recorded separately; F-01/F-02 and AUTH-T20 remain open.

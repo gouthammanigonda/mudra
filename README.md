@@ -19,7 +19,7 @@ Node 24 and pnpm 10.11.0. Run `pnpm install --frozen-lockfile`, `docker compose 
 
 Run `pnpm --filter @mudra/server build` and `pnpm --filter @mudra/server migrate` for the explicit migration command. The reviewed registry is initially empty; no application tables are created by it. CI tests a separate synthetic migration only in the disposable `mudra_test` database. Do not run migrations on live data without release review.
 
-## Frontend API setup (WP-0402 candidate)
+## Frontend API setup (WP-0402)
 
 Copy `apps/web/.env.example` to `apps/web/.env.local` to change the development proxy target, then run `pnpm dev:api` and `pnpm dev:web`. `MUDRA_API_PROXY_TARGET` defaults to `http://127.0.0.1:3000`. Browser requests use relative `/api/auth/...` and `/api/v1/...` URLs. Deployed frontend and API must share the approved HTTPS origin; configure upstream routing on the hosting/server side, not a browser-visible cross-origin API URL. Do not add secrets to frontend env files. Secure identity testing still requires the approved HTTPS test environment and matching server origin; the ordinary Vite dev proxy does not establish that acceptance.
 
