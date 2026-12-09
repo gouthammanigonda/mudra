@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Mudra controlled Google authentication",
-    "version": "0.2.2",
+    "version": "0.2.3",
     "description": "Owner-approved GA-01–05 and explicit linking backend contract v0.1 (LINK-01A–05). The guarded composition exercises all three operations. Public activation and F-01/F-02 acceptance remain pending. Documentation reconciliation only; no approved operation or behavior change. Shared raw transport rejects unknown paths with 404 RESOURCE_UNAVAILABLE, unsupported methods with 405 INVALID_METHOD (Allow), ambiguous headers and invalid targets with 400 INVALID_REQUEST, and unsupported encoding with 415 UNSUPPORTED_MEDIA. All identity responses use private/no-store, no-referrer, nosniff and a request ID. F02-A02-P1 approved: password minLength/maxLength count Unicode code points; no trimming or normalization in application validation. Internal library compatibility acceptance pending."
   },
   "servers": [
@@ -226,7 +226,8 @@
                 "schema": {
                   "type": "integer",
                   "minimum": 1
-                }
+                },
+                "required": true
               }
             },
             "content": {
@@ -398,7 +399,7 @@
                 }
               },
               "Set-Cookie": {
-                "description": "State clearing and, on success only, the new Secure, HttpOnly, host-only account session cookie.",
+                "description": "Google sign-in can return the validated library state-clearing cookie. Successful Google sign-in or first-time explicit linking returns a new Secure, HttpOnly, host-only account session cookie. An idempotent explicit-link result preserves the active session. The one-time link proof expires after at most five minutes. The explicit-link callback does not promise browser cookie clearing.",
                 "schema": {
                   "type": "string"
                 }
@@ -757,7 +758,8 @@
                 "schema": {
                   "type": "integer",
                   "minimum": 1
-                }
+                },
+                "required": true
               }
             },
             "content": {
