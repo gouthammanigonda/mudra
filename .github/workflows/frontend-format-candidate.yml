@@ -1,0 +1,32 @@
+name: Temporary frontend formatter handoff
+on:
+  push:
+    branches: [frontend/api-foundation]
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@10.11.0
+      - run: pnpm install --frozen-lockfile
+      - name: Format and capture candidate source changes
+        run: |
+          pnpm exec prettier --write apps/web/vite.config.ts apps/web/src/shared/config/apiProxy.ts apps/web/src/shared/config/apiProxy.test.ts apps/web/src/shared/api/ApiError.ts apps/web/src/shared/api/requestJson.ts apps/web/src/shared/api/requestJson.test.ts apps/web/src/features/auth/api/signIn.api.ts apps/web/src/features/auth/api/signIn.api.test.ts
+          git diff --stat
+          git diff
+          for file in $(git diff --name-only -- apps/web/vite.config.ts apps/web/src/shared/config/apiProxy.ts apps/web/src/shared/config/apiProxy.test.ts apps/web/src/shared/api/ApiError.ts apps/web/src/shared/api/requestJson.ts apps/web/src/shared/api/requestJson.test.ts apps/web/src/features/auth/api/signIn.api.ts apps/web/src/features/auth/api/signIn.api.test.ts); do
+            echo "FORMAT_FILE $file"
+            sha256sum "$file"
+            base64 -w 0 "$file"
+            echo
+            echo "FORMAT_END"
+          done
+      - run: pnpm preflight:full
