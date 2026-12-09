@@ -20,10 +20,10 @@ Revision v0.1 — evidence register, 2026-12-08 IST. Not a new governing require
 | AUTH-T14 | SEC-04/05 | identity-composition | Distinct keys, wiring and shutdown | Main passed |
 | AUTH-T15 | SEC-01/02/03/06 | reauth-feasibility | Wrong password/cross-origin denied, password change, old and other sessions revoked, distinct replacement, unrelated account unchanged | Combined candidate passed; merged |
 | AUTH-T16 | SEC-03/06 | reauth-feasibility | Observe aged session with correct current password; actual 200 | Prior candidate passed; policy RA-01 approved; implementation pending |
-| AUTH-T17 | F-02 | CI independent OpenAPI validation | All three specs valid, selected real HTTP envelope/status assertions | Main passed; not exhaustive runtime schema compliance |
-| AUTH-T18 | SEC-01/06, F-01 | google-oauth-feasibility, google-claims-feasibility (partial) | Google verified/unverified claims, state/redirect, collision and explicit link reauth | Open |
+| AUTH-T17 | F-02 | CI independent OpenAPI validation; core-http, recovery-http, profile-http, google-claims-feasibility | Four specs: domain API, core identity, recovery, and Google. HTTP tests assert selected payloads, error envelopes, statuses, headers and redirects. | [Main CI #252](https://github.com/gouthammanigonda/mudra/actions/runs/48226129333) passed at `e926744ae218ec58790ac06a4f8711847d6ce339`. Deployed behavior and full operation-by-operation reconciliation remain open. |
+| AUTH-T18 | SEC-01/06, GA-01–04, F-01 | google-oauth-feasibility, google-claims-feasibility | Google claim rejection, state and PKCE, callback replay, account collision, restricted mailbox verification and provider token minimization | [CI #232](https://github.com/gouthammanigonda/mudra/actions/runs/48136339416) passed with synthetic Google and mail responses. Live Google and inbox evidence remains open under AUTH-T20. |
 | AUTH-T19 | SEC-02/03/05, F-01/F-02 | password-change-guard, password-change-http | Controlled password change, eligibility, concurrency/reset serialization, failure limits, ambiguity, exact contract | Integrated; combined CI passed; public identity acceptance open |
-| AUTH-T20 | SEC-02/04/06, F-01/F-02 | Planned | Live email, full browser auth, deployment/proxy/cache/CSRF acceptance | Open |
+| AUTH-T20 | SEC-02/04/06, F-01/F-02 | [Live identity acceptance](#live-identity-acceptance) | Live email, full browser auth, deployment/proxy/cache/CSRF acceptance | Blocked on an authorized HTTPS test origin, Google test configuration and real inbox delivery access. |
 | AUTH-T21 | PROFILE-01/02, SA-01–03, F-02 | profile-http | Owned profile scope, explicit name-only update, CSRF and same-origin, session expiry after lock wait, no update to session clocks, rate limit | [CI #241](https://github.com/gouthammanigonda/mudra/actions/runs/48154624455) passed; exact tested tree merged in PR #31. Production activation remains gated. |
 | AUTH-T22 | LINK-01A–05, F-01/F-02 | google-claims-feasibility | Verified credential, same-session callback, provider collision, expiry, reset race, session rotation and rollback, replay and idempotent retry | [CI #247](https://github.com/gouthammanigonda/mudra/actions/runs/48160284972) passed; exact tested tree merged in PR #32. Live provider and inbox open. |
 
@@ -57,3 +57,16 @@ GA-04 retention and GA-02 mailbox-change regression [full CI](https://github.com
 GA-01–04 candidate extends AUTH-T18 with the controlled Express start/callback, fixed redirects, existing-session denial, signed state and concurrent replay, restricted mailbox re-entry, initial synthetic verification delivery and confirmation, and durable start admission. [Exact Google OpenAPI](../03-architecture/auth-google.openapi.json). Runtime, live Google and explicit linking disposition still pending at this checkpoint.
 
 [Combined CI #232](https://github.com/gouthammanigonda/mudra/actions/runs/48136339416) passed at `a9b689197883e1084574cb9dea363d63aae7fa3f`, with the same tree on main merge `b12d6c5190b307b9c8f25192c7024db1023dd2d8`. Covers AUTH-T18 in the isolated composition and all prior identity regressions. The nine rejected claims include missing expiry and wrong authorized party. Initial verification was delivered to a synthetic mailbox and confirmed via the real application boundary. F-01/F-02, live provider/browser behavior and profile acceptance remain open.
+
+## Live identity acceptance
+
+Use the [approved WP-0402 acceptance scope](PROJECT_STATUS.md#wp-0402-google-link-contract-v01) on an authorized HTTPS test origin with the controlled identity routes. Register `<test-origin>/api/auth/callback/google` on the Google test project. Use test accounts, a controlled inbox and the approved mail transport. Supply provider secrets through the test environment's secret configuration.
+
+| Check | Evidence to record |
+| --- | --- |
+| Google sign-in and cancellation | Browser returns from Google to the approved same-origin destination. A verified account reaches `/dashboard`, a restricted account reaches `/verify-email`, and cancellation uses the fixed failure redirect. |
+| Explicit Google linking | Start with a verified password account, complete Google authorization in the initiating browser session and observe session rotation. Confirm that Google re-entry resolves to the same account. Check the approved failure redirect and absence of account changes when linking is cancelled. |
+| Live mail | Record arrival and successful browser completion of verification and password reset using the controlled inbox. Opening a link alone must leave the account unchanged. |
+| Deployed HTTP contract | Record applicable status codes, redirect paths, cookie attributes, cache policy and Origin/CSRF behavior through the test proxy. Review deployed logging for accidental credential or token capture. Keep only redacted evidence. |
+
+Record the tested commit, browser, route and outcome for each check. Keep AUTH-T20 and F-01/F-02 open until the remaining acceptance evidence is recorded and reviewed.
