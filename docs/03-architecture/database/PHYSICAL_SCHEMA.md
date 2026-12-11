@@ -122,6 +122,10 @@ Owner approved PHY-01–07 at `e2fedb514c523c1ab95169f4b00f5d03678b8d3a`. Timest
 ## CR-001 — Owner-approved overlap amendment (2026-12-06 IST)
 No column, constraint, table or migration change. Do not implement a prohibition on intersecting manually placed field rectangles.
 
+## Runtime configuration schema supplement — DOC-029 v0.1
+Owner explicitly approved DOC-029 v0.1 CFG-R01–05 and CR-003 v0.1 Option A on 2026-12-11 IST (06:31:05 UTC, conversation), against exact proposal commit `b2753ee00a0fbfc7d0606d0903632e008a6f0d46`. Authorizes isolated local backend prototype with disposable MySQL and synthetic identities only. Executable changes must remain outside main and staging until WP-0402 acceptance and WP-0403 entry. AUTH-T20 hosted proxy/log evidence, F-01/F-02 and applicable F-03 remain binding. No public mount, paid provisioning, numeric product-limit changes or deployment approval.
+[Approved candidate schema and migration rules](../RUNTIME_CONFIGURATION.md#cfg-r03--candidate-mysql-84-schema-and-migration). Two additive tables; existing application schema remains unchanged on main until the approved entry.
+
 <!-- mudra-graph
 [
   {

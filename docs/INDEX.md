@@ -32,7 +32,7 @@
 | DOC-026 | [Testing strategy](03-architecture/TEST_STRATEGY.md) | Accepted direction — delegated |
 | DOC-027 | [Zero-cost deployment strategy](03-architecture/DEPLOYMENT_STRATEGY.md) | v0.2 G3-02 owner-approved conditional direction |
 | DOC-028 | [G3 readiness register](03-architecture/ARCHITECTURE_READINESS.md) | v0.4 G3 conditionally approved |
-| DOC-029 | [Runtime configuration foundation](03-architecture/RUNTIME_CONFIGURATION.md) | Proposed v0.1 · CFG-R01–05 and CR-003 review pending |
+| DOC-029 | [Runtime configuration foundation](03-architecture/RUNTIME_CONFIGURATION.md) | Approved v0.1 · CFG-R01–05 and CR-003 Option A; isolated implementation only |
 | ADR-094–098 | [Deployment decisions](03-architecture/decisions/ADR-094-098-deployment.md) | Budget approved; conditional direction |
 | ADR-089–093 | [Security reconciliation decisions](03-architecture/decisions/ADR-089-093-security-reconciliation.md) | Accepted — delegated |
 | ADR-084–088 | [Threat model decisions](03-architecture/decisions/ADR-084-088-threat-model.md) | Approved |
@@ -90,3 +90,5 @@ Owner approval — 2026-12-10 IST (2026-12-09 20:10:14 UTC). The product owner e
 [Owner-approved CFG-01–10 runtime product configuration direction](03-architecture/DEPLOYMENT_STRATEGY.md#runtime-product-limits) — 2026-12-11 IST; WP-0403 entry batch, exact contracts/limits pending; no implementation or dashboard.
 
 [Micro resource and portability direction](03-architecture/DEPLOYMENT_STRATEGY.md#micro-resource-portability) — MICRO-01–07, owner-approved FE, delegated BE resource tuning, 2026-12-11 IST; implementation and host acceptance pending.
+
+[Approved DOC-029 v0.1 and CR-003 Option A](03-architecture/RUNTIME_CONFIGURATION.md) — Owner explicitly approved DOC-029 v0.1 CFG-R01–05 and CR-003 v0.1 Option A on 2026-12-11 IST (06:31:05 UTC, conversation), against exact proposal commit `b2753ee00a0fbfc7d0606d0903632e008a6f0d46`. Authorizes isolated local backend prototype with disposable MySQL and synthetic identities only. Executable changes must remain outside main and staging until WP-0402 acceptance and WP-0403 entry. AUTH-T20 hosted proxy/log evidence, F-01/F-02 and applicable F-03 remain binding. No public mount, paid provisioning, numeric product-limit changes or deployment approval.

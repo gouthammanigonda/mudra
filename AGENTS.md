@@ -129,3 +129,7 @@ Shared transport owns request construction, explicit endpoint-specific CSRF proo
 
 ## 24. Resource-conscious implementation and portability — 2026-12-11 IST
 Owner approved frontend resource optimizations and delegated backend resource-optimization decisions to engineering lead within [DOC-027 Micro direction](docs/03-architecture/DEPLOYMENT_STRATEGY.md#micro-resource-portability). Apply MICRO-01–07 within existing work packages; choose measured, configurable approaches that avoid feature rewrites on host upgrades. Record delegated decisions and evidence, not individual owner approvals. Existing scope, canonical design, security, public API/schema review, exact product limits, no paid provisioning and release gates remain binding. No premature WP transition.
+
+## 25. Isolated configuration implementation — 2026-12-11 IST
+Owner explicitly approved DOC-029 v0.1 CFG-R01–05 and CR-003 v0.1 Option A on 2026-12-11 IST (06:31:05 UTC, conversation), against exact proposal commit `b2753ee00a0fbfc7d0606d0903632e008a6f0d46`. Authorizes isolated local backend prototype with disposable MySQL and synthetic identities only. Executable changes must remain outside main and staging until WP-0402 acceptance and WP-0403 entry. AUTH-T20 hosted proxy/log evidence, F-01/F-02 and applicable F-03 remain binding. No public mount, paid provisioning, numeric product-limit changes or deployment approval.
+Follow [DOC-029](docs/03-architecture/RUNTIME_CONFIGURATION.md); keep production composition and existing identity acceptance intact.

@@ -1,12 +1,14 @@
 # Mudra runtime configuration foundation
 
-DOC-029 v0.1 · **Proposed for owner review** · 2026-12-11 IST
+DOC-029 v0.1 · **Owner-approved for isolated implementation** · 2026-12-11 IST
 
 Baseline main `f74d4bfe9fdacbedb538d757389d1bddda12951a` · PHASE-004 · Conditional G3 · Backend WP-0402
 
 [DOC-027](DEPLOYMENT_STRATEGY.md#runtime-product-limits) · [WP-0403 entry](../04-planning/MASTER_ROADMAP.md#wp-0403-entry-batch--runtime-product-configuration) · [Identity evidence](../04-planning/PROJECT_STATUS.md#wp-0402-backend-closeout-checkpoint--2026-12-10-ist) · [G3 residuals](ARCHITECTURE_READINESS.md#g3-final)
 
 ## Review decisions
+
+Owner explicitly approved DOC-029 v0.1 CFG-R01–05 and CR-003 v0.1 Option A on 2026-12-11 IST (06:31:05 UTC, conversation), against exact proposal commit `b2753ee00a0fbfc7d0606d0903632e008a6f0d46`. Authorizes isolated local backend prototype with disposable MySQL and synthetic identities only. Executable changes must remain outside main and staging until WP-0402 acceptance and WP-0403 entry. AUTH-T20 hosted proxy/log evidence, F-01/F-02 and applicable F-03 remain binding. No public mount, paid provisioning, numeric product-limit changes or deployment approval.
 
 | Decision | Recommendation | Alternative and trade-off |
 |---|---|---|
@@ -17,12 +19,12 @@ Baseline main `f74d4bfe9fdacbedb538d757389d1bddda12951a` · PHASE-004 · Conditi
 | CFG-R05 · CFG-09/10, MICRO-01–07 | Review the local MySQL verification plan and stage the backend foundation under the existing gates or the isolated sequencing option below. | Starting the entire document slice early would bypass the approved entry conditions. |
 
 <a id="cr-003"></a>
-## CR-003 v0.1 · Proposed sequencing amendment
+## CR-003 v0.1 · Approved Option A
 
 The recorded local identity matrix and private reverse-proxy rehearsal are complete. Staging proxy behavior and review of deployed application/proxy logs are outstanding under AUTH-T20 and F-01/F-02. WP-0402 stays open. DOC-027 and DOC-004 currently place implementation of CFG first in WP-0403, after WP-0402 acceptance.
 
-- **Option A · Recommend.** After the owner approves both this exact amendment and CFG-R01–05, authorize an isolated backend configuration prototype branch while WP-0402 remains open. Use disposable loopback MySQL 8.4, synthetic operator identities and explicit unmounted test composition. Include strict validation, candidate migrations, persistence, audit, caching and in-process HTTP tests. A draft review PR and synthetic CI may hold evidence. Keep all executable changes out of main and staging until WP-0402 is accepted and the WP-0403 entry is satisfied. Document features and public route mounting stay gated. Approval of the amendment authorizes only this isolated work.
-- **Option B · Current sequence.** Complete contract review now. Start executable foundation work only after WP-0402 acceptance and the approved WP-0403 entry. This minimizes work in progress and delays local implementation until the acceptance checkpoint.
+- **Option A · Owner-approved.** After the owner approves both this exact amendment and CFG-R01–05, authorize an isolated backend configuration prototype branch while WP-0402 remains open. Use disposable loopback MySQL 8.4, synthetic operator identities and explicit unmounted test composition. Include strict validation, candidate migrations, persistence, audit, caching and in-process HTTP tests. A draft review PR and synthetic CI may hold evidence. Keep all executable changes out of main and staging until WP-0402 is accepted and the WP-0403 entry is satisfied. Document features and public route mounting stay gated. Approval of the amendment authorizes only this isolated work.
+- **Option B · Not selected.** Complete contract review now. Start executable foundation work only after WP-0402 acceptance and the approved WP-0403 entry. This minimizes work in progress and delays local implementation until the acceptance checkpoint.
 
 Planning artifacts in this revision can be reviewed under either option. Oracle Cloud database provisioning is independent of local implementation and tests. F-01/F-02, applicable F-03 and deployment/release approvals retain their existing evidence requirements. A local green suite cannot satisfy the pending staging evidence.
 
