@@ -1,0 +1,65 @@
+name: Hosted database TLS candidate preflight
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  tls-candidate:
+    if: github.head_ref == 'test/wp-0402-hosted-db-tls'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@10.11.0
+      - run: pnpm install --frozen-lockfile
+      - name: Pinned formatting and full preflight
+        run: |
+          files=(apps/server/src/app/config.ts apps/server/src/app/config.test.ts apps/server/src/infrastructure/database/database.ts apps/server/tests/integration/database-tls.smoke.ts)
+          pnpm exec prettier --write "${files[@]}"
+          git diff --check
+          for file in "${files[@]}"; do
+            echo "FORMATTED_SOURCE $file"
+            base64 -w0 "$file"
+            echo
+            sha256sum "$file"
+          done
+          pnpm preflight:full
+      - name: Real MySQL 8.4 TLS fixture (synthetic only)
+        run: |
+          set -euo pipefail
+          fixture=$(mktemp -d)
+          trap 'docker rm -f mudra-tls-ci >/dev/null 2>&1 || true; rm -rf "$fixture"' EXIT
+          chmod 755 "$fixture"
+          openssl req -new -newkey rsa:2048 -nodes -x509 -days 1 -sha256 -subj /CN=Mudra-Test-CA -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign,cRLSign -keyout "$fixture/ca.key" -out "$fixture/ca.pem" 2>/dev/null
+          openssl req -new -newkey rsa:2048 -nodes -x509 -days 1 -sha256 -subj /CN=Wrong-Test-CA -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign,cRLSign -keyout "$fixture/wrong-ca.key" -out "$fixture/wrong-ca.pem" 2>/dev/null
+          openssl req -new -newkey rsa:2048 -nodes -subj /CN=mudra-db.test -keyout "$fixture/server-key.pem" -out "$fixture/server.csr" 2>/dev/null
+          printf '%s\n' 'basicConstraints=critical,CA:FALSE' 'keyUsage=critical,digitalSignature,keyEncipherment' 'extendedKeyUsage=serverAuth' 'subjectAltName=DNS:mudra-db.test' > "$fixture/ext.cnf"
+          openssl x509 -req -in "$fixture/server.csr" -CA "$fixture/ca.pem" -CAkey "$fixture/ca.key" -CAcreateserial -days 1 -sha256 -extfile "$fixture/ext.cnf" -out "$fixture/server.pem"
+          chmod 644 "$fixture/ca.pem" "$fixture/server.pem" "$fixture/server-key.pem"
+          # All credentials/certificates are disposable CI fixtures; no cloud credentials.
+          docker run -d --name mudra-tls-ci -p 127.0.0.1::3306 \
+            -e MYSQL_ROOT_PASSWORD=synthetic-root-only \
+            -e MYSQL_DATABASE=mudra_tls_test -e MYSQL_USER=mudra_tls -e MYSQL_PASSWORD=synthetic-tls-only \
+            -v "$fixture:/tls:ro" mysql:8.4 --ssl-ca=/tls/ca.pem --ssl-cert=/tls/server.pem --ssl-key=/tls/server-key.pem --require-secure-transport=ON
+          ready=0
+          for i in $(seq 1 60); do
+            if docker exec mudra-tls-ci mysql --protocol=tcp -h127.0.0.1 --ssl-mode=REQUIRED -umudra_tls -psynthetic-tls-only mudra_tls_test -e 'SELECT 1' >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" != 1 ]; then
+            docker logs mudra-tls-ci
+            exit 1
+          fi
+          echo '127.0.0.1 mudra-db.test wrong-mudra-db.test' | sudo tee -a /etc/hosts >/dev/null
+          export DB_HOST=mudra-db.test DB_PORT="$(docker port mudra-tls-ci 3306/tcp | sed 's/.*://')" DB_NAME=mudra_tls_test DB_USER=mudra_tls DB_PASSWORD=synthetic-tls-only
+          export DB_TLS_CA_FILE="$fixture/ca.pem" MUDRA_TEST_WRONG_CA_FILE="$fixture/wrong-ca.pem"
+          pnpm --filter @mudra/server exec tsx tests/integration/database-tls.smoke.ts
