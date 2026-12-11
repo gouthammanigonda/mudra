@@ -761,6 +761,10 @@ The owner authorized completion of the frontend component review. At 1280 × 720
 
 Six keyboard and Chromium accessibility-tree paths passed on the updated Storybook. They covered mobile Studio tabs, validation and reset, catalog search and busy states, menus and modal focus, feedback live regions, choice states, and the mobile signing field sheet. This evidence verifies browser accessibility semantics. Orca could not start its desktop accessibility bus because the environment denied local Unix sockets. A headless Firefox check also could not establish document focus. Manual screen-reader/browser acceptance remains open. The scope remains the frontend design-system review.
 
+
+## Micro resource and portability checkpoint — 2026-12-11 IST
+Owner approved FE optimization direction and delegated BE resource tuning; [MICRO-01–07](../03-architecture/DEPLOYMENT_STRATEGY.md#micro-resource-portability). Core CFG estimate revised to 3–4 engineering hours, with verification uncertainty explicit. WP-0402 remains active; apply at relevant packages. No instance verification, exact numeric product-limit amendment, implementation or runtime test claimed.
+
 <!-- mudra-graph
 [
   {

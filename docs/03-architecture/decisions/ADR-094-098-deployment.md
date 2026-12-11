@@ -33,6 +33,10 @@ G3-02, owner-approved 2026-12-06 IST: ADR-095/096/098 conditional direction refi
 ### ADR-095/097 supplement — CFG-01–10 (owner-approved direction, 2026-12-11 IST)
 [Runtime product configuration direction](../DEPLOYMENT_STRATEGY.md#runtime-product-limits): persistent runtime product quotas, default JSON, scoped operator APIs, versioned audit and bounded caching; detailed contracts and safety ceilings pending. Existing deployment and recovery decisions unchanged.
 
+
+### ADR-095/097/098 supplement — MICRO-01–07 (2026-12-11 IST)
+[Micro resource and portability direction](../DEPLOYMENT_STRATEGY.md#micro-resource-portability): owner-approved FE direction, delegated BE resource tuning, prebuilt images, replaceable compute and measured capacity/recovery. No provider or release approval, no weakened security or numeric product-limit amendment.
+
 <!-- mudra-graph
 [
   {

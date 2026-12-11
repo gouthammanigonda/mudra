@@ -116,7 +116,11 @@ Graph includes roadmap, requirements, design and architecture records; implement
 
 
 ### WP-0403 entry batch — runtime product configuration
-Owner-approved direction, 2026-12-11 IST: after WP-0402 acceptance, establish [CFG-01–10](../03-architecture/DEPLOYMENT_STRATEGY.md#runtime-product-limits) before implementing quota-consuming document features. Estimate 6–9.25 engineering hours; no dashboard or new FE design. Review exact limits, API, schema and authorization contracts before implementation. Existing package dependencies and gates unchanged.
+Owner-approved direction, 2026-12-11 IST: after WP-0402 acceptance, establish [CFG-01–10](../03-architecture/DEPLOYMENT_STRATEGY.md#runtime-product-limits) before implementing quota-consuming document features. Initial estimate 6–9.25 engineering hours (superseded for core foundation by the Micro supplement below); no dashboard or new FE design. Review exact limits, API, schema and authorization contracts before implementation. Existing package dependencies and gates unchanged.
+
+
+### Resource-conscious implementation supplement — 2026-12-11 IST
+Apply [MICRO-01–07](../03-architecture/DEPLOYMENT_STRATEGY.md#micro-resource-portability) within WP-0403/0404/0406 and existing quality/deployment packages, not a new phase. CFG core foundation estimate revised to 3–4 focused engineering hours assuming reusable foundations; contract review, CI remediation and host acceptance additional as needed. Existing gates/dependencies unchanged.
 
 <!-- mudra-graph
 [

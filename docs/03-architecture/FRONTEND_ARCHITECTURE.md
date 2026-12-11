@@ -203,6 +203,10 @@ Owner approved FE-01–07 without changes for exact v0.1 at `f259af9b514309fffd9
 
 Owner approved the centralized `src/api/` structure described in conversation at 05:28:25 UTC: one transport, module subdirectories, screen/use-case files and shared operations without duplication. React Query hooks stay in features; no new dependency, public API, schema, security or deployment change. G3 is conditionally approved and WP-0402 remains subject to F-01/F-02. Implementation and CI verification are tracked in PROJECT_STATUS.md.
 
+
+## Resource-conscious frontend supplement — 2026-12-11 IST
+Owner-approved MICRO-01/06: [Micro resource and portability direction](DEPLOYMENT_STRATEGY.md#micro-resource-portability). Browser PDF.js visible/nearby rendering, cancellation/disposal and lazy loading; compact client-side marks with preview, fidelity and independent server validation. Consume centralized product quotas; no host-specific component logic or visual changes. Verify memory, accessibility and PDF geometry; further optimization only when evidence warrants.
+
 <!-- mudra-graph
 [
   {
