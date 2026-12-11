@@ -89,3 +89,5 @@ Owner approval — 2026-12-10 IST (2026-12-09 20:10:14 UTC). The product owner e
 [Owner-approved CFG-01–10 runtime product configuration direction](03-architecture/DEPLOYMENT_STRATEGY.md#runtime-product-limits) — 2026-12-11 IST; WP-0403 entry batch, exact contracts/limits pending; no implementation or dashboard.
 
 [Micro resource and portability direction](03-architecture/DEPLOYMENT_STRATEGY.md#micro-resource-portability) — MICRO-01–07, owner-approved FE, delegated BE resource tuning, 2026-12-11 IST; implementation and host acceptance pending.
+
+[Hosted infrastructure feasibility checkpoint — 2026-12-11 IST](04-planning/PROJECT_STATUS.md#hosted-infrastructure-feasibility-checkpoint--2026-12-11-ist) · [DOC-027 hosted feasibility supplement](03-architecture/DEPLOYMENT_STRATEGY.md#hosted-feasibility-2026-12-11) — owner-reported secure managed database connection; proposed application TLS batch; no deployment or gate closure.
