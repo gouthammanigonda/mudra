@@ -1,0 +1,45 @@
+# Linux private staging only; host networking preserves the API's loopback bind.
+x-runtime: &runtime
+  image: ${MUDRA_IMAGE:?Select the tested image}
+  pull_policy: never
+  network_mode: host
+  user: '1000:1000'
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  mem_limit: 192m
+  memswap_limit: 192m
+  cpus: 0.5
+  pids_limit: 64
+  restart: 'no'
+  env_file:
+    - path: ${MUDRA_RUNTIME_ENV_FILE:?Supply private runtime environment}
+      format: raw
+  environment:
+    NODE_ENV: production
+    NODE_OPTIONS: '--max-old-space-size=96'
+    PORT: ${MUDRA_API_PORT:-3000}
+    DB_HOST: ${MUDRA_DB_HOST:?Supply certificate DNS name}
+    DB_TLS_CA_FILE: /run/mudra/db-ca.pem
+  extra_hosts:
+    - '${MUDRA_DB_HOST:?Supply certificate DNS name}=${MUDRA_DB_PRIVATE_IP:?Supply private database address}'
+  volumes:
+    - '${MUDRA_DB_CA_FILE:?Supply public CA certificate}:/run/mudra/db-ca.pem:ro'
+  logging:
+    driver: json-file
+    options:
+      max-size: '5m'
+      max-file: '2'
+services:
+  api:
+    <<: *runtime
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:' + process.env.PORT + '/api/v1/health/ready').then(r => { if (!r.ok) process.exitCode = 1 }).catch(() => { process.exitCode = 1 })"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  worker-probe:
+    <<: *runtime
+    profiles: [tools]
+    command: ['node', 'dist/entrypoints/worker.js']

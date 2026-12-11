@@ -1,0 +1,95 @@
+name: Private staging image
+on:
+  pull_request:
+    paths:
+      - 'deploy/staging/**'
+      - '.dockerignore'
+      - '.github/workflows/private-staging-image.yml'
+      - 'apps/server/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'tsconfig.base.json'
+      - 'apps/web/package.json'
+      - 'packages/*/package.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build immutable Linux amd64 candidate
+        run: |
+          set -euo pipefail
+          docker pull --platform linux/amd64 node:24-bookworm-slim
+          base=$(docker image inspect node:24-bookworm-slim --format '{{index .RepoDigests 0}}')
+          docker build --platform linux/amd64 --build-arg NODE_IMAGE="$base" -f deploy/staging/Dockerfile -t mudra-staging:"$GITHUB_SHA" .
+          docker image inspect mudra-staging:"$GITHUB_SHA" --format '{{.Id}} {{.Architecture}} {{.Config.User}}'
+          printf '%s\n' "$base" > "$RUNNER_TEMP/mudra-base.txt"
+          test "$(docker image inspect mudra-staging:"$GITHUB_SHA" --format '{{.Config.User}}')" = node
+      - name: Exercise exact private Compose package with synthetic TLS database
+        run: |
+          set -euo pipefail
+          fixture=$(mktemp -d)
+          chmod 755 "$fixture"
+          export MUDRA_IMAGE=mudra-staging:"$GITHUB_SHA"
+          export MUDRA_DB_HOST=mudra-db.test MUDRA_DB_PRIVATE_IP=127.0.0.1
+          export MUDRA_DB_CA_FILE="$fixture/ca.pem" MUDRA_RUNTIME_ENV_FILE="$fixture/runtime.env"
+          export MUDRA_API_PORT=13000
+          compose() { docker compose -p mudra-image-ci -f deploy/staging/compose.yaml "$@"; }
+          trap 'compose down >/dev/null 2>&1 || true; docker rm -f mudra-image-db >/dev/null 2>&1 || true; rm -rf "$fixture"' EXIT
+          openssl req -new -newkey rsa:2048 -nodes -x509 -days 1 -sha256 -subj /CN=Mudra-Image-CA -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign,cRLSign -keyout "$fixture/ca.key" -out "$fixture/ca.pem" 2>/dev/null
+          openssl req -new -newkey rsa:2048 -nodes -subj /CN=mudra-db.test -keyout "$fixture/server-key.pem" -out "$fixture/server.csr" 2>/dev/null
+          printf '%s\n' 'basicConstraints=critical,CA:FALSE' 'keyUsage=critical,digitalSignature,keyEncipherment' 'extendedKeyUsage=serverAuth' 'subjectAltName=DNS:mudra-db.test' > "$fixture/ext.cnf"
+          openssl x509 -req -in "$fixture/server.csr" -CA "$fixture/ca.pem" -CAkey "$fixture/ca.key" -CAcreateserial -days 1 -sha256 -extfile "$fixture/ext.cnf" -out "$fixture/server.pem"
+          chmod 644 "$fixture/ca.pem" "$fixture/server.pem" "$fixture/server-key.pem"
+          docker run -d --name mudra-image-db -p 127.0.0.1::3306 \
+            -e MYSQL_ROOT_PASSWORD=synthetic-root-only -e MYSQL_DATABASE=mudra_image_test \
+            -e MYSQL_USER=mudra_image -e MYSQL_PASSWORD=synthetic-image-only \
+            -v "$fixture:/tls:ro" mysql:8.4 --ssl-ca=/tls/ca.pem --ssl-cert=/tls/server.pem --ssl-key=/tls/server-key.pem --require-secure-transport=ON
+          port=$(docker port mudra-image-db 3306/tcp | sed 's/.*://')
+          umask 077
+          printf '%s\n' "DB_PORT=$port" DB_NAME=mudra_image_test DB_USER=mudra_image DB_PASSWORD=synthetic-image-only > "$MUDRA_RUNTIME_ENV_FILE"
+          ready=0
+          for i in $(seq 1 60); do
+            if docker exec mudra-image-db mysql --protocol=tcp -h127.0.0.1 --ssl-mode=REQUIRED -umudra_image -psynthetic-image-only mudra_image_test -e 'SELECT 1' >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          test "$ready" = 1
+          compose run --rm worker-probe | tee "$fixture/worker.log"
+          grep -F 'Worker database connectivity verified' "$fixture/worker.log"
+          compose up -d api
+          curl --silent --fail --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:13000/api/v1/health/live
+          curl --silent --fail http://127.0.0.1:13000/api/v1/health/ready
+          test "$(curl --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:13000/api/auth/get-session)" = 404
+          ss -lnt | grep -E '127\.0\.0\.1:13000[[:space:]]'
+          ! ss -lnt | grep -E '(0\.0\.0\.0|\*|\[::\]):13000[[:space:]]'
+          docker stop mudra-image-db
+          test "$(curl --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:13000/api/v1/health/ready)" = 503
+          curl --silent --fail http://127.0.0.1:13000/api/v1/health/live
+      - name: Package tested image for explicitly requested main build
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mudra-package"
+          cd "$RUNNER_TEMP/mudra-package"
+          docker save mudra-staging:"$GITHUB_SHA" | gzip -1 > mudra-staging.tar.gz
+          cp "$RUNNER_TEMP/mudra-base.txt" base-image.txt
+          printf '%s\n' "$GITHUB_SHA" > source-commit.txt
+          docker image inspect mudra-staging:"$GITHUB_SHA" --format '{{.Id}}' > image-id.txt
+          sha256sum mudra-staging.tar.gz base-image.txt source-commit.txt image-id.txt > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        with:
+          name: mudra-staging-${{ github.sha }}
+          path: ${{ runner.temp }}/mudra-package/
+          retention-days: 1
+          if-no-files-found: error
