@@ -115,6 +115,10 @@ Owner approved API-01–07 without changes at `b6d3d75be1da982e7f868bc31817281ec
 ## CR-001 — Owner-approved overlap amendment (2026-12-06 IST)
 No wire shape, route, schema or error-code change. Server activation validates exact saved revision; positive-area overlap alone must not yield validation error or block activation. Owner UI derives advisory warnings from saved field geometry; no extra acknowledgement payload. AI suggestion overlap rejection remains. All other checks unchanged.
 
+## Runtime configuration contract supplement — DOC-029 v0.1
+Owner explicitly approved DOC-029 v0.1 CFG-R01–05 and CR-003 v0.1 Option A on 2026-12-11 IST (06:31:05 UTC, conversation), against exact proposal commit `b2753ee00a0fbfc7d0606d0903632e008a6f0d46`. Authorizes isolated local backend prototype with disposable MySQL and synthetic identities only. Executable changes must remain outside main and staging until WP-0402 acceptance and WP-0403 entry. AUTH-T20 hosted proxy/log evidence, F-01/F-02 and applicable F-03 remain binding. No public mount, paid provisioning, numeric product-limit changes or deployment approval.
+[Three-operation configuration contract](runtime-configuration.openapi.yaml) and [authorization and admission semantics](RUNTIME_CONFIGURATION.md). Existing domain and identity inventories unchanged; implementation is isolated, not publicly mounted.
+
 <!-- mudra-graph
 [
   {

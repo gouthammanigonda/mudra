@@ -1,0 +1,194 @@
+# Mudra runtime configuration foundation
+
+DOC-029 v0.1 · **Owner-approved for isolated implementation** · 2026-12-11 IST
+
+Baseline main `f74d4bfe9fdacbedb538d757389d1bddda12951a` · PHASE-004 · Conditional G3 · Backend WP-0402
+
+[DOC-027](DEPLOYMENT_STRATEGY.md#runtime-product-limits) · [WP-0403 entry](../04-planning/MASTER_ROADMAP.md#wp-0403-entry-batch--runtime-product-configuration) · [Identity evidence](../04-planning/PROJECT_STATUS.md#wp-0402-backend-closeout-checkpoint--2026-12-10-ist) · [G3 residuals](ARCHITECTURE_READINESS.md#g3-final)
+
+## Review decisions
+
+Owner explicitly approved DOC-029 v0.1 CFG-R01–05 and CR-003 v0.1 Option A on 2026-12-11 IST (06:31:05 UTC, conversation), against exact proposal commit `b2753ee00a0fbfc7d0606d0903632e008a6f0d46`. Authorizes isolated local backend prototype with disposable MySQL and synthetic identities only. Executable changes must remain outside main and staging until WP-0402 acceptance and WP-0403 entry. AUTH-T20 hosted proxy/log evidence, F-01/F-02 and applicable F-03 remain binding. No public mount, paid provisioning, numeric product-limit changes or deployment approval.
+
+| Decision | Recommendation | Alternative and trade-off |
+|---|---|---|
+| CFG-R01 · CFG-01/02/10, MICRO-06 | One typed JSON defaults file with five product limits and explicit hard ceilings. Seed the existing approved numeric values. Approve each later change to effective product limits separately. | A generic key-value settings API is easier to extend but makes validation, safe projection and privilege boundaries harder to review. |
+| CFG-R02 · CFG-03/04/07 | Three bounded same-origin operations. Use a deployment-bound project-owner account and fresh password proof for writes. | A general role or an email allowlist is easier to provision. It broadens privilege or makes a mutable profile attribute authoritative. |
+| CFG-R03 · CFG-02/08 | A singleton active row and indexed audit table in MySQL. Compare revisions and commit audit, version and active values in one transaction. Keep the latest 1,000 revision records, including the seed while it remains in that window. | An append-only version table offers longer history. It adds an archival policy and can couple audit retention to the life of documents. |
+| CFG-R04 · CFG-05/06/08, MICRO-04/06 | A single in-process snapshot for advisory reads. Use the current MySQL row inside new quota-admission transactions and freeze the applicable values for admitted work. | TTL-only enforcement saves a DB query but creates a stale-permissive window. Always querying for advisory reads adds DB load without improving enforcement. |
+| CFG-R05 · CFG-09/10, MICRO-01–07 | Review the local MySQL verification plan and stage the backend foundation under the existing gates or the isolated sequencing option below. | Starting the entire document slice early would bypass the approved entry conditions. |
+
+<a id="cr-003"></a>
+## CR-003 v0.1 · Approved Option A
+
+The recorded local identity matrix and private reverse-proxy rehearsal are complete. Staging proxy behavior and review of deployed application/proxy logs are outstanding under AUTH-T20 and F-01/F-02. WP-0402 stays open. DOC-027 and DOC-004 currently place implementation of CFG first in WP-0403, after WP-0402 acceptance.
+
+- **Option A · Owner-approved.** After the owner approves both this exact amendment and CFG-R01–05, authorize an isolated backend configuration prototype branch while WP-0402 remains open. Use disposable loopback MySQL 8.4, synthetic operator identities and explicit unmounted test composition. Include strict validation, candidate migrations, persistence, audit, caching and in-process HTTP tests. A draft review PR and synthetic CI may hold evidence. Keep all executable changes out of main and staging until WP-0402 is accepted and the WP-0403 entry is satisfied. Document features and public route mounting stay gated. Approval of the amendment authorizes only this isolated work.
+- **Option B · Not selected.** Complete contract review now. Start executable foundation work only after WP-0402 acceptance and the approved WP-0403 entry. This minimizes work in progress and delays local implementation until the acceptance checkpoint.
+
+Planning artifacts in this revision can be reviewed under either option. Oracle Cloud database provisioning is independent of local implementation and tests. F-01/F-02, applicable F-03 and deployment/release approvals retain their existing evidence requirements. A local green suite cannot satisfy the pending staging evidence.
+
+## CFG-R01 · Limits and validation
+
+| JSON key | Seed and proposed hard ceiling | Approved source |
+|---|---:|---|
+| `maxPdfBytesPerRequest` | 25,000,000 bytes | REQ-004 |
+| `maxPdfFilesPerRequest` | 10 | REQ-004 |
+| `maxPdfPagesPerRequest` | 50 | REQ-004 |
+| `maxRecipientsPerRequest` | 10, including the owner when participating | REQ-006 |
+| `maxUploadedMarkBytes` | 2,000,000 bytes | REQ-012 |
+
+[JSON defaults and hard ceilings](runtime-limits.defaults.json) · [Approved rules](../01-product/BUSINESS_RULES.md#runtime-product-limits-planning-amendment)
+
+Use one Zod strict limits schema, a strict nonempty partial shape for PATCH and a strict bootstrap document with integer `schemaVersion` equal to 1. Accept positive integers up to each hard ceiling. Require the merged `maxPdfFilesPerRequest` to be at most `maxPdfPagesPerRequest`, since every accepted file has at least one page. Validate after merging in the transaction and after loading from MySQL. Reject missing full-snapshot keys, unknown keys, nulls, fractional numbers, unsafe ranges and unsupported schema versions. Keep ceiling metadata server-side.
+
+The initial effective policy allows only the approved seed values. An in-range change that would alter those values returns `422 VALIDATION_FAILED` until an exact product-limits amendment explicitly authorizes different values or ranges. Use injected synthetic policy values to test real changes on disposable MySQL. No account-count ceiling, lower Micro PDF limit, mark-dimension rule, retention setting, identity policy or resource budget goes in this config. Any exact Micro values require separate review. The hard caps are proposed upper validation bounds and do not establish host capacity.
+
+## CFG-R02 · HTTP contract and operator authorization
+
+| Operation | Eligible caller | Result |
+|---|---|---|
+| `GET /api/v1/config/limits` | Verified registered account with a current session | `200 {data:{revision,limits}}` for current preparation guidance |
+| `PATCH /api/v1/admin/config/limits` | Verified bound operator with current account session, exact Origin, session-bound CSRF and current password proof | `200 {data:{revision,limits}}` after commit. A valid same-revision no-op returns the current snapshot without writing or refreshing revision. |
+| `GET /api/v1/admin/config/history` | Verified bound operator with current account session | `200 {data:[...],meta:{oldestRetainedRevision,nextBeforeRevision}}`. Optional exclusive `beforeRevision`, newest revision first, fixed 25 records. |
+
+[Proposed OpenAPI v0.1](runtime-configuration.openapi.yaml) · [API conventions](API_CONTRACTS.md) · [Identity controls](security/IDENTITY_AND_SESSIONS.md)
+
+The PATCH request has exactly `expectedRevision`, `currentPassword` and `changes`. Revision fields and the cursor are canonical decimal strings in the unsigned 64-bit positive range. A stale expected revision returns `409 REVISION_CONFLICT` with `currentRevision` to an authorized operator, including for a stale no-op. A lost response is reconciled by reading the current limits or history under current permissions before deciding to submit again. The history DTO contains `revision`, `actorUserId` (null for bootstrap), `changedAt` (UTC milliseconds), `previousLimits` (null for bootstrap) and `newLimits`. The exclusive cursor is derived from the last emitted revision when an extra row exists. A cursor at or below the retention floor returns an empty page with the current floor and null next cursor. Read floor and page from the same DB snapshot. No total-count query.
+
+Bind the operator by an exact immutable Better Auth user ID in optional private deployment setting `MUDRA_CONFIG_OWNER_USER_ID`. Omission disables both admin operations. Validate a configured ID as 1–36 ASCII letters, digits, underscores or hyphens with no trimming or case folding. A malformed ID fails configuration validation on startup. An ID with no verified account grants nothing. A bound verified account without a current credential can read history but cannot write. Establish control by verifying an existing password-capable account and obtaining its immutable ID through trusted deployment access. Rebind only by a controlled configuration redeploy of every API process. Drain processes with the old binding before accepting admin traffic under the new binding. Verify old-operator denial and new-operator eligibility. Recovery uses the existing identity recovery path or controlled deployment rebind. Signup, email/profile changes, browser claims, guest links and document ownership confer no global privilege. Config operator status gives no extra document access.
+
+Resolve the real Better Auth account session for each request. Honor account verification, expiry, inactivity and revocation, with no inactivity extension from config reads or writes in this proposal. For reads allow absent or exact same Origin, and reject an explicitly foreign Origin. For PATCH use the existing exact-Origin and session-bound `X-Mudra-CSRF` checks, then the pinned, library-owned current-password verifier. Reuse the existing durable credential-check admission budget and identity mutex, including its safe rate/error mapping, so the new endpoint cannot multiply proof guesses. Under that identity guard, revalidate binding, verification and the locked current session through the update transaction before allowing commit. Verify compatibility on pinned Better Auth and MySQL with revocation and credential-change races. After bounded transport and Origin checks, resolve the session, check PATCH CSRF, then check account verification and operator eligibility. Check the password before revealing revision state. Guest-only and missing current account sessions receive 401. A valid account that fails the operator check receives 404 on admin operations. Keep password, cookie, proof, raw requests and bodies out of logs, audit and error envelopes. There is no proof token, elevation session or reusable authorization grant.
+
+Accept UTF-8 `application/json` PATCH bodies only, with identity encoding and a 4,096-byte cap checked during bounded reads, including chunked bodies. GET has no body. Reject unexpected/repeated query keys and ambiguous admission headers. Use `private, no-store`, `no-referrer`, `nosniff` and request ID headers on all responses. Use standard safe error envelopes. No cache validators, automatic mutation retry, CORS expansion or cookie changes. Unknown methods return `405 INVALID_METHOD` with `Allow`; the OpenAPI lists the three supported operations only.
+
+## CFG-R03 · Candidate MySQL 8.4 schema and migration
+
+Both tables use InnoDB, UTC `DATETIME(3)`, positive `BIGINT UNSIGNED` revisions and an explicit positive `SMALLINT UNSIGNED` schema version. Draft DDL for review follows.
+
+```sql
+CREATE TABLE runtime_product_config (
+  id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
+  schema_version SMALLINT UNSIGNED NOT NULL,
+  revision BIGINT UNSIGNED NOT NULL,
+  limits_json JSON NOT NULL,
+  updated_at DATETIME(3) NOT NULL,
+  CONSTRAINT chk_runtime_config_singleton CHECK (id = 1),
+  CONSTRAINT chk_runtime_config_version CHECK (schema_version > 0 AND revision > 0),
+  CONSTRAINT chk_runtime_config_object CHECK (JSON_TYPE(limits_json) = 'OBJECT')
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE runtime_product_config_history (
+  revision BIGINT UNSIGNED NOT NULL PRIMARY KEY,
+  schema_version SMALLINT UNSIGNED NOT NULL,
+  actor_user_id VARCHAR(36) COLLATE utf8mb4_0900_bin NULL,
+  changed_at DATETIME(3) NOT NULL,
+  previous_limits_json JSON NULL,
+  new_limits_json JSON NOT NULL,
+  CONSTRAINT chk_runtime_history_version CHECK (schema_version > 0 AND revision > 0),
+  CONSTRAINT chk_runtime_history_shape CHECK (
+    JSON_TYPE(new_limits_json) = 'OBJECT'
+    AND (
+      (revision = 1 AND actor_user_id IS NULL AND previous_limits_json IS NULL)
+      OR
+      (revision > 1 AND actor_user_id IS NOT NULL AND previous_limits_json IS NOT NULL
+        AND JSON_TYPE(previous_limits_json) = 'OBJECT')
+    )
+  )
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+```
+
+Use the generated identity ID width for the audit actor and store it as an opaque historical value. There is no live identity FK, email, IP, credential or session ID in audit. This preserves provenance when identity rows change or are removed. Use the history primary key for keyset reads and retention. Keep the latest 1,000 records, measured by revision. Delete rows outside that window inside the successful write transaction. Bootstrap is pruned like any other record, and pagination reports the oldest retained revision. Audit entries are immutable until pruned. Authorization failures contribute only safe operational metrics/logs.
+
+Use a controlled additive migration through the existing migrator after approval. Freeze the validated v1 seed in that migration so changes to later defaults cannot rewrite past installs. Create tables before seeding. Insert singleton and bootstrap audit together at revision `1` using the same DB time and commit once. Validate the installed schema and seed on rehearsal. InnoDB DDL can commit independently of the migration's data writes. If DDL is partially applied, verify tables/checks and migration ledger before controlled forward repair. Never reseed over an existing active row, delete live audit on routine rollback or run migrations on service boot. A preceding application image can leave the additive tables in place. Use a compatible forward migration for later schema formats and reject unsupported records at read time. [MySQL atomic DDL](https://dev.mysql.com/doc/refman/8.4/en/atomic-ddl.html)
+
+## CFG-R04 · Service, cache and coherent quota admission
+
+Keep HTTP/auth at the application boundary, a product-configuration service in the backend and Kysely/MySQL persistence at the infrastructure boundary. Compose one service per API or worker process using the existing bounded pool. No additional DB pool or coordination service. The service exposes four responsibilities.
+
+| Responsibility | Proposed behavior |
+|---|---|
+| Read active projection | Validate active schema/revision and bounded JSON, return only the five typed limits and revision. Reject unavailable or invalid source once any advisory snapshot has expired. |
+| Update active limits | After operator and password admission, lock singleton by primary key with `FOR UPDATE`. Compare expected revision and validate the fully merged snapshot. A change consumes one revision, samples DB UTC time under lock, inserts the two audit snapshots, updates active, prunes history, then commits. Roll back the entire data transaction if any step fails. Reject overflow. Keep revision arithmetic exact with bigint or SQL, never JS floating point. |
+| Read history page | Enforce operator at the boundary and use a consistent bounded indexed read for retention floor plus at most 26 rows. Validate every projected record. History has no process cache. |
+| Resolve for quota admission | Inside the existing short consumer transaction, take any required identity/user-row locks first, then read singleton by PK with `FOR SHARE` before domain quota rows and document locks. Apply domain rules and persist the reservation or frozen snapshot as applicable. Admin updates serialize with this admission point. Release locks before I/O or PDF processing. |
+
+New quota checks require a valid DB read. Unavailable DB, lock timeout, absent singleton or invalid configuration aborts admission with safe `503 TEMPORARY_UNAVAILABLE`. JSON defaults seed a new DB and never substitute for missing DB state. Keep the same order for operator and consumer transactions: credential mutex and identity rows if required, then configuration, then existing domain locks in their approved order. A user row used for owner quota coordination belongs before the configuration lock. Keep network I/O outside the transaction and verify same-user update/admission races. Validate the singleton lock and rollback semantics with two independent connections. [MySQL locking reads](https://dev.mysql.com/doc/refman/8.4/en/innodb-locking-reads.html) · [Existing consistency contracts](database/CONSISTENCY_CONTRACTS.md)
+
+For advisory GET, cache at most one validated snapshot per process, with a proposed hard age of five seconds from the start of the DB read. Coalesce concurrent refreshes, use a monotonic expiry clock, rely on bounded query/pool waits, and revalidate on the first read after expiry. No background polling or stale-if-error extension. Update the writing process cache only after commit, and invalidate an overlapping refresh so an older in-flight result cannot replace a newer observed revision. Invalidate on uncertain commit and reread before serving another advisory response. Other processes observe committed state on refresh. API and worker consumers enforcing quotas always use transactional DB state or the immutable values already admitted for that work. Once the FE package needs guidance, reuse one scoped React Query read through the existing API layer; missing advisory data cannot authorize quota use.
+
+When document packages integrate, use the following admission rules. Consumer storage and transport contracts require review in their own packages.
+
+- First or new upload reserves bytes and a file slot under live limits and existing owner/document locks. The reservation stores the revision and applicable limits for the in-flight attempt. Accept bytes/page count against the pinned policy and recheck aggregate usage and reservation under lock before publishing. Expired reservations release capacity. A new reservation or a new attempt follows the current policy. Honor existing accepted files and normal read/removal after a decrease. Reject quota-increasing operations against current limits on an older draft that exceeds them. Revalidate against current limits at activation and provide safe validation feedback so the owner can remove surplus content. Treat duplication as a new admission.
+- Activation freezes the relevant product values and source config revision alongside the request's immutable signing snapshot. Recipient uploads, resume, signing and finalization use that snapshot and independent security/deployment safety bounds. Store the actual pinned values rather than looking them up in prunable history. Workers use the same immutable values on retry. Later reductions apply to new admissions and do not discard data, revoke links, shorten deadlines or change active request semantics.
+- Values are safe quotas even after a lower policy is approved. Streaming/parser/interoperability limits, authentication controls and operational capacity remain independent and fail safely.
+
+## CFG-R05 · Local verification and portability
+
+After the approved entry or explicitly approved isolated path, use the repository's loopback MySQL 8.4 Compose setup or an equivalent disposable MySQL 8.4 process. Point a separate synthetic test database at it and run controlled migrations using the pinned Node/pnpm dependencies. Run the existing engineering and identity suites alongside the configuration suite. Existing development/provider databases and their evidence remain undisturbed.
+
+| Verification | Required evidence |
+|---|---|
+| CFG-T01 · Contract and defaults | Independent OpenAPI validation, valid request/response fixtures, schema/ceiling/seed parity, exact approved bytes, rejection of wrong types, unknown keys, above-ceiling, cross-field and product-policy violations. Test malformed, oversized and chunked bodies, headers, query and method responses. |
+| CFG-T02 · Persistence and history | Fresh and existing disposable DB migration, seed replay/forward repair, UTC precision, strict JSON reading, retained audit after process restart, single/no-op version behavior, history limit and cursor boundaries, and existing schema smoke. |
+| CFG-T03 · Authorization | Account/guest/no-cookie/revoked/unverified/normal account/operator matrix. Invalid Origin or proof, wrong password, rate admission, owner binding/rebinding, no inactivity extension, no credentials/audit data in logs. Test multi-connection races for expiry/revocation/password change and ordinary document permissions. |
+| CFG-T04 · Transactions and cache | Two PATCH writers with the same revision, patch/admit race in both orderings, forced audit failure and uncertain commit, multi-process expiry, single-flight, refresh/update ordering, startup/restart corruption and DB outage. Show that stale cache never authorizes work. |
+| CFG-T05 · Future workflow integration | Aggregate quotas and concurrent reservations, one-over cases, retry/cleanup, older drafts and stale clients, signing marks and worker retry under frozen policy after a reduction. Verify F-03 and applicable PDF/mark security independently in their owning work packages. |
+| CFG-T06 · Regression and resources | Pinned preflight, standard CI, existing identity/graph/OpenAPI checks. Measure config cache, pool saturation, read/lock latency and API/worker RSS using synthetic traffic. Then measure the full Micro workload under MICRO-07 before release. F-01/F-02 retain separate acceptance evidence. |
+
+| Direction | This foundation and remaining package |
+|---|---|
+| MICRO-01 | Future FE document/signing slices use visible-page PDF.js rendering and bounded mark previews. Server validation remains authoritative. |
+| MICRO-02 | WP-0403 uploads/downloads use private staging, streaming and reservations with bounded bytes/time, cancellation, backpressure and cleanup. Later mark slice adds independent validated decoding. |
+| MICRO-03 | Document/mark/AI packages design and test shared admission of at most one expensive operation across API and worker. Bound queues, isolate processes, preserve other jobs and fence durable leases as applicable. |
+| MICRO-04 | Reuse existing pools, cache one projection per process and use indexed bounded reads. Tune pool/queue/MySQL memory through deployment configuration after actual measurement. |
+| MICRO-05 | Keep integration provider-neutral. Deployment uses prebuilt compatible images and existing Compose direction with persistent private storage and verified encrypted off-host backup/purge ledger. |
+| MICRO-06 | Keep infrastructure limits, security invariants and product quotas separate. Upgrades within verified safety bounds use configuration/redeployment or controlled data migration, with capacity testing before raising hard ceilings. |
+| MICRO-07 | On representative 1 GB, capture idle/peak RSS and host memory, CPU, swap, latency, queue age, disk and restarts during concurrent auth/upload/render/sign/finalize, complex fixtures, recovery and overload. Set measured acceptance thresholds before release. Require safe overload, no OOM/restarts and no integrity loss in the accepted workload. |
+
+The working scope is backend only. Any future UI follows the approved HTML. No platform admin role, dashboard, paid service or new runtime dependency is proposed.
+
+## Review evidence
+
+The independent pinned OpenAPI validator passed on the three-operation draft and the four existing inventories. Offline schema fixtures passed for seed and ceiling parity, invalid fields and numeric values, Unicode password payload boundaries, audit projections, and response header declarations. The graph and documentation checks passed.
+
+Disposable loopback MySQL Community Server 8.4.13 accepted both candidate tables. The SQL rehearsal verified seed/time parity and four constraint failures, observed blocking between the singleton shared and exclusive locks in both directions, verified matching active/audit values after commit, and confirmed rollback of an active-row change after audit rejection. A synthetic history exercised the 1,000-record window and exclusive cursor boundary. These are schema and database-engine checks. Application migrations, route authorization, service/cache behavior, identity acceptance and Micro capacity remain to be verified.
+
+## Owner approval checklist
+
+1. Review **DOC-029 v0.1 CFG-R01** and `runtime-limits.defaults.json`. Confirm the five unchanged seed values and proposed ceilings, with a separate product amendment required to make a different numeric policy effective.
+2. Review **CFG-R02** and **OpenAPI v0.1**. Confirm the three routes and their access, private operator binding/recovery, password plus CSRF on writes and exact request/response applicability.
+3. Review **CFG-R03**. Confirm both tables, atomic optimistic versions/audit and retention of 1,000 audit revisions.
+4. Review **CFG-R04**. Confirm the five-second advisory cache, MySQL-based admission, existing-draft treatment and pinned in-flight/signing policy.
+5. Review **CFG-R05** and explicitly choose **CR-003 v0.1 Option A** for isolated local execution or **Option B** for implementation after WP-0402 acceptance. The applicable gate record is reconciled on approval.
+
+<!-- mudra-graph
+[
+  {
+    "id": "DOC-029",
+    "type": "document",
+    "title": "Proposed runtime configuration foundation",
+    "edges": [
+      {"to": "CR-003", "type": "contains"},
+      {"to": "DOC-027", "type": "depends_on"},
+      {"to": "DOC-019", "type": "relates_to"},
+      {"to": "DOC-017", "type": "relates_to"},
+      {"to": "REQ-004", "type": "relates_to"},
+      {"to": "REQ-006", "type": "relates_to"},
+      {"to": "REQ-012", "type": "relates_to"},
+      {"to": "WP-0403", "type": "relates_to"}
+    ]
+  },
+  {
+    "id": "CR-003",
+    "type": "decision",
+    "title": "Proposed isolated configuration development sequence",
+    "anchor": "cr-003",
+    "edges": [
+      {"to": "WP-0402", "type": "relates_to"},
+      {"to": "WP-0403", "type": "relates_to"},
+      {"to": "DOC-028", "type": "relates_to"}
+    ]
+  }
+]
+-->

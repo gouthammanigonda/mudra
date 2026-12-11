@@ -19,7 +19,7 @@
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
 - Current global work package: WP-0402 — RA-01–04, RT-01, GA-01–04, PROFILE-01/02 and LINK-01A–05 integrated and verified in the isolated identity composition; F-01/F-02 open.
-- Next global: Integrate the CI-verified F-02 correction candidate after clean-tree verification; reconcile client parity and remaining live/deployed checks, then formal F-01/F-02 review before closing WP-0402. Owner stop point is WP-0402.
+- Next global: F-02 fixes and isolated Chromium checks integrated; recorded local live identity acceptance and private Nginx rehearsal complete. Hosted proxy/log evidence, client parity and formal F-01/F-02 review remain open. WP-0402 remains current; CR-003 Option A authorizes isolated configuration prototype only.
 - Current independent frontend: WP-0401 design-system engineering review complete; manual screen-reader checks deferred by owner on 2026-12-09 IST and remain unverified. WP-0402 API foundation integrated via PR #36; session provider and scoped cache lifecycle integrated via PR #40; current frontend batch is expiry and route guards, then UI-001. See the [accessibility follow-up](#test-001-accessibility-follow-up) and [API foundation checkpoint](#frontend-api-foundation-checkpoint).
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
@@ -964,3 +964,7 @@ The owner confirmed [live first-link cancellation](IDENTITY_TEST_MATRIX.md#live-
 
 ## Runtime product configuration planning checkpoint — 2026-12-11 IST
 Owner approved CFG-01–10 direction and requested its inclusion in documentation. [Scope, estimate, decisions and acceptance](../03-architecture/DEPLOYMENT_STRATEGY.md#runtime-product-limits). Planned WP-0403 first batch after WP-0402 acceptance; detailed contracts and exact Micro limits pending. No code, new endpoints, migrations, tests or hosting changes. WP-0402 remains the current stop point; no gate or release approval.
+
+## Runtime configuration foundation approval — 2026-12-11 IST
+Owner explicitly approved DOC-029 v0.1 CFG-R01–05 and CR-003 v0.1 Option A on 2026-12-11 IST (06:31:05 UTC, conversation), against exact proposal commit `b2753ee00a0fbfc7d0606d0903632e008a6f0d46`. Authorizes isolated local backend prototype with disposable MySQL and synthetic identities only. Executable changes must remain outside main and staging until WP-0402 acceptance and WP-0403 entry. AUTH-T20 hosted proxy/log evidence, F-01/F-02 and applicable F-03 remain binding. No public mount, paid provisioning, numeric product-limit changes or deployment approval.
+[DOC-029 v0.1](../03-architecture/RUNTIME_CONFIGURATION.md) · [CR-003](../03-architecture/RUNTIME_CONFIGURATION.md#cr-003). Planning feasibility evidence preserved; application implementation and verification pending. Main remains unchanged by isolated execution.
