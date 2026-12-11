@@ -186,6 +186,20 @@ jobs:
           DB_USER: mudra_test
           DB_PASSWORD: synthetic-test-only
         run: pnpm --filter @mudra/web exec playwright test --config playwright.identity.config.ts
+      - name: CR-003 isolated runtime configuration smoke
+        env:
+          MYSQL_PWD: synthetic-root-only
+          DB_HOST: 127.0.0.1
+          DB_PORT: ${{ job.services.mysql.ports[3306] }}
+          DB_NAME: mudra_cfg_test
+          DB_USER: mudra_test
+          DB_PASSWORD: synthetic-test-only
+        run: |
+          docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root <<'SQL'
+          CREATE DATABASE mudra_cfg_test;
+          GRANT ALL ON mudra_cfg_test.* TO 'mudra_test'@'%';
+          SQL
+          pnpm --filter @mudra/server exec node --import tsx tests/integration/runtime-configuration.smoke.ts
       - name: Independently validate API specifications
         run: |
           python3 -m venv /tmp/mudra-contracts
@@ -194,6 +208,7 @@ jobs:
           /tmp/mudra-contracts/bin/openapi-spec-validator docs/03-architecture/auth-recovery.openapi.json
           /tmp/mudra-contracts/bin/openapi-spec-validator docs/03-architecture/auth-core.openapi.json
           /tmp/mudra-contracts/bin/openapi-spec-validator docs/03-architecture/auth-google.openapi.json
+          /tmp/mudra-contracts/bin/openapi-spec-validator docs/03-architecture/runtime-configuration.openapi.yaml
       - run: python3 scripts/test_markdown_paths.py
       - run: python3 scripts/generate_graph.py --check
       - run: python3 scripts/test_graph.py
