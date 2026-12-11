@@ -38,7 +38,7 @@ Planning artifacts in this revision can be reviewed under either option. Oracle 
 | `maxRecipientsPerRequest` | 10, including the owner when participating | REQ-006 |
 | `maxUploadedMarkBytes` | 2,000,000 bytes | REQ-012 |
 
-[JSON defaults and hard ceilings](runtime-limits.defaults.json) · [Approved rules](../01-product/BUSINESS_RULES.md#runtime-product-limits-planning-amendment)
+[JSON defaults and hard ceilings](../../apps/server/src/domains/runtime-config/runtime-limits.v1.json) · [Approved rules](../01-product/BUSINESS_RULES.md#runtime-product-limits-planning-amendment)
 
 Use one Zod strict limits schema, a strict nonempty partial shape for PATCH and a strict bootstrap document with integer `schemaVersion` equal to 1. Accept positive integers up to each hard ceiling. Require the merged `maxPdfFilesPerRequest` to be at most `maxPdfPagesPerRequest`, since every accepted file has at least one page. Validate after merging in the transaction and after loading from MySQL. Reject missing full-snapshot keys, unknown keys, nulls, fractional numbers, unsafe ranges and unsupported schema versions. Keep ceiling metadata server-side.
 
@@ -52,7 +52,7 @@ The initial effective policy allows only the approved seed values. An in-range c
 | `PATCH /api/v1/admin/config/limits` | Verified bound operator with current account session, exact Origin, session-bound CSRF and current password proof | `200 {data:{revision,limits}}` after commit. A valid same-revision no-op returns the current snapshot without writing or refreshing revision. |
 | `GET /api/v1/admin/config/history` | Verified bound operator with current account session | `200 {data:[...],meta:{oldestRetainedRevision,nextBeforeRevision}}`. Optional exclusive `beforeRevision`, newest revision first, fixed 25 records. |
 
-[Proposed OpenAPI v0.1](runtime-configuration.openapi.yaml) · [API conventions](API_CONTRACTS.md) · [Identity controls](security/IDENTITY_AND_SESSIONS.md)
+[OpenAPI v0.1](runtime-configuration.openapi.yaml) · [API conventions](API_CONTRACTS.md) · [Identity controls](security/IDENTITY_AND_SESSIONS.md)
 
 The PATCH request has exactly `expectedRevision`, `currentPassword` and `changes`. Revision fields and the cursor are canonical decimal strings in the unsigned 64-bit positive range. A stale expected revision returns `409 REVISION_CONFLICT` with `currentRevision` to an authorized operator, including for a stale no-op. A lost response is reconciled by reading the current limits or history under current permissions before deciding to submit again. The history DTO contains `revision`, `actorUserId` (null for bootstrap), `changedAt` (UTC milliseconds), `previousLimits` (null for bootstrap) and `newLimits`. The exclusive cursor is derived from the last emitted revision when an extra row exists. A cursor at or below the retention floor returns an empty page with the current floor and null next cursor. Read floor and page from the same DB snapshot. No total-count query.
 
@@ -154,9 +154,17 @@ The independent pinned OpenAPI validator passed on the three-operation draft and
 
 Disposable loopback MySQL Community Server 8.4.13 accepted both candidate tables. The SQL rehearsal verified seed/time parity and four constraint failures, observed blocking between the singleton shared and exclusive locks in both directions, verified matching active/audit values after commit, and confirmed rollback of an active-row change after audit rejection. A synthetic history exercised the 1,000-record window and exclusive cursor boundary. These are schema and database-engine checks. Application migrations, route authorization, service/cache behavior, identity acceptance and Micro capacity remain to be verified.
 
+## Isolated implementation checkpoint
+
+The prototype selects a separate additive migration provider. The existing migration CLI and production route composition retain their original entry points. The v1 seed JSON lives with the configuration domain and is emitted by the server build. The default service policy accepts the five approved values. Only synthetic tests inject a policy that allows a revision to change the values.
+
+The service uses the existing pool with a single advisory refresh and at most one in-flight history read. Advisory and history reads have a two-second response budget. The advisory expiry stays at five seconds from the start of the database read. The prototype enforces the four-kilobyte body cap and a three-second body read budget in the in-process boundary. A future deployed adapter must independently preserve those limits and reject duplicate or malformed raw headers before forwarding normalized requests.
+
+Disposable MySQL 8.4.13 passed the migration and pinned Better Auth smoke. Evidence includes seed and repeat migration checks, principal and proof denial, shared credential-check admission, competing PATCH requests, no-op revisions, rollback and session-deadline rechecks, exact unsigned 64-bit revisions, bounded keyset history, cache expiry, and fresh database reads for authoritative admission. Production mount, deployed transport evidence, full feature-consumer checks and Micro capacity remain separate acceptance work.
+
 ## Owner approval checklist
 
-1. Review **DOC-029 v0.1 CFG-R01** and `runtime-limits.defaults.json`. Confirm the five unchanged seed values and proposed ceilings, with a separate product amendment required to make a different numeric policy effective.
+1. Review **DOC-029 v0.1 CFG-R01** and `runtime-limits.v1.json`. Confirm the five unchanged seed values and proposed ceilings, with a separate product amendment required to make a different numeric policy effective.
 2. Review **CFG-R02** and **OpenAPI v0.1**. Confirm the three routes and their access, private operator binding/recovery, password plus CSRF on writes and exact request/response applicability.
 3. Review **CFG-R03**. Confirm both tables, atomic optimistic versions/audit and retention of 1,000 audit revisions.
 4. Review **CFG-R04**. Confirm the five-second advisory cache, MySQL-based admission, existing-draft treatment and pinned in-flight/signing policy.
