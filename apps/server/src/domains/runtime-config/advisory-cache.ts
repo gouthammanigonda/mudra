@@ -10,6 +10,7 @@ type Refresh = { generation: number; promise: Promise<CacheEntry> };
 export function createAdvisoryCache(
   readActive: () => Promise<unknown>,
   now: () => number = () => performance.now(),
+  decodeSnapshot: (value: unknown) => Snapshot = parseSnapshot,
 ) {
   let entry: CacheEntry | undefined;
   let refresh: Refresh | undefined;
@@ -32,7 +33,7 @@ export function createAdvisoryCache(
     const promise = Promise.resolve()
       .then(readActive)
       .then((value) => {
-        const candidate = { snapshot: parseSnapshot(value), startedAt };
+        const candidate = { snapshot: decodeSnapshot(value), startedAt };
         if (!fresh(candidate)) throw new Error('Configuration snapshot expired');
         if (observedGeneration === generation) entry = candidate;
         return candidate;

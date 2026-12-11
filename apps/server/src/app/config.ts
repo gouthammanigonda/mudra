@@ -7,7 +7,10 @@ const schema = z.object({
   DB_NAME: z.string().min(1),
   DB_USER: z.string().min(1),
   DB_PASSWORD: z.string().min(1),
-  MUDRA_CONFIG_OWNER_USER_ID: z.string().regex(/^[A-Za-z0-9_-]{1,36}$/).optional(),
+  MUDRA_CONFIG_OWNER_USER_ID: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{1,36}$/)
+    .optional(),
 });
 export type Config = z.infer<typeof schema>;
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
