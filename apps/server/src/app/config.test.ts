@@ -76,7 +76,7 @@ test('missing or invalid CA fails closed before opening the pool', () => {
 
 test('pool validation also rejects a direct non-loopback config without TLS', () => {
   const config = loadConfig(local);
-  expect(() =>
-    databasePoolOptions({ ...config, DB_HOST: 'mudra-db.internal' }),
-  ).toThrow('Database TLS configuration required');
+  expect(() => databasePoolOptions({ ...config, DB_HOST: 'mudra-db.internal' })).toThrow(
+    'Database TLS configuration required',
+  );
 });

@@ -54,4 +54,6 @@ const insecure = loadConfig({
 await assert.rejects(withDatabase(insecure, checkDatabase), {
   code: 'ER_SECURE_TRANSPORT_REQUIRED',
 });
-console.log('Database TLS smoke: valid identity, nonempty cipher, wrong CA, wrong hostname and plaintext rejection passed');
+console.log(
+  'Database TLS smoke: valid identity, nonempty cipher, wrong CA, wrong hostname and plaintext rejection passed',
+);
