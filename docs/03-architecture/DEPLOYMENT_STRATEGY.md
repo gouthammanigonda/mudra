@@ -39,6 +39,8 @@ Owner approved the centralized limits direction (CFG-01–10, conversation, 2026
 - CFG-08: transactional version check, persistent change audit (actor, timestamp, previous/new allowed values), bounded history and atomic activation; prevent lost updates. Preserve admitted signing workflows and existing documents when reducing limits; define revision policy and race handling before implementation.
 - CFG-09/10: dashboard deferred; no new visual design, login, role-management UI or public editing. Infrastructure settings (worker concurrency, memory, DB pools) and security controls/secrets remain deployment-controlled, not generic runtime API settings. No paid provisioning.
 
+Detailed candidate for review: [DOC-029 v0.1](RUNTIME_CONFIGURATION.md), including the proposed [CR-003 sequencing amendment](RUNTIME_CONFIGURATION.md#cr-003). The WP-0403 entry and current identity acceptance requirements remain in effect.
+
 Acceptance before enabling: reviewed schema/migration and OpenAPI/authorization contract; exact default and ceiling approval; unit and real MySQL tests for persistence, validation, concurrent revisions, atomic audit and restart; deny ordinary/guest/unauthenticated callers, CSRF and privilege escalation tests; FE/BE/worker consistency and stale-client tests; quota boundary and concurrent reservation tests; existing workflow preservation; measured Micro resource impact and standard repository preflight/CI. Existing F-01/F-02/F-03 and release requirements unchanged. No implementation, endpoint, table or test completion claimed.
 
 
@@ -64,6 +66,10 @@ Apply within existing work packages: WP-0403 upload/config/rendering, WP-0404 ed
     "type": "document",
     "title": "Zero-cost deployment strategy",
     "edges": [
+      {
+        "to": "DOC-029",
+        "type": "contains"
+      },
       {
         "to": "DOC-026",
         "type": "depends_on"

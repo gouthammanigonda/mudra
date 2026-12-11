@@ -964,3 +964,6 @@ The owner confirmed [live first-link cancellation](IDENTITY_TEST_MATRIX.md#live-
 
 ## Runtime product configuration planning checkpoint — 2026-12-11 IST
 Owner approved CFG-01–10 direction and requested its inclusion in documentation. [Scope, estimate, decisions and acceptance](../03-architecture/DEPLOYMENT_STRATEGY.md#runtime-product-limits). Planned WP-0403 first batch after WP-0402 acceptance; detailed contracts and exact Micro limits pending. No code, new endpoints, migrations, tests or hosting changes. WP-0402 remains the current stop point; no gate or release approval.
+
+## Runtime configuration foundation review — 2026-12-11 IST
+[DOC-029 v0.1](../03-architecture/RUNTIME_CONFIGURATION.md) proposes CFG-R01–05 for exact limits, HTTP and authorization, MySQL persistence and audit, cache/admission semantics and local verification. [CR-003 v0.1](../03-architecture/RUNTIME_CONFIGURATION.md#cr-003) proposes an optional isolated local prototype while WP-0402 remains open. Both require explicit owner review. Oracle Cloud provisioning is independent of local development. PHASE-004 and conditional G3 remain in effect. AUTH-T20 staging proxy and deployed log evidence remain outstanding under F-01/F-02. WP-0403 entry and public mounting remain governed by the approved acceptance conditions.

@@ -32,6 +32,7 @@
 | DOC-026 | [Testing strategy](03-architecture/TEST_STRATEGY.md) | Accepted direction — delegated |
 | DOC-027 | [Zero-cost deployment strategy](03-architecture/DEPLOYMENT_STRATEGY.md) | v0.2 G3-02 owner-approved conditional direction |
 | DOC-028 | [G3 readiness register](03-architecture/ARCHITECTURE_READINESS.md) | v0.4 G3 conditionally approved |
+| DOC-029 | [Runtime configuration foundation](03-architecture/RUNTIME_CONFIGURATION.md) | Proposed v0.1 · CFG-R01–05 and CR-003 review pending |
 | ADR-094–098 | [Deployment decisions](03-architecture/decisions/ADR-094-098-deployment.md) | Budget approved; conditional direction |
 | ADR-089–093 | [Security reconciliation decisions](03-architecture/decisions/ADR-089-093-security-reconciliation.md) | Accepted — delegated |
 | ADR-084–088 | [Threat model decisions](03-architecture/decisions/ADR-084-088-threat-model.md) | Approved |
