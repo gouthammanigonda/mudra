@@ -29,6 +29,10 @@ Backup, purge recovery and rollback. See DOC-027 for alternatives, trade-offs an
 
 G3-02, owner-approved 2026-12-06 IST: ADR-095/096/098 conditional direction refined by [DOC-027 v0.2](../DEPLOYMENT_STRATEGY.md#g3-02). Oracle Always Free, DuckDNS/ACME, Brevo evaluation, independent recovery and zero-cost checks. No provider switch or deployment approved.
 
+
+### ADR-095/097 supplement — CFG-01–10 (owner-approved direction, 2026-12-11 IST)
+[Runtime product configuration direction](../DEPLOYMENT_STRATEGY.md#runtime-product-limits): persistent runtime product quotas, default JSON, scoped operator APIs, versioned audit and bounded caching; detailed contracts and safety ceilings pending. Existing deployment and recovery decisions unchanged.
+
 <!-- mudra-graph
 [
   {

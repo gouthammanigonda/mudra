@@ -114,6 +114,10 @@ See [Project status](PROJECT_STATUS.md) for the current execution state and appr
 ## Validation and limitations
 Graph includes roadmap, requirements, design and architecture records; implementation tasks and tests are added as documented. DOC-003 v0.2 defines generation. Validate IDs, edge endpoints, unique containment parents and acyclic dependencies. Paths refer to the initialized repository layout. The bootstrap baseline was verified; subsequent changes require validation. Roadmap v0.1 is approved; detailed feature scope remains unapproved.
 
+
+### WP-0403 entry batch — runtime product configuration
+Owner-approved direction, 2026-12-11 IST: after WP-0402 acceptance, establish [CFG-01–10](../03-architecture/DEPLOYMENT_STRATEGY.md#runtime-product-limits) before implementing quota-consuming document features. Estimate 6–9.25 engineering hours; no dashboard or new FE design. Review exact limits, API, schema and authorization contracts before implementation. Existing package dependencies and gates unchanged.
+
 <!-- mudra-graph
 [
   {
