@@ -101,3 +101,6 @@ G3-02, owner-approved 2026-12-06 IST: ADR-095/096/098 conditional direction refi
   }
 ]
 -->
+
+### ADR-095/097/098 supplement — approved DB-TLS-01–06 (2026-12-11 IST)
+[DOC-027 staging integration supplement v0.1](../DEPLOYMENT_STRATEGY.md#db-tls-batch), owner approval at checkpoint 2f06cdb. Verified private TLS, separate accounts, managed-version compatibility candidate, bounded resource/log/recovery preparation. No public release approval, security waiver, baseline upgrade or work-package transition.
