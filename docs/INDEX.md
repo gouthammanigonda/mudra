@@ -93,3 +93,5 @@ Owner approval — 2026-12-10 IST (2026-12-09 20:10:14 UTC). The product owner e
 [Hosted infrastructure feasibility checkpoint — 2026-12-11 IST](04-planning/PROJECT_STATUS.md#hosted-infrastructure-feasibility-checkpoint--2026-12-11-ist) · [DOC-027 hosted feasibility supplement](03-architecture/DEPLOYMENT_STRATEGY.md#hosted-feasibility-2026-12-11) — owner-reported secure managed database connection; proposed application TLS batch; no deployment or gate closure.
 
 [Approved DB-TLS-01–06 staging integration supplement v0.1](03-architecture/DEPLOYMENT_STRATEGY.md#db-tls-batch) — 2026-12-11 IST, owner approved staging TLS and resilience preparation; implementation/acceptance pending.
+
+[WP-0402 hosted TLS integration and execution checklist](03-architecture/DEPLOYMENT_STRATEGY.md#hosted-tls-execution) — PR #49 integrated; synthetic MySQL verification passed, hosted compatibility and acceptance pending.
