@@ -38,7 +38,7 @@ Planning artifacts in this revision can be reviewed under either option. Oracle 
 | `maxRecipientsPerRequest` | 10, including the owner when participating | REQ-006 |
 | `maxUploadedMarkBytes` | 2,000,000 bytes | REQ-012 |
 
-[JSON defaults and hard ceilings](runtime-limits.defaults.json) · [Approved rules](../01-product/BUSINESS_RULES.md#runtime-product-limits-planning-amendment)
+[JSON defaults and hard ceilings](../../apps/server/src/domains/runtime-config/runtime-limits.defaults.json) · [Approved rules](../01-product/BUSINESS_RULES.md#runtime-product-limits-planning-amendment)
 
 Use one Zod strict limits schema, a strict nonempty partial shape for PATCH and a strict bootstrap document with integer `schemaVersion` equal to 1. Accept positive integers up to each hard ceiling. Require the merged `maxPdfFilesPerRequest` to be at most `maxPdfPagesPerRequest`, since every accepted file has at least one page. Validate after merging in the transaction and after loading from MySQL. Reject missing full-snapshot keys, unknown keys, nulls, fractional numbers, unsafe ranges and unsupported schema versions. Keep ceiling metadata server-side.
 
@@ -156,7 +156,7 @@ Disposable loopback MySQL Community Server 8.4.13 accepted both candidate tables
 
 ## Owner approval checklist
 
-1. Review **DOC-029 v0.1 CFG-R01** and `runtime-limits.defaults.json`. Confirm the five unchanged seed values and proposed ceilings, with a separate product amendment required to make a different numeric policy effective.
+1. Review **DOC-029 v0.1 CFG-R01** and the runtime JSON defaults file. Confirm the five unchanged seed values and proposed ceilings, with a separate product amendment required to make a different numeric policy effective.
 2. Review **CFG-R02** and **OpenAPI v0.1**. Confirm the three routes and their access, private operator binding/recovery, password plus CSRF on writes and exact request/response applicability.
 3. Review **CFG-R03**. Confirm both tables, atomic optimistic versions/audit and retention of 1,000 audit revisions.
 4. Review **CFG-R04**. Confirm the five-second advisory cache, MySQL-based admission, existing-draft treatment and pinned in-flight/signing policy.
