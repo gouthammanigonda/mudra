@@ -213,6 +213,10 @@ Batch 01 approved; account link reissue mechanics, retention and lifecycle bound
 <a id="cr-001"></a>
 Owner explicitly approved Option B, DOC-008 v0.12 and DOC-009 v0.3, against 70a59174b9876aa0d8cb43deae93da6bed04c3fc, 2026-12-06 08:59:24 UTC. Supersedes only REQ-007/009 overlap send block; REQ-019 deterministic rendering obligation clarified, not permission to hide values. Keep warnings in editor and review, allow sending and self-only activation, independent field access, no out-of-bounds or authorization relaxation. REQ-008 AI candidate overlap rejection unchanged. Exact stable render order to be reconciled with existing finalizer contract before implementation; no schema change authorized or required by this amendment. Other rules and gates remain approved.
 
+
+## Runtime product limits planning amendment — 2026-12-11 IST
+Owner-approved [CFG-01–10 direction](../03-architecture/DEPLOYMENT_STRATEGY.md#runtime-product-limits): central runtime configuration for applicable product quotas, with narrowly scoped project-owner-only modification and no public administration UI. Exact Micro limits and changes to REQ-004 and related numeric rules require separate approval; existing approved values and document ownership permissions remain effective.
+
 <!-- mudra-graph
 [
   {

@@ -13,6 +13,8 @@
     "vitest.config.ts",
     "playwright.config.ts",
     ".storybook",
-    "tests/browser"
+    "tests/browser",
+    "playwright.identity.config.ts",
+    "tests/identity-browser"
   ]
 }

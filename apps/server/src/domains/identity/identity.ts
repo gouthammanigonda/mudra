@@ -2,6 +2,7 @@ import { betterAuth } from 'better-auth';
 import { APIError, createAuthEndpoint, sessionMiddleware } from 'better-auth/api';
 import { setSessionCookie } from 'better-auth/cookies';
 import { z } from 'zod';
+import { libraryPasswordLimits } from './password-policy.js';
 import type { Pool } from 'mysql2/promise';
 import type { Kysely } from 'kysely';
 import { googleProvider, type GoogleCredentials } from './google-provider.js';
@@ -138,8 +139,7 @@ export function createIdentity(config: IdentityConfig, callbackScope?: GoogleCal
     },
     emailAndPassword: {
       enabled: true,
-      minPasswordLength: 12,
-      maxPasswordLength: 128,
+      ...libraryPasswordLimits,
     },
     session: {
       expiresIn: 7 * 24 * 60 * 60,

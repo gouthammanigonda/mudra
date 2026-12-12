@@ -54,6 +54,10 @@ Owner approved AUTHZ-01–06 without changes at `b1858ecb0a02758e824cfc5e42befa5
 ## Current reconciliation
 [DOC-025](SECURITY_CONSOLIDATION.md) and ADR-089–093 govern current delegated security contracts, including 27 tables and 46 operations. Prior provisional implementation details remain conditional; no runtime verification.
 
+
+## Narrow project-operator exception — CFG-07 (2026-12-11 IST)
+Owner-approved direction: [CFG-01–10](../DEPLOYMENT_STRATEGY.md#runtime-product-limits) permits only the project owner to update global product limits and read their administrative history, subject to detailed authorization contract approval and tests. This is not general platform administration and grants no document access or cross-account privileges. Existing document actor policy remains unchanged. No endpoint enabled.
+
 <!-- mudra-graph
 [
   {

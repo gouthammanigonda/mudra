@@ -181,6 +181,10 @@ Owner approved BE-01–07 without changes, exact v0.1 at `f584daa27de92746f58dca
 ## CR-001 — Owner-approved overlap amendment (2026-12-06 IST)
 Do not reject otherwise-valid activation for manual overlap; preserve authorization, frozen revisions, required marks and bounds. Finalizer renders every submitted value in stable order from immutable configuration, independent of submission or retry order; verify representative overlaps and unchanged original pages before publication.
 
+
+## Delegated Micro backend resource supplement — 2026-12-11 IST
+[Micro resource and portability direction](DEPLOYMENT_STRATEGY.md#micro-resource-portability) (MICRO-02–07): bounded streams and staging, shared admission for one expensive operation initially, isolated parsing/finalization, bounded DB pools and memory, portable deployment profiles and measured resource acceptance. Engineering lead may resolve routine resource tuning within approved contracts. Preserve security, durability, job fencing, authorization and data integrity. Exact thresholds and implementation evidence pending; no scope or schema changes implied.
+
 <!-- mudra-graph
 [
   {

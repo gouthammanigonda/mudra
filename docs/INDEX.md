@@ -83,3 +83,15 @@ Core authentication HTTP contract v0.1 CORE-01–03 explicitly approved by produ
 [Controlled Google authentication OpenAPI v0.1](03-architecture/auth-google.openapi.json) — GA-01–05 sign-in contract, validated in CI #232. [WP-0402 checkpoint and remaining decisions](04-planning/PROJECT_STATUS.md#wp-0402-google-http-checkpoint).
 
 [Approved Profile API v0.1](03-architecture/API_CONTRACTS.md#approved-profile-api-v01--profile-0102) · [Approved explicit Google linking backend contract](04-planning/PROJECT_STATUS.md#wp-0402-google-link-contract-v01) — integrated and verified in isolated MySQL CI. Live acceptance remains open.
+
+Owner approval — 2026-12-10 IST (2026-12-09 20:10:14 UTC). The product owner explicitly approved F-02 resolution v0.1 at `219803d8a9ef333512a8b2756a1bff28c1b00203`: F02-A02-P1 Option A, conditional on pinned Better Auth compatibility verification, and F02-A03-P1 safe unexpected logout error mapping. Preserve 12–128 Unicode code points for new credentials and 1–128 for current proof; no application normalization/trimming, no custom hash, no schema/dependency or raw route change. The conditional candidate uses shared Zod schemas and a library-internal 256 UTF-16 unit ceiling; not accepted until real pinned library/MySQL end-to-end and standard CI pass. Unexpected upstream logout errors after valid admission map to 503 TEMPORARY_UNAVAILABLE, except recognized 429; no cookie or claim of revocation. Public auth mount and F-01/F-02 acceptance remain gated. [Approved decision and evidence](04-planning/PROJECT_STATUS.md#f02-resolution-v01).
+
+[Owner-approved CFG-01–10 runtime product configuration direction](03-architecture/DEPLOYMENT_STRATEGY.md#runtime-product-limits) — 2026-12-11 IST; WP-0403 entry batch, exact contracts/limits pending; no implementation or dashboard.
+
+[Micro resource and portability direction](03-architecture/DEPLOYMENT_STRATEGY.md#micro-resource-portability) — MICRO-01–07, owner-approved FE, delegated BE resource tuning, 2026-12-11 IST; implementation and host acceptance pending.
+
+[Hosted infrastructure feasibility checkpoint — 2026-12-11 IST](04-planning/PROJECT_STATUS.md#hosted-infrastructure-feasibility-checkpoint--2026-12-11-ist) · [DOC-027 hosted feasibility supplement](03-architecture/DEPLOYMENT_STRATEGY.md#hosted-feasibility-2026-12-11) — owner-reported secure managed database connection; proposed application TLS batch; no deployment or gate closure.
+
+[Approved DB-TLS-01–06 staging integration supplement v0.1](03-architecture/DEPLOYMENT_STRATEGY.md#db-tls-batch) — 2026-12-11 IST, owner approved staging TLS and resilience preparation; implementation/acceptance pending.
+
+[WP-0402 hosted TLS integration and execution checklist](03-architecture/DEPLOYMENT_STRATEGY.md#hosted-tls-execution) — PR #49 integrated; synthetic MySQL verification passed, hosted compatibility and acceptance pending.

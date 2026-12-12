@@ -29,6 +29,14 @@ Backup, purge recovery and rollback. See DOC-027 for alternatives, trade-offs an
 
 G3-02, owner-approved 2026-12-06 IST: ADR-095/096/098 conditional direction refined by [DOC-027 v0.2](../DEPLOYMENT_STRATEGY.md#g3-02). Oracle Always Free, DuckDNS/ACME, Brevo evaluation, independent recovery and zero-cost checks. No provider switch or deployment approved.
 
+
+### ADR-095/097 supplement — CFG-01–10 (owner-approved direction, 2026-12-11 IST)
+[Runtime product configuration direction](../DEPLOYMENT_STRATEGY.md#runtime-product-limits): persistent runtime product quotas, default JSON, scoped operator APIs, versioned audit and bounded caching; detailed contracts and safety ceilings pending. Existing deployment and recovery decisions unchanged.
+
+
+### ADR-095/097/098 supplement — MICRO-01–07 (2026-12-11 IST)
+[Micro resource and portability direction](../DEPLOYMENT_STRATEGY.md#micro-resource-portability): owner-approved FE direction, delegated BE resource tuning, prebuilt images, replaceable compute and measured capacity/recovery. No provider or release approval, no weakened security or numeric product-limit amendment.
+
 <!-- mudra-graph
 [
   {
@@ -93,3 +101,6 @@ G3-02, owner-approved 2026-12-06 IST: ADR-095/096/098 conditional direction refi
   }
 ]
 -->
+
+### ADR-095/097/098 supplement — approved DB-TLS-01–06 (2026-12-11 IST)
+[DOC-027 staging integration supplement v0.1](../DEPLOYMENT_STRATEGY.md#db-tls-batch), owner approval at checkpoint 2f06cdb. Verified private TLS, separate accounts, managed-version compatibility candidate, bounded resource/log/recovery preparation. No public release approval, security waiver, baseline upgrade or work-package transition.
