@@ -92,6 +92,12 @@ Back-end Google linking, expiry and replay regressions and the previous Oracle i
 
 **PASS, owner verified.** The [owner's recorded read-only verdict](https://github.com/gouthammanigonda/mudra/pull/53#issuecomment-7660933891) is `STAGING_MIGRATOR_TLS_PASS` for the existing staging migrator account through the authorized CA- and hostname-verified TLS tunnel. The check confirmed principal, negotiated TLS and the SSL account requirement. No repeated staging probe is needed.
 
+## Owner live-client and accessibility disposition — 2026-12-13 IST
+
+On candidate `bea15b016def33365a5dec02b67fbd2f9f7b1b66`, retain the [owner live React report](https://github.com/gouthammanigonda/mudra/pull/53#issuecomment-7661809100). The owner subsequently explicitly reported that VoiceOver is working (2026-12-12 23:22:43 UTC), superseding the earlier [ambiguous accessibility failure report](https://github.com/gouthammanigonda/mudra/pull/53#issuecomment-7661855475). Record native VoiceOver as **owner-reported working**, not independently executed or detailed per-screen acceptance evidence. The owner reports the live flows working and requests immediate public FE/BE deployment. Do not repeat successful journeys simply to collect redundant evidence; retain the outstanding individual assertions and provider cancellation limitation from the earlier report, and reconcile against existing tests. Browser/AT version and individual spoken-output observations were not supplied.
+
+The owner authorizes prioritizing an authentication-only public preview deployment. This request does not establish that effective production ingress/logging, public provider configuration, deployment-specific safety prerequisites or F-01/F-02 acceptance have been verified. The private runner remains a test fixture, not a production entrypoint. Prepare a narrowly scoped same-origin preview release with real production configuration and existing zero-cost constraints; preserve the approved gates, document any required sequencing amendment and obtain the applicable exact-revision closure/release disposition before public activation. No deployment performed by this documentation change.
+
 ## Exact-revision approval checklist
 
 | Item | Disposition |
