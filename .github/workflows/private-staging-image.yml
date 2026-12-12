@@ -100,6 +100,7 @@ jobs:
           grep -F '"applied":0' "$fixture/repeat.log"
           fixture_account mudra_host_identity_app synthetic-runtime-only
           hosted "$preflight" runtime
+          hosted dist/hosted-identity/tests/integration/google-start-rate.smoke.js
           for suite in recovery-lock-loss identity-unicode google-claims-feasibility; do
             # Compatibility assertions run at fixture speed. The helper
             # still validates hosted database transport as production.
