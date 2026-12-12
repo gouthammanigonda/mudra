@@ -9,28 +9,15 @@ import express from 'express';
 import { createPool as createLockPool } from 'mysql2';
 import { createPool } from 'mysql2/promise';
 import { createApp } from '../../src/app/createApp.js';
-import { loadConfig } from '../../src/app/config.js';
+import { identityFixturePoolOptions } from './identity-fixture-database.js';
 import { createIdentityComposition } from '../../src/domains/identity/identity-composition.js';
-
-const config = loadConfig();
-assert.equal(process.env.CI, 'true');
-assert.equal(config.DB_NAME, 'mudra_test');
-assert.equal(config.DB_HOST, '127.0.0.1');
 
 const origin = 'https://127.0.0.1:3443';
 const clientId = 'synthetic-browser.apps.googleusercontent.com';
 const ownerEmail = 'browser-owner@example.invalid';
 const googleEmail = 'browser-google@example.invalid';
 const restrictedEmail = 'browser-restricted@example.invalid';
-const options = {
-  host: config.DB_HOST,
-  port: config.DB_PORT,
-  user: config.DB_USER,
-  password: config.DB_PASSWORD,
-  database: config.DB_NAME,
-  timezone: 'Z',
-  connectionLimit: 6,
-};
+const options = identityFixturePoolOptions();
 const database = createPool(options);
 const locks = createLockPool(options);
 const mailbox = new Map<string, string>();
@@ -147,41 +134,45 @@ app.use(
   }, identity.router),
 );
 
-// A disposable certificate is used only by the isolated browser test.
-const temporary = mkdtempSync(join(tmpdir(), 'mudra-identity-browser-'));
-let cert: Buffer;
-let key: Buffer;
-try {
-  const certPath = join(temporary, 'cert.pem');
-  const keyPath = join(temporary, 'key.pem');
-  execFileSync(
-    'openssl',
-    [
-      'req',
-      '-x509',
-      '-newkey',
-      'rsa:2048',
-      '-nodes',
-      '-days',
-      '1',
-      '-subj',
-      '/CN=127.0.0.1',
-      '-addext',
-      'subjectAltName=IP:127.0.0.1',
-      '-keyout',
-      keyPath,
-      '-out',
-      certPath,
-    ],
-    { stdio: 'ignore' },
-  );
-  cert = readFileSync(certPath);
-  key = readFileSync(keyPath);
-} finally {
-  rmSync(temporary, { recursive: true, force: true });
+const hosted = process.env.MUDRA_HOSTED_IDENTITY_FIXTURE === '1';
+const server = hosted ? app.listen(3444, '127.0.0.1') : listenDirectly();
+
+function listenDirectly() {
+  // A disposable certificate is used only by the isolated browser test.
+  const temporary = mkdtempSync(join(tmpdir(), 'mudra-identity-browser-'));
+  let cert: Buffer;
+  let key: Buffer;
+  try {
+    const certPath = join(temporary, 'cert.pem');
+    const keyPath = join(temporary, 'key.pem');
+    execFileSync(
+      'openssl',
+      [
+        'req',
+        '-x509',
+        '-newkey',
+        'rsa:2048',
+        '-nodes',
+        '-days',
+        '1',
+        '-subj',
+        '/CN=127.0.0.1',
+        '-addext',
+        'subjectAltName=IP:127.0.0.1',
+        '-keyout',
+        keyPath,
+        '-out',
+        certPath,
+      ],
+      { stdio: 'ignore' },
+    );
+    cert = readFileSync(certPath);
+    key = readFileSync(keyPath);
+  } finally {
+    rmSync(temporary, { recursive: true, force: true });
+  }
+  return createServer({ cert, key }, app).listen(3443, '127.0.0.1');
 }
-const server = createServer({ cert, key }, app);
-server.listen(3443, '127.0.0.1');
 let stopping = false;
 async function stop() {
   if (stopping) return;

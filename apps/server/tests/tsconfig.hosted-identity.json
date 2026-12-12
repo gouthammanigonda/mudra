@@ -1,0 +1,15 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": "..",
+    "outDir": "../dist/hosted-identity"
+  },
+  "include": [
+    "integration/hosted-identity-preflight.ts",
+    "integration/google-claims-feasibility.smoke.ts",
+    "integration/identity-unicode.smoke.ts",
+    "integration/recovery-lock-loss.smoke.ts",
+    "integration/identity-browser-fixture.ts"
+  ]
+}

@@ -15,3 +15,12 @@
 !packages/
 !packages/*/
 !packages/*/package.json
+!apps/server/tests/
+!apps/server/tests/tsconfig.hosted-identity.json
+!apps/server/tests/integration/
+!apps/server/tests/integration/hosted-identity-preflight.ts
+!apps/server/tests/integration/identity-fixture-database.ts
+!apps/server/tests/integration/identity-browser-fixture.ts
+!apps/server/tests/integration/identity-unicode.smoke.ts
+!apps/server/tests/integration/google-claims-feasibility.smoke.ts
+!apps/server/tests/integration/recovery-lock-loss.smoke.ts

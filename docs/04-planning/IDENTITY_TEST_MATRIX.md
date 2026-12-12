@@ -258,3 +258,30 @@ This is owner-reported evidence from the local HTTPS runner. The exact checkout 
 [GitHub Actions](https://github.com/gouthammanigonda/mudra/actions/runs/48426582315) passed on `9f0eaaab56ebb1ca1b7b93614c5efb7abe495380` from `0430147787bd18f0a42396378873628245734548`. The fixture ran the controlled identity router and disposable MySQL behind Nginx 1.24.0 on the private runner. The proxy presented a disposable HTTPS certificate that the health probe explicitly trusted. The existing Chromium identity suite passed through the proxy, including the controlled callback redirects, secure session cookies, profile CSRF, origin enforcement and recovery. Google and email responses used synthetic fixtures.
 
 The captured rehearsal proxy access rows contained method, path and HTTP status only. The check confirmed the expected identity routes were present and sample query, cookie and CSRF-header values were absent from the captured proxy logs. The published GitHub deployments are for Pages. The deployed backend proxy configuration, its trusted peer handling and the hosted application and proxy logs remain unverified. AUTH-T20 and F-01/F-02 remain open pending that evidence.
+
+## WP-0402 hosted identity closeout — 2026-12-12 IST
+
+Source baseline: main `29b924cd69412223903b4a1e9ef0ceb38ef70a10`. [Private fixture and evidence procedure](../../deploy/staging/HOSTED_IDENTITY.md). Review the exact tested candidate and retain only pass/fail, versions, redacted TLS/grant outcomes, proxy and resource observations.
+
+| Requirement | Evidence available | Evidence still required |
+| --- | --- | --- |
+| DB-TLS-04 | Main records the hosted runtime account's `REQUIRE SSL`, TLS 1.3 and certificate/hostname checks. The disposable MySQL 8.4.9 fixture proves account-level plaintext denial with global secure transport off. TLS succeeded for the same zero-grant account before and after the denial. | Run the same disposable probe on managed MySQL. Privately verify the current staging migration account's TLS policy. |
+| DB-TLS-05 | Managed schema equality is recorded on main. Six fixture migrations and clean repeat verified locally. | Verify fixture input and record the managed fixture migration and repeat used for DB-TLS-06. |
+| DB-TLS-06 | Local fixture passed recovery connection-loss rollback, Unicode credentials, signed Google claims, linking and session rotation/revocation through the pinned library and encrypted driver pools. | Run the same suites against the managed server with the dedicated runtime principal. Capture managed version, results and bounded resource observations. |
+| AUTH-T20 | Existing private Nginx rehearsal is recorded above. The hosted runner adds verified HTTPS, forwarded-header and Origin probes, Chromium over the proxy, and checks of the local application and proxy log files. | Run against the Oracle deployment on loopback. Verify the actual proxy configuration and application/proxy logging for the deployment under review, including failure cases. |
+| F-01 / F-02 | The recorded local live identity tests are complete. F02-A02-P1/A03-P1 are integrated, and the exact frontend branch source and unit tests have been reviewed for the flows below. | Attach the hosted results, reconcile remaining frontend integration evidence, then bring both gates to formal review. |
+
+### Frontend contract handoff
+
+Reviewed draft [PR #42](https://github.com/gouthammanigonda/mudra/pull/42) at `85bda2e7a9f2f49bb92cb53b3adb978e35926c3f`. The source uses the correct Unicode code-point limits for current and new passwords, same-origin fetching, bootstrap versus session-bound CSRF, and the approved recovery, verification, change-password and profile request/response shapes. The branch passed 113 local frontend unit tests. The branch implements Google sign-in and displays linked methods. Explicit Google linking from Settings and hosted React integration still lack evidence. Keep review on the existing frontend branch.
+
+### Production-mode Google initiation follow-up
+
+An unpaced local Nginx/Chromium run reached the fourth anonymous Google start inside the pinned library's ten-second window and received `503 TEMPORARY_UNAVAILABLE`. The source shows the pinned library has a three-per-ten-second sign-in limiter and the Mudra Google start boundary maps a failed upstream initiation through its generic 503 path. The independent restricted-mailbox browser scenario is paced outside that window for hosted acceptance. Carry this result into F-02 review. Decide whether to preserve the current mapping or explicitly propagate an approved rate-limit response and its retry hint. No runtime mapping or quota change is included.
+
+### Closure review checklist
+
+- [ ] DB-TLS-04 and DB-TLS-06 managed evidence is attached and reconciled with the existing DB-TLS-05 result.
+- [ ] AUTH-T20 includes hosted application and proxy log review, verified HTTPS and loopback listener evidence. Record any differences between the hosted fixture and the intended deployed proxy/logging policy.
+- [ ] The exact frontend revision and its applicable parity and integration results are attached. Any remaining items have an explicit recorded disposition.
+- [ ] The product owner reviews F-01/F-02 for the exact tested revision and records the WP-0402 decision. WP-0403 entry and the applicable F-03 acceptance remain governed by the roadmap and DOC-028.
