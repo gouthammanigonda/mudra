@@ -8,6 +8,17 @@ RUN pnpm install --frozen-lockfile
 RUN pnpm --filter @mudra/server build
 RUN pnpm --filter @mudra/server deploy --prod --legacy /out
 
+FROM build AS identity-build
+RUN pnpm --filter @mudra/server exec tsc -p tests/tsconfig.hosted-identity.json
+
+FROM ${NODE_IMAGE} AS hosted-identity
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=build /out/package.json ./package.json
+COPY --from=build /out/node_modules ./node_modules
+COPY --from=identity-build /build/apps/server/dist ./dist
+USER node
+
 FROM ${NODE_IMAGE} AS runtime
 WORKDIR /app
 ENV NODE_ENV=production

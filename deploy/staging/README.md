@@ -39,3 +39,5 @@ Manual main workflow dispatch can package the tested image with a checksum and
 one-day artifact retention, subject to confirmed zero-cost allowance. No registry push.
 Full repository engineering CI remains mandatory. Real hosted DNS/TLS, schema equality,
 identity regression, proxy/log acceptance, workload measurements and recovery remain open.
+
+The [private hosted identity acceptance procedure](HOSTED_IDENTITY.md) uses a separate CI-built fixture image and the existing Compose limits.

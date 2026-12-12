@@ -30,6 +30,7 @@ jobs:
           base=$(docker image inspect node:24-bookworm-slim --format '{{index .RepoDigests 0}}')
           docker build --platform linux/amd64 --build-arg NODE_IMAGE="$base" -f deploy/staging/Dockerfile -t mudra-staging:"$GITHUB_SHA" .
           docker image inspect mudra-staging:"$GITHUB_SHA" --format '{{.Id}} {{.Architecture}} {{.Config.User}}'
+          docker build --platform linux/amd64 --build-arg NODE_IMAGE="$base" -f deploy/staging/Dockerfile --target hosted-identity -t mudra-hosted-identity:"$GITHUB_SHA" .
           printf '%s\n' "$base" > "$RUNNER_TEMP/mudra-base.txt"
           test "$(docker image inspect mudra-staging:"$GITHUB_SHA" --format '{{.Config.User}}')" = node
       - name: Exercise exact private Compose package with synthetic TLS database
@@ -75,6 +76,68 @@ jobs:
           docker stop mudra-image-db
           test "$(curl --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:13000/api/v1/health/ready)" = 503
           curl --silent --fail http://127.0.0.1:13000/api/v1/health/live
+          compose down
+          docker start mudra-image-db
+          ready=0
+          for i in $(seq 1 60); do
+            if docker exec mudra-image-db mysql --user=root --password=synthetic-root-only -e 'SELECT 1' >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          test "$ready" = 1
+          # Separate disposable schema and principals. Account-level TLS denial must
+          # work with the CI server's global policy matching managed staging (OFF).
+          docker exec -i mudra-image-db mysql --user=root --password=synthetic-root-only <<'SQL'
+          SET GLOBAL require_secure_transport=OFF;
+          CREATE DATABASE mudrahostidentitytest;
+          CREATE USER 'mudra_host_tls_probe'@'%' IDENTIFIED BY 'synthetic-tls-probe-only' REQUIRE SSL;
+          CREATE USER 'mudra_host_identity_migrator'@'%' IDENTIFIED BY 'synthetic-migrator-only' REQUIRE SSL;
+          CREATE USER 'mudra_host_identity_app'@'%' IDENTIFIED BY 'synthetic-runtime-only' REQUIRE SSL;
+          GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES, DROP ON mudrahostidentitytest.* TO 'mudra_host_identity_migrator'@'%';
+          GRANT SELECT, INSERT, UPDATE, DELETE ON mudrahostidentitytest.* TO 'mudra_host_identity_app'@'%';
+          SQL
+          export MUDRA_IMAGE=mudra-hosted-identity:"$GITHUB_SHA"
+          preflight=dist/hosted-identity/tests/integration/hosted-identity-preflight.js
+          fixture_account() {
+            printf '%s\n' "DB_PORT=$port" DB_NAME=mudrahostidentitytest "DB_USER=$1" "DB_PASSWORD=$2" > "$MUDRA_RUNTIME_ENV_FILE"
+          }
+          hosted() { compose run --rm -e MUDRA_HOSTED_IDENTITY_FIXTURE=1 worker-probe node "$@"; }
+          fixture_account mudra_host_tls_probe synthetic-tls-probe-only
+          hosted "$preflight" tls-probe
+          fixture_account mudra_host_identity_migrator synthetic-migrator-only
+          hosted "$preflight" migrator
+          hosted dist/entrypoints/migrate.js | tee "$fixture/migrate.log"
+          grep -F '"applied":6' "$fixture/migrate.log"
+          hosted dist/entrypoints/migrate.js | tee "$fixture/repeat.log"
+          grep -F '"applied":0' "$fixture/repeat.log"
+          fixture_account mudra_host_identity_app synthetic-runtime-only
+          hosted "$preflight" runtime
+          for suite in recovery-lock-loss identity-unicode google-claims-feasibility; do
+            # Compatibility assertions run at fixture speed. The helper
+            # still validates hosted database transport as production.
+            compose run --rm -e MUDRA_HOSTED_IDENTITY_FIXTURE=1 -e NODE_ENV=test worker-probe \
+              node "dist/hosted-identity/tests/integration/$suite.smoke.js"
+          done
+      - name: Package CI-tested private identity fixture
+        if: github.event_name == 'workflow_dispatch' || (github.head_ref == 'backend/wp-0402-hosted-identity-acceptance' && github.event.pull_request.head.repo.full_name == github.repository)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mudra-identity-package"
+          cd "$RUNNER_TEMP/mudra-identity-package"
+          docker save mudra-hosted-identity:"$GITHUB_SHA" | gzip -1 > mudra-hosted-identity.tar.gz
+          cp "$RUNNER_TEMP/mudra-base.txt" base-image.txt
+          printf '%s\n' "$GITHUB_SHA" > source-commit.txt
+          docker image inspect mudra-hosted-identity:"$GITHUB_SHA" --format '{{.Id}}' > image-id.txt
+          sha256sum mudra-hosted-identity.tar.gz base-image.txt source-commit.txt image-id.txt > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: github.event_name == 'workflow_dispatch' || (github.head_ref == 'backend/wp-0402-hosted-identity-acceptance' && github.event.pull_request.head.repo.full_name == github.repository)
+        with:
+          name: mudra-hosted-identity-${{ github.sha }}
+          path: ${{ runner.temp }}/mudra-identity-package/
+          retention-days: 1
+          if-no-files-found: error
       - name: Package tested image for explicitly requested main build
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         run: |
