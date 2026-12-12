@@ -299,6 +299,15 @@ export function createGoogleHttpBoundary(config: Config) {
           }),
         }),
       );
+      if (response.status === 429) {
+        const value = response.headers.get('retry-after') ?? '';
+        const retry = /^\d+$/.test(value) ? Number(value) : 0;
+        headers.set(
+          'retry-after',
+          String(Number.isSafeInteger(retry) && retry > 0 && retry <= 86400 ? retry : 60),
+        );
+        return fail(429, 'RATE_LIMIT');
+      }
       const result = await validatedGoogleStart(response, config, stateName);
       headers.append('set-cookie', result.cookie);
       return Response.json({ data: { authorizationUrl: result.url } }, { headers });
