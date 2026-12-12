@@ -5,7 +5,8 @@ Review date: 2026-12-13 IST. Status: **open for remaining evidence and owner acc
 | Item | Exact revision |
 | --- | --- |
 | Authoritative planning baseline | [main `f22d5c4b74dbe2494326558ec3dc7ff04427051c`](https://github.com/gouthammanigonda/mudra/commit/f22d5c4b74dbe2494326558ec3dc7ff04427051c) |
-| Integrated candidate | [Draft PR #52 `cfe4856cacd288b1c0448eb6771257c0571e60ef`](https://github.com/gouthammanigonda/mudra/commit/cfe4856cacd288b1c0448eb6771257c0571e60ef) |
+| Current private acceptance candidate | [Draft PR #52 `bea15b016def33365a5dec02b67fbd2f9f7b1b66`](https://github.com/gouthammanigonda/mudra/commit/bea15b016def33365a5dec02b67fbd2f9f7b1b66) |
+| Historical Oracle head | [Draft PR #52 `cfe4856cacd288b1c0448eb6771257c0571e60ef`](https://github.com/gouthammanigonda/mudra/commit/cfe4856cacd288b1c0448eb6771257c0571e60ef) |
 | CI-tested merge and Oracle fixture image | [`53c1a55580d173347b28f630030d064cfaacb7e9`](https://github.com/gouthammanigonda/mudra/commit/53c1a55580d173347b28f630030d064cfaacb7e9) |
 | Predecessor private backend image | [PR #51 `919eb6e180aaa39e2c0542b266c6873e3aeba3b9`](https://github.com/gouthammanigonda/mudra/commit/919eb6e180aaa39e2c0542b266c6873e3aeba3b9) |
 
@@ -17,16 +18,17 @@ The extracted wrapper branch passed offline for **start, verify and stop** using
 
 ## Proxy and logging reconciliation
 
-Reviewed the [fixture Nginx configuration](https://github.com/gouthammanigonda/mudra/blob/cfe4856cacd288b1c0448eb6771257c0571e60ef/deploy/staging/hosted-identity.nginx.conf), [identity router](https://github.com/gouthammanigonda/mudra/blob/cfe4856cacd288b1c0448eb6771257c0571e60ef/apps/server/src/domains/identity/http-router.ts), [log checker](https://github.com/gouthammanigonda/mudra/blob/cfe4856cacd288b1c0448eb6771257c0571e60ef/deploy/staging/verify-hosted-identity-logs.py), [DOC-021](../03-architecture/security/IDENTITY_AND_SESSIONS.md) and [DOC-027](../03-architecture/DEPLOYMENT_STRATEGY.md) against the private results.
+Reviewed [the intended deployment requirements](../03-architecture/DEPLOYMENT_STRATEGY.md), [identity controls](../03-architecture/security/IDENTITY_AND_SESSIONS.md), [the private proxy](https://github.com/gouthammanigonda/mudra/blob/bea15b016def33365a5dec02b67fbd2f9f7b1b66/deploy/staging/hosted-identity.nginx.conf), the identity request boundary, and runtime logging. The repository still lacks an effective production identity vhost and downstream log configuration. The current standard staging image only exposes the private health service.
 
-| Control | Verified fixture behavior | Remaining evidence for intended deployment |
+| Control | Private candidate evidence | Required for production AUTH-T20 |
 | --- | --- | --- |
-| HTTPS, reachability and upstream | The private proxy binds `127.0.0.1:3443` with TLS 1.2/1.3 and forwards to `127.0.0.1:3444`. Curl validates the fixture certificate. The normal health-only service stays on loopback and returns 404 for auth. | Review the intended effective vhost, certificate/hostname chain and listener/upstream configuration through an approved private rehearsal. Verify the public identity routes remain gated during review. |
-| Origin and peer identity | Nginx replaces the forwarding values and clears `Forwarded`. The router constructs internal requests from the configured origin and uses the direct socket peer for rate-limit identity. The forged-header foreign-Origin probe received 403. | Record how the intended proxy path assigns the peer used for admission and test shared-proxy behavior where applicable. With the current router, clients behind one loopback proxy share that direct-peer address. A client-IP trust change would need its own reviewed configuration and regression. |
-| Sensitive access and error logs | The fixture's access format uses method, normalized URI path and status. Private app, access and proxy error logs passed marker checks for synthetic query, cookie, authorization, CSRF and body data. | Review the effective access, error, application and downstream log settings. Confirm arbitrary paths and representative rejection and upstream failure logs do not expose request data. Fixture `$uri` can still contain an unrecognized supplied path, and `crit` is an error threshold rather than a redaction guarantee. |
-| Cookie and cache boundary | Prior private browser evidence covers secure session cookies and no cross-origin identity action. The router applies private no-store, no-referrer and nosniff. | Confirm the intended proxy preserves the applicable cookie and security headers and does not cache or leak identity responses. Capture only outcomes from a bounded rehearsal. |
+| TLS, host and upstream | Certificate-verified loopback HTTPS on 3443 with TLS 1.2/1.3 and loopback upstream on 3444. The proxy rejects a noncanonical Host with 421 and pins the upstream Host. The normal staging service has retained its auth 404. | Verify the effective hostname/certificate chain, listener and upstream access in a private rehearsal with the intended config. |
+| Forwarding, origin and peer identity | The proxy replaces host, protocol and address forwarding, clears `Forwarded` and `X-Real-IP`, and the forged-forwarding foreign-Origin request returned 403. The application rate-limit key uses the socket peer. | Record the intended topology and quota behavior for clients sharing a proxy. A loopback hop gives all clients the same direct peer. Evaluate the approved anonymous quotas with two isolated browser sessions; trusted client-IP handling would need separate owner review. |
+| Cache and cookies | Proxy caching is disabled. The private browser evidence covers secure cookies and the API supplies private no-store, no-referrer and nosniff for identity responses. The manual web runner's shell also applies no-store, no-referrer and nosniff. | Verify session cookie attributes and no cached or cross-user response through the effective ingress and any other cache layer. Keep only status, fixed route labels and attribute names in evidence. |
+| Sensitive request data | Baseline Nginx logged a synthetic arbitrary path verbatim. The corrected fixture maps methods and routes to fixed labels and logs status. Request-specific raw Nginx error output is suppressed at the private vhost. The separate process log is retained. Checked query, path, method, Cookie, Authorization, CSRF and body canaries across allowed, refused and forced 502 requests. None appeared in the proxy or app logs. | Review effective access, error, application and downstream log destinations and retention. Apply the same synthetic canaries to ordinary requests and a controlled rejection and upstream failure. Preserve bounded operational logs and security/audit logging. |
+| Application logging | Reviewed current entrypoints for Pino logging and the identity/recovery library logger settings. Startup and database results use fixed messages and migration counts. The library logger is disabled on both compositions. The private check inspected stdout/stderr alongside both Nginx streams. | Review effective runtime sinks for exceptions and request capture, as well as host journal and any collection layer. Retain sanitized verdicts only. |
 
-AUTH-T20 private fixture evidence is recorded. The repository contains the reviewed private fixture, and the currently available evidence does not show the intended deployment's effective ingress and logging configuration. Production AUTH-T20 approval remains open. Use the intended configuration privately for the remaining focused checks. Synthetic canaries and sanitized verdicts are sufficient for this review.
+**Private AUTH-T20 delta PASS locally. Production AUTH-T20 remains open.** The targeted local check used Nginx 1.26.3, the real isolated identity fixture and MySQL 8.4.9 with synthetic local data. The proxy recorded ready 204, wrong Host 421, foreign Origin 403, malformed authorization 400, unrecognized route 404, unrecognized method 400 and upstream unavailable 502. The separate React loopback smoke verified six fresh migrations, exact opt-in and port guards, TLS readiness, the built SPA and its asset, Host rejection, security response headers and Google start issuing a Secure state cookie. That smoke did not leave the private origin to contact a provider.
 
 ## Canonical HTML comparison
 
@@ -43,47 +45,63 @@ The canonical HTML files match between the planning baseline and PR #52. Compare
 
 The visual comparison is complete. The owner can accept the recorded differences for this revision or request specific corrections before approval. The canonical files and runtime screens were preserved.
 
-## Accessibility and applicable live providers
+## Owner manual acceptance on private HTTPS
 
-All six candidate screens passed at both viewport sizes for no horizontal overflow, an exposed Chromium accessibility-tree heading and primary action, and keyboard Tab reachability with focus-visible state. The profile password dialog opened with Enter, closed with Escape and returned focus to its trigger. These targeted observations complement the existing 320 px/desktop axe and browser results in the [identity matrix](IDENTITY_TEST_MATRIX.md). Native screen-reader spoken output remains unverified.
+The 12 existing Chromium keyboard, accessibility-tree and reflow checks and the profile dialog Enter/Escape/focus-return check passed. VoiceOver spoken output and actual Google and email journeys through React remain to be observed. Run the following batch once. Use Safari with VoiceOver on a Mac and reuse the authorized test Google client and sending-only Resend account. Record PASS, FAIL or BLOCKED by item, the exact commit, the browser and macOS versions, and a short observation. Record only fixed paths, statuses and outcomes.
 
-| Remaining pass | Record once, on the private candidate |
+### Start the isolated React runner
+
+1. Check out the current candidate as a separate worktree from your existing Mudra checkout and build using Node 24 and the pinned pnpm. The test endpoints are reachable only from the workstation running the browser.
+   ```sh
+   git fetch origin refs/pull/52/head
+   git worktree add --detach ../mudra-wp0402-review bea15b016def33365a5dec02b67fbd2f9f7b1b66
+   cd ../mudra-wp0402-review
+   git rev-parse HEAD
+   pnpm install --frozen-lockfile
+   pnpm --filter @mudra/web build --mode identity-acceptance
+   pnpm --filter @mudra/server build
+   ```
+2. Use a fresh disposable local MySQL 8.4 database called `mudra_test`. For a new Docker fixture, create a local 0600 file with `MYSQL_DATABASE=mudra_test`, a fixture-only `MYSQL_USER`, a disposable `MYSQL_PASSWORD` and a different disposable `MYSQL_ROOT_PASSWORD`. Keep the file outside the repo. The following publishes the database on workstation loopback only. If 3314 or the container name is in use, use an unused local port/name and update the runner settings. Preserve the existing staging and development databases.
+   ```sh
+   docker run -d --rm --name mudra-wp0402-owner-acceptance \
+     --env-file /absolute/private/path/mysql-acceptance.env \
+     -p 127.0.0.1:3314:3306 mysql:8.4
+   ```
+3. In the private runner environment file, use `PORT=3443`, `DB_HOST=127.0.0.1`, `DB_PORT=3314`, `DB_NAME=mudra_test`, the matching fixture `DB_USER` and `DB_PASSWORD`, `MUDRA_TEST_MODE=live` and `MUDRA_TEST_WEB=1`. Set `MUDRA_TEST_TLS_CERT` and `MUDRA_TEST_TLS_KEY` to paths for a locally trusted certificate with IP SAN `127.0.0.1`. Add the existing `MUDRA_TEST_GOOGLE_ID`, `MUDRA_TEST_GOOGLE_SECRET`, `MUDRA_TEST_RESEND_KEY` and `MUDRA_TEST_INBOX`. Use the existing Google Web application client with the exact redirect `https://127.0.0.1:3443/api/auth/callback/google`. The runner only sends to the configured controlled inbox. Keep the file and certificate key outside Git with mode 0600. Use the browser's normal certificate validation.
+4. Once the local database starts, migrate it and run the test server. Open [private readiness](https://127.0.0.1:3443/api/v1/health/ready), then [Sign in](https://127.0.0.1:3443/sign-in). Pause if readiness fails or the browser reports a TLS error. At the end, stop the runner with Ctrl+C, stop only the fixture container created above, and close the disposable browser profiles.
+   ```sh
+   cd apps/server
+   node --env-file=/absolute/private/path/identity-acceptance.env dist/entrypoints/migrate.js
+   node --env-file=/absolute/private/path/identity-acceptance.env --import tsx tests/manual/identity-acceptance.ts
+   ```
+
+### Manual test sequence
+
+| Check | Actions and expected result |
 | --- | --- |
-| Native assistive technology | With VoiceOver/Safari or the agreed supported equivalent, check reading and focus order across UI-001–005 and UI-009. Hear labels, required and validation feedback, announcements for verification/recovery and status changes, and dialog name, navigation and focus restoration. Record browser/assistive technology version and any failing screen or state. |
-| Live Google client | Reuse the authorized test account and approved client in the private environment. Record one React handoff, clean cancellation/re-entry, safe fixed return and resulting session state for the relevant mailbox case. Retain earlier backend linking and mailbox evidence. |
-| Live email client | Reuse the authorized provider and inbox. Record a React verification and recovery request, actual delivery and explicit confirmation/reset through the private origin. Check that opening the link is read-only and that its fragment is scrubbed. Retain earlier backend expiry, replay and session-revocation evidence. |
+| Live Google cancellation and completion | Start at `/sign-in` in a clean browser profile. Select **Continue with Google** once and complete provider cancellation if Google offers a return to Mudra. Confirm `/sign-in?error=google_sign_in_failed` with no session. Re-enter and consent with the controlled test account. The existing mailbox rules determine whether `/dashboard` or restricted `/verify-email` is expected. Confirm one application session by checking the resulting destination and profile or restriction. If the provider has no cancellation return, record that outcome and retain the prior controlled backend cancellation evidence. Use a separate Google mailbox from the email/password test, or use a second fresh local fixture for the password flows to avoid account collision. |
+| Live email verification | Register the configured controlled inbox. Confirm the app lands on `/verify-email` with the account still restricted. Open the newest delivered link in the same browser profile. Before clicking **Verify email**, check in a separate tab that the account is still restricted and the opened address no longer shows a fragment. Click **Verify email** and expect **Email verified** and **Continue to dashboard**. Record delivery and these outcomes only. |
+| Live password recovery | Keep an authenticated test tab and open **Forgot password?** in another browser profile. Request a link for the controlled inbox and compare the on-screen response with a structurally valid synthetic unknown address. Both should show the same acknowledgement. Open the real delivered link and check the fragment is gone and the existing authenticated session still works. Enter a mismatched confirmation first for the accessibility observation, then use matching new test credentials and submit. Expect **Password reset**, the old authenticated tab to require sign-in after reload, the old password to fail and the new one to work. |
+| VoiceOver and keyboard | Enable VoiceOver with Command+F5 or Accessibility settings. Use Control+Option+Right/Left to read the flow, Control+Option+Space to activate, and Tab/Shift+Tab for keyboard order. On UI-001 and UI-002, hear each field's name and required state, the reveal control, and a validation error when submitting incomplete fields. On UI-003 listen for explicit confirmation and the verified status. On UI-004 hear the generic acknowledgement. On UI-005 hear the confirmation mismatch and verify focus moves to that field, then hear the successful reset announcement. On UI-009 check the read-only email label and verification state. Open **Change password** with Enter, confirm the dialog name, check Tab and Shift+Tab stay inside, then press Escape and verify focus returns to **Change password**. Use the live journeys above to reach each real state. |
+| Visual disposition | Review the six rows in [Canonical HTML comparison](#canonical-html-comparison). Reply with approval for the listed deviations or specify the screen and exact correction required. |
+| Intended ingress and logs | Supply the intended effective proxy configuration and log sink details through an authorized private channel, with credentials and identifiers removed, or make them available in an authorized private rehearsal. Confirm the shared-peer quota posture or request a separately reviewed client-IP trust proposal if it fails. Public identity remains gated. |
 
-## Read-only staging migrator TLS check
+Back-end Google linking, expiry and replay regressions and the previous Oracle identity and cleanup batch are already in the evidence register. The remaining client check uses only the approved identity surface. Send the exact revision, pass/fail results and applicable fixed paths only. Keep provider codes, email link URLs, account identifiers, cookies, tokens and other credentials private.
 
-With the existing authorized MySQL tunnel, verified certificate DNS, and the **existing staging migrator** credentials, run the following locally. The user supplies the password interactively. The pipeline emits a verdict only and leaves the account, configuration and database intact.
+## Staging migrator TLS
 
-```bash
-set -o pipefail
-mysql --protocol=TCP --host="$MUDRA_DB_TLS_DNS" --port="$MUDRA_DB_TUNNEL_PORT" \
-  --ssl-mode=VERIFY_IDENTITY --ssl-ca="$MUDRA_DB_CA_FILE" \
-  --user="$MUDRA_STAGING_MIGRATOR" --password --batch --raw --skip-column-names \
-  --execute="SELECT CURRENT_USER(); SHOW SESSION STATUS LIKE 'Ssl_cipher'; SHOW CREATE USER CURRENT_USER();" |
-  awk -v principal="$MUDRA_STAGING_MIGRATOR" '
-    NR == 1 { identity = (index($0, principal "@") == 1) }
-    $1 == "Ssl_cipher" && NF >= 2 { tls = 1 }
-    /[[:space:]]REQUIRE[[:space:]]+SSL([[:space:]]|$)/ { policy = 1 }
-    END {
-      if (identity && tls && policy) print "STAGING_MIGRATOR_TLS_PASS";
-      else { print "STAGING_MIGRATOR_TLS_UNVERIFIED"; exit 1 }
-    }'
-```
-
-The executing workspace had no forwarded Oracle SSH identity or configured staging migrator access. Prior fixture migrator success and real staging runtime-account readback are retained separately. A stronger or different existing account policy can be reviewed using a redacted verdict.
+**PASS, owner verified.** The [owner's recorded read-only verdict](https://github.com/gouthammanigonda/mudra/pull/53#issuecomment-7660933891) is `STAGING_MIGRATOR_TLS_PASS` for the existing staging migrator account through the authorized CA- and hostname-verified TLS tunnel. The check confirmed principal, negotiated TLS and the SSL account requirement. No repeated staging probe is needed.
 
 ## Exact-revision approval checklist
 
 | Item | Disposition |
 | --- | --- |
-| Engineering, component and private image CI | Verified success on the pinned PR #52 tree: [engineering](https://github.com/gouthammanigonda/mudra/actions/runs/49025935405), [frontend](https://github.com/gouthammanigonda/mudra/actions/runs/49025935335), [private image](https://github.com/gouthammanigonda/mudra/actions/runs/49025935428). |
+| Current CI-tested merge revision | [`5607cbf087009bc6653562260cdf57eda38f2af5`](https://github.com/gouthammanigonda/mudra/commit/5607cbf087009bc6653562260cdf57eda38f2af5) with [engineering](https://github.com/gouthammanigonda/mudra/actions/runs/49034169380), [frontend](https://github.com/gouthammanigonda/mudra/actions/runs/49034169332) and [private image](https://github.com/gouthammanigonda/mudra/actions/runs/49034169329). |
+| Historical engineering, component and private image CI | Historical success on the pinned Oracle image tree: [engineering](https://github.com/gouthammanigonda/mudra/actions/runs/49025935405), [frontend](https://github.com/gouthammanigonda/mudra/actions/runs/49025935335), [private image](https://github.com/gouthammanigonda/mudra/actions/runs/49025935428). |
 | DB-TLS-05 and managed DB-TLS-06 | Retain existing schema equality and managed behavior evidence. |
-| DB-TLS-04 and AUTH-T20 | Retain prior TLS and private proxy evidence, including the owner-reported integrated batch. Attach the existing staging migrator TLS verdict and intended proxy/logging review. |
+| DB-TLS-04 and AUTH-T20 | Retain prior TLS and private proxy evidence, including the owner-reported integrated batch. Existing staging migrator verdict recorded. Private delta checks passed. Effective intended proxy and log sink evidence remains open. |
 | F-01 security and identity | Attach the remaining deployed/private-rehearsal and applicable real-provider observations before the exact-revision gate decision. |
 | F-02 API and frontend parity | Contract reconciliation, the approved Google throttle regression, and synthetic integrated frontend/backend checks are recorded. Attach the visual disposition, native accessibility and applicable live-client evidence. |
-| WP-0402 | Obtain the owner's explicit F-01/F-02 and WP-0402 decision for `cfe4856` / `53c1a55` and any subsequent corrected revision. Keep the reviewed candidate draft until the required evidence and integration review are satisfied. |
+| WP-0402 | Obtain the owner's explicit F-01/F-02 and WP-0402 decision for `bea15b016def33365a5dec02b67fbd2f9f7b1b66` after the remaining evidence is recorded. Keep the reviewed candidate draft until the required evidence and integration review are satisfied. |
 
 The health-only stage, conditional G3, and WP-0403 entry requirements remain in force. This report records evidence and pending decisions.
