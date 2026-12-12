@@ -276,6 +276,11 @@ test('HTTPS browser identity, verification, linking, recovery and isolation', as
     await assertSessionCookie(context, page);
     expect((await api(page, '/api/auth/sign-out', 'POST', {}, await csrf(page))).status).toBe(200);
 
+    if (process.env.MUDRA_TEST_HOSTED_PROXY === '1') {
+      // This is a separate sign-in scenario. Let the production provider-start
+      // limiter's ten-second window expire before the next synthetic start.
+      await new Promise((resolve) => setTimeout(resolve, 10_500));
+    }
     await provider(context, 'restricted');
     await navigateProvider(
       page,

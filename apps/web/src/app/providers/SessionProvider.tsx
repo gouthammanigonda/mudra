@@ -20,13 +20,14 @@ interface SessionContextValue {
 
 const SessionContext = createContext<SessionContextValue | null>(null);
 
-// Kept unmounted until the approved identity acceptance path is ready.
 export function SessionProvider({
   children,
   pending,
+  independentContent,
 }: {
   children: ReactNode;
   pending: ReactNode;
+  independentContent?: ReactNode;
 }) {
   const [controller] = useState(createSessionController);
   const snapshot = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
@@ -70,11 +71,12 @@ export function SessionProvider({
         logout: controller.logout,
       }}
     >
+      {independentContent}
       {snapshot.client ? (
         <QueryClientProvider key={snapshot.scope} client={snapshot.client}>
           {children}
         </QueryClientProvider>
-      ) : (
+      ) : independentContent ? null : (
         pending
       )}
     </SessionContext.Provider>

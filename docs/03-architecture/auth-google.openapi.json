@@ -196,7 +196,7 @@
             "$ref": "#/components/responses/UnsupportedMedia"
           },
           "429": {
-            "description": "Google initiation quota exhausted.",
+            "description": "Mudra Google initiation quota exhausted or the upstream identity library throttled initiation (RATE_LIMIT). Upstream Retry-After is integer seconds from 1 to 86400; missing or invalid values use 60. No authorization URL or cookies on denial.",
             "headers": {
               "Cache-Control": {
                 "schema": {

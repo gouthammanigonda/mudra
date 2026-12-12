@@ -1,10 +1,17 @@
 import { AppProviders } from './providers/AppProviders';
 import { AppRoutes } from './routing/AppRoutes';
+import { IdentityAcceptanceRoutes } from './routing/IdentityAcceptanceRoutes';
 
-export function App() {
+import type { IdentityLink } from './routing/identityLink';
+
+export function App({ identityLink = null }: { identityLink?: IdentityLink | null }) {
   return (
     <AppProviders>
-      <AppRoutes />
+      {import.meta.env.MODE === 'identity-acceptance' ? (
+        <IdentityAcceptanceRoutes identityLink={identityLink} />
+      ) : (
+        <AppRoutes />
+      )}
     </AppProviders>
   );
 }

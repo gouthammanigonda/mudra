@@ -7,21 +7,10 @@ import { createPool as createLockPool } from 'mysql2';
 import { createPool, type RowDataPacket } from 'mysql2/promise';
 import { createApp } from '../../src/app/createApp.js';
 import { createIdentityComposition } from '../../src/domains/identity/identity-composition.js';
-import { loadConfig } from '../../src/app/config.js';
+import { identityFixturePoolOptions } from './identity-fixture-database.js';
 import type { RecoveryMail } from '../../src/domains/identity/recovery-delivery.js';
 
-const config = loadConfig();
-assert.equal(process.env.CI, 'true');
-assert.equal(config.DB_NAME, 'mudra_test');
-const databaseOptions = {
-  host: config.DB_HOST,
-  port: config.DB_PORT,
-  user: config.DB_USER,
-  password: config.DB_PASSWORD,
-  database: config.DB_NAME,
-  timezone: 'Z',
-  connectionLimit: 4,
-};
+const databaseOptions = identityFixturePoolOptions();
 const database = createPool(databaseOptions);
 const locks = createLockPool(databaseOptions);
 const origin = 'https://mudra.example.invalid';

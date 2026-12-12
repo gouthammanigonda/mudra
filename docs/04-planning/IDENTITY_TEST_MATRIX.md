@@ -270,3 +270,39 @@ Owner reported `HOSTED_HTTPS_BATCH_PASS` from the hosted HTTPS automation for CI
 
 ### Private hosted identity fixture disposal — 2026-12-13 IST
 Owner reported `HOSTED_IDENTITY_CLEANUP_PASS`. Reviewed cleanup script verifies pinned fixture source, no listeners at 3443/3444, no acceptance Compose containers, inactive system Nginx, SELinux Enforcing, and only existing staging API running. Through a certificate-verified TLS administrative tunnel it drops only the three disposable host-restricted accounts and `mudrahostidentitytest`, then asserts zero matching accounts and zero schema. It removes the fixture env files and batch DB/HTTPS diagnostic directories and verifies their absence, staging readiness and auth route 404, then closes its dedicated tunnel. This is owner-reported script completion, not independent SSH verification; source/archive/image intentionally retained, not claimed removed. Private hosted fixture lifecycle completed. Remaining: existing staging migrator REQUIRE SSL readback, F02-GOOGLE-RATE-01 decision, intended deployment proxy/log parity, frontend #42 acceptance and exact-revision F-01/F-02/WP-0402 review. No public auth mount, gate closure, paid provisioning or WP-0403 entry.
+
+### React identity candidate — 2026-12-12 IST
+
+[Draft PR #42](https://github.com/gouthammanigonda/mudra/pull/42) adds direct React coverage to the existing HTTP/browser identity fixture. All four isolated Playwright cases passed locally over loopback HTTPS with pinned Chromium 159.0.8154.6, six migrations and disposable MySQL 8.4.10. Provider credentials and inbox are synthetic. The existing raw browser identity, linking and isolation case still passed.
+
+| Screens | Browser evidence |
+| --- | --- |
+| UI-001–003 | Register, restrict access before verification, confirm the account remains unverified after opening the link, send a distinct replacement, reject the earlier link, scrub same-document fragments and continue with a freshly verified session. |
+| UI-004–005 | Compare generic acknowledgements for known and unknown addresses, focus the mismatched confirmation field, reset with explicit submit, revoke the existing session, reject the old credential and sign in with the replacement. |
+| UI-009 | Load saved account details, preserve read-only email, save the name across reload, close the password dialog with Escape and restore focus, rotate the credential, regain the account profile with fresh session proof and sign out. |
+
+Chromium reflow and axe checks passed at 320 px and desktop for the recovery screens and profile. Automated axe also passed with the password dialog open. The resend fixture waits across a library token clock tick to exercise a distinct replacement. The production gate still rejects an identical same-second token under its existing behavior. No live inbox or provider delivery, hosted app/proxy, full visual parity or manual screen-reader claim. AUTH-T20 and F-01/F-02 remain open.
+
+## Integrated WP-0402 acceptance
+
+Reconciled source: main `d3330f053571f6f8a03c12463ef806b45ef4ab24`, [backend draft #51](https://github.com/gouthammanigonda/mudra/pull/51) `f058a2d3e26824fe8d1dc76bc74d616cad73b70f`, and [frontend draft #42](https://github.com/gouthammanigonda/mudra/pull/42) `85bda2e7a9f2f49bb92cb53b3adb978e35926c3f`. The isolated candidate keeps the owner-reported hosted evidence and both API-only and React browser paths. The previously tested Oracle image `919eb6e180aaa39e2c0542b266c6873e3aeba3b9` establishes the managed infrastructure and private backend acceptance recorded above.
+
+| Requirement | Integrated evidence and disposition |
+| --- | --- |
+| DB-TLS-04/05/06 | Prior managed MySQL TLS, schema equality, identity transaction regression and fixture disposal evidence retained. The existing staging migration account's TLS policy requires independent readback through the owner-controlled authenticated connection. |
+| AUTH-T20 | Prior Oracle private backend proxy evidence retained. [Integrated Oracle batch](../../deploy/staging/HOSTED_IDENTITY.md#integrated-react-and-api-candidate-on-oracle) uses the same loopback Nginx, Origin checks and method/path/status-only logs with the React build. The actual integrated hosted execution and intended ingress/logging parity require separate evidence. |
+| F02-GOOGLE-RATE-01 v0.1 Option A | Owner approval is recorded on main. Cover strict bounded Retry-After, sanitized 429 and genuine 503, durable quota, real pinned-library throttle and recovery, and single-attempt React handling. Docker build context explicitly includes the compiled smoke entry. |
+| CORE-01–03, HTTP-REC-01–04, PROFILE-01/02 and RA-01–04 | The isolated React journey exercises same-origin session bootstrap, signup and sign-in, verification/resend, generic recovery/reset, read-only email and name writes, password change, fresh session and logout. |
+| GA-03 / LINK-01A–05 | The React Google sign-in flow and the API-only Google linking flow use signed synthetic responses. The approved [UI-009 wireframe](../02-design/WIREFRAMES.md#ui-009--profile-and-account-settings) limits Settings to showing existing sign-in methods. It excludes a provider-linking control. |
+| Accessibility | Automated WCAG-tagged axe, keyboard and focus, and responsive reflow are covered across sign-in, registration, verification, recovery, reset, profile and the change-password dialog. Manual screen-reader and final canonical visual review remain open. |
+
+### Executed integrated regressions — 2026-12-13 IST
+
+Local disposable MySQL 8.4.9 and pinned Chromium passed five direct HTTPS browser tests, including the React Google no-retry and synthetic callback flow, plus four React cases through same-origin Nginx against the packaged-layout fixture and a verified TLS database connection. The production-mode Google start test got three successes, then bounded 429 without cookie or redirect, then recovered after the pinned window. Scoped runtime/migrator preflight passed on the local disposable database. The Nginx pass also verified HTTPS, forged-forwarding Origin denial and sanitized app/proxy logs. The first proxied axe run sampled the modal fade. Waiting for fonts and finite animations resolved the timing failure and all checks remained enabled.
+
+### Review before WP-0402 acceptance
+
+- [ ] Record the existing staging migrator's TLS policy from its authorized encrypted session.
+- [ ] Capture integrated Oracle browser, proxy/logger and cleanup evidence. Reconcile differences between synthetic private acceptance and intended ingress, production logging and live-provider behavior.
+- [ ] Attach final frontend canonical visual, manual assistive-technology and applicable live Google/email observations. Record the exact reviewed revision and any approved disposition.
+- [ ] Obtain the product owner's formal F-01/F-02 and WP-0402 decision for that revision. Apply the existing WP-0403 entry requirements afterward.
