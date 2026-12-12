@@ -2,6 +2,8 @@
 
 > **Canonical visual references (owner direction, 2026-12-01 IST):** [Design system HTML](../design-reference/design-system.html) · [All 26 screens — revision 02](../design-reference/index.html). These two Git-tracked HTML files are the sole current visual source of truth. Approved requirements, business rules, permissions and screen/flow specifications still govern behavior; prototypes do not override them. Historical design-tool artifacts and source-archive copies are not alternative authorities.
 
+[WP-0402 final acceptance report and private owner runbook](04-planning/WP_0402_ACCEPTANCE.md)
+
 | ID | Document | Status |
 |---|---|---|
 | DOC-001 | [Project Constitution](00-governance/PROJECT_CONSTITUTION.md) | Approved |
@@ -97,5 +99,3 @@ Owner approval — 2026-12-10 IST (2026-12-09 20:10:14 UTC). The product owner e
 [WP-0402 hosted TLS integration and execution checklist](03-architecture/DEPLOYMENT_STRATEGY.md#hosted-tls-execution) — PR #49 integrated; synthetic MySQL verification passed, hosted compatibility and acceptance pending.
 
 [Approved F02-GOOGLE-RATE-01 v0.1 Option A](04-planning/PROJECT_STATUS.md#f02-google-rate-01-v01--owner-approval) — 2026-12-13 IST; PR #51 implementation candidate, regression pending.
-
-[WP-0402 exact-revision acceptance review](04-planning/WP_0402_ACCEPTANCE.md) — integrated Oracle evidence reconciliation, six-screen canonical review, production proxy/log review and owner checklist.
