@@ -10,6 +10,7 @@
     "integration/google-claims-feasibility.smoke.ts",
     "integration/identity-unicode.smoke.ts",
     "integration/recovery-lock-loss.smoke.ts",
-    "integration/identity-browser-fixture.ts"
+    "integration/identity-browser-fixture.ts",
+    "integration/google-start-rate.smoke.ts"
   ]
 }
