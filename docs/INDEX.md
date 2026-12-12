@@ -97,3 +97,5 @@ Owner approval — 2026-12-10 IST (2026-12-09 20:10:14 UTC). The product owner e
 [WP-0402 hosted TLS integration and execution checklist](03-architecture/DEPLOYMENT_STRATEGY.md#hosted-tls-execution) — PR #49 integrated; synthetic MySQL verification passed, hosted compatibility and acceptance pending.
 
 [Approved F02-GOOGLE-RATE-01 v0.1 Option A](04-planning/PROJECT_STATUS.md#f02-google-rate-01-v01--owner-approval) — 2026-12-13 IST; PR #51 implementation candidate, regression pending.
+
+[WP-0402 exact-revision acceptance review](04-planning/WP_0402_ACCEPTANCE.md) — integrated Oracle evidence reconciliation, six-screen canonical review, production proxy/log review and owner checklist.
