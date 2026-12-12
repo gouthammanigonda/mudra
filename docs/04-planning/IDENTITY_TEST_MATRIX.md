@@ -107,14 +107,14 @@ Set the private environment file as described above, with `MUDRA_TEST_MODE=local
 From the repository root, build the frontend and backend with pinned dependencies:
 
 ```sh
-pnpm --filter @mudra/web build
+pnpm --filter @mudra/web build --mode identity-acceptance
 pnpm --filter @mudra/server build
 cd apps/server
 node --env-file=/absolute/path/to/test.env dist/entrypoints/migrate.js
 node --env-file=/absolute/path/to/test.env --import tsx tests/manual/identity-acceptance.ts
 ```
 
-With built-web mode enabled, open https://127.0.0.1:3443/ in the browser; relative /api requests share that HTTPS origin. Rebuild the frontend after changes (no Vite hot reload in this mode). Without built-web mode, the runner serves only the backend. Do not use the standard HTTP Vite proxy for secure-cookie acceptance.
+With built-web mode enabled, open https://127.0.0.1:3443/sign-in. The acceptance build uses relative API paths on the same HTTPS origin. The session guard sends unverified accounts to a verification checkpoint and verified accounts to a dashboard checkpoint. These pages are test destinations for the guard. Rebuild after frontend changes. Without built-web mode, the runner serves only the backend. Use HTTPS for secure-cookie acceptance.
 
 Check readiness and signed-out session with certificate verification:
 
@@ -258,3 +258,11 @@ This is owner-reported evidence from the local HTTPS runner. The exact checkout 
 [GitHub Actions](https://github.com/gouthammanigonda/mudra/actions/runs/48426582315) passed on `9f0eaaab56ebb1ca1b7b93614c5efb7abe495380` from `0430147787bd18f0a42396378873628245734548`. The fixture ran the controlled identity router and disposable MySQL behind Nginx 1.24.0 on the private runner. The proxy presented a disposable HTTPS certificate that the health probe explicitly trusted. The existing Chromium identity suite passed through the proxy, including the controlled callback redirects, secure session cookies, profile CSRF, origin enforcement and recovery. Google and email responses used synthetic fixtures.
 
 The captured rehearsal proxy access rows contained method, path and HTTP status only. The check confirmed the expected identity routes were present and sample query, cookie and CSRF-header values were absent from the captured proxy logs. The published GitHub deployments are for Pages. The deployed backend proxy configuration, its trusted peer handling and the hosted application and proxy logs remain unverified. AUTH-T20 and F-01/F-02 remain open pending that evidence.
+
+## UI-001 branch reconciliation — 2026-12-12 IST
+
+PR #42 retains the separate identity-acceptance build, credential-free local runner and React browser test alongside the newer main HTTPS identity browser suite. The previous candidate's engineering and frontend component CI passed ([engineering](https://github.com/gouthammanigonda/mudra/actions/runs/48305859169), [frontend](https://github.com/gouthammanigonda/mudra/actions/runs/48305859152)); fresh combined checks remain pending. This is synthetic local acceptance, not live Google or hosted frontend acceptance. F-01/F-02 and AUTH-T20 remain open.
+
+### UI-002 registration candidate — 2026-12-12 IST
+
+UI-001 combined isolated candidate `7fb1f617de4083a000bb9c2824493bf570f585d4` passed engineering and frontend acceptance CI (links in PR #42). New UI-002 checks cover local form validation, exact confirmation, Unicode password limits, safe registration response and payload, synthetic feedback and Google handoff, 320/1440 reflow and axe, and credential-free same-origin HTTPS signup/verification guard with a disposable MySQL account. Authored, not yet executed at this candidate. Live delivery, provider, visual comparison and manual assistive-technology acceptance remain outstanding. No public mount or F-01/F-02 closure.

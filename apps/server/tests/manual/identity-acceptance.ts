@@ -86,8 +86,9 @@ async function run() {
     const web = express();
     web.disable('x-powered-by');
     if (local && env.MUDRA_TEST_WEB === '1') {
-      const dist = fileURLToPath(new URL('../../../web/dist/', import.meta.url));
-      const index = fileURLToPath(new URL('../../../web/dist/index.html', import.meta.url));
+      const webBuild = new URL('../../../web/dist-identity-acceptance/', import.meta.url);
+      const dist = fileURLToPath(webBuild);
+      const index = fileURLToPath(new URL('index.html', webBuild));
       // Fail startup if the frontend has not been built; only serve the fixed dist directory.
       await readFile(index);
       web.use((req, res, next) => {

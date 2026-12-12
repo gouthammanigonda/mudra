@@ -10,6 +10,7 @@ export type FieldProps = {
   required?: boolean | undefined;
   disabled?: boolean | undefined;
   size?: FieldSize | undefined;
+  labelAction?: ReactNode;
 };
 
 type ControlAttributes = {
@@ -35,6 +36,7 @@ export function Field({
   disabled = false,
   size = 'medium',
   counter,
+  labelAction,
   children,
 }: Props) {
   const generatedId = useId();
@@ -51,10 +53,13 @@ export function Field({
 
   return (
     <div className={`mudra-field mudra-field--${size}`}>
-      <label className="mudra-field-label" htmlFor={fieldId}>
-        {label}
-        {required && <span aria-hidden="true"> (required)</span>}
-      </label>
+      <div className="mudra-field-label-row">
+        <label className="mudra-field-label" htmlFor={fieldId}>
+          {label}
+          {required && <span aria-hidden="true"> (required)</span>}
+        </label>
+        {labelAction}
+      </div>
       {children({
         id: fieldId,
         required,

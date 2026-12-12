@@ -20,7 +20,6 @@ interface SessionContextValue {
 
 const SessionContext = createContext<SessionContextValue | null>(null);
 
-// Kept unmounted until the approved identity acceptance path is ready.
 export function SessionProvider({
   children,
   pending,
