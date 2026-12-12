@@ -5,6 +5,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:https';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { createPool as createLockPool } from 'mysql2';
 import { createPool } from 'mysql2/promise';
@@ -19,6 +20,7 @@ assert.equal(config.DB_HOST, '127.0.0.1');
 
 const origin = 'https://127.0.0.1:3443';
 const clientId = 'synthetic-browser.apps.googleusercontent.com';
+const frontendEmail = 'browser-frontend@example.invalid';
 const ownerEmail = 'browser-owner@example.invalid';
 const googleEmail = 'browser-google@example.invalid';
 const restrictedEmail = 'browser-restricted@example.invalid';
@@ -44,15 +46,24 @@ const identity = createIdentityComposition({
   csrfKey: randomBytes(32),
   google: { clientId, clientSecret: 'synthetic-browser-only' },
   transport: async (mail) => {
-    if (mail.to !== ownerEmail && mail.to !== restrictedEmail) return 'rejected';
+    if (mail.to !== ownerEmail && mail.to !== restrictedEmail && mail.to !== frontendEmail) {
+      return 'rejected';
+    }
     const value = mail.text.split('\n\n')[1];
     if (!value) return 'rejected';
     const url = new URL(value);
     if (url.origin !== origin || url.search || !url.hash) return 'rejected';
-    if (url.pathname === '/verify-email')
-      mailbox.set(mail.to === restrictedEmail ? 'restricted-verify' : 'verify', url.href);
-    else if (url.pathname === '/reset-password') mailbox.set('reset', url.href);
-    else return 'rejected';
+    if (url.pathname === '/verify-email') {
+      const purpose =
+        mail.to === restrictedEmail
+          ? 'restricted-verify'
+          : mail.to === frontendEmail
+            ? 'frontend-verify'
+            : 'verify';
+      mailbox.set(purpose, url.href);
+    } else if (url.pathname === '/reset-password') {
+      mailbox.set(mail.to === frontendEmail ? 'frontend-reset' : 'reset', url.href);
+    } else return 'rejected';
     return 'accepted';
   },
 });
@@ -131,9 +142,32 @@ app.get('/fixture/inbox/:purpose', (req, res) => {
   }
   res.json({ url: value });
 });
+const webBuild = new URL('../../../web/dist-identity-acceptance/', import.meta.url);
+const webIndex = fileURLToPath(new URL('index.html', webBuild));
+app.use(
+  '/assets',
+  express.static(fileURLToPath(new URL('assets/', webBuild)), {
+    dotfiles: 'deny',
+    index: false,
+  }),
+);
 app.get(
-  ['/', '/dashboard', '/sign-in', '/verify-email', '/reset-password', '/settings/profile'],
-  (_req, res) => {
+  [
+    '/',
+    '/dashboard',
+    '/sign-in',
+    '/register',
+    '/verify-email',
+    '/forgot-password',
+    '/reset-password',
+    '/settings/profile',
+  ],
+  (req, res) => {
+    // Existing raw API browser cases retain their inert HTML surface.
+    if (req.get('X-Mudra-Test-Web') === 'react') {
+      res.sendFile(webIndex);
+      return;
+    }
     res
       .type('html')
       .send(

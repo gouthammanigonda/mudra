@@ -141,6 +141,23 @@
     }
   }
 
+  .mudra-auth-status {
+    text-align: center;
+    border: 1px solid var(--separator);
+    background: var(--surface);
+    border-radius: var(--card-radius);
+    padding: var(--space-24);
+    overflow-wrap: anywhere;
+
+    > .mudra-icon {
+      color: var(--primary);
+    }
+  }
+
+  .mudra-auth-return {
+    margin-top: var(--space-16);
+  }
+
   .mudra-auth-subtitle {
     color: var(--muted);
     margin: 0 0 28px;

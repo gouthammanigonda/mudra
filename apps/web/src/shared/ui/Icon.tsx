@@ -1,5 +1,6 @@
 // Approved outline artwork transcribed from design-reference/design-system.html.
 const paths = {
+  mail: 'M3 5h18v14H3z M3 6l9 7 9-7',
   file: 'M6 3h8l4 4v14H6z M14 3v5h5 M9 12h6 M9 16h6',
   check: 'M4 12l5 5L20 6',
   plus: 'M12 4v16M4 12h16',

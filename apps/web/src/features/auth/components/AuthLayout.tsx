@@ -90,9 +90,13 @@ function AuthArtwork() {
 export function AuthLayout({
   children,
   variant = 'sign-in',
+  title,
+  description,
 }: {
   children: ReactNode;
-  variant?: 'sign-in' | 'register';
+  variant?: 'sign-in' | 'register' | 'recovery';
+  title?: string;
+  description?: string;
 }) {
   const registration = variant === 'register';
   return (
@@ -102,7 +106,9 @@ export function AuthLayout({
         <header className="mudra-auth-top">
           <Brand />
           <span>
-            {registration ? (
+            {variant === 'recovery' ? (
+              <Link href="/sign-in" label="Sign in" background="canvas" />
+            ) : registration ? (
               <>
                 Already have an account?{' '}
                 <Link href="/sign-in" label="Sign in" background="canvas" />
@@ -119,12 +125,13 @@ export function AuthLayout({
             WELCOME TO MUDRA
           </Typography>
           <Typography id="auth-title" as="h1" role="page-title">
-            {registration ? 'Make it yours.' : 'Welcome back.'}
+            {title ?? (registration ? 'Make it yours.' : 'Welcome back.')}
           </Typography>
           <p className="mudra-auth-subtitle">
-            {registration
-              ? 'Create an account to send, sign and manage documents.'
-              : 'Sign in to pick up where you left off.'}
+            {description ??
+              (registration
+                ? 'Create an account to send, sign and manage documents.'
+                : 'Sign in to pick up where you left off.')}
           </p>
           {children}
         </section>

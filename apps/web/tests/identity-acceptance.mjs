@@ -46,7 +46,7 @@ try {
   ]);
   assert.equal(response.status(), 200);
   await expect(page).toHaveURL(origin + '/verify-email');
-  await expect(page.getByRole('heading', { name: 'Email verification required' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Check your inbox.' })).toBeVisible();
 
   const cookies = await page.context().cookies(origin);
   assert(
@@ -58,7 +58,7 @@ try {
   );
   await page.goto(origin + '/dashboard');
   await expect(page).toHaveURL(origin + '/verify-email');
-  await expect(page.getByRole('heading', { name: 'Email verification required' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Check your inbox.' })).toBeVisible();
   log('UI-001 browser sign-in and account guard passed over same-origin HTTPS.');
 
   const registration = await browser.newPage();
@@ -77,9 +77,7 @@ try {
   ]);
   assert.equal(signup.status(), 200);
   await expect(registration).toHaveURL(origin + '/verify-email');
-  await expect(
-    registration.getByRole('heading', { name: 'Email verification required' }),
-  ).toBeVisible();
+  await expect(registration.getByRole('heading', { name: 'Check your inbox.' })).toBeVisible();
   await registration.goto(origin + '/dashboard');
   await expect(registration).toHaveURL(origin + '/verify-email');
   log('UI-002 browser registration and unverified account guard passed over same-origin HTTPS.');
