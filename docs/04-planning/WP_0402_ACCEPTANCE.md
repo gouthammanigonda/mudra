@@ -98,6 +98,12 @@ On candidate `bea15b016def33365a5dec02b67fbd2f9f7b1b66`, retain the [owner live 
 
 The owner authorizes prioritizing an authentication-only public preview deployment. This request does not establish that effective production ingress/logging, public provider configuration, deployment-specific safety prerequisites or F-01/F-02 acceptance have been verified. The private runner remains a test fixture, not a production entrypoint. Prepare a narrowly scoped same-origin preview release with real production configuration and existing zero-cost constraints; preserve the approved gates, document any required sequencing amendment and obtain the applicable exact-revision closure/release disposition before public activation. No deployment performed by this documentation change.
 
+## Deployment-first sequencing request — 2026-12-13 IST
+
+Owner direction (2026-12-12 23:32:39 UTC): pause Codex and resume the next session with resolution of the Oracle instance/deployment infrastructure, public domain and trusted HTTPS, then public FE/BE authentication preview. Prioritize initial authenticated app shell/dashboard screens and real API integration; resume FE/BE work in parallel and defer nonblocking acceptance follow-up rather than repeatedly interrupting infrastructure work. Upload/PDF preparation/editor remain the subsequent major feature slice. Owner intends to test authentication on the deployed environment.
+
+**Requested sequencing change, not a gate closure.** Treat WP-0402 feature implementation as the reviewed candidate, with acceptance still open. Start deployment preparation independently of nonblocking functional retests; reconcile F-01/F-02 and effective production ingress, provider settings and security prerequisites before enabling public authentication. Do not expose the acceptance runner. Any acceleration of dashboard/supporting experience (roadmap WP-0407) or WP-0403 entry requires dependency review and a recorded sequencing amendment; a dashboard shell/empty state must not pretend document operations exist. Retain CFG-01–10 as the approved first WP-0403 foundation batch. No paid provisioning or security waiver. Separate public preview from final G5/G6 release. No merge or deployment performed at this checkpoint.
+
 ## Exact-revision approval checklist
 
 | Item | Disposition |
