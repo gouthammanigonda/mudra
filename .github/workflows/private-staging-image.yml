@@ -73,20 +73,6 @@ jobs:
           test "$(curl --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:13000/api/auth/get-session)" = 404
           ss -lnt | grep -E '127\.0\.0\.1:13000[[:space:]]'
           ! ss -lnt | grep -E '(0\.0\.0\.0|\*|\[::\]):13000[[:space:]]'
-          docker stop mudra-image-db
-          test "$(curl --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:13000/api/v1/health/ready)" = 503
-          curl --silent --fail http://127.0.0.1:13000/api/v1/health/live
-          compose down
-          docker start mudra-image-db
-          ready=0
-          for i in $(seq 1 60); do
-            if docker exec mudra-image-db mysql --user=root --password=synthetic-root-only -e 'SELECT 1' >/dev/null 2>&1; then
-              ready=1
-              break
-            fi
-            sleep 2
-          done
-          test "$ready" = 1
           # Separate disposable schema and principals. Account-level TLS denial must
           # work with the CI server's global policy matching managed staging (OFF).
           docker exec -i mudra-image-db mysql --user=root --password=synthetic-root-only <<'SQL'
@@ -120,6 +106,9 @@ jobs:
             compose run --rm -e MUDRA_HOSTED_IDENTITY_FIXTURE=1 -e NODE_ENV=test worker-probe \
               node "dist/hosted-identity/tests/integration/$suite.smoke.js"
           done
+          docker stop mudra-image-db
+          test "$(curl --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:13000/api/v1/health/ready)" = 503
+          curl --silent --fail http://127.0.0.1:13000/api/v1/health/live
       - name: Package CI-tested private identity fixture
         if: github.event_name == 'workflow_dispatch' || (github.head_ref == 'backend/wp-0402-hosted-identity-acceptance' && github.event.pull_request.head.repo.full_name == github.repository)
         run: |

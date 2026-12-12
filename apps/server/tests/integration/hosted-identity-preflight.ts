@@ -89,6 +89,7 @@ async function run(mode: string) {
         throw new Error('Plaintext probe requires a dedicated account without privileges');
       }
     });
+    console.log('TLS probe: verified TLS, account policy and zero-grant positive control');
     let plaintextConnection: Connection;
     try {
       // Only the dedicated disposable probe credential can reach this branch.
@@ -138,11 +139,22 @@ async function run(mode: string) {
 const mode = process.argv[2] ?? '';
 try {
   await run(mode);
-} catch {
-  // Driver and assertion errors can contain SQL, identity data or configuration values.
+} catch (error) {
+  // Keep diagnostics to fixed driver codes. Error text can carry SQL or identity data.
+  const failure = error as { code?: string; cause?: { code?: string } };
+  const code = failure.code ?? failure.cause?.code;
+  const safeCodes = [
+    'ECONNREFUSED',
+    'ETIMEDOUT',
+    'ER_ACCESS_DENIED_ERROR',
+    'ER_DBACCESS_DENIED_ERROR',
+    'ER_SECURE_TRANSPORT_REQUIRED',
+    'HANDSHAKE_SSL_ERROR',
+  ];
   console.error(
     'Hosted identity preflight failed for ' +
-      (['tls-probe', 'runtime', 'migrator'].includes(mode) ? mode : 'invalid mode'),
+      (['tls-probe', 'runtime', 'migrator'].includes(mode) ? mode : 'invalid mode') +
+      (code && safeCodes.includes(code) ? ' (' + code + ')' : ''),
   );
   process.exitCode = 1;
 }
