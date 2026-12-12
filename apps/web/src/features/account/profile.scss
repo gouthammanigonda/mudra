@@ -16,6 +16,7 @@
   .mudra-profile-panel {
     min-width: 0;
     background: var(--surface);
+    box-shadow: var(--shadow);
     border: 1px solid var(--separator);
     border-radius: var(--card-radius);
     padding: var(--space-24);

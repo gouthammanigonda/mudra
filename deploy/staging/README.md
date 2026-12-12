@@ -14,7 +14,7 @@ Run one service at a time initially; the worker probe exits and must not be rest
 
 ## Deployment inputs (private, outside repository)
 
-Verify image archive checksum and recorded source commit/image ID before loading.
+Verify all four SHA256SUMS entries and the expected source commit before loading. After loading, verify the tagged image architecture (linux/amd64), configured user (node) and image identity. Do not assume `docker image inspect .Id` is identical across image stores: the classic store may report the config digest while Docker 29 containerd store reports the OCI manifest digest. If direct equality fails, inspect the verified archive `manifest.json` and the loaded OCI manifest (`ctr --address /run/containerd/containerd.sock --namespace moby content get <loaded-id>` on the tested Docker host). Require the archive tag, expected config digest, ordered layer digests and sizes to reconcile with the loaded manifest, and Docker RootFS diff IDs to agree with the archive config (uncompressed layer digests in the verified 2026-12-12 artifact). If an index is returned, resolve the intended platform manifest first; do not treat an unexplained mismatch as success. Stop if any identity check fails. See the [recorded verification](../../docs/04-planning/PROJECT_STATUS.md#private-staging-artifact-transfer-and-image-identity-verification--2026-12-12-ist).
 Use a private mode-0600 runtime env file with literal values for DB_PORT, DB_NAME,
 DB_USER and DB_PASSWORD. Use the restricted application account, not migrator/admin.
 Do not print the environment or Docker inspection output containing credentials.

@@ -266,3 +266,15 @@ PR #42 retains the separate identity-acceptance build, credential-free local run
 ### UI-002 registration candidate — 2026-12-12 IST
 
 UI-001 combined isolated candidate `7fb1f617de4083a000bb9c2824493bf570f585d4` passed engineering and frontend acceptance CI (links in PR #42). New UI-002 checks cover local form validation, exact confirmation, Unicode password limits, safe registration response and payload, synthetic feedback and Google handoff, 320/1440 reflow and axe, and credential-free same-origin HTTPS signup/verification guard with a disposable MySQL account. Authored, not yet executed at this candidate. Live delivery, provider, visual comparison and manual assistive-technology acceptance remain outstanding. No public mount or F-01/F-02 closure.
+
+### React identity candidate — 2026-12-12 IST
+
+[Draft PR #42](https://github.com/gouthammanigonda/mudra/pull/42) adds direct React coverage to the existing HTTP/browser identity fixture. All four isolated Playwright cases passed locally over loopback HTTPS with pinned Chromium 159.0.8154.6, six migrations and disposable MySQL 8.4.10. Provider credentials and inbox are synthetic. The existing raw browser identity, linking and isolation case still passed.
+
+| Screens | Browser evidence |
+| --- | --- |
+| UI-001–003 | Register, restrict access before verification, confirm the account remains unverified after opening the link, send a distinct replacement, reject the earlier link, scrub same-document fragments and continue with a freshly verified session. |
+| UI-004–005 | Compare generic acknowledgements for known and unknown addresses, focus the mismatched confirmation field, reset with explicit submit, revoke the existing session, reject the old credential and sign in with the replacement. |
+| UI-009 | Load saved account details, preserve read-only email, save the name across reload, close the password dialog with Escape and restore focus, rotate the credential, regain the account profile with fresh session proof and sign out. |
+
+Chromium reflow and axe checks passed at 320 px and desktop for the recovery screens and profile. Automated axe also passed with the password dialog open. The resend fixture waits across a library token clock tick to exercise a distinct replacement. The production gate still rejects an identical same-second token under its existing behavior. No live inbox or provider delivery, hosted app/proxy, full visual parity or manual screen-reader claim. AUTH-T20 and F-01/F-02 remain open.

@@ -6,6 +6,7 @@ import {
   Button,
   Link,
   Notice,
+  StatusIndicator,
   TextInput,
   Typography,
   WorkspaceShell,
@@ -171,7 +172,7 @@ export function ProfilePage({
               />
               <div className="mudra-profile-actions">
                 {profile.emailVerified ? (
-                  <span>Email verified</span>
+                  <StatusIndicator label="Email verified" tone="success" icon="check" />
                 ) : (
                   <Link href="/verify-email" label="Verify email" background="surface" />
                 )}

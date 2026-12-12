@@ -100,8 +100,13 @@ test('React identity routes verify email, edit profile, rotate credentials, sign
   await page.reload();
   await expect(name).toHaveValue('Updated Frontend Fixture');
 
-  await page.getByRole('button', { name: 'Change password' }).click();
+  const changePasswordButton = page.getByRole('button', { name: 'Change password' });
+  await changePasswordButton.click();
   const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(changePasswordButton).toBeFocused();
+  await changePasswordButton.click();
   await expect(dialog).toBeVisible();
   await checkAccessibility(page);
   await dialog.getByLabel('Current password').fill(password);
