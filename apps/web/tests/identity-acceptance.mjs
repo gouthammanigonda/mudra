@@ -77,7 +77,9 @@ try {
   ]);
   assert.equal(signup.status(), 200);
   await expect(registration).toHaveURL(origin + '/verify-email');
-  await expect(registration.getByRole('heading', { name: 'Email verification required' })).toBeVisible();
+  await expect(
+    registration.getByRole('heading', { name: 'Email verification required' }),
+  ).toBeVisible();
   await registration.goto(origin + '/dashboard');
   await expect(registration).toHaveURL(origin + '/verify-email');
   log('UI-002 browser registration and unverified account guard passed over same-origin HTTPS.');

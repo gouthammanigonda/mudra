@@ -104,7 +104,8 @@ export function AuthLayout({
           <span>
             {registration ? (
               <>
-                Already have an account? <Link href="/sign-in" label="Sign in" background="canvas" />
+                Already have an account?{' '}
+                <Link href="/sign-in" label="Sign in" background="canvas" />
               </>
             ) : (
               <>

@@ -1,7 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-test('UI-002 validates confirmation and hands off a successful synthetic signup', async ({ page }) => {
+test('UI-002 validates confirmation and hands off a successful synthetic signup', async ({
+  page,
+}) => {
   await page.goto('/iframe.html?id=identity-register--default');
   await expect(page.getByRole('heading', { name: 'Make it yours.' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/sign-in');
@@ -26,7 +28,9 @@ test('UI-002 validates confirmation and hands off a successful synthetic signup'
   await expect(page.getByText('Synthetic Google handoff')).toBeVisible();
 });
 
-test('UI-002 failure retains account fields, clears passwords and shows generic feedback', async ({ page }) => {
+test('UI-002 failure retains account fields, clears passwords and shows generic feedback', async ({
+  page,
+}) => {
   await page.goto('/iframe.html?id=identity-register--failure');
   await page.getByLabel('Full name').fill('Synthetic');
   await page.getByLabel('Email address').fill('new@example.invalid');
@@ -36,7 +40,9 @@ test('UI-002 failure retains account fields, clears passwords and shows generic 
   await confirm.fill('synthetic-password');
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(
-    page.getByText('Unable to create your account. Check your details or try again.', { exact: true }).first(),
+    page
+      .getByText('Unable to create your account. Check your details or try again.', { exact: true })
+      .first(),
   ).toBeAttached();
   await expect(page.getByLabel('Email address')).toHaveValue('new@example.invalid');
   await expect(password).toHaveValue('');

@@ -34,6 +34,10 @@ test('registration rejects an invalid response without exposing backend data', a
     ),
   );
   await expect(
-    registerAccount({ name: 'Synthetic', email: 'new@example.invalid', password: 'synthetic-only' }),
+    registerAccount({
+      name: 'Synthetic',
+      email: 'new@example.invalid',
+      password: 'synthetic-only',
+    }),
   ).rejects.toMatchObject({ code: 'INVALID_API_RESPONSE' });
 });

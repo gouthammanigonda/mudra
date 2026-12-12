@@ -2,7 +2,11 @@ import { useRef, useState, type FormEvent } from 'react';
 import { registerAccount, startGoogleSignIn, type RegisterInput } from '../../../api/auth';
 import { Announcement, Button, Notice, TextInput } from '../../../shared/ui';
 import { AuthLayout } from '../components/AuthLayout';
-import { validateRegistration, type RegisterErrors, type RegisterForm } from '../model/registerForm';
+import {
+  validateRegistration,
+  type RegisterErrors,
+  type RegisterForm,
+} from '../model/registerForm';
 
 interface RegisterActions {
   email: (input: RegisterInput) => Promise<unknown>;
@@ -17,10 +21,34 @@ const liveActions: RegisterActions = {
 };
 
 const fields = [
-  { key: 'name', label: 'Full name', placeholder: 'Alex Morgan', kind: 'text', autoComplete: 'name' },
-  { key: 'email', label: 'Email address', placeholder: 'name@example.com', kind: 'email', autoComplete: 'email' },
-  { key: 'password', label: 'Password', placeholder: 'Create a password', kind: 'password', autoComplete: 'new-password' },
-  { key: 'confirmPassword', label: 'Confirm password', placeholder: 'Repeat your password', kind: 'password', autoComplete: 'new-password' },
+  {
+    key: 'name',
+    label: 'Full name',
+    placeholder: 'Alex Morgan',
+    kind: 'text',
+    autoComplete: 'name',
+  },
+  {
+    key: 'email',
+    label: 'Email address',
+    placeholder: 'name@example.com',
+    kind: 'email',
+    autoComplete: 'email',
+  },
+  {
+    key: 'password',
+    label: 'Password',
+    placeholder: 'Create a password',
+    kind: 'password',
+    autoComplete: 'new-password',
+  },
+  {
+    key: 'confirmPassword',
+    label: 'Confirm password',
+    placeholder: 'Repeat your password',
+    kind: 'password',
+    autoComplete: 'new-password',
+  },
 ] as const;
 
 export function RegisterPage({
