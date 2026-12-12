@@ -87,7 +87,14 @@ function AuthArtwork() {
   );
 }
 
-export function AuthLayout({ children }: { children: ReactNode }) {
+export function AuthLayout({
+  children,
+  variant = 'sign-in',
+}: {
+  children: ReactNode;
+  variant?: 'sign-in' | 'register';
+}) {
+  const registration = variant === 'register';
   return (
     <div className="mudra-auth-shell">
       <AuthArtwork />
@@ -95,17 +102,29 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         <header className="mudra-auth-top">
           <Brand />
           <span>
-            New to Mudra? <Link href="/register" label="Create account" background="canvas" />
+            {registration ? (
+              <>
+                Already have an account? <Link href="/sign-in" label="Sign in" background="canvas" />
+              </>
+            ) : (
+              <>
+                New to Mudra? <Link href="/register" label="Create account" background="canvas" />
+              </>
+            )}
           </span>
         </header>
-        <section className="mudra-auth-form" aria-labelledby="sign-in-title">
+        <section className="mudra-auth-form" aria-labelledby="auth-title">
           <Typography as="p" role="eyebrow">
             WELCOME TO MUDRA
           </Typography>
-          <Typography id="sign-in-title" as="h1" role="page-title">
-            Welcome back.
+          <Typography id="auth-title" as="h1" role="page-title">
+            {registration ? 'Make it yours.' : 'Welcome back.'}
           </Typography>
-          <p className="mudra-auth-subtitle">Sign in to pick up where you left off.</p>
+          <p className="mudra-auth-subtitle">
+            {registration
+              ? 'Create an account to send, sign and manage documents.'
+              : 'Sign in to pick up where you left off.'}
+          </p>
           {children}
         </section>
         <footer className="mudra-auth-bottom">MUDRA / IMPRINT</footer>

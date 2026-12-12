@@ -262,3 +262,7 @@ The captured rehearsal proxy access rows contained method, path and HTTP status 
 ## UI-001 branch reconciliation — 2026-12-12 IST
 
 PR #42 retains the separate identity-acceptance build, credential-free local runner and React browser test alongside the newer main HTTPS identity browser suite. The previous candidate's engineering and frontend component CI passed ([engineering](https://github.com/gouthammanigonda/mudra/actions/runs/48305859169), [frontend](https://github.com/gouthammanigonda/mudra/actions/runs/48305859152)); fresh combined checks remain pending. This is synthetic local acceptance, not live Google or hosted frontend acceptance. F-01/F-02 and AUTH-T20 remain open.
+
+### UI-002 registration candidate — 2026-12-12 IST
+
+UI-001 combined isolated candidate `7fb1f617de4083a000bb9c2824493bf570f585d4` passed engineering and frontend acceptance CI (links in PR #42). New UI-002 checks cover local form validation, exact confirmation, Unicode password limits, safe registration response and payload, synthetic feedback and Google handoff, 320/1440 reflow and axe, and credential-free same-origin HTTPS signup/verification guard with a disposable MySQL account. Authored, not yet executed at this candidate. Live delivery, provider, visual comparison and manual assistive-technology acceptance remain outstanding. No public mount or F-01/F-02 closure.

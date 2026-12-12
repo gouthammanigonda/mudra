@@ -60,6 +60,27 @@ try {
   await expect(page).toHaveURL(origin + '/verify-email');
   await expect(page.getByRole('heading', { name: 'Email verification required' })).toBeVisible();
   log('UI-001 browser sign-in and account guard passed over same-origin HTTPS.');
+
+  const registration = await browser.newPage();
+  await registration.goto(origin + '/register');
+  await registration.getByLabel('Full name').fill('Registration Fixture');
+  await registration.getByLabel('Email address').fill('local-registration@example.invalid');
+  await registration.getByLabel(/^Password\b/).fill('Synthetic-registration-password-123');
+  await registration.getByLabel(/^Confirm password\b/).fill('Synthetic-registration-password-123');
+  const [signup] = await Promise.all([
+    registration.waitForResponse(
+      (response) =>
+        response.url() === origin + '/api/auth/sign-up/email' &&
+        response.request().method() === 'POST',
+    ),
+    registration.getByRole('button', { name: 'Create account' }).click(),
+  ]);
+  assert.equal(signup.status(), 200);
+  await expect(registration).toHaveURL(origin + '/verify-email');
+  await expect(registration.getByRole('heading', { name: 'Email verification required' })).toBeVisible();
+  await registration.goto(origin + '/dashboard');
+  await expect(registration).toHaveURL(origin + '/verify-email');
+  log('UI-002 browser registration and unverified account guard passed over same-origin HTTPS.');
 } finally {
   await browser.close();
 }

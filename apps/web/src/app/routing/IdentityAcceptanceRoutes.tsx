@@ -3,6 +3,7 @@ import { SessionProvider, useSession } from '../providers/SessionProvider';
 import { AppRoutes } from './AppRoutes';
 import { RouteGuard } from './RouteGuard';
 import { SignInRoute } from './SignInRoute';
+import { RegisterRoute } from './RegisterRoute';
 
 function SessionStatus() {
   const { state, refresh } = useSession();
@@ -24,6 +25,7 @@ export function IdentityAcceptanceRoutes() {
     <SessionProvider pending={<SessionStatus />}>
       <Routes>
         <Route path="/sign-in" element={<SignInRoute />} />
+        <Route path="/register" element={<RegisterRoute />} />
         <Route
           path="/verify-email"
           element={
