@@ -36,10 +36,11 @@ async function run() {
 
   const env = result.data;
   const local = env.MUDRA_TEST_MODE === 'local';
-  const live = local ? undefined : liveSettings.parse(process.env);
-  if (!local && env.MUDRA_TEST_WEB === '1') {
-    throw new Error('Built web serving is restricted to credential-free local mode');
+  const serveWeb = env.MUDRA_TEST_WEB === '1';
+  if (serveWeb && !local && (process.env.MUDRA_TEST_MODE !== 'live' || config.PORT !== 3443)) {
+    throw new Error('Live web acceptance requires explicit opt-in on the registered HTTPS port');
   }
+  const live = local ? undefined : liveSettings.parse(process.env);
   const tls = {
     cert: await readFile(env.MUDRA_TEST_TLS_CERT),
     key: await readFile(env.MUDRA_TEST_TLS_KEY),
@@ -85,21 +86,33 @@ async function run() {
     }, identity.router);
     const web = express();
     web.disable('x-powered-by');
-    if (local && env.MUDRA_TEST_WEB === '1') {
+    if (serveWeb) {
+      const authority = new URL(origin).host;
       const webBuild = new URL('../../../web/dist-identity-acceptance/', import.meta.url);
       const dist = fileURLToPath(webBuild);
       const index = fileURLToPath(new URL('index.html', webBuild));
       // Fail startup if the frontend has not been built; only serve the fixed dist directory.
       await readFile(index);
       web.use((req, res, next) => {
+        res.setHeader('Cache-Control', 'no-store');
+        res.setHeader('Referrer-Policy', 'no-referrer');
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        if (req.headers.host !== authority) {
+          res.status(421).end();
+          return;
+        }
         if (/^\/api(?:\/|\?|$)/i.test(req.originalUrl)) app(req, res);
         else next();
       });
-      web.use(express.static(dist, { dotfiles: 'deny', index: false, redirect: false }));
-      web.get('/{*path}', (_req, res) => {
-        res.setHeader('Cache-Control', 'no-store');
-        res.sendFile(index);
-      });
+      web.use(
+        express.static(dist, {
+          cacheControl: false,
+          dotfiles: 'deny',
+          index: false,
+          redirect: false,
+        }),
+      );
+      web.get('/{*path}', (_req, res) => res.sendFile(index, { cacheControl: false }));
     } else {
       web.use(app);
     }

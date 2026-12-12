@@ -43,7 +43,7 @@ jobs:
           export MUDRA_DB_CA_FILE="$fixture/ca.pem" MUDRA_RUNTIME_ENV_FILE="$fixture/runtime.env"
           export MUDRA_API_PORT=13000
           compose() { docker compose -p mudra-image-ci -f deploy/staging/compose.yaml "$@"; }
-          trap 'docker rm -f mudra-image-identity >/dev/null 2>&1 || true; compose down >/dev/null 2>&1 || true; docker rm -f mudra-image-db >/dev/null 2>&1 || true; rm -rf "$fixture"' EXIT
+          trap 'docker rm -f mudra-image-proxy >/dev/null 2>&1 || true; docker rm -f mudra-image-identity >/dev/null 2>&1 || true; compose down >/dev/null 2>&1 || true; docker rm -f mudra-image-db >/dev/null 2>&1 || true; rm -rf "$fixture"' EXIT
           openssl req -new -newkey rsa:2048 -nodes -x509 -days 1 -sha256 -subj /CN=Mudra-Image-CA -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign,cRLSign -keyout "$fixture/ca.key" -out "$fixture/ca.pem" 2>/dev/null
           openssl req -new -newkey rsa:2048 -nodes -subj /CN=mudra-db.test -keyout "$fixture/server-key.pem" -out "$fixture/server.csr" 2>/dev/null
           printf '%s\n' 'basicConstraints=critical,CA:FALSE' 'keyUsage=critical,digitalSignature,keyEncipherment' 'extendedKeyUsage=serverAuth' 'subjectAltName=DNS:mudra-db.test' > "$fixture/ext.cnf"
@@ -118,7 +118,27 @@ jobs:
           test -n "$asset"
           curl --silent --show-error --fail "http://127.0.0.1:3444$asset" -o /dev/null
           test "$(curl --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:13000/api/auth/get-session)" = 404
+          mkdir "$fixture/proxy"
+          cp deploy/staging/hosted-identity.nginx.conf "$fixture/proxy/nginx.conf"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=127.0.0.1 \
+            -addext subjectAltName=IP:127.0.0.1 -keyout "$fixture/proxy/key.pem" \
+            -out "$fixture/proxy/cert.pem" 2>/dev/null
+          docker run -d --name mudra-image-proxy --network host --user "$(id -u):$(id -g)" --entrypoint nginx \
+            -v "$fixture/proxy:/fixture" nginx:1.26.3-alpine \
+            -p /fixture/ -c nginx.conf -e /fixture/error.log -g 'daemon off;'
+          origin=https://127.0.0.1:3443
+          curl --silent --fail --cacert "$fixture/proxy/cert.pem" --retry 15 \
+            --retry-connrefused --retry-delay 1 "$origin/fixture/ready" >/dev/null
+          bash deploy/staging/verify-hosted-identity-proxy.sh "$fixture/proxy/cert.pem"
           docker stop mudra-image-identity
+          docker logs mudra-image-identity >"$fixture/proxy/app.log" 2>&1
+          test "$(curl --silent --cacert "$fixture/proxy/cert.pem" --output /dev/null --write-out '%{http_code}' \
+            -H 'Cookie: fixture=MUDRA_LOG_COOKIE_CANARY' -H 'Authorization: Bearer MUDRA_LOG_AUTH_CANARY' \
+            -H 'X-Mudra-CSRF: MUDRA_LOG_HEADER_CANARY' --data MUDRA_LOG_BODY_CANARY \
+            "$origin/api/MUDRA_LOG_PATH_CANARY?probe=MUDRA_LOG_QUERY_CANARY")" = 502
+          python3 deploy/staging/verify-hosted-identity-logs.py --proxy-only \
+            "$fixture/proxy/access.log" "$fixture/proxy/error.log" "$fixture/proxy/app.log"
+          docker rm -f mudra-image-proxy
           test "$(docker inspect --format '{{.State.ExitCode}} {{.State.OOMKilled}}' mudra-image-identity)" = '0 false'
           docker rm mudra-image-identity
           docker stop mudra-image-db

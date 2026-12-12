@@ -289,12 +289,12 @@ Reconciled source: main `d3330f053571f6f8a03c12463ef806b45ef4ab24`, [backend dra
 
 | Requirement | Integrated evidence and disposition |
 | --- | --- |
-| DB-TLS-04/05/06 | Prior managed MySQL TLS, schema equality, identity transaction regression and fixture disposal evidence retained. The existing staging migration account's TLS policy requires independent readback through the owner-controlled authenticated connection. |
-| AUTH-T20 | Prior Oracle private backend proxy evidence retained. [Integrated Oracle batch](../../deploy/staging/HOSTED_IDENTITY.md#integrated-react-and-api-candidate-on-oracle) uses the same loopback Nginx, Origin checks and method/path/status-only logs with the React build. The actual integrated hosted execution and intended ingress/logging parity require separate evidence. |
+| DB-TLS-04/05/06 | Prior managed MySQL TLS, schema equality, identity transaction regression and fixture disposal evidence retained. Existing staging migrator TLS is owner verified by [read-only verdict](https://github.com/gouthammanigonda/mudra/pull/53#issuecomment-7660933891). |
+| AUTH-T20 | Prior Oracle private backend proxy evidence retained. [Integrated Oracle batch](../../deploy/staging/HOSTED_IDENTITY.md#integrated-react-and-api-candidate-on-oracle) uses the same loopback Nginx, Origin checks and fixed-label access logs with the React build. The integrated hosted result is recorded for the prior exact image. Effective intended deployment ingress and logging still require separate evidence. |
 | F02-GOOGLE-RATE-01 v0.1 Option A | Owner approval is recorded on main. Cover strict bounded Retry-After, sanitized 429 and genuine 503, durable quota, real pinned-library throttle and recovery, and single-attempt React handling. Docker build context explicitly includes the compiled smoke entry. |
 | CORE-01–03, HTTP-REC-01–04, PROFILE-01/02 and RA-01–04 | The isolated React journey exercises same-origin session bootstrap, signup and sign-in, verification/resend, generic recovery/reset, read-only email and name writes, password change, fresh session and logout. |
 | GA-03 / LINK-01A–05 | The React Google sign-in flow and the API-only Google linking flow use signed synthetic responses. The approved [UI-009 wireframe](../02-design/WIREFRAMES.md#ui-009--profile-and-account-settings) limits Settings to showing existing sign-in methods. It excludes a provider-linking control. |
-| Accessibility | Automated WCAG-tagged axe, keyboard and focus, and responsive reflow are covered across sign-in, registration, verification, recovery, reset, profile and the change-password dialog. Manual screen-reader and final canonical visual review remain open. |
+| Accessibility | Automated WCAG-tagged axe, keyboard and focus, and responsive reflow are covered across sign-in, registration, verification, recovery, reset, profile and the change-password dialog. The canonical six-screen comparison is complete. Owner visual disposition and native screen-reader acceptance remain open. |
 
 ### Executed integrated regressions — 2026-12-13 IST
 
@@ -302,7 +302,12 @@ Local disposable MySQL 8.4.9 and pinned Chromium passed five direct HTTPS browse
 
 ### Review before WP-0402 acceptance
 
-- [ ] Record the existing staging migrator's TLS policy from its authorized encrypted session.
-- [ ] Capture integrated Oracle browser, proxy/logger and cleanup evidence. Reconcile differences between synthetic private acceptance and intended ingress, production logging and live-provider behavior.
+- [x] Record the existing staging migrator's TLS policy from its authorized encrypted session.
+- [x] Record the integrated Oracle browser, proxy/logger and cleanup verdict for the pinned prior image.
+- [ ] Reconcile private results with the effective intended deployment ingress and logging.
 - [ ] Attach final frontend canonical visual, manual assistive-technology and applicable live Google/email observations. Record the exact reviewed revision and any approved disposition.
 - [ ] Obtain the product owner's formal F-01/F-02 and WP-0402 decision for that revision. Apply the existing WP-0403 entry requirements afterward.
+
+### Integrated Oracle identity acceptance — owner-reported result, 2026-12-13 IST
+
+The owner reported `Integrated fixture disposal: PASS` and `INTEGRATED_ORACLE_IDENTITY_AND_CLEANUP_PASS` for [PR #52 `cfe4856`](https://github.com/gouthammanigonda/mudra/commit/cfe4856cacd288b1c0448eb6771257c0571e60ef), using CI-tested image `53c1a55580d173347b28f630030d064cfaacb7e9`. The wrapper's remote `cat` receives the script via SSH stdin. The later `bash` invocation uses `</dev/null`. Local replay of start, verify and stop confirmed those behaviors. The [owner's read-only TLS verdict](https://github.com/gouthammanigonda/mudra/pull/53#issuecomment-7660933891) also records verified TLS for the existing staging migrator. The [final acceptance report](https://github.com/gouthammanigonda/mudra/pull/53) tracks the separate intended-ingress review, native assistive technology, live provider and visual decisions.

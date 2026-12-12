@@ -18,4 +18,10 @@ status=$(probe \
 test "$status" = 403
 status=$(probe -H 'Authorization: Bearer MUDRA_LOG_AUTH_CANARY' "$origin/api/auth/get-session")
 test "$status" = 400
-printf '%s\n' 'HTTPS fixture ready and foreign Origin denied despite forged proxy headers.'
+status=$(probe -H 'Host: foreign.example.invalid' "$origin/fixture/ready")
+test "$status" = 421
+status=$(probe "$origin/api/MUDRA_LOG_PATH_CANARY")
+test "$status" = 404
+status=$(probe -X MUDRALOGMETHODCANARY "$origin/api/MUDRA_LOG_PATH_CANARY")
+test "$status" = 400
+printf '%s\n' 'HTTPS fixture ready, foreign Host and Origin denied, and unrecognized probes reached the safe log.'
