@@ -36,7 +36,7 @@
 - Batch 05 approved by product owner, 2026-12-01 IST (2026-11-30 UTC), exact v0.10: Light for new accounts, guests and login/register; five immutable presets plus System mode; font-size and radius ranges explicitly deferred to UI/UX Design; Compact/Default/Comfortable density; block saving/applying inaccessible themes; 40-character name limit, isolated preview, separate Save and Save & Apply, active-theme token changes require Save & Apply, active deletion falls back to base preset; JSON 100 KB and unique import name; sync on load/reconnect/focus, reject stale writes, clear account cache on logout. Remaining v0.9 rules and operational clarifications approved; deferred visual ranges and technical details remain open.
 - Approved change control (2026-12-01 IST): REQ-005/007 session-only undo/redo supersedes persisted history; REQ-014 aligned, FEAT-005 updated, PRD REQ-005/007 acceptance scenarios and baseline revised. Saving does not reset history; refresh/close/leave does; resume last saved field configuration with empty history. No scope change to AI batch undo, signing autosave, or activity logs. WP-0102/0103 remain Done after documentation verification; WP-0104 subsequently approved and completed; G1 pending.
 - Open: full accessibility/state coverage, actual approved font rendering, PDF overlay fixtures and source/test archive synchronization; no unverified completion claim. HTML visual references versioned. Remaining implementation-level validation and architecture decisions deferred to their proper phases.
-- GitHub: public repository gouthammanigonda/mudra. No application code or hosting.
+- GitHub: public repository gouthammanigonda/mudra. The authentication preview is running privately on Oracle per owner evidence. See the information-stage checkpoint below.
 
 ## Verification
 
@@ -1066,3 +1066,26 @@ PR #51 candidate `f058a2d3e26824fe8d1dc76bc74d616cad73b70f` implements approved 
 
 ### Integrated Oracle identity acceptance — owner-reported result, 2026-12-13 IST
 Owner reported `Integrated fixture disposal: PASS` and `INTEGRATED_ORACLE_IDENTITY_AND_CLEANUP_PASS` at 2026-12-12 21:34:40 UTC for draft [PR #52](https://github.com/gouthammanigonda/mudra/pull/52), reviewed head `cfe4856cacd288b1c0448eb6771257c0571e60ef`, CI-tested merge/image `53c1a55580d173347b28f630030d064cfaacb7e9`. [Engineering CI](https://github.com/gouthammanigonda/mudra/actions/runs/49025935405), [component CI](https://github.com/gouthammanigonda/mudra/actions/runs/49025935335) and [private image CI](https://github.com/gouthammanigonda/mudra/actions/runs/49025935428) independently returned success for the integrated candidate; the approved Google rate correction and production-mode regression are present in that candidate. The reported hosted markers are retained as owner evidence, not independently verified hosted execution. Review found an inconsistency in the saved workstation wrapper (SHA-256 `8f8f4864399c85ef085f2fbe7218596f464c79152dc5053025ed8f6489711c75`): its matched remote-action SSH branch redirects stdin from /dev/null before the remote cat, so the saved copy cannot establish that the remote script was transmitted. Reconcile the actual executed copy or sanitized terminal transcript and confirm fixture absence/health if needed before treating the integrated hosted result as fully verified. Do not repeat prior passing DB or backend suites solely for this discrepancy. Existing staging migrator REQUIRE SSL policy, intended ingress/log parity, manual visual/assistive technology and applicable live-provider observations, exact-revision F-01/F-02/WP-0402 acceptance remain open. No public activation, paid provisioning or WP-0403 entry.
+
+## OAUTH-PUB-01 information-stage checkpoint — 2026-12-15 IST
+
+PHASE-004 under conditional G3 · WP-0402 implementation candidate and acceptance review ·
+OAUTH-PUB-01 preparation authorized. Private Oracle authentication preview, certificate
+maintenance and recovery, and authenticated external Resend delivery are owner-reported.
+OAuth remains External / Testing. The isolated [information pages and HTTPS allowlist](../../deploy/information/README.md)
+are prepared on a review branch. The exact public policy text requires an operator/contact,
+retention and deletion decisions, and review approval. Live information exposure and verification
+have separate prerequisites. [COST-01 v0.1](../03-architecture/DEPLOYMENT_STRATEGY.md#cost-01) records
+the proposed PAYG amendment. The approved INR 0 boundary still applies.
+
+See the [identity evidence reconciliation](IDENTITY_TEST_MATRIX.md#information-stage-acceptance-reconciliation)
+for retained checks and the remaining F-01/F-02 and WP-0402 work. The next global step is
+exact-revision review. WP-0403 entry remains gated.
+
+Local checks passed for the information review tree: Node 24/pnpm 10.11.0 full preflight
+(137 Vitest and four boundary tests), pinned static formatting, graph and Markdown verification,
+Nginx 1.26.3 syntax and certificate-verified loopback HTTPS. All three pages and the stylesheet
+served, unlisted routes and auth/API probes were denied, a synthetic exact Google verification
+file served, and host/symlink checks passed. Chromium and axe passed on all three pages at
+320 and 1440 pixels with keyboard checks. The browser used a localhost fixture and synthetic
+certificate. No live Oracle public listener or Google ownership result was verified in this batch.

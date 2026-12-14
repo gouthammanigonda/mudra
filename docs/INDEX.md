@@ -30,7 +30,7 @@
 | DOC-024 | [Threat model and operation security matrix](03-architecture/security/THREAT_MODEL.md) | Approved v0.1 — Batch 04 |
 | DOC-025 | [Consolidated security reconciliation](03-architecture/security/SECURITY_CONSOLIDATION.md) | Accepted v0.1 — delegated direction |
 | DOC-026 | [Testing strategy](03-architecture/TEST_STRATEGY.md) | Accepted direction — delegated |
-| DOC-027 | [Zero-cost deployment strategy](03-architecture/DEPLOYMENT_STRATEGY.md) | v0.2 G3-02 owner-approved conditional direction |
+| DOC-027 | [Zero-cost deployment strategy](03-architecture/DEPLOYMENT_STRATEGY.md) | v0.2 G3-02 owner-approved conditional direction. COST-01 v0.1 proposed. |
 | DOC-028 | [G3 readiness register](03-architecture/ARCHITECTURE_READINESS.md) | v0.4 G3 conditionally approved |
 | ADR-094–098 | [Deployment decisions](03-architecture/decisions/ADR-094-098-deployment.md) | Budget approved; conditional direction |
 | ADR-089–093 | [Security reconciliation decisions](03-architecture/decisions/ADR-089-093-security-reconciliation.md) | Accepted — delegated |
@@ -97,3 +97,5 @@ Owner approval — 2026-12-10 IST (2026-12-09 20:10:14 UTC). The product owner e
 [WP-0402 hosted TLS integration and execution checklist](03-architecture/DEPLOYMENT_STRATEGY.md#hosted-tls-execution) — PR #49 integrated; synthetic MySQL verification passed, hosted compatibility and acceptance pending.
 
 [Approved F02-GOOGLE-RATE-01 v0.1 Option A](04-planning/PROJECT_STATUS.md#f02-google-rate-01-v01--owner-approval) — 2026-12-13 IST; PR #51 implementation candidate, regression pending.
+
+[OAUTH-PUB-01 information-stage review](../deploy/information/README.md#exact-revision-checklist) · [F-01/F-02 and WP-0402 evidence reconciliation](04-planning/IDENTITY_TEST_MATRIX.md#information-stage-acceptance-reconciliation) · [COST-01 proposed amendment](03-architecture/DEPLOYMENT_STRATEGY.md#cost-01)
