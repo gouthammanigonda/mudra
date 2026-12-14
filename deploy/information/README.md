@@ -1,0 +1,115 @@
+# OAUTH-PUB-01 v0.1 — information-only review candidate
+
+Preparation authorized. The policy text, exposure and Google submission require separate owner
+decisions. Review [the exact release checklist](#exact-revision-checklist) before installing this
+configuration on Oracle.
+
+## Scope and boundary
+
+Serve `/`, `/privacy`, `/terms`, their local stylesheet and, when provided by Google, one
+exactly named verification file. The HTTPS listener reads a dedicated static directory and has
+no upstream, application fallback, forms, external assets or scripts. All other routes return
+404. The app and API continue to use the existing private listeners. The palette and typography
+fallbacks follow the [canonical screen reference](../../design-reference/index.html) and
+[design system](../../design-reference/design-system.html). No application screen is part of
+this batch. The text wordmark uses the canonical reference and needs no new logo asset.
+
+An independent virtual host loaded into an existing public Nginx process would be smaller to
+operate. A standalone configuration and dedicated prefix reduce the risk of inheriting application
+routes, auth proxies or access log formats. This option needs a separate listener and an explicit
+certificate renewal reload for the information process before launch. Public access logging and
+request errors are disabled for this static listener. Keep host service-start diagnostics and the
+existing private preview logging policy.
+
+## Search Console ownership
+
+Use a **URL-prefix** property for `https://mudra-goutham.duckdns.org/` in the Google account
+associated with the OAuth project. Download the HTML file supplied by Search Console. Google
+requires the file's original name and bytes and public retrieval without signing in. Retain the
+file for continued verification. The URL-prefix property covers this origin. Domain-property
+verification requires DNS, and OAuth Branding can impose a separate top-private-domain
+ownership check. Record the actual OAuth Branding result before asking to publish or submit.
+If Google rejects the setup, return that result to the owner for a domain decision.
+
+[Search Console verification methods](https://support.google.com/webmasters/answer/9008080) ·
+[Google OAuth brand verification](https://developers.google.com/identity/verification/authentication-verification)
+
+## Exact commands
+
+From the review checkout, validate the tracked files without modifying a running service:
+
+```bash
+git rev-parse HEAD
+git diff --exit-code origin/main...HEAD -- apps packages design-reference
+bash -n deploy/information/verify.sh
+```
+
+On the existing authorized Oracle SSH connection, confirm that port 443 is available and that
+private readiness stays on its existing loopback listener. These commands are read-only:
+
+```bash
+sudo ss -ltnp '( sport = :443 or sport = :14443 or sport = :13001 )'
+curl --noproxy '*' --fail --silent --show-error \
+  --connect-to mudra-goutham.duckdns.org:443:127.0.0.1:14443 \
+  https://mudra-goutham.duckdns.org/api/v1/health/ready
+```
+
+After approval of the exact final policy text and host installation, stage its files and config
+in the dedicated directories. Run from that checkout on the host. Use root-owned static files,
+an independent prefix, and the existing certificate lineage. Verify the lineage before staging.
+Keep the config outside the existing Nginx include paths. These commands stage and syntax-check
+the configuration.
+
+```bash
+sudo install -d -m 0755 /etc/mudra-information/verification \
+  /srv/mudra-information/pages /run/mudra-information
+sudo install -m 0644 deploy/information/nginx.conf /etc/mudra-information/nginx.conf
+sudo install -m 0644 deploy/information/pages/{index.html,privacy.html,terms.html,information.css} \
+  /srv/mudra-information/pages/
+sudo nginx -t -p /run/mudra-information/ -c /etc/mudra-information/nginx.conf -e stderr
+```
+
+When the owner supplies the original Google download, use this from its containing directory.
+Replace the example argument with the exact downloaded filename. The snippet grants a single
+path and publishes the downloaded file unchanged.
+
+```bash
+verification_file='googleREPLACE_WITH_ACTUAL_FILENAME.html'
+if [[ "$verification_file" == 'googleREPLACE_WITH_ACTUAL_FILENAME.html' ||
+      ! "$verification_file" =~ ^google[A-Za-z0-9_-]+[.]html$ ||
+      ! -f "$verification_file" ]]; then
+  printf 'Use the exact Google verification file.\n' >&2
+else
+  sudo install -m 0644 -- "$verification_file" "/srv/mudra-information/pages/$verification_file" &&
+    printf 'location = /%s { try_files $uri =404; }\n' "$verification_file" |
+    sudo tee /etc/mudra-information/verification/search-console.conf >/dev/null
+fi
+sudo nginx -t -p /run/mudra-information/ -c /etc/mudra-information/nginx.conf -e stderr
+```
+
+The activation review must name the independent service, its boot and certificate-reload
+ownership, the existing DNS value and approved public 443 access. After authorized activation,
+run the same verification from an external network and compare the served verification bytes
+with the original. Leave the private health endpoint accessible only through the private ingress.
+
+```bash
+origin='https://mudra-goutham.duckdns.org'
+bash deploy/information/verify.sh "$origin" '' "$verification_file"
+curl --fail --silent --show-error "$origin/$verification_file" | cmp "$verification_file" -
+```
+
+If a check fails after activation, stop the independent information process and reverse only
+the approved public ingress change. If a later approved cutover also changes DNS, restore its
+recorded value. Verify private readiness using the earlier command. Recheck infrastructure and
+Google's ownership state before attempting another release.
+
+## Exact revision checklist
+
+| Decision | Revision to approve | Evidence or action required |
+| --- | --- | --- |
+| OAUTH-PUB-01 page content | Final commit with all four files under `pages/` | Owner provides the public operator name, monitored support/privacy or deletion contact, actual retention and deletion process covering the account database, backups, logs and providers, and policy effective date. Confirm the terms and any jurisdiction-specific wording. Replace the review draft notices and return the final text for approval. |
+| COST-01 | [Proposed v0.1 in DOC-027](../../docs/03-architecture/DEPLOYMENT_STRATEGY.md#cost-01) at the exact review commit | Confirm continued use of existing PAYG within verified free allowances, or retain the non-upgraded baseline and hold public exposure. Review aggregate compute, storage, DB and backup allowances and budget configuration. |
+| OAUTH-PUB-01 exposure | Final content and Nginx commit plus approved host change | Confirm current hostname/certificate, dedicated public listener and renewal reload, exact verification file if available, existing DNS value, public port scope, rollback and external deny checks. Authorize changes explicitly. |
+| OAuth domain and brand | Saved console settings for the final HTTPS URLs | Verify the URL-prefix property and check OAuth Branding accepts ownership for the domain. Record consent app name, owner-approved public support address, and `openid email profile`. Publishing status stays Testing until separate approval. |
+| F-01/F-02 and WP-0402 | [PR #52 candidate](https://github.com/gouthammanigonda/mudra/commit/bea15b016def33365a5dec02b67fbd2f9f7b1b66) and any subsequent integration candidate, supported by [PR #53 evidence](https://github.com/gouthammanigonda/mudra/blob/c6c4636be6830999f22fa499667a5fa52008695a/docs/04-planning/WP_0402_ACCEPTANCE.md) | Resolve the remaining focused AUTH-T20 and AUTH-T22 evidence in the [identity test matrix](../../docs/04-planning/IDENTITY_TEST_MATRIX.md#information-stage-acceptance-reconciliation). Ask for explicit decisions on F-01, F-02 and WP-0402 separately. |
+| REL-AUTH-01 | Future reviewed deployment revision; current PR #54 head `eeddc26793a36510351f483e857097d9b30381b6`, private image source `f530104539b1308bac0af7b165b57e9ae350a680` | After the identity gates, review provider production eligibility, actual hosted provider/logging deltas, mail spam placement, resource limits and rollback. Approve the exact release independently of the static information stage. |
