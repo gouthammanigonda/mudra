@@ -36,8 +36,8 @@ async function run() {
     console.info('Identity preview listening on private ingress');
     try {
       const signal = new Promise<void>((resolve) => {
-        process.once('SIGTERM', resolve);
-        process.once('SIGINT', resolve);
+        process.once('SIGTERM', () => resolve());
+        process.once('SIGINT', () => resolve());
       });
       await signal;
     } finally {

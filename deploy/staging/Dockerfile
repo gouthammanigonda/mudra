@@ -23,6 +23,20 @@ COPY --from=identity-build /build/apps/server/dist ./dist
 COPY --from=identity-build /build/apps/web/dist-identity-acceptance ./dist/identity-web
 USER node
 
+# Explicit target; the default runtime remains the private health-only image.
+FROM build AS preview-build
+RUN pnpm --filter @mudra/web build --mode identity-preview
+
+FROM ${NODE_IMAGE} AS identity-preview
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=build /out/package.json ./package.json
+COPY --from=build /out/node_modules ./node_modules
+COPY --from=build /build/apps/server/dist ./dist
+COPY --from=preview-build /build/apps/web/dist-identity-preview ./preview-web
+USER node
+CMD ["node", "dist/entrypoints/identity-preview.js"]
+
 FROM ${NODE_IMAGE} AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
