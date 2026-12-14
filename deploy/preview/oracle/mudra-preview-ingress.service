@@ -1,0 +1,17 @@
+[Unit]
+Description=Mudra preview dedicated ingress guard
+Requires=firewalld.service
+After=firewalld.service
+Before=mudra-preview-api.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=/usr/sbin/nft -c -f /etc/mudra-preview-ingress/guard.nft
+ExecStart=/usr/sbin/nft -f /etc/mudra-preview-ingress/guard.nft
+ExecReload=/usr/sbin/nft -f /etc/mudra-preview-ingress/guard.nft
+# Deliberately no ExecStop: stopping this unit must not remove isolation.
+# Remove the table only after the preview API is stopped and its port is closed.
+
+[Install]
+WantedBy=multi-user.target
