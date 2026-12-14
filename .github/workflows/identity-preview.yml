@@ -26,7 +26,17 @@ jobs:
       - name: Verify loopback-only Nginx config and synthetic ingress
         run: bash deploy/preview/verify-nginx-rehearsal.sh
   image:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    env:
+      PREVIEW_ARCH: ${{ matrix.arch }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -35,10 +45,10 @@ jobs:
       - name: Build exact preview target
         run: |
           set -euo pipefail
-          docker pull --platform linux/amd64 node:24-bookworm-slim
+          docker pull --platform linux/$PREVIEW_ARCH node:24-bookworm-slim
           base=$(docker image inspect node:24-bookworm-slim --format '{{index .RepoDigests 0}}')
-          docker build --platform linux/amd64 --build-arg NODE_IMAGE="$base" -f deploy/staging/Dockerfile --target identity-preview -t mudra-preview:"$GITHUB_SHA" .
-          test "$(docker image inspect mudra-preview:"$GITHUB_SHA" --format '{{.Architecture}} {{.Config.User}}')" = 'amd64 node'
+          docker build --platform linux/$PREVIEW_ARCH --build-arg NODE_IMAGE="$base" -f deploy/staging/Dockerfile --target identity-preview -t mudra-preview:"$GITHUB_SHA" .
+          test "$(docker image inspect mudra-preview:"$GITHUB_SHA" --format '{{.Architecture}} {{.Config.User}}')" = "$PREVIEW_ARCH node"
       - name: Inspect preview artifact and fail-closed startup
         run: |
           set -euo pipefail
@@ -83,7 +93,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'deploy/identity-preview'
         with:
-          name: mudra-preview-amd64-${{ github.sha }}
+          name: mudra-preview-${{ matrix.arch }}-${{ github.sha }}
           path: preview-transfer/
           if-no-files-found: error
           retention-days: 1
