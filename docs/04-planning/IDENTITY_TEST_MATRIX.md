@@ -323,3 +323,31 @@ Local disposable MySQL 8.4.9 and pinned Chromium passed five direct HTTPS browse
 ### Integrated Oracle identity acceptance — owner-reported result, 2026-12-13 IST
 
 The owner reported `Integrated fixture disposal: PASS` and `INTEGRATED_ORACLE_IDENTITY_AND_CLEANUP_PASS` for [PR #52 `cfe4856`](https://github.com/gouthammanigonda/mudra/commit/cfe4856cacd288b1c0448eb6771257c0571e60ef), using CI-tested image `53c1a55580d173347b28f630030d064cfaacb7e9`. The wrapper's remote `cat` receives the script via SSH stdin. The later `bash` invocation uses `</dev/null`. Local replay of start, verify and stop confirmed those behaviors. The [owner's read-only TLS verdict](https://github.com/gouthammanigonda/mudra/pull/53#issuecomment-7660933891) also records verified TLS for the existing staging migrator. The [final acceptance report](https://github.com/gouthammanigonda/mudra/pull/53) tracks the separate intended-ingress review, native assistive technology, live provider and visual decisions.
+
+<a id="information-stage-acceptance-reconciliation"></a>
+## Information-stage acceptance reconciliation — 2026-12-15 IST
+
+PHASE-004 continues under conditional G3. WP-0402, F-01 and F-02 remain open. WP-0403 entry
+still depends on WP-0402 acceptance. Use the
+[exact cumulative checkpoint](https://github.com/gouthammanigonda/mudra/blob/c6c4636be6830999f22fa499667a5fa52008695a/docs/04-planning/WP_0402_ACCEPTANCE.md)
+in PR #53 for historical evidence. PR #52 is the unmerged private integrated candidate
+`bea15b016def33365a5dec02b67fbd2f9f7b1b66`. PR #54 is the unmerged deployment candidate
+`eeddc26793a36510351f483e857097d9b30381b6`. The reported private ARM image source is
+`f530104539b1308bac0af7b165b57e9ae350a680`. Keep evidence scoped to those revisions.
+
+| Requirement | Retained evidence | Remaining exact-revision evidence or decision |
+| --- | --- | --- |
+| F-01 · live identity and provider boundary | On `bea15b0`, owner reported live Google sign-in and logout, registration/inbox delivery and password recovery working. Controlled tests cover provider denial/cancellation, replay, session rotation/revocation, generic acknowledgements and direct-link behavior. On Oracle owner reported private hosted login working. Direct external synthetic mail, SPF/DKIM/DMARC and original verification link passed, with observed spam placement. | Record which actual hosted provider journeys ran using existing observations where possible. If evidence is absent, check only the missing hosted Google and runtime Resend deltas before public auth release. Keep live cancellation unobserved and use controlled cancellation coverage in the owner disposition. Verify effective provider tracking/retention/free limits and decide whether to accept spam placement. |
+| AUTH-T20 · intended ingress and logging | Production-configured FE/BE work through private HTTPS. Grant/readback and REQUIRE SSL reported for preview accounts. Persistent nginx/API/guard startup, certificate renewal rehearsal and reboot recovery passed per owner. Effective sign-in headers and a sign-in query canary across the inspected host logs passed. The earlier private proxy fixture exercised broader path/method/header/body canaries. | Verify the intended release ingress controls against the effective deployment, including scope of route/cookie/cache checks and the remaining route/header/body, upstream-failure and downstream log-sink canaries. Record fixed outcomes only. Preserve passed private startup, reboot, renewal and mail checks. |
+| F-02 · frontend and contract parity | Retain the exact private React/HTTPS, contract and automated accessibility checks. Six visual differences explicitly approved for `bea15b0`. Owner later reported native VoiceOver working, superseding the initial ambiguous report. | Exact parity acceptance remains open. Retain the owner VoiceOver observation with no browser/AT details or per-screen spoken-output claim. Use isolated tests for unobserved granular assertions and obtain owner disposition of any residual gap. |
+| AUTH-T22 · Google-link quota | Historical [staging attempt](https://github.com/gouthammanigonda/mudra/actions/runs/49309235676) expected 429 after five 401 responses and observed 200. Retry passed. Source uses 5 failed password attempts per account and peer per fixed 900-second MySQL window plus a separate 30-per-900-second peer-wide limit. The [failed job log](https://github.com/gouthammanigonda/mudra/actions/runs/49309235676/job/151721971869) brackets the link scenario between 14:29:55.750 and 14:30:07.221 UTC, spanning the 14:30 fixed-window boundary. It lacks the six individual database window samples, so the precise historical split remains unconfirmed. | Review [PR #55 at b858bbb](https://github.com/gouthammanigonda/mudra/commit/b858bbb8102ba7b3f4693c1859732828a741c7c7), a test-only checkpoint based on PR #52. It measures the same DB window around the six requests, permits a second sample only when rollover is observed, and verifies that another account on the same peer can still start linking. Require same-window 429 and positive Retry-After. Production quota policy and implementation remain governed by the approved contract. |
+| WP-0402 · acceptance | Private candidate, deployment candidate and owner-reported evidence are pinned above. Google OAuth is External / Testing. | Record distinct explicit F-01, F-02, WP-0402 and REL-AUTH-01 decisions at exact revisions. Public information review has its own content, cost and ingress approvals. |
+
+Local checks on the exact PR #55 tree passed with Node 24 and pnpm 10.11.0: full workspace
+preflight (158 Vitest and four boundary tests), hosted fixture TypeScript build, six disposable
+MySQL 8.4.9 migrations, Google claims/account-linking smoke and durable limiter smoke. A controlled
+MySQL session clock reproduced an admitted sixth reservation with split failures and a denied
+sixth reservation in a single window. This confirms the mechanism and preserves the historical
+uncertainty. No production provider or production database was used for these checks.
+
+[Information-only release checklist](../../deploy/information/README.md#exact-revision-checklist)
