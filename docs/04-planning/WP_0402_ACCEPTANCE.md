@@ -117,3 +117,43 @@ Owner direction (2026-12-12 23:32:39 UTC): pause Codex and resume the next sessi
 | WP-0402 | Obtain the owner's explicit F-01/F-02 and WP-0402 decision for `bea15b016def33365a5dec02b67fbd2f9f7b1b66` after the remaining evidence is recorded. Keep the reviewed candidate draft until the required evidence and integration review are satisfied. |
 
 Both draft PR trees were checked for a clean combined merge after review. The health-only stage, conditional G3, and WP-0403 entry requirements remain in force. This report records evidence and pending decisions.
+
+## Public authentication preview preparation — PUB-AUTH v0.1 (PROPOSED, 2026-12-14 IST)
+
+Owner authorized proceeding with deployment preparation on 2026-12-14 IST. This is not approval of the specific new security mechanism below, F-01/F-02, WP-0402 closure or public activation. Main remains `f22d5c4`; private candidate `bea15b0`; retain the already reviewed evidence above. This supplement is a draft on PR #53, not a main update. No Oracle session or DNS/provider console was accessible in this execution; no host mutation or live test occurred.
+
+### Source review and proposed implementation boundary
+
+| ID | Proposed work and acceptance |
+| --- | --- |
+| PUB-01 | Separate production preview frontend build and production server entrypoint, reusing the reviewed identity routes and composition. Normal staging health-only service and acceptance modes stay isolated. Inspect the build for test fixture/inbox/provider bypasses. Mount only approved identity paths and protected verified placeholder/profile; no document operations or new visual design. Use stable independently generated server-only secret/key material across restarts, strict validated HTTPS origin and existing certificate-verified MySQL factory for both data and lock pools. Drain active identity/delivery requests before closing pools; fail closed on missing settings or schema readiness. |
+| PUB-02 | **Security decision pending owner review:** public Nginx directly terminates TLS, overwrites a dedicated single-valued internal peer header with its socket remote address, strips untrusted forwarding headers, and connects only to a private loopback upstream. Production identity router accepts that header only from the explicitly configured trusted ingress boundary, rejects absent/duplicate/list/malformed values and normalizes one IP; never uses arbitrary X-Forwarded-For or Express global trust proxy. Isolate upstream from untrusted host workloads; if this cannot be demonstrated, stop activation and review stronger authenticated ingress. Preserve direct-peer behavior in private tests and all existing durable quotas; no policy limit increase. Alternative: shared loopback quota (unchanged router; all public clients share signup 10/hour and session read 120/minute, susceptible to denial of service); not recommended for public use. Verify two independent ingress peers, same-peer throttling, spoofed client headers, invalid/duplicate header denial, direct upstream isolation and Origin/CSRF regressions. |
+| PUB-03 | Production Resend transport at fixed HTTPS endpoint, sending-only credentials, verified sender domain, link/open tracking disabled, no raw provider body/errors/logs, existing accepted/rejected/unknown classification and abort budget. No test inbox restriction in public production and no fallback to test sender. Verify non-owner controlled recipient, delivery, token fragment, generic failure, abort, ambiguous outcomes and quota exhaustion without charges. Google public redirect exactly `https://<approved-host>/api/auth/callback/google`; authorized domain/consent configuration must be verified. No new provider/dependency, no paid plan. |
+| PUB-04 | Public hostname and trusted certificate, Nginx same-origin static SPA/API, no public DB/API upstream/fixture listeners. Fixed-label sanitized access logs, safe error and app log sinks, bounded retention; verify CSP/frame protection, no-store, no-referrer, nosniff, cookies and no cross-user cache. DNS ownership and mail DNS control must be confirmed, not inferred from a free dynamic DNS hostname. No public activation during private rehearsal. |
+| PUB-05 | Build pinned artifacts off the Micro host; use existing resource restrictions, separate migration/runtime credentials and verified private DB. Preflight, source/CI readback, private effective-ingress canaries, measured resource headroom, safe rollback to health-only and appropriate exact-revision acceptance/release disposition. Public preview is not G5/G6 final release. No WP-0403 transition before its entry requirements. |
+
+Existing review basis: DOC-021 v0.2 / SEC-03–05, DOC-027 v0.2 / ADR-094–098 and DOC-028 v0.4. Inspect `apps/server/src/entrypoints/api.ts` (health only), `apps/server/src/app/createApp.ts` (explicit identity injection), `apps/server/src/domains/identity/http-router.ts` (direct socket peer), `apps/server/src/domains/identity/core-admission.ts` (durable IP quotas), `apps/server/src/infrastructure/database/database.ts` (TLS pool factory), `apps/server/tests/manual/resend-transport.ts` (test-only inbox), `apps/web/src/app/App.tsx` and `apps/web/src/main.tsx` (acceptance-mode routes and fragment scrubbing). Source inspection is not implementation or runtime verification.
+
+Provider prerequisites: [Google OAuth policies](https://developers.google.com/identity/protocols/oauth2/policies), [exact redirect URI](https://developers.google.com/identity/protocols/oauth2/web-server), [Resend sandbox/domain restriction](https://github.com/resend/resend-skills/blob/main/skills/resend/SKILL.md), [Resend tracking configuration](https://resend.com/blog/introducing-custom-tracking-domain). Resend's test address is not a public mail sender. Confirm a no-cost DNS delegation with necessary records and provider eligibility or stop and record the cost/scope conflict; do not purchase a domain.
+
+### First authorized host checkpoint (read-only)
+
+Execute via the existing owner-authorized Oracle SSH session; no credentials or IP addresses in the report. Do not install, restart, open ports, edit firewall rules or print environment/Compose expansion. Capture only status and resource summaries.
+
+```sh
+date -u
+uname -m
+free -m
+df -h /
+docker ps --format '{{.Names}} {{.Status}}'
+docker stats --no-stream --format '{{.Name}} {{.MemUsage}} {{.CPUPerc}} {{.PIDs}}'
+getenforce
+systemctl is-active nginx
+ss -ltnH '( sport = :80 or sport = :443 or sport = :3000 or sport = :3443 or sport = :3444 )' | awk '{print $4}'
+for route in /api/v1/health/live /api/v1/health/ready /api/auth/get-session; do
+  printf '%s ' "$route"
+  curl --max-time 5 -s -o /dev/null -w '%{http_code}\n' "http://127.0.0.1:3000$route"
+done
+```
+
+Expected existing baseline: health-only loopback API ready/live 200 and auth 404, private acceptance ports absent, SELinux Enforcing; do not infer that from prior evidence. Redact any public IPs in listener output before sharing. Check cloud-side firewall/NSG and domain/provider account state independently in authorized consoles. If baseline differs, diagnose read-only before changing anything. Prepare source candidate separately from the exact reviewed private candidate; no merge or activation. PUB-02 and any material provider/domain or release changes require explicit review; PUB-01/03/04/05 preparation can proceed within approved scope without weakening security.
