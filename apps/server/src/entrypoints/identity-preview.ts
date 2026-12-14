@@ -17,7 +17,14 @@ async function run() {
 
   try {
     // Startup checks are read-only. The separate migrator owns all schema changes.
-    for (const table of ['user', 'account', 'session', 'verification', 'rate_limit_counter', 'identity_token_gate']) {
+    for (const table of [
+      'user',
+      'account',
+      'session',
+      'verification',
+      'rate_limit_counter',
+      'identity_token_gate',
+    ]) {
       await database.query('SELECT 1 FROM ?? LIMIT 0', [table]);
     }
     const identity = createIdentityComposition({

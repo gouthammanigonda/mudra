@@ -49,7 +49,7 @@ origin=https://mudra.example.invalid:14443
 probe() {
   curl --silent --show-error --noproxy '*' --max-time 5 \
     --resolve mudra.example.invalid:14443:127.0.0.1 --cacert "$fixture/cert.pem" \
-    -H 'Host: mudra.example.invalid' "$@"
+    -H "Host: ${PROBE_HOST:-mudra.example.invalid}" "$@"
 }
 ready=0
 for attempt in $(seq 1 15); do
@@ -80,8 +80,13 @@ assert result == {
 }, "Ingress peer or forwarding mismatch"
 PY
 done
-test "$(probe -H 'Host: foreign.example.invalid' -o /dev/null -w '%{http_code}' "$origin/sign-in")" = 421
-test "$(probe -o /dev/null -w '%{http_code}' "$origin/fixture/inbox/MUDRA_PREVIEW_PATH_CANARY")" = 404
+printf '%s\n' 'Two separate peer assertions passed.'
+status=$(PROBE_HOST=foreign.example.invalid probe -o /dev/null -w '%{http_code}' "$origin/sign-in")
+test "$status" = 421 || { printf 'Foreign Host expected 421, got %s\n' "$status"; exit 1; }
+printf '%s\n' 'Foreign Host denied.'
+status=$(probe -o /dev/null -w '%{http_code}' "$origin/fixture/inbox/MUDRA_PREVIEW_PATH_CANARY")
+test "$status" = 404 || { printf 'Fixture path expected 404, got %s\n' "$status"; exit 1; }
+printf '%s\n' 'Fixture route denied.'
 probe -o /dev/null -H 'Cookie: fixture=MUDRA_PREVIEW_COOKIE_CANARY' \
   -H 'Authorization: Bearer MUDRA_PREVIEW_AUTH_CANARY' \
   -H 'X-Mudra-CSRF: MUDRA_PREVIEW_CSRF_CANARY' "$origin/api/auth/get-session"
@@ -89,8 +94,11 @@ probe -o /dev/null -X MUDRAPREVIEWMETHODCANARY "$origin/api/MUDRA_PREVIEW_PATH_C
 kill "$upstream"; wait "$upstream" 2>/dev/null || true; upstream=''
 test "$(probe -o /dev/null -w '%{http_code}' "$origin/api/auth/get-session?probe=MUDRA_PREVIEW_FAILURE_CANARY")" = 502
 docker logs "$proxy" >"$fixture/container.log" 2>&1
+test -r "$fixture/access.log" && test -r "$fixture/error.log" && test -r "$fixture/container.log"
 if grep -E 'MUDRA_PREVIEW_.*CANARY|MUDRAPREVIEWMETHODCANARY' \
   "$fixture/access.log" "$fixture/error.log" "$fixture/container.log"; then
   exit 1
+else
+  test "$?" = 1
 fi
 printf '%s\n' 'PREVIEW_NGINX_SYNTHETIC_PASS: TLS, routes, headers, peer replacement, two clients, failure and log canaries.'

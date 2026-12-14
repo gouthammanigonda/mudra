@@ -39,15 +39,17 @@ describe('PUB-02 identity ingress peer', () => {
     ).toThrow();
   });
 
-  it.each([
-    [],
-    ['X-Forwarded-For', '192.0.2.1'],
-    ['x-mudra-ingress-peer', ''],
-    ['x-mudra-ingress-peer', '192.0.2.1, 192.0.2.2'],
-    ['x-mudra-ingress-peer', '192.0.2.1:443'],
-    ['x-mudra-ingress-peer', 'fe80::1%eth0'],
-    ['x-mudra-ingress-peer', '192.0.2.1', 'X-Mudra-Ingress-Peer', '192.0.2.2'],
-  ].map((headers) => ({ headers })))('rejects malformed or ambiguous claims: $headers', ({ headers }) => {
+  it.each(
+    [
+      [],
+      ['X-Forwarded-For', '192.0.2.1'],
+      ['x-mudra-ingress-peer', ''],
+      ['x-mudra-ingress-peer', '192.0.2.1, 192.0.2.2'],
+      ['x-mudra-ingress-peer', '192.0.2.1:443'],
+      ['x-mudra-ingress-peer', 'fe80::1%eth0'],
+      ['x-mudra-ingress-peer', '192.0.2.1', 'X-Mudra-Ingress-Peer', '192.0.2.2'],
+    ].map((headers) => ({ headers })),
+  )('rejects malformed or ambiguous claims: $headers', ({ headers }) => {
     expect(() => resolveIdentityPeer('127.0.0.1', headers, 'trusted-loopback')).toThrow();
   });
 });

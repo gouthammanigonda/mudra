@@ -1,0 +1,60 @@
+name: Authentication preview rehearsal
+on:
+  pull_request:
+    paths:
+      - 'deploy/preview/**'
+      - 'deploy/staging/Dockerfile'
+      - '.github/workflows/identity-preview.yml'
+      - '.dockerignore'
+      - 'apps/server/**'
+      - 'apps/web/**'
+      - 'packages/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  nginx:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify loopback-only Nginx config and synthetic ingress
+        run: bash deploy/preview/verify-nginx-rehearsal.sh
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build exact preview target
+        run: |
+          set -euo pipefail
+          docker pull --platform linux/amd64 node:24-bookworm-slim
+          base=$(docker image inspect node:24-bookworm-slim --format '{{index .RepoDigests 0}}')
+          docker build --platform linux/amd64 --build-arg NODE_IMAGE="$base" -f deploy/staging/Dockerfile --target identity-preview -t mudra-preview:"$GITHUB_SHA" .
+          test "$(docker image inspect mudra-preview:"$GITHUB_SHA" --format '{{.Architecture}} {{.Config.User}}')" = 'amd64 node'
+      - name: Inspect preview artifact and fail-closed startup
+        run: |
+          set -euo pipefail
+          image=mudra-preview:"$GITHUB_SHA"
+          docker run --rm --network none --entrypoint sh "$image" -ec '
+            test -f preview-web/index.html
+            test -f dist/entrypoints/identity-preview.js
+            test ! -d dist/hosted-identity
+            test ! -d dist/identity-web
+            test ! -d tests
+            grep -F "<div id=\"root\"></div>" preview-web/index.html
+          '
+          set +e
+          output=$(docker run --rm --network none "$image" 2>&1)
+          status=$?
+          set -e
+          test "$status" = 1
+          test "$output" = 'Identity preview failed; inspect private deployment configuration'
+          printf '%s\n' 'PREVIEW_IMAGE_FAIL_CLOSED_PASS'

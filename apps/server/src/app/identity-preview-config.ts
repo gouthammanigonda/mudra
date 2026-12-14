@@ -29,11 +29,18 @@ export function loadIdentityPreviewConfig(env: NodeJS.ProcessEnv = process.env) 
     !origin.hostname.includes('.') ||
     origin.hostname.endsWith('.localhost') ||
     origin.hostname.endsWith('.') ||
-    !origin.hostname.split('.').every((label) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label)) ||
+    !origin.hostname
+      .split('.')
+      .every((label) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label)) ||
     config.MUDRA_RESEND_FROM.toLowerCase().endsWith('@resend.dev') ||
     config.MUDRA_GOOGLE_SECRET.trim() !== config.MUDRA_GOOGLE_SECRET ||
     config.MUDRA_RESEND_KEY.trim() !== config.MUDRA_RESEND_KEY ||
-    new Set([config.MUDRA_AUTH_SECRET, config.MUDRA_GATE_KEY, config.MUDRA_RATE_KEY, config.MUDRA_CSRF_KEY]).size !== 4
+    new Set([
+      config.MUDRA_AUTH_SECRET,
+      config.MUDRA_GATE_KEY,
+      config.MUDRA_RATE_KEY,
+      config.MUDRA_CSRF_KEY,
+    ]).size !== 4
   ) {
     throw new Error('Invalid identity preview configuration');
   }

@@ -41,7 +41,9 @@ test.each([429, 500, 503])('preserves ambiguous outcome %i without retry', async
 });
 
 test('does not expose transport failures', async () => {
-  const send = vi.fn<typeof fetch>().mockRejectedValue(new Error('synthetic private provider body'));
+  const send = vi
+    .fn<typeof fetch>()
+    .mockRejectedValue(new Error('synthetic private provider body'));
   expect(await createResendTransport(config, send)(mail, new AbortController().signal)).toBe(
     'unknown',
   );
