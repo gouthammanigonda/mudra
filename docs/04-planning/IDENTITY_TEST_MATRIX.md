@@ -58,6 +58,18 @@ GA-01–04 candidate extends AUTH-T18 with the controlled Express start/callback
 
 [Combined CI #232](https://github.com/gouthammanigonda/mudra/actions/runs/48136339416) passed at `a9b689197883e1084574cb9dea363d63aae7fa3f`, with the same tree on main merge `b12d6c5190b307b9c8f25192c7024db1023dd2d8`. Covers AUTH-T18 in the isolated composition and all prior identity regressions. The nine rejected claims include missing expiry and wrong authorized party. Initial verification was delivered to a synthetic mailbox and confirmed via the real application boundary. F-01/F-02, live provider/browser behavior and profile acceptance remain open.
 
+## Current exact-revision acceptance
+
+The [WP-0402 final acceptance report](WP_0402_ACCEPTANCE.md) supersedes the earlier wrapper interpretation and preserves the prior Oracle and cleanup verdict for the pinned historical image. It also records six canonical screen comparisons and 12 keyboard, accessibility-tree and reflow observations. The current candidate and remaining requirements are below.
+
+| Requirement | Latest exact-revision checkpoint |
+| --- | --- |
+| DB-TLS-04 | Existing staging migrator TLS policy owner verified by [read-only verdict](https://github.com/gouthammanigonda/mudra/pull/53#issuecomment-7660933891). Preserve prior TLS and plaintext-denial evidence. |
+| DB-TLS-05 and DB-TLS-06 | Retain the managed schema equality, six/zero migration runs, identity compatibility and cleanup evidence for the recorded revisions. |
+| AUTH-T20 | Baseline arbitrary URI leakage reproduced. Candidate [`bea15b0`](https://github.com/gouthammanigonda/mudra/commit/bea15b016def33365a5dec02b67fbd2f9f7b1b66) fixed access-log method/path fields and per-request error logging in the private fixture. Local TLS proxy checks passed for forged forwarding, wrong Host, arbitrary method/path and an upstream 502 with synthetic field checks. The [effective production ingress and logging](WP_0402_ACCEPTANCE.md#proxy-and-logging-reconciliation) require authorized private evidence. |
+| F02-GOOGLE-RATE-01 Option A | Preserve the approved Retry-After, production-mode library regression and single-attempt React evidence for the pinned revisions. |
+| F-01/F-02 | Canonical comparison completed. Native VoiceOver, live Google and controlled inbox flows on the private React candidate and visual disposition are in the [owner runbook](WP_0402_ACCEPTANCE.md#owner-manual-acceptance-on-private-https). Formal exact-revision acceptance remains open. |
+
 ## Live identity acceptance
 
 Use the [approved WP-0402 acceptance scope](PROJECT_STATUS.md#wp-0402-google-link-contract-v01) on an authorized HTTPS test origin with the controlled identity routes. Register `<test-origin>/api/auth/callback/google` on the Google test project. Use test accounts, a controlled inbox and the approved mail transport. Supply provider secrets through the test environment's secret configuration.

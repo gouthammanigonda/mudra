@@ -38,6 +38,10 @@
 - Open: full accessibility/state coverage, actual approved font rendering, PDF overlay fixtures and source/test archive synchronization; no unverified completion claim. HTML visual references versioned. Remaining implementation-level validation and architecture decisions deferred to their proper phases.
 - GitHub: public repository gouthammanigonda/mudra. No application code or hosting.
 
+## Current WP-0402 acceptance checkpoint
+
+The [WP-0402 final acceptance report](WP_0402_ACCEPTANCE.md) supersedes the earlier Oracle wrapper interpretation and records the owner's existing staging migrator TLS verdict. The final private proxy and React candidate is [PR #52 at `bea15b0`](https://github.com/gouthammanigonda/mudra/commit/bea15b016def33365a5dec02b67fbd2f9f7b1b66), with its exact test and prior hosted evidence tracked separately. The six screen comparisons are complete. Effective intended production ingress and logging, VoiceOver, live client providers, visual disposition and formal F-01/F-02 and WP-0402 owner acceptance remain open.
+
 ## Verification
 
 - Penpot core-variant checkpoint (2026-12-01 IST), continued from `5ef0fdc`: primary Loading labels changed to “Saving…” at all three sizes; mutation read-back confirmed unchanged widths. Added page `ddebeaaa-7f73-80ab-8009-0719287fdb05`, four native button variant sets (72 main variants) and four native form state sets (28 main variants); exact container IDs and limitations recorded in DOC-012 v0.18. Secondary Size/State property read-back and PNG export reviewed. Added ten approved secondary surface-mix tokens; imported assets and palette values retained. Number/Hex/Select/Text area batch timed out after 120 seconds; follow-up read reported no heartbeat for 195 seconds, so those sets are unverified and not counted. Check partial writes and correct draft numeric/message examples before reuse. No consolidated validation or completion claimed; no production code, dependencies or phase transition.
