@@ -1089,3 +1089,8 @@ served, unlisted routes and auth/API probes were denied, a synthetic exact Googl
 file served, and host/symlink checks passed. Chromium and axe passed on all three pages at
 320 and 1440 pixels with keyboard checks. The browser used a localhost fixture and synthetic
 certificate. No live Oracle public listener or Google ownership result was verified in this batch.
+
+
+### OAUTH-PUB-01 and COST-01 owner approval — 2026-12-15 IST
+
+Owner explicitly approved finalization of the homepage, privacy policy and terms, COST-01, and publication of the information-only pages on 2026-12-15 IST (2026-12-14 21:52:20 UTC, conversation), against PR #56 review head `806226704a64853792a968ea67ec339fa9b9ff48`. This authorizes finalization and static-only publication once the documented prerequisites are satisfied; it is not approval of nonexistent final policy text or public authentication. COST-01 conditionally supersedes the non-upgraded restriction for existing PAYG resources only; INR 0 and no paid consumption remain binding. Actual free allowance/usage readback and budget delivery remain unverified. The policy drafts still require an authorized public operator name, monitored support/privacy contact, effective date and actual account/provider/log/backup retention and deletion process. No values inferred. The independent static HTTPS service, exact verification-file allowlist, private readiness, ingress and rollback must be verified before publication. Google stays Testing; F-01/F-02, WP-0402 and REL-AUTH-01 remain open. No host mutation or public exposure performed. [Review checklist](../../deploy/information/README.md#exact-revision-checklist).

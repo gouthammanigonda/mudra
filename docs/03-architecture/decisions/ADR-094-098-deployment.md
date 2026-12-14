@@ -105,8 +105,7 @@ G3-02, owner-approved 2026-12-06 IST: ADR-095/096/098 conditional direction refi
 ### ADR-095/097/098 supplement — approved DB-TLS-01–06 (2026-12-11 IST)
 [DOC-027 staging integration supplement v0.1](../DEPLOYMENT_STRATEGY.md#db-tls-batch), owner approval at checkpoint 2f06cdb. Verified private TLS, separate accounts, managed-version compatibility candidate, bounded resource/log/recovery preparation. No public release approval, security waiver, baseline upgrade or work-package transition.
 
-### ADR-094/095 supplement — COST-01 v0.1 proposed (2026-12-15 IST)
+### ADR-094/095 supplement — COST-01 v0.1 owner-approved conditional direction (2026-12-15 IST)
 
 [DOC-027 COST-01](../DEPLOYMENT_STRATEGY.md#cost-01) records the existing PAYG tenancy,
-the continued INR 0 boundary and the decision needed to reconcile G3-02. Status: owner review
-pending. The approved budget and existing architecture decisions remain in effect.
+the continued INR 0 boundary and the approved limited amendment to G3-02. Owner explicitly approved finalization of the homepage, privacy policy and terms, COST-01, and publication of the information-only pages on 2026-12-15 IST (2026-12-14 21:52:20 UTC, conversation), against PR #56 review head `806226704a64853792a968ea67ec339fa9b9ff48`. Existing PAYG use is conditional on verified free eligibility and aggregate usage; the budget alert is not a cap. No paid use or release/security waiver. The approved budget and other architecture decisions remain in effect.

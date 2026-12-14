@@ -1,8 +1,7 @@
 # OAUTH-PUB-01 v0.1 — information-only review candidate
 
-Preparation authorized. The policy text, exposure and Google submission require separate owner
-decisions. Review [the exact release checklist](#exact-revision-checklist) before installing this
-configuration on Oracle.
+Preparation and conditional information-only exposure authorized. Owner explicitly approved finalization of the homepage, privacy policy and terms, COST-01, and publication of the information-only pages on 2026-12-15 IST (2026-12-14 21:52:20 UTC, conversation), against PR #56 review head `806226704a64853792a968ea67ec339fa9b9ff48`.
+Final policy facts and exact final text, host preconditions and Google submission still require resolution. Review [the exact release checklist](#exact-revision-checklist) before installing this configuration on Oracle. Authentication and APIs remain private.
 
 ## Scope and boundary
 
@@ -108,8 +107,8 @@ Google's ownership state before attempting another release.
 | Decision | Revision to approve | Evidence or action required |
 | --- | --- | --- |
 | OAUTH-PUB-01 page content | Final commit with all four files under `pages/` | Owner provides the public operator name, monitored support/privacy or deletion contact, actual retention and deletion process covering the account database, backups, logs and providers, and policy effective date. Confirm the terms and any jurisdiction-specific wording. Replace the review draft notices and return the final text for approval. |
-| COST-01 | [Proposed v0.1 in DOC-027](../../docs/03-architecture/DEPLOYMENT_STRATEGY.md#cost-01) at the exact review commit | Confirm continued use of existing PAYG within verified free allowances, or retain the non-upgraded baseline and hold public exposure. Review aggregate compute, storage, DB and backup allowances and budget configuration. |
-| OAUTH-PUB-01 exposure | Final content and Nginx commit plus approved host change | Confirm current hostname/certificate, dedicated public listener and renewal reload, exact verification file if available, existing DNS value, public port scope, rollback and external deny checks. Authorize changes explicitly. |
+| COST-01 | [Proposed v0.1 in DOC-027](../../docs/03-architecture/DEPLOYMENT_STRATEGY.md#cost-01) at the exact review commit | Approved conditional continued use of existing PAYG, retaining INR 0. Review aggregate compute, storage, DB and backup allowances and budget configuration before exposure. |
+| OAUTH-PUB-01 exposure | Final content and Nginx commit plus approved host change | Scope approval recorded. Confirm current hostname/certificate, dedicated public listener and renewal reload, exact verification file if available, existing DNS value, public port scope, rollback and external deny checks before executing the approved bounded exposure. |
 | OAuth domain and brand | Saved console settings for the final HTTPS URLs | Verify the URL-prefix property and check OAuth Branding accepts ownership for the domain. Record consent app name, owner-approved public support address, and `openid email profile`. Publishing status stays Testing until separate approval. |
 | F-01/F-02 and WP-0402 | [PR #52 candidate](https://github.com/gouthammanigonda/mudra/commit/bea15b016def33365a5dec02b67fbd2f9f7b1b66) and any subsequent integration candidate, supported by [PR #53 evidence](https://github.com/gouthammanigonda/mudra/blob/c6c4636be6830999f22fa499667a5fa52008695a/docs/04-planning/WP_0402_ACCEPTANCE.md) | Resolve the remaining focused AUTH-T20 and AUTH-T22 evidence in the [identity test matrix](../../docs/04-planning/IDENTITY_TEST_MATRIX.md#information-stage-acceptance-reconciliation). Ask for explicit decisions on F-01, F-02 and WP-0402 separately. |
 | REL-AUTH-01 | Future reviewed deployment revision; current PR #54 head `eeddc26793a36510351f483e857097d9b30381b6`, private image source `f530104539b1308bac0af7b165b57e9ae350a680` | After the identity gates, review provider production eligibility, actual hosted provider/logging deltas, mail spam placement, resource limits and rollback. Approve the exact release independently of the static information stage. |
