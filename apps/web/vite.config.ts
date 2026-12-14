@@ -7,8 +7,13 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     build: {
-      // The loopback acceptance runner serves a separate build with the UI-001 routes enabled.
-      outDir: mode === 'identity-acceptance' ? 'dist-identity-acceptance' : 'dist',
+      // Do not mix the private acceptance, public preview and ordinary foundation artifacts.
+      outDir:
+        mode === 'identity-acceptance'
+          ? 'dist-identity-acceptance'
+          : mode === 'identity-preview'
+            ? 'dist-identity-preview'
+            : 'dist',
     },
     server: {
       proxy: { '/api': resolveApiProxyTarget(env.MUDRA_API_PROXY_TARGET) },
