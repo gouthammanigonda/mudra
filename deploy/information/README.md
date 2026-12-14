@@ -1,7 +1,7 @@
 # OAUTH-PUB-01 v0.1 — information-only review candidate
 
 Preparation and conditional information-only exposure authorized. Owner explicitly approved finalization of the homepage, privacy policy and terms, COST-01, and publication of the information-only pages on 2026-12-15 IST (2026-12-14 21:52:20 UTC, conversation), against PR #56 review head `806226704a64853792a968ea67ec339fa9b9ff48`.
-Final policy facts and exact final text, host preconditions and Google submission still require resolution. Review [the exact release checklist](#exact-revision-checklist) before installing this configuration on Oracle. Authentication and APIs remain private.
+The owner supplied the operator name Mudra and public support email and confirmed manual account-deletion requests on 2026-12-15 IST (2026-12-14 22:07:13 UTC). Policy finalization is authorized. The updated pages avoid unverified numerical retention promises. Host preconditions and Google submission still require resolution. Review [the exact release checklist](#exact-revision-checklist) before installing this configuration on Oracle. Authentication and APIs remain private.
 
 ## Scope and boundary
 
@@ -53,7 +53,7 @@ curl --noproxy '*' --fail --silent --show-error \
   https://mudra-goutham.duckdns.org/api/v1/health/ready
 ```
 
-After approval of the exact final policy text and host installation, stage its files and config
+After verifying the cost, host and ingress prerequisites, stage the approved information scope's files and config
 in the dedicated directories. Run from that checkout on the host. Use root-owned static files,
 an independent prefix, and the existing certificate lineage. Verify the lineage before staging.
 Keep the config outside the existing Nginx include paths. These commands stage and syntax-check
@@ -68,21 +68,18 @@ sudo install -m 0644 deploy/information/pages/{index.html,privacy.html,terms.htm
 sudo nginx -t -p /run/mudra-information/ -c /etc/mudra-information/nginx.conf -e stderr
 ```
 
-When the owner supplies the original Google download, use this from its containing directory.
-Replace the example argument with the exact downloaded filename. The snippet grants a single
-path and publishes the downloaded file unchanged.
+The owner supplied the original Google HTML verification file. The exact 53 bytes are
+tracked under `deploy/information/verification/`, without a trailing newline.
+SHA-256: `49d0a500be6f3a7d133fab31c4e863d3c20a5b45860935a6845fea671f886de1`.
+Run from the review checkout; publish only this file and its exact-match location.
 
 ```bash
-verification_file='googleREPLACE_WITH_ACTUAL_FILENAME.html'
-if [[ "$verification_file" == 'googleREPLACE_WITH_ACTUAL_FILENAME.html' ||
-      ! "$verification_file" =~ ^google[A-Za-z0-9_-]+[.]html$ ||
-      ! -f "$verification_file" ]]; then
-  printf 'Use the exact Google verification file.\n' >&2
-else
-  sudo install -m 0644 -- "$verification_file" "/srv/mudra-information/pages/$verification_file" &&
-    printf 'location = /%s { try_files $uri =404; }\n' "$verification_file" |
-    sudo tee /etc/mudra-information/verification/search-console.conf >/dev/null
-fi
+verification_file='googlef299777272319629.html'
+source_file="deploy/information/verification/$verification_file"
+printf '%s  %s\n' '49d0a500be6f3a7d133fab31c4e863d3c20a5b45860935a6845fea671f886de1' "$source_file" | sha256sum -c -
+sudo install -m 0644 -- "$source_file" "/srv/mudra-information/pages/$verification_file"
+printf 'location = /%s { try_files $uri =404; }\n' "$verification_file" |
+  sudo tee /etc/mudra-information/verification/search-console.conf >/dev/null
 sudo nginx -t -p /run/mudra-information/ -c /etc/mudra-information/nginx.conf -e stderr
 ```
 
@@ -94,7 +91,7 @@ with the original. Leave the private health endpoint accessible only through the
 ```bash
 origin='https://mudra-goutham.duckdns.org'
 bash deploy/information/verify.sh "$origin" '' "$verification_file"
-curl --fail --silent --show-error "$origin/$verification_file" | cmp "$verification_file" -
+curl --fail --silent --show-error "$origin/$verification_file" | cmp "deploy/information/verification/$verification_file" -
 ```
 
 If a check fails after activation, stop the independent information process and reverse only
@@ -106,8 +103,8 @@ Google's ownership state before attempting another release.
 
 | Decision | Revision to approve | Evidence or action required |
 | --- | --- | --- |
-| OAUTH-PUB-01 page content | Final commit with all four files under `pages/` | Owner provides the public operator name, monitored support/privacy or deletion contact, actual retention and deletion process covering the account database, backups, logs and providers, and policy effective date. Confirm the terms and any jurisdiction-specific wording. Replace the review draft notices and return the final text for approval. |
-| COST-01 | [Proposed v0.1 in DOC-027](../../docs/03-architecture/DEPLOYMENT_STRATEGY.md#cost-01) at the exact review commit | Approved conditional continued use of existing PAYG, retaining INR 0. Review aggregate compute, storage, DB and backup allowances and budget configuration before exposure. |
+| OAUTH-PUB-01 page content | Final commit with all four files under `pages/` | Owner confirmed Mudra, the public support address, and manual account deletion. Finalized minimal portfolio policy uses a last-updated date and no unverified fixed retention durations. Verify actual manual deletion handling and applicable retention before live authentication; retain separate release gate. |
+| COST-01 | [Approved conditional v0.1 in DOC-027](../../docs/03-architecture/DEPLOYMENT_STRATEGY.md#cost-01) at the exact review commit | Approved conditional continued use of existing PAYG, retaining INR 0. Review aggregate compute, storage, DB and backup allowances and budget configuration before exposure. |
 | OAUTH-PUB-01 exposure | Final content and Nginx commit plus approved host change | Scope approval recorded. Confirm current hostname/certificate, dedicated public listener and renewal reload, exact verification file if available, existing DNS value, public port scope, rollback and external deny checks before executing the approved bounded exposure. |
 | OAuth domain and brand | Saved console settings for the final HTTPS URLs | Verify the URL-prefix property and check OAuth Branding accepts ownership for the domain. Record consent app name, owner-approved public support address, and `openid email profile`. Publishing status stays Testing until separate approval. |
 | F-01/F-02 and WP-0402 | [PR #52 candidate](https://github.com/gouthammanigonda/mudra/commit/bea15b016def33365a5dec02b67fbd2f9f7b1b66) and any subsequent integration candidate, supported by [PR #53 evidence](https://github.com/gouthammanigonda/mudra/blob/c6c4636be6830999f22fa499667a5fa52008695a/docs/04-planning/WP_0402_ACCEPTANCE.md) | Resolve the remaining focused AUTH-T20 and AUTH-T22 evidence in the [identity test matrix](../../docs/04-planning/IDENTITY_TEST_MATRIX.md#information-stage-acceptance-reconciliation). Ask for explicit decisions on F-01, F-02 and WP-0402 separately. |
