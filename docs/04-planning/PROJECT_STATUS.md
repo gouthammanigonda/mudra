@@ -1124,3 +1124,8 @@ Owner-operated host evidence resolved the earlier client mismatch: runtime.env m
 ### Production OAuth publishing authorization — 2026-12-15 IST
 
 Owner explicitly authorized switching the separate Mudra Production Google OAuth project to production publishing status (2026-12-14 23:40:30 UTC, conversation), following the hosted credential switch and private sign-in evidence at PR #56 checkpoint `67c38d8f54b0f0a0746462d5e18f1c744a23996d`. Authorization is limited to OAuth provider publishing, using only the approved basic identity scopes; Mudra Development remains Testing. Actual console publishing and post-publish Verification Center status await owner-operated action/readback. No Google brand verification completion, public authentication ingress change, or F-01/F-02, WP-0402 or REL-AUTH-01 approval inferred. Retain the existing information-only public listener and private application boundary.
+
+
+### Post-publishing OAuth verification evidence — 2026-12-15 IST
+
+Owner supplied Mudra Production Verification Center screenshot (2026-12-14 23:41:55 UTC) after authorized publishing. Data access verification explicitly not required because no sensitive or restricted scopes requested; branding explicitly not shown to users and separate branding verification available. This supports post-publishing provider state; exact Audience status readback and branding outcome remain outstanding. No sensitive-scope review required on observed configuration. Public application authentication remains private pending F-01/F-02, WP-0402 and REL-AUTH-01 dispositions. No secrets or host changes in this checkpoint.
