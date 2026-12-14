@@ -58,3 +58,5 @@ jobs:
           test "$status" = 1
           test "$output" = 'Identity preview failed; inspect private deployment configuration'
           printf '%s\n' 'PREVIEW_IMAGE_FAIL_CLOSED_PASS'
+      - name: Exercise real preview API behind Nginx with disposable TLS MySQL
+        run: bash deploy/preview/verify-runtime-rehearsal.sh
