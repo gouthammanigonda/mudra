@@ -1,0 +1,15 @@
+# Own only this table. Replacement is a single nft transaction.
+# Oracle host: verified nginx UID 987. Never flush the global ruleset.
+add table inet mudra_preview_guard
+delete table inet mudra_preview_guard
+table inet mudra_preview_guard {
+  chain output {
+    type filter hook output priority -10; policy accept;
+    ip daddr 127.0.0.1 tcp dport 13001 meta skuid 987 counter accept
+    ip daddr 127.0.0.1 tcp dport 13001 counter reject with tcp reset
+  }
+  chain input {
+    type filter hook input priority -10; policy accept;
+    iifname != "lo" tcp dport { 13001, 14443 } counter drop
+  }
+}

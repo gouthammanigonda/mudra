@@ -53,6 +53,27 @@ export function normalizePeerIp(address: string): string {
   return [high >> 8, high & 255, low >> 8, low & 255].join('.');
 }
 
+export type IdentityPeerMode = 'direct' | 'trusted-loopback';
+
+export function resolveIdentityPeer(
+  socketAddress: string,
+  rawHeaders: readonly string[],
+  mode: IdentityPeerMode,
+): string {
+  const peer = normalizePeerIp(socketAddress);
+  if (mode === 'direct') return peer;
+  // Only the isolated ingress may connect to this loopback listener.
+  if (peer !== '127.0.0.1') throw new Error('Untrusted ingress');
+  const values: string[] = [];
+  for (let i = 0; i < rawHeaders.length; i += 2) {
+    if (rawHeaders[i]?.toLowerCase() === 'x-mudra-ingress-peer') {
+      values.push(rawHeaders[i + 1] ?? '');
+    }
+  }
+  if (values.length !== 1) throw new Error('Invalid ingress peer');
+  return normalizePeerIp(values[0] ?? '');
+}
+
 function reject(res: express.Response, status: number, code: string) {
   const requestId = String(res.getHeader('X-Request-Id') ?? randomUUID());
   res.setHeader('X-Request-Id', requestId);
@@ -73,6 +94,7 @@ export function createIdentityRouter(
   allowPasswordChange = false,
   google?: ReturnType<typeof createGoogleHttpBoundary>,
   profile?: ReturnType<typeof createProfileHttpBoundary>,
+  peerMode: IdentityPeerMode = 'direct',
 ) {
   const corePaths = new Set(baseCorePaths);
   if (allowPasswordChange) corePaths.add('/api/auth/change-password');
@@ -139,6 +161,14 @@ export function createIdentityRouter(
       reject(res, 405, 'INVALID_METHOD');
       return;
     }
+    if (peerMode === 'trusted-loopback') {
+      try {
+        resolveIdentityPeer(req.socket.remoteAddress ?? '', req.rawHeaders, peerMode);
+      } catch {
+        reject(res, 403, 'INVALID_ORIGIN');
+        return;
+      }
+    }
     // Early rejection avoids buffering cross-origin unsafe requests.
     if (
       !googleCallback &&
@@ -159,7 +189,7 @@ export function createIdentityRouter(
         reject(res, 404, 'RESOURCE_UNAVAILABLE');
         return;
       }
-      const ip = normalizePeerIp(req.socket.remoteAddress ?? '');
+      const ip = resolveIdentityPeer(req.socket.remoteAddress ?? '', req.rawHeaders, peerMode);
       const headers = new Headers();
       for (const name of selectedHeaders) {
         const value = req.headers[name];
