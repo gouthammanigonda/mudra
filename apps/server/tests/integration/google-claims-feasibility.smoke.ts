@@ -340,6 +340,42 @@ async function assertRotationRollback() {
   );
 }
 
+async function googleLinkWindow() {
+  const [rows] = await database.query<RowDataPacket[]>(
+    'SELECT FLOOR(UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3)) / 900) AS windowNumber',
+  );
+  const windowNumber = Number(rows[0]?.windowNumber);
+  assert.ok(Number.isSafeInteger(windowNumber) && windowNumber > 0);
+  return windowNumber;
+}
+
+async function assertLinkPasswordQuota(controlCookie: string) {
+  for (let sample = 1; sample <= 2; sample++) {
+    const limited = await linkAccount('quota-' + sample);
+    const startWindow = await googleLinkWindow();
+    for (let attempt = 0; attempt < 5; attempt++) {
+      assert.equal(
+        (await linkStart(limited.cookie, { currentPassword: 'Wrong password' })).status,
+        401,
+      );
+    }
+    const denial = await linkStart(limited.cookie);
+    const control = await linkStart(controlCookie);
+    const endWindow = await googleLinkWindow();
+
+    // The real limiter uses fixed MySQL-clock windows. Retry only a measured rollover.
+    if (startWindow !== endWindow) {
+      console.log('Google link password quota sample crossed a database window');
+      continue;
+    }
+    assert.equal(denial.status, 429, 'Five failures in one window must exhaust the account quota');
+    assert.ok(Number(denial.headers.get('retry-after')) > 0);
+    assert.equal(control.status, 200, 'A separate account on the same peer must still be admitted');
+    return;
+  }
+  assert.fail('Could not observe the Google link password quota inside one database window');
+}
+
 async function testExplicitLink() {
   const owner = await linkAccount('owner');
   const other = await linkAccount('other');
@@ -473,15 +509,7 @@ async function testExplicitLink() {
   );
   await assertRotationRollback();
 
-  const limited = await linkAccount('quota');
-  for (let attempt = 0; attempt < 5; attempt++)
-    assert.equal(
-      (await linkStart(limited.cookie, { currentPassword: 'Wrong password' })).status,
-      401,
-    );
-  const denial = await linkStart(limited.cookie);
-  assert.equal(denial.status, 429);
-  assert.ok(Number(denial.headers.get('retry-after')) > 0);
+  await assertLinkPasswordQuota(current);
   console.log(
     'Google link: password proof, rotation, rollback, collisions, expiry, reset race, quota and idempotent retry passed',
   );
