@@ -66,3 +66,24 @@ jobs:
       - run: pnpm --filter @mudra/web exec playwright install --with-deps chromium
       - name: Exercise real preview API and browser behind Nginx with disposable TLS MySQL
         run: bash deploy/preview/verify-runtime-rehearsal.sh
+      - name: Package verified preview image for private transfer
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'deploy/identity-preview'
+        env:
+          PREVIEW_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          mkdir -p preview-transfer
+          image=mudra-preview:"$GITHUB_SHA"
+          docker image inspect "$image" --format '{{.Id}}' > preview-transfer/image-id.txt
+          docker image inspect node:24-bookworm-slim --format '{{index .RepoDigests 0}}' > preview-transfer/base-image.txt
+          printf '%s\n' "$GITHUB_SHA" > preview-transfer/source-commit.txt
+          printf '%s\n' "$PREVIEW_HEAD" > preview-transfer/pr-head.txt
+          docker save "$image" | gzip -1 > preview-transfer/mudra-preview.tar.gz
+          (cd preview-transfer && sha256sum mudra-preview.tar.gz image-id.txt base-image.txt source-commit.txt pr-head.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'deploy/identity-preview'
+        with:
+          name: mudra-preview-amd64-${{ github.sha }}
+          path: preview-transfer/
+          if-no-files-found: error
+          retention-days: 1
