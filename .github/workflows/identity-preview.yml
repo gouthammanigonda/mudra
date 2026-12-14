@@ -58,5 +58,11 @@ jobs:
           test "$status" = 1
           test "$output" = 'Identity preview failed; inspect private deployment configuration'
           printf '%s\n' 'PREVIEW_IMAGE_FAIL_CLOSED_PASS'
-      - name: Exercise real preview API behind Nginx with disposable TLS MySQL
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@10.11.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @mudra/web exec playwright install --with-deps chromium
+      - name: Exercise real preview API and browser behind Nginx with disposable TLS MySQL
         run: bash deploy/preview/verify-runtime-rehearsal.sh

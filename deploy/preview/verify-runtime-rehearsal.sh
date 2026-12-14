@@ -192,6 +192,133 @@ docker start "$api" >/dev/null
 wait_api
 test "$(session 127.0.0.2)" = 429
 test "$(session 127.0.0.3)" = 200
+# Use the library to create a verified fixture account in the disposable schema.
+# No production verification bypass, mail request, provider request or new API endpoint.
+run_image -i --env-file "$fixture/runtime.env" "$image" node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+import { createPool } from 'mysql2/promise';
+import { loadConfig } from './dist/app/config.js';
+import { databasePoolOptions } from './dist/infrastructure/database/database.js';
+import { createIdentity } from './dist/domains/identity/identity.js';
+const database = createPool(databasePoolOptions(loadConfig()));
+const origin = process.env.MUDRA_PUBLIC_ORIGIN;
+const email = 'preview-browser@example.invalid';
+try {
+  assert.equal(process.env.DB_NAME, 'mudra_preview_test');
+  const auth = createIdentity({ database, origin, secret: process.env.MUDRA_AUTH_SECRET });
+  const response = await auth.handler(new Request(origin + '/api/auth/sign-up/email', {
+    method: 'POST',
+    headers: { origin, 'content-type': 'application/json' },
+    body: JSON.stringify({ name: 'Preview Browser Fixture', email, password: 'Synthetic-preview-browser-123' }),
+  }));
+  assert.equal(response.status, 200);
+  const [result] = await database.execute('UPDATE `user` SET emailVerified = TRUE WHERE email = ?', [email]);
+  assert.equal(result.affectedRows, 1);
+  await database.execute('DELETE FROM session WHERE userId IN (SELECT id FROM `user` WHERE email = ?)', [email]);
+} finally { await database.end(); }
+JS
+# Run Chromium at the exact canonical HTTPS origin via a local resolver mapping.
+# Curl already verified the disposable certificate explicitly; browser cert bypass is fixture-only.
+(
+  cd apps/web
+  node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+import { chromium, expect } from '@playwright/test';
+const origin = 'https://mudra.example.invalid';
+const email = 'preview-browser@example.invalid';
+const password = 'Synthetic-preview-browser-123';
+const browser = await chromium.launch({
+  args: ['--no-proxy-server', '--host-resolver-rules=MAP mudra.example.invalid:443 127.0.0.1:14443'],
+});
+const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
+const errors = [];
+try {
+  await context.route('**/*', route => {
+    const url = new URL(route.request().url());
+    return url.origin === origin ? route.continue() : route.abort();
+  });
+  await context.addInitScript(() => {
+    window.__previewViolations = [];
+    document.addEventListener('securitypolicyviolation', event => {
+      if (event.disposition === 'enforce') window.__previewViolations.push(event.effectiveDirective);
+    });
+  });
+  const page = await context.newPage();
+  page.on('pageerror', () => errors.push('pageerror'));
+  const session = () => page.evaluate(async () => {
+    const response = await fetch('/api/auth/get-session', { headers: { 'X-Mudra-CSRF': 'bootstrap' }, cache: 'no-store' });
+    return { status: response.status, data: (await response.json()).data, cache: response.headers.get('cache-control') };
+  });
+  async function checkPage(path, width) {
+    await page.setViewportSize({ width, height: 900 });
+    const response = await page.goto(origin + path);
+    assert.equal(response.status(), 200);
+    assert.match(response.headers()['content-security-policy'], /script-src 'self'/);
+    assert.match(response.headers()['cache-control'], /no-store/);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const scope = page.locator('.mudra-scope');
+    assert.equal(await scope.evaluate(node => node.scrollWidth <= node.clientWidth), true);
+    assert.deepEqual(await page.evaluate(() => window.__previewViolations), []);
+  }
+  for (const width of [320, 1440]) {
+    for (const path of ['/sign-in', '/register', '/verify-email', '/forgot-password', '/reset-password#token=synthetic-preview-fragment']) {
+      await checkPage(path, width);
+      if (path.startsWith('/reset-password')) {
+        await expect(page).toHaveURL(origin + '/reset-password');
+        await expect(page.getByLabel('New password')).toBeVisible();
+      }
+    }
+  }
+  await page.goto(origin + '/dashboard');
+  await expect(page).toHaveURL(origin + '/sign-in');
+  assert.equal((await session()).data, null);
+  await page.getByLabel('Email address').fill(email);
+  await page.getByLabel(/^Password\b/).fill(password);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page).toHaveURL(origin + '/dashboard', { timeout: 20000 });
+  await expect(page.getByRole('heading', { name: 'Signed in and verified' })).toBeVisible();
+  const signedIn = await session();
+  assert.equal(signedIn.status, 200);
+  assert.equal(signedIn.data.user.email, email);
+  assert.equal(signedIn.data.user.emailVerified, true);
+  assert.match(signedIn.cache, /no-store/);
+  const cookie = (await context.cookies(origin)).find(c => c.name.includes('session_token'));
+  assert.ok(cookie?.httpOnly && cookie.secure && cookie.sameSite === 'Lax' && cookie.path === '/');
+  assert.equal(await page.evaluate(name => document.cookie.includes(name + '='), cookie.name), false);
+  const other = await browser.newContext({ ignoreHTTPSErrors: true });
+  try {
+    const otherPage = await other.newPage();
+    await otherPage.goto(origin + '/dashboard');
+    await expect(otherPage).toHaveURL(origin + '/sign-in');
+  } finally { await other.close(); }
+  await page.getByRole('link', { name: 'Profile settings' }).click();
+  await expect(page.getByLabel('Full name')).toHaveValue('Preview Browser Fixture');
+  await page.getByRole('button', { name: 'Change password' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).not.toBeVisible();
+  assert.deepEqual(await page.evaluate(() => window.__previewViolations), []);
+  await page.getByRole('button', { name: /^Account menu/ }).click();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL(origin + '/sign-in');
+  assert.equal((await session()).data, null);
+  assert.deepEqual(errors, []);
+  // Actual browser enforcement, not merely presence of a header.
+  await page.evaluate(() => {
+    const script = document.createElement('script');
+    script.textContent = 'window.__previewInlineRan = true';
+    document.body.append(script);
+  });
+  await expect.poll(() => page.evaluate(() => window.__previewViolations.includes('script-src-elem'))).toBe(true);
+  assert.equal(await page.evaluate(() => window.__previewInlineRan === true), false);
+  console.log('PREVIEW_BROWSER_CSP_PASS: actual React routes, reflow, fragment removal, login, secure cookie, isolation, dialog, logout and enforced inline-script denial.');
+} finally {
+  await context.close();
+  await browser.close();
+}
+JS
+)
 docker stop --time 25 "$api" >/dev/null
 test "$(docker inspect --format '{{.State.ExitCode}} {{.State.OOMKilled}}' "$api")" = '0 false'
 test "$(probe -o /dev/null -w '%{http_code}' \
