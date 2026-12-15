@@ -299,3 +299,9 @@ Owner approval — 2026-12-10 IST (2026-12-09 20:10:14 UTC). The product owner e
 
 ## Planned runtime configuration APIs — CFG-03/04 (2026-12-11 IST)
 Owner-approved direction only: [CFG-01–10](DEPLOYMENT_STRATEGY.md#runtime-product-limits). Candidate GET limits, restricted PATCH limits and restricted GET history. Superseded by approved DOC-029 v0.1 above; existing 46-operation domain and identity inventories unchanged. Configuration supplement is separately versioned and not mounted.
+
+## Approved retention configuration wire supplement — RET-05
+
+Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b12d74273368b61277c5d066` (PR #100), 2026-12-16 IST (2026-12-15 21:18:57 UTC, conversation). Implementation and verification authorized within owning work packages and existing release gates. No change to effective defaults or numeric policy; no production migration, public activation or gate waiver.
+
+Public GET limits remains five-key projection; restricted PATCH and history extend to the ten-key policy and version-aware history. Existing auth/CSRF/proof and durable admission controls remain. The current executable v1 OpenAPI is unchanged in isolated batch 01; update it with compatible route/service implementation. [Exact contract](RUNTIME_CONFIGURATION.md#retention-configuration-amendment--doc-029-v02-proposed-scope-approved).

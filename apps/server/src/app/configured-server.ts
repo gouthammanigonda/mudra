@@ -10,6 +10,7 @@ import {
 type Options = Parameters<typeof createIdentityComposition>[0] & {
   db: RuntimeConfigDb;
   ownerId?: string;
+  configurationVersion?: 1 | 2;
 };
 
 // Controlled application startup. The caller owns the existing pools and the HTTP listener.
@@ -33,6 +34,9 @@ export async function createConfiguredServer(options: Options) {
     csrfKey: options.csrfKey,
     rateKey: options.rateKey,
     accountCsrf: identity.csrf,
+    ...(options.configurationVersion === undefined
+      ? {}
+      : { configurationVersion: options.configurationVersion }),
     ...(ownerId === undefined ? {} : { ownerId }),
     ...(options.peerMode === undefined ? {} : { peerMode: options.peerMode }),
   });

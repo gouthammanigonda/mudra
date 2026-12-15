@@ -1342,3 +1342,29 @@ Owner explicitly approved UPLOAD-SCHEMA v0.2 UP-S01–06 at `4661a1ae401b31749b1
 ### WP-0403 document persistence preflight — 2026-12-16 IST
 
 Pinned [preflight 49636205431](https://github.com/gouthammanigonda/mudra/actions/runs/49636205431) passed 215 unit tests and engineering/graph checks, DOCUMENT_SCHEMA_FRESH_PASS and DOCUMENT_SCHEMA_UPGRADE_PASS on disposable MySQL. Exact formatted source committed; isolated workflow removed. Standard integration CI required. Permanent migration provider and deletion fence/cleanup integration remain pending; no CLI or production activation. REQ-018 draft-only deletion unchanged. See [DOC-017](../03-architecture/database/PHYSICAL_SCHEMA.md#disposable-mysql-verification--2026-12-16-ist).
+
+### WP-0403 retention configuration amendment — 2026-12-16 IST
+
+Owner approved scope (2026-12-15 21:00:58 UTC): five independent retention keys, unchanged 30/90 defaults, prospective application, existing configuration security/revision/audit and affected documentation/schema/migration/API/cleanup tests. [Exact DOC-029 v0.2 RET-01–06 proposal](../03-architecture/RUNTIME_CONFIGURATION.md#retention-configuration-amendment--doc-029-v02-proposed-scope-approved) is pending technical review. Preserve approved DEL v0.2, UPLOAD-SCHEMA v0.2, REQ-020, protected develop integration and existing gates. No numeric change, implementation, migration or live activation. Configuration/pinning foundation in WP-0403; terminal transitions and cleanup in their owning packages. No new graph node; existing traceability to REQ-020/CON-07 retained pending approved contract reconciliation.
+
+### WP-0403 RET-01–06 exact approval and staged implementation
+
+Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b12d74273368b61277c5d066` (PR #100), 2026-12-16 IST (2026-12-15 21:18:57 UTC, conversation). Implementation and verification authorized within owning work packages and existing release gates. No change to effective defaults or numeric policy; no production migration, public activation or gate waiver.
+
+Batch 01: isolated v2 configuration shape and retention deadline primitives with tests. No migration/provider registration or route activation. Next: integrate service/repository/history and OpenAPI, coordinated migration and document pins; retain DEL-P03/UP-S05, DEL-DOCUMENT, CFG-T05, F-03, MICRO-07 and ledger requirements. Actual test outcomes pending.
+
+### RET-04 isolated persistence read and history decoder
+
+Pinned formatter preflight [49651285741](https://github.com/gouthammanigonda/mudra/actions/runs/49651285741) passed full locked preflight including four retention tests on formatted candidate `66ff403`; standard engineering at that unformatted head failed only the formatting gate before further checks. Exact formatter output committed and temporary workflow removed at `d0553bd30a8f7a719879b521428218f7bbfdd115`. This next batch adds explicit v2 active read and versioned history projection, reusing existing bounded reads/pagination; v1 active reader remains fail-closed. New unit fixtures cover seed, system migration, operator updates and malformed rows. No active migration, writes, API mount, cleanup or runtime acceptance. Fresh CI pending. Next: atomic v2 revision write and migration data/DDL, coordinated provider and compatible service/HTTP integration.
+
+The staged v2 write path reuses the atomic history insert, active singleton update and bounded pruning routine; the active update is additionally guarded by schema version and expected revision. V2 validates both snapshot shapes, actor and adjacent revision before writing. Effective policy enforcement and transaction ownership remain service responsibilities; no call site or public route is switched. MySQL verification, migration system row and DDL still pending.
+
+### RET-04/05 staged service and migration candidate
+
+Engineering CI 49652162668 stopped at formatting in the audit decoder; staging passed. This batch reuses the configuration service/cache and HTTP boundary with an explicit v2 service adapter, validated full-policy admission and unchanged five-key advisory projection. Adds isolated DDL helpers for history CHECK and document pins, and a transactional configuration upgrade checking the v1 audit chain and preserving old rows. No final provider/CLI registration, document backfill, production composition switch or live migration. Synthetic MySQL and exact-head CI still required. Public auth and existing gates unchanged.
+
+### RET-03/04 legacy pin backfill and migration rehearsal
+
+Added guarded legacy backfill in the same quiesced transaction as v1-to-v2 data upgrade, explicit refusal for inconsistent deadlines/fences, and disposable fresh/upgrade fixture assertions for rollback, audit preservation, quota projection, v1 reader denial, old reservation and pinned duration preservation under synthetic policy change. OpenAPI v0.2 models the approved restricted ten-key response and versioned history, retaining the public five-key response. These are staged fixtures; no real MySQL results or live migration claimed. Final provider/CLI registration requires reconciliation with DEL and document migration IDs; terminal/cleanup consumers remain in their owning packages.
+
+Added explicit v2 controlled composition using the existing identity/password/CSRF boundary and a disposable real-MySQL authenticated HTTP fixture for the unchanged quota GET, full policy no-op, denied unapproved change, invalid input, conflict and version-aware history. Existing entrypoints continue selecting v1; no new environment flag or hosted switch. Standard CI has not yet passed the new source. Next: exact formatting and full preflight, run existing document rehearsal with the new fixture, reconcile provider registration and retain downstream lifecycle/purge gates.
