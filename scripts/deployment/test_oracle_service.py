@@ -203,3 +203,22 @@ class OracleSwitchTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "loaded systemd definition"):
                 OracleService(run=run).host_preflight(self.previous)
         self.assertEqual([command[:2] for command in commands], [("uname", "-m"), ("systemctl", "show")])
+
+    def test_frontend_readiness_uses_served_asset_bytes(self):
+        web = self.root / "web"
+        (web / "assets").mkdir(parents=True)
+        (web / "index.html").write_text("fixture index")
+        (web / "assets" / "fixture.js").write_text("fixture script")
+        ops = OracleService(static_root=self.root)
+
+        def fetch(route, *options):
+            if route == "/sign-in":
+                return "fixture index"
+            self.assertEqual(route, "/assets/fixture.js")
+            Path(options[-1]).write_text("fixture script")
+
+        with patch.object(ops, "public_get", side_effect=fetch):
+            ops.check_public_frontend()
+        (web / "assets" / "fixture.js").write_text("unexpected script")
+        with patch.object(ops, "public_get", side_effect=fetch), self.assertRaisesRegex(ValueError, "JavaScript mismatch"):
+            ops.check_public_frontend()

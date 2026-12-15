@@ -13,8 +13,9 @@ import subprocess
 import tempfile
 import time
 from pathlib import Path
+from urllib.parse import quote
 
-from component_readback import DIGEST, frontend_digest
+from component_readback import DIGEST, MAX_FRONTEND, frontend_digest
 from durable_activation import atomic_write, compatible, read_record, sync_dir
 from provenance import matches, regular_file, require, stream_hash
 from isolated_rehearsal import lock
@@ -68,6 +69,11 @@ def checked_command(*argv, timeout=60, stdin=None):
 def file_digest(path):
     with regular_file(path, 1024**2) as handle:
         return stream_hash(handle, 1024**2)[0]
+
+
+def sha256_digest(path):
+    with regular_file(path, MAX_FRONTEND) as handle:
+        return stream_hash(handle, MAX_FRONTEND)[0]
 
 
 def container_name(slot):
@@ -139,14 +145,32 @@ class OracleService:
                 health = self.run("runuser", "-u", "mudra-nginx", "--", "curl", "-fsS", "--noproxy", "*",
                                   "--max-time", "3", "http://127.0.0.1:13001/api/v1/health/ready")
                 require(json.loads(health).get("status") == "OK", "private readiness failed")
-                session = self.run("curl", "-fsS", "--noproxy", "*", "--max-time", "3", "--resolve",
-                                   f"{ORIGIN}:443:127.0.0.1", "-H", "X-Mudra-CSRF: bootstrap",
-                                   f"https://{ORIGIN}/api/auth/get-session")
+                session = self.public_get("/api/auth/get-session", "-H", "X-Mudra-CSRF: bootstrap")
                 body = json.loads(session)
-                return isinstance(body, dict) and "data" in body and body["data"] is None
+                require(isinstance(body, dict) and "data" in body and body["data"] is None,
+                        "public session bootstrap failed")
+                self.check_public_frontend()
+                return True
             except (ValueError, OSError, subprocess.TimeoutExpired):
                 time.sleep(0.5)
         return False
+
+    def public_get(self, route, *options):
+        return self.run("curl", "-fsS", "--noproxy", "*", "--max-time", "3", "--resolve",
+                        f"{ORIGIN}:443:127.0.0.1", *options, f"https://{ORIGIN}{route}")
+
+    def check_public_frontend(self):
+        root = self.web_path("current")
+        with regular_file(root / "index.html", 1024**2) as page:
+            require(self.public_get("/sign-in").encode() == page.read(), "served index mismatch")
+        assets = sorted((root / "assets").glob("*.js"))
+        require(bool(assets), "missing public JavaScript")
+        asset = assets[0]
+        with tempfile.TemporaryDirectory(prefix="mudra-asset-probe-") as directory:
+            fetched = Path(directory).resolve() / "asset"
+            self.public_get("/assets/" + quote(asset.name, safe=""), "--max-filesize", str(MAX_FRONTEND),
+                            "--output", str(fetched))
+            require(sha256_digest(fetched) == sha256_digest(asset), "served JavaScript mismatch")
 
     def host_preflight(self, release):
         require(os.geteuid() == 0 and self.run("uname", "-m").strip() == "aarch64", "Oracle ARM64 root required")
