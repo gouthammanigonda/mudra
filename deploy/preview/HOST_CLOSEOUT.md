@@ -1,20 +1,21 @@
 # WP-0402 hosted closeout and approval packet
 
-PHASE-004 continues under conditional G3. The candidate under review is
-[PR #57 at 4b37dc6](https://github.com/gouthammanigonda/mudra/pull/57/commits/4b37dc6a7809f6630743262ccc80322b3e5d34b0).
-The four review workflows succeeded for that revision. This companion packet adds operator
-instructions and a read-only credential check. Application and release artifacts are reviewed
-at PR #57's exact revision. Record hosted evidence and owner decisions before closing any gate.
+PHASE-004 continues under conditional G3. The identity runtime baseline is
+[PR #57 at 4b37dc6](https://github.com/gouthammanigonda/mudra/pull/57/commits/4b37dc6a7809f6630743262ccc80322b3e5d34b0),
+with four successful review workflows. The current PR head includes the owner-operated
+Oracle evidence and the public log directory fix. Use that new head for the exact release
+and closure decisions. Record hosted evidence and owner decisions before closing any gate.
 
 The companion verifier passed 12 local fixtures covering matching values, drift, rollback
 configuration changes, active/invalid container IDs, restrictive file permissions and symlink
 rejection. Shell syntax and graph checks passed. These local checks do not establish the Oracle
 host verdict or exercise a Docker daemon.
 
-## One read-only Oracle session
+## Archived private audit commands
 
-In the existing authorized Oracle SSH session, run from a checkout of this companion packet.
-The AUTH-T20 audit is byte-identical to PR #57. The following finds the private Nginx master's
+The corrected private audit and credential readback have passing owner-operated evidence.
+Retain these commands for future regression work if the private host changes. They find
+the private Nginx master's
 one currently open access-log file and runs the pinned audit. If automatic discovery is ambiguous,
 use the exact current `access_log` from the private unit's effective Nginx configuration as the
 explicit argument to `verify-hosted-auth-t20.sh`. Skip a second run after a pass.
@@ -40,20 +41,18 @@ MUDRA_AUTH_T20
 sudo python3 deploy/preview/verify-preview-credentials.py
 ```
 
-The audit uses synthetic requests against the current private listener. It checks live ingress
-responses and the new access-log slice, preview-unit journal and container log. Check effective
-rotation and whether any downstream collector receives these sinks. Record `none` if confirmed,
-or inspect the collector's coverage and retention with the approved interface and check for the
-`AUTH_T20_` prefix during the audit window. Record the sanitized result. Check the effective proxy against the already approved PUB-02 forwarding and
-worker guard. Retain prior reboot, renewal, DB TLS and isolated upstream-failure evidence. A pass
-from this script is scoped to the private host, alongside the existing release Nginx rehearsal.
+The corrected audit checks synthetic ingress responses, the access-log slice, preview-unit
+journal and container log. The recorded pass covers those local sinks. The planned public
+handoff still includes the configured collector inventory and field and retention review
+if forwarding exists, and comparison to the existing PUB-02 guard. Prior reboot, renewal,
+DB TLS and isolated upstream-failure evidence remains applicable to its recorded scope.
 
 ## Provider evidence
 
 | Provider | Keep the recorded result | Resolve only this delta |
 | --- | --- | --- |
 | Google | Production client switch, host key comparison, private Google sign-in, Search Console ownership, verified branding and owner-confirmed production and branding publication. | Preserve the owner report and console evidence. No additional setup. Cover the public route once during the approved release smoke. |
-| Resend | Verified domain, external receipt, SPF/DKIM/DMARC, direct verification link and observed spam placement. Local identity flows and synthetic CI cover verified-email and recovery behavior. | The read-only check confirms the effective provider values match the approved runtime file. If no existing observation ties a delivered message to this hosted application, use one authorized private verification or recovery request and confirm receipt and the direct link. Reuse an already recorded hosted result when available. Confirm active plan, quota headroom and tracking settings from the existing account. |
+| Resend | Verified domain, external receipt from a direct provider request, SPF/DKIM/DMARC, direct verification link, observed spam placement and host credential readback. Local identity flows and synthetic CI cover verified-email and recovery behavior. | Keep the application-to-provider receipt as a release delta only. Reuse an existing attributable result or cover it once in the approved public smoke. Confirm plan, headroom and tracking from the existing account evidence where available. |
 | Retention and deletion | The information page states a manual support process and makes no unverified numerical retention promise. [Resend's published retention](https://resend.com/security/gdpr) is 30 days for email and log data on active Free, Pro and Scale accounts. | Confirm the applicable account plan, effective retention, and the preview operator's actual manual deletion process. Keep the spam-placement disposition separate from delivery. |
 
 Share only the AUTH-T20 and credential verdicts and the missing provider or collector disposition.
@@ -113,17 +112,11 @@ credentials. Record only a cleanup verdict and timestamp in project status. File
 not establish deletion from host snapshots. Handle any separately retained copies through
 the existing retention procedure.
 
-## Owner decisions on the exact PR #57 revision
+## Owner decisions
 
-| Decision | Evidence for approval | Current disposition |
-| --- | --- | --- |
-| **F-01** | Identity controls, DB TLS and grants, recovery and session behavior, AUTH-T22 and the effective private ingress/log result. | Await hosted AUTH-T20 and owner disposition. |
-| **F-02** | API/role/error contract checks, frontend parity, approved visual differences, accessibility evidence and the final green CI revision. | Ready for owner decision on the pinned source. Record owner-reported VoiceOver at its established scope. |
-| **WP-0402** | F-01 and F-02 accepted on `4b37dc6a7809f6630743262ccc80322b3e5d34b0`. | Await the exact-revision closure decision before integrating to main. |
-| **REL-AUTH-01** | Same exact approved candidate and installed artifact identities, reviewed host settings, provider deltas, spam and deletion disposition, retained INR 0 boundary, and the rollback plan. | Separate release decision after the identity gates. Follow the [pinned handoff and rollback](https://github.com/gouthammanigonda/mudra/blob/4b37dc6a7809f6630743262ccc80322b3e5d34b0/deploy/preview/RELEASE.md#proposed-rollout-and-rollback). |
-| **Credential cleanup** | Exact stopped ID and backup paths, runtime readback, rollback disposition and explicit deletion authorization. | Read-only preparation. |
-| **WP-0403** | WP-0402 closure and the existing entry checklist. | Gated. |
-
+Use the [consolidated decision checklist](RELEASE.md#exact-approval-checklist) on the current
+PR #57 head. Credential cleanup remains a separate disposition for the exact stopped
+container ID and backup paths after the approved rollback window.
 
 ## Private log rotation and audit label reconciliation — 2026-12-15 IST
 

@@ -25,6 +25,8 @@ jobs:
           persist-credentials: false
       - name: Verify loopback-only Nginx config and synthetic ingress
         run: bash deploy/preview/verify-nginx-rehearsal.sh
+      - name: Verify release log directory and worker reopen after rotation
+        run: bash deploy/preview/verify-release-log-reopen.sh
   image:
     strategy:
       fail-fast: false

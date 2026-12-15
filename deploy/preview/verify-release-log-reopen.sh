@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Exercise a root Nginx master and an unprivileged worker in an isolated CI container.
+set -euo pipefail
+fixture=$(mktemp -d)
+trap 'rm -r -- "$fixture"' EXIT
+
+openssl req -new -newkey rsa:2048 -nodes -x509 -days 1 -sha256 \
+  -subj /CN=localhost -addext subjectAltName=DNS:localhost \
+  -keyout "$fixture/privkey.pem" -out "$fixture/fullchain.pem" 2>/dev/null
+
+docker run --rm -i --network none --entrypoint /bin/sh \
+  -v "$fixture:/fixture:ro" -v "$PWD/deploy/preview:/review:ro" \
+  nginx:1.26.3-alpine -eu -s <<'MUDRA_RELEASE_LOG'
+addgroup -S mudra-nginx
+adduser -S -D -H -G mudra-nginx mudra-nginx
+if ! grep -q '^adm:' /etc/group; then addgroup -S adm; fi
+
+log_dir=/var/log/mudra-auth-release
+run_dir=/run/mudra-auth-release
+access_log=$log_dir/access.log
+conf=/tmp/nginx.release.conf
+install -d -m 0750 -o root -g root "$log_dir"
+install -d "$run_dir" /srv/mudra-auth-release/web /srv/mudra-auth-release/information
+printf '<!doctype html><title>Mudra synthetic release</title>\n' > /srv/mudra-auth-release/information/index.html
+
+# Run the deployed directory preparation against the root-only starting state.
+setup=$(sed -n 's|^ExecStartPre=\(/usr/bin/install -d .* /var/log/mudra-auth-release\)$|\1|p' \
+  /review/mudra-auth-release.service)
+test "$setup" = "/usr/bin/install -d -m 0750 -o root -g mudra-nginx $log_dir"
+$setup
+test "$(stat -c '%U:%G:%a' "$log_dir")" = 'root:mudra-nginx:750'
+su -s /bin/sh -c "test -x '$log_dir' && test ! -w '$log_dir'" mudra-nginx
+
+sed -e 's|/etc/letsencrypt/live/mudra-goutham.duckdns.org|/fixture|g' \
+  -e 's/mudra-goutham.duckdns.org/localhost/g' \
+  -e 's/0.0.0.0:443/127.0.0.1:443/g' /review/nginx.release.conf > "$conf"
+nginx -p "$run_dir/" -c "$conf"
+trap 'nginx -p "$run_dir/" -c "$conf" -s quit' EXIT
+
+request() {
+  wget -q --no-check-certificate -O /dev/null https://localhost/
+}
+request
+grep -Fxq 'GET / 200' "$access_log"
+
+# Recreate the exact logrotate create mode and ownership, then signal the master.
+created=$(awk '$1 == "create" { print $2, $3, $4 }' /review/mudra-auth-release.logrotate)
+set -- $created
+test "$#" = 3
+mv "$access_log" "$access_log.1"
+install -m "$1" -o "$2" -g "$3" /dev/null "$access_log"
+grep -Fq ' -s reopen' /review/mudra-auth-release.logrotate
+nginx -p "$run_dir/" -c "$conf" -s reopen
+
+for attempt in $(seq 1 30); do
+  request
+  if grep -Fxq 'GET / 200' "$access_log"; then break; fi
+  sleep 0.2
+done
+grep -Fxq 'GET / 200' "$access_log"
+test "$(stat -c '%U' "$access_log")" = mudra-nginx
+su -s /bin/sh -c "test -w '$access_log'" mudra-nginx
+test "$(stat -c '%U:%G:%a' "$log_dir")" = 'root:mudra-nginx:750'
+
+# Once the worker has switched descriptors, a fresh row goes only to the current inode.
+rotated_lines=$(wc -l < "$access_log.1")
+current_lines=$(wc -l < "$access_log")
+request
+test "$(wc -l < "$access_log.1")" -eq "$rotated_lines"
+test "$(wc -l < "$access_log")" -eq "$((current_lines + 1))"
+printf '%s\n' 'RELEASE_LOG_WORKER_REOPEN_PASS'
+MUDRA_RELEASE_LOG

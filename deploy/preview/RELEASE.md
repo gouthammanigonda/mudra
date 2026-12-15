@@ -6,38 +6,32 @@ baseline is [ce6b312](https://github.com/gouthammanigonda/mudra/commit/ce6b31297
 The release review revision is the commit containing this runbook and the exact ingress, service,
 retention, renewal and page files. Record its full SHA at approval.
 
-## Hosted AUTH-T20 delta
+## Hosted AUTH-T20 evidence
 
-Keep the [implemented controls and prior evidence](../../docs/04-planning/WP_0402_ACCEPTANCE.md#proxy-and-logging-reconciliation).
-The owner reported private readiness, host isolation, grant/TLS policy, bounded logs, renewal,
-reboot recovery and a sign-in query canary. The current owner report confirms hosted production
-Google sign-in, domain and brand verification, and production OAuth and branding publication.
-Preserve the recorded provider and email evidence. Run the following delta once on the existing
-approved Oracle SSH session. It uses the already-running private listener and synthetic requests.
-It reads the current access-log slice, the preview-unit journal and the container log. It never
-prints raw log lines, request headers, runtime configuration, or response bodies.
+The owner ran the corrected private audit at `57469ce34173340b6a5f384b598c4bc6feafd224`
+and reported `LOG_ROTATION_ACCESS_PASS` and `AUTH_T20_HOST_PRIVATE_PASS`. The earlier
+`PREVIEW_CREDENTIAL_READBACK_PASS ACTIVE_RUNTIME_ENV` at `2b72aad` covers the current running
+container. The private route, headers, anonymous-session, direct-upstream denial and
+access/journal/container canary checks passed. Retain the [audited host evidence](HOST_CLOSEOUT.md#corrected-private-auth-t20-and-controlled-rotation--2026-12-15-ist)
+and prior reboot, renewal, grant/TLS and browser evidence. Those checks need no repeat.
 
-From the exact review checkout on the host, confirm the unit and live access-log path locally.
-Use the path from that unit's effective Nginx configuration. Share only the printed verdict.
+The corrected audit expects the deployed private vhost's fixed `/auth` label. The proposed
+public vhost keeps its existing fixed route labels. The private canaries cover their sampled
+local sinks. The recorded journal bounds and dedicated logrotate policy establish local
+retention configuration, and the controlled rotation verifies successful private reopening.
+The record gives no inventory or forwarding policy for a downstream collector. Confirm
+whether those sinks are forwarded before activation. If forwarding is present, review the
+actual collector's route, retention and sanitized fields. A vendor agent warning alone gives
+no evidence of forwarding. Compare the exact effective public vhost and worker identity
+against the existing PUB-02 guard during staged release review.
 
-```bash
-sudo systemctl is-active mudra-preview-ingress.service mudra-preview-api.service mudra-preview-nginx.service
-sudo ss -ltn '( sport = :443 or sport = :14443 or sport = :13001 )'
-sudo bash deploy/preview/verify-hosted-auth-t20.sh /absolute/path/to/current-private-access.log
-```
-
-Expected listener readback is public IPv4 443 and IPv4 loopback only for 14443/13001.
-If a log rotates during the check, repeat the audit sample once. Check the effective logrotate,
-journald and any active downstream collector for coverage and retention. If logs are forwarded,
-check the forwarded view for the same synthetic marker using the approved operator interface.
-The machine-readable host marker covers only access, journal and container sinks. It does not
-disposition an unreviewed downstream collector or authorize release. Run the upstream-unavailable
-case on the release candidate's disposable loopback rehearsal only. Preserve the already-working
-runtime. Compare exact overwrite/strip directives and the effective worker identity to the
-approved PUB-02 guard, including an ordinary local workload's inability to connect directly.
-Authenticated cookie and cross-user cache assertions from the real MySQL/Chromium CI are
-retained for the exact runtime. Confirm any missing hosted delta once in the private route using
-an authorized test account, with no cookie values, tokens or account data in the evidence.
+Google branding, production credentials and private sign-in have recorded evidence.
+Resend domain verification, direct external delivery with SPF/DKIM/DMARC and intact link,
+and the running container's provider values are recorded. The receipt was from a direct
+provider request. The private application's production Resend path has no attributable
+received-message record. Reuse one if available, or cover that delta in the authorized
+release smoke alongside the remaining plan, tracking and deletion disposition. Keep the
+observed spam placement visible to the owner. [Provider evidence and scope](HOST_CLOSEOUT.md#provider-evidence)
 
 ## Proposed rollout and rollback
 
@@ -52,7 +46,11 @@ A dedicated guarded Nginx service takes over the existing public 443 listener fr
 service. Compared with editing the running information service, this leaves its static-only config
 intact and makes rollback a service handoff. The handoff can briefly interrupt HTTPS. Verify unit
 ordering, root-owned staging directories, log sink and rotation, and certificate reload for the
-new service while it is inactive. Keep the current image, provider credentials, certificate lineage,
+new service while it is inactive. Every service start applies `root:mudra-nginx` and mode
+`0750` to the release log directory before checking the Nginx configuration. The master retains
+directory ownership and workers can traverse it for reopen. The isolated regression starts
+with a root-only directory, applies the unit's startup step and verifies that the unprivileged
+worker can reopen and append to the rotated log. Keep the current image, provider credentials, certificate lineage,
 DNS, firewall and DB in service. The separate approved OCI worker account is `mudra-nginx`
 (UID 997 in the recorded ARM host evidence). A different effective UID or widened guard needs review.
 
@@ -87,10 +85,10 @@ runtime in service.
 
 | Decision | Exact evidence required | State |
 | --- | --- | --- |
-| F-01 | Reviewed integrated identity revision and runtime source. AUTH-T22 window-aware same-account denial and independent account control, session/recovery/CSRF evidence, and focused AUTH-T20 host verdict. | Pending host evidence and explicit owner disposition. |
+| F-01 | Integrated runtime, MySQL TLS/grants, session/recovery/CSRF controls, AUTH-T22 quota isolation and the corrected AUTH-T20 private-host verdict. | Ready for exact-revision owner decision on the private scope. Public collector and provider deltas remain in the release review. |
 | F-02 | Same revision. Approved API payloads, errors and roles, client parity, six-screen visual disposition and recorded accessibility evidence. Record residual observations individually. | Pending explicit owner disposition. |
-| WP-0402 | Same candidate commit after F-01 and F-02. Record approval date, scope, actual checks and residual release gates. Candidate integration is separate from integration into main. | Pending exact-revision owner acceptance. |
-| REL-AUTH-01 | Exact release commit, installed candidate config and artifact identities, host/delivery/rollback checks, PAYG allowances under conditional COST-01, and spam placement and account-deletion/retention disposition. Review release page copy with the public route list. | Proposed. Public application access requires its own owner approval. |
+| WP-0402 | Same candidate commit after F-01 and F-02. Record approval date, scope, checks and the residual public release requirements. | Pending exact-revision owner acceptance and main integration. |
+| REL-AUTH-01 | Exact release commit, installed candidate config and artifact identities, staged host and rollback checks, downstream sink disposition, the hosted Resend delivery delta, conditional COST-01, and spam and account-deletion/retention disposition. Review release page copy with the public route list. | Proposed. Public application access requires its own owner approval. |
 | WP-0403 | Verified WP-0402 closure and the existing entry requirements. Start with the approved configuration foundation planning scope from DOC-027. | Gated. |
 
 See the [reconciled acceptance matrix](../../docs/04-planning/IDENTITY_TEST_MATRIX.md#wp-0402-release-acceptance-reconciliation)

@@ -1175,3 +1175,13 @@ See [host closeout](../../deploy/preview/HOST_CLOSEOUT.md). PR #57 release candi
 ### Corrected private AUTH-T20 and controlled rotation — 2026-12-15 IST
 
 Owner-operated Oracle terminal evidence, 2026-12-15 13:41 IST (08:11:52 UTC rotation notice), exact detached companion revision `57469ce34173340b6a5f384b598c4bc6feafd224`: forced rotation of the dedicated private logrotate configuration succeeded; `LOG_ROTATION_ACCESS_PASS` and `AUTH_T20_HOST_PRIVATE_PASS TLS ROUTES METHODS CACHE ORIGIN UPSTREAM_GUARD ACCESS_JOURNAL_CONTAINER` reported. Earlier `PREVIEW_CREDENTIAL_READBACK_PASS ACTIVE_RUNTIME_ENV` at `2b72aad` retained. This establishes the corrected private-host script's route/status, header, anonymous-session, upstream denial and access/journal/container canary checks and one controlled rotation after the directory group correction. No credential change, restart or public ingress change reported. Historical deleted-log gap is not recovered. These are owner-provided terminal results, not independently executed SSH tests. No repeat of these successful checks required. Effective downstream collector coverage/retention, complete effective proxy parity and any missing hosted provider deltas remain to be reconciled; automatic timer scheduling after this change was not independently tested. Public release log-directory permissions must be corrected and tested on the release candidate, not inferred from private repair. F-01/F-02, WP-0402 and REL-AUTH-01 remain separate explicit owner dispositions; no closure, merge or public activation.
+
+### WP-0402 owner acceptance review
+
+PR #57 incorporates the corrected private audit and all three owner-operated Oracle
+verdicts. The release systemd unit now reapplies worker traversal permissions on
+its log directory before Nginx starts. F-01 and F-02 are presented for exact-revision
+owner decision. WP-0402 remains in review and main integration follows approved
+closure. Public collector and application-to-provider delivery evidence are scoped
+in the [REL-AUTH-01 checklist](../../deploy/preview/RELEASE.md#exact-approval-checklist).
+WP-0403 remains gated on WP-0402 closure and its existing entry requirements.

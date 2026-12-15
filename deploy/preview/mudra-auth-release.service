@@ -7,6 +7,9 @@ BindsTo=mudra-preview-ingress.service mudra-preview-api.service
 Type=simple
 RuntimeDirectory=mudra-auth-release
 LogsDirectory=mudra-auth-release
+LogsDirectoryMode=0750
+# systemd creates the directory for the root master. Workers need group traversal on reopen.
+ExecStartPre=/usr/bin/install -d -m 0750 -o root -g mudra-nginx /var/log/mudra-auth-release
 ExecStartPre=/usr/sbin/nginx -p /run/mudra-auth-release/ -c /etc/mudra-auth-release/nginx.conf -t
 ExecStart=/usr/sbin/nginx -p /run/mudra-auth-release/ -c /etc/mudra-auth-release/nginx.conf -g "daemon off;"
 ExecReload=/usr/sbin/nginx -p /run/mudra-auth-release/ -c /etc/mudra-auth-release/nginx.conf -s reload
