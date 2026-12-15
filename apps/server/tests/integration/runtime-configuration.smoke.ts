@@ -7,7 +7,10 @@ import { Kysely, MysqlDialect, sql } from 'kysely';
 import { createPool } from 'mysql2';
 import { loadConfig } from '../../src/app/config.js';
 import { createApp } from '../../src/app/createApp.js';
-import { createRuntimeConfigPrototype, createRuntimeConfigReadComposition } from '../../src/app/runtime-config-prototype.js';
+import {
+  createRuntimeConfigPrototype,
+  createRuntimeConfigReadComposition,
+} from '../../src/app/runtime-config-prototype.js';
 import { createAccountCsrf } from '../../src/domains/identity/account-csrf.js';
 import { createConfigurationOperator } from '../../src/domains/identity/configuration-operator.js';
 import { createIdentity } from '../../src/domains/identity/identity.js';
@@ -237,7 +240,10 @@ try {
     const admin = await fetch(base + history, { headers: { cookie: owner.cookie } });
     assert.equal(admin.status, 404);
     await admin.arrayBuffer();
-    const write = await fetch(base + update, { method: 'PATCH', headers: { cookie: owner.cookie } });
+    const write = await fetch(base + update, {
+      method: 'PATCH',
+      headers: { cookie: owner.cookie },
+    });
     assert.equal(write.status, 404);
     await write.arrayBuffer();
     const revoked = await fixture('cfg-revoked');
