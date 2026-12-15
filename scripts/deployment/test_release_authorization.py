@@ -1,0 +1,124 @@
+import hashlib
+import json
+import subprocess
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+from types import SimpleNamespace
+
+from provenance import REPO
+from release_authorization import NAMESPACE, TARGET, verify_authorization, verify_record
+
+
+class ReleaseAuthorizationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.temp = tempfile.TemporaryDirectory(prefix="mudra-signer-test-")
+        cls.addClassCleanup(cls.temp.cleanup)
+        cls.root = Path(cls.temp.name)
+        cls.key = cls.root / "fixture"
+        cls.other = cls.root / "other"
+        for key in (cls.key, cls.other):
+            subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)],
+                           check=True, capture_output=True, timeout=10)
+        cls.public = " ".join(cls.key.with_suffix(".pub").read_text().split()[:2])
+
+    def setUp(self):
+        self.now = datetime(2026, 12, 16, 1, tzinfo=timezone.utc)
+        self.manifest = {"sourceCommit": "1" * 40, "archiveSha256": "2" * 64,
+                         "ciRun": "123", "component": "all", "migrationPlan": "none",
+                         "rollback": {"imageId": "sha256:" + "4" * 64}}
+        self.digest = hashlib.sha256(json.dumps(self.manifest).encode()).hexdigest()
+        self.prep = {"result": "COMBINED_PREPARATION_VERIFIED", "activationAllowed": False,
+                     "sourceCommit": self.manifest["sourceCommit"], "manifestSha256": self.digest,
+                     "archiveSha256": self.manifest["archiveSha256"], "ciRun": "123", "artifactId": "456"}
+        self.host = b"synthetic host evidence"
+        self.cost = b"synthetic cost evidence"
+        self.record = {"version": 1, "scope": "public-combined", "repository": REPO,
+                       "target": TARGET, "releaseId": "REL-FIXTURE-01",
+                       **{k: self.prep[k] for k in ("sourceCommit", "manifestSha256", "archiveSha256",
+                                                    "ciRun", "artifactId")},
+                       "hostEvidenceSha256": hashlib.sha256(self.host).hexdigest(),
+                       "costEvidenceSha256": hashlib.sha256(self.cost).hexdigest(),
+                       "approvedAt": "2026-12-16T00:30:00.000Z",
+                       "expiresAt": "2026-12-16T02:00:00.000Z"}
+
+    def sign(self, raw, key=None, namespace=NAMESPACE):
+        path = self.root / "record"
+        path.write_bytes(raw)
+        sig = path.with_suffix(".sig")
+        sig.unlink(missing_ok=True)
+        subprocess.run(["ssh-keygen", "-Y", "sign", "-f", str(key or self.key),
+                        "-n", namespace, str(path)], check=True, capture_output=True, timeout=10)
+        return sig.read_bytes()
+
+    def verify(self, record=None, raw=None, signature=None, **overrides):
+        raw = raw if raw is not None else json.dumps(record or self.record).encode()
+        if signature is None:
+            signature = self.sign(raw)
+        args = {"manifest": self.manifest, "manifest_hash": self.digest, "preparation": self.prep,
+                "host_bytes": self.host, "cost_bytes": self.cost, "public_key": self.public,
+                "now": self.now} | overrides
+        return verify_record(raw, signature, **args)
+
+    def test_real_signature_binds_exact_record_but_cannot_activate(self):
+        result = self.verify()
+        self.assertEqual(result["result"], "OWNER_RELEASE_SIGNATURE_VERIFIED")
+        self.assertFalse(result["activationAllowed"])
+
+    def test_unsigned_and_wrong_signer_refused(self):
+        raw = json.dumps(self.record).encode()
+        for signature in (b"not signed", self.sign(raw, self.other),
+                          self.sign(raw, namespace="other-purpose")):
+            with self.subTest(signature=signature[:12]), self.assertRaises(ValueError):
+                self.verify(raw=raw, signature=signature)
+
+    def test_tampered_bytes_refused_even_if_same_json(self):
+        raw = json.dumps(self.record).encode()
+        signature = self.sign(raw)
+        with self.assertRaisesRegex(ValueError, "OWNER_SIGNATURE_INVALID"):
+            self.verify(raw=raw + b"\n", signature=signature)
+
+    def test_wrong_scope_repository_target_or_binding_refused(self):
+        for key, value in (("scope", "maintenance"), ("repository", "other/repo"),
+                           ("target", "other.example"), ("sourceCommit", "0" * 40),
+                           ("manifestSha256", "0" * 64), ("archiveSha256", "0" * 64),
+                           ("ciRun", "999"), ("artifactId", "789")):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                self.verify(self.record | {key: value})
+
+    def test_evidence_tamper_and_rollback_manifest_change_refused(self):
+        for changes in ({"host_bytes": b"changed"}, {"cost_bytes": b"changed"},
+                        {"manifest_hash": "9" * 64}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                self.verify(**changes)
+
+    def test_expired_future_or_long_lived_approval_refused(self):
+        for changes in ({"expiresAt": "2026-12-16T01:00:00.000Z"},
+                        {"approvedAt": "2026-12-16T01:01:00.000Z"},
+                        {"expiresAt": "2026-12-18T00:30:00.000Z"}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                self.verify(self.record | changes)
+
+    def test_duplicate_extra_and_wrong_version_refused(self):
+        raw = json.dumps(self.record).encode()
+        with self.assertRaisesRegex(ValueError, "DUPLICATE"):
+            self.verify(raw=raw[:-1] + b', "version": 1}')
+        for record in (self.record | {"unexpected": True}, self.record | {"version": True}):
+            with self.assertRaises(ValueError):
+                self.verify(record)
+
+    def test_unverified_preparation_or_migration_refused(self):
+        with self.assertRaises(ValueError):
+            self.verify(preparation=self.prep | {"result": "LOCAL_INPUTS_CONSISTENT"})
+        with self.assertRaises(ValueError):
+            self.verify(manifest=self.manifest | {"migrationPlan": "apply"})
+
+    def test_no_enrollment_fails_closed_before_file_access(self):
+        with self.assertRaisesRegex(ValueError, "OWNER_SIGNER_NOT_ENROLLED"):
+            verify_authorization(SimpleNamespace(), self.prep)
+
+
+if __name__ == "__main__":
+    unittest.main()
