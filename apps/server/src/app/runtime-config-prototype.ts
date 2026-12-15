@@ -66,12 +66,11 @@ export async function createRuntimeConfigReadComposition(options: ReadCompositio
   });
   const guarded = (request: Request, ip: string) => lifecycle.run(() => handle(request, ip));
   return {
-    router: createRuntimeConfigReadRouter(
-      options.identity.origin,
-      guarded,
-      options.peerMode,
-    ),
-    adminRouter: options.ownerId === undefined ? undefined : createRuntimeConfigAdminRouter(options.identity.origin, guarded, options.peerMode),
+    router: createRuntimeConfigReadRouter(options.identity.origin, guarded, options.peerMode),
+    adminRouter:
+      options.ownerId === undefined
+        ? undefined
+        : createRuntimeConfigAdminRouter(options.identity.origin, guarded, options.peerMode),
     limits,
     async checkReady() {
       // Readiness shares the validated five-second advisory snapshot; it does not poll the DB.
