@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 
 function fixturePdf(
   pages: number,
@@ -591,5 +592,87 @@ test('offscreen PDF canvases unload and restore without shifting native fields',
   await expect(first.locator('canvas')).toBeVisible();
   await expect(last.locator('canvas')).toHaveCount(0);
   await expect(field).toHaveAttribute('data-native-rect', original);
+  await expect(page.getByText('Page could not be rendered.')).toHaveCount(0);
+});
+
+test('password-protected and silently openable encrypted PDFs are rejected', async ({ page }) => {
+  await page.goto('/iframe.html?id=screens-local-pdf-engine--local-files');
+  const input = page.locator('input[type=file]');
+  await input.setInputFiles({
+    name: 'valid-original.pdf',
+    mimeType: 'application/pdf',
+    buffer: fixturePdf(2),
+  });
+  await expect(page.getByRole('group', { name: 'valid-original.pdf' })).toBeVisible();
+  for (const name of ['password-protected.pdf', 'owner-encrypted.pdf']) {
+    await input.setInputFiles({
+      name,
+      mimeType: 'application/pdf',
+      buffer: readFileSync(new URL('./fixtures/pdf/' + name, import.meta.url)),
+    });
+    await expect(page.getByText('A PDF was rejected or could not be opened.')).toBeVisible();
+    await expect(page.getByRole('group', { name })).toHaveCount(0);
+    await expect(page.getByText(/Accepted: 1 files · .* · 2 pages/)).toBeVisible();
+  }
+  await input.setInputFiles({
+    name: 'valid-after-rejection.pdf',
+    mimeType: 'application/pdf',
+    buffer: fixturePdf(1, false, { painted: true }),
+  });
+  await expect(page.getByRole('group', { name: 'valid-after-rejection.pdf' })).toBeVisible();
+  await expect(page.getByText(/Accepted: 2 files · .* · 3 pages/)).toBeVisible();
+});
+
+test('maximum-page editor retains nearby canvases rather than rendering every page', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/iframe.html?id=screens-connected-preparation--real-pdf');
+  await page.getByRole('button', { name: 'New document' }).click();
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'maximum-pages.pdf',
+    mimeType: 'application/pdf',
+    buffer: fixturePdf(50, true, { painted: true }),
+  });
+  await expect(page.getByRole('group', { name: 'maximum-pages.pdf' })).toContainText('50 pages');
+  await page.getByRole('button', { name: 'Add recipients' }).click();
+  await page.getByRole('button', { name: 'Add recipient' }).click();
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Taylor Example');
+  await page.getByRole('textbox', { name: 'Email', exact: true }).fill('taylor@example.invalid');
+  await page.getByRole('button', { name: 'Prepare PDFs' }).click();
+  const pages = page.locator('[data-preparation-page]');
+  await expect(pages).toHaveCount(50);
+  const snapshots = [];
+  for (const index of [0, 24, 49, 0]) {
+    const target = pages.nth(index);
+    await target.scrollIntoViewIfNeeded();
+    await expect(target.locator('canvas')).toBeVisible();
+    await expect(target.getByText('Rendering page…')).toHaveCount(0);
+    await expect(pages.nth(index === 0 ? 49 : 0).locator('canvas')).toHaveCount(0);
+    const canvases = await pages.locator('canvas').evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const canvas = node as HTMLCanvasElement;
+        return { width: canvas.width, height: canvas.height };
+      }),
+    );
+    expect(canvases.length).toBeGreaterThan(0);
+    expect(canvases.length).toBeLessThan(50);
+    expect(
+      canvases.every(
+        ({ width, height }) =>
+          width > 0 && height > 0 && width <= 2048 && height <= 2048 && width * height <= 4_000_000,
+      ),
+    ).toBe(true);
+    snapshots.push({
+      page: index + 1,
+      mountedCanvases: canvases.length,
+      pixelBackingBytesEstimate: canvases.reduce((sum, c) => sum + c.width * c.height * 4, 0),
+    });
+  }
+  await testInfo.attach('pdf-canvas-profile', {
+    body: JSON.stringify(snapshots, null, 2),
+    contentType: 'application/json',
+  });
+  console.log('PDF_CANVAS_PROFILE ' + JSON.stringify(snapshots));
   await expect(page.getByText('Page could not be rendered.')).toHaveCount(0);
 });
