@@ -122,6 +122,10 @@ Owner approved PHY-01–07 at `e2fedb514c523c1ab95169f4b00f5d03678b8d3a`. Timest
 ## CR-001 — Owner-approved overlap amendment (2026-12-06 IST)
 No column, constraint, table or migration change. Do not implement a prohibition on intersecting manually placed field rectangles.
 
+## Runtime configuration schema supplement — DOC-029 v0.1
+Owner explicitly approved DOC-029 v0.1 CFG-R01–05 and CR-003 v0.1 Option A on 2026-12-11 IST (06:31:05 UTC, conversation), against exact proposal commit `b2753ee00a0fbfc7d0606d0903632e008a6f0d46`. Authorizes isolated local backend prototype with disposable MySQL and synthetic identities only. Executable changes must remain outside main and staging until WP-0402 acceptance and WP-0403 entry. AUTH-T20 hosted proxy/log evidence, F-01/F-02 and applicable F-03 remain binding. No public mount, paid provisioning, numeric product-limit changes or deployment approval.
+[Approved candidate schema and migration rules](../RUNTIME_CONFIGURATION.md#cfg-r03--candidate-mysql-84-schema-and-migration). Two additive tables; existing application schema remains unchanged on main until the approved entry.
+
 <!-- mudra-graph
 [
   {
@@ -248,4 +252,4 @@ CR-002 v0.1 RCV-01–03 approved by product owner (2026-12-07 IST, 2026-12-06 21
 See [approved CR-002](../../04-planning/PROJECT_STATUS.md#cr-002) for exact contract. The baseline now includes 28 application tables plus four library tables; 46 Mudra REST operations unchanged. Library-owned hashing, token validation and sessions remain; controlled latest-only digest gate, atomic single-use claim, fail-closed ambiguous results, fixed same-origin confirmation and no raw-token logging. No new public payload contract or UI change approved. Historical counts and approvals remain historical. Verify issuance/consumption ordering, expiry, replay, account isolation, delivery, revocation and raw-route bypass before enabling recovery.
 
 ## Planned runtime configuration persistence — CFG-01/08 (2026-12-11 IST)
-Owner-approved direction: [CFG-01–10](../DEPLOYMENT_STRATEGY.md#runtime-product-limits). Persistent versioned active product limits and transactional audit required; detailed tables, indexes, retention and migration pending review. Existing schema/table counts unchanged.
+Owner-approved direction: [CFG-01–10](../DEPLOYMENT_STRATEGY.md#runtime-product-limits). Persistent versioned active product limits and transactional audit required; detailed tables, indexes, retention and migration are approved in DOC-029 v0.1 above. Existing implemented schema/table counts unchanged pending entry and integration.

@@ -115,6 +115,10 @@ Owner approved API-01–07 without changes at `b6d3d75be1da982e7f868bc31817281ec
 ## CR-001 — Owner-approved overlap amendment (2026-12-06 IST)
 No wire shape, route, schema or error-code change. Server activation validates exact saved revision; positive-area overlap alone must not yield validation error or block activation. Owner UI derives advisory warnings from saved field geometry; no extra acknowledgement payload. AI suggestion overlap rejection remains. All other checks unchanged.
 
+## Runtime configuration contract supplement — DOC-029 v0.1
+Owner explicitly approved DOC-029 v0.1 CFG-R01–05 and CR-003 v0.1 Option A on 2026-12-11 IST (06:31:05 UTC, conversation), against exact proposal commit `b2753ee00a0fbfc7d0606d0903632e008a6f0d46`. Authorizes isolated local backend prototype with disposable MySQL and synthetic identities only. Executable changes must remain outside main and staging until WP-0402 acceptance and WP-0403 entry. AUTH-T20 hosted proxy/log evidence, F-01/F-02 and applicable F-03 remain binding. No public mount, paid provisioning, numeric product-limit changes or deployment approval.
+[Three-operation configuration contract](runtime-configuration.openapi.yaml) and [authorization and admission semantics](RUNTIME_CONFIGURATION.md). Existing domain and identity inventories unchanged; implementation is isolated, not publicly mounted.
+
 <!-- mudra-graph
 [
   {
@@ -294,4 +298,4 @@ The owner approved the exact [profile contract v0.1](../04-planning/PROJECT_STAT
 Owner approval — 2026-12-10 IST (2026-12-09 20:10:14 UTC). The product owner explicitly approved F-02 resolution v0.1 at `219803d8a9ef333512a8b2756a1bff28c1b00203`: F02-A02-P1 Option A, conditional on pinned Better Auth compatibility verification, and F02-A03-P1 safe unexpected logout error mapping. Preserve 12–128 Unicode code points for new credentials and 1–128 for current proof; no application normalization/trimming, no custom hash, no schema/dependency or raw route change. The conditional candidate uses shared Zod schemas and a library-internal 256 UTF-16 unit ceiling; not accepted until real pinned library/MySQL end-to-end and standard CI pass. Unexpected upstream logout errors after valid admission map to 503 TEMPORARY_UNAVAILABLE, except recognized 429; no cookie or claim of revocation. Public auth mount and F-01/F-02 acceptance remain gated. [Approved decision and evidence](../04-planning/PROJECT_STATUS.md#f02-resolution-v01).
 
 ## Planned runtime configuration APIs — CFG-03/04 (2026-12-11 IST)
-Owner-approved direction only: [CFG-01–10](DEPLOYMENT_STRATEGY.md#runtime-product-limits). Candidate GET limits, restricted PATCH limits and restricted GET history. Exact paths, contracts, exposure, concurrency and errors pending review; existing approved operation inventory/OpenAPI unchanged until then.
+Owner-approved direction only: [CFG-01–10](DEPLOYMENT_STRATEGY.md#runtime-product-limits). Candidate GET limits, restricted PATCH limits and restricted GET history. Superseded by approved DOC-029 v0.1 above; existing 46-operation domain and identity inventories unchanged. Configuration supplement is separately versioned and not mounted.
