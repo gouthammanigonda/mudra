@@ -24,7 +24,7 @@ const watchdog=setTimeout(()=>{console.error('Browser test watchdog expired duri
   await page.locator('#records button').first().click();
   assert.ok(await count()>initial);
   assert.match(await page.locator('#detail').innerText(),/WP-0402/);
-  assert.match(await page.locator('#detail').innerText(),/Recorded status: In progress/);
+  assert.match(await page.locator('#detail').innerText(),/Recorded status: Done/);
   assert.ok(await page.locator('#breadcrumbs button').count()>1);
   phase('keyboard preview');
   await page.locator('#records button').first().focus();

@@ -183,20 +183,36 @@ try {
     const wrongMethod = await fetch(base + advisory, { method: 'PATCH' });
     assert.equal(wrongMethod.headers.get('allow'), 'GET');
     await denied(wrongMethod, 405, 'INVALID_METHOD');
-    const duplicateCookie = await new Promise<number | undefined>((resolve, reject) => {
+    const duplicateCookie = await new Promise<{
+      status: number | undefined;
+      cacheControl: string | undefined;
+      body: string;
+    }>((resolve, reject) => {
       const req = httpRequest(
         base + advisory,
-        { headers: ['Cookie', regular.cookie, 'Cookie', owner.cookie] },
+        { headers: ['Host', new URL(base).host, 'Cookie', regular.cookie, 'Cookie', owner.cookie] },
         (res) => {
-          res.resume();
-          res.once('end', () => resolve(res.statusCode));
+          let body = '';
+          res.setEncoding('utf8');
+          res.on('data', (chunk: string) => {
+            body += chunk;
+          });
+          res.once('end', () =>
+            resolve({
+              status: res.statusCode,
+              cacheControl: res.headers['cache-control'],
+              body,
+            }),
+          );
           res.once('error', reject);
         },
       );
       req.once('error', reject);
       req.end();
     });
-    assert.equal(duplicateCookie, 400);
+    assert.equal(duplicateCookie.status, 400);
+    assert.equal(duplicateCookie.cacheControl, 'private, no-store');
+    assert.equal(JSON.parse(duplicateCookie.body).error.code, 'INVALID_REQUEST');
     const admin = await fetch(base + history, { headers: { cookie: owner.cookie } });
     assert.equal(admin.status, 404);
     await admin.arrayBuffer();
