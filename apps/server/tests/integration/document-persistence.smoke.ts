@@ -7,6 +7,21 @@ import { migrateDatabase } from '../../src/infrastructure/database/migrations.js
 import { runtimeConfigMigrations } from '../../src/infrastructure/database/runtime-config-migrations.js';
 import { documentRehearsalMigrations } from '../../src/infrastructure/database/document-migrations.js';
 import { readReservationSnapshot } from '../../src/infrastructure/database/document-reservation-snapshot.js';
+import {
+  readActive,
+  readActiveV2,
+  readHistory,
+  readHistoryV2,
+} from '../../src/infrastructure/database/runtime-config-repository.js';
+import { upgradeRetentionConfigData } from '../../src/infrastructure/database/retention-config-upgrade.js';
+import { backfillLegacyRetentionPins } from '../../src/infrastructure/database/retention-document-backfill.js';
+import {
+  addRetentionPinColumns,
+  extendRetentionHistoryCheck,
+} from '../../src/infrastructure/database/retention-migration-candidate.js';
+import { createConfigurationServiceV2 } from '../../src/domains/runtime-config/configuration-service.js';
+import { verifyRetentionConfigHttp } from './retention-config-v2-http.js';
+import { seedPolicyV2 } from '../../src/domains/runtime-config/retention-policy.js';
 import { seedLimits } from '../../src/domains/runtime-config/limits.js';
 
 assert.equal(process.env.CI, 'true');
@@ -125,6 +140,111 @@ try {
     limits: pinned,
   });
   await assert.rejects(readReservationSnapshot(db, randomUUID()));
+
+  // Rehearse retention DDL and data upgrade only on this disposable document database.
+  const beforeHistory = await readHistory(db);
+  await extendRetentionHistoryCheck(db);
+  await addRetentionPinColumns(db);
+  await assert.rejects(
+    sql`UPDATE document SET retention_days = 30 WHERE id = ${draft}`.execute(db),
+  );
+  await sql`UPDATE document SET purge_at = last_meaningful_at WHERE id = ${draft}`.execute(db);
+  await assert.rejects(
+    db.transaction().execute(backfillLegacyRetentionPins),
+    /Legacy retention deadline/,
+  );
+  await sql`UPDATE document SET purge_at = NULL WHERE id = ${draft}`.execute(db);
+  const applyUpgrade = async () =>
+    db.transaction().execute(async (tx) => {
+      assert.equal(await backfillLegacyRetentionPins(tx), 1);
+      return upgradeRetentionConfigData(tx);
+    });
+  await assert.rejects(
+    db.transaction().execute(async (tx) => {
+      await backfillLegacyRetentionPins(tx);
+      await upgradeRetentionConfigData(tx);
+      throw new Error('Synthetic upgrade rollback');
+    }),
+    /Synthetic upgrade rollback/,
+  );
+  assert.deepEqual(await readHistory(db), beforeHistory);
+  assert.deepEqual(await readActive(db, 'advisory'), { revision: '1', limits: seedLimits });
+
+  const migrated = await applyUpgrade();
+  assert.deepEqual(migrated, { revision: '2', limits: seedPolicyV2 });
+  await assert.rejects(readActive(db, 'advisory'));
+  await assert.rejects(applyUpgrade());
+  assert.deepEqual(await readActiveV2(db, 'advisory'), migrated);
+  const historyV2 = await readHistoryV2(db);
+  assert.equal(historyV2.data.length, 2);
+  assert.equal(historyV2.data[0]?.actorUserId, null);
+  assert.equal(historyV2.data[0]?.previousSchemaVersion, 1);
+  assert.deepEqual(historyV2.data[0]?.previousLimits, seedLimits);
+  assert.deepEqual(historyV2.data[1]?.newLimits, beforeHistory.data[0]?.newLimits);
+  assert.equal(historyV2.data[1]?.changedAt, beforeHistory.data[0]?.changedAt);
+
+  const readPins = async () =>
+    (
+      await sql<{
+        id: string;
+        retention_days: number | null;
+        revision: string | null;
+        matches_anchor: number | null;
+        no_deadline: number;
+      }>`SELECT id, retention_days, CAST(retention_config_revision AS CHAR) AS revision,
+      purge_at = DATE_ADD(last_meaningful_at, INTERVAL 30 DAY) AS matches_anchor,
+      purge_at IS NULL AS no_deadline FROM document ORDER BY id`.execute(db)
+    ).rows;
+  const beforePins = await readPins();
+  assert.equal(beforePins.length, 2);
+  assert.deepEqual(
+    beforePins.find((row) => row.id === draft),
+    {
+      id: draft,
+      retention_days: 30,
+      revision: '1',
+      matches_anchor: 1,
+      no_deadline: 0,
+    },
+  );
+  assert.deepEqual(
+    beforePins.find((row) => row.id === sent),
+    {
+      id: sent,
+      retention_days: null,
+      revision: null,
+      matches_anchor: null,
+      no_deadline: 1,
+    },
+  );
+  const service = createConfigurationServiceV2(db);
+  assert.deepEqual(await service.readAdvisory(), { revision: '2', limits: seedLimits });
+  await db.transaction().execute(async (tx) => {
+    assert.deepEqual(await service.readForAdmission(tx), migrated);
+    assert.equal(
+      (await service.writeLocked(tx, owner, '2', { inactiveDraftRetentionDays: 15 })).kind,
+      'invalid',
+    );
+    assert.equal(
+      (await service.writeLocked(tx, owner, '2', { inactiveDraftRetentionDays: 30 })).kind,
+      'unchanged',
+    );
+  });
+  await verifyRetentionConfigHttp(db, config);
+  const syntheticService = createConfigurationServiceV2(db, () => true);
+  await db.transaction().execute(async (tx) => {
+    assert.equal(
+      (await syntheticService.writeLocked(tx, owner, '2', { inactiveDraftRetentionDays: 15 })).kind,
+      'changed',
+    );
+  });
+  assert.equal((await syntheticService.listHistory()).data[0]?.actorUserId, owner);
+  assert.deepEqual(await readPins(), beforePins);
+  assert.deepEqual(await readReservationSnapshot(db, reservation), {
+    revision: '18446744073709551615',
+    limits: pinned,
+  });
+  console.info('RETENTION_CONFIG_V2_REHEARSAL_PASS');
 
   // SQL-level reference safety only; this is not the account-deletion service.
   await assert.rejects(sql`DELETE FROM \`user\` WHERE id = ${owner}`.execute(db));

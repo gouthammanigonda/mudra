@@ -984,3 +984,9 @@ Owner-approved [CFG-01–10 direction](../03-architecture/DEPLOYMENT_STRATEGY.md
   }
 ]
 -->
+
+## Approved retention configuration amendment — REQ-020
+
+Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b12d74273368b61277c5d066` (PR #100), 2026-12-16 IST (2026-12-15 21:18:57 UTC, conversation). Implementation and verification authorized within owning work packages and existing release gates. No change to effective defaults or numeric policy; no production migration, public activation or gate waiver.
+
+The five durations retain 30/90-day defaults and become independently centralized product policy. Later changes require separate approval and apply prospectively under RET-02; pinned draft duration survives meaningful edits, and existing terminal/failure deadlines do not change. Archive, retry and owner detachment never extend retention. See [DOC-029 v0.2](../03-architecture/RUNTIME_CONFIGURATION.md#retention-configuration-amendment--doc-029-v02-proposed-scope-approved).
