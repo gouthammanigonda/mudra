@@ -1,5 +1,6 @@
 import { isDateOnly } from '../../../shared/ui/fields/dateOnly';
 import { toViewPercent } from '../../../shared/pdf/pageGeometry';
+import { isMarkKind, type LocalMarks } from './localMarks';
 import { geometryForPage, pageIds, type LocalDraft, type LocalField } from './localDraft';
 
 export type LocalSigningValues = Record<string, string>;
@@ -86,6 +87,7 @@ export function entryValue(entry: SigningEntry, values: LocalSigningValues) {
 export function entryState(
   entry: SigningEntry,
   values: LocalSigningValues,
+  marks: LocalMarks = {},
 ): 'complete' | 'empty' | 'invalid' {
   const value = entryValue(entry, values);
   const { field, options } = entry;
@@ -94,12 +96,12 @@ export function entryState(
     const count = options.filter((option) => values[option.id] === 'true').length;
     return count > 1 ? 'invalid' : count === 1 ? 'complete' : 'empty';
   }
+  if (isMarkKind(field.type)) {
+    const mark = marks[field.id];
+    return mark ? (mark.kind === field.type && mark.image.startsWith('data:image/png;base64,') ? 'complete' : 'invalid') : value.trim() ? 'invalid' : 'empty';
+  }
   if (!value.trim()) return 'empty';
   switch (field.type) {
-    case 'Signature':
-    case 'Initials':
-      // No mark representation is accepted until the confirmed mark implementation is integrated.
-      return 'invalid';
     case 'Name':
       return Array.from(value).length <= 120 ? 'complete' : 'invalid';
     case 'Email':

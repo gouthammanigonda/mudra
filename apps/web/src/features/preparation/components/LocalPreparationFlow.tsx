@@ -33,6 +33,7 @@ import {
 } from '../model/localDraft';
 import { LocalFieldEditor } from './LocalFieldEditor';
 import { LocalSelfSigning } from './LocalSelfSigning';
+import type { LocalMarks } from '../model/localMarks';
 import {
   initializeSigningValues,
   localCalendarDate,
@@ -66,6 +67,7 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
   const [review, setReview] = useState(false);
   const [signingLocked, setSigningLocked] = useState(false);
   const [signingValues, setSigningValues] = useState<LocalSigningValues>({});
+  const [signingMarks, setSigningMarks] = useState<LocalMarks>({});
   const [confirmSend, setConfirmSend] = useState(false);
   const [removal, setRemoval] = useState<Removal | null>(null);
   const [reassign, setReassign] = useState('');
@@ -119,6 +121,7 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
     setFinished(false);
     setSigningLocked(false);
     setSigningValues({});
+    setSigningMarks({});
     setSelectedFile('');
     setPage(1);
     setZoom(100);
@@ -524,6 +527,9 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
                     draft={draft}
                     values={signingValues}
                     onValues={setSigningValues}
+                    marks={signingMarks}
+                    onMarks={setSigningMarks}
+                    maxMarkBytes={limits?.maxUploadedMarkBytes ?? 0}
                     documentForFile={engine.document}
                   />
                 ) : (
