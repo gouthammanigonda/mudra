@@ -164,7 +164,7 @@ try {
 
   const initial = { revision: '1', limits: seedLimits };
   // Exercise the same identity session through both routers using one configuration service.
-  const http = createApp(async () => {}, sharedIdentity.router, readComposition.router).listen(
+  const http = createApp(readComposition.checkReady, sharedIdentity.router, readComposition.router).listen(
     0,
     '127.0.0.1',
   );
@@ -258,6 +258,42 @@ try {
     );
     console.info('CFG_READ_HTTP_PASS');
     console.info('CFG_SHARED_IDENTITY_COMPOSITION_PASS');
+    const readyPath = '/api/v1/health/ready';
+    const livePath = '/api/v1/health/live';
+    const ready = await fetch(base + readyPath);
+    assert.equal(ready.status, 200);
+    await ready.arrayBuffer();
+    await sql`UPDATE runtime_product_config SET schema_version = 2 WHERE id = 1`.execute(db);
+    try {
+      // A cached advisory snapshot may remain valid for at most five seconds.
+      await delay(5100);
+      const unhealthy = await fetch(base + readyPath);
+      assert.equal(unhealthy.status, 503);
+      await unhealthy.arrayBuffer();
+      await denied(
+        await fetch(base + advisory, { headers: { cookie: regular.cookie } }),
+        503,
+        'TEMPORARY_UNAVAILABLE',
+      );
+    } finally {
+      await sql`UPDATE runtime_product_config SET schema_version = 1 WHERE id = 1`.execute(db);
+    }
+    const recovered = await fetch(base + readyPath);
+    assert.equal(recovered.status, 200);
+    await recovered.arrayBuffer();
+    assert.equal(await readComposition.stopAndDrain(5000), true);
+    const stopped = await fetch(base + readyPath);
+    assert.equal(stopped.status, 503);
+    await stopped.arrayBuffer();
+    await denied(
+      await fetch(base + advisory, { headers: { cookie: regular.cookie } }),
+      503,
+      'TEMPORARY_UNAVAILABLE',
+    );
+    const live = await fetch(base + livePath);
+    assert.equal(live.status, 200);
+    await live.arrayBuffer();
+    console.info('CFG_READ_LIFECYCLE_PASS');
   } finally {
     await new Promise<void>((resolve, reject) => {
       http.close((error) => (error ? reject(error) : resolve()));
