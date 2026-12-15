@@ -35,3 +35,6 @@ Pinned formatter, preflight and ordinary CI; real MySQL TLS with both pools and 
 The earlier preparation text records the starting state. The owner has since reported the
 running private ARM preview, approved public information pages, and published Google branding.
 Use the [REL-AUTH-01 review](RELEASE.md) and [reconciled acceptance matrix](../../docs/04-planning/IDENTITY_TEST_MATRIX.md#wp-0402-release-acceptance-reconciliation) for the exact hosted checks and release decisions.
+
+The [hosted closeout packet](HOST_CLOSEOUT.md) collects the remaining Oracle verdicts, exact
+owner decisions and the credential rollback cleanup procedure for PR #57.
