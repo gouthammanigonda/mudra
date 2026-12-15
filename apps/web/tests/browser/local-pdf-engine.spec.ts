@@ -192,12 +192,16 @@ test('pointer drag can transfer a field to a rotated page and undo restores sour
   );
 });
 
-test('multi-selection shortcuts batch changes and preserve form input behavior', async ({ page }) => {
+test('multi-selection shortcuts batch changes and preserve form input behavior', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/iframe.html?id=screens-connected-preparation--real-pdf');
   await page.getByRole('button', { name: 'New document' }).click();
   await page.locator('input[type=file]').setInputFiles({
-    name: 'keyboard.pdf', mimeType: 'application/pdf', buffer: fixturePdf(2, true),
+    name: 'keyboard.pdf',
+    mimeType: 'application/pdf',
+    buffer: fixturePdf(2, true),
   });
   await expect(page.getByRole('group', { name: 'keyboard.pdf' })).toContainText('2 pages');
   await page.getByRole('button', { name: 'Add recipients' }).click();
@@ -210,7 +214,8 @@ test('multi-selection shortcuts batch changes and preserve form input behavior',
   await page.getByRole('button', { name: 'Place field' }).click();
   const editor = page.getByRole('region', { name: 'PDF field editor' });
   const fields = editor.locator('[data-native-rect]');
-  const snapshot = () => fields.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-native-rect')));
+  const snapshot = () =>
+    fields.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-native-rect')));
   const before = await snapshot();
   await editor.getByRole('checkbox', { name: 'Field 1 · Signature · Page 1' }).check();
   await expect(editor.getByText('2 fields selected', { exact: true })).toBeVisible();
@@ -225,7 +230,11 @@ test('multi-selection shortcuts batch changes and preserve form input behavior',
   await page.keyboard.press('Control+c');
   await page.keyboard.press('Control+v');
   await expect(fields).toHaveCount(4);
-  expect(new Set(await fields.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-field-id')))).size).toBe(4);
+  expect(
+    new Set(
+      await fields.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-field-id'))),
+    ).size,
+  ).toBe(4);
   await page.keyboard.press('Delete');
   await expect(fields).toHaveCount(2);
   await page.keyboard.press('Control+z');
@@ -240,4 +249,48 @@ test('multi-selection shortcuts batch changes and preserve form input behavior',
   await label.press('Backspace');
   await expect(label).toHaveValue('');
   await expect(fields).toHaveCount(2);
+});
+
+test('palette drag places a field on a chosen page and invalid drops do not change history', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/iframe.html?id=screens-connected-preparation--real-pdf');
+  await page.getByRole('button', { name: 'New document' }).click();
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'palette.pdf', mimeType: 'application/pdf', buffer: fixturePdf(2, true),
+  });
+  await expect(page.getByRole('group', { name: 'palette.pdf' })).toContainText('2 pages');
+  await page.getByRole('button', { name: 'Add recipients' }).click();
+  await page.getByRole('button', { name: 'Add recipient' }).click();
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Taylor Example');
+  await page.getByRole('textbox', { name: 'Email', exact: true }).fill('taylor@example.invalid');
+  await page.getByRole('button', { name: 'Prepare PDFs' }).click();
+  await page.getByRole('button', { name: 'Pages', exact: true }).click();
+  const navigation = page.getByRole('navigation', { name: 'Page navigation' });
+  await navigation.getByRole('button', { name: 'Page 2', exact: true }).click();
+  await expect(navigation.getByRole('button', { name: 'Page 2', exact: true })).toHaveAttribute('aria-current', 'page');
+  const pages = page.locator('[data-preparation-page]');
+  const tile = page.getByRole('group', { name: 'Field types' }).getByRole('button', { name: 'Signature', exact: true });
+  const bounds = (await pages.nth(1).boundingBox())!;
+  const source = (await tile.boundingBox())!;
+  await page.mouse.move(source.x + source.width / 2, source.y + source.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2, { steps: 18 });
+  await page.mouse.up();
+  const field = pages.nth(1).locator('[data-native-rect]');
+  await expect(field).toHaveCount(1);
+  await expect(page.locator('.mudra-palette-ghost')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(field).toHaveCount(0);
+  await page.getByRole('button', { name: 'Redo', exact: true }).click();
+  await expect(field).toHaveCount(1);
+  await page.mouse.move(source.x + source.width / 2, source.y + source.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(10, 10, { steps: 10 });
+  await page.mouse.up();
+  await expect(page.locator('[data-native-rect]')).toHaveCount(1);
+  await expect(page.getByText('Drop the field on a visible PDF page.')).toBeVisible();
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(page.locator('[data-native-rect]')).toHaveCount(0);
 });
