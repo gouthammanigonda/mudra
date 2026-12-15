@@ -46,6 +46,16 @@ function visiblePng(canvas: HTMLCanvasElement): string | null {
   return image.length <= 400_000 ? image : null;
 }
 
+function recolor(canvas: HTMLCanvasElement, color: string) {
+  const context = canvas.getContext('2d');
+  if (!context) return;
+  context.save();
+  context.globalCompositeOperation = 'source-in';
+  context.fillStyle = color;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.restore();
+}
+
 type Props = {
   ink: MarkInk;
   initialImage: string | null;
@@ -58,6 +68,9 @@ export function LocalDrawingPad({ ink, initialImage, onImage, onDrawing }: Props
   const canvas = useRef<HTMLCanvasElement>(null);
   const instance = useRef<SignaturePad | null>(null);
   const initial = useRef(initialImage);
+  const currentInk = useRef(ink);
+  const initialInk = useRef(ink);
+  const busy = useRef(false);
   const callbacks = useRef({ onImage, onDrawing });
   useEffect(() => {
     callbacks.current = { onImage, onDrawing };
@@ -70,27 +83,32 @@ export function LocalDrawingPad({ ink, initialImage, onImage, onDrawing }: Props
     // clientWidth measures the layout width used for canvas coordinates.
     element.width = Math.max(1, Math.min(480, element.clientWidth || 480));
     element.height = 150;
-    const pad = new SignaturePad(element, { penColor: '#202020', minWidth: 0.8, maxWidth: 2.5 });
+    const pad = new SignaturePad(element, { penColor: inkColor(currentInk.current), minWidth: 0.8, maxWidth: 2.5 });
     instance.current = pad;
     let disposed = false;
     let drawing = false;
     let restoring = false;
     function begin() {
       drawing = true;
+      busy.current = true;
       callbacks.current.onDrawing(true);
     }
     function end() {
       drawing = false;
+      busy.current = false;
       if (disposed || !element) return;
       try {
+        // One selected ink per drawn draft, even if it changed during a gesture.
+        recolor(element, inkColor(currentInk.current));
         callbacks.current.onImage(visiblePng(element));
+        resize();
       } finally {
         callbacks.current.onDrawing(false);
       }
     }
     pad.addEventListener('beginStroke', begin);
     pad.addEventListener('endStroke', end);
-    const observer = new ResizeObserver(() => {
+    function resize() {
       if (disposed || drawing || restoring || !element) return;
       const width = Math.min(480, element.clientWidth);
       if (width < 1) return;
@@ -105,10 +123,12 @@ export function LocalDrawingPad({ ink, initialImage, onImage, onDrawing }: Props
       element.getContext('2d')?.drawImage(copy, 0, 0, copy.width * scale, copy.height * scale);
       copy.width = 0;
       copy.height = 0;
-    });
+    }
+    const observer = new ResizeObserver(resize);
     observer.observe(element);
     if (initial.current) {
       restoring = true;
+      busy.current = true;
       callbacks.current.onDrawing(true);
       pad.off();
       const image = new Image();
@@ -117,12 +137,20 @@ export function LocalDrawingPad({ ink, initialImage, onImage, onDrawing }: Props
         const scale = Math.min(1, element.width / image.width, element.height / image.height);
         element.getContext('2d')?.drawImage(image, 0, 0, image.width * scale, image.height * scale);
         restoring = false;
+        busy.current = false;
+        if (currentInk.current !== initialInk.current) {
+          recolor(element, inkColor(currentInk.current));
+          callbacks.current.onImage(visiblePng(element));
+        }
+        resize();
         pad.on();
         callbacks.current.onDrawing(false);
       };
       image.onerror = () => {
         if (disposed) return;
         restoring = false;
+        busy.current = false;
+        resize();
         callbacks.current.onImage(null);
         callbacks.current.onDrawing(false);
         pad.on();
@@ -131,6 +159,7 @@ export function LocalDrawingPad({ ink, initialImage, onImage, onDrawing }: Props
     }
     return () => {
       disposed = true;
+      busy.current = false;
       observer.disconnect();
       pad.removeEventListener('beginStroke', begin);
       pad.removeEventListener('endStroke', end);
@@ -142,7 +171,14 @@ export function LocalDrawingPad({ ink, initialImage, onImage, onDrawing }: Props
   }, []);
 
   useEffect(() => {
+    if (currentInk.current === ink) return;
+    currentInk.current = ink;
     if (instance.current) instance.current.penColor = inkColor(ink);
+    const element = canvas.current;
+    if (element && !busy.current) {
+      recolor(element, inkColor(ink));
+      callbacks.current.onImage(visiblePng(element));
+    }
   }, [ink]);
 
   return (

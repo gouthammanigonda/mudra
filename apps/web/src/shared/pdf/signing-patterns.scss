@@ -73,6 +73,23 @@
     border-radius: var(--radius);
     background: var(--surface);
     color: var(--text);
+
+    img {
+      max-width: 100%;
+      max-height: 10rem;
+      object-fit: contain;
+      background: #fff;
+    }
+  }
+
+  .mudra-review-row > div {
+    min-width: 0;
+    max-width: 100%;
+
+    img {
+      max-height: 10rem;
+      object-fit: contain;
+    }
   }
 
   .mudra-mark-error {
@@ -81,7 +98,10 @@
 }
 
 @media (max-width: 767px), (pointer: coarse) {
-  .mudra-scope .mudra-signing-row {
-    min-height: 44px;
+  .mudra-scope {
+    .mudra-signing-row,
+    .mudra-signing-actions .mudra-button {
+      min-height: 44px;
+    }
   }
 }

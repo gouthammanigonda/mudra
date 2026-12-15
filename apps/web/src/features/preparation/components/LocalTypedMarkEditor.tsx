@@ -29,7 +29,8 @@ export function TypedMarkPreview({ mark }: { mark: LocalMark }) {
           maxWidth: '100%',
           maxHeight: '100%',
           objectFit: 'contain',
-          background: '#fff',
+          height: 'auto',
+          width: 'auto',
         }}
       />
     );
@@ -75,8 +76,9 @@ export function LocalTypedMarkEditor({
     applied?.method === 'type' ? applied.style : 'Allura',
   );
   const [ink, setInk] = useState<MarkInk>(
-    applied && applied.method !== 'upload' ? applied.ink : 'black',
+    applied?.method === 'type' ? applied.ink : 'black',
   );
+  const [drawInk, setDrawInk] = useState<MarkInk>(applied?.method === 'draw' ? applied.ink : 'black');
   const [image, setImage] = useState<string | null>(
     applied?.method === 'draw' ? applied.image : null,
   );
@@ -128,7 +130,7 @@ export function LocalTypedMarkEditor({
     mode === 'type' && text.trim()
       ? typed
       : mode === 'draw' && image
-        ? { method: 'draw', kind, ink, image }
+        ? { method: 'draw', kind, ink: drawInk, image }
         : mode === 'upload'
           ? uploaded
           : null;
@@ -174,15 +176,18 @@ export function LocalTypedMarkEditor({
       mode={mode}
       text={text}
       style={style}
-      ink={ink}
+      ink={mode === 'draw' ? drawInk : ink}
       drawSurface={
-        <LocalDrawingPad
-          key={padKey}
-          ink={ink}
-          initialImage={image}
-          onImage={setImage}
-          onDrawing={setDrawing}
-        />
+        <div className="mudra-signing-panel">
+          <p>Draw with your mouse or finger. Use Type or Upload if drawing is difficult.</p>
+          <LocalDrawingPad
+            key={padKey}
+            ink={drawInk}
+            initialImage={image}
+            onImage={setImage}
+            onDrawing={setDrawing}
+          />
+        </div>
       }
       preview={
         checking && mode === 'upload' ? (
@@ -210,7 +215,7 @@ export function LocalTypedMarkEditor({
       }}
       onTextChange={setText}
       onStyleChange={setStyle}
-      onInkChange={setInk}
+      onInkChange={mode === 'draw' ? setDrawInk : setInk}
       onFiles={(files) => {
         void selectUpload(files);
       }}
@@ -246,7 +251,8 @@ export function LocalTypedMarkEditor({
                 setUploaded(reusable);
               }
               stopUpload();
-              if (reusable.method !== 'upload') setInk(reusable.ink);
+              if (reusable.method === 'type') setInk(reusable.ink);
+              if (reusable.method === 'draw') setDrawInk(reusable.ink);
               setDrawing(false);
               setMode(reusable.method);
             },

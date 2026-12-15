@@ -1061,3 +1061,94 @@ test('self-only review completes explicitly without real signing submission', as
   await page.getByRole('button', { name: 'New document' }).click();
   await expect(page.getByRole('group', { name: 'local-review.pdf' })).toHaveCount(0);
 });
+
+test('narrow signing supports real touch initials, draft recoloring, resize and keyboard alternative', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/iframe.html?id=screens-connected-preparation--real-pdf');
+  await page.getByRole('button', { name: 'New document' }).click();
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'mobile-signing.pdf', mimeType: 'application/pdf', buffer: fixturePdf(2, true),
+  });
+  await expect(page.getByRole('group', { name: 'mobile-signing.pdf' })).toContainText('2 pages');
+  await page.getByRole('button', { name: 'Add recipients' }).click();
+  await page.getByRole('checkbox', { name: 'I am the signer' }).check();
+  await page.getByRole('button', { name: 'Prepare PDFs' }).click();
+  await page.getByRole('button', { name: 'Place field' }).click();
+  await page.getByRole('group', { name: 'Field types' }).getByRole('button', { name: 'Initials', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Placement page' }).selectOption({ label: 'Page 2' });
+  await page.getByRole('button', { name: 'Place field' }).click();
+  await page.getByRole('button', { name: 'Review configuration' }).click();
+  const configuration = page.getByRole('dialog', { name: 'Review configuration' });
+  await configuration.getByRole('textbox', { name: 'Document title' }).fill('Touch signing example');
+  await configuration.getByRole('button', { name: 'Continue to Sign' }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+  const signing = page.getByRole('region', { name: 'Local signing workspace' });
+  await signing.getByRole('button', { name: /Initials · Page 2/ }).click();
+  await signing.getByRole('button', { name: 'Create initials', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Create initials' });
+  await dialog.getByRole('tab', { name: 'Draw' }).click();
+  await dialog.getByRole('radio', { name: 'Blue' }).check();
+  const canvas = dialog.locator('canvas[aria-label="Draw your mark"]');
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(canvas).toBeInViewport({ ratio: 0.95 });
+  await expect.poll(() => canvas.evaluate((element: HTMLCanvasElement) => {
+    const rect = element.getBoundingClientRect();
+    return element.width > 100 && Math.abs(rect.width - element.width) < 2 &&
+      rect.left >= 0 && rect.right <= innerWidth &&
+      document.elementFromPoint(rect.left + 20, rect.top + 40) === element;
+  })).toBe(true);
+  const box = (await canvas.boundingBox())!;
+  const touches = (x: number, y: number) => [{ x: box.x + x, y: box.y + y, id: 1, force: 0.6 }];
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: touches(20, 40) });
+  for (const [x, y] of [[30, 60], [40, 80], [50, 60], [60, 40], [70, 25], [80, 50]] as const) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: touches(x, y) });
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  const apply = dialog.getByRole('button', { name: 'Apply to this field' });
+  await expect(apply).toBeEnabled();
+  const preview = dialog.getByRole('group', { name: 'Mark preview' }).getByRole('img', { name: 'Drawn initials' });
+  const inkPixels = () => preview.evaluate((image: HTMLImageElement) => {
+    if (!image.complete || !image.naturalWidth) return null;
+    const buffer = document.createElement('canvas');
+    buffer.width = image.naturalWidth;
+    buffer.height = image.naturalHeight;
+    const ctx = buffer.getContext('2d')!;
+    ctx.drawImage(image, 0, 0);
+    const data = ctx.getImageData(0, 0, buffer.width, buffer.height).data;
+    const colors = new Set<string>();
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] === 255) colors.add(data.slice(i, i + 3).join(','));
+    }
+    return [...colors].sort();
+  });
+  await expect.poll(inkPixels).toEqual(['23,74,153']);
+  const blue = await preview.getAttribute('src');
+  await page.setViewportSize({ width: 430, height: 844 });
+  await expect.poll(() => canvas.evaluate((element: HTMLCanvasElement) => Math.abs(element.getBoundingClientRect().width - element.width) < 2)).toBe(true);
+  await expect(preview).toHaveAttribute('src', blue!);
+  await dialog.getByRole('radio', { name: 'Black' }).check();
+  await expect.poll(inkPixels).toEqual(['32,32,32']);
+  await apply.click();
+  await expect(signing.getByText('1 of 2 completed')).toBeVisible();
+  await signing.getByRole('button', { name: /Signature · Page 1/ }).click();
+  await signing.getByRole('button', { name: 'Create signature', exact: true }).click();
+  const signature = page.getByRole('dialog', { name: 'Create signature' });
+  const type = signature.getByRole('tab', { name: 'Type' });
+  await type.focus();
+  await type.press('ArrowRight');
+  await expect(signature.getByRole('tab', { name: 'Draw' })).toBeFocused();
+  await signature.getByRole('tab', { name: 'Draw' }).press('ArrowLeft');
+  await expect(type).toBeFocused();
+  await signature.getByRole('textbox', { name: 'Mark text' }).fill('Touch example');
+  await signature.getByRole('button', { name: 'Apply to this field' }).press('Enter');
+  await expect(signing.getByText('2 of 2 completed')).toBeVisible();
+  await signing.getByRole('button', { name: 'Review signing', exact: true }).click();
+  const review = page.getByRole('dialog', { name: 'Review signing' });
+  await expect(review.getByRole('img', { name: 'Drawn initials' })).toBeVisible();
+  await expect(review.getByText('Touch example', { exact: true })).toBeVisible();
+  await expect(review.getByRole('button', { name: 'Finish signing' })).toBeDisabled();
+  await expect(review.getByRole('button', { name: 'Complete local review' })).toBeEnabled();
+  await cdp.detach();
+});

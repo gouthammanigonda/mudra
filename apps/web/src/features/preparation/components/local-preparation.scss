@@ -206,6 +206,13 @@
       padding: 2px;
     }
 
+    > button > img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      margin-inline: auto;
+    }
+
     > button[aria-pressed='true'] {
       outline: 2px solid #171717;
       outline-offset: 2px;
