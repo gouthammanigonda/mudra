@@ -1322,3 +1322,7 @@ PR #84 passed [engineering foundation](https://github.com/gouthammanigonda/mudra
 ### WP-0403 controlled admin HTTP verification — 2026-12-15 IST
 
 PR #83 merged controlled startup into develop at `7c035e6f01ac89f857fcdb7c8eeda4500da37236`; CI 49600223250 recorded CFG_CONFIGURED_SERVER_PASS. PR #85 synchronized verified deployment tooling at `b8df6f729751a0180cdf51c73bdbf61e9851f08c`. Admin transport and synthetic MySQL authorization smoke candidate passed combined pinned preflight 49603908335 (209 unit tests). Exact formatted source carried onto synchronized develop; standard integration CI pending. No production mount or main promotion. See [DOC-029](../03-architecture/RUNTIME_CONFIGURATION.md#controlled-admin-transport-candidate--2026-12-15-ist).
+
+### WP-0403 controlled operator lifecycle — 2026-12-15 IST
+
+PR #87 passed all three workflows and CFG_ADMIN_HTTP_AUTH_PASS at `6f380db1941896319d3d41306f35a852b0fd5ad9`; merged into develop at `c005a313517a3db0bd2e0ae5f18d82aa91cf9ee2`. Next candidate implements optional operator binding, controlled admin injection, shared handler drain and underlying history read tracking; adds synthetic rebind/shutdown smoke and history deadline and environment tests. Fresh CI required. No live activation, owner assignment, main promotion or F-03 waiver. See [DOC-029](../03-architecture/RUNTIME_CONFIGURATION.md#controlled-operator-binding-and-lifecycle--2026-12-15-ist).
