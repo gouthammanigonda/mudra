@@ -8,6 +8,8 @@ import { createRateLimiter } from '../domains/identity/rate-limit.js';
 import { createConfigurationService } from '../domains/runtime-config/configuration-service.js';
 import { createRuntimeConfigHttpBoundary } from '../domains/runtime-config/http-boundary.js';
 import type { LimitsPolicy } from '../domains/runtime-config/limits.js';
+import { createRuntimeConfigReadRouter } from '../domains/runtime-config/read-router.js';
+import type { IdentityPeerMode } from '../domains/identity/http-router.js';
 
 interface Options {
   db: RuntimeConfigDb;
@@ -17,13 +19,14 @@ interface Options {
   csrfKey: Buffer;
   rateKey: Buffer;
   syntheticPolicy?: LimitsPolicy;
+  accountCsrf?: ReturnType<typeof createAccountCsrf>;
 }
 
 // Intentionally has no server, route mount or startup entrypoint.
 export function createRuntimeConfigPrototype(options: Options) {
   const { identity, locks, db, ownerId, csrfKey, rateKey, syntheticPolicy } = options;
   const limits = createConfigurationService(db, syntheticPolicy);
-  const csrf = createAccountCsrf({ ...identity, key: csrfKey, auth: createIdentity(identity) });
+  const csrf = options.accountCsrf ?? createAccountCsrf({ ...identity, key: csrfKey, auth: createIdentity(identity) });
   const admitProof = createPasswordChangeAdmission(createRateLimiter(identity.database, rateKey));
   const handle = createRuntimeConfigHttpBoundary({
     origin: identity.origin,
@@ -34,4 +37,28 @@ export function createRuntimeConfigPrototype(options: Options) {
     withVerifiedOperator: createConfigurationOperator(locks, identity, ownerId),
   });
   return { handle, limits };
+}
+
+type ReadCompositionOptions = Omit<Options, 'ownerId' | 'syntheticPolicy' | 'accountCsrf'> & {
+  accountCsrf: ReturnType<typeof createAccountCsrf>;
+  peerMode?: IdentityPeerMode;
+};
+
+// Reuse the running identity composition and its pools. This adapter never mounts admin routes.
+export async function createRuntimeConfigReadComposition(options: ReadCompositionOptions) {
+  const { handle, limits } = createRuntimeConfigPrototype({
+    db: options.db,
+    locks: options.locks,
+    identity: options.identity,
+    csrfKey: options.csrfKey,
+    rateKey: options.rateKey,
+    accountCsrf: options.accountCsrf,
+  });
+  // A new service must read a valid installed snapshot before it can be mounted.
+  // Never repair or seed the database on application startup.
+  await limits.readAdvisory();
+  return {
+    router: createRuntimeConfigReadRouter(options.identity.origin, handle, options.peerMode),
+    limits,
+  };
 }
