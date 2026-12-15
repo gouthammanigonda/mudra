@@ -59,8 +59,56 @@ export async function createRuntimeConfigReadComposition(options: ReadCompositio
   // A new service must read a valid installed snapshot before it can be mounted.
   // Never repair or seed the database on application startup.
   await limits.readAdvisory();
+  const lifecycle = createReadLifecycle(limits.waitForAdvisoryIdle);
   return {
-    router: createRuntimeConfigReadRouter(options.identity.origin, handle, options.peerMode),
+    router: createRuntimeConfigReadRouter(
+      options.identity.origin,
+      (request, ip) => lifecycle.run(() => handle(request, ip)),
+      options.peerMode,
+    ),
     limits,
+    async checkReady() {
+      // Readiness shares the validated five-second advisory snapshot; it does not poll the DB.
+      await lifecycle.run(() => limits.readAdvisory());
+    },
+    stopAndDrain: lifecycle.stopAndDrain,
   };
+}
+
+// Stop admission synchronously, then wait for handlers and any DB reads that outlive their response.
+export function createReadLifecycle(waitForDatabase: () => Promise<void>) {
+  let stopping = false;
+  const active = new Set<Promise<unknown>>();
+
+  async function run<T>(operation: () => Promise<T>): Promise<T> {
+    if (stopping) throw new Error('Configuration service is stopping');
+    const work = Promise.resolve().then(operation);
+    active.add(work);
+    try {
+      return await work;
+    } finally {
+      active.delete(work);
+    }
+  }
+
+  async function stopAndDrain(timeoutMs: number): Promise<boolean> {
+    if (!Number.isInteger(timeoutMs) || timeoutMs < 0 || timeoutMs > 120000)
+      throw new Error('Invalid shutdown budget');
+    stopping = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      return await Promise.race([
+        Promise.allSettled([...active])
+          .then(waitForDatabase)
+          .then(() => true),
+        new Promise<false>((resolve) => {
+          timer = setTimeout(() => resolve(false), timeoutMs);
+        }),
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  return { run, stopAndDrain };
 }
