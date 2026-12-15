@@ -548,7 +548,9 @@ test('rapid preview zoom changes settle on the latest actual PDF rendering', asy
   await expect(page.getByText('Page could not be rendered.')).toHaveCount(0);
 });
 
-test('offscreen PDF canvases unload and restore without shifting native fields', async ({ page }) => {
+test('offscreen PDF canvases unload and restore without shifting native fields', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/iframe.html?id=screens-connected-preparation--real-pdf');
   await page.getByRole('button', { name: 'New document' }).click();
