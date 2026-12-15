@@ -1240,3 +1240,7 @@ Owner explicitly approved DEP-AUTO v0.1 DA-01–06 on 2026-12-15 IST (14:29:47 U
 Retain the owner-approved incremental hosted delivery direction from 2026-12-15 10:51:38 UTC: verified approved backend contract, gated same-origin hosted API, integrated and verified frontend, eligible hosted frontend and recorded revision/review URL. Local work proceeds independently. This supersedes the outdated pending-release status in historical PR #58, not its approval. Existing private boundaries, F-01–06, G3 and zero-cost policy remain binding.
 
 [Approved deployment automation direction](../03-architecture/DEPLOYMENT_STRATEGY.md#dep-auto-v01--proposed-repeatable-deployment-batch-2026-12-15-ist).
+
+### DEP-AUTO artifact export/provenance checkpoint — 2026-12-15 IST
+
+Initial local planner candidate `8d0e9c1551601a882e3514baf550d6870f94d43f` passed engineering, staging and authentication rehearsal CI. PR #64 now adds an exact-main manual ARM64 export path and a local GitHub run/artifact/ZIP provenance verifier with synthetic tests. No host or public route change; activation remains disabled. Fresh exact-head CI, actual main dispatch, image/frontend verification and Oracle inventory/transfer rehearsal pending. See [deployment strategy](../03-architecture/DEPLOYMENT_STRATEGY.md#exact-main-artifact-export-and-provenance-candidate--2026-12-15-ist).
