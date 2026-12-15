@@ -200,3 +200,9 @@ Disposable MySQL 8.4.13 passed the migration and pinned Better Auth smoke. Evide
   }
 ]
 -->
+
+## WP-0403 entry and controlled integration — 2026-12-15 IST
+
+Owner explicitly approved WP-0403 entry on 2026-12-15 IST (14:13:10 UTC, conversation), against exact main `eb32dad855d60b88ade3e70cc609e365c340a6b0`, under existing DOC-029 v0.1 CFG-R01–05 and CR-003 Option A, authorizing controlled configuration integration and frontend implementation while preserving all mandatory checks.
+
+PR #59 integrated the isolated prototype; main engineering CI [49550945556](https://github.com/gouthammanigonda/mudra/actions/runs/49550945556) passed, including disposable MySQL configuration smoke, OpenAPI and generated graph checks. This entry supersedes earlier entry-pending statements only. First integration batch: explicit non-production injection of the read-only limits HTTP adapter, real synthetic MySQL/session smoke at the HTTP boundary, centralized FE read client and account-scoped advisory React Query hook. Admin operations remain unmounted; existing production and migration entrypoints unchanged. No new product limits, API shapes, visual design, security exception, paid service or public activation. Remaining controlled migration, deployed transport/authorization and applicable CFG-T01–06, F-03 and MICRO-07 verification remain binding.

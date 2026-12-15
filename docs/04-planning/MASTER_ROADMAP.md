@@ -1281,3 +1281,9 @@ Public identity preview deployed under REL-AUTH-01 v0.1; owner-approved review `
 WP-0403 configuration foundation PR #59 was merged into main at `eb32dad855d60b88ade3e70cc609e365c340a6b0`; exact candidate `60749b4d68f957d15a01d96ad95149c0dbda2fad` passed [engineering CI](https://github.com/gouthammanigonda/mudra/actions/runs/49546769025), including disposable MySQL smoke and independent OpenAPI validation. Configuration routes and migrations remain inactive in production. WP-0403 entry/activation prerequisites and applicable F-03 remain binding; no document feature completion or entry acceptance is inferred from the merge.
 
 The limited identity preview does not close PHASE-004 or advance the project to PHASE-006; no dependency or graph declaration changes.
+
+### WP-0403 owner-approved entry — 2026-12-15 IST
+
+Owner explicitly approved WP-0403 entry on 2026-12-15 IST (14:13:10 UTC, conversation), against exact main `eb32dad855d60b88ade3e70cc609e365c340a6b0`, under existing DOC-029 v0.1 CFG-R01–05 and CR-003 Option A, authorizing controlled configuration integration and frontend implementation while preserving all mandatory checks.
+
+Configuration foundation precedes quota-consuming document features. Existing package dependencies, F-03 and release checks unchanged.

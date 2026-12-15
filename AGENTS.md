@@ -144,3 +144,9 @@ Historical checkpoint before PR #59 and the public release: WP-0402, F-01 privat
 ## REL-AUTH-01 release closeout — 2026-12-15 IST
 
 Public authentication preview deployed under exact owner-approved REL-AUTH-01 review `10180f6e69d2347da428e61335d155e9c237fd60`; smoke passed 2026-12-15 19:19:48 IST. COST-01 billing follow-up due from 2026-12-16 19:20 IST. PR #59 merged the isolated configuration foundation; no production activation or WP-0403 entry acceptance inferred. Use [current status](docs/04-planning/PROJECT_STATUS.md#rel-auth-01-release-closeout--2026-12-15-ist) and [release evidence](deploy/preview/RELEASE.md#public-deployment-evidence--2026-12-15-ist) as the current checkpoint. Do not repeat completed release/provider checks without regression or material change. Preserve existing security, zero-cost and release gates. Self-service account deletion deferred; retain approved manual support workflow. This supersedes earlier active-work-package and pending-release statements only.
+
+## WP-0403 owner-approved entry — 2026-12-15 IST
+
+Owner explicitly approved WP-0403 entry on 2026-12-15 IST (14:13:10 UTC, conversation), against exact main `eb32dad855d60b88ade3e70cc609e365c340a6b0`, under existing DOC-029 v0.1 CFG-R01–05 and CR-003 Option A, authorizing controlled configuration integration and frontend implementation while preserving all mandatory checks.
+
+Follow [DOC-029](docs/03-architecture/RUNTIME_CONFIGURATION.md) and the existing entry constraints. The exact approved configuration contract is unchanged; public activation requires its own verification and release disposition.
