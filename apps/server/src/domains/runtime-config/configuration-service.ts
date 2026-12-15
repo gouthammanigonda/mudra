@@ -75,7 +75,10 @@ function boundedRead<T>(operation: Promise<T>): Promise<T> {
   });
 }
 
-function createPolicyService<P extends Limits, H>(database: RuntimeConfigDb, adapter: Adapter<P, H>) {
+function createPolicyService<P extends Limits, H>(
+  database: RuntimeConfigDb,
+  adapter: Adapter<P, H>,
+) {
   const advisoryReads = new Set<Promise<PolicySnapshot<P>>>();
   let historyRead: Promise<unknown> | undefined;
 

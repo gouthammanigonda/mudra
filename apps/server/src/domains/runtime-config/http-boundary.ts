@@ -4,7 +4,10 @@ import type { createAccountCsrf } from '../identity/account-csrf.js';
 import type { createConfigurationOperator } from '../identity/configuration-operator.js';
 import { currentPasswordSchema } from '../identity/password-policy.js';
 import type { createPasswordChangeAdmission } from '../identity/password-change-admission.js';
-import type { createConfigurationService, createConfigurationServiceV2 } from './configuration-service.js';
+import type {
+  createConfigurationService,
+  createConfigurationServiceV2,
+} from './configuration-service.js';
 import { changesInputSchema, operatorIdSchema, revisionSchema } from './limits.js';
 
 import { policyV2ChangesSchema } from './retention-policy.js';

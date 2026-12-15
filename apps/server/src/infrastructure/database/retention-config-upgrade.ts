@@ -52,14 +52,20 @@ export async function upgradeRetentionConfigData(tx: Db) {
 
   await sql`INSERT INTO runtime_product_config_history
     (revision, schema_version, actor_user_id, changed_at, previous_limits_json, new_limits_json)
-    VALUES (${nextRevision}, 2, NULL, ${now}, ${JSON.stringify(previous.limits)}, ${JSON.stringify(next)})`.execute(tx);
+    VALUES (${nextRevision}, 2, NULL, ${now}, ${JSON.stringify(previous.limits)}, ${JSON.stringify(next)})`.execute(
+    tx,
+  );
   const changed = await sql`UPDATE runtime_product_config SET
     schema_version = 2, revision = ${nextRevision}, limits_json = ${JSON.stringify(next)}, updated_at = ${now}
-    WHERE id = 1 AND schema_version = 1 AND revision = CAST(${previous.revision} AS UNSIGNED)`.execute(tx);
+    WHERE id = 1 AND schema_version = 1 AND revision = CAST(${previous.revision} AS UNSIGNED)`.execute(
+    tx,
+  );
   if (changed.numAffectedRows !== 1n) throw new Error('Configuration upgrade did not advance');
   const cutoff = BigInt(nextRevision) - 1000n;
   if (cutoff > 0n) {
-    await sql`DELETE FROM runtime_product_config_history WHERE revision <= CAST(${cutoff.toString()} AS UNSIGNED)`.execute(tx);
+    await sql`DELETE FROM runtime_product_config_history WHERE revision <= CAST(${cutoff.toString()} AS UNSIGNED)`.execute(
+      tx,
+    );
   }
   return { revision: nextRevision, limits: next };
 }

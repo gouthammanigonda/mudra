@@ -5,7 +5,10 @@ import { createAccountCsrf } from '../domains/identity/account-csrf.js';
 import { createConfigurationOperator } from '../domains/identity/configuration-operator.js';
 import { createPasswordChangeAdmission } from '../domains/identity/password-change-admission.js';
 import { createRateLimiter } from '../domains/identity/rate-limit.js';
-import { createConfigurationService, createConfigurationServiceV2 } from '../domains/runtime-config/configuration-service.js';
+import {
+  createConfigurationService,
+  createConfigurationServiceV2,
+} from '../domains/runtime-config/configuration-service.js';
 import { createRuntimeConfigHttpBoundary } from '../domains/runtime-config/http-boundary.js';
 import type { LimitsPolicy } from '../domains/runtime-config/limits.js';
 import type { PolicyV2 } from '../domains/runtime-config/retention-policy.js';
@@ -68,7 +71,9 @@ type ReadCompositionOptions = Omit<Options, 'syntheticPolicy' | 'accountCsrf'> &
 // Reuse the running identity composition and its pools. Admin transport requires an explicit binding.
 export async function createRuntimeConfigReadComposition(options: ReadCompositionOptions) {
   const createPrototype =
-    options.configurationVersion === 2 ? createRuntimeConfigPrototypeV2 : createRuntimeConfigPrototype;
+    options.configurationVersion === 2
+      ? createRuntimeConfigPrototypeV2
+      : createRuntimeConfigPrototype;
   const { handle, limits } = createPrototype({
     db: options.db,
     locks: options.locks,

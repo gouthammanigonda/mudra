@@ -11,7 +11,10 @@ import { seedLimits } from '../../src/domains/runtime-config/limits.js';
 import { seedPolicyV2 } from '../../src/domains/runtime-config/retention-policy.js';
 
 // Called only by the isolated document-persistence fixture after its v2 upgrade.
-export async function verifyRetentionConfigHttp(db: RuntimeConfigDb, config: ReturnType<typeof loadConfig>) {
+export async function verifyRetentionConfigHttp(
+  db: RuntimeConfigDb,
+  config: ReturnType<typeof loadConfig>,
+) {
   assert.equal(process.env.CI, 'true');
   assert.ok(['mudra_doc_fresh_test', 'mudra_doc_upgrade_test'].includes(config.DB_NAME));
   assert.equal(config.DB_HOST, '127.0.0.1');
@@ -47,7 +50,10 @@ export async function verifyRetentionConfigHttp(db: RuntimeConfigDb, config: Ret
       }),
     );
     assert.equal(signup.status, 200);
-    const cookie = signup.headers.getSetCookie().map((value) => value.split(';')[0]).join('; ');
+    const cookie = signup.headers
+      .getSetCookie()
+      .map((value) => value.split(';')[0])
+      .join('; ');
     const { user } = await signup.json();
     assert.equal(typeof user.id, 'string');
     await sql`UPDATE \`user\` SET emailVerified = 1 WHERE id = ${user.id}`.execute(db);
@@ -74,7 +80,12 @@ export async function verifyRetentionConfigHttp(db: RuntimeConfigDb, config: Ret
       handle(
         new Request(origin + '/api/v1/admin/config/limits', {
           method: 'PATCH',
-          headers: { origin, cookie, 'content-type': 'application/json', 'x-mudra-csrf': inspected.csrfToken },
+          headers: {
+            origin,
+            cookie,
+            'content-type': 'application/json',
+            'x-mudra-csrf': inspected.csrfToken,
+          },
           body: JSON.stringify({ expectedRevision: revision, currentPassword: password, changes }),
         }),
         '192.0.2.1',

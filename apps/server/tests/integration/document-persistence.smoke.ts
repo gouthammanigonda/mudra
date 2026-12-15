@@ -184,25 +184,39 @@ try {
   assert.equal(historyV2.data[1]?.changedAt, beforeHistory.data[0]?.changedAt);
 
   const readPins = async () =>
-    (await sql<{ id: string; retention_days: number | null; revision: string | null; matches_anchor: number | null; no_deadline: number }>`SELECT id, retention_days, CAST(retention_config_revision AS CHAR) AS revision,
+    (
+      await sql<{
+        id: string;
+        retention_days: number | null;
+        revision: string | null;
+        matches_anchor: number | null;
+        no_deadline: number;
+      }>`SELECT id, retention_days, CAST(retention_config_revision AS CHAR) AS revision,
       purge_at = DATE_ADD(last_meaningful_at, INTERVAL 30 DAY) AS matches_anchor,
-      purge_at IS NULL AS no_deadline FROM document ORDER BY id`.execute(db)).rows;
+      purge_at IS NULL AS no_deadline FROM document ORDER BY id`.execute(db)
+    ).rows;
   const beforePins = await readPins();
   assert.equal(beforePins.length, 2);
-  assert.deepEqual(beforePins.find((row) => row.id === draft), {
-    id: draft,
-    retention_days: 30,
-    revision: '1',
-    matches_anchor: 1,
-    no_deadline: 0,
-  });
-  assert.deepEqual(beforePins.find((row) => row.id === sent), {
-    id: sent,
-    retention_days: null,
-    revision: null,
-    matches_anchor: null,
-    no_deadline: 1,
-  });
+  assert.deepEqual(
+    beforePins.find((row) => row.id === draft),
+    {
+      id: draft,
+      retention_days: 30,
+      revision: '1',
+      matches_anchor: 1,
+      no_deadline: 0,
+    },
+  );
+  assert.deepEqual(
+    beforePins.find((row) => row.id === sent),
+    {
+      id: sent,
+      retention_days: null,
+      revision: null,
+      matches_anchor: null,
+      no_deadline: 1,
+    },
+  );
   const service = createConfigurationServiceV2(db);
   assert.deepEqual(await service.readAdvisory(), { revision: '2', limits: seedLimits });
   await db.transaction().execute(async (tx) => {
