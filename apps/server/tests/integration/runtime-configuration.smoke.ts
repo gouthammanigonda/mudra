@@ -241,7 +241,9 @@ try {
     assert.equal(write.status, 404);
     await write.arrayBuffer();
     const revoked = await fixture('cfg-revoked');
-    assert.equal((await fetch(base + advisory, { headers: { cookie: revoked.cookie } })).status, 200);
+    const beforeRevocation = await fetch(base + advisory, { headers: { cookie: revoked.cookie } });
+    assert.equal(beforeRevocation.status, 200);
+    await beforeRevocation.arrayBuffer();
     await sql`DELETE FROM session WHERE id = ${revoked.session.sessionId}`.execute(db);
     await denied(
       await fetch(base + advisory, { headers: { cookie: revoked.cookie } }),
