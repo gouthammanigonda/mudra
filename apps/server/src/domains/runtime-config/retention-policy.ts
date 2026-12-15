@@ -119,7 +119,15 @@ export function pinRetention(
 
 export function isRetentionDue(pin: RetentionPin, now: string): boolean {
   revisionSchema.parse(pin.configRevision);
-  positiveInteger(Math.max(ceiling.completedRetentionDays, ceiling.cancelledRetentionDays, ceiling.expiredRetentionDays, ceiling.failedRetentionDays, ceiling.inactiveDraftRetentionDays)).parse(pin.days);
+  positiveInteger(
+    Math.max(
+      ceiling.completedRetentionDays,
+      ceiling.cancelledRetentionDays,
+      ceiling.expiredRetentionDays,
+      ceiling.failedRetentionDays,
+      ceiling.inactiveDraftRetentionDays,
+    ),
+  ).parse(pin.days);
   return utcMilliseconds(now) >= utcMilliseconds(pin.purgeAt);
 }
 
@@ -131,5 +139,7 @@ export function advanceDraftRetention(pin: RetentionPin, now: string): Retention
 }
 
 // Fail immediately if a future v2 defaults edit accidentally changes the approved v1 quotas.
-if (!Object.entries(seedLimits).every(([key, value]) => seedPolicyV2[key as keyof Limits] === value))
+if (
+  !Object.entries(seedLimits).every(([key, value]) => seedPolicyV2[key as keyof Limits] === value)
+)
   throw new Error('Runtime quota defaults diverged');
