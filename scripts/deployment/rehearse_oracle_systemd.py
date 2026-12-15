@@ -42,9 +42,10 @@ class DisposableOracle(OracleService):
             try:
                 for unit in self.units:
                     self.run("systemctl", "is-active", "--quiet", unit)
-                if self.run("docker", "inspect", "--format", "{{.State.Running}}", CONTAINER).strip() == "true":
-                    return (self.image("current") == expected["imageId"] and
-                            self.frontend("current") == expected["frontendManifestSha256"])
+                # Running can be true before the process exits. Require a fresh marker from this start.
+                self.run("docker", "exec", CONTAINER, "test", "-f", "/tmp/mudra-fixture-ready")
+                return (self.image("current") == expected["imageId"] and
+                        self.frontend("current") == expected["frontendManifestSha256"])
             except ValueError:
                 pass
             time.sleep(0.2)
@@ -80,9 +81,10 @@ def fixture_image(ops, slot, label):
 
 
 def make_container(ops, slot, image, succeeds):
-    command = "exec sleep 300" if succeeds else "exit 42"
+    command = "touch /tmp/mudra-fixture-ready && exec sleep 300" if succeeds else "exit 42"
     checked_command("docker", "create", "--pull", "never", "--name", ops.fixture_container(container_name(slot)),
-                    "--network", "none", "--read-only", "--entrypoint", "/bin/sh", image, "-c", command)
+                    "--network", "none", "--read-only", "--tmpfs", "/tmp:rw,nosuid,nodev,noexec,size=1m",
+                    "--entrypoint", "/bin/sh", image, "-c", command)
 
 
 def exercise(ops, images):
