@@ -27,15 +27,13 @@ test('reads exact revision and server limits through the shared transport', asyn
   expect(result).toEqual(data);
   expect(Object.isFrozen(result)).toBe(true);
   expect(Object.isFrozen(result.limits)).toBe(true);
-  expect(fetchMock).toHaveBeenCalledWith(
-    '/api/v1/config/limits',
-    expect.objectContaining({
-      method: 'GET',
-      credentials: 'same-origin',
-      cache: 'no-store',
-      signal,
-    }),
-  );
+  const options = {
+    method: 'GET',
+    credentials: 'same-origin',
+    cache: 'no-store',
+    signal,
+  };
+  expect(fetchMock).toHaveBeenCalledWith('/api/v1/config/limits', expect.objectContaining(options));
 });
 
 test.each([
@@ -57,12 +55,8 @@ test.each([
 });
 
 test('returns an unavailable error without substituting default quotas', async () => {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn<typeof fetch>().mockResolvedValue(
-      jsonResponse({ error: { code: 'TEMPORARY_UNAVAILABLE' } }, 503),
-    ),
-  );
+  const response = jsonResponse({ error: { code: 'TEMPORARY_UNAVAILABLE' } }, 503);
+  vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(response));
   await expect(getRuntimeLimits(new AbortController().signal)).rejects.toMatchObject({
     code: 'TEMPORARY_UNAVAILABLE',
     status: 503,
