@@ -9,14 +9,17 @@ import hashlib
 import os
 import re
 import stat
+import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
 from provenance import REPO, github_json, require
+from isolated_rehearsal import fixture_root, lock
 
 MAX_TOOL_BYTES = 1024 * 1024
 
 
-def verify_tool_bundle(root, expected):
+def _verified_bytes(root, expected):
     root = Path(root)
     require(root.is_absolute() and root.resolve(strict=True) == root, "tool root path")
     require(root.is_dir(), "tool root type")
@@ -39,13 +42,46 @@ def verify_tool_bundle(root, expected):
                 data = stream.read(MAX_TOOL_BYTES + 1)
                 require(len(data) == info.st_size and len(data) <= MAX_TOOL_BYTES,
                         "tool size changed")
-            actual[name] = hashlib.sha256(data).hexdigest()
-            require(actual[name] == digest, "tool digest mismatch")
+            require(hashlib.sha256(data).hexdigest() == digest, "tool digest mismatch")
+            actual[name] = data
         require(set(os.listdir(directory)) == set(expected), "tool bundle changed")
     finally:
         os.close(directory)
-    return {"result": "TOOL_BUNDLE_BYTES_VERIFIED", "files": actual,
+    return actual
+
+
+def verify_tool_bundle(root, expected):
+    actual = _verified_bytes(root, expected)
+    return {"result": "TOOL_BUNDLE_BYTES_VERIFIED",
+            "files": {name: hashlib.sha256(data).hexdigest() for name, data in actual.items()},
             "activationAllowed": False}
+
+
+@contextmanager
+def isolated_tool_snapshot(root, source, expected):
+    """Copy the very bytes verified, not a second read of the untrusted source.
+
+    Only a disposable fixture. No subprocess execution or production mutation.
+    A same-UID adversary is outside this fixture's protection boundary.
+    """
+    root = fixture_root(root)
+    with lock(root):
+        verified = _verified_bytes(source, expected)
+        with tempfile.TemporaryDirectory(dir=root, prefix="verified-tools-") as temporary:
+            snapshot = Path(temporary)
+            for name, data in verified.items():
+                fd = os.open(snapshot / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o400)
+                with os.fdopen(fd, "wb") as output:
+                    output.write(data)
+                    output.flush()
+                    os.fsync(output.fileno())
+            snapshot.chmod(0o500)
+            try:
+                verify_tool_bundle(snapshot, expected)
+                yield snapshot
+            finally:
+                snapshot.chmod(0o700)
+
 
 
 def trusted_tool_digests(revision, filenames):
