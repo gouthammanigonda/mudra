@@ -32,7 +32,7 @@ export function LocalPdfCanvas({ document, pageNumber, zoom }: Props) {
         const page = await document.getPage(pageNumber);
         if (cancelled) return;
         const natural = page.getViewport({ scale: 1 });
-        const cssScale = Math.min(1, 640 / natural.width) * zoom / 100;
+        const cssScale = (Math.min(1, 640 / natural.width) * zoom) / 100;
         const pixelScale = Math.min(
           cssScale * Math.min(window.devicePixelRatio || 1, 2),
           2048 / natural.width,

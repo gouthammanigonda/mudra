@@ -23,7 +23,9 @@ export async function openLocalPdf(
   }
   const hash = await crypto.subtle.digest('SHA-256', bytes);
   signal.throwIfAborted();
-  const digest = Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, '0')).join('');
+  const digest = Array.from(new Uint8Array(hash), (byte) =>
+    byte.toString(16).padStart(2, '0'),
+  ).join('');
   const task = getDocument({
     data: bytes,
     isEvalSupported: false,
@@ -61,8 +63,12 @@ export async function openLocalPdf(
       signal.throwIfAborted();
       const page = await document.getPage(number);
       const viewport = page.getViewport({ scale: 1 });
-      if (!Number.isFinite(viewport.width) || !Number.isFinite(viewport.height) ||
-          viewport.width <= 0 || viewport.height <= 0) {
+      if (
+        !Number.isFinite(viewport.width) ||
+        !Number.isFinite(viewport.height) ||
+        viewport.width <= 0 ||
+        viewport.height <= 0
+      ) {
         throw new Error('Invalid PDF page dimensions.');
       }
       page.cleanup();

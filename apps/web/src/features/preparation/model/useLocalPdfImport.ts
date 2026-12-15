@@ -20,14 +20,17 @@ export function useLocalPdfImport() {
     for (const id of documents.current.keys()) remove(id);
   }
 
-  useEffect(() => () => {
-    active.current?.abort();
-    active.current = null;
-    for (const resource of documents.current.values()) {
-      void resource.close().catch(() => undefined);
-    }
-    documents.current.clear();
-  }, []);
+  useEffect(
+    () => () => {
+      active.current?.abort();
+      active.current = null;
+      for (const resource of documents.current.values()) {
+        void resource.close().catch(() => undefined);
+      }
+      documents.current.clear();
+    },
+    [],
+  );
 
   async function admit(
     files: readonly File[],
@@ -79,7 +82,8 @@ export function useLocalPdfImport() {
           onAccepted(row);
         } catch {
           if (resource) await resource.close().catch(() => undefined);
-          if (!controller.signal.aborted) failures.push('A PDF was rejected or could not be opened.');
+          if (!controller.signal.aborted)
+            failures.push('A PDF was rejected or could not be opened.');
         }
       }
       if (active.current !== controller) return;

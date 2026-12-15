@@ -46,7 +46,9 @@ function RealUpload() {
         title="Local PDF engine candidate"
         message="Use synthetic test PDFs only. Files remain in browser memory; nothing is uploaded."
       />
-      <p>Accepted: {files.length} files · {count.bytes} bytes · {count.pages} pages</p>
+      <p>
+        Accepted: {files.length} files · {count.bytes} bytes · {count.pages} pages
+      </p>
       {engine.busy && (
         <Button label="Cancel inspection" variant="secondary" onClick={engine.cancel} />
       )}
@@ -62,14 +64,22 @@ function RealUpload() {
           onZoomChange: setZoom,
           onFit: () => setZoom(100),
         }}
-        preview={document ? <LocalPdfCanvas document={document} pageNumber={page} zoom={zoom} /> : null}
+        preview={
+          document ? <LocalPdfCanvas document={document} pageNumber={page} zoom={zoom} /> : null
+        }
         canContinue={!engine.busy && !checkFiles(files, snapshot.limits)}
         onFiles={(selection) => {
-          void engine.admit(selection, files, snapshot.limits, (file) => {
-            setFiles((old) => [...old, file]);
-            setSelected(file.id);
-            setPage(1);
-          }, setMessage);
+          void engine.admit(
+            selection,
+            files,
+            snapshot.limits,
+            (file) => {
+              setFiles((old) => [...old, file]);
+              setSelected(file.id);
+              setPage(1);
+            },
+            setMessage,
+          );
         }}
         onCancel={engine.cancel}
         onRetry={() => undefined}
