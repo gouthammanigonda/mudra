@@ -1318,3 +1318,7 @@ Lifecycle integration PR #79 passed all three workflows at `f17d2ae860af671cd191
 ### DEP-AUTO verified systemd integration and develop synchronization — 2026-12-15 IST
 
 PR #84 passed [engineering foundation](https://github.com/gouthammanigonda/mudra/actions/runs/49601535669), including the real systemd service restart and interrupted recovery step, and [authentication rehearsal](https://github.com/gouthammanigonda/mudra/actions/runs/49601535614); merged into main at `6a7ab28372eb7eb53275d08e603d66393afbdf25`. Synchronization candidate retains exact deployment code from main and all independent WP-0403 changes from develop `7c035e6f01ac89f857fcdb7c8eeda4500da37236`. Both status histories retained. Fresh combined CI required. No Oracle service adapter, migration or public activation performed.
+
+### WP-0403 controlled admin HTTP verification — 2026-12-15 IST
+
+PR #83 merged controlled startup into develop at `7c035e6f01ac89f857fcdb7c8eeda4500da37236`; CI 49600223250 recorded CFG_CONFIGURED_SERVER_PASS. PR #85 synchronized verified deployment tooling at `b8df6f729751a0180cdf51c73bdbf61e9851f08c`. Admin transport and synthetic MySQL authorization smoke candidate passed combined pinned preflight 49603908335 (209 unit tests). Exact formatted source carried onto synchronized develop; standard integration CI pending. No production mount or main promotion. See [DOC-029](../03-architecture/RUNTIME_CONFIGURATION.md#controlled-admin-transport-candidate--2026-12-15-ist).
