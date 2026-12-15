@@ -1,7 +1,6 @@
 import express from 'express';
 import { randomUUID } from 'node:crypto';
 import { resolveIdentityPeer, type IdentityPeerMode } from '../identity/http-router.js';
-import type { createRuntimeConfigHttpBoundary } from './http-boundary.js';
 
 const path = '/api/v1/config/limits';
 const singletonHeaders = new Set([
@@ -19,7 +18,7 @@ const singletonHeaders = new Set([
 // Read-only transport adapter for controlled composition. No admin paths are mounted.
 export function createRuntimeConfigReadRouter(
   origin: string,
-  handle: ReturnType<typeof createRuntimeConfigHttpBoundary>,
+  handle: (request: Request, ip: string) => Promise<Response>,
   peerMode: IdentityPeerMode = 'direct',
 ) {
   const router = express.Router({ caseSensitive: true, strict: true });

@@ -159,3 +159,7 @@ Owner explicitly approved finalization of the homepage, privacy policy and terms
 [Billing and budget evidence](https://github.com/gouthammanigonda/mudra/blob/c6c4636be6830999f22fa499667a5fa52008695a/docs/04-planning/WP_0402_ACCEPTANCE.md#oci-billing-correction--2026-12-15-ist) ·
 [OCI Always Free resources](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) ·
 [OCI budget behavior](https://docs.oracle.com/en-us/iaas/Content/Billing/Concepts/budgetsoverview.htm)
+
+### COST-01 post-activation checkpoint — 2026-12-15 IST
+
+The [approved public identity preview evidence](../../deploy/preview/RELEASE.md#public-deployment-evidence--2026-12-15-ist) records owner approval at `10180f6e69d2347da428e61335d155e9c237fd60`, verified existing home-region compute/storage allocations within published free allowances, pre-release posted cost SGD 0.00, root SGD 1 actual-spend budget alert, and public smoke passed at 19:19:48 IST. No paid provisioning or upgrade was reported. The alert is a soft detection control, delivery untested. Billing lag means the release window is not yet verified in posted usage. Review from 2026-12-16 19:20 IST and repeat only if necessary to cover that window. Any charge or ineligible usage must trigger the existing COST-01 hold/review procedure. No guarantee of future zero charges, new provider or budget change, broader release or security waiver.
