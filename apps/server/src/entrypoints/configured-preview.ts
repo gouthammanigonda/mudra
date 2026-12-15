@@ -19,8 +19,13 @@ async function run() {
   const db = new Kysely<Record<string, never>>({ dialect: new MysqlDialect({ pool }) });
   let stopping = false;
   let signal!: () => void;
-  const stopped = new Promise<void>((resolve) => { signal = resolve; });
-  const stop = () => { stopping = true; signal(); };
+  const stopped = new Promise<void>((resolve) => {
+    signal = resolve;
+  });
+  const stop = () => {
+    stopping = true;
+    signal();
+  };
   process.on('SIGTERM', stop);
   process.on('SIGINT', stop);
 
@@ -44,21 +49,24 @@ async function run() {
       console.info('Configured preview listening on private ingress');
     }
     await stopped;
-    const drained = await stopConfiguredProcess({
-      ...(server ? { server } : {}),
-      stopAndDrain: configured.stopAndDrain,
-      async closePools() {
-        // The Kysely dialect owns the shared normal pool. Do not also call database.end().
-        const results = await Promise.allSettled([
-          db.destroy(),
-          new Promise<void>((resolve, reject) =>
-            locks.end((error) => (error ? reject(error) : resolve())),
-          ),
-        ]);
-        if (results.some((result) => result.status === 'rejected'))
-          throw new Error('Pool shutdown failed');
+    const drained = await stopConfiguredProcess(
+      {
+        ...(server ? { server } : {}),
+        stopAndDrain: configured.stopAndDrain,
+        async closePools() {
+          // The Kysely dialect owns the shared normal pool. Do not also call database.end().
+          const results = await Promise.allSettled([
+            db.destroy(),
+            new Promise<void>((resolve, reject) =>
+              locks.end((error) => (error ? reject(error) : resolve())),
+            ),
+          ]);
+          if (results.some((result) => result.status === 'rejected'))
+            throw new Error('Pool shutdown failed');
+        },
       },
-    }, 15000);
+      15000,
+    );
     if (!drained) throw new Error('Configured process did not drain');
   } finally {
     process.off('SIGTERM', stop);
