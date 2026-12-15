@@ -75,10 +75,10 @@ export function LocalTypedMarkEditor({
   const [style, setStyle] = useState<MarkStyle>(
     applied?.method === 'type' ? applied.style : 'Allura',
   );
-  const [ink, setInk] = useState<MarkInk>(
-    applied?.method === 'type' ? applied.ink : 'black',
+  const [ink, setInk] = useState<MarkInk>(applied?.method === 'type' ? applied.ink : 'black');
+  const [drawInk, setDrawInk] = useState<MarkInk>(
+    applied?.method === 'draw' ? applied.ink : 'black',
   );
-  const [drawInk, setDrawInk] = useState<MarkInk>(applied?.method === 'draw' ? applied.ink : 'black');
   const [image, setImage] = useState<string | null>(
     applied?.method === 'draw' ? applied.image : null,
   );

@@ -83,7 +83,11 @@ export function LocalDrawingPad({ ink, initialImage, onImage, onDrawing }: Props
     // clientWidth measures the layout width used for canvas coordinates.
     element.width = Math.max(1, Math.min(480, element.clientWidth || 480));
     element.height = 150;
-    const pad = new SignaturePad(element, { penColor: inkColor(currentInk.current), minWidth: 0.8, maxWidth: 2.5 });
+    const pad = new SignaturePad(element, {
+      penColor: inkColor(currentInk.current),
+      minWidth: 0.8,
+      maxWidth: 2.5,
+    });
     instance.current = pad;
     let disposed = false;
     let drawing = false;
