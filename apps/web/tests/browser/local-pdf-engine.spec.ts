@@ -405,7 +405,7 @@ test('self-only review locks configuration and resumes own values without server
   await expect(signing.getByText('1 of 2 completed')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Back to preparation' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Send request', exact: true })).toHaveCount(0);
-  await expect(signing.getByText('Mark creation pending')).toBeVisible();
+  await expect(signing.getByRole('button', { name: 'Create signature', exact: true })).toBeVisible();
   await signing.getByRole('button', { name: /Name · Page 2/ }).click();
   const name = signing.getByRole('textbox', { name: 'Name', exact: true });
   await expect(name).toHaveValue('Alex Morgan');
@@ -675,4 +675,60 @@ test('maximum-page editor retains nearby canvases rather than rendering every pa
   });
   console.log('PDF_CANVAS_PROFILE ' + JSON.stringify(snapshots));
   await expect(page.getByText('Page could not be rendered.')).toHaveCount(0);
+});
+
+test('typed signature and initials apply separately and cancelled edits preserve applied marks', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/iframe.html?id=screens-connected-preparation--real-pdf');
+  await page.getByRole('button', { name: 'New document' }).click();
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'typed-marks.pdf',
+    mimeType: 'application/pdf',
+    buffer: fixturePdf(2),
+  });
+  await expect(page.getByRole('group', { name: 'typed-marks.pdf' })).toContainText('2 pages');
+  await page.getByRole('button', { name: 'Add recipients' }).click();
+  await page.getByRole('checkbox', { name: 'I am the signer' }).check();
+  await page.getByRole('button', { name: 'Prepare PDFs' }).click();
+  await page.getByRole('button', { name: 'Place field' }).click();
+  await page.getByRole('group', { name: 'Field types' }).getByRole('button', { name: 'Initials', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Placement page' }).selectOption({ label: 'Page 2' });
+  await page.getByRole('button', { name: 'Place field' }).click();
+  await page.getByRole('button', { name: 'Review configuration' }).click();
+  const review = page.getByRole('dialog', { name: 'Review configuration' });
+  await review.getByRole('textbox', { name: 'Document title' }).fill('Typed marks example');
+  await review.getByRole('button', { name: 'Continue to Sign' }).click();
+  const signing = page.getByRole('region', { name: 'Local signing workspace' });
+  await signing.getByRole('button', { name: 'Create signature', exact: true }).click();
+  const signature = page.getByRole('dialog', { name: 'Create signature' });
+  await expect(signature.getByRole('button', { name: 'Apply to this field' })).toBeDisabled();
+  await signature.getByRole('textbox', { name: 'Mark text' }).fill('Taylor Example');
+  await signature.getByRole('radio', { name: 'Dancing Script' }).check();
+  await signature.getByRole('radio', { name: 'Blue' }).check();
+  const preview = signature.getByRole('group', { name: 'Mark preview' }).getByText('Taylor Example');
+  await expect(preview).toHaveCSS('color', 'rgb(23, 74, 153)');
+  await signature.getByRole('button', { name: 'Apply to this field' }).click();
+  await expect(signing.getByText('1 of 2 completed')).toBeVisible();
+  await signing.getByRole('button', { name: 'Edit signature', exact: true }).click();
+  await signature.getByRole('button', { name: 'Clear' }).click();
+  await signature.getByRole('button', { name: 'Cancel' }).click();
+  await expect(signing.getByText('1 of 2 completed')).toBeVisible();
+  await signing.getByRole('button', { name: /Initials · Page 2/ }).click();
+  await signing.getByRole('button', { name: 'Create initials', exact: true }).click();
+  const initials = page.getByRole('dialog', { name: 'Create initials' });
+  await expect(initials.getByRole('textbox', { name: 'Mark text' })).toHaveValue('');
+  await expect(initials.getByRole('button', { name: 'Use existing mark' })).toHaveCount(0);
+  await initials.getByRole('textbox', { name: 'Mark text' }).fill('TE');
+  await initials.getByRole('button', { name: 'Apply to this field' }).click();
+  await expect(signing.getByText('2 of 2 completed')).toBeVisible();
+  await page.getByRole('button', { name: 'Exit local signing' }).click();
+  await page.getByRole('button', { name: 'Resume signing' }).click();
+  await expect(signing.getByText('2 of 2 completed')).toBeVisible();
+  await signing.getByRole('button', { name: 'Review signing', exact: true }).click();
+  const finalReview = page.getByRole('dialog', { name: 'Review signing' });
+  await expect(finalReview.getByText('Taylor Example', { exact: true })).toBeVisible();
+  await expect(finalReview.getByText('TE', { exact: true })).toBeVisible();
+  await expect(finalReview.getByRole('button', { name: 'Finish signing' })).toBeDisabled();
 });

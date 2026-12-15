@@ -53,3 +53,18 @@ test('signing prefills once and groups radio progress', () => {
     }),
   ).toBe('invalid');
 });
+
+test('only an explicitly represented typed mark completes its own field kind', () => {
+  const entry = signingEntries(draft, 'owner').find((row) => row.field.id === 'sign')!;
+  const mark = { method: 'type', kind: 'signature', text: 'Alex', style: 'Allura', ink: 'blue' };
+  expect(entryState(entry, { sign: JSON.stringify(mark) })).toBe('complete');
+  for (const invalid of [
+    { ...mark, kind: 'initials' },
+    { ...mark, text: '   ' },
+    { ...mark, style: 'Unknown' },
+    { ...mark, ink: 'red' },
+    { ...mark, method: 'upload' },
+  ]) {
+    expect(entryState(entry, { sign: JSON.stringify(invalid) })).toBe('invalid');
+  }
+});

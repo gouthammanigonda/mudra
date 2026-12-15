@@ -16,6 +16,8 @@ import {
   TextInput,
   Typography,
 } from '../../../shared/ui';
+import { LocalTypedMarkEditor, TypedMarkPreview } from './LocalTypedMarkEditor';
+import { readTypedMark, type MarkKind } from '../model/localTypedMark';
 import { formatDateOnly } from '../../../shared/ui/fields/dateOnly';
 import { geometryForPage, pageIds, type LocalDraft } from '../model/localDraft';
 import {
@@ -44,11 +46,21 @@ export function LocalSelfSigning({ draft, values, onValues, documentForFile }: P
   const [page, setPage] = useState(Math.max(1, pages.indexOf(initial?.field.pageId ?? '') + 1));
   const [zoom, setZoom] = useState(100);
   const [review, setReview] = useState(false);
+  const [markOpen, setMarkOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const active = entries.find((entry) => entry.field.id === current);
   const field = active?.field;
   const value = active ? entryValue(active, values) : '';
   const label = active?.label || field?.type || 'Field';
+  const markKind: MarkKind | null =
+    field?.type === 'Signature' ? 'signature' : field?.type === 'Initials' ? 'initials' : null;
+  const appliedMark = markKind ? readTypedMark(value, markKind) : null;
+  const reusableMark = markKind
+    ? entries
+        .filter((entry) => entry.field.type === field?.type && entry.field.id !== field?.id)
+        .map((entry) => readTypedMark(values[entry.field.id] ?? '', markKind))
+        .find((mark) => mark !== null) ?? null
+    : null;
 
   function jump(number: number) {
     setPage(number);
@@ -97,7 +109,10 @@ export function LocalSelfSigning({ draft, values, onValues, documentForFile }: P
     const own = draft.fields.find((item) => item.id === id && item.recipientId === recipient?.id);
     if (!own) return '';
     const raw = values[id] ?? '';
-    if (own.type === 'Signature' || own.type === 'Initials') return '';
+    if (own.type === 'Signature' || own.type === 'Initials') {
+      const mark = readTypedMark(raw, own.type === 'Signature' ? 'signature' : 'initials');
+      return mark ? <TypedMarkPreview mark={mark} /> : '';
+    }
     if (own.type === 'Checkbox' || own.type === 'Radio') return raw === 'true' ? '✓' : '';
     if (own.type === 'Date' && raw) return formatDateOnly(raw);
     return raw;
@@ -210,11 +225,13 @@ export function LocalSelfSigning({ draft, values, onValues, documentForFile }: P
                 {label}
               </Typography>
               {field.type === 'Signature' || field.type === 'Initials' ? (
-                <Notice
-                  tone="info"
-                  title="Mark creation pending"
-                  message="The next batch connects real typed, drawn and uploaded marks. A placeholder cannot satisfy this field."
-                />
+                <>
+                  {appliedMark && <TypedMarkPreview mark={appliedMark} />}
+                  <Button
+                    label={(appliedMark ? 'Edit ' : 'Create ') + markKind}
+                    onClick={() => setMarkOpen(true)}
+                  />
+                </>
               ) : field.type === 'Date' ? (
                 <DateControl
                   label={label}
@@ -266,6 +283,26 @@ export function LocalSelfSigning({ draft, values, onValues, documentForFile }: P
           <Button label="Review signing" onClick={() => setReview(true)} />
         </section>
       </div>
+      <Dialog
+        title={'Create ' + (markKind ?? 'mark')}
+        open={markOpen && markKind !== null}
+        onClose={() => setMarkOpen(false)}
+      >
+        {markOpen && markKind && field && (
+          <LocalTypedMarkEditor
+            key={field.id}
+            kind={markKind}
+            applied={appliedMark}
+            reusable={reusableMark}
+            onCancel={() => setMarkOpen(false)}
+            onApply={(mark) => {
+              if (mark.kind !== markKind || !mark.text.trim()) return;
+              onValues({ ...values, [field.id]: JSON.stringify(mark) });
+              setMarkOpen(false);
+            }}
+          />
+        )}
+      </Dialog>
       <Dialog title="Review signing" open={review} wide onClose={() => setReview(false)}>
         <SigningReview
           mode="sign"
@@ -297,7 +334,7 @@ export function LocalSelfSigning({ draft, values, onValues, documentForFile }: P
           onFinish={() => undefined}
         />
         <p>
-          Finishing is unavailable until real mark creation and final local validation are
+          Finishing is unavailable until all mark methods and final local validation are
           integrated. Nothing is submitted in this preview.
         </p>
       </Dialog>

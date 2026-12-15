@@ -1,5 +1,6 @@
 import { isDateOnly } from '../../../shared/ui/fields/dateOnly';
 import { toViewPercent } from '../../../shared/pdf/pageGeometry';
+import { readTypedMark } from './localTypedMark';
 import { geometryForPage, pageIds, type LocalDraft, type LocalField } from './localDraft';
 
 export type LocalSigningValues = Record<string, string>;
@@ -98,8 +99,9 @@ export function entryState(
   switch (field.type) {
     case 'Signature':
     case 'Initials':
-      // No mark representation is accepted until the confirmed mark implementation is integrated.
-      return 'invalid';
+      return readTypedMark(value, field.type === 'Signature' ? 'signature' : 'initials')
+        ? 'complete'
+        : 'invalid';
     case 'Name':
       return Array.from(value).length <= 120 ? 'complete' : 'invalid';
     case 'Email':
