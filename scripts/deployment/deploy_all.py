@@ -9,7 +9,7 @@ from pathlib import Path
 from component_readback import main as verify_components
 from oracle_service import checked_command
 from provenance import main as verify_provenance, require
-from release_authorization import verify_authorization
+from release_authorization import prepare_signing_request, verify_authorization
 
 ROOT = Path(__file__).resolve().parents[2]
 ORACLE = "ubuntu@129.203.113.22"
@@ -69,6 +69,10 @@ def main(argv=None):
     for flag in ("revision", "manifest", "approval", "artifact-dir", "zip", "artifact-id", "inspect-json",
                  "frontend-dir", "authorization", "signature", "host-evidence", "cost-evidence"):
         authority.add_argument("--" + flag, required=True)
+    request = modes.add_parser("signing-request", help="print unsigned exact release record for owner review")
+    for flag in ("revision", "manifest", "approval", "artifact-dir", "zip", "artifact-id", "inspect-json",
+                 "frontend-dir", "host-evidence", "cost-evidence", "release-id", "approved-at", "expires-at"):
+        request.add_argument("--" + flag, required=True)
     read = modes.add_parser("inventory", help="read the existing Oracle service state over pinned SSH")
     read.add_argument("--identity-file", required=True)
     remote = modes.add_parser("verify-tools", help="read protected remote tool identities without executing them")
@@ -82,6 +86,8 @@ def main(argv=None):
         print(json.dumps(prepare(args), indent=2))
     elif args.mode == "authorize":
         print(json.dumps(verify_authorization(args, prepare(args)), indent=2))
+    elif args.mode == "signing-request":
+        print(json.dumps(prepare_signing_request(args, prepare(args)), sort_keys=True, indent=2))
     elif args.mode == "inventory":
         print(inventory(args.identity_file).strip())
         print("ORACLE_READ_ONLY_INVENTORY activationAllowed=false")
