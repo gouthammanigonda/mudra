@@ -406,3 +406,25 @@ test('self-only review locks configuration and resumes own values without server
   await expect(signingReview.getByText('Required field is incomplete')).toBeVisible();
   await expect(signingReview.getByText('Taylor Example', { exact: true })).toBeVisible();
 });
+
+test('duplicate content requires confirmation and counts as a separate file', async ({ page }) => {
+  await page.goto('/iframe.html?id=screens-local-pdf-engine--local-files');
+  const input = page.locator('input[type=file]');
+  const buffer = fixturePdf(2);
+  await input.setInputFiles({ name: 'original.pdf', mimeType: 'application/pdf', buffer });
+  await expect(page.getByRole('group', { name: 'original.pdf' })).toBeVisible();
+  await input.setInputFiles({ name: 'skipped.pdf', mimeType: 'application/pdf', buffer });
+  const dialog = page.getByRole('dialog', { name: 'Duplicate PDF' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText(/skipped.pdf has the same contents/)).toBeVisible();
+  await dialog.getByRole('button', { name: 'Skip duplicate' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('group', { name: 'skipped.pdf' })).toHaveCount(0);
+  await expect(page.getByText(/Accepted: 1 files · .* · 2 pages/)).toBeVisible();
+  await input.setInputFiles({ name: 'second.pdf', mimeType: 'application/pdf', buffer });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Add another copy' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('group', { name: 'second.pdf' })).toContainText('2 pages');
+  await expect(page.getByText(/Accepted: 2 files · .* · 4 pages/)).toBeVisible();
+});

@@ -8,6 +8,7 @@ import { Button, Notice, type UploadItem } from '../../../shared/ui';
 import type { CoreSpecimenProps } from '../../../shared/ui/specimens/CoreSpecimens';
 import { checkFiles, totals, type LocalFile } from '../model/localDraft';
 import { useLocalPdfImport } from '../model/useLocalPdfImport';
+import { DuplicatePdfDialog } from './DuplicatePdfDialog';
 import { UploadContent } from './UploadContent';
 
 const snapshot: RuntimeLimitsSnapshot = {
@@ -112,6 +113,7 @@ function RealUpload() {
         onSaveExit={() => setMessage('No server draft was saved.')}
         onContinue={() => setMessage('Local PDF admission complete. Connected geometry pending.')}
       />
+      <DuplicatePdfDialog name={engine.duplicateName} onDecision={engine.decideDuplicate} />
     </>
   );
 }

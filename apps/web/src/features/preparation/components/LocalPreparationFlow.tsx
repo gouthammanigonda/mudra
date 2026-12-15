@@ -39,6 +39,7 @@ import {
   type LocalSigningValues,
 } from '../model/localSigning';
 import { PreparationHeader } from './PreparationHeader';
+import { DuplicatePdfDialog } from './DuplicatePdfDialog';
 import { UploadContent } from './UploadContent';
 import './local-preparation.scss';
 
@@ -566,6 +567,7 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
           </main>
         </>
       )}
+      <DuplicatePdfDialog name={engine.duplicateName} onDecision={engine.decideDuplicate} />
       <Dialog
         title="Review configuration"
         open={review}
