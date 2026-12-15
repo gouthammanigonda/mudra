@@ -1362,3 +1362,7 @@ The staged v2 write path reuses the atomic history insert, active singleton upda
 ### RET-04/05 staged service and migration candidate
 
 Engineering CI 49652162668 stopped at formatting in the audit decoder; staging passed. This batch reuses the configuration service/cache and HTTP boundary with an explicit v2 service adapter, validated full-policy admission and unchanged five-key advisory projection. Adds isolated DDL helpers for history CHECK and document pins, and a transactional configuration upgrade checking the v1 audit chain and preserving old rows. No final provider/CLI registration, document backfill, production composition switch or live migration. Synthetic MySQL and exact-head CI still required. Public auth and existing gates unchanged.
+
+### RET-03/04 legacy pin backfill and migration rehearsal
+
+Added guarded legacy backfill in the same quiesced transaction as v1-to-v2 data upgrade, explicit refusal for inconsistent deadlines/fences, and disposable fresh/upgrade fixture assertions for rollback, audit preservation, quota projection, v1 reader denial, old reservation and pinned duration preservation under synthetic policy change. OpenAPI v0.2 models the approved restricted ten-key response and versioned history, retaining the public five-key response. These are staged fixtures; no real MySQL results or live migration claimed. Final provider/CLI registration requires reconciliation with DEL and document migration IDs; terminal/cleanup consumers remain in their owning packages.
