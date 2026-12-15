@@ -39,6 +39,39 @@ jobs:
           fi
       - name: Preflight and build (same locked checks)
         run: pnpm preflight:full
+      - name: Real MySQL 8.4 TLS fixture (synthetic only)
+        run: |
+          set -euo pipefail
+          fixture=$(mktemp -d)
+          trap 'docker rm -f mudra-tls-ci >/dev/null 2>&1 || true; rm -rf "$fixture"' EXIT
+          chmod 755 "$fixture"
+          openssl req -new -newkey rsa:2048 -nodes -x509 -days 1 -sha256 -subj /CN=Mudra-Test-CA -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign,cRLSign -keyout "$fixture/ca.key" -out "$fixture/ca.pem" 2>/dev/null
+          openssl req -new -newkey rsa:2048 -nodes -x509 -days 1 -sha256 -subj /CN=Wrong-Test-CA -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign,cRLSign -keyout "$fixture/wrong-ca.key" -out "$fixture/wrong-ca.pem" 2>/dev/null
+          openssl req -new -newkey rsa:2048 -nodes -subj /CN=mudra-db.test -keyout "$fixture/server-key.pem" -out "$fixture/server.csr" 2>/dev/null
+          printf '%s\n' 'basicConstraints=critical,CA:FALSE' 'keyUsage=critical,digitalSignature,keyEncipherment' 'extendedKeyUsage=serverAuth' 'subjectAltName=DNS:mudra-db.test' > "$fixture/ext.cnf"
+          openssl x509 -req -in "$fixture/server.csr" -CA "$fixture/ca.pem" -CAkey "$fixture/ca.key" -CAcreateserial -days 1 -sha256 -extfile "$fixture/ext.cnf" -out "$fixture/server.pem"
+          chmod 644 "$fixture/ca.pem" "$fixture/server.pem" "$fixture/server-key.pem"
+          # All credentials/certificates are disposable CI fixtures; no cloud credentials.
+          docker run -d --name mudra-tls-ci -p 127.0.0.1::3306 \
+            -e MYSQL_ROOT_PASSWORD=synthetic-root-only \
+            -e MYSQL_DATABASE=mudra_tls_test -e MYSQL_USER=mudra_tls -e MYSQL_PASSWORD=synthetic-tls-only \
+            -v "$fixture:/tls:ro" mysql:8.4 --ssl-ca=/tls/ca.pem --ssl-cert=/tls/server.pem --ssl-key=/tls/server-key.pem --require-secure-transport=ON
+          ready=0
+          for i in $(seq 1 60); do
+            if docker exec mudra-tls-ci mysql --protocol=tcp -h127.0.0.1 --ssl-mode=REQUIRED -umudra_tls -psynthetic-tls-only mudra_tls_test -e 'SELECT 1' >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" != 1 ]; then
+            docker logs mudra-tls-ci
+            exit 1
+          fi
+          echo '127.0.0.1 mudra-db.test wrong-mudra-db.test' | sudo tee -a /etc/hosts >/dev/null
+          export DB_HOST=mudra-db.test DB_PORT="$(docker port mudra-tls-ci 3306/tcp | sed 's/.*://')" DB_NAME=mudra_tls_test DB_USER=mudra_tls DB_PASSWORD=synthetic-tls-only
+          export DB_TLS_CA_FILE="$fixture/ca.pem" MUDRA_TEST_WRONG_CA_FILE="$fixture/wrong-ca.pem"
+          pnpm --filter @mudra/server exec tsx tests/integration/database-tls.smoke.ts
       - name: MySQL worker connectivity smoke
         env:
           DB_HOST: 127.0.0.1
@@ -94,6 +127,8 @@ jobs:
           pnpm --filter @mudra/server exec tsx tests/integration/google-oauth-feasibility.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/google-claims-feasibility.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/identity-unicode.smoke.ts
+      - name: Build the isolated frontend for identity acceptance
+        run: pnpm --filter @mudra/web build --mode identity-acceptance
       - name: Loopback HTTPS identity acceptance runner smoke
         working-directory: apps/server
         env:
@@ -103,6 +138,8 @@ jobs:
           DB_USER: mudra_test
           DB_PASSWORD: synthetic-test-only
           PORT: 3443
+          MUDRA_TEST_MODE: live
+          MUDRA_TEST_WEB: '1'
           MUDRA_TEST_GOOGLE_ID: synthetic-client.apps.googleusercontent.com
           MUDRA_TEST_GOOGLE_SECRET: synthetic-secret
           MUDRA_TEST_RESEND_KEY: synthetic-key
@@ -119,12 +156,20 @@ jobs:
           origin=https://127.0.0.1:3443
           curl --silent --fail --cacert "$MUDRA_TEST_TLS_CERT" --retry 10 \
             --retry-connrefused --retry-delay 1 "$origin/api/v1/health/ready"
+          curl --silent --fail --cacert "$MUDRA_TEST_TLS_CERT" -D "$fixture/web-headers" \
+            "$origin/sign-in" -o "$fixture/sign-in.html"
+          grep -F '<div id="root"></div>' "$fixture/sign-in.html"
+          grep -Eiq '^cache-control: no-store' "$fixture/web-headers"
+          test "$(curl --silent --cacert "$MUDRA_TEST_TLS_CERT" --output /dev/null --write-out '%{http_code}' \
+            -H 'Host: foreign.example.invalid' "$origin/sign-in")" = 421
           curl --silent --fail --cacert "$MUDRA_TEST_TLS_CERT" --dump-header "$fixture/headers" \
             --output "$fixture/start.json" -H "Origin: $origin" -H 'X-Mudra-CSRF: bootstrap' \
             -H 'Content-Type: application/json' -d '{}' "$origin/api/auth/google/start"
           grep -Eiq '^set-cookie: __Secure-better-auth.state=.*; Secure' "$fixture/headers"
           kill "$runner"
           wait "$runner"
+      - name: Install pinned Chromium for identity browser acceptance
+        run: pnpm --filter @mudra/web exec playwright install --with-deps chromium
       - name: Credential-free local identity smoke
         working-directory: apps/server
         env:
@@ -148,7 +193,7 @@ jobs:
           origin=https://127.0.0.1:3443
           curl --silent --fail --cacert "$MUDRA_TEST_TLS_CERT" --retry 10 \
             --retry-connrefused --retry-delay 1 "$origin/api/v1/health/ready"
-          curl --silent --fail --cacert "$MUDRA_TEST_TLS_CERT" "$origin/" > "$fixture/web.html"
+          curl --silent --fail --cacert "$MUDRA_TEST_TLS_CERT" "$origin/sign-in" > "$fixture/web.html"
           grep -q '<html' "$fixture/web.html"
           curl --silent --fail --cacert "$MUDRA_TEST_TLS_CERT" \
             -H 'X-Mudra-CSRF: bootstrap' "$origin/api/auth/get-session" > "$fixture/session.json"
@@ -174,10 +219,9 @@ jobs:
             -H 'Origin: https://example.invalid' -H 'X-Mudra-CSRF: bootstrap' \
             -H 'Content-Type: application/json' -d '{}' "$origin/api/auth/sign-in/email")
           test "$code" = 403
+          node ../web/tests/identity-acceptance.mjs
           kill "$runner"
           wait "$runner"
-      - name: Install pinned Chromium for identity browser acceptance
-        run: pnpm --filter @mudra/web exec playwright install --with-deps chromium
       - name: Isolated HTTPS browser identity acceptance
         env:
           DB_HOST: 127.0.0.1

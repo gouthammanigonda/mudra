@@ -7,21 +7,10 @@ import { createPool as createLockPool } from 'mysql2';
 import { createPool, type RowDataPacket } from 'mysql2/promise';
 import { createApp } from '../../src/app/createApp.js';
 import { createIdentityComposition } from '../../src/domains/identity/identity-composition.js';
-import { loadConfig } from '../../src/app/config.js';
+import { identityFixturePoolOptions } from './identity-fixture-database.js';
 import type { RecoveryMail } from '../../src/domains/identity/recovery-delivery.js';
 
-const config = loadConfig();
-assert.equal(process.env.CI, 'true');
-assert.equal(config.DB_NAME, 'mudra_test');
-const databaseOptions = {
-  host: config.DB_HOST,
-  port: config.DB_PORT,
-  user: config.DB_USER,
-  password: config.DB_PASSWORD,
-  database: config.DB_NAME,
-  timezone: 'Z',
-  connectionLimit: 4,
-};
+const databaseOptions = identityFixturePoolOptions();
 const database = createPool(databaseOptions);
 const locks = createLockPool(databaseOptions);
 const origin = 'https://mudra.example.invalid';
@@ -351,6 +340,42 @@ async function assertRotationRollback() {
   );
 }
 
+async function googleLinkWindow() {
+  const [rows] = await database.query<RowDataPacket[]>(
+    'SELECT FLOOR(UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3)) / 900) AS windowNumber',
+  );
+  const windowNumber = Number(rows[0]?.windowNumber);
+  assert.ok(Number.isSafeInteger(windowNumber) && windowNumber > 0);
+  return windowNumber;
+}
+
+async function assertLinkPasswordQuota(controlCookie: string) {
+  for (let sample = 1; sample <= 2; sample++) {
+    const limited = await linkAccount('quota-' + sample);
+    const startWindow = await googleLinkWindow();
+    for (let attempt = 0; attempt < 5; attempt++) {
+      assert.equal(
+        (await linkStart(limited.cookie, { currentPassword: 'Wrong password' })).status,
+        401,
+      );
+    }
+    const denial = await linkStart(limited.cookie);
+    const control = await linkStart(controlCookie);
+    const endWindow = await googleLinkWindow();
+
+    // The real limiter uses fixed MySQL-clock windows. Retry only a measured rollover.
+    if (startWindow !== endWindow) {
+      console.log('Google link password quota sample crossed a database window');
+      continue;
+    }
+    assert.equal(denial.status, 429, 'Five failures in one window must exhaust the account quota');
+    assert.ok(Number(denial.headers.get('retry-after')) > 0);
+    assert.equal(control.status, 200, 'A separate account on the same peer must still be admitted');
+    return;
+  }
+  assert.fail('Could not observe the Google link password quota inside one database window');
+}
+
 async function testExplicitLink() {
   const owner = await linkAccount('owner');
   const other = await linkAccount('other');
@@ -484,15 +509,7 @@ async function testExplicitLink() {
   );
   await assertRotationRollback();
 
-  const limited = await linkAccount('quota');
-  for (let attempt = 0; attempt < 5; attempt++)
-    assert.equal(
-      (await linkStart(limited.cookie, { currentPassword: 'Wrong password' })).status,
-      401,
-    );
-  const denial = await linkStart(limited.cookie);
-  assert.equal(denial.status, 429);
-  assert.ok(Number(denial.headers.get('retry-after')) > 0);
+  await assertLinkPasswordQuota(current);
   console.log(
     'Google link: password proof, rotation, rollback, collisions, expiry, reset race, quota and idempotent retry passed',
   );

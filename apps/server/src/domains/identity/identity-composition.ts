@@ -16,7 +16,7 @@ import { createRecoveryRequest } from './recovery-request.js';
 import { createSignupVerification } from './signup-verification.js';
 import { createCoreHttpBoundary } from './core-http-boundary.js';
 import { createRecoveryHttpBoundary } from './recovery-http-boundary.js';
-import { createIdentityRouter } from './http-router.js';
+import { createIdentityRouter, type IdentityPeerMode } from './http-router.js';
 import { createGoogleHttpBoundary } from './google-http-boundary.js';
 import { createGoogleLink } from './google-link.js';
 import type { GoogleCredentials } from './google-provider.js';
@@ -33,6 +33,7 @@ interface Config {
   transport: RecoveryMailTransport;
   reservationMs?: number;
   google?: GoogleCredentials;
+  peerMode?: IdentityPeerMode;
 }
 
 // Internal composition only. No startup environment loading, paid transport or public
@@ -171,6 +172,7 @@ export function createIdentityComposition(config: Config) {
     true,
     google && guard(google),
     guard(profile),
+    config.peerMode,
   );
   return {
     router,

@@ -1,0 +1,3 @@
+(type mudra_preview_upstream_port_t)
+(typeattributeset port_type (mudra_preview_upstream_port_t))
+(allow httpd_t mudra_preview_upstream_port_t (tcp_socket (name_connect)))

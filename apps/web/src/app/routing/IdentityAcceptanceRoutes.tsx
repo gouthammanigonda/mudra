@@ -1,0 +1,133 @@
+import { useState } from 'react';
+import { Route, Routes, useLocation } from 'react-router-dom';
+import { ProfilePage, type PasswordOutcome } from '../../features/account';
+import { ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from '../../features/auth';
+import { Link } from '../../shared/ui';
+import { SessionProvider, useSession } from '../providers/SessionProvider';
+import { AppRoutes } from './AppRoutes';
+import type { IdentityLink } from './identityLink';
+import { RegisterRoute } from './RegisterRoute';
+import { RouteGuard } from './RouteGuard';
+import { SignInRoute } from './SignInRoute';
+
+function SessionStatus() {
+  const { state, refresh } = useSession();
+  if (state.kind === 'unavailable') {
+    return (
+      <main className="foundation-page">
+        <p role="alert">Session unavailable. Try again.</p>
+        <button type="button" onClick={() => void refresh()}>
+          Retry
+        </button>
+      </main>
+    );
+  }
+  return <p role="status">Loading session…</p>;
+}
+
+function RecoveryRoutes({ identityLink }: { identityLink: IdentityLink | null }) {
+  const { state, refresh, logout } = useSession();
+  const { pathname } = useLocation();
+  const link = identityLink?.path === pathname ? identityLink : null;
+  return (
+    <Routes>
+      <Route
+        path="/verify-email"
+        element={
+          <VerifyEmailPage
+            key={link?.revision}
+            link={link}
+            session={state}
+            refresh={refresh}
+            logout={logout}
+          />
+        }
+      />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route
+        path="/reset-password"
+        element={<ResetPasswordPage key={link?.revision} link={link} refresh={refresh} />}
+      />
+    </Routes>
+  );
+}
+
+type ProfileOutcome = { accountId: string; outcome: PasswordOutcome };
+
+function ProfileRoute({
+  result,
+  onResult,
+}: {
+  result: ProfileOutcome | undefined;
+  onResult: (result: ProfileOutcome | undefined) => void;
+}) {
+  const { state, logout, refresh } = useSession();
+  if (state.kind !== 'verified' && state.kind !== 'unverified') return null;
+  const account = state.account;
+
+  return (
+    <ProfilePage
+      account={account}
+      passwordOutcome={result?.accountId === account.user.id ? result.outcome : undefined}
+      logout={() => {
+        onResult(undefined);
+        void logout();
+      }}
+      onPasswordOutcome={(outcome) => {
+        onResult({ accountId: account.user.id, outcome });
+        // Password changes rotate the cookie and CSRF proof. Clear the old query scope first.
+        void refresh();
+      }}
+    />
+  );
+}
+
+export function IdentityAcceptanceRoutes({ identityLink }: { identityLink: IdentityLink | null }) {
+  const { pathname } = useLocation();
+  const [profileOutcome, setProfileOutcome] = useState<ProfileOutcome>();
+  const recovery =
+    pathname === '/verify-email' ||
+    pathname === '/forgot-password' ||
+    pathname === '/reset-password';
+  return (
+    <SessionProvider
+      pending={<SessionStatus />}
+      independentContent={recovery ? <RecoveryRoutes identityLink={identityLink} /> : undefined}
+    >
+      {!recovery && (
+        <Routes>
+          <Route path="/sign-in" element={<SignInRoute />} />
+          <Route path="/register" element={<RegisterRoute />} />
+          <Route
+            path="/dashboard"
+            element={
+              <RouteGuard
+                access="verified"
+                loading={<SessionStatus />}
+                unavailable={<SessionStatus />}
+              >
+                <main className="foundation-page">
+                  <h1>Signed in and verified</h1>
+                  <Link href="/settings/profile" label="Profile settings" background="canvas" />
+                </main>
+              </RouteGuard>
+            }
+          />
+          <Route
+            path="/settings/profile"
+            element={
+              <RouteGuard
+                access="account"
+                loading={<SessionStatus />}
+                unavailable={<SessionStatus />}
+              >
+                <ProfileRoute result={profileOutcome} onResult={setProfileOutcome} />
+              </RouteGuard>
+            }
+          />
+          <Route path="*" element={<AppRoutes />} />
+        </Routes>
+      )}
+    </SessionProvider>
+  );
+}
