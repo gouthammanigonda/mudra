@@ -1325,3 +1325,7 @@ Durable recovery PR #82 passed engineering and authentication rehearsal CI and m
 ### DEP-AUTO exact owner authorization candidate — 2026-12-16 IST
 
 PR #90 merged at `63418e2a129d4829d5ce990d8763572ad157e24c`; [main foundation](https://github.com/gouthammanigonda/mudra/actions/runs/49625240218) and [graph publication](https://github.com/gouthammanigonda/mudra/actions/runs/49625240137) passed. Owner requested next exact-authorization batch. Added a read-only signed record verifier binding source, manifest/rollback, artifact/run, host/cost evidence bytes and bounded approval window; actual owner signer remains unenrolled. Nine fixture cases with real disposable Ed25519 signatures, fresh CI pending. No live release approval or execution. See [deployment strategy](../03-architecture/DEPLOYMENT_STRATEGY.md#exact-release-authorization-candidate--2026-12-16-ist).
+
+### DEP-AUTO operator runbook v0.1 — 2026-12-16 IST
+
+PR #93 passed [engineering](https://github.com/gouthammanigonda/mudra/actions/runs/49627651489) and [authentication rehearsal](https://github.com/gouthammanigonda/mudra/actions/runs/49627651492), merged at `587d13dea23bfde7455df5d65ad7f30d18dd05f2`. Owner approved documenting operational commands on 2026-12-15 20:09:33 UTC. Added [release operator runbook](../../deploy/RELEASE_RUNBOOK.md) and governing links, marking pending commands and documenting owner-only key generation and public key/fingerprint enrollment. Documentation-only; no key enrollment, host change, public deployment or gate waiver. Fresh documentation CI required.
