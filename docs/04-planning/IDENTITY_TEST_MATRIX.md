@@ -379,3 +379,9 @@ the workspace's actual mobile layout state before measuring reflow. This is the 
 asserted in the workspace component acceptance tests. The 320 px viewport, strict overflow
 assertion and axe audit remain required. The runtime and approved visual references are identical
 to the preceding candidate.
+
+A controlled Chromium run held the workspace in desktop layout after the CSS viewport reached
+320 px and reproduced a 323 px scroll width. The full account journey passed after the workspace
+switched to mobile. A separate run caught the password dialog contrast audit during opening
+motion. The identity browser test now uses the same opaque, settled-overlay condition as the
+existing component test before running axe. Contrast, reflow and keyboard assertions are intact.

@@ -119,6 +119,20 @@ test('React identity routes verify email, edit profile, rotate credentials, sign
   await expect(changePasswordButton).toBeFocused();
   await changePasswordButton.click();
   await expect(dialog).toBeVisible();
+  // Contrast is evaluated once the dialog and its ancestors have finished opening.
+  await expect
+    .poll(() =>
+      dialog.evaluate((node) => {
+        for (let element: Element | null = node; element; element = element.parentElement) {
+          if (element.getAnimations().some((animation) => animation.playState === 'running')) {
+            return false;
+          }
+          if (getComputedStyle(element).opacity !== '1') return false;
+        }
+        return true;
+      }),
+    )
+    .toBe(true);
   await checkAccessibility(page);
   await dialog.getByLabel('Current password').fill(password);
   await dialog.getByLabel('New password').fill(changed);
