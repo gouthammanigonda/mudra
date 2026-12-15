@@ -201,6 +201,8 @@ function DocumentsPreview({ preset, density, scenario }: Props) {
   );
 }
 
+const scenarios = ['populated', 'paginated', 'empty', 'loading', 'unavailable'];
+
 const meta = {
   title: 'Screens/UI-007 Documents',
   component: DocumentsPreview,
@@ -208,10 +210,7 @@ const meta = {
   argTypes: {
     preset: { control: 'select', options: [...presetNames] },
     density: { control: 'select', options: ['Compact', 'Default', 'Comfortable'] },
-    scenario: {
-      control: 'select',
-      options: ['populated', 'paginated', 'empty', 'loading', 'unavailable'],
-    },
+    scenario: { control: 'select', options: scenarios },
   },
 } satisfies Meta<typeof DocumentsPreview>;
 

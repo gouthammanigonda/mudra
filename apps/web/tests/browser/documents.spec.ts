@@ -52,7 +52,7 @@ test('UI-007 mobile filters and error states stay usable', async ({ page }) => {
   await expect(page.getByRole('status')).toHaveText('Preview action: Retry');
 });
 
-test('UI-007 pagination and page-size change operate on the fixture projection', async ({ page }) => {
+test('UI-007 supports pagination and page-size changes', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(route + 'paginated');
   const table = page.getByRole('table', { name: 'Document results' });
