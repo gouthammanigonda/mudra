@@ -117,3 +117,9 @@ Owner approved OAUTH-PUB-01 finalization and conditional information-only exposu
 [WP-0402 owner approval and verified integration](04-planning/PROJECT_STATUS.md#wp-0402-closure--2026-12-15-ist) — F-01 private scope, F-02 and WP-0402 accepted at `cd2f47b`, merged via PR #57; REL-AUTH-01 subsequently approved and deployed; WP-0403 isolated foundation merged (see current checkpoint below).
 
 [REL-AUTH-01 v0.1 approved public authentication deployment](../deploy/preview/RELEASE.md#public-deployment-evidence--2026-12-15-ist) — 2026-12-15 IST, review `10180f6`, smoke passed 19:19:48 IST, public identity preview only. [Release closeout and current WP-0403 status](04-planning/PROJECT_STATUS.md#rel-auth-01-release-closeout--2026-12-15-ist). COST-01 billing review due from 2026-12-16 19:20 IST; configuration foundation PR #59 merged but remains inactive.
+
+### DEP-AUTO v0.1 owner approval — 2026-12-15 IST
+
+Owner explicitly approved DEP-AUTO v0.1 DA-01–06 on 2026-12-15 IST (14:29:47 UTC, conversation), exact proposal `f91dfc75f9387fc0df3073a6dbc030bf910bffbc`, [PR #64](https://github.com/gouthammanigonda/mudra/pull/64). Approved direction and isolated implementation only; each actual public release still requires exact approval, applicable CI/security/feature checks, verified COST-01 and host rehearsal. No public activation, provider change, paid resource, new credential grant or gate waiver authorized. First batch: local manifest validation and non-mutating planner; do not claim host verification or working apply commands.
+
+[Approved deployment automation direction](03-architecture/DEPLOYMENT_STRATEGY.md#dep-auto-v01--proposed-repeatable-deployment-batch-2026-12-15-ist).
