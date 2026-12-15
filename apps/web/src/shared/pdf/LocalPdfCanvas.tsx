@@ -9,10 +9,11 @@ type Props = {
   zoom: number;
   geometry?: PageGeometry;
   overlay?: ReactNode;
+  preparationPageId?: string;
 };
 
 /** Render only mounted, near-visible pages; no links, forms, scripting or annotation UI. */
-export function LocalPdfCanvas({ document, pageNumber, zoom, geometry, overlay }: Props) {
+export function LocalPdfCanvas({ document, pageNumber, zoom, geometry, overlay, preparationPageId }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [near, setNear] = useState(false);
@@ -70,6 +71,7 @@ export function LocalPdfCanvas({ document, pageNumber, zoom, geometry, overlay }
   return (
     <div
       ref={container}
+      data-preparation-page={preparationPageId}
       className={
         geometry
           ? 'mudra-local-pdf-canvas mudra-local-pdf-canvas--geometry'

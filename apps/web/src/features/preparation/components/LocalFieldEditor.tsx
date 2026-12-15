@@ -13,6 +13,7 @@ import {
 } from '../../../shared/pdf/PdfPatterns';
 import { Button, Select, Typography } from '../../../shared/ui';
 import { geometryForPage, pageIds, type LocalDraft, type LocalField } from '../model/localDraft';
+import { FieldGesture } from './FieldGesture';
 import './local-preparation.scss';
 
 export function LocalFieldEditor({
@@ -198,21 +199,27 @@ export function LocalFieldEditor({
                   const signer = signers[slot - 1];
                   const view = toViewPercent(field, geometry);
                   return (
-                    <div
+                    <FieldGesture
                       key={field.id}
-                      className="mudra-local-field"
-                      data-field-id={field.id}
-                      data-native-rect={JSON.stringify({
-                        x: field.x,
-                        y: field.y,
-                        width: field.width,
-                        height: field.height,
-                      })}
-                      style={{
-                        left: view.x + '%',
-                        top: view.y + '%',
-                        width: view.width + '%',
-                        height: view.height + '%',
+                      id={field.id}
+                      pageId={id}
+                      native={{ x: field.x, y: field.y, width: field.width, height: field.height }}
+                      view={view}
+                      selected={field.id === selected}
+                      onSelect={() => setSelected(field.id)}
+                      onReject={() => setGeometryError('The field must remain inside a page.')}
+                      onCommit={(targetId, nextView) => {
+                        const target = geometryForPage(draft.files, targetId);
+                        const native = target ? fromViewPercent(nextView, target) : null;
+                        if (!native) {
+                          setGeometryError('The field must remain inside the page.');
+                          return;
+                        }
+                        if (targetId === field.pageId && native.x === field.x && native.y === field.y &&
+                            native.width === field.width && native.height === field.height) return;
+                        onFields(draft.fields.map((row) => row.id === field.id ? { ...row, ...native, pageId: targetId } : row));
+                        setSelected(field.id);
+                        setGeometryError('');
                       }}
                     >
                       <FieldOverlay
@@ -224,7 +231,7 @@ export function LocalFieldEditor({
                         selected={field.id === selected}
                         onSelect={() => setSelected(field.id)}
                       />
-                    </div>
+                    </FieldGesture>
                   );
                 });
               return document ? (
@@ -234,12 +241,14 @@ export function LocalFieldEditor({
                   pageNumber={number}
                   zoom={zoom}
                   geometry={geometry}
+                  preparationPageId={id}
                   overlay={overlays}
                 />
               ) : (
                 <div
                   key={id}
                   className="mudra-local-paper"
+                  data-preparation-page={id}
                   style={{ width: Math.min(100, zoom) + '%' }}
                   aria-label={'Sample page ' + (index + 1)}
                 >
