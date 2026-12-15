@@ -32,7 +32,7 @@
 | DOC-024 | [Threat model and operation security matrix](03-architecture/security/THREAT_MODEL.md) | Approved v0.1 — Batch 04 |
 | DOC-025 | [Consolidated security reconciliation](03-architecture/security/SECURITY_CONSOLIDATION.md) | Accepted v0.1 — delegated direction |
 | DOC-026 | [Testing strategy](03-architecture/TEST_STRATEGY.md) | Accepted direction — delegated |
-| DOC-027 | [Zero-cost deployment strategy](03-architecture/DEPLOYMENT_STRATEGY.md) | v0.2 G3-02 owner-approved conditional direction. COST-01 v0.1 proposed. |
+| DOC-027 | [Zero-cost deployment strategy](03-architecture/DEPLOYMENT_STRATEGY.md) | v0.2 G3-02 owner-approved conditional direction. COST-01 v0.1 approved conditionally; post-release billing review pending. |
 | DOC-028 | [G3 readiness register](03-architecture/ARCHITECTURE_READINESS.md) | v0.4 G3 conditionally approved |
 | DOC-029 | [Runtime configuration foundation](03-architecture/RUNTIME_CONFIGURATION.md) | Approved v0.1 · CFG-R01–05 and CR-003 Option A; isolated implementation only |
 | ADR-094–098 | [Deployment decisions](03-architecture/decisions/ADR-094-098-deployment.md) | Budget approved; conditional direction |
@@ -114,4 +114,6 @@ Owner approved OAUTH-PUB-01 finalization and conditional information-only exposu
 [WP-0402 integrated acceptance evidence](04-planning/IDENTITY_TEST_MATRIX.md#wp-0402-release-acceptance-reconciliation) · [REL-AUTH-01 review and hosted AUTH-T20 delta](../deploy/preview/RELEASE.md)
 
 
-[WP-0402 owner approval and verified integration](04-planning/PROJECT_STATUS.md#wp-0402-closure--2026-12-15-ist) — F-01 private scope, F-02 and WP-0402 accepted at `cd2f47b`, merged via PR #57; REL-AUTH-01 separate and pending, WP-0403 configuration entry review next.
+[WP-0402 owner approval and verified integration](04-planning/PROJECT_STATUS.md#wp-0402-closure--2026-12-15-ist) — F-01 private scope, F-02 and WP-0402 accepted at `cd2f47b`, merged via PR #57; REL-AUTH-01 subsequently approved and deployed; WP-0403 isolated foundation merged (see current checkpoint below).
+
+[REL-AUTH-01 v0.1 approved public authentication deployment](../deploy/preview/RELEASE.md#public-deployment-evidence--2026-12-15-ist) — 2026-12-15 IST, review `10180f6`, smoke passed 19:19:48 IST, public identity preview only. [Release closeout and current WP-0403 status](04-planning/PROJECT_STATUS.md#rel-auth-01-release-closeout--2026-12-15-ist). COST-01 billing review due from 2026-12-16 19:20 IST; configuration foundation PR #59 merged but remains inactive.
