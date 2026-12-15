@@ -62,11 +62,12 @@ export async function readActive(
   });
 }
 
-export async function storeRevision(
+async function persistRevision(
   tx: RuntimeConfigDb,
   actor: string,
-  previous: Snapshot,
-  next: Snapshot,
+  previous: Snapshot | PolicySnapshot,
+  next: Snapshot | PolicySnapshot,
+  schemaVersion: 1 | 2,
 ) {
   const { rows } = await sql<{ now: string }>`SELECT
     LEFT(DATE_FORMAT(UTC_TIMESTAMP(3), '%Y-%m-%d %H:%i:%s.%f'), 23) AS now`.execute(tx);
@@ -75,11 +76,12 @@ export async function storeRevision(
   const values = JSON.stringify(next.limits);
   await sql`INSERT INTO runtime_product_config_history
     (revision, schema_version, actor_user_id, changed_at, previous_limits_json, new_limits_json)
-    VALUES (${next.revision}, ${limitsSchemaVersion}, ${actor}, ${now},
+    VALUES (${next.revision}, ${schemaVersion}, ${actor}, ${now},
       ${JSON.stringify(previous.limits)}, ${values})`.execute(tx);
   const updated = await sql`UPDATE runtime_product_config
     SET revision = ${next.revision}, limits_json = ${values}, updated_at = ${now}
-    WHERE id = 1 AND revision = CAST(${previous.revision} AS UNSIGNED)`.execute(tx);
+    WHERE id = 1 AND schema_version = ${schemaVersion}
+      AND revision = CAST(${previous.revision} AS UNSIGNED)`.execute(tx);
   if (updated.numAffectedRows !== 1n) throw new Error('Configuration revision did not advance');
   const cutoff = BigInt(next.revision) - historyWindow;
   if (cutoff > 0n) {
@@ -87,6 +89,15 @@ export async function storeRevision(
       tx,
     );
   }
+}
+
+export function storeRevision(
+  tx: RuntimeConfigDb,
+  actor: string,
+  previous: Snapshot,
+  next: Snapshot,
+) {
+  return persistRevision(tx, actor, previous, next, limitsSchemaVersion);
 }
 
 function decodeHistory(row: HistoryRow) {
@@ -162,4 +173,27 @@ export async function readActiveV2(
 
 export function readHistoryV2(db: RuntimeConfigDb, beforeRevision?: string) {
   return readHistoryPage(db, beforeRevision, decodeVersionedHistory);
+}
+
+export async function storeRevisionV2(
+  tx: RuntimeConfigDb,
+  actor: string,
+  previous: PolicySnapshot,
+  next: PolicySnapshot,
+) {
+  // The caller holds the singleton UPDATE lock and owns the enclosing transaction.
+  const previousRevision = revisionSchema.parse(previous.revision);
+  const nextRevision = revisionSchema.parse(next.revision);
+  if (BigInt(nextRevision) !== BigInt(previousRevision) + 1n)
+    throw new Error('Invalid configuration revision transition');
+
+  const previousPolicy = policyV2Schema.parse(previous.limits);
+  const nextPolicy = policyV2Schema.parse(next.limits);
+  await persistRevision(
+    tx,
+    operatorIdSchema.parse(actor),
+    { revision: previousRevision, limits: previousPolicy },
+    { revision: nextRevision, limits: nextPolicy },
+    policyV2Version,
+  );
 }
