@@ -122,3 +122,25 @@ def verify_authorization(args, preparation):
         manifest, digest, preparation, bounded_bytes(args.host_evidence),
         bounded_bytes(args.cost_evidence), public_key, datetime.now(timezone.utc),
     )
+
+
+def prepare_signing_request(args, preparation, now=None):
+    """Return unsigned exact bytes for owner review, with no signing or enrollment."""
+    manifest, digest = read_manifest(args.manifest)
+    require(preparation.get("result") == "COMBINED_PREPARATION_VERIFIED" and
+            preparation.get("activationAllowed") is False, "PREPARATION_REQUIRED")
+    bindings = {"sourceCommit": manifest["sourceCommit"], "manifestSha256": digest,
+                "archiveSha256": manifest["archiveSha256"], "ciRun": manifest["ciRun"],
+                "artifactId": args.artifact_id}
+    require(all(preparation.get(key) == value for key, value in bindings.items()), "AUTHORIZATION_BINDING")
+    require(manifest.get("migrationPlan") == "none" and
+            matches(args.release_id, r"REL-[A-Z0-9-]{1,64}$"), "RELEASE_SCOPE")
+    start, end = utc(args.approved_at), utc(args.expires_at)
+    now = datetime.now(timezone.utc) if now is None else now
+    require(start <= now < end and timedelta(0) < end - start <= timedelta(hours=24),
+            "AUTHORIZATION_EXPIRED_OR_FUTURE")
+    return {"version": 1, "scope": "public-combined", "repository": REPO, "target": TARGET,
+            "releaseId": args.release_id, **bindings,
+            "hostEvidenceSha256": hashlib.sha256(bounded_bytes(args.host_evidence)).hexdigest(),
+            "costEvidenceSha256": hashlib.sha256(bounded_bytes(args.cost_evidence)).hexdigest(),
+            "approvedAt": args.approved_at, "expiresAt": args.expires_at}

@@ -45,6 +45,10 @@ The [WP-0402 final acceptance report](WP_0402_ACCEPTANCE.md) supersedes the earl
 
 ## Verification
 
+### Protected deployment checkpoint — 2026-12-16 IST
+
+PHASE-004 remains under conditional G3. WP-0403 remains on `develop`. CD-01 and CD-02 are merged; CD-03 onward is reviewed on deployment [PR #102](https://github.com/gouthammanigonda/mudra/pull/102) against main `9684b9aa9fbd7e029728fb53e34946062dffc80b`. Added read-only remote bundle verification and exact-byte fixture execution, plus an isolated combined signed admission, checked transfer, receipt, and paired rollback. See the [CD-03–10 status and release procedure](../03-architecture/DEPLOYMENT_STRATEGY.md#cd-0310-protected-deployment-checkpoint). No production bundle was installed and the signing trust anchor is still disabled. COST-01 follow-up is pending the posted evidence window. No Oracle mutation or public deployment performed.
+
 ### DEP-AUTO Oracle systemd reconciliation — 2026-12-16 IST
 
 PHASE-004 remains under conditional G3. The active deployment-only batch continues exact main `f3d7e261fe69bcf5a47acd3b602160054cea554d` after PR #86. WP-0403 development remains on `develop`. The owner [authorized narrow maintenance](https://github.com/gouthammanigonda/mudra/pull/86#issuecomment-7745574517) at 00:00 IST. The approved scope was definition reconciliation and readback, without restarting or switching the application.
