@@ -1,10 +1,12 @@
+import base64
 import hashlib
 import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from tool_identity import MAX_TOOL_BYTES, verify_tool_bundle
+from tool_identity import MAX_TOOL_BYTES, trusted_tool_digests, verify_tool_bundle
 
 
 class ToolIdentityTests(unittest.TestCase):
@@ -68,6 +70,47 @@ class ToolIdentityTests(unittest.TestCase):
                          {"operator.py": "invalid"}):
             with self.subTest(expected=expected), self.assertRaises(ValueError):
                 verify_tool_bundle(self.root, expected)
+
+
+class TrustedDigestTests(unittest.TestCase):
+    def setUp(self):
+        self.revision = "1" * 40
+        self.data = b"print('fixture')\n"
+        self.head = {"sha": self.revision}
+        self.blob = {"path": "scripts/deployment/operator.py", "type": "file",
+                     "encoding": "base64", "content": base64.b64encode(self.data).decode(),
+                     "size": len(self.data),
+                     "sha": hashlib.sha1(f"blob {len(self.data)}\0".encode() + self.data).hexdigest()}
+
+    def test_exact_revision_and_blob_digest(self):
+        with patch("tool_identity.github_json", side_effect=[self.head, self.blob, self.head]) as api:
+            result = trusted_tool_digests(self.revision, ["operator.py"])
+        self.assertEqual(result["sourceCommit"], self.revision)
+        self.assertEqual(result["files"], {"operator.py": hashlib.sha256(self.data).hexdigest()})
+        self.assertFalse(result["activationAllowed"])
+        self.assertTrue(api.call_args_list[1].args[0].endswith("?ref=" + self.revision))
+
+    def test_stale_or_changed_main_refused(self):
+        for responses in ([{"sha": "2" * 40}], [self.head, self.blob, {"sha": "2" * 40}]):
+            with patch("tool_identity.github_json", side_effect=responses), self.assertRaises(ValueError):
+                trusted_tool_digests(self.revision, ["operator.py"])
+
+    def test_invalid_blob_responses_refused(self):
+        for changes in ({"sha": "0" * 40}, {"path": "different.py"}, {"type": "symlink"},
+                        {"encoding": "none"}, {"content": "!!!"}, {"size": 0}):
+            with self.subTest(changes=changes):
+                with patch("tool_identity.github_json", side_effect=[self.head, self.blob | changes]):
+                    with self.assertRaises(ValueError):
+                        trusted_tool_digests(self.revision, ["operator.py"])
+
+    def test_invalid_revision_and_file_list_refused_before_network(self):
+        with patch("tool_identity.github_json") as api:
+            for revision, names in (("main", ["operator.py"]), (self.revision, []),
+                                    (self.revision, ["../operator.py"]),
+                                    (self.revision, ["operator.py", "operator.py"])):
+                with self.assertRaises(ValueError):
+                    trusted_tool_digests(revision, names)
+            api.assert_not_called()
 
 
 if __name__ == "__main__":
