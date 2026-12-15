@@ -10,12 +10,24 @@ type Props = {
   selected: boolean;
   children: ReactNode;
   onSelect: () => void;
+  onToggle?: () => void;
   onCommit: (pageId: string, view: Rect) => void;
   onReject: () => void;
 };
 
 /** DOM-only gesture preview. Only a validated end event mutates the draft. */
-export function FieldGesture({ id, pageId, native, view, selected, children, onSelect, onCommit, onReject }: Props) {
+export function FieldGesture({
+  id,
+  pageId,
+  native,
+  view,
+  selected,
+  children,
+  onSelect,
+  onToggle,
+  onCommit,
+  onReject,
+}: Props) {
   const node = useRef<HTMLDivElement>(null);
   const callbacks = useRef({ onSelect, onCommit, onReject });
   useEffect(() => {
@@ -25,7 +37,15 @@ export function FieldGesture({ id, pageId, native, view, selected, children, onS
   useEffect(() => {
     const element = node.current;
     if (!element) return;
-    let gesture: { kind: 'drag' | 'resize'; x: number; y: number; width: number; height: number; originalWidth: string; originalHeight: string } | null = null;
+    let gesture: {
+      kind: 'drag' | 'resize';
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+      originalWidth: string;
+      originalHeight: string;
+    } | null = null;
     function reset() {
       if (!gesture || !element) return;
       element.style.transform = '';
@@ -39,8 +59,13 @@ export function FieldGesture({ id, pageId, native, view, selected, children, onS
       reset();
       const box = element.getBoundingClientRect();
       gesture = {
-        kind, x: 0, y: 0, width: box.width, height: box.height,
-        originalWidth: element.style.width, originalHeight: element.style.height,
+        kind,
+        x: 0,
+        y: 0,
+        width: box.width,
+        height: box.height,
+        originalWidth: element.style.width,
+        originalHeight: element.style.height,
       };
       element.dataset.gesturing = kind;
       callbacks.current.onSelect();
@@ -59,23 +84,35 @@ export function FieldGesture({ id, pageId, native, view, selected, children, onS
       const field = element.getBoundingClientRect();
       const source = element.closest<HTMLElement>('[data-preparation-page]');
       const workspace = element.closest('.mudra-local-editor');
-      const targets = kind === 'resize' ? (source ? [source] : [])
-        : Array.from(workspace?.querySelectorAll<HTMLElement>('[data-preparation-page]') ?? []);
+      const targets =
+        kind === 'resize'
+          ? source
+            ? [source]
+            : []
+          : Array.from(workspace?.querySelectorAll<HTMLElement>('[data-preparation-page]') ?? []);
       const target = targets.find((candidate) => {
         const bounds = candidate.getBoundingClientRect();
         const cx = field.left + field.width / 2;
         const cy = field.top + field.height / 2;
-        return bounds.width > 0 && bounds.height > 0 &&
-          cx >= bounds.left && cx <= bounds.right && cy >= bounds.top && cy <= bounds.bottom;
+        return (
+          bounds.width > 0 &&
+          bounds.height > 0 &&
+          cx >= bounds.left &&
+          cx <= bounds.right &&
+          cy >= bounds.top &&
+          cy <= bounds.bottom
+        );
       });
       const bounds = target?.getBoundingClientRect();
       const targetId = target?.dataset.preparationPage;
-      const next = bounds ? {
-        x: (field.left - bounds.left) / bounds.width * 100,
-        y: (field.top - bounds.top) / bounds.height * 100,
-        width: field.width / bounds.width * 100,
-        height: field.height / bounds.height * 100,
-      } : null;
+      const next = bounds
+        ? {
+            x: ((field.left - bounds.left) / bounds.width) * 100,
+            y: ((field.top - bounds.top) / bounds.height) * 100,
+            width: (field.width / bounds.width) * 100,
+            height: (field.height / bounds.height) * 100,
+          }
+        : null;
       const changed = gesture.x !== 0 || gesture.y !== 0 || kind === 'resize';
       reset();
       if (!changed) return;
@@ -142,12 +179,29 @@ export function FieldGesture({ id, pageId, native, view, selected, children, onS
       className="mudra-local-field"
       data-field-id={id}
       data-native-rect={JSON.stringify(native)}
-      style={{ left: view.x + '%', top: view.y + '%', width: view.width + '%', height: view.height + '%' }}
+      onClickCapture={(event) => {
+        if (onToggle && (event.shiftKey || event.ctrlKey || event.metaKey)) {
+          event.preventDefault();
+          event.stopPropagation();
+          onToggle();
+        }
+      }}
+      style={{
+        left: view.x + '%',
+        top: view.y + '%',
+        width: view.width + '%',
+        height: view.height + '%',
+      }}
     >
       {children}
-      {selected && ['nw', 'ne', 'sw', 'se'].map((corner) => (
-        <span key={corner} aria-hidden="true" className={'mudra-gesture-handle mudra-gesture-' + corner} />
-      ))}
+      {selected &&
+        ['nw', 'ne', 'sw', 'se'].map((corner) => (
+          <span
+            key={corner}
+            aria-hidden="true"
+            className={'mudra-gesture-handle mudra-gesture-' + corner}
+          />
+        ))}
     </div>
   );
 }

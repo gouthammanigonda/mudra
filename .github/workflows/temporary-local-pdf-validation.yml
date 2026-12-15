@@ -16,7 +16,6 @@ jobs:
         with:
           node-version: '24'
       - run: npm install --global pnpm@10.11.0
-      - run: pnpm install --lockfile-only --strict-peer-dependencies
       - run: pnpm install --frozen-lockfile --strict-peer-dependencies
       - run: pnpm exec prettier --write apps/web
       - name: Exact formatted source handoff
@@ -38,7 +37,7 @@ jobs:
           pnpm exec eslint apps/web
           pnpm --filter @mudra/web test
           pnpm --filter @mudra/pdf-geometry test
-      - name: Connected real PDF, pointer gestures and synthetic journey tests
+      - name: Connected real PDF, gestures, batch edits and keyboard tests
         run: |
           pnpm --filter @mudra/web build:storybook
           pnpm --filter @mudra/web exec playwright install --with-deps chromium

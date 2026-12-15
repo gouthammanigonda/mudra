@@ -13,7 +13,14 @@ type Props = {
 };
 
 /** Render only mounted, near-visible pages; no links, forms, scripting or annotation UI. */
-export function LocalPdfCanvas({ document, pageNumber, zoom, geometry, overlay, preparationPageId }: Props) {
+export function LocalPdfCanvas({
+  document,
+  pageNumber,
+  zoom,
+  geometry,
+  overlay,
+  preparationPageId,
+}: Props) {
   const container = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [near, setNear] = useState(false);
