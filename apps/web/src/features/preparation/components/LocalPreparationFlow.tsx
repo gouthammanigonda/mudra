@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { LocalPdfCanvas } from '../../../shared/pdf/LocalPdfCanvas';
+import { useLocalPdfImport } from '../model/useLocalPdfImport';
 import type { RuntimeLimitsSnapshot } from '../../../api/configuration';
 import {
   Button,
@@ -16,7 +18,6 @@ import {
   commitFields,
   emptyDraft,
   fieldIssues,
-  fileSelectionError,
   hasOverlap,
   isSelfOnly,
   normalizedEmail,
@@ -45,11 +46,12 @@ const owner: LocalRecipient = {
 };
 
 type Removal = { kind: 'file' | 'recipient' | 'viewer'; id: string };
-type Props = { configuration: Readonly<RuntimeLimitsSnapshot> | null };
+type Props = { configuration: Readonly<RuntimeLimitsSnapshot> | null; sampleMode?: boolean };
 
 /** Isolated local journey. No document API, persistence, upload or email side effects. */
-export function LocalPreparationFlow({ configuration }: Props) {
+export function LocalPreparationFlow({ configuration, sampleMode = false }: Props) {
   const limits = configuration?.limits ?? null;
+  const engine = useLocalPdfImport();
   const [draft, setDraft] = useState(emptyDraft);
   const [step, setStep] = useState<Step>(1);
   const [entry, setEntry] = useState(true);
@@ -77,6 +79,7 @@ export function LocalPreparationFlow({ configuration }: Props) {
   }
 
   function go(next: Step) {
+    if (engine.busy) return;
     setReview(false);
     setNotice('');
     if (next === 3 && step !== 3) setHistory(startHistory(draft.fields));
@@ -85,6 +88,7 @@ export function LocalPreparationFlow({ configuration }: Props) {
   }
 
   function exit() {
+    if (engine.busy) { setNotice('Cancel inspection before leaving this step.'); return; }
     setReview(false);
     setHistory(startHistory(draft.fields));
     setEntry(true);
@@ -92,6 +96,7 @@ export function LocalPreparationFlow({ configuration }: Props) {
   }
 
   function reset() {
+    engine.clear();
     setDraft(emptyDraft());
     setStep(1);
     setHistory(startHistory([]));
@@ -105,6 +110,7 @@ export function LocalPreparationFlow({ configuration }: Props) {
   }
 
   function addSample() {
+    if (!sampleMode || engine.busy) return;
     const file = {
       id: crypto.randomUUID(),
       name: 'Sample ' + crypto.randomUUID().slice(0, 6) + '.pdf',
@@ -153,6 +159,7 @@ export function LocalPreparationFlow({ configuration }: Props) {
   }
 
   function askRemove(kind: Removal['kind'], id: string) {
+    if (engine.busy) return;
     setRemoval({ kind, id });
     setReassign('');
   }
@@ -176,6 +183,7 @@ export function LocalPreparationFlow({ configuration }: Props) {
       return canReassign ? [{ ...field, recipientId: reassign }] : [];
     });
     if (target.kind === 'file') {
+      engine.remove(target.id);
       change({ files: draft.files.filter((file) => file.id !== target.id), fields });
       setPage(1);
     } else {
@@ -267,6 +275,8 @@ export function LocalPreparationFlow({ configuration }: Props) {
   }
 
   const file = draft.files.find((row) => row.id === selectedFile) ?? draft.files[0];
+  const document = file ? engine.document(file.id) : undefined;
+  const selectedGeometry = file?.geometry?.[page - 1];
   const items: UploadItem[] = draft.files.map((row) => ({
     id: row.id,
     name: row.name,
@@ -291,9 +301,11 @@ export function LocalPreparationFlow({ configuration }: Props) {
       {step === 1 ? (
         <>
           <div className="mudra-local-banner">
-            <Button label="Add inspected sample PDF" variant="secondary" onClick={addSample} />
+            {sampleMode && <Button label="Add inspected sample PDF" variant="secondary" onClick={addSample} />}
+            {engine.busy && <Button label="Cancel inspection" variant="secondary" onClick={engine.cancel} />}
+            {!sampleMode && <p>Use test PDFs only; documents remain in this browser session.</p>}
             <p>
-              Accepted sample totals: {sum.bytes} bytes · {draft.files.length} files · {sum.pages}{' '}
+              Accepted totals: {sum.bytes} bytes · {draft.files.length} files · {sum.pages}{' '}
               pages
             </p>
           </div>
@@ -309,17 +321,25 @@ export function LocalPreparationFlow({ configuration }: Props) {
               onFit: () => setZoom(100),
             }}
             preview={
-              <div className="mudra-local-paper" style={{ width: Math.min(100, zoom) + '%' }}>
-                <strong>{file?.name}</strong>
-                <p>Synthetic inspected sample · Page {page}</p>
-              </div>
+              document && selectedGeometry ? (
+                <LocalPdfCanvas document={document} pageNumber={page} zoom={zoom} geometry={selectedGeometry} />
+              ) : sampleMode ? (
+                <div className="mudra-local-paper" style={{ width: Math.min(100, zoom) + '%' }}>
+                  <strong>{file?.name}</strong>
+                  <p>Synthetic inspected sample · Page {page}</p>
+                </div>
+              ) : null
             }
-            canContinue={!fileIssue}
+            busy={engine.busy}
+            canContinue={!fileIssue && !engine.busy}
             onFiles={(files) => {
-              const error = fileSelectionError(draft.files, files, limits);
-              setNotice(error || 'Local PDF parser not installed. Use inspected samples for now.');
+              void engine.admit(files, draft.files, limits, (accepted) => {
+                setDraft((old) => ({ ...old, files: [...old.files, accepted] }));
+                setSelectedFile(accepted.id);
+                setPage(1);
+              }, setNotice);
             }}
-            onCancel={() => undefined}
+            onCancel={engine.cancel}
             onRetry={() => undefined}
             onPreview={(id) => {
               setSelectedFile(id);
@@ -327,6 +347,7 @@ export function LocalPreparationFlow({ configuration }: Props) {
             }}
             onRemove={(id) => askRemove('file', id)}
             onMove={(id, direction) => {
+              if (engine.busy) return;
               const files = [...draft.files];
               const index = files.findIndex((row) => row.id === id);
               const target = index + (direction === 'up' ? -1 : 1);
@@ -340,7 +361,7 @@ export function LocalPreparationFlow({ configuration }: Props) {
             onBack={exit}
             onSaveExit={exit}
             onContinue={() => {
-              if (!fileIssue) go(2);
+              if (!fileIssue && !engine.busy) go(2);
             }}
           />
         </>
@@ -428,6 +449,7 @@ export function LocalPreparationFlow({ configuration }: Props) {
               <>
                 <LocalFieldEditor
                   draft={draft}
+                  documentForFile={engine.document}
                   onFields={editFields}
                   onUndo={() => historyAction('undo')}
                   onRedo={() => historyAction('redo')}

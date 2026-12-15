@@ -74,6 +74,7 @@ export function useLocalPdfImport() {
             name: file.name,
             bytes: file.size,
             pages: resource.document.numPages,
+            geometry: resource.pages,
           };
           const error = checkFiles([...accepted, row], limits);
           if (error) throw new Error(error);

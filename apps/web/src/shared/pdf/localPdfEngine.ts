@@ -1,11 +1,14 @@
 import { getDocument, GlobalWorkerOptions, type PDFDocumentProxy } from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
+import { pageGeometry, type PageGeometry } from './pageGeometry';
+
 GlobalWorkerOptions.workerSrc = workerUrl;
 
 export type OpenedLocalPdf = {
   document: PDFDocumentProxy;
   digest: string;
+  pages: readonly PageGeometry[];
   close: () => Promise<void>;
 };
 
@@ -59,6 +62,7 @@ export async function openLocalPdf(
       throw new Error('PDF scripts are not supported.');
     }
     // Verify the page tree while admission is bounded by the injected page quota.
+    const pages: PageGeometry[] = [];
     for (let number = 1; number <= document.numPages; number++) {
       signal.throwIfAborted();
       const page = await document.getPage(number);
@@ -71,10 +75,11 @@ export async function openLocalPdf(
       ) {
         throw new Error('Invalid PDF page dimensions.');
       }
+      pages.push(pageGeometry(page.view, viewport.transform, viewport.width, viewport.height));
       page.cleanup();
     }
     signal.throwIfAborted();
-    return { document, digest, close };
+    return { document, digest, pages, close };
   } catch (error) {
     await close().catch(() => undefined);
     throw error;

@@ -67,6 +67,7 @@ function RealUpload() {
         preview={
           document ? <LocalPdfCanvas document={document} pageNumber={page} zoom={zoom} /> : null
         }
+        busy={engine.busy}
         canContinue={!engine.busy && !checkFiles(files, snapshot.limits)}
         onFiles={(selection) => {
           void engine.admit(

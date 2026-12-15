@@ -1,7 +1,15 @@
+import { containsRect } from '@mudra/pdf-geometry';
 import type { RuntimeLimits } from '../../../api/configuration';
 import type { FieldType } from '../../../shared/pdf/PdfPatterns';
 
-export type LocalFile = { id: string; name: string; bytes: number; pages: number };
+import { samplePageGeometry, type PageGeometry } from '../../../shared/pdf/pageGeometry';
+export type LocalFile = {
+  id: string;
+  name: string;
+  bytes: number;
+  pages: number;
+  geometry?: readonly PageGeometry[];
+};
 export type LocalRecipient = {
   id: string;
   name: string;
@@ -10,7 +18,7 @@ export type LocalRecipient = {
   owner?: boolean;
 };
 
-// Synthetic page coordinates only, not the production PDF geometry contract.
+// Native absolute PDF rectangle; sample fixtures use a separate explicit synthetic page frame.
 export type LocalField = {
   id: string;
   pageId: string;
@@ -114,16 +122,12 @@ export function pageIds(files: readonly LocalFile[]) {
   );
 }
 
-export function boundField(field: LocalField): LocalField {
-  const width = Math.min(100, Math.max(8, field.width));
-  const height = Math.min(100, Math.max(5, field.height));
-  return {
-    ...field,
-    width,
-    height,
-    x: Math.min(100 - width, Math.max(0, field.x)),
-    y: Math.min(100 - height, Math.max(0, field.y)),
-  };
+export function geometryForPage(files: readonly LocalFile[], id: string): PageGeometry | undefined {
+  const separator = id.lastIndexOf(':');
+  const file = files.find((row) => row.id === id.slice(0, separator));
+  const number = Number(id.slice(separator + 1));
+  if (!file || !Number.isInteger(number) || number < 1 || number > file.pages) return undefined;
+  return file.geometry ? file.geometry[number - 1] : samplePageGeometry;
 }
 
 export function fieldIssues(draft: LocalDraft): string[] {
@@ -134,6 +138,12 @@ export function fieldIssues(draft: LocalDraft): string[] {
   for (const field of draft.fields) {
     if (!pages.has(field.pageId) || !signers.some((row) => row.id === field.recipientId)) {
       issues.push('Assign every field to an eligible signer and existing page.');
+    }
+    const geometry = geometryForPage(draft.files, field.pageId);
+    try {
+      if (!geometry || !containsRect(geometry.bounds, field)) issues.push('A field is outside its PDF page.');
+    } catch {
+      issues.push('A field has invalid geometry.');
     }
     if (field.type === 'Radio') {
       const group = field.radioGroup.trim();
