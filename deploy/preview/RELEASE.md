@@ -1,4 +1,4 @@
-# REL-AUTH-01 v0.1 — public authentication preview proposal
+# REL-AUTH-01 v0.1 — public authentication preview
 
 **Live, 2026-12-15 IST.** The product owner approved the exact review revision
 `10180f6e69d2347da428e61335d155e9c237fd60` in [PR #60](https://github.com/gouthammanigonda/mudra/pull/60),
@@ -94,7 +94,7 @@ runtime in service.
 | F-01 | Integrated runtime, MySQL TLS/grants, session/recovery/CSRF controls, AUTH-T22 quota isolation and the corrected AUTH-T20 private-host verdict. | Approved on 2026-12-15 IST at `cd2f47b` for private scope; public collector and provider deltas remain in the release review. |
 | F-02 | Same revision. Approved API payloads, errors and roles, client parity, six-screen visual disposition and recorded accessibility evidence. Record residual observations individually. | Approved on 2026-12-15 IST at `cd2f47b`. |
 | WP-0402 | Same candidate commit after F-01 and F-02. Record approval date, scope, checks and the residual public release requirements. | Approved and integrated via PR #57 on 2026-12-15 IST. |
-| REL-AUTH-01 | Exact release commit, installed candidate config and artifact identities, staged host and rollback checks, downstream sink disposition, the hosted Resend delivery delta, conditional COST-01, and spam and account-deletion/retention disposition. Review release page copy with the public route list. | Proposed. Public application access requires its own owner approval. |
+| REL-AUTH-01 | Exact release commit, installed candidate config and artifact identities, staged host and rollback checks, downstream sink disposition, the hosted Resend delivery delta, conditional COST-01, and spam and account-deletion/retention disposition. Review release page copy with the public route list. | Approved and deployed on 2026-12-15 IST. See the deployment evidence below. |
 | WP-0403 | Verified WP-0402 closure and the existing entry requirements. Start with the approved configuration foundation planning scope from DOC-027. | Entry review next; existing prerequisites still apply. |
 
 See the [reconciled acceptance matrix](../../docs/04-planning/IDENTITY_TEST_MATRIX.md#wp-0402-release-acceptance-reconciliation)
@@ -113,6 +113,8 @@ Before the exact release approval, reconcile tenancy-side logging, obtain the CO
 
 ## Public release checklist — 2026-12-15 IST
 
+The owner approved the remaining operational dispositions in this checklist at `10180f6e69d2347da428e61335d155e9c237fd60`. Current results and remaining cost follow-up are recorded in the [deployment evidence](#public-deployment-evidence--2026-12-15-ist).
+
 | Item | Disposition |
 | --- | --- |
 | Release files and artifact | The inactive staging evidence above and green CI on PR #60 at `77161bc3d0e25e46494d4fc8edd777f07423bf70` are retained. Release config, service, hook, route list, page copy and binary inputs are unchanged by this evidence update. |
@@ -123,7 +125,7 @@ Before the exact release approval, reconcile tenancy-side logging, obtain the CO
 | Manual account deletion | Owner previously confirmed the manual support route. Oracle shows one-day automatic MySQL backup retention, with point-in-time recovery, soft delete and cross-region copy disabled. The operator workflow below awaits confirmation, including checking known exports and reapplying eligible deletions after restore. Local security logs remain subject to the size and rotation bounds above. |
 | Exact release approval and handoff | Pending. After prerequisite evidence is accepted, obtain explicit owner approval for the unchanged staged release files and image. Use the existing service handoff and rollback procedure. Then record the live browser and same-origin API result, the single hosted receipt if outstanding, and the public URL. |
 
-### Manual account deletion operator workflow for confirmation
+### Approved manual account deletion operator workflow
 
 Accept requests through the published support address. Verify control of the account with the established identity process before acting. Escalate ambiguous ownership, dependencies, or any retention hold. Never request passwords or verification links. Keep the case identifier, disposition and timestamps in restricted operator records.
 
