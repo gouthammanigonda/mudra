@@ -1,0 +1,101 @@
+name: Authentication preview rehearsal
+on:
+  pull_request:
+    paths:
+      - 'deploy/preview/**'
+      - 'deploy/staging/Dockerfile'
+      - '.github/workflows/identity-preview.yml'
+      - '.dockerignore'
+      - 'apps/server/**'
+      - 'apps/web/**'
+      - 'packages/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  nginx:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify loopback-only Nginx config and synthetic ingress
+        run: bash deploy/preview/verify-nginx-rehearsal.sh
+      - name: Verify release log directory and worker reopen after rotation
+        run: bash deploy/preview/verify-release-log-reopen.sh
+  image:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    env:
+      PREVIEW_ARCH: ${{ matrix.arch }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build exact preview target
+        run: |
+          set -euo pipefail
+          docker pull --platform linux/$PREVIEW_ARCH node:24-bookworm-slim
+          base=$(docker image inspect node:24-bookworm-slim --format '{{index .RepoDigests 0}}')
+          docker build --platform linux/$PREVIEW_ARCH --build-arg NODE_IMAGE="$base" -f deploy/staging/Dockerfile --target identity-preview -t mudra-preview:"$GITHUB_SHA" .
+          test "$(docker image inspect mudra-preview:"$GITHUB_SHA" --format '{{.Architecture}} {{.Config.User}}')" = "$PREVIEW_ARCH node"
+      - name: Inspect preview artifact and fail-closed startup
+        run: |
+          set -euo pipefail
+          image=mudra-preview:"$GITHUB_SHA"
+          docker run --rm --network none --entrypoint sh "$image" -ec '
+            test -f preview-web/index.html
+            test -f dist/entrypoints/identity-preview.js
+            test ! -d dist/hosted-identity
+            test ! -d dist/identity-web
+            test ! -d tests
+            grep -F "<div id=\"root\"></div>" preview-web/index.html
+          '
+          set +e
+          output=$(docker run --rm --network none "$image" 2>&1)
+          status=$?
+          set -e
+          test "$status" = 1
+          test "$output" = 'Identity preview failed; inspect private deployment configuration'
+          printf '%s\n' 'PREVIEW_IMAGE_FAIL_CLOSED_PASS'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@10.11.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @mudra/web exec playwright install --with-deps chromium
+      - name: Exercise real preview API and browser behind Nginx with disposable TLS MySQL
+        run: bash deploy/preview/verify-runtime-rehearsal.sh
+      - name: Package verified preview image for private transfer
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'deploy/identity-preview'
+        env:
+          PREVIEW_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          mkdir -p preview-transfer
+          image=mudra-preview:"$GITHUB_SHA"
+          docker image inspect "$image" --format '{{.Id}}' > preview-transfer/image-id.txt
+          docker image inspect node:24-bookworm-slim --format '{{index .RepoDigests 0}}' > preview-transfer/base-image.txt
+          printf '%s\n' "$GITHUB_SHA" > preview-transfer/source-commit.txt
+          printf '%s\n' "$PREVIEW_HEAD" > preview-transfer/pr-head.txt
+          docker save "$image" | gzip -1 > preview-transfer/mudra-preview.tar.gz
+          (cd preview-transfer && sha256sum mudra-preview.tar.gz image-id.txt base-image.txt source-commit.txt pr-head.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'deploy/identity-preview'
+        with:
+          name: mudra-preview-${{ matrix.arch }}-${{ github.sha }}
+          path: preview-transfer/
+          if-no-files-found: error
+          retention-days: 1

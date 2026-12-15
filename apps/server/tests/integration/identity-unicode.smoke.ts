@@ -3,21 +3,11 @@ import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { createPool as createLockPool } from 'mysql2';
 import { createPool, type RowDataPacket } from 'mysql2/promise';
-import { loadConfig } from '../../src/app/config.js';
+import { identityFixturePoolOptions } from './identity-fixture-database.js';
 import { createApp } from '../../src/app/createApp.js';
 import { createIdentityComposition } from '../../src/domains/identity/identity-composition.js';
 
-const config = loadConfig();
-assert.equal(process.env.CI, 'true');
-assert.equal(config.DB_NAME, 'mudra_test');
-const options = {
-  host: config.DB_HOST,
-  port: config.DB_PORT,
-  user: config.DB_USER,
-  password: config.DB_PASSWORD,
-  database: config.DB_NAME,
-  timezone: 'Z',
-};
+const options = identityFixturePoolOptions();
 const database = createPool(options);
 const locks = createLockPool(options);
 const origin = 'https://mudra.example.invalid';

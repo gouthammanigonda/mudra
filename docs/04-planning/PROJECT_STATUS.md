@@ -19,8 +19,8 @@
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
 - Current global work package: WP-0402 — RA-01–04, RT-01, GA-01–04, PROFILE-01/02 and LINK-01A–05 integrated and verified in the isolated identity composition; F-01/F-02 open.
-- Next global: Integrate the CI-verified F-02 correction candidate after clean-tree verification; reconcile client parity and remaining live/deployed checks, then formal F-01/F-02 review before closing WP-0402. Owner stop point is WP-0402.
-- Current independent frontend: WP-0401 design-system engineering review complete; manual screen-reader checks deferred by owner on 2026-12-09 IST and remain unverified. WP-0402 API foundation integrated via PR #36; session provider and scoped cache lifecycle integrated via PR #40; current frontend batch is expiry and route guards, then UI-001. See the [accessibility follow-up](#test-001-accessibility-follow-up) and [API foundation checkpoint](#frontend-api-foundation-checkpoint).
+- Next global: Reconcile the integrated private FE/BE candidate and its exact-revision acceptance evidence, then request formal F-01/F-02 review. WP-0402 is the owner stop point.
+- Current independent frontend: UI-001–005 and UI-009 are implemented in draft PR #42, with the React identity routes gated to the acceptance build. Latest evidence and remaining manual/accessibility checks are in the [identity test matrix](IDENTITY_TEST_MATRIX.md#integrated-wp-0402-acceptance).
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -36,7 +36,11 @@
 - Batch 05 approved by product owner, 2026-12-01 IST (2026-11-30 UTC), exact v0.10: Light for new accounts, guests and login/register; five immutable presets plus System mode; font-size and radius ranges explicitly deferred to UI/UX Design; Compact/Default/Comfortable density; block saving/applying inaccessible themes; 40-character name limit, isolated preview, separate Save and Save & Apply, active-theme token changes require Save & Apply, active deletion falls back to base preset; JSON 100 KB and unique import name; sync on load/reconnect/focus, reject stale writes, clear account cache on logout. Remaining v0.9 rules and operational clarifications approved; deferred visual ranges and technical details remain open.
 - Approved change control (2026-12-01 IST): REQ-005/007 session-only undo/redo supersedes persisted history; REQ-014 aligned, FEAT-005 updated, PRD REQ-005/007 acceptance scenarios and baseline revised. Saving does not reset history; refresh/close/leave does; resume last saved field configuration with empty history. No scope change to AI batch undo, signing autosave, or activity logs. WP-0102/0103 remain Done after documentation verification; WP-0104 subsequently approved and completed; G1 pending.
 - Open: full accessibility/state coverage, actual approved font rendering, PDF overlay fixtures and source/test archive synchronization; no unverified completion claim. HTML visual references versioned. Remaining implementation-level validation and architecture decisions deferred to their proper phases.
-- GitHub: public repository gouthammanigonda/mudra. No application code or hosting.
+- GitHub: public repository gouthammanigonda/mudra. The authentication preview is running privately on Oracle per owner evidence. See the information-stage checkpoint below.
+
+## Current WP-0402 acceptance checkpoint
+
+The [WP-0402 final acceptance report](WP_0402_ACCEPTANCE.md) supersedes the earlier Oracle wrapper interpretation and records the owner's existing staging migrator TLS verdict. The final private proxy and React candidate is [PR #52 at `bea15b0`](https://github.com/gouthammanigonda/mudra/commit/bea15b016def33365a5dec02b67fbd2f9f7b1b66), with its exact test and prior hosted evidence tracked separately. The six screen comparisons are complete. Effective intended production ingress and logging, VoiceOver, live client providers, visual disposition and formal F-01/F-02 and WP-0402 owner acceptance remain open.
 
 ## Verification
 
@@ -1063,6 +1067,121 @@ Owner explicitly approved Option A at `cbdc54d0dcc730510758adebeb07190ebd503038`
 ### F02-GOOGLE-RATE-01 implementation candidate — 2026-12-13 IST
 PR #51 candidate `f058a2d3e26824fe8d1dc76bc74d616cad73b70f` implements approved Option A for anonymous Google start only. Strict decimal Retry-After 1–86400, otherwise 60; existing durable admission, headers and error shape retained; no upstream cookies, Location or body returned on denial. Google OpenAPI clarification and 15 parameterized/unit assertions authored; production-mode real-library smoke (three starts, fourth 429, recovery after ten-second window) wired into existing private TLS image CI. FE #42 at `85bda2e7a9f2f49bb92cb53b3adb978e35926c3f` inspected: sign-in/register invoke one Google action, shared API client calls fetch once and throws on non-OK; no automatic retry in inspected path. No new dependencies/schema/UI or route activation. Source and branch readback, JSON parse completed; no fresh runtime/CI pass claimed. Prior hosted tests apply to earlier 919eb6e image, not new candidate. F-01/F-02 and WP-0402 remain open.
 
+## WP-0402 frontend identity integration — 2026-12-12 IST
+
+[Draft PR #42](https://github.com/gouthammanigonda/mudra/pull/42) on `frontend/sign-in` integrates UI-001–005 and UI-009 in the isolated identity acceptance build. UI-002's previous engineering run stopped at formatting in five files. Pinned Prettier corrected them and the temporary formatter workflow was removed in [bc2b1c0](https://github.com/gouthammanigonda/mudra/commit/bc2b1c02df8a615c7bca8c766c764821bde24b01). The remaining screens follow [DOC-011](../02-design/WIREFRAMES.md), the canonical [screen HTML](../../design-reference/index.html) and [design system HTML](../../design-reference/design-system.html), HTTP-REC-01–04, PROFILE-01/02, RA-01–04 and DOC-014 v0.2.
+
+- UI-003 uses explicit confirmation, session-bound resend and fresh server verification status. UI-004 gives the same acknowledgement for eligible and unknown addresses. UI-005 scrubs fragment proof before session activity, checks confirmation locally, uses the controlled reset endpoint and returns to sign-in.
+- UI-009 reads the current account, saves only the display name, preserves read-only email and server-reported sign-in methods, and supports password changes for eligible accounts. Password changes and logout clear the old account query scope. The profile uses the existing workspace and status components. Appearance is deferred to its own work package.
+- Full pinned local preflight passed with 143 Vitest tests, four boundary checks, type checking, lint and the production build. The isolated React build passed. Four Playwright cases passed on loopback HTTPS and disposable MySQL 8.4.10, with synthetic inbox and provider fixtures. The separate Storybook regression passed 256 browser tests. See [identity evidence](IDENTITY_TEST_MATRIX.md#react-identity-candidate--2026-12-12-ist).
+- This records candidate evidence only. Fresh GitHub Actions for the final draft revision, manual screen-reader and final visual review, and live Google, email and hosted frontend acceptance remain open. Public route activation and WP-0402 closeout still require F-01/F-02 and applicable staging evidence. No new public API, schema, dependency or approval.
+
+### Integrated private identity candidate — 2026-12-13 IST
+
+Reconciled the latest main with draft #51 backend and #42 frontend in a separate acceptance candidate. Fixed the Docker context omission for the approved Google production regression. Explicitly packaged the existing identity-acceptance React build in the separate private image and preserved the normal health-only entrypoint. [Local integrated evidence and exact-revision closure checklist](IDENTITY_TEST_MATRIX.md#integrated-wp-0402-acceptance) retain the prior Oracle passes and cleanup record without claiming that the newer candidate ran on Oracle. [Private Oracle scripts](../../deploy/staging/HOSTED_IDENTITY.md#integrated-react-and-api-candidate-on-oracle) prepare the exact archive transfer, bounded loopback launch, tests and teardown. The following owner evidence records the integrated Oracle run and staging migrator TLS policy. Intended ingress and logging, live React provider behavior, manual screen-reader acceptance, visual disposition and formal F-01/F-02 review remain open. No public authentication or WP-0403 transition.
 
 ### Integrated Oracle identity acceptance — owner-reported result, 2026-12-13 IST
-Owner reported `Integrated fixture disposal: PASS` and `INTEGRATED_ORACLE_IDENTITY_AND_CLEANUP_PASS` at 2026-12-12 21:34:40 UTC for draft [PR #52](https://github.com/gouthammanigonda/mudra/pull/52), reviewed head `cfe4856cacd288b1c0448eb6771257c0571e60ef`, CI-tested merge/image `53c1a55580d173347b28f630030d064cfaacb7e9`. [Engineering CI](https://github.com/gouthammanigonda/mudra/actions/runs/49025935405), [component CI](https://github.com/gouthammanigonda/mudra/actions/runs/49025935335) and [private image CI](https://github.com/gouthammanigonda/mudra/actions/runs/49025935428) independently returned success for the integrated candidate; the approved Google rate correction and production-mode regression are present in that candidate. The reported hosted markers are retained as owner evidence, not independently verified hosted execution. Review found an inconsistency in the saved workstation wrapper (SHA-256 `8f8f4864399c85ef085f2fbe7218596f464c79152dc5053025ed8f6489711c75`): its matched remote-action SSH branch redirects stdin from /dev/null before the remote cat, so the saved copy cannot establish that the remote script was transmitted. Reconcile the actual executed copy or sanitized terminal transcript and confirm fixture absence/health if needed before treating the integrated hosted result as fully verified. Do not repeat prior passing DB or backend suites solely for this discrepancy. Existing staging migrator REQUIRE SSL policy, intended ingress/log parity, manual visual/assistive technology and applicable live-provider observations, exact-revision F-01/F-02/WP-0402 acceptance remain open. No public activation, paid provisioning or WP-0403 entry.
+
+The owner reported `Integrated fixture disposal: PASS` and `INTEGRATED_ORACLE_IDENTITY_AND_CLEANUP_PASS` for [PR #52 `cfe4856`](https://github.com/gouthammanigonda/mudra/commit/cfe4856cacd288b1c0448eb6771257c0571e60ef), using CI-tested image `53c1a55580d173347b28f630030d064cfaacb7e9`. The wrapper's remote `cat` receives the script via SSH stdin. The later `bash` invocation uses `</dev/null`. Local replay of start, verify and stop confirmed those behaviors. The [owner's read-only TLS verdict](https://github.com/gouthammanigonda/mudra/pull/53#issuecomment-7660933891) also records verified TLS for the existing staging migrator. The [final acceptance report](https://github.com/gouthammanigonda/mudra/pull/53) tracks the separate intended-ingress review, native assistive technology, live provider and visual decisions.
+
+## OAUTH-PUB-01 information-stage checkpoint — 2026-12-15 IST
+
+PHASE-004 under conditional G3 · WP-0402 implementation candidate and acceptance review ·
+OAUTH-PUB-01 preparation authorized. Private Oracle authentication preview, certificate
+maintenance and recovery, and authenticated external Resend delivery are owner-reported.
+OAuth remains External / Testing. The isolated [information pages and HTTPS allowlist](../../deploy/information/README.md)
+are prepared on a review branch. The exact public policy text requires an operator/contact,
+retention and deletion decisions, and review approval. Live information exposure and verification
+have separate prerequisites. [COST-01 v0.1](../03-architecture/DEPLOYMENT_STRATEGY.md#cost-01) records
+the proposed PAYG amendment. The approved INR 0 boundary still applies.
+
+See the [identity evidence reconciliation](IDENTITY_TEST_MATRIX.md#information-stage-acceptance-reconciliation)
+for retained checks and the remaining F-01/F-02 and WP-0402 work. The next global step is
+exact-revision review. WP-0403 entry remains gated.
+
+Local checks passed for the information review tree: Node 24/pnpm 10.11.0 full preflight
+(137 Vitest and four boundary tests), pinned static formatting, graph and Markdown verification,
+Nginx 1.26.3 syntax and certificate-verified loopback HTTPS. All three pages and the stylesheet
+served, unlisted routes and auth/API probes were denied, a synthetic exact Google verification
+file served, and host/symlink checks passed. Chromium and axe passed on all three pages at
+320 and 1440 pixels with keyboard checks. The browser used a localhost fixture and synthetic
+certificate. No live Oracle public listener or Google ownership result was verified in this batch.
+
+
+### OAUTH-PUB-01 and COST-01 owner approval — 2026-12-15 IST
+
+Owner explicitly approved finalization of the homepage, privacy policy and terms, COST-01, and publication of the information-only pages on 2026-12-15 IST (2026-12-14 21:52:20 UTC, conversation), against PR #56 review head `806226704a64853792a968ea67ec339fa9b9ff48`. This authorizes finalization and static-only publication once the documented prerequisites are satisfied; it is not approval of nonexistent final policy text or public authentication. COST-01 conditionally supersedes the non-upgraded restriction for existing PAYG resources only; INR 0 and no paid consumption remain binding. Actual free allowance/usage readback and budget delivery remain unverified. The policy drafts still require an authorized public operator name, monitored support/privacy contact, effective date and actual account/provider/log/backup retention and deletion process. No values inferred. The independent static HTTPS service, exact verification-file allowlist, private readiness, ingress and rollback must be verified before publication. Google stays Testing; F-01/F-02, WP-0402 and REL-AUTH-01 remain open. No host mutation or public exposure performed. [Review checklist](../../deploy/information/README.md#exact-revision-checklist).
+
+
+### Information content and Google file checkpoint — 2026-12-15 IST
+
+Owner supplied the public operator name Mudra and support address, uploaded the original Google Search Console verification file, and confirmed manual account deletion requests on 2026-12-15 IST (2026-12-14 22:07:13 UTC, conversation). The minimal policy and terms now disclose the current private preview, account and provider data handling, contact and manual deletion; no unverified fixed retention or automated deletion claim. Owner requested a future self-service Delete Account feature: record for later scope/contract review, including reauthentication, revocation, ownership/document lifecycle, retention/purge and backups; not implemented or added to the active identity acceptance gate. The original public Google verification file is tracked with exact bytes and checksum; exact allowlist installation documented. COST-01 free-allowance readback, actual static HTTPS host setup, external denial probes, manual deletion operating procedure/retention validation before public authentication, and Google ownership result remain open. Prior policy finalization and conditional exposure authorization retained; Google stays Testing; F-01/F-02, WP-0402 and REL-AUTH-01 remain open. No host action or public release performed.
+
+
+### OAUTH-PUB-01 live information-only evidence — 2026-12-15 IST
+
+Owner-operated Oracle deployment of source `c71e212e4f6e87fa35a6e9f594dc98720f9a1e74`, PR #56. Owner terminal evidence: exact checkout and Google file SHA-256 matched; Nginx syntax, service unit verification, dedicated service start, enablement, local HTTPS allowlist/deny script and private readiness passed. Separate renewal hook passed shell syntax and simulated lineage reload; no actual certificate renewal or reboot of the new service was exercised. Private listeners remained 127.0.0.1:14443 and 127.0.0.1:13001; information Nginx listened on IPv4 443. Owner confirmed SGD 0 and free allowances (2026-12-14 22:14:51 UTC); no independent billing/aggregate usage audit. Host TCP 443 rule persisted; owner reported adding Oracle security-list TCP 443 rule on mudra-public-subnet, with instance networking screenshot confirming subnet and public IP. Initial external connection refused because DuckDNS pointed to 129.225.66.125, not the instance's 129.203.113.22. Owner updated DNS; public resolver readback matched the latter. External Mac curl retrieved the homepage with certificate verification, and seven route probes passed (2026-12-14 22:34:04 UTC): /, /privacy, /terms, /googlef299777272319629.html returned 200; /sign-in, /register, /api/auth/get-session returned 404. Engineering foundation CI for deployment source succeeded ([run](https://github.com/gouthammanigonda/mudra/actions/runs/49405073167)). Public information-only exposure is working based on owner evidence; external full allowlist/deny suite and byte comparison are still pending. Do not restore the stale DNS address as routine rollback; stop/disable the separate information service and remove only its newly added public 443 ingress if necessary. Google ownership and OAuth Branding acceptance/publishing remain unverified. F-01/F-02, WP-0402 and REL-AUTH-01 remain open; no public authentication or API release authorized.
+
+
+### Search Console ownership evidence — 2026-12-15 IST
+
+Owner supplied a screenshot of the Google Search Console welcome email confirming site verification for `https://mudra-goutham.duckdns.org/` (2026-12-14 22:37:02 UTC). URL-prefix ownership is supported by owner-provided evidence; OAuth Branding domain acceptance, brand verification and production publishing are separate and remain unverified. Retain the exact public verification file. No authentication release or identity-gate closure.
+
+
+### Hosted OAuth environment separation and private sign-in — 2026-12-15 IST
+
+Owner confirmed creation of separate Mudra Production Google Cloud project, setup of External audience, public information URLs and non-sensitive identity scopes, and a new hosted web OAuth client (2026-12-14 23:01:05 UTC). Existing Mudra Development project retained. Hosted backend image reported as `mudra-preview:f530104539b1308bac0af7b165b57e9ae350a680`; runtime file `/etc/mudra-preview/runtime.env` identified. Owner supplied successful backend restart/readiness output and existing SSH tunnel readiness, and reported Google sign-in working as expected in a fresh private browser session (2026-12-14 23:19:03 UTC). Credential replacement success marker and effective production client-ID comparison were not supplied, so the exact client used is not independently established; do not infer credential rotation or a production-project callback from readiness alone. No secret values recorded. Google publishing remains Testing by last confirmed status; no public authentication activation. Exact client readback, production eligibility, remaining focused identity/ingress acceptance evidence and distinct release dispositions remain open.
+
+
+### Production OAuth credential switch and private sign-in — 2026-12-15 IST
+
+Owner-operated host evidence resolved the earlier client mismatch: runtime.env matched the entered production client ID but the running container did not; the systemd service used docker start/stop rather than recreating the container. A replacement container was created from the identical image and environment except the two Google credentials, with matching mounts and HostConfig except Docker's equivalent OomKillDisable null-to-false normalization. Owner reported CONTAINER_SWITCH_PASS and PRODUCTION_CREDENTIALS_PASS (2026-12-14 23:32:59 UTC), including readiness after startup retry and comparison of both effective credential values to runtime.env without revealing values. Original container retained stopped for rollback. Owner reported all working after the private browser sign-in instruction (2026-12-14 23:36:23 UTC); this supports hosted production-client Google sign-in, not granular journey or public release evidence. No credential values recorded. Existing public information-only ingress and private auth boundary unchanged by the intended switch; fresh external deny probes and remaining ingress/logging evidence still pending. Production OAuth publishing remains Testing at last observed console state; brand/production eligibility not independently verified. F-01/F-02, WP-0402 and REL-AUTH-01 remain open. Retained credential backup and old container require controlled cleanup after rollback disposition; future container recreation must use reviewed runtime configuration rather than restart alone.
+
+
+### Production OAuth publishing authorization — 2026-12-15 IST
+
+Owner explicitly authorized switching the separate Mudra Production Google OAuth project to production publishing status (2026-12-14 23:40:30 UTC, conversation), following the hosted credential switch and private sign-in evidence at PR #56 checkpoint `67c38d8f54b0f0a0746462d5e18f1c744a23996d`. Authorization is limited to OAuth provider publishing, using only the approved basic identity scopes; Mudra Development remains Testing. Actual console publishing and post-publish Verification Center status await owner-operated action/readback. No Google brand verification completion, public authentication ingress change, or F-01/F-02, WP-0402 or REL-AUTH-01 approval inferred. Retain the existing information-only public listener and private application boundary.
+
+
+### Post-publishing OAuth verification evidence — 2026-12-15 IST
+
+Owner supplied Mudra Production Verification Center screenshot (2026-12-14 23:41:55 UTC) after authorized publishing. Data access verification explicitly not required because no sensitive or restricted scopes requested; branding explicitly not shown to users and separate branding verification available. This supports post-publishing provider state; exact Audience status readback and branding outcome remain outstanding. No sensitive-scope review required on observed configuration. Public application authentication remains private pending F-01/F-02, WP-0402 and REL-AUTH-01 dispositions. No secrets or host changes in this checkpoint.
+
+
+### Google branding verification and publication — 2026-12-15 IST
+
+Owner supplied Mudra Production Branding screenshot (2026-12-14 23:44:54 UTC) showing Google branding verified, with Publish branding available and the verified result expiring in seven days if not published. Owner confirmed publication (2026-12-14 23:45:46 UTC). Brand verification supported by screenshot; publication is owner-reported, not independently read back. Earlier post-publishing Verification Center showed data access verification not required. Hosted production-client private sign-in passed before publishing; unrestricted post-publishing sign-in and exact Audience status not independently exercised/read back. No further provider configuration required on current evidence; retain development separation and public information verification file. Public authentication remains private. Remaining focused AUTH-T20, AUTH-T22, provider runtime deltas and F-01/F-02, WP-0402 and REL-AUTH-01 dispositions remain open. No host changes or new costs authorized by this checkpoint.
+
+### WP-0402 integration and release preparation
+
+Main was verified at `f22d5c4`. PHASE-004 continues under conditional G3. The
+[integrated acceptance and release review](IDENTITY_TEST_MATRIX.md#wp-0402-release-acceptance-reconciliation)
+reconciles PRs #52–56 without changing their source branches. The exact AUTH-T22 regression is
+included in the candidate. Public information and OAuth publishing have separate owner evidence.
+The public listener is information-only pending release approval. The
+[host delta and proposed rollout](../../deploy/preview/RELEASE.md) identify the authorized
+Oracle operator action needed for AUTH-T20 and the remaining F-01/F-02, WP-0402 and REL-AUTH-01
+decisions. WP-0403 work begins after the existing entry requirements are satisfied.
+
+
+### WP-0402 private hosted logging diagnosis — 2026-12-15 IST
+
+Owner-operated Oracle evidence at `2b72aad`: credential readback passed. First AUTH-T20 failed ACCESS_LOG_SAMPLE: worker held deleted rotated log, master held current empty log. Directory root:root 0750 and file mudra-nginx:adm 0640; worker write access failed. Owner changed only directory group to mudra-nginx and signaled master USR1. Worker write access and both process log destinations passed without restart. Second audit failed ACCESS_LOG_SAMPLE with nine rows present. Effective private map groups /api/auth/ under fixed /auth. Corrected private audit expects GET /auth 200 and POST /auth 400, preserving individual endpoint status probes and every other assertion. No deployed route map change. Prior deleted log content cannot be recovered by this procedure; historical logging gap remains. Corrected audit not yet run on host.
+
+Verify one controlled rotation of only /etc/logrotate.d/mudra-preview, then confirm worker write access and matching current log descriptors and run corrected audit. Existing logrotate creates root:adm 0640; Nginx master reopens and assigns ownership to its worker; verify actual behavior. Check effective downstream collectors/retention. Proposed public release must ensure restricted worker traversal of the root-owned log directory after systemd startup/reboot and rotation; LogsDirectory alone does not establish correct permissions. Review and test exact release candidate before approval. No restart, credential changes, gate closure, release or main integration authorized.
+See [host closeout](../../deploy/preview/HOST_CLOSEOUT.md). PR #57 release candidate unchanged; companion verification correction only.
+
+
+### Corrected private AUTH-T20 and controlled rotation — 2026-12-15 IST
+
+Owner-operated Oracle terminal evidence, 2026-12-15 13:41 IST (08:11:52 UTC rotation notice), exact detached companion revision `57469ce34173340b6a5f384b598c4bc6feafd224`: forced rotation of the dedicated private logrotate configuration succeeded; `LOG_ROTATION_ACCESS_PASS` and `AUTH_T20_HOST_PRIVATE_PASS TLS ROUTES METHODS CACHE ORIGIN UPSTREAM_GUARD ACCESS_JOURNAL_CONTAINER` reported. Earlier `PREVIEW_CREDENTIAL_READBACK_PASS ACTIVE_RUNTIME_ENV` at `2b72aad` retained. This establishes the corrected private-host script's route/status, header, anonymous-session, upstream denial and access/journal/container canary checks and one controlled rotation after the directory group correction. No credential change, restart or public ingress change reported. Historical deleted-log gap is not recovered. These are owner-provided terminal results, not independently executed SSH tests. No repeat of these successful checks required. Effective downstream collector coverage/retention, complete effective proxy parity and any missing hosted provider deltas remain to be reconciled; automatic timer scheduling after this change was not independently tested. Public release log-directory permissions must be corrected and tested on the release candidate, not inferred from private repair. F-01/F-02, WP-0402 and REL-AUTH-01 remain separate explicit owner dispositions; no closure, merge or public activation.
+
+### WP-0402 owner acceptance review
+
+PR #57 incorporates the corrected private audit and all three owner-operated Oracle
+verdicts. The release systemd unit now reapplies worker traversal permissions on
+its log directory before Nginx starts. F-01 and F-02 are presented for exact-revision
+owner decision. WP-0402 remains in review and main integration follows approved
+closure. Public collector and application-to-provider delivery evidence are scoped
+in the [REL-AUTH-01 checklist](../../deploy/preview/RELEASE.md#exact-approval-checklist).
+WP-0403 remains gated on WP-0402 closure and its existing entry requirements.

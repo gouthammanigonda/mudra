@@ -4,7 +4,14 @@ import globals from 'globals';
 import { moduleBoundariesRule } from './scripts/module-boundaries.mjs';
 
 export default [
-  { ignores: ['**/dist/**', '**/coverage/**', '**/node_modules/**'] },
+  {
+    ignores: [
+      '**/dist/**',
+      'apps/web/dist-identity-acceptance/**',
+      '**/coverage/**',
+      '**/node_modules/**',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

@@ -127,6 +127,8 @@ jobs:
           pnpm --filter @mudra/server exec tsx tests/integration/google-oauth-feasibility.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/google-claims-feasibility.smoke.ts
           pnpm --filter @mudra/server exec tsx tests/integration/identity-unicode.smoke.ts
+      - name: Build the isolated frontend for identity acceptance
+        run: pnpm --filter @mudra/web build --mode identity-acceptance
       - name: Loopback HTTPS identity acceptance runner smoke
         working-directory: apps/server
         env:
@@ -136,6 +138,8 @@ jobs:
           DB_USER: mudra_test
           DB_PASSWORD: synthetic-test-only
           PORT: 3443
+          MUDRA_TEST_MODE: live
+          MUDRA_TEST_WEB: '1'
           MUDRA_TEST_GOOGLE_ID: synthetic-client.apps.googleusercontent.com
           MUDRA_TEST_GOOGLE_SECRET: synthetic-secret
           MUDRA_TEST_RESEND_KEY: synthetic-key
@@ -152,12 +156,20 @@ jobs:
           origin=https://127.0.0.1:3443
           curl --silent --fail --cacert "$MUDRA_TEST_TLS_CERT" --retry 10 \
             --retry-connrefused --retry-delay 1 "$origin/api/v1/health/ready"
+          curl --silent --fail --cacert "$MUDRA_TEST_TLS_CERT" -D "$fixture/web-headers" \
+            "$origin/sign-in" -o "$fixture/sign-in.html"
+          grep -F '<div id="root"></div>' "$fixture/sign-in.html"
+          grep -Eiq '^cache-control: no-store' "$fixture/web-headers"
+          test "$(curl --silent --cacert "$MUDRA_TEST_TLS_CERT" --output /dev/null --write-out '%{http_code}' \
+            -H 'Host: foreign.example.invalid' "$origin/sign-in")" = 421
           curl --silent --fail --cacert "$MUDRA_TEST_TLS_CERT" --dump-header "$fixture/headers" \
             --output "$fixture/start.json" -H "Origin: $origin" -H 'X-Mudra-CSRF: bootstrap' \
             -H 'Content-Type: application/json' -d '{}' "$origin/api/auth/google/start"
           grep -Eiq '^set-cookie: __Secure-better-auth.state=.*; Secure' "$fixture/headers"
           kill "$runner"
           wait "$runner"
+      - name: Install pinned Chromium for identity browser acceptance
+        run: pnpm --filter @mudra/web exec playwright install --with-deps chromium
       - name: Credential-free local identity smoke
         working-directory: apps/server
         env:
@@ -181,7 +193,7 @@ jobs:
           origin=https://127.0.0.1:3443
           curl --silent --fail --cacert "$MUDRA_TEST_TLS_CERT" --retry 10 \
             --retry-connrefused --retry-delay 1 "$origin/api/v1/health/ready"
-          curl --silent --fail --cacert "$MUDRA_TEST_TLS_CERT" "$origin/" > "$fixture/web.html"
+          curl --silent --fail --cacert "$MUDRA_TEST_TLS_CERT" "$origin/sign-in" > "$fixture/web.html"
           grep -q '<html' "$fixture/web.html"
           curl --silent --fail --cacert "$MUDRA_TEST_TLS_CERT" \
             -H 'X-Mudra-CSRF: bootstrap' "$origin/api/auth/get-session" > "$fixture/session.json"
@@ -207,10 +219,9 @@ jobs:
             -H 'Origin: https://example.invalid' -H 'X-Mudra-CSRF: bootstrap' \
             -H 'Content-Type: application/json' -d '{}' "$origin/api/auth/sign-in/email")
           test "$code" = 403
+          node ../web/tests/identity-acceptance.mjs
           kill "$runner"
           wait "$runner"
-      - name: Install pinned Chromium for identity browser acceptance
-        run: pnpm --filter @mudra/web exec playwright install --with-deps chromium
       - name: Isolated HTTPS browser identity acceptance
         env:
           DB_HOST: 127.0.0.1

@@ -127,3 +127,29 @@ Post-reboot checkpoint update: owner reported 380 MiB available RAM, zero swap o
 <a id="managed-staging-migration-evidence"></a>
 ### Managed staging migration evidence — 2026-12-12 IST
 Owner-provided local terminal results through the SSH tunnel: runtime CLI and shared mysql2/Kysely connection passed, migrator CLI TLS cipher TLS_AES_128_GCM_SHA256 and shared worker connectivity passed. Runtime grants limited to data operations; unauthorized CREATE rejected with 1142, empty staging confirmed before migration. CLI incorrect hostname and unrelated CA rejected with 2026. Existing migration entrypoint applied 6; second execution applied 0; runtime inventory matched all six identity tables plus two Kysely metadata tables. No application code or dependency changes. See [status](../04-planning/PROJECT_STATUS.md#wp-0402-managed-staging-migration-evidence--2026-12-12-ist). DB-TLS-04–06 not fully accepted: full schema equality, hosted driver-specific rejection/mandatory encryption evidence, direct compute DNS/TLS, managed identity/transaction regression remain. Do not duplicate established platform CLI tests; use isolated automated acceptance for remaining integration checks and never send real credentials in plaintext. No relaxation of security or acceptance criteria. Next prepare prebuilt private staging deployment and reviewed isolated identity composition, then measure resource usage and proxy/log behavior. No on-host build, public release, paid service, or WP-0403 transition authorized.
+
+<a id="cost-01"></a>
+## COST-01 v0.1 — approved conditional existing-tenancy amendment (2026-12-15 IST)
+
+DEP-01 and ADR-094 retain the owner-approved INR 0 recurring target and prohibition on paid
+provisioning or consumption. The G3-02 non-upgraded Oracle account direction is the approved
+baseline. The actual account is PAYG as of 2026-12-09, per the owner-supplied subscription
+screen. That screen supersedes the earlier Free Trial banner interpretation. The owner supplied
+Cost Analysis showing SGD 0.00 through December 14 UTC and a console Always Free label for
+the DB. The new ARM instance, aggregate storage and backups, home-region allowance, and cost
+after delayed usage posts still need readback. The owner confirmed setting a monthly SGD 1
+actual-spend alert. Its scope and delivery are unverified. OCI treats budgets as soft limits,
+with periodic evaluation.
+
+**Owner-approved decision.** Continue using only the existing eligible resources on PAYG after
+explicitly accepting the tenancy difference and verifying aggregate usage fits free allowances.
+Keep the budget notification as a detection measure, review actual service usage after billing
+latency, and hold public exposure for unverified eligibility or any cost. If that risk is
+unacceptable, retain the non-upgraded baseline and hold exposure. Either outcome retains the
+INR 0 target and requires a separate owner decision before any paid use. The earlier alert confirmation alone did not constitute approval.
+
+Owner explicitly approved finalization of the homepage, privacy policy and terms, COST-01, and publication of the information-only pages on 2026-12-15 IST (2026-12-14 21:52:20 UTC, conversation), against PR #56 review head `806226704a64853792a968ea67ec339fa9b9ff48`. COST-01 Option: retain existing PAYG only within verified free allowances. This explicitly supersedes the non-upgraded-account restriction in G3-02 for the existing tenancy only. No paid use, new paid provisioning, or waiver of usage/eligibility verification is authorized.
+
+[Billing and budget evidence](https://github.com/gouthammanigonda/mudra/blob/c6c4636be6830999f22fa499667a5fa52008695a/docs/04-planning/WP_0402_ACCEPTANCE.md#oci-billing-correction--2026-12-15-ist) ·
+[OCI Always Free resources](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) ·
+[OCI budget behavior](https://docs.oracle.com/en-us/iaas/Content/Billing/Concepts/budgetsoverview.htm)

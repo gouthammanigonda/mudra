@@ -11,10 +11,13 @@ export default defineConfig({
     screenshot: 'off',
     video: 'off',
   },
-  webServer: {
-    command: 'pnpm --filter @mudra/server exec tsx tests/integration/identity-browser-fixture.ts',
-    url: 'https://127.0.0.1:3443/fixture/ready',
-    ignoreHTTPSErrors: true,
-    reuseExistingServer: false,
-  },
+  ...(process.env.MUDRA_TEST_HOSTED_PROXY !== '1' && {
+    webServer: {
+      command:
+        'pnpm --filter @mudra/server exec node --import tsx tests/integration/identity-browser-fixture.ts',
+      url: 'https://127.0.0.1:3443/fixture/ready',
+      ignoreHTTPSErrors: true,
+      reuseExistingServer: false,
+    },
+  }),
 });

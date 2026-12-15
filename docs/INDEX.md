@@ -2,6 +2,8 @@
 
 > **Canonical visual references (owner direction, 2026-12-01 IST):** [Design system HTML](../design-reference/design-system.html) · [All 26 screens — revision 02](../design-reference/index.html). These two Git-tracked HTML files are the sole current visual source of truth. Approved requirements, business rules, permissions and screen/flow specifications still govern behavior; prototypes do not override them. Historical design-tool artifacts and source-archive copies are not alternative authorities.
 
+[WP-0402 final acceptance report and private owner runbook](04-planning/WP_0402_ACCEPTANCE.md)
+
 | ID | Document | Status |
 |---|---|---|
 | DOC-001 | [Project Constitution](00-governance/PROJECT_CONSTITUTION.md) | Approved |
@@ -30,7 +32,7 @@
 | DOC-024 | [Threat model and operation security matrix](03-architecture/security/THREAT_MODEL.md) | Approved v0.1 — Batch 04 |
 | DOC-025 | [Consolidated security reconciliation](03-architecture/security/SECURITY_CONSOLIDATION.md) | Accepted v0.1 — delegated direction |
 | DOC-026 | [Testing strategy](03-architecture/TEST_STRATEGY.md) | Accepted direction — delegated |
-| DOC-027 | [Zero-cost deployment strategy](03-architecture/DEPLOYMENT_STRATEGY.md) | v0.2 G3-02 owner-approved conditional direction |
+| DOC-027 | [Zero-cost deployment strategy](03-architecture/DEPLOYMENT_STRATEGY.md) | v0.2 G3-02 owner-approved conditional direction. COST-01 v0.1 proposed. |
 | DOC-028 | [G3 readiness register](03-architecture/ARCHITECTURE_READINESS.md) | v0.4 G3 conditionally approved |
 | ADR-094–098 | [Deployment decisions](03-architecture/decisions/ADR-094-098-deployment.md) | Budget approved; conditional direction |
 | ADR-089–093 | [Security reconciliation decisions](03-architecture/decisions/ADR-089-093-security-reconciliation.md) | Accepted — delegated |
@@ -97,3 +99,13 @@ Owner approval — 2026-12-10 IST (2026-12-09 20:10:14 UTC). The product owner e
 [WP-0402 hosted TLS integration and execution checklist](03-architecture/DEPLOYMENT_STRATEGY.md#hosted-tls-execution) — PR #49 integrated; synthetic MySQL verification passed, hosted compatibility and acceptance pending.
 
 [Approved F02-GOOGLE-RATE-01 v0.1 Option A](04-planning/PROJECT_STATUS.md#f02-google-rate-01-v01--owner-approval) — 2026-12-13 IST; PR #51 implementation candidate, regression pending.
+
+[Integrated WP-0402 acceptance and traceability](04-planning/IDENTITY_TEST_MATRIX.md#integrated-wp-0402-acceptance) · [Private Oracle candidate runbook](../deploy/staging/HOSTED_IDENTITY.md#integrated-react-and-api-candidate-on-oracle).
+
+[OAUTH-PUB-01 information-stage review](../deploy/information/README.md#exact-revision-checklist) · [F-01/F-02 and WP-0402 evidence reconciliation](04-planning/IDENTITY_TEST_MATRIX.md#information-stage-acceptance-reconciliation) · [COST-01 approved conditional amendment](03-architecture/DEPLOYMENT_STRATEGY.md#cost-01)
+
+Owner approved OAUTH-PUB-01 finalization and conditional information-only exposure, and COST-01 v0.1 on 2026-12-15 IST against `806226704a64853792a968ea67ec339fa9b9ff48`. [Approval and remaining prerequisites](04-planning/PROJECT_STATUS.md#oauth-pub-01-and-cost-01-owner-approval--2026-12-15-ist). The later checkpoints record live information pages and Google verification and publication. Public authentication and WP-0402 acceptance remain under separate review.
+
+[Information-page content and Google verification file checkpoint](04-planning/PROJECT_STATUS.md#information-content-and-google-file-checkpoint--2026-12-15-ist) — owner-confirmed manual deletion contact; self-service account deletion deferred for future scope review.
+
+[WP-0402 integrated acceptance evidence](04-planning/IDENTITY_TEST_MATRIX.md#wp-0402-release-acceptance-reconciliation) · [REL-AUTH-01 review and hosted AUTH-T20 delta](../deploy/preview/RELEASE.md)
