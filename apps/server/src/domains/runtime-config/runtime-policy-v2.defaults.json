@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 2,
+  "defaults": {
+    "maxPdfBytesPerRequest": 25000000,
+    "maxPdfFilesPerRequest": 10,
+    "maxPdfPagesPerRequest": 50,
+    "maxRecipientsPerRequest": 10,
+    "maxUploadedMarkBytes": 2000000,
+    "inactiveDraftRetentionDays": 30,
+    "completedRetentionDays": 90,
+    "cancelledRetentionDays": 90,
+    "expiredRetentionDays": 90,
+    "failedRetentionDays": 90
+  },
+  "hardCeilings": {
+    "maxPdfBytesPerRequest": 25000000,
+    "maxPdfFilesPerRequest": 10,
+    "maxPdfPagesPerRequest": 50,
+    "maxRecipientsPerRequest": 10,
+    "maxUploadedMarkBytes": 2000000,
+    "inactiveDraftRetentionDays": 30,
+    "completedRetentionDays": 90,
+    "cancelledRetentionDays": 90,
+    "expiredRetentionDays": 90,
+    "failedRetentionDays": 90
+  }
+}

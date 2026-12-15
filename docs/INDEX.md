@@ -143,3 +143,9 @@ Owner explicitly approved UPLOAD-SCHEMA v0.2 UP-S01–06 at `4661a1ae401b31749b1
 ### Proposed DOC-029 v0.2 retention configuration
 
 [RET-01–06 exact contract proposal](03-architecture/RUNTIME_CONFIGURATION.md#retention-configuration-amendment--doc-029-v02-proposed-scope-approved) — owner-approved scope, unchanged durations, prospective pinning; technical revision pending approval. DOC-029 v0.1 remains the approved executable configuration baseline. See [status](04-planning/PROJECT_STATUS.md#wp-0403-retention-configuration-amendment--2026-12-16-ist).
+
+### Approved DOC-029 v0.2 RET-01–06
+
+Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b12d74273368b61277c5d066` (PR #100), 2026-12-16 IST (2026-12-15 21:18:57 UTC, conversation). Implementation and verification authorized within owning work packages and existing release gates. No change to effective defaults or numeric policy; no production migration, public activation or gate waiver.
+
+[Exact approved revision](https://github.com/gouthammanigonda/mudra/blob/b1e7b22bcaf2a663b12d74273368b61277c5d066/docs/03-architecture/RUNTIME_CONFIGURATION.md#retention-configuration-amendment--doc-029-v02-proposed-scope-approved) · [implementation status](04-planning/PROJECT_STATUS.md#wp-0403-ret-0106-exact-approval-and-staged-implementation).

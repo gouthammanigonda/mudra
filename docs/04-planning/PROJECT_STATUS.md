@@ -1346,3 +1346,9 @@ Pinned [preflight 49636205431](https://github.com/gouthammanigonda/mudra/actions
 ### WP-0403 retention configuration amendment — 2026-12-16 IST
 
 Owner approved scope (2026-12-15 21:00:58 UTC): five independent retention keys, unchanged 30/90 defaults, prospective application, existing configuration security/revision/audit and affected documentation/schema/migration/API/cleanup tests. [Exact DOC-029 v0.2 RET-01–06 proposal](../03-architecture/RUNTIME_CONFIGURATION.md#retention-configuration-amendment--doc-029-v02-proposed-scope-approved) is pending technical review. Preserve approved DEL v0.2, UPLOAD-SCHEMA v0.2, REQ-020, protected develop integration and existing gates. No numeric change, implementation, migration or live activation. Configuration/pinning foundation in WP-0403; terminal transitions and cleanup in their owning packages. No new graph node; existing traceability to REQ-020/CON-07 retained pending approved contract reconciliation.
+
+### WP-0403 RET-01–06 exact approval and staged implementation
+
+Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b12d74273368b61277c5d066` (PR #100), 2026-12-16 IST (2026-12-15 21:18:57 UTC, conversation). Implementation and verification authorized within owning work packages and existing release gates. No change to effective defaults or numeric policy; no production migration, public activation or gate waiver.
+
+Batch 01: isolated v2 configuration shape and retention deadline primitives with tests. No migration/provider registration or route activation. Next: integrate service/repository/history and OpenAPI, coordinated migration and document pins; retain DEL-P03/UP-S05, DEL-DOCUMENT, CFG-T05, F-03, MICRO-07 and ledger requirements. Actual test outcomes pending.

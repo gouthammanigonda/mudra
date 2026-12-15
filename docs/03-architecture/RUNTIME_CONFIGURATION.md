@@ -1,6 +1,6 @@
 # Mudra runtime configuration foundation
 
-DOC-029 v0.1 · **Owner-approved for isolated implementation** · 2026-12-11 IST
+DOC-029 v0.2 · **Owner-approved retention amendment; staged implementation** (v0.1 baseline retained) · 2026-12-11 IST
 
 Baseline main `f74d4bfe9fdacbedb538d757389d1bddda12951a` · PHASE-004 · Conditional G3 · Backend WP-0402
 
@@ -259,7 +259,7 @@ Owner explicitly approved UPLOAD-SCHEMA v0.2 UP-S01–06 at `4661a1ae401b31749b1
 
 ## Retention configuration amendment — DOC-029 v0.2 (PROPOSED, scope approved)
 
-Owner approved the five-property retention configuration scope, unchanged defaults, prospective application (Option B), reuse of the existing authorization/revision/validation/audit mechanisms and affected documentation/schema/migration/API/test work on 2026-12-16 IST (2026-12-15 21:00:58 UTC, conversation). This exact technical contract RET-01–06 is proposed for review; the scope approval is not approval of these newly specified schema/wire details. Baseline stable main `587d13dea23bfde7455df5d65ad7f30d18dd05f2`, integration develop `ed7b6c9f091b96f1d41c09ac7ddd7688e1bf5f19` (PR #98). Preserve DOC-008 REQ-020, DOC-018 CON-01/02/03/07, DEL v0.2 and UPLOAD-SCHEMA v0.2. No numeric change, public activation, new dependency or gate waiver.
+Owner approved the five-property retention configuration scope, unchanged defaults, prospective application (Option B), reuse of the existing authorization/revision/validation/audit mechanisms and affected documentation/schema/migration/API/test work on 2026-12-16 IST (2026-12-15 21:00:58 UTC, conversation). The exact technical contract was subsequently approved; see approval record below. Baseline stable main `587d13dea23bfde7455df5d65ad7f30d18dd05f2`, integration develop `ed7b6c9f091b96f1d41c09ac7ddd7688e1bf5f19` (PR #98). Preserve DOC-008 REQ-020, DOC-018 CON-01/02/03/07, DEL v0.2 and UPLOAD-SCHEMA v0.2. No numeric change, public activation, new dependency or gate waiver.
 
 ### RET-01 — Typed policy
 
@@ -311,4 +311,10 @@ Preserve GET /api/v1/config/limits response exactly as the five-key advisory quo
 
 Extend CFG-T01–06: ten-key schema/default/ceiling parity, v1 quota and API compatibility, invalid key/type/range/policy rejection, migration fresh/upgrade/repeat and existing identity preserved, revision/actor/UTC audit, v1/v2 history pagination/pruning, failed transaction/partial DDL/overflow repair, old reader/provider failure, operator denial and shared password/rate controls. Two independent connections test update/admission both orderings and no deadlock with existing identity/deletion/domain lock protocol. Verify first draft creation, duplicate, meaningful/no-op saves, UTC millisecond boundary and DST independence; all four terminal states with independent synthetic durations; update after pin does not affect deadline; expiry-worker delay and failure retry preservation; completion recovery before deadline vs purge wins at boundary; archive/restore/owner detachment invariant; legacy deadline backfill and invalid/fenced rows; stale worker, shared object references and ledger/restore checks. Use synthetic injected policies only for non-default values; real MySQL and full engineering/OpenAPI/graph checks. No new cleanup worker scope beyond owning WP-0403/0406/0408 tasks. Configuration foundation and additive draft pin schema first; transition/cleanup consumers land in their owning packages before applicable public document release. DEL-DOCUMENT, F-03, CFG-T05, MICRO-07, independent ledger verification, deployment authorization and all existing gates remain binding.
 
-Scope approved; exact RET-01–06 review pending. Alternatives rejected in proposal: retroactive live retention recomputation (can unexpectedly erase retained evidence), one shared terminal value (prevents independent policy), revision-only references (history pruned), new separate public config service (unnecessary). No executable edits, tests or deployment performed in this contract revision.
+Scope and exact RET-01–06 approved; implementation staged. Alternatives rejected in proposal: retroactive live retention recomputation (can unexpectedly erase retained evidence), one shared terminal value (prevents independent policy), revision-only references (history pruned), new separate public config service (unnecessary). No executable edits, tests or deployment performed in this contract revision.
+
+### Exact owner approval and implementation batch 01
+
+Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b12d74273368b61277c5d066` (PR #100), 2026-12-16 IST (2026-12-15 21:18:57 UTC, conversation). Implementation and verification authorized within owning work packages and existing release gates. No change to effective defaults or numeric policy; no production migration, public activation or gate waiver.
+
+The first isolated batch adds a separate version-2 defaults/ceilings document, strict ten-key policy decoder, explicit five-key quota projection, immutable pin and deadline functions and unit fixtures. Existing v1 defaults, historical migrations, live readers, route composition and rehearsal migration keys remain unchanged until compatible service/repository/migration integration. No actual migration, cleanup execution or runtime acceptance claimed. CI and later integration pending.
