@@ -29,7 +29,17 @@ function visiblePng(canvas: HTMLCanvasElement): string | null {
   cropped.height = bottom - top + 1;
   const target = cropped.getContext('2d');
   if (!target) return null;
-  target.drawImage(canvas, left, top, cropped.width, cropped.height, 0, 0, cropped.width, cropped.height);
+  target.drawImage(
+    canvas,
+    left,
+    top,
+    cropped.width,
+    cropped.height,
+    0,
+    0,
+    cropped.width,
+    cropped.height,
+  );
   const image = cropped.toDataURL('image/png');
   cropped.width = 0;
   cropped.height = 0;
@@ -56,7 +66,9 @@ export function LocalDrawingPad({ ink, initialImage, onImage, onDrawing }: Props
   useEffect(() => {
     const element = canvas.current;
     if (!element) return;
-    element.width = Math.max(1, Math.min(480, Math.floor(element.getBoundingClientRect().width)));
+    // Modal opening may briefly report a transformed or zero-sized rectangle.
+    // clientWidth measures the layout width used for canvas coordinates.
+    element.width = Math.max(1, Math.min(480, element.clientWidth || 480));
     element.height = 150;
     const pad = new SignaturePad(element, { penColor: '#202020', minWidth: 0.8, maxWidth: 2.5 });
     instance.current = pad;
@@ -70,14 +82,18 @@ export function LocalDrawingPad({ ink, initialImage, onImage, onDrawing }: Props
     function end() {
       drawing = false;
       if (disposed || !element) return;
-      callbacks.current.onImage(visiblePng(element));
-      callbacks.current.onDrawing(false);
+      try {
+        callbacks.current.onImage(visiblePng(element));
+      } finally {
+        callbacks.current.onDrawing(false);
+      }
     }
     pad.addEventListener('beginStroke', begin);
     pad.addEventListener('endStroke', end);
     const observer = new ResizeObserver(() => {
       if (disposed || drawing || restoring || !element) return;
-      const width = Math.max(1, Math.min(480, Math.floor(element.getBoundingClientRect().width)));
+      const width = Math.min(480, element.clientWidth);
+      if (width < 1) return;
       if (width === element.width) return;
       const copy = document.createElement('canvas');
       copy.width = element.width;
@@ -133,7 +149,16 @@ export function LocalDrawingPad({ ink, initialImage, onImage, onDrawing }: Props
     <canvas
       ref={canvas}
       aria-label="Draw your mark"
-      style={{ display: 'block', width: '100%', maxWidth: 480, height: 150, background: '#fff', outline: '1px solid var(--control-border)' }}
+      style={{
+        display: 'block',
+        width: '100%',
+        minWidth: 0,
+        touchAction: 'none',
+        maxWidth: 480,
+        height: 150,
+        background: '#fff',
+        outline: '1px solid var(--control-border)',
+      }}
     />
   );
 }

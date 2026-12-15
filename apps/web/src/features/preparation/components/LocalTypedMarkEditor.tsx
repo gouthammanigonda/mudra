@@ -13,7 +13,19 @@ import { LocalDrawingPad, inkColor } from './LocalDrawingPad';
 
 export function TypedMarkPreview({ mark }: { mark: LocalMark }) {
   if (mark.method === 'draw') {
-    return <img src={mark.image} alt={'Drawn ' + mark.kind} style={{ display: 'block', maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', background: '#fff' }} />;
+    return (
+      <img
+        src={mark.image}
+        alt={'Drawn ' + mark.kind}
+        style={{
+          display: 'block',
+          maxWidth: '100%',
+          maxHeight: '100%',
+          objectFit: 'contain',
+          background: '#fff',
+        }}
+      />
+    );
   }
   return (
     <span
@@ -42,15 +54,22 @@ type Props = {
 export function LocalTypedMarkEditor({ kind, applied, reusable, onApply, onCancel }: Props) {
   const [mode, setMode] = useState<MarkMode>(applied?.method ?? 'type');
   const [text, setText] = useState(applied?.method === 'type' ? applied.text : '');
-  const [style, setStyle] = useState<MarkStyle>(applied?.method === 'type' ? applied.style : 'Allura');
+  const [style, setStyle] = useState<MarkStyle>(
+    applied?.method === 'type' ? applied.style : 'Allura',
+  );
   const [ink, setInk] = useState<MarkInk>(applied?.ink ?? 'black');
-  const [image, setImage] = useState<string | null>(applied?.method === 'draw' ? applied.image : null);
+  const [image, setImage] = useState<string | null>(
+    applied?.method === 'draw' ? applied.image : null,
+  );
   const [drawing, setDrawing] = useState(false);
   const [padKey, setPadKey] = useState(0);
   const typed: LocalTypedMark = { method: 'type', kind, text, style, ink };
   const mark: LocalMark | null =
-    mode === 'type' && text.trim() ? typed :
-      mode === 'draw' && image ? { method: 'draw', kind, ink, image } : null;
+    mode === 'type' && text.trim()
+      ? typed
+      : mode === 'draw' && image
+        ? { method: 'draw', kind, ink, image }
+        : null;
   const canApply = Boolean(mark) && !drawing;
   return (
     <MarkCreation
@@ -59,14 +78,25 @@ export function LocalTypedMarkEditor({ kind, applied, reusable, onApply, onCance
       text={text}
       style={style}
       ink={ink}
-      drawSurface={<LocalDrawingPad key={padKey} ink={ink} initialImage={image} onImage={setImage} onDrawing={setDrawing} />}
+      drawSurface={
+        <LocalDrawingPad
+          key={padKey}
+          ink={ink}
+          initialImage={image}
+          onImage={setImage}
+          onDrawing={setDrawing}
+        />
+      }
       preview={mark ? <TypedMarkPreview mark={mark} /> : <span>No mark</span>}
       savedPreview={reusable ? <TypedMarkPreview mark={reusable} /> : undefined}
       {...(mode === 'upload'
         ? { error: 'Image upload is not available in this preview yet.' }
         : {})}
       canApply={canApply}
-      onModeChange={(next) => { setDrawing(false); setMode(next); }}
+      onModeChange={(next) => {
+        setDrawing(false);
+        setMode(next);
+      }}
       onTextChange={setText}
       onStyleChange={setStyle}
       onInkChange={setInk}

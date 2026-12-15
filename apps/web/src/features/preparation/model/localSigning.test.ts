@@ -71,7 +71,15 @@ test('only an explicitly represented typed mark completes its own field kind', (
 
 test('malformed draw payloads never satisfy required marks', () => {
   const entry = signingEntries(draft, 'owner').find((row) => row.field.id === 'sign')!;
-  for (const image of ['https://example.invalid/mark.png', 'data:image/svg+xml;base64,AAAA', 'data:image/png;base64,AAAA']) {
-    expect(entryState(entry, { sign: JSON.stringify({ method: 'draw', kind: 'signature', ink: 'black', image }) })).toBe('invalid');
+  for (const image of [
+    'https://example.invalid/mark.png',
+    'data:image/svg+xml;base64,AAAA',
+    'data:image/png;base64,AAAA',
+  ]) {
+    expect(
+      entryState(entry, {
+        sign: JSON.stringify({ method: 'draw', kind: 'signature', ink: 'black', image }),
+      }),
+    ).toBe('invalid');
   }
 });

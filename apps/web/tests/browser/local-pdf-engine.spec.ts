@@ -773,12 +773,24 @@ test('drawn marks require visible strokes and survive cancelled clearing', async
   await dialog.getByRole('radio', { name: 'Blue' }).check();
   const canvas = dialog.locator('canvas[aria-label="Draw your mark"]');
   await expect(canvas).toBeVisible();
+  // Radio selection can scroll the modal; ensure the actual drawing target is reachable.
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(canvas).toBeInViewport({ ratio: 0.95 });
+  await expect.poll(() => canvas.evaluate((element: HTMLCanvasElement) => {
+    const rect = element.getBoundingClientRect();
+    return element.width > 100 && Math.abs(rect.width - element.width) < 2 &&
+      document.elementFromPoint(rect.left + 20, rect.top + 40) === element;
+  })).toBe(true);
   const bounds = (await canvas.boundingBox())!;
   await page.mouse.move(bounds.x + 20, bounds.y + 40);
   await page.mouse.down();
   await page.mouse.move(bounds.x + 65, bounds.y + 75, { steps: 10 });
   await page.mouse.move(bounds.x + 100, bounds.y + 25, { steps: 10 });
   await page.mouse.up();
+  await expect.poll(() => canvas.evaluate((element: HTMLCanvasElement) => {
+    const pixels = element.getContext('2d')!.getImageData(0, 0, element.width, element.height).data;
+    return pixels.some((value, index) => index % 4 === 3 && value > 0);
+  })).toBe(true);
   await expect(apply).toBeEnabled();
   const preview = dialog.getByRole('img', { name: 'Drawn signature' });
   await expect(preview).toBeVisible();

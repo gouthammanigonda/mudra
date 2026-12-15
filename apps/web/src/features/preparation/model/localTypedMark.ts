@@ -58,8 +58,11 @@ export function readLocalMark(value: string, kind: MarkKind): LocalMark | null {
       typeof mark.image !== 'string' ||
       mark.image.length > 400_000 ||
       !/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(mark.image)
-    ) return null;
-    const header = atob(mark.image.slice('data:image/png;base64,'.length, 'data:image/png;base64,'.length + 32));
+    )
+      return null;
+    const header = atob(
+      mark.image.slice('data:image/png;base64,'.length, 'data:image/png;base64,'.length + 32),
+    );
     if (header.slice(0, 8) !== '\x89PNG\r\n\x1a\n' || header.slice(12, 16) !== 'IHDR') return null;
     const dimension = (offset: number) =>
       header.charCodeAt(offset) * 16777216 +
