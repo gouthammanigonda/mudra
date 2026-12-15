@@ -88,6 +88,10 @@ Owner explicitly approved DOC-029 v0.1 CFG-R01–05 and CR-003 v0.1 Option A on 
       {
         "to": "DOC-027",
         "type": "relates_to"
+      },
+      {
+        "to": "WP-0601",
+        "type": "relates_to"
       }
     ]
   },
@@ -105,6 +109,10 @@ Owner explicitly approved DOC-029 v0.1 CFG-R01–05 and CR-003 v0.1 Option A on 
   }
 ]
 -->
+
+### ADR-097/098 implementation checkpoint — protected deployment
+
+The [DEP-AUTO checkpoint](../DEPLOYMENT_STRATEGY.md#cd-0310-protected-deployment-checkpoint) records the protected readback and isolated signed transfer and rollback rehearsal under the approved KEY-01–04 trust policy. Production enrollment, verified remote execution, current cost evidence and exact live release authorization remain separate. Existing backup and rollback compatibility requirements still apply.
 
 ### ADR-095/097/098 supplement — approved DB-TLS-01–06 (2026-12-11 IST)
 [DOC-027 staging integration supplement v0.1](../DEPLOYMENT_STRATEGY.md#db-tls-batch), owner approval at checkpoint 2f06cdb. Verified private TLS, separate accounts, managed-version compatibility candidate, bounded resource/log/recovery preparation. No public release approval, security waiver, baseline upgrade or work-package transition.

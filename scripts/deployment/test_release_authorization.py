@@ -10,7 +10,7 @@ from types import SimpleNamespace
 from authorization_consumption import verify_and_consume_fixture
 from owner_trust import fingerprint, validate_anchor
 from provenance import REPO
-from release_authorization import NAMESPACE, TARGET, verify_authorization, verify_record
+from release_authorization import NAMESPACE, TARGET, prepare_signing_request, verify_authorization, verify_record
 
 
 class ReleaseAuthorizationTests(unittest.TestCase):
@@ -90,6 +90,29 @@ class ReleaseAuthorizationTests(unittest.TestCase):
     def test_revoked_anchor_cannot_verify_release(self):
         with self.assertRaisesRegex(ValueError, "OWNER_SIGNER_NOT_ENROLLED"):
             validate_anchor(None, None)
+
+    def test_unsigned_request_binds_actual_evidence_and_can_be_verified_after_fixture_signature(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            manifest = self.manifest | {"version": 1, "platform": "linux/arm64", "prHead": "1" * 40,
+                                        "archiveImageId": "sha256:" + "3" * 64}
+            encoded = json.dumps(manifest).encode()
+            (root / "manifest").write_bytes(encoded)
+            (root / "host").write_bytes(self.host)
+            (root / "cost").write_bytes(self.cost)
+            args = SimpleNamespace(manifest=str(root / "manifest"), host_evidence=str(root / "host"),
+                                   cost_evidence=str(root / "cost"), artifact_id="456",
+                                   release_id=self.record["releaseId"], approved_at=self.record["approvedAt"],
+                                   expires_at=self.record["expiresAt"])
+            digest = hashlib.sha256(encoded).hexdigest()
+            prep = self.prep | {"manifestSha256": digest}
+            request = prepare_signing_request(args, prep, self.now)
+            self.assertEqual(request, self.record | {"manifestSha256": digest})
+            raw = json.dumps(request, sort_keys=True, indent=2).encode() + b"\n"
+            self.assertFalse(self.verify(raw=raw, manifest=manifest, manifest_hash=digest,
+                                         preparation=prep)["activationAllowed"])
+            with self.assertRaisesRegex(ValueError, "AUTHORIZATION_BINDING"):
+                prepare_signing_request(args, self.prep, self.now)
 
     def test_tampered_bytes_refused_even_if_same_json(self):
         raw = json.dumps(self.record).encode()
