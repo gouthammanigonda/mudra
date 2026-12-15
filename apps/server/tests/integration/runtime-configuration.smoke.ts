@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
+import { once } from 'node:events';
+import { request as httpRequest } from 'node:http';
 import { setTimeout as delay } from 'node:timers/promises';
 import { Kysely, MysqlDialect, sql } from 'kysely';
 import { createPool } from 'mysql2';
 import { loadConfig } from '../../src/app/config.js';
+import { createApp } from '../../src/app/createApp.js';
 import { createRuntimeConfigPrototype } from '../../src/app/runtime-config-prototype.js';
 import { createAccountCsrf } from '../../src/domains/identity/account-csrf.js';
 import { createConfigurationOperator } from '../../src/domains/identity/configuration-operator.js';
@@ -11,6 +14,7 @@ import { createIdentity } from '../../src/domains/identity/identity.js';
 import { createPasswordChangeAdmission } from '../../src/domains/identity/password-change-admission.js';
 import { createRateLimiter } from '../../src/domains/identity/rate-limit.js';
 import { seedLimits } from '../../src/domains/runtime-config/limits.js';
+import { createRuntimeConfigReadRouter } from '../../src/domains/runtime-config/read-router.js';
 import { migrateDatabase } from '../../src/infrastructure/database/migrations.js';
 import { runtimeConfigMigrations } from '../../src/infrastructure/database/runtime-config-migrations.js';
 
@@ -139,6 +143,69 @@ try {
   };
 
   const initial = { revision: '1', limits: seedLimits };
+  // Exercise the actual HTTP adapter with real synthetic sessions and the default policy.
+  const http = createApp(
+    async () => {},
+    undefined,
+    createRuntimeConfigReadRouter(origin, lockedPolicy.handle),
+  ).listen(0, '127.0.0.1');
+  await once(http, 'listening');
+  try {
+    const address = http.address();
+    assert.ok(address && typeof address !== 'string');
+    const base = 'http://127.0.0.1:' + address.port;
+    const sessionClock = async () =>
+      (await sql`SELECT updatedAt FROM session WHERE id = ${regular.session.sessionId}`.execute(db))
+        .rows;
+    const before = await sessionClock();
+    const response = await fetch(base + advisory, { headers: { cookie: regular.cookie } });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('cache-control'), 'private, no-store');
+    assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+    assert.deepEqual(response.headers.getSetCookie(), []);
+    assert.deepEqual(await response.json(), { data: initial });
+    assert.deepEqual(await sessionClock(), before);
+    await denied(await fetch(base + advisory), 401, 'AUTHENTICATION_REQUIRED');
+    await denied(
+      await fetch(base + advisory, { headers: { cookie: unverified.cookie } }),
+      403,
+      'VERIFICATION_REQUIRED',
+    );
+    await denied(
+      await fetch(base + advisory, {
+        headers: { cookie: regular.cookie, origin: 'https://other.example.invalid' },
+      }),
+      403,
+      'INVALID_ORIGIN',
+    );
+    await denied(await fetch(base + advisory + '?unexpected=1'), 400, 'INVALID_REQUEST');
+    const wrongMethod = await fetch(base + advisory, { method: 'PATCH' });
+    assert.equal(wrongMethod.headers.get('allow'), 'GET');
+    await denied(wrongMethod, 405, 'INVALID_METHOD');
+    const duplicateCookie = await new Promise<number | undefined>((resolve, reject) => {
+      const req = httpRequest(
+        base + advisory,
+        { headers: ['Cookie', regular.cookie, 'Cookie', owner.cookie] },
+        (res) => {
+          res.resume();
+          res.once('end', () => resolve(res.statusCode));
+          res.once('error', reject);
+        },
+      );
+      req.once('error', reject);
+      req.end();
+    });
+    assert.equal(duplicateCookie, 400);
+    const admin = await fetch(base + history, { headers: { cookie: owner.cookie } });
+    assert.equal(admin.status, 404);
+    await admin.arrayBuffer();
+    console.info('CFG_READ_HTTP_PASS');
+  } finally {
+    await new Promise<void>((resolve, reject) => {
+      http.close((error) => (error ? reject(error) : resolve()));
+    });
+  }
   assert.deepEqual(await (await get(advisory, regular.cookie)).json(), { data: initial });
   await denied(await get(advisory, 'guest=synthetic'), 401, 'AUTHENTICATION_REQUIRED');
   await denied(await get(advisory, unverified.cookie), 403, 'VERIFICATION_REQUIRED');

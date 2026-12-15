@@ -2,7 +2,8 @@
 
 > **Canonical visual references (owner direction, 2026-12-01 IST):** [Design system HTML](../../design-reference/design-system.html) · [All 26 screens — revision 02](../../design-reference/index.html). These two Git-tracked HTML files are the sole current visual source of truth. Approved requirements, business rules, permissions and screen/flow specifications still govern behavior; prototypes do not override them. Historical design-tool artifacts and source-archive copies are not alternative authorities.
 
-- Phase: PHASE-004 — Implementation (WP-0401 and WP-0402 complete; WP-0403 entry review next).
+- Phase: PHASE-004 — Implementation (WP-0401 and WP-0402 complete; WP-0403 in progress).
+- WP-0403: In progress — entry owner-approved; configuration integration first.
 - PHASE-002: Done — G2 explicitly approved, 2026-12-01 IST; exact DOC-012 v0.21, canonical HTML references and tracked deferred validation.
 - PHASE-001: Done — G1 approved by product owner, 2026-12-01 IST (2026-11-30 UTC), all 15 features, 26 requirements, acceptance criteria, release boundaries and explicit deferrals (conversation).
 - PHASE-000: Done — G0 approved by product owner, 2026-11-29 (conversation, message UTC).
@@ -18,9 +19,9 @@
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
-- Current global work package: WP-0403 — Document foundation, entry/configuration review next; implementation not started on main.
-- Next global: Reconcile CFG-R01–05/CR-003 and the isolated configuration prototype against accepted main; preserve WP-0403 entry conditions. REL-AUTH-01 public authentication release remains separate and unapproved.
-- Current independent frontend: UI-001–005 and UI-009 accepted and integrated via PR #57; next post-login work follows WP-0403 entry and approved contracts/design. Public release remains gated.
+- Current global work package: WP-0403 — Document foundation, entry approved; isolated configuration prototype integrated on main via PR #59, controlled integration next.
+- Next global: Verify controlled configuration integration, then upload/private storage/PDF rendering under WP-0403. REL-AUTH-01 remains a separate release record.
+- Current independent frontend: UI-001–005 and UI-009 accepted via PR #57; WP-0403 entry approved. Read-only configuration API/hook first; screen implementation follows approved contracts and canonical designs.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -1212,3 +1213,9 @@ Planning-only reconciliation of PR #47 against main `51dc9a004c10ad53ebb28a59e7f
 ### WP-0403 isolated prototype reconciliation — 2026-12-15 IST
 
 Reconciled the existing CR-003 prototype from `c4d9906` onto documentation candidate `b872157c359b5e829c84559f2a559748ca9a33a2` without mounting configuration routes or registering migrations in the existing production entrypoints. Preserved the newer TLS configuration, identity and deployment changes. The 2026-12-11 statements about WP-0402 being open are historical: closure was approved on 2026-12-15 via PR #57. Previous isolated tests are retained as historical evidence; fresh combined CI is required. No document implementation, WP-0403 entry acceptance or public deployment claimed.
+
+### WP-0403 owner-approved entry — 2026-12-15 IST
+
+Owner explicitly approved WP-0403 entry on 2026-12-15 IST (14:13:10 UTC, conversation), against exact main `eb32dad855d60b88ade3e70cc609e365c340a6b0`, under existing DOC-029 v0.1 CFG-R01–05 and CR-003 Option A, authorizing controlled configuration integration and frontend implementation while preserving all mandatory checks.
+
+PR #59 integrated the isolated prototype; main engineering CI [49550945556](https://github.com/gouthammanigonda/mudra/actions/runs/49550945556) passed, including disposable MySQL configuration smoke, OpenAPI and generated graph checks. This entry supersedes earlier entry-pending statements only. First integration batch: explicit non-production injection of the read-only limits HTTP adapter, real synthetic MySQL/session smoke at the HTTP boundary, centralized FE read client and account-scoped advisory React Query hook. Admin operations remain unmounted; existing production and migration entrypoints unchanged. No new product limits, API shapes, visual design, security exception, paid service or public activation. Remaining controlled migration, deployed transport/authorization and applicable CFG-T01–06, F-03 and MICRO-07 verification remain binding.

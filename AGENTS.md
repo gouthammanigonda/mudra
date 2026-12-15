@@ -140,3 +140,9 @@ Follow [DOC-029](docs/03-architecture/RUNTIME_CONFIGURATION.md); keep production
 WP-0402 accepted for private identity scope and merged in PR #57. See [current status](docs/04-planning/PROJECT_STATUS.md#wp-0402-closure--2026-12-15-ist). Next WP-0403 entry review: reconcile CFG contracts and isolated prototype before integration. REL-AUTH-01 public authentication remains separately gated. This checkpoint supersedes earlier current-work-package and identity-acceptance statements above only; preserves all security, visual, scope, budget and release requirements.
 
 Current checkpoint (2026-12-15 IST): WP-0402, F-01 private scope and F-02 are accepted through PR #57. DOC-029 v0.1 and CR-003 Option A are unchanged; the isolated prototype remains subject to WP-0403 entry and current-tree verification before executable integration or activation. REL-AUTH-01 remains separate and unapproved.
+
+## WP-0403 owner-approved entry — 2026-12-15 IST
+
+Owner explicitly approved WP-0403 entry on 2026-12-15 IST (14:13:10 UTC, conversation), against exact main `eb32dad855d60b88ade3e70cc609e365c340a6b0`, under existing DOC-029 v0.1 CFG-R01–05 and CR-003 Option A, authorizing controlled configuration integration and frontend implementation while preserving all mandatory checks.
+
+Follow [DOC-029](docs/03-architecture/RUNTIME_CONFIGURATION.md) and the existing entry constraints. The exact approved configuration contract is unchanged; public activation requires its own verification and release disposition.

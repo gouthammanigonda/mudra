@@ -115,3 +115,9 @@ Owner approved OAUTH-PUB-01 finalization and conditional information-only exposu
 
 
 [WP-0402 owner approval and verified integration](04-planning/PROJECT_STATUS.md#wp-0402-closure--2026-12-15-ist) — F-01 private scope, F-02 and WP-0402 accepted at `cd2f47b`, merged via PR #57; REL-AUTH-01 separate and pending, WP-0403 configuration entry review next.
+
+### WP-0403 owner-approved entry — 2026-12-15 IST
+
+Owner explicitly approved WP-0403 entry on 2026-12-15 IST (14:13:10 UTC, conversation), against exact main `eb32dad855d60b88ade3e70cc609e365c340a6b0`, under existing DOC-029 v0.1 CFG-R01–05 and CR-003 Option A, authorizing controlled configuration integration and frontend implementation while preserving all mandatory checks.
+
+[DOC-029 controlled integration](03-architecture/RUNTIME_CONFIGURATION.md#wp-0403-entry-and-controlled-integration--2026-12-15-ist) · [Owner-approved entry record](04-planning/PROJECT_STATUS.md#wp-0403-owner-approved-entry--2026-12-15-ist).
