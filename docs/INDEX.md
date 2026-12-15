@@ -118,6 +118,12 @@ Owner approved OAUTH-PUB-01 finalization and conditional information-only exposu
 
 [REL-AUTH-01 v0.1 approved public authentication deployment](../deploy/preview/RELEASE.md#public-deployment-evidence--2026-12-15-ist) — 2026-12-15 IST, review `10180f6`, smoke passed 19:19:48 IST, public identity preview only. [Release closeout and current WP-0403 status](04-planning/PROJECT_STATUS.md#rel-auth-01-release-closeout--2026-12-15-ist). COST-01 billing review due from 2026-12-16 19:20 IST; configuration foundation PR #59 merged but remains inactive.
 
+### WP-0403 owner-approved entry — 2026-12-15 IST
+
+Owner explicitly approved WP-0403 entry on 2026-12-15 IST (14:13:10 UTC, conversation), against exact main `eb32dad855d60b88ade3e70cc609e365c340a6b0`, under existing DOC-029 v0.1 CFG-R01–05 and CR-003 Option A, authorizing controlled configuration integration and frontend implementation while preserving all mandatory checks.
+
+[DOC-029 controlled integration](03-architecture/RUNTIME_CONFIGURATION.md#wp-0403-entry-and-controlled-integration--2026-12-15-ist) · [Owner-approved entry record](04-planning/PROJECT_STATUS.md#wp-0403-owner-approved-entry--2026-12-15-ist).
+
 ### DEP-AUTO v0.1 owner approval — 2026-12-15 IST
 
 Owner explicitly approved DEP-AUTO v0.1 DA-01–06 on 2026-12-15 IST (14:29:47 UTC, conversation), exact proposal `f91dfc75f9387fc0df3073a6dbc030bf910bffbc`, [PR #64](https://github.com/gouthammanigonda/mudra/pull/64). Approved direction and isolated implementation only; each actual public release still requires exact approval, applicable CI/security/feature checks, verified COST-01 and host rehearsal. No public activation, provider change, paid resource, new credential grant or gate waiver authorized. First batch: local manifest validation and non-mutating planner; do not claim host verification or working apply commands.

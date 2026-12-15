@@ -2,7 +2,8 @@
 
 > **Canonical visual references (owner direction, 2026-12-01 IST):** [Design system HTML](../../design-reference/design-system.html) · [All 26 screens — revision 02](../../design-reference/index.html). These two Git-tracked HTML files are the sole current visual source of truth. Approved requirements, business rules, permissions and screen/flow specifications still govern behavior; prototypes do not override them. Historical design-tool artifacts and source-archive copies are not alternative authorities.
 
-- Phase: PHASE-004 — Implementation (WP-0401 and WP-0402 complete; REL-AUTH-01 deployed; WP-0403 isolated foundation merged, activation review next).
+- Phase: PHASE-004 — Implementation (WP-0401 and WP-0402 complete; REL-AUTH-01 deployed; WP-0403 in progress).
+- WP-0403: In progress — entry owner-approved; configuration integration first.
 - PHASE-002: Done — G2 explicitly approved, 2026-12-01 IST; exact DOC-012 v0.21, canonical HTML references and tracked deferred validation.
 - PHASE-001: Done — G1 approved by product owner, 2026-12-01 IST (2026-11-30 UTC), all 15 features, 26 requirements, acceptance criteria, release boundaries and explicit deferrals (conversation).
 - PHASE-000: Done — G0 approved by product owner, 2026-11-29 (conversation, message UTC).
@@ -18,9 +19,9 @@
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
-- Current global work package: WP-0403 — isolated configuration foundation integrated via PR #59. Hosted configuration activation and document features remain subject to their existing requirements.
-- Next global: retain the isolated configuration boundary and follow the approved WP-0403 activation and document foundation prerequisites. Review REL-AUTH-01 posted costs after the billing lag.
-- Current independent frontend: UI-001–005 and UI-009 accepted and integrated via PR #57. Owner-approved [public authentication](https://mudra-goutham.duckdns.org/sign-in) is live under REL-AUTH-01 v0.1. Post-login feature work follows the approved contracts and design.
+- Current global work package: WP-0403 — Document foundation, entry approved; isolated configuration foundation integrated via PR #59. Hosted activation and document features remain subject to their existing requirements.
+- Next global: verify controlled configuration integration, then upload/private storage/PDF rendering. Review REL-AUTH-01 posted costs after the billing lag.
+- Current independent frontend: UI-001–005 and UI-009 accepted and integrated via PR #57. Owner-approved [public authentication](https://mudra-goutham.duckdns.org/sign-in) is live under REL-AUTH-01 v0.1. Post-login feature work starts with the read-only configuration API/hook, then screens under approved contracts and design.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -1233,6 +1234,14 @@ WP-0403 configuration foundation PR #59 was merged into main at `eb32dad855d60b8
 
 Owner directed release documentation closeout in chat on 2026-12-15 (14:00:29 UTC). No host operation or repeated live tests performed for this documentation update. Next: plan reusable deployment automation, local/protected OpenAPI documentation and requirement-driven Playwright expansion separately; continue WP-0403 activation review independently. No new dependency or architecture decision approved here.
 
+### WP-0403 owner-approved entry — 2026-12-15 IST
+
+Owner explicitly approved WP-0403 entry on 2026-12-15 IST (14:13:10 UTC, conversation), against exact main `eb32dad855d60b88ade3e70cc609e365c340a6b0`, under existing DOC-029 v0.1 CFG-R01–05 and CR-003 Option A, authorizing controlled configuration integration and frontend implementation while preserving all mandatory checks.
+
+PR #59 integrated the isolated prototype; main engineering CI [49550945556](https://github.com/gouthammanigonda/mudra/actions/runs/49550945556) passed, including disposable MySQL configuration smoke, OpenAPI and generated graph checks. This entry supersedes earlier entry-pending statements only. First integration batch: explicit non-production injection of the read-only limits HTTP adapter, real synthetic MySQL/session smoke at the HTTP boundary, centralized FE read client and account-scoped advisory React Query hook. Admin operations remain unmounted; existing production and migration entrypoints unchanged. No new product limits, API shapes, visual design, security exception, paid service or public activation. Remaining controlled migration, deployed transport/authorization and applicable CFG-T01–06, F-03 and MICRO-07 verification remain binding.
+
+Concurrent REL-AUTH-01 closeout merged at `74dc6efa00754d255343a73cb2cf21ffde478450`; its public identity-only release and COST-01 follow-up remain unchanged. The first candidate failed the existing CI guard on a relative type import matching a forbidden legacy filename pattern; replaced it with a narrow structural handler type, without relaxing the guard. Corrected the raw duplicate-cookie fixture to include Host and assert the adapter envelope rather than a Node parser rejection. Fresh combined CI is required; no production mount or new host action claimed.
+
 ### DEP-AUTO v0.1 owner approval — 2026-12-15 IST
 
 Owner explicitly approved DEP-AUTO v0.1 DA-01–06 on 2026-12-15 IST (14:29:47 UTC, conversation), exact proposal `f91dfc75f9387fc0df3073a6dbc030bf910bffbc`, [PR #64](https://github.com/gouthammanigonda/mudra/pull/64). Approved direction and isolated implementation only; each actual public release still requires exact approval, applicable CI/security/feature checks, verified COST-01 and host rehearsal. No public activation, provider change, paid resource, new credential grant or gate waiver authorized. First batch: local manifest validation and non-mutating planner; do not claim host verification or working apply commands.
@@ -1244,3 +1253,7 @@ Retain the owner-approved incremental hosted delivery direction from 2026-12-15 
 ### DEP-AUTO artifact export/provenance checkpoint — 2026-12-15 IST
 
 Initial local planner candidate `8d0e9c1551601a882e3514baf550d6870f94d43f` passed engineering, staging and authentication rehearsal CI. PR #64 now adds an exact-main manual ARM64 export path and a local GitHub run/artifact/ZIP provenance verifier with synthetic tests. No host or public route change; activation remains disabled. Fresh exact-head CI, actual main dispatch, image/frontend verification and Oracle inventory/transfer rehearsal pending. See [deployment strategy](../03-architecture/DEPLOYMENT_STRATEGY.md#exact-main-artifact-export-and-provenance-candidate--2026-12-15-ist).
+
+### DEP-AUTO reconciliation with WP-0403 — 2026-12-15 IST
+
+Exact automation candidate `804a557727845776244a29701d56db8159a01d89` passed [engineering CI](https://github.com/gouthammanigonda/mudra/actions/runs/49573253383), [private staging](https://github.com/gouthammanigonda/mudra/actions/runs/49573253277) and [authentication rehearsal](https://github.com/gouthammanigonda/mudra/actions/runs/49573253345). Preserved merged WP-0403 entry and read-only configuration foundation (PR #62, main `6fe0274af8c02600757558a19b6c1f497a0145a6`). Reconciled independent documentation additions without changing either implementation. Fresh combined CI required. No public activation or actual main artifact export yet.
