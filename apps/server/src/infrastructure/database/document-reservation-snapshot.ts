@@ -1,10 +1,17 @@
 import { sql } from 'kysely';
-import { limitsSchemaVersion, parseSnapshot, type Snapshot } from '../../domains/runtime-config/limits.js';
+import {
+  limitsSchemaVersion,
+  parseSnapshot,
+  type Snapshot,
+} from '../../domains/runtime-config/limits.js';
 import type { RuntimeConfigDb } from './runtime-config-repository.js';
 
 // Read only the pinned snapshot. This does not establish owner authority,
 // reservation validity, or permission to accept an upload.
-export async function readReservationSnapshot(db: RuntimeConfigDb, reservationId: string): Promise<Snapshot> {
+export async function readReservationSnapshot(
+  db: RuntimeConfigDb,
+  reservationId: string,
+): Promise<Snapshot> {
   const { rows } = await sql<{
     config_revision: string;
     limits_schema_version: number;
@@ -15,8 +22,11 @@ export async function readReservationSnapshot(db: RuntimeConfigDb, reservationId
   const row = rows[0];
   if (!row || row.limits_schema_version !== limitsSchemaVersion)
     throw new Error('Invalid reservation policy snapshot');
-  return parseSnapshot({
-    revision: row.config_revision,
-    limits: typeof row.limits_json === 'string' ? JSON.parse(row.limits_json) : row.limits_json,
-  }, () => {});
+  return parseSnapshot(
+    {
+      revision: row.config_revision,
+      limits: typeof row.limits_json === 'string' ? JSON.parse(row.limits_json) : row.limits_json,
+    },
+    () => {},
+  );
 }
