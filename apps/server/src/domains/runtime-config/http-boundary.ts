@@ -4,14 +4,17 @@ import type { createAccountCsrf } from '../identity/account-csrf.js';
 import type { createConfigurationOperator } from '../identity/configuration-operator.js';
 import { currentPasswordSchema } from '../identity/password-policy.js';
 import type { createPasswordChangeAdmission } from '../identity/password-change-admission.js';
-import type { createConfigurationService } from './configuration-service.js';
+import type { createConfigurationService, createConfigurationServiceV2 } from './configuration-service.js';
 import { changesInputSchema, operatorIdSchema, revisionSchema } from './limits.js';
+
+import { policyV2ChangesSchema } from './retention-policy.js';
 
 const patchSchema = z.strictObject({
   expectedRevision: revisionSchema,
   currentPassword: currentPasswordSchema,
   changes: changesInputSchema,
 });
+const patchSchemaV2 = patchSchema.extend({ changes: policyV2ChangesSchema });
 const limitsPath = '/api/v1/config/limits';
 const updatePath = '/api/v1/admin/config/limits';
 const historyPath = '/api/v1/admin/config/history';
@@ -43,7 +46,7 @@ function ambiguousTransport(headers: Headers): boolean {
   );
 }
 
-async function readPatch(request: Request) {
+async function readPatch(request: Request, version: 1 | 2) {
   const type = request.headers.get('content-type') ?? '';
   const encoding = request.headers.get('content-encoding')?.toLowerCase();
   if (
@@ -74,7 +77,7 @@ async function readPatch(request: Request) {
     const body: unknown = JSON.parse(
       new TextDecoder('utf8', { fatal: true }).decode(bytes.subarray(0, used)),
     );
-    const result = patchSchema.safeParse(body);
+    const result = (version === 2 ? patchSchemaV2 : patchSchema).safeParse(body);
     return result.success
       ? ({ kind: 'valid', value: result.data } as const)
       : ({ kind: 'invalid' } as const);
@@ -86,14 +89,19 @@ async function readPatch(request: Request) {
   }
 }
 
-interface Config {
+interface BoundaryConfig {
   origin: string;
   ownerId?: string;
   csrf: Pick<ReturnType<typeof createAccountCsrf>, 'resolve' | 'authorize'>;
-  limits: ReturnType<typeof createConfigurationService>;
   withVerifiedOperator: ReturnType<typeof createConfigurationOperator>;
   admitProof: ReturnType<typeof createPasswordChangeAdmission>;
 }
+
+type Config = BoundaryConfig &
+  (
+    | { version?: 1; limits: ReturnType<typeof createConfigurationService> }
+    | { version: 2; limits: ReturnType<typeof createConfigurationServiceV2> }
+  );
 
 // In-process boundary for CR-003 test composition. Production routing does not call it.
 export function createRuntimeConfigHttpBoundary(config: Config) {
@@ -165,7 +173,7 @@ export function createRuntimeConfigHttpBoundary(config: Config) {
         return Response.json({ data: await config.limits.readAdvisory() }, { headers });
       }
 
-      const body = await readPatch(request);
+      const body = await readPatch(request, config.version ?? 1);
       if (body.kind === 'unsupported') return fail(415, 'UNSUPPORTED_MEDIA');
       if (body.kind === 'oversized') return fail(413, 'REQUEST_TOO_LARGE');
       if (body.kind !== 'valid') return fail(400, 'INVALID_REQUEST');
@@ -185,7 +193,7 @@ export function createRuntimeConfigHttpBoundary(config: Config) {
 
       const { expectedRevision, currentPassword, changes } = body.value;
       const proof = await config
-        .withVerifiedOperator(auth.account, cookie, currentPassword, (tx) =>
+        .withVerifiedOperator(auth.account, cookie, currentPassword, async (tx) =>
           config.limits.writeLocked(tx, auth.account.userId, expectedRevision, changes),
         )
         .catch((error: unknown) => {

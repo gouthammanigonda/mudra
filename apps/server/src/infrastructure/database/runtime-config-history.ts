@@ -46,8 +46,7 @@ export function decodeVersionedHistory(row: HistoryRow) {
     throw new Error('Invalid configuration history row');
   }
 
-  const actorUserId =
-    isBootstrap || isMigration ? null : operatorIdSchema.parse(row.actor_user_id);
+  const actorUserId = isBootstrap || isMigration ? null : operatorIdSchema.parse(row.actor_user_id);
   const previousSchemaVersion = isBootstrap ? null : isMigration ? 1 : schemaVersion;
   const previousLimits =
     previousSchemaVersion === null
