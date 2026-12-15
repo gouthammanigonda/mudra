@@ -21,6 +21,7 @@
     "test:boundaries": "node --test scripts/module-boundaries.test.mjs",
     "audit:dependencies": "pnpm audit --audit-level high",
     "deploy:plan": "node scripts/deployment/plan.mjs",
+    "deploy:all": "python3 scripts/deployment/deploy_all.py",
     "test:deployment": "node --test scripts/deployment/plan.test.mjs",
     "deploy:verify-artifact": "python3 scripts/deployment/provenance.py",
     "deploy:verify-components": "python3 scripts/deployment/component_readback.py"
