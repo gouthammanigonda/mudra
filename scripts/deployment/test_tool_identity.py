@@ -6,7 +6,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from tool_identity import MAX_TOOL_BYTES, trusted_tool_digests, verify_tool_bundle
+from isolated_rehearsal import lock
+from tool_identity import (MAX_TOOL_BYTES, isolated_tool_snapshot,
+                           trusted_tool_digests, verify_tool_bundle)
 
 
 class ToolIdentityTests(unittest.TestCase):
@@ -70,6 +72,47 @@ class ToolIdentityTests(unittest.TestCase):
                          {"operator.py": "invalid"}):
             with self.subTest(expected=expected), self.assertRaises(ValueError):
                 verify_tool_bundle(self.root, expected)
+
+
+    def test_snapshot_preserves_verified_bytes_after_source_changes(self):
+        with tempfile.TemporaryDirectory(prefix="mudra-deploy-rehearsal-") as root:
+            with isolated_tool_snapshot(Path(root).resolve(), self.root, self.expected) as snapshot:
+                self.tool.write_bytes(b"modified after verification")
+                self.assertEqual((snapshot / self.tool.name).read_bytes(), self.data)
+                self.assertEqual(snapshot.stat().st_mode & 0o777, 0o500)
+                self.assertEqual((snapshot / self.tool.name).stat().st_mode & 0o777, 0o400)
+                self.assertFalse(verify_tool_bundle(snapshot, self.expected)["activationAllowed"])
+            self.assertFalse(snapshot.exists())
+
+    def test_snapshot_cleanup_after_exception(self):
+        with tempfile.TemporaryDirectory(prefix="mudra-deploy-rehearsal-") as root:
+            directory = Path(root).resolve()
+            with self.assertRaisesRegex(RuntimeError, "simulated failure"):
+                with isolated_tool_snapshot(directory, self.root, self.expected) as snapshot:
+                    raise RuntimeError("simulated failure")
+            self.assertFalse(snapshot.exists())
+            with lock(directory):
+                pass
+
+    def test_snapshot_rejects_concurrent_lock_holder(self):
+        with tempfile.TemporaryDirectory(prefix="mudra-deploy-rehearsal-") as root:
+            directory = Path(root).resolve()
+            with lock(directory), self.assertRaises(BlockingIOError):
+                with isolated_tool_snapshot(directory, self.root, self.expected):
+                    self.fail("unexpected snapshot")
+            self.assertEqual(list(directory.glob("verified-tools-*")), [])
+
+    def test_snapshot_rejects_tampered_source_and_nonfixture_root(self):
+        with tempfile.TemporaryDirectory(prefix="mudra-deploy-rehearsal-") as root:
+            directory = Path(root).resolve()
+            self.tool.write_bytes(b"tampered")
+            with self.assertRaisesRegex(ValueError, "digest mismatch"):
+                with isolated_tool_snapshot(directory, self.root, self.expected):
+                    self.fail("unexpected snapshot")
+            self.assertEqual(list(directory.glob("verified-tools-*")), [])
+        with self.assertRaises(ValueError):
+            with isolated_tool_snapshot(self.root, self.root, self.expected):
+                self.fail("unexpected nonfixture snapshot")
 
 
 class TrustedDigestTests(unittest.TestCase):
