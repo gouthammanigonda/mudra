@@ -1342,3 +1342,7 @@ Owner explicitly approved UPLOAD-SCHEMA v0.2 UP-S01–06 at `4661a1ae401b31749b1
 ### WP-0403 document persistence preflight — 2026-12-16 IST
 
 Pinned [preflight 49636205431](https://github.com/gouthammanigonda/mudra/actions/runs/49636205431) passed 215 unit tests and engineering/graph checks, DOCUMENT_SCHEMA_FRESH_PASS and DOCUMENT_SCHEMA_UPGRADE_PASS on disposable MySQL. Exact formatted source committed; isolated workflow removed. Standard integration CI required. Permanent migration provider and deletion fence/cleanup integration remain pending; no CLI or production activation. REQ-018 draft-only deletion unchanged. See [DOC-017](../03-architecture/database/PHYSICAL_SCHEMA.md#disposable-mysql-verification--2026-12-16-ist).
+
+### WP-0403 internal draft repository candidate — 2026-12-16 IST
+
+PR #98 merged at `ed7b6c9f091b96f1d41c09ac7ddd7688e1bf5f19` after three green workflows; engineering CI 49638222710 recorded DOCUMENT_SCHEMA_FRESH_PASS and DOCUMENT_SCHEMA_UPGRADE_PASS. Next candidate implements bounded internal read-only draft metadata/file/page projection; disposable MySQL fixture added. Fresh checks required. No public DTO/route, domain write, migration registration or production activation. DEL shared fencing/locking, permanent provider and existing acceptance gates remain pending. See [DOC-017](../03-architecture/database/PHYSICAL_SCHEMA.md#internal-draft-repository-candidate--2026-12-16-ist).
