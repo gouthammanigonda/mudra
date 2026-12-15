@@ -1232,3 +1232,11 @@ REL-AUTH-01 v0.1 was owner-approved at exact review `10180f6e69d2347da428e61335d
 WP-0403 configuration foundation PR #59 was merged into main at `eb32dad855d60b88ade3e70cc609e365c340a6b0`; exact candidate `60749b4d68f957d15a01d96ad95149c0dbda2fad` passed [engineering CI](https://github.com/gouthammanigonda/mudra/actions/runs/49546769025), including disposable MySQL smoke and independent OpenAPI validation. Configuration routes and migrations remain inactive in production. WP-0403 entry/activation prerequisites and applicable F-03 remain binding; no document feature completion or entry acceptance is inferred from the merge.
 
 Owner directed release documentation closeout in chat on 2026-12-15 (14:00:29 UTC). No host operation or repeated live tests performed for this documentation update. Next: plan reusable deployment automation, local/protected OpenAPI documentation and requirement-driven Playwright expansion separately; continue WP-0403 activation review independently. No new dependency or architecture decision approved here.
+
+### DEP-AUTO v0.1 owner approval — 2026-12-15 IST
+
+Owner explicitly approved DEP-AUTO v0.1 DA-01–06 on 2026-12-15 IST (14:29:47 UTC, conversation), exact proposal `f91dfc75f9387fc0df3073a6dbc030bf910bffbc`, [PR #64](https://github.com/gouthammanigonda/mudra/pull/64). Approved direction and isolated implementation only; each actual public release still requires exact approval, applicable CI/security/feature checks, verified COST-01 and host rehearsal. No public activation, provider change, paid resource, new credential grant or gate waiver authorized. First batch: local manifest validation and non-mutating planner; do not claim host verification or working apply commands.
+
+Retain the owner-approved incremental hosted delivery direction from 2026-12-15 10:51:38 UTC: verified approved backend contract, gated same-origin hosted API, integrated and verified frontend, eligible hosted frontend and recorded revision/review URL. Local work proceeds independently. This supersedes the outdated pending-release status in historical PR #58, not its approval. Existing private boundaries, F-01–06, G3 and zero-cost policy remain binding.
+
+[Approved deployment automation direction](../03-architecture/DEPLOYMENT_STRATEGY.md#dep-auto-v01--proposed-repeatable-deployment-batch-2026-12-15-ist).
