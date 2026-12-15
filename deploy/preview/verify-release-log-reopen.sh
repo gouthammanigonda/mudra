@@ -5,10 +5,11 @@ fixture=$(mktemp -d)
 trap 'rm -r -- "$fixture"' EXIT
 
 openssl req -new -newkey rsa:2048 -nodes -x509 -days 1 -sha256 \
-  -subj /CN=localhost -addext subjectAltName=DNS:localhost \
+  -subj /CN=release-log.example.invalid -addext subjectAltName=DNS:release-log.example.invalid \
   -keyout "$fixture/privkey.pem" -out "$fixture/fullchain.pem" 2>/dev/null
 
-docker run --rm -i --network none --entrypoint /bin/sh \
+docker run --rm -i --network none --add-host=release-log.example.invalid:127.0.0.1 \
+  --entrypoint /bin/sh \
   -v "$fixture:/fixture:ro" -v "$PWD/deploy/preview:/review:ro" \
   nginx:1.26.3-alpine -eu -s <<'MUDRA_RELEASE_LOG'
 addgroup -S mudra-nginx
@@ -32,15 +33,20 @@ test "$(stat -c '%U:%G:%a' "$log_dir")" = 'root:mudra-nginx:750'
 su -s /bin/sh -c "test -x '$log_dir' && test ! -w '$log_dir'" mudra-nginx
 
 sed -e 's|/etc/letsencrypt/live/mudra-goutham.duckdns.org|/fixture|g' \
-  -e 's/mudra-goutham.duckdns.org/localhost/g' \
+  -e 's/mudra-goutham.duckdns.org/release-log.example.invalid/g' \
   -e 's/0.0.0.0:443/127.0.0.1:443/g' /review/nginx.release.conf > "$conf"
 nginx -p "$run_dir/" -c "$conf"
 trap 'nginx -p "$run_dir/" -c "$conf" -s quit' EXIT
 
 request() {
-  wget -q --no-check-certificate -O /dev/null https://localhost/
+  wget -q --no-check-certificate -O /dev/null https://release-log.example.invalid/
 }
-request
+ready=0
+for attempt in $(seq 1 30); do
+  if request 2>/dev/null; then ready=1; break; fi
+  sleep 0.2
+done
+if [ "$ready" = 0 ]; then request; fi
 grep -Fxq 'GET / 200' "$access_log"
 
 # Recreate the exact logrotate create mode and ownership, then signal the master.
