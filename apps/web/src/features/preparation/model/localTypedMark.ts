@@ -42,14 +42,38 @@ export type LocalDrawnMark = Readonly<{
   ink: MarkInk;
   image: string;
 }>;
-export type LocalMark = LocalTypedMark | LocalDrawnMark;
+export type LocalUploadedMark = Readonly<{
+  method: 'upload';
+  kind: MarkKind;
+  mime: 'image/png' | 'image/jpeg';
+  width: number;
+  height: number;
+  image: string;
+}>;
+export type LocalMark = LocalTypedMark | LocalDrawnMark | LocalUploadedMark;
 
 // Bounded browser-created PNG only; not independent image validation or an API contract.
 export function readLocalMark(value: string, kind: MarkKind): LocalMark | null {
   const typed = readTypedMark(value, kind);
   if (typed) return typed;
   try {
-    const mark = JSON.parse(value) as Partial<LocalDrawnMark> | null;
+    const mark = JSON.parse(value) as Partial<LocalDrawnMark> | Partial<LocalUploadedMark> | null;
+    if (mark?.method === 'upload') {
+      // Shape guard for previously browser-validated session values, not untrusted server input.
+      if (
+        mark.kind !== kind ||
+        (mark.mime !== 'image/png' && mark.mime !== 'image/jpeg') ||
+        typeof mark.width !== 'number' || !Number.isInteger(mark.width) ||
+        typeof mark.height !== 'number' || !Number.isInteger(mark.height) ||
+        mark.width < 1 || mark.height < 1 || mark.width > 2048 || mark.height > 2048 ||
+        mark.width * mark.height > 4_000_000 ||
+        typeof mark.image !== 'string' ||
+        mark.image.length > 2_666_692 ||
+        !mark.image.startsWith('data:' + mark.mime + ';base64,') ||
+        !/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(mark.image)
+      ) return null;
+      return { method: 'upload', kind, mime: mark.mime, width: mark.width, height: mark.height, image: mark.image };
+    }
     if (
       !mark ||
       mark.method !== 'draw' ||

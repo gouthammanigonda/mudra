@@ -67,21 +67,22 @@ export function inspectMarkImage(bytes: Uint8Array): MarkImageHeader {
 /** Test visible variation on a white PDF page without altering the source image. */
 export function hasVisibleMark(pixels: Uint8ClampedArray): boolean {
   if (pixels.length < 8 || pixels.length % 4 !== 0) return false;
-  let min = 255;
-  let max = 0;
-  let first: number[] | undefined;
+  const firstAlpha = pixels[3]! / 255;
+  const firstR = Math.round(255 * (1 - firstAlpha) + pixels[0]! * firstAlpha);
+  const firstG = Math.round(255 * (1 - firstAlpha) + pixels[1]! * firstAlpha);
+  const firstB = Math.round(255 * (1 - firstAlpha) + pixels[2]! * firstAlpha);
   let varies = false;
-  for (let i = 0; i < pixels.length; i += 4) {
+  let hasInk = Math.min(firstR, firstG, firstB) < 253;
+  for (let i = 4; i < pixels.length; i += 4) {
     const alpha = pixels[i + 3]! / 255;
-    const color = [0, 1, 2].map((channel) =>
-      Math.round(255 * (1 - alpha) + pixels[i + channel]! * alpha),
-    );
-    min = Math.min(min, ...color);
-    max = Math.max(max, ...color);
-    if (!first) first = color;
-    else if (color.some((channel, index) => Math.abs(channel - first![index]!) > 2)) varies = true;
+    const r = Math.round(255 * (1 - alpha) + pixels[i]! * alpha);
+    const g = Math.round(255 * (1 - alpha) + pixels[i + 1]! * alpha);
+    const b = Math.round(255 * (1 - alpha) + pixels[i + 2]! * alpha);
+    if (Math.min(r, g, b) < 253) hasInk = true;
+    if (Math.max(Math.abs(r - firstR), Math.abs(g - firstG), Math.abs(b - firstB)) > 2) varies = true;
+    if (hasInk && varies) return true;
   }
-  return varies && min < 253 && max - min > 2;
+  return false;
 }
 
 /** Validate real decoding and visible pixels. Never retain image bytes, pixels or a bitmap here. */
@@ -113,4 +114,19 @@ export async function validateLocalMarkUpload(file: File): Promise<MarkImageHead
     canvas.width = 0;
     canvas.height = 0;
   }
+}
+
+/** Original browser-validated image for this in-memory preview only; no persistent library. */
+export async function readLocalMarkUpload(file: File) {
+  const header = await validateLocalMarkUpload(file);
+  const image = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') resolve(reader.result);
+      else reject(new Error('Image preview is unavailable.'));
+    };
+    reader.onerror = () => reject(new Error('Image preview is unavailable.'));
+    reader.readAsDataURL(new Blob([file], { type: header.mime }));
+  });
+  return { ...header, image };
 }

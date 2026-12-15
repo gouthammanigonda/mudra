@@ -1,4 +1,4 @@
-name: Isolated FE drawn mark preflight
+name: Isolated FE uploaded mark preflight
 on:
   push:
     branches: [frontend/wp0403-local-pdf-engine]

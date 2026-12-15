@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import '@fontsource/allura/400.css';
 import '@fontsource/dancing-script/600.css';
 import '@fontsource/caveat/600.css';
@@ -8,15 +8,16 @@ import {
   type MarkMode,
   type MarkStyle,
 } from '../../../shared/pdf/MarkCreation';
-import { type LocalTypedMark, type LocalMark, type MarkKind } from '../model/localTypedMark';
+import { type LocalTypedMark, type LocalUploadedMark, type LocalMark, type MarkKind } from '../model/localTypedMark';
+import { readLocalMarkUpload } from '../model/localMarkUpload';
 import { LocalDrawingPad, inkColor } from './LocalDrawingPad';
 
 export function TypedMarkPreview({ mark }: { mark: LocalMark }) {
-  if (mark.method === 'draw') {
+  if (mark.method !== 'type') {
     return (
       <img
         src={mark.image}
-        alt={'Drawn ' + mark.kind}
+        alt={(mark.method === 'draw' ? 'Drawn ' : 'Uploaded ') + mark.kind}
         style={{
           display: 'block',
           maxWidth: '100%',
@@ -57,11 +58,42 @@ export function LocalTypedMarkEditor({ kind, applied, reusable, onApply, onCance
   const [style, setStyle] = useState<MarkStyle>(
     applied?.method === 'type' ? applied.style : 'Allura',
   );
-  const [ink, setInk] = useState<MarkInk>(applied?.ink ?? 'black');
+  const [ink, setInk] = useState<MarkInk>(applied && applied.method !== 'upload' ? applied.ink : 'black');
   const [image, setImage] = useState<string | null>(
     applied?.method === 'draw' ? applied.image : null,
   );
   const [drawing, setDrawing] = useState(false);
+  const [uploaded, setUploaded] = useState<LocalUploadedMark | null>(applied?.method === 'upload' ? applied : null);
+  const [uploadError, setUploadError] = useState('');
+  const [checking, setChecking] = useState(false);
+  const uploadGeneration = useRef(0);
+  useEffect(() => () => { uploadGeneration.current += 1; }, []);
+  function stopUpload() {
+    uploadGeneration.current += 1;
+    setChecking(false);
+    setUploadError('');
+  }
+  async function selectUpload(files: File[]) {
+    const generation = ++uploadGeneration.current;
+    setUploaded(null);
+    setUploadError('');
+    if (files.length !== 1 || !files[0]) {
+      setUploadError('Choose one mark image.');
+      setChecking(false);
+      return;
+    }
+    setChecking(true);
+    try {
+      const result = await readLocalMarkUpload(files[0]);
+      if (generation === uploadGeneration.current) setUploaded({ method: 'upload', kind, ...result });
+    } catch (error) {
+      if (generation === uploadGeneration.current) {
+        setUploadError(error instanceof Error ? error.message : 'Image could not be opened.');
+      }
+    } finally {
+      if (generation === uploadGeneration.current) setChecking(false);
+    }
+  }
   const [padKey, setPadKey] = useState(0);
   const typed: LocalTypedMark = { method: 'type', kind, text, style, ink };
   const mark: LocalMark | null =
@@ -69,8 +101,8 @@ export function LocalTypedMarkEditor({ kind, applied, reusable, onApply, onCance
       ? typed
       : mode === 'draw' && image
         ? { method: 'draw', kind, ink, image }
-        : null;
-  const canApply = Boolean(mark) && !drawing;
+        : mode === 'upload' ? uploaded : null;
+  const canApply = Boolean(mark) && !drawing && !checking && (mode !== 'upload' || !uploadError);
   return (
     <MarkCreation
       kind={kind}
@@ -87,28 +119,31 @@ export function LocalTypedMarkEditor({ kind, applied, reusable, onApply, onCance
           onDrawing={setDrawing}
         />
       }
-      preview={mark ? <TypedMarkPreview mark={mark} /> : <span>No mark</span>}
+      preview={checking && mode === 'upload' ? <span role="status">Checking image…</span> : mark ? <TypedMarkPreview mark={mark} /> : <span>No mark</span>}
       savedPreview={reusable ? <TypedMarkPreview mark={reusable} /> : undefined}
-      {...(mode === 'upload'
-        ? { error: 'Image upload is not available in this preview yet.' }
-        : {})}
+      {...(mode === 'upload' && uploadError ? { error: uploadError } : {})}
       canApply={canApply}
       onModeChange={(next) => {
         setDrawing(false);
+        if (next !== 'upload') stopUpload();
         setMode(next);
       }}
       onTextChange={setText}
       onStyleChange={setStyle}
       onInkChange={setInk}
-      onFiles={() => undefined}
+      onFiles={(files) => { void selectUpload(files); }}
       onClear={() => {
         if (mode === 'draw') {
           setImage(null);
           setDrawing(false);
           setPadKey((key) => key + 1);
         } else if (mode === 'type') setText('');
+        else {
+          stopUpload();
+          setUploaded(null);
+        }
       }}
-      onCancel={onCancel}
+      onCancel={() => { stopUpload(); onCancel(); }}
       onApply={() => {
         if (canApply && mark) onApply(mark);
       }}
@@ -119,11 +154,14 @@ export function LocalTypedMarkEditor({ kind, applied, reusable, onApply, onCance
               if (reusable.method === 'type') {
                 setText(reusable.text);
                 setStyle(reusable.style);
-              } else {
+              } else if (reusable.method === 'draw') {
                 setImage(reusable.image);
                 setPadKey((key) => key + 1);
+              } else {
+                setUploaded(reusable);
               }
-              setInk(reusable.ink);
+              stopUpload();
+              if (reusable.method !== 'upload') setInk(reusable.ink);
               setDrawing(false);
               setMode(reusable.method);
             },
