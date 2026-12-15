@@ -1,27 +1,9 @@
-import {
-  Button,
-  ContentState,
-  DataList,
-  Icon,
-  LoadingState,
-  StatusIndicator,
-  Typography,
-  type Column,
-  type StatusTone,
-} from '../../../shared/ui';
+import { Button, ContentState, LoadingState, Typography } from '../../../shared/ui';
 import { DashboardSummary, type DashboardCounts } from './DocumentPatterns';
+import { DocumentRows, type DocumentRow } from './DocumentRows';
 import './dashboard.scss';
 
-export type RecentDocument = {
-  id: string;
-  title: string;
-  scope: 'Owned' | 'Received';
-  status: string;
-  tone: StatusTone;
-  updatedAt: string;
-  updatedLabel: string;
-  action?: 'Resume' | 'Sign' | 'View';
-};
+export type RecentDocument = DocumentRow;
 
 export type DashboardState =
   | { kind: 'loading' }
@@ -46,46 +28,6 @@ export function DashboardContent({
   onDocumentAction,
   onRetry,
 }: Props) {
-  const columns: readonly Column<RecentDocument>[] = [
-    {
-      key: 'document',
-      label: 'Document',
-      render: (row) => (
-        <div className="mudra-dashboard-document">
-          <span className="mudra-dashboard-file-icon">
-            <Icon name="file" size={24} />
-          </span>
-          <div>
-            <strong>{row.title}</strong>
-            <Typography as="div" role="metadata">
-              {row.scope} · PDF
-            </Typography>
-          </div>
-        </div>
-      ),
-    },
-    {
-      key: 'status',
-      label: 'Status',
-      render: (row) => <StatusIndicator label={row.status} tone={row.tone} />,
-    },
-    {
-      key: 'updated',
-      label: 'Updated',
-      render: (row) => <time dateTime={row.updatedAt}>{row.updatedLabel}</time>,
-    },
-    {
-      key: 'action',
-      label: 'Action',
-      render: (row) =>
-        row.action ? (
-          <Button label={row.action} variant="secondary" onClick={() => onDocumentAction(row)} />
-        ) : (
-          <span>Unavailable</span>
-        ),
-    },
-  ];
-
   return (
     <div className="mudra-dashboard-content">
       <header className="mudra-dashboard-heading">
@@ -118,12 +60,11 @@ export function DashboardContent({
               </Typography>
               <Button label="View all" variant="tertiary" icon="arrow" onClick={onViewAll} />
             </div>
-            <DataList
+            <DocumentRows
               label="Recent documents"
               rows={state.recent.slice(0, 5)}
-              rowKey={(row) => row.id}
-              columns={columns}
               emptyMessage="No documents yet."
+              onDocumentAction={onDocumentAction}
             />
           </section>
         </>
