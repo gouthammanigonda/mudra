@@ -23,6 +23,8 @@ import { geometryForPage, pageIds, type LocalDraft } from '../model/localDraft';
 import {
   entryState,
   entryValue,
+  emptyMatchingMarkIds,
+  applyConfirmedMark,
   signingEntries,
   type LocalSigningValues,
 } from '../model/localSigning';
@@ -294,6 +296,14 @@ export function LocalSelfSigning({ draft, values, onValues, documentForFile }: P
             kind={markKind}
             applied={appliedMark}
             reusable={reusableMark}
+            emptyMatchingIds={emptyMatchingMarkIds(draft, recipient?.id ?? '', markKind, values)}
+            onApplyAll={(mark, ids) => {
+              const next = applyConfirmedMark(draft, recipient?.id ?? '', markKind, values, mark, ids);
+              if (!next) return false;
+              onValues(next);
+              setMarkOpen(false);
+              return true;
+            }}
             onCancel={() => setMarkOpen(false)}
             onApply={(mark) => {
               if (!readLocalMark(JSON.stringify(mark), markKind)) return;

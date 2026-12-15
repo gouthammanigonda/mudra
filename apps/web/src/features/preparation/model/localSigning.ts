@@ -1,6 +1,6 @@
 import { isDateOnly } from '../../../shared/ui/fields/dateOnly';
 import { toViewPercent } from '../../../shared/pdf/pageGeometry';
-import { readLocalMark } from './localTypedMark';
+import { readLocalMark, type LocalMark, type MarkKind } from './localTypedMark';
 import { geometryForPage, pageIds, type LocalDraft, type LocalField } from './localDraft';
 
 export type LocalSigningValues = Record<string, string>;
@@ -117,4 +117,37 @@ export function entryState(
     default:
       return 'invalid';
   }
+}
+
+/** Only truly empty fields assigned to this signer in this draft are eligible. */
+export function emptyMatchingMarkIds(
+  draft: LocalDraft,
+  recipientId: string,
+  kind: MarkKind,
+  values: LocalSigningValues,
+): string[] {
+  if (!draft.recipients.some((row) => row.id === recipientId && row.role === 'signer')) return [];
+  const type = kind === 'signature' ? 'Signature' : 'Initials';
+  const pages = new Set(pageIds(draft.files));
+  return [...new Set(draft.fields
+    .filter((field) => field.recipientId === recipientId && field.type === type &&
+      pages.has(field.pageId) && (values[field.id] ?? '') === '')
+    .map((field) => field.id))].sort();
+}
+
+/** Reject stale or tampered confirmation targets atomically, without partial application. */
+export function applyConfirmedMark(
+  draft: LocalDraft,
+  recipientId: string,
+  kind: MarkKind,
+  values: LocalSigningValues,
+  mark: LocalMark,
+  confirmedIds: readonly string[],
+): LocalSigningValues | null {
+  const encoded = JSON.stringify(mark);
+  if (!readLocalMark(encoded, kind)) return null;
+  const eligible = emptyMatchingMarkIds(draft, recipientId, kind, values);
+  if (!eligible.length || eligible.length !== confirmedIds.length ||
+      eligible.some((id, index) => id !== confirmedIds[index])) return null;
+  return { ...values, ...Object.fromEntries(eligible.map((id) => [id, encoded])) };
 }

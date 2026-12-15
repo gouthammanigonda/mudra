@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { initializeSigningValues, signingEntries, entryState } from './localSigning';
+import { initializeSigningValues, signingEntries, entryState, emptyMatchingMarkIds, applyConfirmedMark } from './localSigning';
 import { emptyDraft, type LocalField } from './localDraft';
 
 const base: LocalField = {
@@ -82,4 +82,32 @@ test('malformed draw payloads never satisfy required marks', () => {
       }),
     ).toBe('invalid');
   }
+});
+
+test('bulk mark application is atomic and scoped to empty same-kind fields of the signer', () => {
+  const mark = { method: 'type', kind: 'signature', text: 'New mark', style: 'Allura', ink: 'blue' } as const;
+  const original = JSON.stringify({ ...mark, text: 'Original' });
+  const bulkDraft = {
+    ...draft,
+    recipients: [...draft.recipients, { id: 'other', name: 'Other', email: 'other@example.invalid', role: 'signer' as const }],
+    fields: [
+      ...draft.fields,
+      { ...base, id: 'empty-a', type: 'Signature' as const },
+      { ...base, id: 'empty-b', type: 'Signature' as const },
+      { ...base, id: 'invalid', type: 'Signature' as const },
+      { ...base, id: 'initials', type: 'Initials' as const },
+      { ...base, id: 'other-sign', type: 'Signature' as const, recipientId: 'other' },
+      { ...base, id: 'outside', type: 'Signature' as const, pageId: 'outside:1' },
+    ],
+  };
+  const values = { sign: original, invalid: 'invalid-existing', 'empty-a': '', 'empty-b': '', initials: '', 'other-sign': '', outside: '' };
+  const ids = emptyMatchingMarkIds(bulkDraft, 'owner', 'signature', values);
+  expect(ids).toEqual(['empty-a', 'empty-b']);
+  const result = applyConfirmedMark(bulkDraft, 'owner', 'signature', values, mark, ids);
+  expect(result).toEqual({ ...values, 'empty-a': JSON.stringify(mark), 'empty-b': JSON.stringify(mark) });
+  expect(values['empty-a']).toBe('');
+  expect(applyConfirmedMark(bulkDraft, 'owner', 'signature', { ...values, 'empty-a': original }, mark, ids)).toBeNull();
+  expect(applyConfirmedMark(bulkDraft, 'owner', 'signature', values, mark, ['empty-a', 'other-sign'])).toBeNull();
+  expect(applyConfirmedMark(bulkDraft, 'owner', 'initials', values, mark, ['initials'])).toBeNull();
+  expect(emptyMatchingMarkIds(bulkDraft, 'missing', 'signature', values)).toEqual([]);
 });

@@ -955,3 +955,54 @@ test('uploaded PNG and JPEG marks require decoded visible content and explicit a
   await expect(review.getByRole('img', { name: 'Uploaded initials' })).toBeVisible();
   await expect(review.getByRole('button', { name: 'Finish signing' })).toBeDisabled();
 });
+
+test('bulk application confirms empty same-kind targets and preserves existing marks', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/iframe.html?id=screens-connected-preparation--real-pdf');
+  await page.getByRole('button', { name: 'New document' }).click();
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'bulk-marks.pdf', mimeType: 'application/pdf', buffer: fixturePdf(4),
+  });
+  await expect(page.getByRole('group', { name: 'bulk-marks.pdf' })).toContainText('4 pages');
+  await page.getByRole('button', { name: 'Add recipients' }).click();
+  await page.getByRole('checkbox', { name: 'I am the signer' }).check();
+  await page.getByRole('button', { name: 'Prepare PDFs' }).click();
+  const placement = page.getByRole('combobox', { name: 'Placement page' });
+  for (const number of [1, 2, 3]) {
+    await placement.selectOption({ label: 'Page ' + number });
+    await page.getByRole('button', { name: 'Place field' }).click();
+  }
+  await page.getByRole('group', { name: 'Field types' }).getByRole('button', { name: 'Initials', exact: true }).click();
+  await placement.selectOption({ label: 'Page 4' });
+  await page.getByRole('button', { name: 'Place field' }).click();
+  await page.getByRole('button', { name: 'Review configuration' }).click();
+  const configuration = page.getByRole('dialog', { name: 'Review configuration' });
+  await configuration.getByRole('textbox', { name: 'Document title' }).fill('Bulk mark example');
+  await configuration.getByRole('button', { name: 'Continue to Sign' }).click();
+  const signing = page.getByRole('region', { name: 'Local signing workspace' });
+  await signing.getByRole('button', { name: 'Create signature', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Create signature' });
+  await dialog.getByRole('textbox', { name: 'Mark text' }).fill('Original mark');
+  await dialog.getByRole('button', { name: 'Apply to this field' }).click();
+  await expect(signing.getByText('1 of 4 completed')).toBeVisible();
+  await signing.getByRole('button', { name: /Signature · Page 2/ }).click();
+  await signing.getByRole('button', { name: 'Create signature', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Use existing mark' }).click();
+  await expect(dialog.getByRole('textbox', { name: 'Mark text' })).toHaveValue('Original mark');
+  await dialog.getByRole('textbox', { name: 'Mark text' }).fill('Bulk mark');
+  const all = dialog.getByRole('button', { name: 'Apply to all empty matching fields (2)' });
+  await all.click();
+  await expect(dialog.getByText('Apply this signature to 2 empty matching fields?', { exact: false })).toBeVisible();
+  await expect(signing.getByText('1 of 4 completed')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Back to mark' }).click();
+  await expect(dialog.getByRole('textbox', { name: 'Mark text' })).toHaveValue('Bulk mark');
+  await all.click();
+  await dialog.getByRole('button', { name: 'Confirm bulk apply' }).click();
+  await expect(signing.getByText('3 of 4 completed')).toBeVisible();
+  await signing.getByRole('button', { name: 'Review signing', exact: true }).click();
+  const review = page.getByRole('dialog', { name: 'Review signing' });
+  await expect(review.getByText('Original mark', { exact: true })).toHaveCount(1);
+  await expect(review.getByText('Bulk mark', { exact: true })).toHaveCount(2);
+  await expect(review.getByText('Required field is incomplete')).toHaveCount(1);
+  await expect(review.getByRole('button', { name: 'Finish signing' })).toBeDisabled();
+});
