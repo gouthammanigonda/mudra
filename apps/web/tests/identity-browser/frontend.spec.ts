@@ -101,6 +101,8 @@ test('React identity routes verify email, edit profile, rotate credentials, sign
   await expect(page.getByLabel('Email address')).toHaveAttribute('readonly', '');
   await checkAccessibility(page);
   await page.setViewportSize({ width: 320, height: 900 });
+  // The viewport resize event must reach the React workspace before measuring the mobile layout.
+  await expect(page.locator('.mudra-workspace-body')).toHaveAttribute('data-layout', 'mobile');
   await checkAccessibility(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await name.fill('Updated Frontend Fixture');

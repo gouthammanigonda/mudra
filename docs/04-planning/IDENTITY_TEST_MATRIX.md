@@ -372,3 +372,10 @@ cleanup result remains owner-reported for its pinned private fixture.
 | F-01 | Keep MySQL TLS and grants, claims, Google link/reset/account and token/revocation evidence. Owner confirmed effective production credentials and private sign-in. Google ownership/brand verification and owner-confirmed publishing supersede earlier Testing statements. Direct Resend delivery and received-message mail authentication retained, including spam placement. | Target only missing hosted production-path assertions, including runtime Resend if existing observations do not cover it. Record scope of post-publishing validation and exact owner decision. |
 | F-02 | Keep exact API and error validation and React integrated checks. Six-screen visual differences approved for `bea15b0`. Later owner-reported VoiceOver success supersedes the earlier ambiguous report. | Record exact-revision owner parity acceptance. Preserve the distinction between automated evidence and owner-reported spoken output. |
 | WP-0402 and REL-AUTH-01 | [Release proposal and checklist](../../deploy/preview/RELEASE.md#exact-approval-checklist). Private ARM runtime source remains `f530104539b1308bac0af7b165b57e9ae350a680` by owner evidence. Conditional COST-01 and the OAUTH-PUB-01 exposure approval apply to the evidence described in those records. | Obtain separate F-01, F-02, WP-0402 and public authentication release decisions. Integrate to main only when required exact-revision dispositions are recorded. WP-0403 remains gated. |
+
+The first integrated [foundation CI run](https://github.com/gouthammanigonda/mudra/actions/runs/49425321283)
+failed the profile overflow check after resizing from desktop to 320 px. The test now waits for
+the workspace's actual mobile layout state before measuring reflow. This is the same state
+asserted in the workspace component acceptance tests. The 320 px viewport, strict overflow
+assertion and axe audit remain required. The runtime and approved visual references are identical
+to the preceding candidate.
