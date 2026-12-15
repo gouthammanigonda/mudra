@@ -35,7 +35,9 @@ describe('RET-01 and RET-05 versioned policy', () => {
     expect(policyV2ChangesSchema.safeParse({}).success).toBe(false);
     expect(policyV2ChangesSchema.safeParse({ unknown: 1 }).success).toBe(false);
     expect(policyV2ChangesSchema.safeParse({ completedRetentionDays: 60 }).success).toBe(true);
-    expect(() => assertEffectivePolicyV2({ ...seedPolicyV2, completedRetentionDays: 60 })).toThrow();
+    expect(() =>
+      assertEffectivePolicyV2({ ...seedPolicyV2, completedRetentionDays: 60 }),
+    ).toThrow();
     expect(() => assertEffectivePolicyV2(seedPolicyV2)).not.toThrow();
   });
 });

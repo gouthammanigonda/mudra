@@ -49,9 +49,7 @@ export function projectQuotaLimits(policy: PolicyV2): Limits {
 }
 
 export function samePolicyV2(left: PolicyV2, right: PolicyV2): boolean {
-  return (Object.keys(seedPolicyV2) as (keyof PolicyV2)[]).every(
-    (key) => left[key] === right[key],
-  );
+  return (Object.keys(seedPolicyV2) as (keyof PolicyV2)[]).every((key) => left[key] === right[key]);
 }
 
 export function assertEffectivePolicyV2(policy: PolicyV2): void {
@@ -121,7 +119,7 @@ export function pinRetention(
 
 export function isRetentionDue(pin: RetentionPin, now: string): boolean {
   revisionSchema.parse(pin.configRevision);
-  positiveInteger(90).parse(pin.days);
+  positiveInteger(Math.max(ceiling.completedRetentionDays, ceiling.cancelledRetentionDays, ceiling.expiredRetentionDays, ceiling.failedRetentionDays, ceiling.inactiveDraftRetentionDays)).parse(pin.days);
   return utcMilliseconds(now) >= utcMilliseconds(pin.purgeAt);
 }
 
