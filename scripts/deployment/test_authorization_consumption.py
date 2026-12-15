@@ -1,4 +1,5 @@
 import multiprocessing
+import os
 import tempfile
 import unittest
 from datetime import datetime, timezone
@@ -13,6 +14,11 @@ def attempt(root, verified, now, queue):
         queue.put(True)
     except (OSError, ValueError):
         queue.put(False)
+
+
+def consume_then_exit(root, verified, now):
+    consume_fixture(root, verified, now)
+    os._exit(23)
 
 
 class AuthorizationConsumptionTests(unittest.TestCase):
@@ -55,6 +61,22 @@ class AuthorizationConsumptionTests(unittest.TestCase):
                     worker.terminate()
                     worker.join()
             queue.close()
+
+    def test_process_exit_after_consumption_blocks_replay(self):
+        ctx = multiprocessing.get_context("spawn")
+        worker = ctx.Process(target=consume_then_exit,
+                             args=(self.root, self.verified, self.now))
+        worker.start()
+        try:
+            worker.join(10)
+            self.assertEqual(worker.exitcode, 23)
+            self.assertTrue(self.receipt.is_file())
+            with self.assertRaises(FileExistsError):
+                consume_fixture(self.root, self.verified, self.now)
+        finally:
+            if worker.is_alive():
+                worker.terminate()
+                worker.join()
 
     def test_partial_receipt_blocks_replay(self):
         self.receipt.write_bytes(b"partial")
