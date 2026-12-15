@@ -26,7 +26,9 @@ interface Options {
 export function createRuntimeConfigPrototype(options: Options) {
   const { identity, locks, db, ownerId, csrfKey, rateKey, syntheticPolicy } = options;
   const limits = createConfigurationService(db, syntheticPolicy);
-  const csrf = options.accountCsrf ?? createAccountCsrf({ ...identity, key: csrfKey, auth: createIdentity(identity) });
+  const csrf =
+    options.accountCsrf ??
+    createAccountCsrf({ ...identity, key: csrfKey, auth: createIdentity(identity) });
   const admitProof = createPasswordChangeAdmission(createRateLimiter(identity.database, rateKey));
   const handle = createRuntimeConfigHttpBoundary({
     origin: identity.origin,
