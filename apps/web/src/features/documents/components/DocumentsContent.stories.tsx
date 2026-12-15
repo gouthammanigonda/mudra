@@ -132,9 +132,8 @@ function fixturePage(filters: DocumentFilters, source: readonly Fixture[]): Docu
   return { kind: 'ready', rows: rows.slice(start, start + filters.pageSize), total: rows.length };
 }
 
-const paginationFixtures: Fixture[] = [
-  ...fixtures,
-  ...Array.from({ length: 6 }, (_, index): Fixture => ({
+function extraFixture(index: number): Fixture {
+  return {
     id: 'page-fixture-' + index,
     title: 'Sample draft ' + (index + 1),
     scope: 'Owned',
@@ -145,22 +144,25 @@ const paginationFixtures: Fixture[] = [
     created: '2026-11-19',
     archived: false,
     action: 'Resume',
-  })),
-];
+  };
+}
 
-type Props = CoreSpecimenProps & {
-  scenario: 'populated' | 'paginated' | 'empty' | 'loading' | 'unavailable';
-};
+const paginationFixtures = [...fixtures, ...Array.from({ length: 6 }, (_, i) => extraFixture(i))];
+
+type Scenario = 'populated' | 'paginated' | 'empty' | 'loading' | 'unavailable';
+type Props = CoreSpecimenProps & { scenario: Scenario };
+
+function previewState(scenario: Scenario, filters: DocumentFilters): DocumentsState {
+  if (scenario === 'empty') return { kind: 'ready', rows: [], total: 0 };
+  if (scenario === 'loading' || scenario === 'unavailable') return { kind: scenario };
+  const source = scenario === 'paginated' ? paginationFixtures : fixtures;
+  return fixturePage(filters, source);
+}
 
 function DocumentsPreview({ preset, density, scenario }: Props) {
   const [filters, setFilters] = useState(initialDocumentFilters);
   const [action, setAction] = useState('None');
-  const state: DocumentsState =
-    scenario === 'empty'
-      ? { kind: 'ready', rows: [], total: 0 }
-      : scenario === 'populated' || scenario === 'paginated'
-        ? fixturePage(filters, scenario === 'paginated' ? paginationFixtures : fixtures)
-        : { kind: scenario };
+  const state = previewState(scenario, filters);
 
   return (
     <ThemeScope
