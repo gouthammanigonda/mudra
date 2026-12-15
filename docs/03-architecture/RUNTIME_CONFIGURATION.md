@@ -162,6 +162,12 @@ The service uses the existing pool with one refresh per active advisory generati
 
 Disposable MySQL 8.4.13 passed the migration and pinned Better Auth smoke. Evidence includes seed and repeat migration checks, principal and proof denial, shared credential-check admission, competing PATCH requests, no-op revisions, rollback and session-deadline rechecks, exact unsigned 64-bit revisions, bounded keyset history, cache expiry, and fresh database reads for authoritative admission. Production mount, deployed transport evidence, full feature-consumer checks and Micro capacity remain separate acceptance work.
 
+## Controlled migration CLI candidate — 2026-12-15 IST
+
+Under the existing CFG-R03 contract, the built migrator accepts the explicit `--runtime-config` argument to select the complete nine-migration provider. The default identity-only mode remains unchanged for the currently deployed identity preview. Unknown arguments fail before opening a database connection. The candidate CI exercises a separate disposable schema: six identity migrations, three additive configuration migrations, and a repeat run applying zero migrations. This is a draft candidate; the exact CI result and production migration review are pending.
+
+After applying the configuration migrations to a database, use the complete provider for subsequent migration commands; the old six-migration provider cannot safely manage a nine-migration ledger. Do not run the old migrator against an upgraded database. The deployment handoff must explicitly preserve this selection, verify the current ledger, TLS, migrator grants, recovery readiness and seed/audit readback, and retain the prior application image without removing additive tables. Do not run DDL on startup. No hosted migration or route activation is authorized by this checkpoint. Coordinate the read-adapter work in PR #62 before composing a deployable candidate.
+
 ## Owner approval checklist
 
 1. Review **DOC-029 v0.1 CFG-R01** and the runtime JSON defaults file. Confirm the five unchanged seed values and proposed ceilings, with a separate product amendment required to make a different numeric policy effective.
