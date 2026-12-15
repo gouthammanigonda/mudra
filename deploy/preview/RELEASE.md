@@ -1,5 +1,11 @@
 # REL-AUTH-01 v0.1 — public authentication preview proposal
 
+**Live, 2026-12-15 IST.** The product owner approved the exact review revision
+`10180f6e69d2347da428e61335d155e9c237fd60` in [PR #60](https://github.com/gouthammanigonda/mudra/pull/60),
+including the manual account-deletion workflow and one synthetic application email to the
+existing support inbox. [Public sign-in](https://mudra-goutham.duckdns.org/sign-in) ·
+[Deployment evidence](#public-deployment-evidence--2026-12-15-ist).
+
 WP-0402 remains in acceptance under conditional G3. The current public listener serves project
 information. The Oracle authentication runtime is private. The integrated runtime/evidence
 baseline is [ce6b312](https://github.com/gouthammanigonda/mudra/commit/ce6b31297cd39a7f8f563214748f9bd46adf3c26).
@@ -122,6 +128,15 @@ Before the exact release approval, reconcile tenancy-side logging, obtain the CO
 Accept requests through the published support address. Verify control of the account with the established identity process before acting. Escalate ambiguous ownership, dependencies, or any retention hold. Never request passwords or verification links. Keep the case identifier, disposition and timestamps in restricted operator records.
 
 Use the reviewed private maintenance path and check exact account ownership and dependencies before the operator executes any destructive action. Revoke active sessions and outstanding reset or verification access, remove the active account and its scoped identity data, and verify that the old credentials and links no longer work. Record which data remains in backups or security records, how it expires, and how restored data will be checked against the deletion record before access is restored. Forward qualifying provider erasure requests through Resend's documented support process. Use a synthetic account for any rehearsal. This workflow does not authorize unreviewed database deletes or establish unverified retention periods.
+
+## Public deployment evidence — 2026-12-15 IST
+
+- Exact owner-approved review `10180f6e69d2347da428e61335d155e9c237fd60` passed all four recorded CI checks before activation. The staged files came from `51dc9a004c10ad53ebb28a59e7fe603514e10b05`. The checked ARM64 archive source remains `f530104539b1308bac0af7b165b57e9ae350a680`. Verified existing backend image `sha256:1686fb5da695e6c2d40b50b4f887377303850e8030f5e26251fda575ab164645`, frontend manifest `ba771e80fc0119cc472b3cf138cc3505a76e0e638e4c22978e8e4c7af6cd2f62`, and release Nginx config `b629d1e316e0b905c5a4ed6e7e4925e772b19cfd9f2b65c78af4b22e7f1ea681` were retained. Installed the reviewed unit, logrotate policy and certificate renewal hook. The first immediate readiness request met the listener while it was still starting. The bounded readiness check passed before external validation.
+- Public Chromium at the existing HTTPS origin loaded the Mudra frontend. Google sign-in through the live callback reached the verified dashboard. Profile settings loaded the signed-in profile, and sign-out returned to `/sign-in`. External same-origin bootstrap returned the expected anonymous session result. Information and authentication pages returned HTTP 200, including the exact Google verification file bytes.
+- Submitted exactly one reset request through the live frontend to the approved support inbox. The application acknowledged the request. Gmail recorded delivery to **Inbox** at 19:18:16 IST (13:48:16 UTC). No password or provider credential was changed. The message body and reset link were excluded from the evidence.
+- External probes denied both health endpoints and the sampled unpublished document, configuration, fixture and developer routes. Public TCP connections to database ports 3306/33060 and internal ports 13001/14443 were denied. The backend and private preview remained loopback-bound. Sixty sampled release access entries matched the fixed-label format. The backend was running with `OOMKilled=false`.
+- After the mandatory smoke passed at 19:19:48 IST (13:49:48 UTC), enabled `mudra-auth-release.service` and disabled `mudra-information.service`. Exactly one HTTPS listener owned port 443. The previous information configuration remains available for the documented rollback. No rollback was needed. The existing API and ingress guard remain active. No reboot or forced renewal was run.
+- COST-01 retains the verified existing allocation and SGD 0.00 pre-release posted-cost readback. No paid provisioning or provider upgrade was performed. Follow-up billing review remains due after at least one normal posting cycle, from **2026-12-16 19:20 IST**. Check later postings again if they do not yet cover the release window. WP-0403 configuration endpoints and migrations remain unmounted and inactive.
 
 
 ### WP-0402 closure — 2026-12-15 IST
