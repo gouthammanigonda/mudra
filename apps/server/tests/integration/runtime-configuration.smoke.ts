@@ -226,7 +226,18 @@ try {
     }>((resolve, reject) => {
       const req = httpRequest(
         base + advisory,
-        { headers: ['Host', new URL(base).host, 'X-Mudra-Ingress-Peer', '192.0.2.1', 'Cookie', regular.cookie, 'Cookie', owner.cookie] },
+        {
+          headers: [
+            'Host',
+            new URL(base).host,
+            'X-Mudra-Ingress-Peer',
+            '192.0.2.1',
+            'Cookie',
+            regular.cookie,
+            'Cookie',
+            owner.cookie,
+          ],
+        },
         (res) => {
           let body = '';
           res.setEncoding('utf8');
