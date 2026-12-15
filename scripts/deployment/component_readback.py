@@ -48,7 +48,40 @@ def metadata_member(archive, members, name):
     return raw
 
 
-def read_archive(path, m):
+def verify_oci_manifest(archive, members, digest, config_digest, config_size, paths):
+    require(matches(digest, DIGEST), "OCI_DIGEST_FORMAT")
+    raw = metadata_member(archive, members, "blobs/sha256/" + digest[7:])
+    require("sha256:" + sha(raw) == digest, "OCI_MANIFEST_DIGEST")
+    manifest = json.loads(raw)
+    require(manifest.get("schemaVersion") == 2 and
+            (manifest.get("config") or {}).get("digest") == config_digest and
+            (manifest.get("config") or {}).get("size") == config_size, "OCI_CONFIG_BINDING")
+    descriptors = manifest.get("layers")
+    require(isinstance(descriptors, list) and len(descriptors) == len(paths), "OCI_LAYER_COUNT")
+    for descriptor, name in zip(descriptors, paths):
+        layer_digest = descriptor.get("digest")
+        require(matches(layer_digest, DIGEST) and name == "blobs/sha256/" + layer_digest[7:] and
+                descriptor.get("size") == members[name].size, "OCI_LAYER_BINDING")
+    return len(raw)
+
+
+def verify_loaded_oci_manifest(archive, members, digest, tag, config_digest, config_size, paths):
+    # Containerd can report the tagged OCI manifest even when CI records the config digest.
+    index = json.loads(metadata_member(archive, members, "index.json"))
+    descriptors = index.get("manifests")
+    require(index.get("schemaVersion") == 2 and isinstance(descriptors, list)
+            and len(descriptors) == 1, "OCI_SINGLE_INDEX_ENTRY")
+    descriptor = descriptors[0]
+    annotations = descriptor.get("annotations") or {}
+    require(descriptor.get("digest") == digest
+            and descriptor.get("mediaType") == "application/vnd.oci.image.manifest.v1+json"
+            and annotations.get("io.containerd.image.name") == "docker.io/library/" + tag,
+            "OCI_INDEX_TAG_BINDING")
+    actual_size = verify_oci_manifest(archive, members, digest, config_digest, config_size, paths)
+    require(descriptor.get("size") == actual_size, "OCI_INDEX_MANIFEST_SIZE")
+
+
+def read_archive(path, m, loaded_id=None):
     with regular_file(path, MAX_ARCHIVE) as stream:
         actual, _ = stream_hash(stream, MAX_ARCHIVE)
         require(actual == m["archiveSha256"], "ARCHIVE_DIGEST")
@@ -96,21 +129,12 @@ def read_archive(path, m):
             # referring to the same config and ordered layer blob paths/sizes.
             recorded = m["archiveImageId"]
             if recorded != config_digest:
-                raw = metadata_member(archive, members, "blobs/sha256/" + recorded[7:])
-                require("sha256:" + sha(raw) == recorded, "OCI_MANIFEST_DIGEST")
-                oci = json.loads(raw)
-                require(oci.get("schemaVersion") == 2 and
-                        (oci.get("config") or {}).get("digest") == config_digest and
-                        (oci.get("config") or {}).get("size") == len(config_raw),
-                        "OCI_CONFIG_BINDING")
-                descriptors = oci.get("layers")
-                require(isinstance(descriptors, list) and len(descriptors) == len(paths),
-                        "OCI_LAYER_COUNT")
-                for descriptor, name in zip(descriptors, paths):
-                    digest = descriptor.get("digest")
-                    require(matches(digest, DIGEST) and name == "blobs/sha256/" + digest[7:] and
-                            descriptor.get("size") == members[name].size, "OCI_LAYER_BINDING")
+                verify_oci_manifest(archive, members, recorded, config_digest, len(config_raw), paths)
                 ids.add(recorded)
+            if loaded_id is not None and loaded_id not in ids and "index.json" in members:
+                verify_loaded_oci_manifest(archive, members, loaded_id, tag,
+                                           config_digest, len(config_raw), paths)
+                ids.add(loaded_id)
             return config, layers, ids
 
 
@@ -168,8 +192,9 @@ def main(argv):
             "USAGE")
     m, manifest_hash = read_manifest(args["--manifest"])
     require(matches(m.get("frontendManifestSha256"), r"[a-f0-9]{64}"), "FRONTEND_MANIFEST")
-    config, layers, ids = read_archive(args["--archive"], m)
-    verify_inspect(config, layers, ids, file_json(args["--inspect-json"]))
+    inspect = file_json(args["--inspect-json"])
+    config, layers, ids = read_archive(args["--archive"], m, inspect.get("Id"))
+    verify_inspect(config, layers, ids, inspect)
     digest, count = frontend_digest(args["--frontend-dir"])
     require(digest == m["frontendManifestSha256"], "FRONTEND_DIGEST_MISMATCH")
     return {"result": "LOCAL_COMPONENT_READBACK_MATCH", "sourceCommit": m["sourceCommit"],

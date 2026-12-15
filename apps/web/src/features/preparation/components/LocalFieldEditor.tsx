@@ -167,11 +167,20 @@ export function LocalFieldEditor({
     }
     if (!changes.size) return;
     const next = draft.fields.map((field) => changes.get(field.id) ?? field);
-    if (next.every((field, index) => {
-      const old = draft.fields[index];
-      return old && field.pageId === old.pageId && field.x === old.x && field.y === old.y &&
-        field.width === old.width && field.height === old.height;
-    })) return;
+    if (
+      next.every((field, index) => {
+        const old = draft.fields[index];
+        return (
+          old &&
+          field.pageId === old.pageId &&
+          field.x === old.x &&
+          field.y === old.y &&
+          field.width === old.width &&
+          field.height === old.height
+        );
+      })
+    )
+      return;
     onFields(next);
     setSelection([...changes.keys()]);
     setGeometryError('');

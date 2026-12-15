@@ -25,7 +25,16 @@ type Preview = {
 
 /** Transient DOM preview. Commit the whole validated selection once, or restore all fields. */
 export function FieldGesture({
-  id, pageId, native, view, selected, children, onSelect, onToggle, onCommit, onReject,
+  id,
+  pageId,
+  native,
+  view,
+  selected,
+  children,
+  onSelect,
+  onToggle,
+  onCommit,
+  onReject,
 }: Props) {
   const node = useRef<HTMLDivElement>(null);
   const callbacks = useRef({ onSelect, onCommit, onReject });
@@ -40,8 +49,12 @@ export function FieldGesture({
     if (!element || !workspace || !scroller) return;
     let previews: Preview[] = [];
     let kind: 'drag' | 'resize' | null = null;
-    let dx = 0, dy = 0, dw = 0, dh = 0;
-    let scrollStartX = 0, scrollStartY = 0;
+    let dx = 0,
+      dy = 0,
+      dw = 0,
+      dh = 0;
+    let scrollStartX = 0,
+      scrollStartY = 0;
     let point: { x: number; y: number } | null = null;
     let frame = 0;
 
@@ -75,8 +88,12 @@ export function FieldGesture({
     function autoScroll() {
       if (!kind || !point) return;
       const bounds = scroller!.getBoundingClientRect();
-      if (point.x >= bounds.left && point.x <= bounds.right &&
-          point.y >= bounds.top && point.y <= bounds.bottom) {
+      if (
+        point.x >= bounds.left &&
+        point.x <= bounds.right &&
+        point.y >= bounds.top &&
+        point.y <= bounds.bottom
+      ) {
         if (point.y < bounds.top + 36) scroller!.scrollTop -= 8;
         else if (point.y > bounds.bottom - 36) scroller!.scrollTop += 8;
       }
@@ -87,18 +104,26 @@ export function FieldGesture({
     function start(action: 'drag' | 'resize', x: number, y: number) {
       reset();
       if (!element || !workspace || !scroller) return;
-      const targets = element.dataset.selected === 'true'
-        ? Array.from(workspace.querySelectorAll<HTMLElement>('[data-field-id][data-selected="true"]'))
-        : [element];
+      const targets =
+        element.dataset.selected === 'true'
+          ? Array.from(
+              workspace.querySelectorAll<HTMLElement>('[data-field-id][data-selected="true"]'),
+            )
+          : [element];
       if (!targets.includes(element)) return;
       kind = action;
-      dx = 0; dy = 0; dw = 0; dh = 0;
+      dx = 0;
+      dy = 0;
+      dw = 0;
+      dh = 0;
       scrollStartX = scroller.scrollLeft;
       scrollStartY = scroller.scrollTop;
       point = { x, y };
       previews = targets.map((target) => ({
-        node: target, box: target.getBoundingClientRect(),
-        width: target.style.width, height: target.style.height,
+        node: target,
+        box: target.getBoundingClientRect(),
+        width: target.style.width,
+        height: target.style.height,
       }));
       for (const item of previews) item.node.dataset.gesturing = action;
       if (targets.length === 1) callbacks.current.onSelect();
@@ -107,8 +132,13 @@ export function FieldGesture({
 
     function finish() {
       if (!kind || !scroller) return;
-      const changed = dx !== 0 || dy !== 0 || dw !== 0 || dh !== 0 ||
-        scroller.scrollTop !== scrollStartY || scroller.scrollLeft !== scrollStartX;
+      const changed =
+        dx !== 0 ||
+        dy !== 0 ||
+        dw !== 0 ||
+        dh !== 0 ||
+        scroller.scrollTop !== scrollStartY ||
+        scroller.scrollLeft !== scrollStartX;
       const pages = Array.from(scroller.querySelectorAll<HTMLElement>('[data-preparation-page]'));
       const placements: GesturePlacement[] = [];
       for (const item of previews) {
@@ -119,20 +149,27 @@ export function FieldGesture({
           const bounds = candidate.getBoundingClientRect();
           const cx = field.left + field.width / 2;
           const cy = field.top + field.height / 2;
-          return bounds.width > 0 && bounds.height > 0 &&
-            cx >= bounds.left && cx <= bounds.right && cy >= bounds.top && cy <= bounds.bottom;
+          return (
+            bounds.width > 0 &&
+            bounds.height > 0 &&
+            cx >= bounds.left &&
+            cx <= bounds.right &&
+            cy >= bounds.top &&
+            cy <= bounds.bottom
+          );
         });
         const bounds = target?.getBoundingClientRect();
         const targetId = target?.dataset.preparationPage;
         const fieldId = item.node.dataset.fieldId;
         if (!bounds || !targetId || !fieldId || field.width <= 0 || field.height <= 0) break;
         placements.push({
-          id: fieldId, pageId: targetId,
+          id: fieldId,
+          pageId: targetId,
           view: {
-            x: (field.left - bounds.left) / bounds.width * 100,
-            y: (field.top - bounds.top) / bounds.height * 100,
-            width: field.width / bounds.width * 100,
-            height: field.height / bounds.height * 100,
+            x: ((field.left - bounds.left) / bounds.width) * 100,
+            y: ((field.top - bounds.top) / bounds.height) * 100,
+            width: (field.width / bounds.width) * 100,
+            height: (field.height / bounds.height) * 100,
           },
         });
       }
@@ -148,10 +185,13 @@ export function FieldGesture({
         inertia: false,
         ignoreFrom: '.mudra-gesture-handle',
         listeners: {
-          start(event) { start('drag', event.clientX, event.clientY); },
+          start(event) {
+            start('drag', event.clientX, event.clientY);
+          },
           move(event) {
             if (!kind) return;
-            dx += event.dx; dy += event.dy;
+            dx += event.dx;
+            dy += event.dy;
             point = { x: event.clientX, y: event.clientY };
             paint();
           },
@@ -167,11 +207,15 @@ export function FieldGesture({
           bottom: '.mudra-gesture-sw, .mudra-gesture-se',
         },
         listeners: {
-          start(event) { start('resize', event.clientX, event.clientY); },
+          start(event) {
+            start('resize', event.clientX, event.clientY);
+          },
           move(event) {
             if (!kind) return;
-            dx += event.deltaRect.left; dy += event.deltaRect.top;
-            dw += event.deltaRect.width; dh += event.deltaRect.height;
+            dx += event.deltaRect.left;
+            dy += event.deltaRect.top;
+            dw += event.deltaRect.width;
+            dh += event.deltaRect.height;
             point = { x: event.clientX, y: event.clientY };
             paint();
           },
@@ -197,8 +241,12 @@ export function FieldGesture({
   }, [pageId, view.x, view.y, view.width, view.height]);
 
   return (
-    <div ref={node} className="mudra-local-field" data-field-id={id}
-      data-selected={selected} data-native-rect={JSON.stringify(native)}
+    <div
+      ref={node}
+      className="mudra-local-field"
+      data-field-id={id}
+      data-selected={selected}
+      data-native-rect={JSON.stringify(native)}
       onClickCapture={(event) => {
         if (onToggle && (event.shiftKey || event.ctrlKey || event.metaKey)) {
           event.preventDefault();
@@ -206,12 +254,22 @@ export function FieldGesture({
           onToggle();
         }
       }}
-      style={{ left: view.x + '%', top: view.y + '%', width: view.width + '%', height: view.height + '%' }}
+      style={{
+        left: view.x + '%',
+        top: view.y + '%',
+        width: view.width + '%',
+        height: view.height + '%',
+      }}
     >
       {children}
-      {selected && ['nw', 'ne', 'sw', 'se'].map((corner) => (
-        <span key={corner} aria-hidden="true" className={'mudra-gesture-handle mudra-gesture-' + corner} />
-      ))}
+      {selected &&
+        ['nw', 'ne', 'sw', 'se'].map((corner) => (
+          <span
+            key={corner}
+            aria-hidden="true"
+            className={'mudra-gesture-handle mudra-gesture-' + corner}
+          />
+        ))}
     </div>
   );
 }

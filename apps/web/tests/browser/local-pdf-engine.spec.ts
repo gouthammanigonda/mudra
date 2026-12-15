@@ -307,7 +307,9 @@ test('selected fields move and resize together as one history command', async ({
   await page.goto('/iframe.html?id=screens-connected-preparation--real-pdf');
   await page.getByRole('button', { name: 'New document' }).click();
   await page.locator('input[type=file]').setInputFiles({
-    name: 'group.pdf', mimeType: 'application/pdf', buffer: fixturePdf(1),
+    name: 'group.pdf',
+    mimeType: 'application/pdf',
+    buffer: fixturePdf(1),
   });
   await expect(page.getByRole('group', { name: 'group.pdf' })).toContainText('1 pages');
   await page.getByRole('button', { name: 'Add recipients' }).click();
@@ -323,7 +325,8 @@ test('selected fields move and resize together as one history command', async ({
   await editor.getByRole('checkbox', { name: 'Field 1 · Signature · Page 1' }).check();
   await expect(editor.getByText('2 fields selected', { exact: true })).toBeVisible();
   const fields = editor.locator('[data-native-rect]');
-  const snapshot = () => fields.evaluateAll(nodes => nodes.map(node => node.getAttribute('data-native-rect')));
+  const snapshot = () =>
+    fields.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-native-rect')));
   const before = await snapshot();
   async function drag(x: number, y: number, dx: number, dy: number) {
     await page.mouse.move(x, y);
@@ -344,7 +347,8 @@ test('selected fields move and resize together as one history command', async ({
   const corner = (await fields.first().locator('.mudra-gesture-se').boundingBox())!;
   await drag(corner.x + corner.width / 2, corner.y + corner.height / 2, 10, 10);
   const resized = await snapshot();
-  for (let i = 0; i < 2; i++) expect(JSON.parse(resized[i]!).width).toBeGreaterThan(JSON.parse(moved[i]!).width);
+  for (let i = 0; i < 2; i++)
+    expect(JSON.parse(resized[i]!).width).toBeGreaterThan(JSON.parse(moved[i]!).width);
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
   expect(await snapshot()).toEqual(moved);
   await page.setViewportSize({ width: 390, height: 844 });

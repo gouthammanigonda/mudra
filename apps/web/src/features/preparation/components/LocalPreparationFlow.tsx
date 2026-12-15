@@ -464,25 +464,33 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
             )}
             {step === 3 && (
               <>
-                <section className="mudra-local-panel mudra-editor-mobile" aria-label="Preparation requires a larger screen">
-                  <Typography as="h1" role="page-title">Prepare on a larger screen</Typography>
-                  <p>Use a desktop or laptop to place and resize fields accurately. This local draft can be resumed in the same browser session; nothing has been saved to a server.</p>
+                <section
+                  className="mudra-local-panel mudra-editor-mobile"
+                  aria-label="Preparation requires a larger screen"
+                >
+                  <Typography as="h1" role="page-title">
+                    Prepare on a larger screen
+                  </Typography>
+                  <p>
+                    Use a desktop or laptop to place and resize fields accurately. This local draft
+                    can be resumed in the same browser session; nothing has been saved to a server.
+                  </p>
                   <Button label="Exit local preview" variant="secondary" onClick={exit} />
                 </section>
                 <div className="mudra-editor-desktop">
-                <LocalFieldEditor
-                  draft={draft}
-                  documentForFile={engine.document}
-                  onFields={editFields}
-                  onUndo={() => historyAction('undo')}
-                  onRedo={() => historyAction('redo')}
-                  canUndo={history.past.length > 0}
-                  canRedo={history.future.length > 0}
-                />
-                <footer className="mudra-upload-screen-footer">
-                  <Button label="Back" variant="secondary" onClick={() => go(2)} />
-                  <Button label="Review configuration" onClick={() => setReview(true)} />
-                </footer>
+                  <LocalFieldEditor
+                    draft={draft}
+                    documentForFile={engine.document}
+                    onFields={editFields}
+                    onUndo={() => historyAction('undo')}
+                    onRedo={() => historyAction('redo')}
+                    canUndo={history.past.length > 0}
+                    canRedo={history.future.length > 0}
+                  />
+                  <footer className="mudra-upload-screen-footer">
+                    <Button label="Back" variant="secondary" onClick={() => go(2)} />
+                    <Button label="Review configuration" onClick={() => setReview(true)} />
+                  </footer>
                 </div>
               </>
             )}
