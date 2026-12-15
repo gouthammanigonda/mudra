@@ -1321,3 +1321,7 @@ PR #80 merged at `df7acae6ada9d7627867d18caaed91db1b76a272` after its two applic
 ### DEP-AUTO systemd lifecycle rehearsal candidate — 2026-12-15 IST
 
 Durable recovery PR #82 passed engineering and authentication rehearsal CI and merged at `fb772fc7a05bda1d7a1d69081e187ecd929131a6`. Added a disposable CI-only real systemd process restart/failed startup/interrupted orchestration and recovery check. Actual production service adapter, compatible host readback and combined deploy command remain pending. See [deployment strategy](../03-architecture/DEPLOYMENT_STRATEGY.md#disposable-systemd-restart-and-recovery-candidate--2026-12-15-ist). No host mutation or public rollout.
+
+### DEP-AUTO exact owner authorization candidate — 2026-12-16 IST
+
+PR #90 merged at `63418e2a129d4829d5ce990d8763572ad157e24c`; [main foundation](https://github.com/gouthammanigonda/mudra/actions/runs/49625240218) and [graph publication](https://github.com/gouthammanigonda/mudra/actions/runs/49625240137) passed. Owner requested next exact-authorization batch. Added a read-only signed record verifier binding source, manifest/rollback, artifact/run, host/cost evidence bytes and bounded approval window; actual owner signer remains unenrolled. Nine fixture cases with real disposable Ed25519 signatures, fresh CI pending. No live release approval or execution. See [deployment strategy](../03-architecture/DEPLOYMENT_STRATEGY.md#exact-release-authorization-candidate--2026-12-16-ist).
