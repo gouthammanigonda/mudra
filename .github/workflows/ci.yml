@@ -87,6 +87,7 @@ jobs:
           export DB_HOST=mudra-db.test DB_PORT="$(docker port mudra-tls-ci 3306/tcp | sed 's/.*://')" DB_NAME=mudra_tls_test DB_USER=mudra_tls DB_PASSWORD=synthetic-tls-only
           export DB_TLS_CA_FILE="$fixture/ca.pem" MUDRA_TEST_WRONG_CA_FILE="$fixture/wrong-ca.pem"
           pnpm --filter @mudra/server exec tsx tests/integration/database-tls.smoke.ts
+          pnpm --filter @mudra/server exec tsx tests/integration/configured-preview-process.smoke.ts
       - name: MySQL worker connectivity smoke
         env:
           DB_HOST: 127.0.0.1
