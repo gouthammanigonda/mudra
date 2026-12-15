@@ -6,15 +6,11 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { Kysely, MysqlDialect, sql } from 'kysely';
 import { createPool } from 'mysql2';
 import { loadConfig } from '../../src/app/config.js';
-import { createApp } from '../../src/app/createApp.js';
-import {
-  createRuntimeConfigPrototype,
-  createRuntimeConfigReadComposition,
-} from '../../src/app/runtime-config-prototype.js';
+import { createConfiguredServer } from '../../src/app/configured-server.js';
+import { createRuntimeConfigPrototype } from '../../src/app/runtime-config-prototype.js';
 import { createAccountCsrf } from '../../src/domains/identity/account-csrf.js';
 import { createConfigurationOperator } from '../../src/domains/identity/configuration-operator.js';
 import { createIdentity } from '../../src/domains/identity/identity.js';
-import { createIdentityComposition } from '../../src/domains/identity/identity-composition.js';
 import { createPasswordChangeAdmission } from '../../src/domains/identity/password-change-admission.js';
 import { createRateLimiter } from '../../src/domains/identity/rate-limit.js';
 import { seedLimits } from '../../src/domains/runtime-config/limits.js';
@@ -91,25 +87,26 @@ async function denied(response: Response, status: number, code: string) {
 try {
   assert.equal((await migrateDatabase(db)).length, 6);
   await assert.rejects(sql`SELECT revision FROM runtime_product_config`.execute(db));
-  const sharedIdentity = createIdentityComposition({
+  const serverOptions = {
     ...identity,
+    db,
     locks,
     gateKey: randomBytes(32),
     rateKey,
     csrfKey,
-    transport: async () => 'accepted',
-  });
-  const readOptions = { db, locks, identity, csrfKey, rateKey, accountCsrf: sharedIdentity.csrf };
-  await assert.rejects(createRuntimeConfigReadComposition(readOptions));
+    peerMode: 'trusted-loopback' as const,
+    transport: async () => 'accepted' as const,
+  };
+  await assert.rejects(createConfiguredServer(serverOptions));
   assert.equal((await migrateDatabase(db, runtimeConfigMigrations)).length, 3);
   assert.equal((await migrateDatabase(db, runtimeConfigMigrations)).length, 0);
   await sql`UPDATE runtime_product_config SET schema_version = 2 WHERE id = 1`.execute(db);
   try {
-    await assert.rejects(createRuntimeConfigReadComposition(readOptions));
+    await assert.rejects(createConfiguredServer(serverOptions));
   } finally {
     await sql`UPDATE runtime_product_config SET schema_version = 1 WHERE id = 1`.execute(db);
   }
-  const readComposition = await createRuntimeConfigReadComposition(readOptions);
+  const configured = await createConfiguredServer(serverOptions);
 
   const owner = await fixture('cfg-owner');
   const regular = await fixture('cfg-ordinary');
@@ -164,26 +161,40 @@ try {
 
   const initial = { revision: '1', limits: seedLimits };
   // Exercise the same identity session through both routers using one configuration service.
-  const http = createApp(
-    readComposition.checkReady,
-    sharedIdentity.router,
-    readComposition.router,
-  ).listen(0, '127.0.0.1');
+  const http = configured.app.listen(0, '127.0.0.1');
   await once(http, 'listening');
   try {
     const address = http.address();
     assert.ok(address && typeof address !== 'string');
     const base = 'http://127.0.0.1:' + address.port;
+    const request = (path: string, init: RequestInit = {}) => {
+      const headers = new Headers(init.headers);
+      headers.set('x-mudra-ingress-peer', '192.0.2.1');
+      return fetch(base + path, { ...init, headers });
+    };
+    // The controlled ingress requires exactly one trusted peer header.
+    await denied(
+      await fetch(base + advisory, { headers: { cookie: regular.cookie } }),
+      403,
+      'INVALID_ORIGIN',
+    );
+    await denied(
+      await fetch(base + advisory, {
+        headers: { cookie: regular.cookie, 'x-mudra-ingress-peer': '192.0.2.1, 192.0.2.2' },
+      }),
+      403,
+      'INVALID_ORIGIN',
+    );
     const sessionClock = async () =>
       (await sql`SELECT updatedAt FROM session WHERE id = ${regular.session.sessionId}`.execute(db))
         .rows;
-    const session = await fetch(base + '/api/auth/get-session', {
+    const session = await request('/api/auth/get-session', {
       headers: { cookie: regular.cookie, 'x-mudra-csrf': 'bootstrap' },
     });
     assert.equal(session.status, 200);
     assert.equal((await session.json()).data.user.id, regular.session.userId);
     const before = await sessionClock();
-    const response = await fetch(base + advisory, { headers: { cookie: regular.cookie } });
+    const response = await request(advisory, { headers: { cookie: regular.cookie } });
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('cache-control'), 'private, no-store');
     assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
@@ -191,21 +202,21 @@ try {
     assert.deepEqual(response.headers.getSetCookie(), []);
     assert.deepEqual(await response.json(), { data: initial });
     assert.deepEqual(await sessionClock(), before);
-    await denied(await fetch(base + advisory), 401, 'AUTHENTICATION_REQUIRED');
+    await denied(await request(advisory), 401, 'AUTHENTICATION_REQUIRED');
     await denied(
-      await fetch(base + advisory, { headers: { cookie: unverified.cookie } }),
+      await request(advisory, { headers: { cookie: unverified.cookie } }),
       403,
       'VERIFICATION_REQUIRED',
     );
     await denied(
-      await fetch(base + advisory, {
+      await request(advisory, {
         headers: { cookie: regular.cookie, origin: 'https://other.example.invalid' },
       }),
       403,
       'INVALID_ORIGIN',
     );
-    await denied(await fetch(base + advisory + '?unexpected=1'), 400, 'INVALID_REQUEST');
-    const wrongMethod = await fetch(base + advisory, { method: 'PATCH' });
+    await denied(await request(advisory + '?unexpected=1'), 400, 'INVALID_REQUEST');
+    const wrongMethod = await request(advisory, { method: 'PATCH' });
     assert.equal(wrongMethod.headers.get('allow'), 'GET');
     await denied(wrongMethod, 405, 'INVALID_METHOD');
     const duplicateCookie = await new Promise<{
@@ -215,7 +226,7 @@ try {
     }>((resolve, reject) => {
       const req = httpRequest(
         base + advisory,
-        { headers: ['Host', new URL(base).host, 'Cookie', regular.cookie, 'Cookie', owner.cookie] },
+        { headers: ['Host', new URL(base).host, 'X-Mudra-Ingress-Peer', '192.0.2.1', 'Cookie', regular.cookie, 'Cookie', owner.cookie] },
         (res) => {
           let body = '';
           res.setEncoding('utf8');
@@ -238,22 +249,22 @@ try {
     assert.equal(duplicateCookie.status, 400);
     assert.equal(duplicateCookie.cacheControl, 'private, no-store');
     assert.equal(JSON.parse(duplicateCookie.body).error.code, 'INVALID_REQUEST');
-    const admin = await fetch(base + history, { headers: { cookie: owner.cookie } });
+    const admin = await request(history, { headers: { cookie: owner.cookie } });
     assert.equal(admin.status, 404);
     await admin.arrayBuffer();
-    const write = await fetch(base + update, {
+    const write = await request(update, {
       method: 'PATCH',
       headers: { cookie: owner.cookie },
     });
     assert.equal(write.status, 404);
     await write.arrayBuffer();
     const revoked = await fixture('cfg-revoked');
-    const beforeRevocation = await fetch(base + advisory, { headers: { cookie: revoked.cookie } });
+    const beforeRevocation = await request(advisory, { headers: { cookie: revoked.cookie } });
     assert.equal(beforeRevocation.status, 200);
     await beforeRevocation.arrayBuffer();
     await sql`DELETE FROM session WHERE id = ${revoked.session.sessionId}`.execute(db);
     await denied(
-      await fetch(base + advisory, { headers: { cookie: revoked.cookie } }),
+      await request(advisory, { headers: { cookie: revoked.cookie } }),
       401,
       'AUTHENTICATION_REQUIRED',
     );
@@ -261,46 +272,54 @@ try {
     console.info('CFG_SHARED_IDENTITY_COMPOSITION_PASS');
     const readyPath = '/api/v1/health/ready';
     const livePath = '/api/v1/health/live';
-    const ready = await fetch(base + readyPath);
+    const ready = await request(readyPath);
     assert.equal(ready.status, 200);
     await ready.arrayBuffer();
     await sql`UPDATE runtime_product_config SET schema_version = 2 WHERE id = 1`.execute(db);
     try {
       // A cached advisory snapshot may remain valid for at most five seconds.
       await delay(5100);
-      const unhealthy = await fetch(base + readyPath);
+      const unhealthy = await request(readyPath);
       assert.equal(unhealthy.status, 503);
       await unhealthy.arrayBuffer();
       await denied(
-        await fetch(base + advisory, { headers: { cookie: regular.cookie } }),
+        await request(advisory, { headers: { cookie: regular.cookie } }),
         503,
         'TEMPORARY_UNAVAILABLE',
       );
     } finally {
       await sql`UPDATE runtime_product_config SET schema_version = 1 WHERE id = 1`.execute(db);
     }
-    const recovered = await fetch(base + readyPath);
+    const recovered = await request(readyPath);
     assert.equal(recovered.status, 200);
     await recovered.arrayBuffer();
-    assert.equal(await readComposition.stopAndDrain(5000), true);
-    const stopped = await fetch(base + readyPath);
+    assert.equal(await configured.stopAndDrain(5000), true);
+    const stopped = await request(readyPath);
     assert.equal(stopped.status, 503);
     await stopped.arrayBuffer();
     await denied(
-      await fetch(base + advisory, { headers: { cookie: regular.cookie } }),
+      await request(advisory, { headers: { cookie: regular.cookie } }),
       503,
       'TEMPORARY_UNAVAILABLE',
     );
-    const live = await fetch(base + livePath);
+    await denied(
+      await request('/api/auth/get-session', {
+        headers: { cookie: regular.cookie, 'x-mudra-csrf': 'bootstrap' },
+      }),
+      503,
+      'TEMPORARY_UNAVAILABLE',
+    );
+    const live = await request(livePath);
     assert.equal(live.status, 200);
     await live.arrayBuffer();
     console.info('CFG_READ_LIFECYCLE_PASS');
+    console.info('CFG_CONFIGURED_SERVER_PASS');
   } finally {
     await new Promise<void>((resolve, reject) => {
       http.close((error) => (error ? reject(error) : resolve()));
     });
   }
-  assert.equal(await sharedIdentity.stopAndDrain(5000), true);
+  assert.equal(await configured.stopAndDrain(5000), true);
   assert.deepEqual(await (await get(advisory, regular.cookie)).json(), { data: initial });
   await denied(await get(advisory, 'guest=synthetic'), 401, 'AUTHENTICATION_REQUIRED');
   await denied(await get(advisory, unverified.cookie), 403, 'VERIFICATION_REQUIRED');
