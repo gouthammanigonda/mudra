@@ -1,5 +1,6 @@
 import type { RuntimeConfigDb } from '../infrastructure/database/runtime-config-repository.js';
 import { createIdentityComposition } from '../domains/identity/identity-composition.js';
+import { operatorIdSchema } from '../domains/runtime-config/limits.js';
 import { createApp } from './createApp.js';
 import {
   createReadLifecycle,
@@ -8,10 +9,12 @@ import {
 
 type Options = Parameters<typeof createIdentityComposition>[0] & {
   db: RuntimeConfigDb;
+  ownerId?: string;
 };
 
 // Controlled application startup. The caller owns the existing pools and the HTTP listener.
 export async function createConfiguredServer(options: Options) {
+  const ownerId = operatorIdSchema.optional().parse(options.ownerId);
   for (const table of [
     'user',
     'account',
@@ -30,6 +33,7 @@ export async function createConfiguredServer(options: Options) {
     csrfKey: options.csrfKey,
     rateKey: options.rateKey,
     accountCsrf: identity.csrf,
+    ...(ownerId === undefined ? {} : { ownerId }),
     ...(options.peerMode === undefined ? {} : { peerMode: options.peerMode }),
   });
   // Track the existing identity database readiness probe through the same shutdown deadline.
@@ -42,6 +46,7 @@ export async function createConfiguredServer(options: Options) {
       }),
     identity.router,
     configuration.router,
+    configuration.adminRouter,
   );
 
   return {

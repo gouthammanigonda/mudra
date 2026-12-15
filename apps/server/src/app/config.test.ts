@@ -80,3 +80,16 @@ test('pool validation also rejects a direct non-loopback config without TLS', ()
     'Database TLS configuration required',
   );
 });
+
+test('operator binding is optional and preserves the exact immutable account ID', () => {
+  expect(loadConfig(local).MUDRA_CONFIG_OWNER_USER_ID).toBeUndefined();
+  expect(
+    loadConfig({ ...local, MUDRA_CONFIG_OWNER_USER_ID: 'Owner_123-ABC' })
+      .MUDRA_CONFIG_OWNER_USER_ID,
+  ).toBe('Owner_123-ABC');
+  for (const value of ['', ' Owner_123', 'Owner_123 ', 'owner@example.invalid', 'a'.repeat(37)]) {
+    expect(() => loadConfig({ ...local, MUDRA_CONFIG_OWNER_USER_ID: value })).toThrow(
+      'Invalid server configuration',
+    );
+  }
+});
