@@ -20,6 +20,7 @@ import {
   extendRetentionHistoryCheck,
 } from '../../src/infrastructure/database/retention-migration-candidate.js';
 import { createConfigurationServiceV2 } from '../../src/domains/runtime-config/configuration-service.js';
+import { verifyRetentionConfigHttp } from './retention-config-v2-http.js';
 import { seedPolicyV2 } from '../../src/domains/runtime-config/retention-policy.js';
 import { seedLimits } from '../../src/domains/runtime-config/limits.js';
 
@@ -215,6 +216,7 @@ try {
       'unchanged',
     );
   });
+  await verifyRetentionConfigHttp(db, config);
   const syntheticService = createConfigurationServiceV2(db, () => true);
   await db.transaction().execute(async (tx) => {
     assert.equal(

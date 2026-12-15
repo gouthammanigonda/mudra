@@ -5,9 +5,10 @@ import { createAccountCsrf } from '../domains/identity/account-csrf.js';
 import { createConfigurationOperator } from '../domains/identity/configuration-operator.js';
 import { createPasswordChangeAdmission } from '../domains/identity/password-change-admission.js';
 import { createRateLimiter } from '../domains/identity/rate-limit.js';
-import { createConfigurationService } from '../domains/runtime-config/configuration-service.js';
+import { createConfigurationService, createConfigurationServiceV2 } from '../domains/runtime-config/configuration-service.js';
 import { createRuntimeConfigHttpBoundary } from '../domains/runtime-config/http-boundary.js';
 import type { LimitsPolicy } from '../domains/runtime-config/limits.js';
+import type { PolicyV2 } from '../domains/runtime-config/retention-policy.js';
 import { createRuntimeConfigAdminRouter } from '../domains/runtime-config/admin-router.js';
 import { createRuntimeConfigReadRouter } from '../domains/runtime-config/read-router.js';
 import type { IdentityPeerMode } from '../domains/identity/http-router.js';
@@ -23,21 +24,37 @@ interface Options {
   accountCsrf?: ReturnType<typeof createAccountCsrf>;
 }
 
-// Intentionally has no server, route mount or startup entrypoint.
-export function createRuntimeConfigPrototype(options: Options) {
-  const { identity, locks, db, ownerId, csrfKey, rateKey, syntheticPolicy } = options;
-  const limits = createConfigurationService(db, syntheticPolicy);
+function boundaryOptions(options: Omit<Options, 'syntheticPolicy'>) {
+  const { identity, locks, ownerId, csrfKey, rateKey } = options;
   const csrf =
     options.accountCsrf ??
     createAccountCsrf({ ...identity, key: csrfKey, auth: createIdentity(identity) });
-  const admitProof = createPasswordChangeAdmission(createRateLimiter(identity.database, rateKey));
-  const handle = createRuntimeConfigHttpBoundary({
+  return {
     origin: identity.origin,
     ...(ownerId === undefined ? {} : { ownerId }),
     csrf,
-    limits,
-    admitProof,
+    admitProof: createPasswordChangeAdmission(createRateLimiter(identity.database, rateKey)),
     withVerifiedOperator: createConfigurationOperator(locks, identity, ownerId),
+  };
+}
+
+// Intentionally has no server, route mount or startup entrypoint.
+export function createRuntimeConfigPrototype(options: Options) {
+  const limits = createConfigurationService(options.db, options.syntheticPolicy);
+  const handle = createRuntimeConfigHttpBoundary({ ...boundaryOptions(options), limits });
+  return { handle, limits };
+}
+
+type V2Options = Omit<Options, 'syntheticPolicy'> & {
+  syntheticPolicy?: (policy: PolicyV2) => boolean;
+};
+
+export function createRuntimeConfigPrototypeV2(options: V2Options) {
+  const limits = createConfigurationServiceV2(options.db, options.syntheticPolicy);
+  const handle = createRuntimeConfigHttpBoundary({
+    ...boundaryOptions(options),
+    version: 2,
+    limits,
   });
   return { handle, limits };
 }
@@ -45,11 +62,14 @@ export function createRuntimeConfigPrototype(options: Options) {
 type ReadCompositionOptions = Omit<Options, 'syntheticPolicy' | 'accountCsrf'> & {
   accountCsrf: ReturnType<typeof createAccountCsrf>;
   peerMode?: IdentityPeerMode;
+  configurationVersion?: 1 | 2;
 };
 
 // Reuse the running identity composition and its pools. Admin transport requires an explicit binding.
 export async function createRuntimeConfigReadComposition(options: ReadCompositionOptions) {
-  const { handle, limits } = createRuntimeConfigPrototype({
+  const createPrototype =
+    options.configurationVersion === 2 ? createRuntimeConfigPrototypeV2 : createRuntimeConfigPrototype;
+  const { handle, limits } = createPrototype({
     db: options.db,
     locks: options.locks,
     identity: options.identity,
