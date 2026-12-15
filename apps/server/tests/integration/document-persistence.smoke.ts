@@ -8,6 +8,7 @@ import { runtimeConfigMigrations } from '../../src/infrastructure/database/runti
 import { documentRehearsalMigrations } from '../../src/infrastructure/database/document-migrations.js';
 import { readReservationSnapshot } from '../../src/infrastructure/database/document-reservation-snapshot.js';
 import { seedLimits } from '../../src/domains/runtime-config/limits.js';
+import { verifyDraftRepository } from './document-draft-repository.fixture.js';
 
 assert.equal(process.env.CI, 'true');
 const config = loadConfig();
@@ -149,6 +150,7 @@ try {
     id: string;
   }>`SELECT id FROM storage_object WHERE id = ${pendingObject}`.execute(db);
   assert.equal(cleanup.rows[0]?.id, pendingObject);
+  await verifyDraftRepository(db);
   console.info(upgrade ? 'DOCUMENT_SCHEMA_UPGRADE_PASS' : 'DOCUMENT_SCHEMA_FRESH_PASS');
 } finally {
   await db.destroy();
