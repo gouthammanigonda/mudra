@@ -51,7 +51,7 @@ export function createConfigurationService(
   allows: LimitsPolicy = (limits) => sameLimits(limits, seedLimits),
 ) {
   const advisoryReads = new Set<Promise<Snapshot>>();
-  let historyRunning = false;
+  let historyRead: Promise<unknown> | undefined;
 
   function enforcePolicy(limits: Limits) {
     if (!allows(limits)) throw new Error('Stored configuration exceeds approved policy');
@@ -80,11 +80,11 @@ export function createConfigurationService(
 
   async function listHistory(beforeRevision?: string) {
     const cursor = beforeRevision === undefined ? undefined : revisionSchema.parse(beforeRevision);
-    if (historyRunning) throw new Error('Configuration history is busy');
-    historyRunning = true;
+    if (historyRead) throw new Error('Configuration history is busy');
     const read = readHistory(database, cursor);
+    historyRead = read;
     const clear = () => {
-      historyRunning = false;
+      historyRead = undefined;
     };
     void read.then(clear, clear);
     return boundedRead(read);
@@ -119,6 +119,9 @@ export function createConfigurationService(
     // The lifecycle caller stops new reads before waiting for these actual operations.
     async waitForAdvisoryIdle() {
       await Promise.allSettled([...advisoryReads]);
+    },
+    async waitForHistoryIdle() {
+      if (historyRead) await Promise.allSettled([historyRead]);
     },
     listHistory,
     writeLocked,
