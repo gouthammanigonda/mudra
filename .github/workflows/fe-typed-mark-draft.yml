@@ -16,12 +16,6 @@ jobs:
         with:
           node-version: '24'
       - run: npm install --global pnpm@10.11.0
-      - name: Resolve approved font candidates using strict pinned pnpm
-        run: |
-          pnpm install --lockfile-only --strict-peer-dependencies
-          git diff --stat -- pnpm-lock.yaml
-          git diff -- pnpm-lock.yaml
-          base64 -w 16000 pnpm-lock.yaml | sed 's/^/LOCK_CHUNK /'
       - run: pnpm install --frozen-lockfile --strict-peer-dependencies
       - name: Format changed source and report exact bytes
         run: |

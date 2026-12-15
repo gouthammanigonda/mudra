@@ -56,10 +56,10 @@ export function LocalSelfSigning({ draft, values, onValues, documentForFile }: P
     field?.type === 'Signature' ? 'signature' : field?.type === 'Initials' ? 'initials' : null;
   const appliedMark = markKind ? readTypedMark(value, markKind) : null;
   const reusableMark = markKind
-    ? entries
+    ? (entries
         .filter((entry) => entry.field.type === field?.type && entry.field.id !== field?.id)
         .map((entry) => readTypedMark(values[entry.field.id] ?? '', markKind))
-        .find((mark) => mark !== null) ?? null
+        .find((mark) => mark !== null) ?? null)
     : null;
 
   function jump(number: number) {
@@ -334,8 +334,8 @@ export function LocalSelfSigning({ draft, values, onValues, documentForFile }: P
           onFinish={() => undefined}
         />
         <p>
-          Finishing is unavailable until all mark methods and final local validation are
-          integrated. Nothing is submitted in this preview.
+          Finishing is unavailable until all mark methods and final local validation are integrated.
+          Nothing is submitted in this preview.
         </p>
       </Dialog>
     </section>

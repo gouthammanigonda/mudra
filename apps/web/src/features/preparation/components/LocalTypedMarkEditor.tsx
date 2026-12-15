@@ -50,9 +50,11 @@ export function LocalTypedMarkEditor({ kind, applied, reusable, onApply, onCance
       style={style}
       ink={ink}
       drawSurface={<p>Drawing is not available in this preview yet.</p>}
-      preview={mode === 'type' && text.trim() ? <TypedMarkPreview mark={mark} /> : <span>No mark</span>}
+      preview={
+        mode === 'type' && text.trim() ? <TypedMarkPreview mark={mark} /> : <span>No mark</span>
+      }
       savedPreview={reusable ? <TypedMarkPreview mark={reusable} /> : undefined}
-      error={mode === 'upload' ? 'Image upload is not available in this preview yet.' : undefined}
+      {...(mode === 'upload' ? { error: 'Image upload is not available in this preview yet.' } : {})}
       canApply={canApply}
       onModeChange={setMode}
       onTextChange={setText}
@@ -64,17 +66,17 @@ export function LocalTypedMarkEditor({ kind, applied, reusable, onApply, onCance
       onApply={() => {
         if (canApply) onApply(mark);
       }}
-      onUseExisting={
-        reusable
-          ? () => {
+      {...(reusable
+        ? {
+            onUseExisting: () => {
               // Reuse loads the draft; applying it still requires explicit confirmation.
               setText(reusable.text);
               setStyle(reusable.style);
               setInk(reusable.ink);
               setMode('type');
-            }
-          : undefined
-      }
+            },
+          }
+        : {})}
     />
   );
 }
