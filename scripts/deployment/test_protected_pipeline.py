@@ -116,6 +116,14 @@ class ProtectedPipelineTests(unittest.TestCase):
         self.assertFalse((self.root / INTENT).exists())
         self.assertEqual(len(list(self.root.glob("consumed-*"))), 1)
 
+    def test_expiration_during_final_verification_blocks_service_stop(self):
+        ticks = iter([self.now] * 4 + [self.now.replace(minute=10)])
+        with self.assertRaisesRegex(ValueError, "expired before switch"):
+            self.run_fixture(clock=lambda: next(ticks))
+        self.assertIn("stage", self.ops.events)
+        self.assertNotIn("stop", self.ops.events)
+        self.assertEqual(len(list(self.root.glob("consumed-*"))), 1)
+
 
 class ProtectedToolTests(unittest.TestCase):
     def test_execute_verified_snapshot_with_isolated_imports(self):

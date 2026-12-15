@@ -71,6 +71,7 @@ def rehearse_combined(root, ops, manifest_bytes, preparation, raw, signature, *,
         ops.stage_verified_fixture(candidate, archive)
         switch.check_locked(previous, candidate, staged=True)
         # A long stage must never turn a previously valid signature into a late switch.
-        check_authorization()
+        verified = check_authorization()
+        require(clock() < utc(verified["expiresAt"]), "authorization expired before switch")
         switch.switch_locked(previous, candidate)
     return {"result": "ISOLATED_COMBINED_REHEARSAL_PASS", "activationAllowed": False}
