@@ -60,7 +60,15 @@ type Props = {
 };
 
 /** A fresh dialog draft cannot change applied fields until the user confirms. */
-export function LocalTypedMarkEditor({ kind, applied, reusable, onApply, emptyMatchingIds, onApplyAll, onCancel }: Props) {
+export function LocalTypedMarkEditor({
+  kind,
+  applied,
+  reusable,
+  onApply,
+  emptyMatchingIds,
+  onApplyAll,
+  onCancel,
+}: Props) {
   const [mode, setMode] = useState<MarkMode>(applied?.method ?? 'type');
   const [text, setText] = useState(applied?.method === 'type' ? applied.text : '');
   const [style, setStyle] = useState<MarkStyle>(
@@ -133,15 +141,29 @@ export function LocalTypedMarkEditor({ kind, applied, reusable, onApply, emptyMa
           tone="info"
           message={`Apply this ${kind} to ${confirmation.ids.length} empty matching fields? Existing marks and other field types will stay unchanged.`}
         />
-        <div className="mudra-mark-preview"><TypedMarkPreview mark={confirmation.mark} /></div>
+        <div className="mudra-mark-preview">
+          <TypedMarkPreview mark={confirmation.mark} />
+        </div>
         {bulkError && <p role="alert">{bulkError}</p>}
         <div className="mudra-signing-actions">
-          <Button label="Back to mark" variant="secondary" onClick={() => { setConfirmation(null); setBulkError(''); }} />
-          <Button label="Confirm bulk apply" onClick={() => {
-            if (!onApplyAll(confirmation.mark, confirmation.ids)) {
-              setBulkError('Matching fields changed. Go back and review the updated field count.');
-            }
-          }} />
+          <Button
+            label="Back to mark"
+            variant="secondary"
+            onClick={() => {
+              setConfirmation(null);
+              setBulkError('');
+            }}
+          />
+          <Button
+            label="Confirm bulk apply"
+            onClick={() => {
+              if (!onApplyAll(confirmation.mark, confirmation.ids)) {
+                setBulkError(
+                  'Matching fields changed. Go back and review the updated field count.',
+                );
+              }
+            }}
+          />
         </div>
       </section>
     );

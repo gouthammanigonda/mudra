@@ -956,12 +956,16 @@ test('uploaded PNG and JPEG marks require decoded visible content and explicit a
   await expect(review.getByRole('button', { name: 'Finish signing' })).toBeDisabled();
 });
 
-test('bulk application confirms empty same-kind targets and preserves existing marks', async ({ page }) => {
+test('bulk application confirms empty same-kind targets and preserves existing marks', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/iframe.html?id=screens-connected-preparation--real-pdf');
   await page.getByRole('button', { name: 'New document' }).click();
   await page.locator('input[type=file]').setInputFiles({
-    name: 'bulk-marks.pdf', mimeType: 'application/pdf', buffer: fixturePdf(4),
+    name: 'bulk-marks.pdf',
+    mimeType: 'application/pdf',
+    buffer: fixturePdf(4),
   });
   await expect(page.getByRole('group', { name: 'bulk-marks.pdf' })).toContainText('4 pages');
   await page.getByRole('button', { name: 'Add recipients' }).click();
@@ -972,7 +976,10 @@ test('bulk application confirms empty same-kind targets and preserves existing m
     await placement.selectOption({ label: 'Page ' + number });
     await page.getByRole('button', { name: 'Place field' }).click();
   }
-  await page.getByRole('group', { name: 'Field types' }).getByRole('button', { name: 'Initials', exact: true }).click();
+  await page
+    .getByRole('group', { name: 'Field types' })
+    .getByRole('button', { name: 'Initials', exact: true })
+    .click();
   await placement.selectOption({ label: 'Page 4' });
   await page.getByRole('button', { name: 'Place field' }).click();
   await page.getByRole('button', { name: 'Review configuration' }).click();
@@ -992,7 +999,9 @@ test('bulk application confirms empty same-kind targets and preserves existing m
   await dialog.getByRole('textbox', { name: 'Mark text' }).fill('Bulk mark');
   const all = dialog.getByRole('button', { name: 'Apply to all empty matching fields (2)' });
   await all.click();
-  await expect(dialog.getByText('Apply this signature to 2 empty matching fields?', { exact: false })).toBeVisible();
+  await expect(
+    dialog.getByText('Apply this signature to 2 empty matching fields?', { exact: false }),
+  ).toBeVisible();
   await expect(signing.getByText('1 of 4 completed')).toBeVisible();
   await dialog.getByRole('button', { name: 'Back to mark' }).click();
   await expect(dialog.getByRole('textbox', { name: 'Mark text' })).toHaveValue('Bulk mark');
@@ -1012,7 +1021,9 @@ test('self-only review completes explicitly without real signing submission', as
   await page.goto('/iframe.html?id=screens-connected-preparation--real-pdf');
   await page.getByRole('button', { name: 'New document' }).click();
   await page.locator('input[type=file]').setInputFiles({
-    name: 'local-review.pdf', mimeType: 'application/pdf', buffer: fixturePdf(2),
+    name: 'local-review.pdf',
+    mimeType: 'application/pdf',
+    buffer: fixturePdf(2),
   });
   await expect(page.getByRole('group', { name: 'local-review.pdf' })).toContainText('2 pages');
   await page.getByRole('button', { name: 'Add recipients' }).click();
@@ -1040,7 +1051,11 @@ test('self-only review completes explicitly without real signing submission', as
   await expect(review.getByRole('button', { name: 'Finish signing' })).toBeDisabled();
   await review.getByRole('button', { name: 'Complete local review' }).click();
   await expect(page.getByRole('heading', { name: 'Local signing review complete' })).toBeVisible();
-  await expect(page.getByText('Local values passed validation. No signature was submitted and no final PDF was created.')).toBeVisible();
+  await expect(
+    page.getByText(
+      'Local values passed validation. No signature was submitted and no final PDF was created.',
+    ),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Back to documents' }).click();
   await expect(page.getByRole('button', { name: 'Resume signing' })).toBeDisabled();
   await page.getByRole('button', { name: 'New document' }).click();

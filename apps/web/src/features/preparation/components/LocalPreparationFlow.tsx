@@ -283,9 +283,11 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
         <Notice
           tone="success"
           title="Local flow completed"
-          message={selfOnly
-            ? 'Local values passed validation. No signature was submitted and no final PDF was created.'
-            : 'No request was activated and no email was sent.'}
+          message={
+            selfOnly
+              ? 'Local values passed validation. No signature was submitted and no final PDF was created.'
+              : 'No request was activated and no email was sent.'
+          }
         />
         <p>
           {draft.title} · {draft.recipients.length} recipients
@@ -530,8 +532,14 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
                     onValues={setSigningValues}
                     onCompleteLocalReview={() => {
                       const recipient = draft.recipients[0];
-                      if (!selfOnly || !signingLocked || errors.length || !recipient ||
-                        !assessSigningReview(draft, recipient.id, signingValues).ready) return false;
+                      if (
+                        !selfOnly ||
+                        !signingLocked ||
+                        errors.length ||
+                        !recipient ||
+                        !assessSigningReview(draft, recipient.id, signingValues).ready
+                      )
+                        return false;
                       setFinished(true);
                       return true;
                     }}

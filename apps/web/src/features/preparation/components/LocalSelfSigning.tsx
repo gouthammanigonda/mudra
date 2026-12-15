@@ -40,7 +40,13 @@ type Props = {
 };
 
 /** UI-017 local signing context. Never mutates configuration, activates a request or submits. */
-export function LocalSelfSigning({ draft, values, onValues, onCompleteLocalReview, documentForFile }: Props) {
+export function LocalSelfSigning({
+  draft,
+  values,
+  onValues,
+  onCompleteLocalReview,
+  documentForFile,
+}: Props) {
   const recipient = draft.recipients[0];
   const pages = pageIds(draft.files);
   const entries = signingEntries(draft, recipient?.id ?? '');
@@ -303,7 +309,14 @@ export function LocalSelfSigning({ draft, values, onValues, onCompleteLocalRevie
             reusable={reusableMark}
             emptyMatchingIds={emptyMatchingMarkIds(draft, recipient?.id ?? '', markKind, values)}
             onApplyAll={(mark, ids) => {
-              const next = applyConfirmedMark(draft, recipient?.id ?? '', markKind, values, mark, ids);
+              const next = applyConfirmedMark(
+                draft,
+                recipient?.id ?? '',
+                markKind,
+                values,
+                mark,
+                ids,
+              );
               if (!next) return false;
               onValues(next);
               setMarkOpen(false);
@@ -345,9 +358,11 @@ export function LocalSelfSigning({ draft, values, onValues, onCompleteLocalRevie
         <Notice
           title={assessment.ready ? 'Local field checks passed' : 'Local review incomplete'}
           tone={assessment.ready ? 'success' : 'warning'}
-          message={assessment.ready
-            ? 'You may complete this local review. Real submission remains unavailable.'
-            : 'Complete required fields and correct invalid values before completing the local review.'}
+          message={
+            assessment.ready
+              ? 'You may complete this local review. Real submission remains unavailable.'
+              : 'Complete required fields and correct invalid values before completing the local review.'
+          }
         />
         {!assessment.scopeValid && <p role="alert">The local signing context is invalid.</p>}
         {reviewError && <p role="alert">{reviewError}</p>}
@@ -356,7 +371,9 @@ export function LocalSelfSigning({ draft, values, onValues, onCompleteLocalRevie
           disabled={!assessment.ready}
           onClick={() => {
             if (!assessment.ready || !onCompleteLocalReview()) {
-              setReviewError('Local validation failed. Review the current configuration and values.');
+              setReviewError(
+                'Local validation failed. Review the current configuration and values.',
+              );
             }
           }}
         />

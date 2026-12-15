@@ -1,5 +1,12 @@
 import { expect, test } from 'vitest';
-import { initializeSigningValues, signingEntries, entryState, emptyMatchingMarkIds, applyConfirmedMark, assessSigningReview } from './localSigning';
+import {
+  initializeSigningValues,
+  signingEntries,
+  entryState,
+  emptyMatchingMarkIds,
+  applyConfirmedMark,
+  assessSigningReview,
+} from './localSigning';
 import { emptyDraft, type LocalField } from './localDraft';
 
 const base: LocalField = {
@@ -85,11 +92,20 @@ test('malformed draw payloads never satisfy required marks', () => {
 });
 
 test('bulk mark application is atomic and scoped to empty same-kind fields of the signer', () => {
-  const mark = { method: 'type', kind: 'signature', text: 'New mark', style: 'Allura', ink: 'blue' } as const;
+  const mark = {
+    method: 'type',
+    kind: 'signature',
+    text: 'New mark',
+    style: 'Allura',
+    ink: 'blue',
+  } as const;
   const original = JSON.stringify({ ...mark, text: 'Original' });
   const bulkDraft = {
     ...draft,
-    recipients: [...draft.recipients, { id: 'other', name: 'Other', email: 'other@example.invalid', role: 'signer' as const }],
+    recipients: [
+      ...draft.recipients,
+      { id: 'other', name: 'Other', email: 'other@example.invalid', role: 'signer' as const },
+    ],
     fields: [
       ...draft.fields,
       { ...base, id: 'empty-a', type: 'Signature' as const },
@@ -100,14 +116,37 @@ test('bulk mark application is atomic and scoped to empty same-kind fields of th
       { ...base, id: 'outside', type: 'Signature' as const, pageId: 'outside:1' },
     ],
   };
-  const values = { sign: original, invalid: 'invalid-existing', 'empty-a': '', 'empty-b': '', initials: '', 'other-sign': '', outside: '' };
+  const values = {
+    sign: original,
+    invalid: 'invalid-existing',
+    'empty-a': '',
+    'empty-b': '',
+    initials: '',
+    'other-sign': '',
+    outside: '',
+  };
   const ids = emptyMatchingMarkIds(bulkDraft, 'owner', 'signature', values);
   expect(ids).toEqual(['empty-a', 'empty-b']);
   const result = applyConfirmedMark(bulkDraft, 'owner', 'signature', values, mark, ids);
-  expect(result).toEqual({ ...values, 'empty-a': JSON.stringify(mark), 'empty-b': JSON.stringify(mark) });
+  expect(result).toEqual({
+    ...values,
+    'empty-a': JSON.stringify(mark),
+    'empty-b': JSON.stringify(mark),
+  });
   expect(values['empty-a']).toBe('');
-  expect(applyConfirmedMark(bulkDraft, 'owner', 'signature', { ...values, 'empty-a': original }, mark, ids)).toBeNull();
-  expect(applyConfirmedMark(bulkDraft, 'owner', 'signature', values, mark, ['empty-a', 'other-sign'])).toBeNull();
+  expect(
+    applyConfirmedMark(
+      bulkDraft,
+      'owner',
+      'signature',
+      { ...values, 'empty-a': original },
+      mark,
+      ids,
+    ),
+  ).toBeNull();
+  expect(
+    applyConfirmedMark(bulkDraft, 'owner', 'signature', values, mark, ['empty-a', 'other-sign']),
+  ).toBeNull();
   expect(applyConfirmedMark(bulkDraft, 'owner', 'initials', values, mark, ['initials'])).toBeNull();
   expect(emptyMatchingMarkIds(bulkDraft, 'missing', 'signature', values)).toEqual([]);
 });
@@ -122,23 +161,50 @@ test('review requires every required value and rejects invalid optional values a
       { ...base, id: 'check', type: 'Checkbox' as const },
     ],
   };
-  const sign = JSON.stringify({ method: 'type', kind: 'signature', text: 'Alex', style: 'Allura', ink: 'black' });
-  const values = { ...initializeSigningValues(reviewDraft, 'owner', '2026-12-15'), sign, a: 'true', check: 'true' };
+  const sign = JSON.stringify({
+    method: 'type',
+    kind: 'signature',
+    text: 'Alex',
+    style: 'Allura',
+    ink: 'black',
+  });
+  const values = {
+    ...initializeSigningValues(reviewDraft, 'owner', '2026-12-15'),
+    sign,
+    a: 'true',
+    check: 'true',
+  };
   const good = assessSigningReview(reviewDraft, 'owner', values);
   expect(good.ready).toBe(true);
   expect(good.requiredCount).toBe(5);
   expect(good.completedCount).toBe(5);
-  const invalid = assessSigningReview(reviewDraft, 'owner', { ...values, 'optional-email': 'not-email', 'optional-text': 'a'.repeat(501) });
+  const invalid = assessSigningReview(reviewDraft, 'owner', {
+    ...values,
+    'optional-email': 'not-email',
+    'optional-text': 'a'.repeat(501),
+  });
   expect(invalid.completedCount).toBe(5);
   expect(invalid.ready).toBe(false);
-  expect(invalid.issues).toEqual(expect.arrayContaining([
-    { id: 'optional-email', message: 'Invalid value' },
-    { id: 'optional-text', message: 'Invalid value' },
-  ]));
+  expect(invalid.issues).toEqual(
+    expect.arrayContaining([
+      { id: 'optional-email', message: 'Invalid value' },
+      { id: 'optional-text', message: 'Invalid value' },
+    ]),
+  );
   expect(assessSigningReview(reviewDraft, 'owner', { ...values, check: '' }).ready).toBe(false);
   expect(assessSigningReview(reviewDraft, 'owner', { ...values, b: 'true' }).ready).toBe(false);
-  expect(assessSigningReview(reviewDraft, 'owner', { ...values, date: '2026-02-30' }).ready).toBe(false);
-  expect(assessSigningReview(reviewDraft, 'owner', { ...values, foreign: 'foreign-value' }).scopeValid).toBe(false);
+  expect(assessSigningReview(reviewDraft, 'owner', { ...values, date: '2026-02-30' }).ready).toBe(
+    false,
+  );
+  expect(
+    assessSigningReview(reviewDraft, 'owner', { ...values, foreign: 'foreign-value' }).scopeValid,
+  ).toBe(false);
   expect(assessSigningReview(reviewDraft, 'missing', {}).ready).toBe(false);
-  expect(assessSigningReview({ ...reviewDraft, fields: reviewDraft.fields.filter((field) => field.id !== 'sign') }, 'owner', {}).scopeValid).toBe(false);
+  expect(
+    assessSigningReview(
+      { ...reviewDraft, fields: reviewDraft.fields.filter((field) => field.id !== 'sign') },
+      'owner',
+      {},
+    ).scopeValid,
+  ).toBe(false);
 });

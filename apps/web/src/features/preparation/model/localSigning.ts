@@ -129,10 +129,19 @@ export function emptyMatchingMarkIds(
   if (!draft.recipients.some((row) => row.id === recipientId && row.role === 'signer')) return [];
   const type = kind === 'signature' ? 'Signature' : 'Initials';
   const pages = new Set(pageIds(draft.files));
-  return [...new Set(draft.fields
-    .filter((field) => field.recipientId === recipientId && field.type === type &&
-      pages.has(field.pageId) && (values[field.id] ?? '') === '')
-    .map((field) => field.id))].sort();
+  return [
+    ...new Set(
+      draft.fields
+        .filter(
+          (field) =>
+            field.recipientId === recipientId &&
+            field.type === type &&
+            pages.has(field.pageId) &&
+            (values[field.id] ?? '') === '',
+        )
+        .map((field) => field.id),
+    ),
+  ].sort();
 }
 
 /** Reject stale or tampered confirmation targets atomically, without partial application. */
@@ -147,8 +156,12 @@ export function applyConfirmedMark(
   const encoded = JSON.stringify(mark);
   if (!readLocalMark(encoded, kind)) return null;
   const eligible = emptyMatchingMarkIds(draft, recipientId, kind, values);
-  if (!eligible.length || eligible.length !== confirmedIds.length ||
-      eligible.some((id, index) => id !== confirmedIds[index])) return null;
+  if (
+    !eligible.length ||
+    eligible.length !== confirmedIds.length ||
+    eligible.some((id, index) => id !== confirmedIds[index])
+  )
+    return null;
   return { ...values, ...Object.fromEntries(eligible.map((id) => [id, encoded])) };
 }
 
@@ -174,10 +187,13 @@ export function assessSigningReview(
   });
   const ownIds = new Set(orderedSigningFields(draft, recipientId).map((field) => field.id));
   const eligible = draft.recipients.some((row) => row.id === recipientId && row.role === 'signer');
-  const hasRequiredMark = entries.some((entry) => entry.required &&
-    (entry.field.type === 'Signature' || entry.field.type === 'Initials'));
+  const hasRequiredMark = entries.some(
+    (entry) =>
+      entry.required && (entry.field.type === 'Signature' || entry.field.type === 'Initials'),
+  );
   const required = entries.filter((entry) => entry.required);
-  const scopeValid = eligible && hasRequiredMark && Object.keys(values).every((id) => ownIds.has(id));
+  const scopeValid =
+    eligible && hasRequiredMark && Object.keys(values).every((id) => ownIds.has(id));
   return {
     issues,
     requiredCount: required.length,
