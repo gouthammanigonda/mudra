@@ -151,3 +151,16 @@
     12px system-ui,
     sans-serif;
 }
+
+.mudra-scope .mudra-editor-mobile {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .mudra-scope .mudra-editor-desktop {
+    display: none;
+  }
+  .mudra-scope .mudra-editor-mobile {
+    display: grid;
+  }
+}

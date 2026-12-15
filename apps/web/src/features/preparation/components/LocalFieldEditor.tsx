@@ -13,7 +13,7 @@ import {
 import { Button, Checkbox, Select, Typography } from '../../../shared/ui';
 import { geometryForPage, pageIds, type LocalDraft, type LocalField } from '../model/localDraft';
 import { duplicateFieldBatch, moveFieldBatch } from '../model/fieldBatch';
-import { FieldGesture } from './FieldGesture';
+import { FieldGesture, type GesturePlacement } from './FieldGesture';
 import { PlacementPalette } from './PlacementPalette';
 import './local-preparation.scss';
 
@@ -150,6 +150,30 @@ export function LocalFieldEditor({
     setType(fieldType);
     setPage(targetId);
     selectOne(next.id);
+    setGeometryError('');
+  }
+
+  function commitGesture(placements: GesturePlacement[]) {
+    const changes = new Map<string, LocalField>();
+    for (const placement of placements) {
+      const field = draft.fields.find((row) => row.id === placement.id);
+      const geometry = geometryForPage(draft.files, placement.pageId);
+      const rectangle = geometry ? fromViewPercent(placement.view, geometry) : null;
+      if (!field || !rectangle) {
+        setGeometryError('The field must remain inside the page.');
+        return;
+      }
+      changes.set(field.id, { ...field, ...rectangle, pageId: placement.pageId });
+    }
+    if (!changes.size) return;
+    const next = draft.fields.map((field) => changes.get(field.id) ?? field);
+    if (next.every((field, index) => {
+      const old = draft.fields[index];
+      return old && field.pageId === old.pageId && field.x === old.x && field.y === old.y &&
+        field.width === old.width && field.height === old.height;
+    })) return;
+    onFields(next);
+    setSelection([...changes.keys()]);
     setGeometryError('');
   }
 
@@ -355,33 +379,11 @@ export function LocalFieldEditor({
                       pageId={id}
                       native={{ x: field.x, y: field.y, width: field.width, height: field.height }}
                       view={view}
-                      selected={active?.id === field.id}
+                      selected={selection.includes(field.id)}
                       onToggle={() => toggle(field.id)}
                       onSelect={() => selectOne(field.id)}
                       onReject={() => setGeometryError('The field must remain inside a page.')}
-                      onCommit={(targetId, nextView) => {
-                        const target = geometryForPage(draft.files, targetId);
-                        const native = target ? fromViewPercent(nextView, target) : null;
-                        if (!native) {
-                          setGeometryError('The field must remain inside the page.');
-                          return;
-                        }
-                        if (
-                          targetId === field.pageId &&
-                          native.x === field.x &&
-                          native.y === field.y &&
-                          native.width === field.width &&
-                          native.height === field.height
-                        )
-                          return;
-                        onFields(
-                          draft.fields.map((row) =>
-                            row.id === field.id ? { ...row, ...native, pageId: targetId } : row,
-                          ),
-                        );
-                        selectOne(field.id);
-                        setGeometryError('');
-                      }}
+                      onCommit={commitGesture}
                     >
                       <FieldOverlay
                         type={field.type}
