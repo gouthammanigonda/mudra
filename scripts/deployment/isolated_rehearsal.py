@@ -46,27 +46,37 @@ def lock(root):
 
 def receive(root, stream, size, expected):
     root = fixture_root(root)
-    require(type(size) is int and 0 < size <= MAX_ARCHIVE and sha256(expected), "transfer inputs")
     with lock(root):
-        target = root / (expected + ".artifact")
-        require(not os.path.lexists(target), "verified artifact already present")
-        require(shutil.disk_usage(root).free >= size + 64 * 1024**2, "insufficient staging space")
-        with tempfile.TemporaryDirectory(dir=root, prefix="partial-") as temporary:
-            payload = Path(temporary) / "payload"
-            digest = hashlib.sha256()
-            received = 0
-            with payload.open("xb") as output:
-                while received < size:
-                    chunk = stream.read(min(64 * 1024, size - received))
-                    require(chunk, "transfer interrupted")
-                    output.write(chunk)
-                    digest.update(chunk)
-                    received += len(chunk)
-                require(not stream.read(1), "transfer exceeded declared size")
-                require(digest.hexdigest() == expected, "transfer digest mismatch")
-                output.flush()
-                os.fsync(output.fileno())
-            os.replace(payload, target)
+        receive_locked(root, stream, size, expected)
+
+
+def receive_locked(root, stream, size, expected):
+    require(type(size) is int and 0 < size <= MAX_ARCHIVE and sha256(expected), "transfer inputs")
+    target = root / (expected + ".artifact")
+    require(not os.path.lexists(target), "verified artifact already present")
+    require(shutil.disk_usage(root).free >= size + 64 * 1024**2, "insufficient staging space")
+    with tempfile.TemporaryDirectory(dir=root, prefix="partial-") as temporary:
+        payload = Path(temporary) / "payload"
+        digest = hashlib.sha256()
+        received = 0
+        with payload.open("xb") as output:
+            while received < size:
+                chunk = stream.read(min(64 * 1024, size - received))
+                require(chunk, "transfer interrupted")
+                output.write(chunk)
+                digest.update(chunk)
+                received += len(chunk)
+            require(not stream.read(1), "transfer exceeded declared size")
+            require(digest.hexdigest() == expected, "transfer digest mismatch")
+            output.flush()
+            os.fsync(output.fileno())
+        os.replace(payload, target)
+        directory = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+    return target
 
 
 def validate_release(release):

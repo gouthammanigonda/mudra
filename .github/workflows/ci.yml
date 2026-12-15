@@ -46,6 +46,12 @@ jobs:
         run: python3 -m unittest discover -s scripts/deployment -p 'test_*.py'
       - name: Rehearse systemd service restart and interrupted recovery
         run: python3 scripts/deployment/rehearse_systemd.py
+      - name: Rehearse Oracle combined adapter on disposable systemd and Docker
+        if: github.event_name == 'pull_request'
+        run: |
+          if ! git diff --quiet HEAD^1 HEAD -- scripts/deployment/oracle_service.py scripts/deployment/rehearse_oracle_systemd.py; then
+            python3 scripts/deployment/rehearse_oracle_systemd.py
+          fi
       - name: Verify one core auth boundary
         run: |
           test ! -f apps/server/src/domains/identity/http-boundary.ts
