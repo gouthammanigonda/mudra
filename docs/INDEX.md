@@ -139,3 +139,7 @@ See [deployment strategy](03-architecture/DEPLOYMENT_STRATEGY.md#permanent-devel
 ### DEL v0.1 — account deletion
 
 Owner-approved direction (2026-12-16 IST; 2026-12-15 19:25:13 UTC); exact contract candidate not yet approved. [Business rules](01-product/BUSINESS_RULES.md#del-v01--approved-account-lifecycle-amendment) · [Identity technical candidate](03-architecture/security/IDENTITY_AND_SESSIONS.md#del-v01--technical-contract-candidate) · [Recipient authorization](03-architecture/security/DOCUMENT_AUTHORIZATION.md#del-v01--recipient-authorization-amendment) · [Status](04-planning/PROJECT_STATUS.md#del-v01--owner-approved-account-deletion-direction-2026-12-16-ist). Historical manual-deletion-only release remains live until a separately approved release.
+
+### DEL v0.2 — contract review
+
+Owner approved prior DEL-C01–06 direction at 902e271; [DEL-P01–06 v0.2 candidate](03-architecture/security/IDENTITY_AND_SESSIONS.md#del-v02--exact-identity-release-candidate-proposed) remains proposed. Google-only confirmation, ordinary guest binding simplification, ledger/cleanup feasibility and exact release acceptance require review.
