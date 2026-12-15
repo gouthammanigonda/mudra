@@ -1325,3 +1325,8 @@ Durable recovery PR #82 passed engineering and authentication rehearsal CI and m
 ### DEP-AUTO exact owner authorization candidate — 2026-12-16 IST
 
 PR #90 merged at `63418e2a129d4829d5ce990d8763572ad157e24c`; [main foundation](https://github.com/gouthammanigonda/mudra/actions/runs/49625240218) and [graph publication](https://github.com/gouthammanigonda/mudra/actions/runs/49625240137) passed. Owner requested next exact-authorization batch. Added a read-only signed record verifier binding source, manifest/rollback, artifact/run, host/cost evidence bytes and bounded approval window; actual owner signer remains unenrolled. Nine fixture cases with real disposable Ed25519 signatures, fresh CI pending. No live release approval or execution. See [deployment strategy](../03-architecture/DEPLOYMENT_STRATEGY.md#exact-release-authorization-candidate--2026-12-16-ist).
+
+
+### DEP-AUTO owner trust policy — 2026-12-16 IST
+
+PR #99 merged at `09f63317250404ed8874f87ea6564e2a9ace778a` after exact-head foundation and authentication rehearsal passed. Owner explicitly approved KEY-01–04 v0.1 at `d39aa0f427ca988c851220dd646c620543887c9d` on 2026-12-16 IST (2026-12-15 21:22:38 UTC). PR #101 adds canonical public-key/fingerprint validation and isolated enrollment challenge proof; both pinned anchor constants remain unset. Five fixture test methods added; fresh CI pending. Actual enrollment, remote revocation enforcement, production admission and public release remain separate. See [deployment strategy](../03-architecture/DEPLOYMENT_STRATEGY.md#dep-auto-owner-signing-trust-policy-v01--approved).
