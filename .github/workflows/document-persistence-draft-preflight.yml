@@ -1,0 +1,65 @@
+name: Draft document persistence preflight
+on:
+  push:
+    branches: [backend/wp0403-document-persistence]
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: synthetic-root-only
+          MYSQL_DATABASE: mudra_test
+          MYSQL_USER: mudra_test
+          MYSQL_PASSWORD: synthetic-test-only
+        ports:
+          - 3306/tcp
+        options: --health-cmd="mysqladmin ping -h localhost" --health-interval=10s --health-timeout=5s --health-retries=12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@10.11.0
+      - run: pnpm install --frozen-lockfile
+      - name: Format changed document persistence paths
+        run: |
+          pnpm exec prettier --write apps/server/src/infrastructure/database/document-migrations.ts apps/server/src/infrastructure/database/document-reservation-snapshot.ts apps/server/tests/integration/document-persistence.smoke.ts
+          echo DDL_FORMAT_BEGIN
+          cat apps/server/src/infrastructure/database/document-migrations.ts
+          echo DDL_FORMAT_END
+          echo SNAPSHOT_FORMAT_BEGIN
+          cat apps/server/src/infrastructure/database/document-reservation-snapshot.ts
+          echo SNAPSHOT_FORMAT_END
+          echo SMOKE_FORMAT_BEGIN
+          cat apps/server/tests/integration/document-persistence.smoke.ts
+          echo SMOKE_FORMAT_END
+      - run: pnpm preflight:full
+      - name: Verify fresh and upgraded disposable schema
+        env:
+          MYSQL_PWD: synthetic-root-only
+          DB_HOST: 127.0.0.1
+          DB_PORT: ${{ job.services.mysql.ports[3306] }}
+          DB_USER: mudra_test
+          DB_PASSWORD: synthetic-test-only
+        run: |
+          set -euo pipefail
+          docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root <<'SQL'
+          CREATE DATABASE mudra_doc_fresh_test;
+          CREATE DATABASE mudra_doc_upgrade_test;
+          GRANT ALL ON mudra_doc_fresh_test.* TO 'mudra_test'@'%';
+          GRANT ALL ON mudra_doc_upgrade_test.* TO 'mudra_test'@'%';
+          SQL
+          for name in mudra_doc_fresh_test mudra_doc_upgrade_test; do
+            DB_NAME="$name" pnpm --filter @mudra/server exec tsx tests/integration/document-persistence.smoke.ts
+          done
+      - run: python3 scripts/test_markdown_paths.py
+      - run: python3 scripts/generate_graph.py --check
+      - run: python3 scripts/test_graph.py
+      - run: python3 scripts/validate_graph.py
