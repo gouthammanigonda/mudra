@@ -31,6 +31,8 @@ jobs:
       - run: npm install --global pnpm@10.11.0
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
+      - name: Local deployment planner safety fixtures
+        run: pnpm test:deployment
       - name: Verify one core auth boundary
         run: |
           test ! -f apps/server/src/domains/identity/http-boundary.ts
