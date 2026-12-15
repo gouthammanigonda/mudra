@@ -1,0 +1,13 @@
+.mudra-local-pdf-canvas {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  min-height: 16rem;
+  overflow: auto;
+
+  canvas {
+    display: block;
+    max-width: 100%;
+    background: #fff;
+  }
+}

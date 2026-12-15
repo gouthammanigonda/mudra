@@ -1,0 +1,70 @@
+import { useEffect, useRef, useState } from 'react';
+import type { PDFDocumentProxy } from 'pdfjs-dist';
+import './local-pdf-canvas.scss';
+
+type Props = { document: PDFDocumentProxy; pageNumber: number; zoom: number };
+
+/** Render only mounted, near-visible pages; no links, forms, scripting or annotation UI. */
+export function LocalPdfCanvas({ document, pageNumber, zoom }: Props) {
+  const container = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [near, setNear] = useState(false);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  useEffect(() => {
+    const element = container.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setNear(Boolean(entry?.isIntersecting)),
+      { rootMargin: '300px' },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    const element = canvas.current;
+    if (!element || !near) return;
+    let cancelled = false;
+    let cancelRender: (() => void) | undefined;
+    async function render() {
+      if (!element) return;
+      setStatus('loading');
+      try {
+        const page = await document.getPage(pageNumber);
+        if (cancelled) return;
+        const natural = page.getViewport({ scale: 1 });
+        const cssScale = Math.min(1, 640 / natural.width) * zoom / 100;
+        const pixelScale = Math.min(
+          cssScale * Math.min(window.devicePixelRatio || 1, 2),
+          2048 / natural.width,
+          2048 / natural.height,
+          Math.sqrt(4_000_000 / (natural.width * natural.height)),
+        );
+        const viewport = page.getViewport({ scale: pixelScale });
+        const context = element.getContext('2d');
+        if (!context) throw new Error('Canvas unavailable');
+        element.width = Math.max(1, Math.floor(viewport.width));
+        element.height = Math.max(1, Math.floor(viewport.height));
+        element.style.width = natural.width * cssScale + 'px';
+        element.style.height = 'auto';
+        const task = page.render({ canvas: element, canvasContext: context, viewport });
+        cancelRender = () => task.cancel();
+        await task.promise;
+        if (!cancelled) setStatus('ready');
+      } catch {
+        if (!cancelled) setStatus('error');
+      }
+    }
+    void render();
+    return () => {
+      cancelled = true;
+      cancelRender?.();
+    };
+  }, [document, pageNumber, zoom, near]);
+  return (
+    <div ref={container} className="mudra-local-pdf-canvas" aria-label={'PDF page ' + pageNumber}>
+      {near && <canvas ref={canvas} aria-label={'Rendered PDF page ' + pageNumber} role="img" />}
+      {near && status === 'loading' && <p role="status">Rendering page…</p>}
+      {near && status === 'error' && <p role="alert">Page could not be rendered.</p>}
+    </div>
+  );
+}

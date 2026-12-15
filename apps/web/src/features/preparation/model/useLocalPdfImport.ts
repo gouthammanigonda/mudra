@@ -1,0 +1,109 @@
+import { useEffect, useRef, useState } from 'react';
+import type { RuntimeLimits } from '../../../api/configuration';
+import type { OpenedLocalPdf } from '../../../shared/pdf/localPdfEngine';
+import { checkFiles, fileSelectionError, totals, type LocalFile } from './localDraft';
+
+export function useLocalPdfImport() {
+  const documents = useRef(new Map<string, OpenedLocalPdf>());
+  const active = useRef<AbortController | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  function remove(id: string) {
+    const resource = documents.current.get(id);
+    documents.current.delete(id);
+    if (resource) void resource.close().catch(() => undefined);
+  }
+
+  function dispose() {
+    active.current?.abort();
+    active.current = null;
+    for (const id of documents.current.keys()) remove(id);
+  }
+
+  useEffect(() => () => {
+    active.current?.abort();
+    active.current = null;
+    for (const resource of documents.current.values()) {
+      void resource.close().catch(() => undefined);
+    }
+    documents.current.clear();
+  }, []);
+
+  async function admit(
+    files: readonly File[],
+    existing: readonly LocalFile[],
+    limits: RuntimeLimits | null,
+    onAccepted: (file: LocalFile) => void,
+    onNotice: (message: string) => void,
+  ) {
+    if (active.current) return;
+    const invalid = fileSelectionError(existing, files, limits);
+    if (invalid || !limits) {
+      onNotice(invalid || 'Configuration unavailable.');
+      return;
+    }
+    const controller = new AbortController();
+    active.current = controller;
+    setBusy(true);
+    onNotice('');
+    const accepted = [...existing];
+    const failures: string[] = [];
+    try {
+      const { openLocalPdf } = await import('../../../shared/pdf/localPdfEngine');
+      for (const file of files) {
+        if (controller.signal.aborted) break;
+        let resource: OpenedLocalPdf | undefined;
+        try {
+          resource = await openLocalPdf(
+            file,
+            limits.maxPdfPagesPerRequest - totals(accepted).pages,
+            controller.signal,
+          );
+          if (controller.signal.aborted) {
+            await resource.close();
+            break;
+          }
+          if ([...documents.current.values()].some((old) => old.digest === resource?.digest)) {
+            throw new Error('Duplicate PDF requires explicit confirmation.');
+          }
+          const row = {
+            id: crypto.randomUUID(),
+            name: file.name,
+            bytes: file.size,
+            pages: resource.document.numPages,
+          };
+          const error = checkFiles([...accepted, row], limits);
+          if (error) throw new Error(error);
+          documents.current.set(row.id, resource);
+          accepted.push(row);
+          onAccepted(row);
+        } catch {
+          if (resource) await resource.close().catch(() => undefined);
+          if (!controller.signal.aborted) failures.push('A PDF was rejected or could not be opened.');
+        }
+      }
+      if (active.current !== controller) return;
+      if (controller.signal.aborted) onNotice('Local file inspection cancelled.');
+      else if (failures.length) onNotice(failures.join(' '));
+    } catch {
+      if (active.current === controller) onNotice('Local PDF engine unavailable.');
+    } finally {
+      if (active.current === controller) {
+        active.current = null;
+        setBusy(false);
+      }
+    }
+  }
+
+  return {
+    busy,
+    admit,
+    remove,
+    clear: () => {
+      dispose();
+      setBusy(false);
+    },
+    cancel: () => active.current?.abort(),
+    document: (id: string) => documents.current.get(id)?.document,
+  };
+}
