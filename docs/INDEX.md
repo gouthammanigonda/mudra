@@ -34,6 +34,7 @@
 | DOC-026 | [Testing strategy](03-architecture/TEST_STRATEGY.md) | Accepted direction — delegated |
 | DOC-027 | [Zero-cost deployment strategy](03-architecture/DEPLOYMENT_STRATEGY.md) | v0.2 G3-02 owner-approved conditional direction. COST-01 v0.1 proposed. |
 | DOC-028 | [G3 readiness register](03-architecture/ARCHITECTURE_READINESS.md) | v0.4 G3 conditionally approved |
+| DOC-029 | [Runtime configuration foundation](03-architecture/RUNTIME_CONFIGURATION.md) | Approved v0.1 · CFG-R01–05 and CR-003 Option A; isolated implementation only |
 | ADR-094–098 | [Deployment decisions](03-architecture/decisions/ADR-094-098-deployment.md) | Budget approved; conditional direction |
 | ADR-089–093 | [Security reconciliation decisions](03-architecture/decisions/ADR-089-093-security-reconciliation.md) | Accepted — delegated |
 | ADR-084–088 | [Threat model decisions](03-architecture/decisions/ADR-084-088-threat-model.md) | Approved |
@@ -88,9 +89,11 @@ Core authentication HTTP contract v0.1 CORE-01–03 explicitly approved by produ
 
 Owner approval — 2026-12-10 IST (2026-12-09 20:10:14 UTC). The product owner explicitly approved F-02 resolution v0.1 at `219803d8a9ef333512a8b2756a1bff28c1b00203`: F02-A02-P1 Option A, conditional on pinned Better Auth compatibility verification, and F02-A03-P1 safe unexpected logout error mapping. Preserve 12–128 Unicode code points for new credentials and 1–128 for current proof; no application normalization/trimming, no custom hash, no schema/dependency or raw route change. The conditional candidate uses shared Zod schemas and a library-internal 256 UTF-16 unit ceiling; not accepted until real pinned library/MySQL end-to-end and standard CI pass. Unexpected upstream logout errors after valid admission map to 503 TEMPORARY_UNAVAILABLE, except recognized 429; no cookie or claim of revocation. Public auth mount and F-01/F-02 acceptance remain gated. [Approved decision and evidence](04-planning/PROJECT_STATUS.md#f02-resolution-v01).
 
-[Owner-approved CFG-01–10 runtime product configuration direction](03-architecture/DEPLOYMENT_STRATEGY.md#runtime-product-limits) — 2026-12-11 IST; WP-0403 entry batch, exact contracts/limits pending; no implementation or dashboard.
+[Owner-approved CFG-01–10 runtime product configuration direction](03-architecture/DEPLOYMENT_STRATEGY.md#runtime-product-limits) — 2026-12-11 IST; WP-0403 entry batch; exact initial contracts/limits approved in DOC-029 v0.1; isolated implementation only, no dashboard.
 
 [Micro resource and portability direction](03-architecture/DEPLOYMENT_STRATEGY.md#micro-resource-portability) — MICRO-01–07, owner-approved FE, delegated BE resource tuning, 2026-12-11 IST; implementation and host acceptance pending.
+
+[Approved DOC-029 v0.1 and CR-003 Option A](03-architecture/RUNTIME_CONFIGURATION.md) — Owner explicitly approved DOC-029 v0.1 CFG-R01–05 and CR-003 v0.1 Option A on 2026-12-11 IST (06:31:05 UTC, conversation), against exact proposal commit `b2753ee00a0fbfc7d0606d0903632e008a6f0d46`. Authorizes isolated local backend prototype with disposable MySQL and synthetic identities only. Executable changes must remain outside main and staging until WP-0402 acceptance and WP-0403 entry. AUTH-T20 hosted proxy/log evidence, F-01/F-02 and applicable F-03 remain binding. No public mount, paid provisioning, numeric product-limit changes or deployment approval.
 
 [Hosted infrastructure feasibility checkpoint — 2026-12-11 IST](04-planning/PROJECT_STATUS.md#hosted-infrastructure-feasibility-checkpoint--2026-12-11-ist) · [DOC-027 hosted feasibility supplement](03-architecture/DEPLOYMENT_STRATEGY.md#hosted-feasibility-2026-12-11) — owner-reported secure managed database connection; proposed application TLS batch; no deployment or gate closure.
 

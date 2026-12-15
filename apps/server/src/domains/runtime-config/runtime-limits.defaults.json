@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "defaults": {
+    "maxPdfBytesPerRequest": 25000000,
+    "maxPdfFilesPerRequest": 10,
+    "maxPdfPagesPerRequest": 50,
+    "maxRecipientsPerRequest": 10,
+    "maxUploadedMarkBytes": 2000000
+  },
+  "hardCeilings": {
+    "maxPdfBytesPerRequest": 25000000,
+    "maxPdfFilesPerRequest": 10,
+    "maxPdfPagesPerRequest": 50,
+    "maxRecipientsPerRequest": 10,
+    "maxUploadedMarkBytes": 2000000
+  }
+}

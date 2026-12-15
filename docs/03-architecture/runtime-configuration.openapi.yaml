@@ -1,0 +1,322 @@
+openapi: 3.1.0
+info:
+  title: Mudra runtime product configuration (proposed)
+  version: 0.1.0
+  description: >
+    DOC-029 v0.1 review contract. All responses use private, no-store,
+    no-referrer, nosniff and X-Request-Id. Only the declared method is
+    supported at each path. Other methods receive 405 INVALID_METHOD
+    with Allow set to that method. Credentialed cross-origin access
+    and account activity renewal are disabled for this contract.
+servers:
+  - url: /
+security:
+  - AccountSession: []
+x-mudra-protected-response-headers: &protectedHeaders
+  Cache-Control: &cacheControl
+    schema: { type: string, const: 'private, no-store' }
+  Referrer-Policy: &referrerPolicy
+    schema: { type: string, const: no-referrer }
+  X-Content-Type-Options: &contentTypeOptions
+    schema: { type: string, const: nosniff }
+  X-Request-Id: &requestId
+    schema: { type: string, format: uuid }
+paths:
+  /api/v1/config/limits:
+    get:
+      operationId: getRuntimeProductLimits
+      summary: Read advisory product limits as a verified registered account
+      parameters:
+        - $ref: '#/components/parameters/OptionalOrigin'
+      responses:
+        '200':
+          $ref: '#/components/responses/Limits'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          description: INVALID_ORIGIN or VERIFICATION_REQUIRED
+          headers: *protectedHeaders
+          content: &errorContent
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/admin/config/limits:
+    patch:
+      operationId: updateRuntimeProductLimits
+      summary: Update the active limits as the bound project operator
+      description: >
+        The operator must be verified and prove the current password.
+        A valid no-op with the current revision returns the existing snapshot.
+        A client must reconcile an uncertain response before submitting again.
+      parameters:
+        - name: Origin
+          in: header
+          required: true
+          description: Exact configured same-origin HTTPS origin.
+          schema: { type: string }
+        - name: X-Mudra-CSRF
+          in: header
+          required: true
+          description: Proof bound to the current account session from the existing session read.
+          schema: { type: string }
+      requestBody:
+        required: true
+        description: UTF-8, identity encoding, capped at 4096 bytes including chunked transfer.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LimitsPatch'
+      responses:
+        '200':
+          $ref: '#/components/responses/Limits'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          description: AUTHENTICATION_REQUIRED or INVALID_CREDENTIALS
+          headers: *protectedHeaders
+          content: *errorContent
+        '403':
+          description: INVALID_ORIGIN or CSRF_INVALID
+          headers: *protectedHeaders
+          content: *errorContent
+        '404':
+          $ref: '#/components/responses/OperatorUnavailable'
+        '409':
+          description: REVISION_CONFLICT for a stale expectedRevision after successful authorization.
+          headers: *protectedHeaders
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RevisionConflict'
+        '413':
+          description: REQUEST_TOO_LARGE for a request over 4096 bytes.
+          headers: *protectedHeaders
+          content: *errorContent
+        '415':
+          description: UNSUPPORTED_MEDIA for unsupported media type, charset or content encoding.
+          headers: *protectedHeaders
+          content: *errorContent
+        '422':
+          description: VALIDATION_FAILED for a structurally valid patch that violates limits, cross-field rules or the approved numeric policy.
+          headers: *protectedHeaders
+          content: *errorContent
+        '429':
+          description: RATE_LIMIT under the existing credential-check admission policy.
+          headers:
+            Cache-Control: *cacheControl
+            Referrer-Policy: *referrerPolicy
+            X-Content-Type-Options: *contentTypeOptions
+            X-Request-Id: *requestId
+            Retry-After:
+              description: Seconds until another attempt may be admitted.
+              schema: { type: integer, minimum: 1 }
+          content: *errorContent
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/admin/config/history:
+    get:
+      operationId: listRuntimeProductConfigHistory
+      summary: Read the retained audit history as the bound project operator
+      parameters:
+        - $ref: '#/components/parameters/OptionalOrigin'
+        - name: beforeRevision
+          in: query
+          description: Exclusive cursor. Omit for the newest page. Cursors at or below the retention floor return an empty page.
+          schema:
+            $ref: '#/components/schemas/Revision'
+      responses:
+        '200':
+          description: At most 25 entries, newest revision first.
+          headers: *protectedHeaders
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoryPage'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '403':
+          description: INVALID_ORIGIN
+          headers: *protectedHeaders
+          content: *errorContent
+        '404':
+          $ref: '#/components/responses/OperatorUnavailable'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+components:
+  securitySchemes:
+    AccountSession:
+      type: apiKey
+      in: cookie
+      name: __Secure-better-auth.session_token
+      description: Existing Better Auth registered-account cookie from the same origin.
+  parameters:
+    OptionalOrigin:
+      name: Origin
+      in: header
+      required: false
+      description: If present, must be the exact configured origin.
+      schema: { type: string }
+  responses:
+    Limits:
+      description: Explicit advisory limits and their configuration revision.
+      headers: *protectedHeaders
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/LimitsEnvelope'
+    InvalidRequest:
+      description: INVALID_REQUEST for malformed JSON, invalid structural shape, unsupported parameters or ambiguous transport headers.
+      headers: *protectedHeaders
+      content: *errorContent
+    AuthenticationRequired:
+      description: AUTHENTICATION_REQUIRED for an absent, expired, revoked or guest-only session.
+      headers: *protectedHeaders
+      content: *errorContent
+    OperatorUnavailable:
+      description: RESOURCE_UNAVAILABLE if operator access is disabled or the caller is not the verified bound operator.
+      headers: *protectedHeaders
+      content: *errorContent
+    Unavailable:
+      description: TEMPORARY_UNAVAILABLE when a required service, DB read or write cannot safely complete.
+      headers: *protectedHeaders
+      content: *errorContent
+  schemas:
+    Revision:
+      type: string
+      pattern: '^[1-9][0-9]{0,19}$'
+      description: Canonical decimal representation of a positive unsigned 64-bit integer, at most 18446744073709551615.
+    UtcInstant:
+      type: string
+      format: date-time
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z$'
+    LimitProperties:
+      type: object
+      additionalProperties: false
+      properties:
+        maxPdfBytesPerRequest: { type: integer, minimum: 1, maximum: 25000000 }
+        maxPdfFilesPerRequest: { type: integer, minimum: 1, maximum: 10 }
+        maxPdfPagesPerRequest: { type: integer, minimum: 1, maximum: 50 }
+        maxRecipientsPerRequest: { type: integer, minimum: 1, maximum: 10 }
+        maxUploadedMarkBytes: { type: integer, minimum: 1, maximum: 2000000 }
+    LimitsSnapshot:
+      $ref: '#/components/schemas/LimitProperties'
+      required:
+        - maxPdfBytesPerRequest
+        - maxPdfFilesPerRequest
+        - maxPdfPagesPerRequest
+        - maxRecipientsPerRequest
+        - maxUploadedMarkBytes
+      description: PDF file count cannot exceed total pages. Product limits policy is enforced by the service.
+    LimitsPatch:
+      type: object
+      additionalProperties: false
+      required: [expectedRevision, currentPassword, changes]
+      properties:
+        expectedRevision:
+          $ref: '#/components/schemas/Revision'
+        currentPassword:
+          type: string
+          minLength: 1
+          maxLength: 128
+          writeOnly: true
+          description: Count Unicode code points and preserve the supplied value exactly.
+        changes:
+          $ref: '#/components/schemas/LimitProperties'
+          minProperties: 1
+          description: The proposed changes are merged before checking cross-field constraints and approved product policy.
+    LimitsEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [revision, limits]
+          properties:
+            revision:
+              $ref: '#/components/schemas/Revision'
+            limits:
+              $ref: '#/components/schemas/LimitsSnapshot'
+    HistoryEntry:
+      type: object
+      additionalProperties: false
+      required: [revision, actorUserId, changedAt, previousLimits, newLimits]
+      properties:
+        revision:
+          $ref: '#/components/schemas/Revision'
+        actorUserId: { type: [string, 'null'], minLength: 1, maxLength: 36 }
+        changedAt:
+          $ref: '#/components/schemas/UtcInstant'
+        previousLimits:
+          anyOf:
+            - $ref: '#/components/schemas/LimitsSnapshot'
+            - type: 'null'
+        newLimits:
+          $ref: '#/components/schemas/LimitsSnapshot'
+      if:
+        properties:
+          revision: { const: '1' }
+      then:
+        properties:
+          actorUserId: { type: 'null' }
+          previousLimits: { type: 'null' }
+      else:
+        properties:
+          actorUserId: { type: string }
+          previousLimits: { type: object }
+    HistoryPage:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          maxItems: 25
+          items:
+            $ref: '#/components/schemas/HistoryEntry'
+        meta:
+          type: object
+          additionalProperties: false
+          required: [oldestRetainedRevision, nextBeforeRevision]
+          properties:
+            oldestRetainedRevision:
+              $ref: '#/components/schemas/Revision'
+            nextBeforeRevision:
+              anyOf:
+                - $ref: '#/components/schemas/Revision'
+                - type: 'null'
+    ErrorEnvelope:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message, requestId]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            requestId: { type: string, format: uuid }
+    RevisionConflict:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message, requestId, currentRevision]
+          properties:
+            code: { const: REVISION_CONFLICT }
+            message: { type: string }
+            requestId: { type: string, format: uuid }
+            currentRevision:
+              $ref: '#/components/schemas/Revision'
