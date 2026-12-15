@@ -34,11 +34,10 @@ export async function openLocalPdf(
     isEvalSupported: false,
     stopAtErrors: true,
   });
-  let closed = false;
-  async function close() {
-    if (closed) return;
-    closed = true;
-    await task.destroy();
+  let closing: Promise<void> | undefined;
+  function close() {
+    // Cancellation and unmount must observe the same worker destruction.
+    return (closing ??= task.destroy());
   }
   function abort() {
     void close().catch(() => undefined);
@@ -66,17 +65,25 @@ export async function openLocalPdf(
     for (let number = 1; number <= document.numPages; number++) {
       signal.throwIfAborted();
       const page = await document.getPage(number);
-      const viewport = page.getViewport({ scale: 1 });
-      if (
-        !Number.isFinite(viewport.width) ||
-        !Number.isFinite(viewport.height) ||
-        viewport.width <= 0 ||
-        viewport.height <= 0
-      ) {
-        throw new Error('Invalid PDF page dimensions.');
+      try {
+        const actions = await page.getJSActions();
+        signal.throwIfAborted();
+        if (actions && Object.keys(actions).length > 0) {
+          throw new Error('PDF page scripts are not supported.');
+        }
+        const viewport = page.getViewport({ scale: 1 });
+        if (
+          !Number.isFinite(viewport.width) ||
+          !Number.isFinite(viewport.height) ||
+          viewport.width <= 0 ||
+          viewport.height <= 0
+        ) {
+          throw new Error('Invalid PDF page dimensions.');
+        }
+        pages.push(pageGeometry(page.view, viewport.transform, viewport.width, viewport.height));
+      } finally {
+        page.cleanup();
       }
-      pages.push(pageGeometry(page.view, viewport.transform, viewport.width, viewport.height));
-      page.cleanup();
     }
     signal.throwIfAborted();
     return { document, digest, pages, close };

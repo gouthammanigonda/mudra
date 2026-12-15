@@ -1,6 +1,10 @@
 import { expect, test } from '@playwright/test';
 
-function fixturePdf(pages: number, rotated = false) {
+function fixturePdf(
+  pages: number,
+  rotated = false,
+  options: { painted?: boolean; pageScript?: boolean } = {},
+) {
   const objects = [
     '<< /Type /Catalog /Pages 2 0 R >>',
     '<< /Type /Pages /Count ' +
@@ -8,12 +12,21 @@ function fixturePdf(pages: number, rotated = false) {
       ' /Kids [' +
       Array.from({ length: pages }, (_, i) => String(i + 3) + ' 0 R').join(' ') +
       '] >>',
-    ...Array.from({ length: pages }, (_, index) =>
-      rotated && index === 1
-        ? '<< /Type /Page /Parent 2 0 R /MediaBox [-20 -30 280 370] /Rotate 90 >>'
-        : '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 400] >>',
-    ),
+    ...Array.from({ length: pages }, (_, index) => {
+      const geometry =
+        rotated && index === 1
+          ? '/MediaBox [-20 -30 280 370] /Rotate 90'
+          : '/MediaBox [0 0 300 400]';
+      const contents = options.painted ? ' /Contents ' + (pages + 3) + ' 0 R' : '';
+      const actions =
+        options.pageScript && index === 0 ? ' /AA << /O << /S /JavaScript /JS (void 0) >> >>' : '';
+      return '<< /Type /Page /Parent 2 0 R ' + geometry + contents + actions + ' >>';
+    }),
   ];
+  if (options.painted) {
+    const drawing = '1 0 0 rg\n60 80 180 240 re f\n';
+    objects.push('<< /Length ' + drawing.length + ' >>\nstream\n' + drawing + 'endstream');
+  }
   let body = '%PDF-1.4\n';
   const offsets = [0];
   objects.forEach((object, index) => {
@@ -427,4 +440,79 @@ test('duplicate content requires confirmation and counts as a separate file', as
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('group', { name: 'second.pdf' })).toContainText('2 pages');
   await expect(page.getByText(/Accepted: 2 files · .* · 4 pages/)).toBeVisible();
+});
+
+test('local PDF canvas renders actual synthetic drawing content', async ({ page }) => {
+  await page.goto('/iframe.html?id=screens-local-pdf-engine--local-files');
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'painted.pdf',
+    mimeType: 'application/pdf',
+    buffer: fixturePdf(1, false, { painted: true }),
+  });
+  const canvas = page.getByRole('img', { name: 'Rendered PDF page 1' });
+  await expect(canvas).toBeVisible();
+  await expect
+    .poll(() =>
+      canvas.evaluate((element: HTMLCanvasElement) => {
+        const context = element.getContext('2d')!;
+        return Array.from(
+          context.getImageData(Math.floor(element.width / 2), Math.floor(element.height / 2), 1, 1)
+            .data,
+        );
+      }),
+    )
+    .toEqual([255, 0, 0, 255]);
+  await expect(page.getByText('Rendering page…')).not.toBeVisible();
+});
+
+test('invalid PDF page actions and malformed PDFs preserve admitted files', async ({ page }) => {
+  await page.goto('/iframe.html?id=screens-local-pdf-engine--local-files');
+  const input = page.locator('input[type=file]');
+  await input.setInputFiles({
+    name: 'valid.pdf',
+    mimeType: 'application/pdf',
+    buffer: fixturePdf(2),
+  });
+  await expect(page.getByRole('group', { name: 'valid.pdf' })).toBeVisible();
+  await input.setInputFiles({
+    name: 'scripted.pdf',
+    mimeType: 'application/pdf',
+    buffer: fixturePdf(1, false, { pageScript: true }),
+  });
+  await expect(page.getByText('A PDF was rejected or could not be opened.')).toBeVisible();
+  await expect(page.getByRole('group', { name: 'scripted.pdf' })).toHaveCount(0);
+  await input.setInputFiles({
+    name: 'malformed.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.4\ninvalid objects\n%%EOF\n'),
+  });
+  await expect(page.getByText('A PDF was rejected or could not be opened.')).toBeVisible();
+  await expect(page.getByRole('group', { name: 'malformed.pdf' })).toHaveCount(0);
+  await expect(page.getByRole('group', { name: 'valid.pdf' })).toBeVisible();
+  await expect(page.getByText(/Accepted: 1 files · .* · 2 pages/)).toBeVisible();
+});
+
+test('PDF page quota is inclusive and rejected files do not consume remaining pages', async ({
+  page,
+}) => {
+  await page.goto('/iframe.html?id=screens-local-pdf-engine--local-files');
+  const input = page.locator('input[type=file]');
+  await input.setInputFiles([
+    { name: 'forty-nine.pdf', mimeType: 'application/pdf', buffer: fixturePdf(49) },
+    { name: 'over-limit.pdf', mimeType: 'application/pdf', buffer: fixturePdf(2) },
+    { name: 'last-page.pdf', mimeType: 'application/pdf', buffer: fixturePdf(1) },
+  ]);
+  await expect(page.getByRole('group', { name: 'forty-nine.pdf' })).toContainText('49 pages');
+  await expect(page.getByRole('group', { name: 'last-page.pdf' })).toContainText('1 pages');
+  await expect(page.getByRole('group', { name: 'over-limit.pdf' })).toHaveCount(0);
+  await expect(page.getByText(/Accepted: 2 files · .* · 50 pages/)).toBeVisible();
+  await expect(page.getByText('A PDF was rejected or could not be opened.')).toBeVisible();
+  await input.setInputFiles({
+    name: 'extra.pdf',
+    mimeType: 'application/pdf',
+    buffer: fixturePdf(1, false, { painted: true }),
+  });
+  await expect(page.getByText('A PDF was rejected or could not be opened.')).toBeVisible();
+  await expect(page.getByRole('group', { name: 'extra.pdf' })).toHaveCount(0);
+  await expect(page.getByText(/Accepted: 2 files · .* · 50 pages/)).toBeVisible();
 });
