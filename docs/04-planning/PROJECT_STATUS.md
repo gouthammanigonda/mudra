@@ -1162,3 +1162,11 @@ The public listener is information-only pending release approval. The
 [host delta and proposed rollout](../../deploy/preview/RELEASE.md) identify the authorized
 Oracle operator action needed for AUTH-T20 and the remaining F-01/F-02, WP-0402 and REL-AUTH-01
 decisions. WP-0403 work begins after the existing entry requirements are satisfied.
+
+
+### WP-0402 private hosted logging diagnosis — 2026-12-15 IST
+
+Owner-operated Oracle evidence at `2b72aad`: credential readback passed. First AUTH-T20 failed ACCESS_LOG_SAMPLE: worker held deleted rotated log, master held current empty log. Directory root:root 0750 and file mudra-nginx:adm 0640; worker write access failed. Owner changed only directory group to mudra-nginx and signaled master USR1. Worker write access and both process log destinations passed without restart. Second audit failed ACCESS_LOG_SAMPLE with nine rows present. Effective private map groups /api/auth/ under fixed /auth. Corrected private audit expects GET /auth 200 and POST /auth 400, preserving individual endpoint status probes and every other assertion. No deployed route map change. Prior deleted log content cannot be recovered by this procedure; historical logging gap remains. Corrected audit not yet run on host.
+
+Verify one controlled rotation of only /etc/logrotate.d/mudra-preview, then confirm worker write access and matching current log descriptors and run corrected audit. Existing logrotate creates root:adm 0640; Nginx master reopens and assigns ownership to its worker; verify actual behavior. Check effective downstream collectors/retention. Proposed public release must ensure restricted worker traversal of the root-owned log directory after systemd startup/reboot and rotation; LogsDirectory alone does not establish correct permissions. Review and test exact release candidate before approval. No restart, credential changes, gate closure, release or main integration authorized.
+See [host closeout](../../deploy/preview/HOST_CLOSEOUT.md). PR #57 release candidate unchanged; companion verification correction only.

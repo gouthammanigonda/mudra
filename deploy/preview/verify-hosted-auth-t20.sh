@@ -66,8 +66,10 @@ runuser -u nobody -- curl --silent --noproxy '*' --max-time 3 -o /dev/null \
 [[ "$(stat -Lc '%d:%i' "$access_log")" = "$log_identity" ]] || fail ACCESS_LOG_ROTATED
 tail -c "+$((log_size + 1))" "$access_log" > "$work/access" || fail ACCESS_LOG_READ
 [[ "$(stat -Lc '%d:%i' "$access_log")" = "$log_identity" ]] || fail ACCESS_LOG_ROTATED
-grep -Eq '^GET /api/auth/get-session 200$' "$work/access" || fail ACCESS_LOG_SAMPLE
-grep -Eq '^POST /api/auth/google/start 400$' "$work/access" || fail ACCESS_LOG_SAMPLE
+# Deployed private vhost groups authentication routes under fixed /auth.
+# Individual endpoint statuses are independently asserted by probe above.
+grep -Eq '^GET /auth 200$' "$work/access" || fail ACCESS_LOG_SAMPLE
+grep -Eq '^POST /auth 400$' "$work/access" || fail ACCESS_LOG_SAMPLE
 journalctl --quiet --no-pager --since "@$started" --output cat \
   -u mudra-preview-api.service -u mudra-preview-nginx.service \
   > "$work/journal" 2>/dev/null || fail JOURNAL_READ
