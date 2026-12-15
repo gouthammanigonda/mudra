@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
-import { hasVisibleMark, inspectMarkImage, MARK_UPLOAD_MAX_BYTES } from './localMarkUpload';
+import { hasVisibleMark, inspectMarkImage as inspectWithPolicy, MARK_UPLOAD_MAX_BYTES, markUploadLimitLabel } from './localMarkUpload';
+
+const inspectMarkImage = (bytes: Uint8Array) => inspectWithPolicy(bytes, MARK_UPLOAD_MAX_BYTES);
 
 // Synthetic header-only fixtures exercise pre-decode admission, not decoding.
 function pngHeader(width: number, height: number, size = 33) {
@@ -40,4 +42,13 @@ test('blank transparent, white and uniform images do not count as a mark', () =>
   expect(hasVisibleMark(pixels([0, 0, 0, 255, 0, 0, 0, 255]))).toBe(false);
   expect(hasVisibleMark(pixels([255, 255, 255, 255, 23, 74, 153, 255]))).toBe(true);
   expect(hasVisibleMark(pixels([0, 0, 0, 0, 23, 74, 153, 255]))).toBe(true);
+});
+
+test('mark upload uses the injected inclusive effective limit and fails closed without policy', () => {
+  expect(inspectWithPolicy(pngHeader(20, 20, 128), 128).width).toBe(20);
+  expect(() => inspectWithPolicy(pngHeader(20, 20, 129), 128)).toThrow('128 bytes');
+  for (const invalid of [null, 0, NaN, MARK_UPLOAD_MAX_BYTES + 1]) {
+    expect(() => inspectWithPolicy(pngHeader(20, 20), invalid)).toThrow('configuration unavailable');
+  }
+  expect(markUploadLimitLabel(2_000_000)).toBe('2 MB');
 });

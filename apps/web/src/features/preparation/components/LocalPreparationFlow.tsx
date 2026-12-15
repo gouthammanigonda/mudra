@@ -528,6 +528,7 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
                 {selfOnly && signingLocked ? (
                   <LocalSelfSigning
                     draft={draft}
+                    maxUploadedMarkBytes={limits?.maxUploadedMarkBytes ?? null}
                     values={signingValues}
                     onValues={setSigningValues}
                     onCompleteLocalReview={() => {

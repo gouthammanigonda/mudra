@@ -1,5 +1,17 @@
 // Browser-local preview checks only. Server admission and finalization remain independent.
+// DOC-029 transport ceiling, not a fallback effective policy.
 export const MARK_UPLOAD_MAX_BYTES = 2_000_000;
+
+export function markUploadLimitLabel(maxBytes: number | null): string | null {
+  if (maxBytes === null || !Number.isSafeInteger(maxBytes) || maxBytes < 1 || maxBytes > MARK_UPLOAD_MAX_BYTES) return null;
+  return maxBytes % 1_000_000 === 0 ? `${maxBytes / 1_000_000} MB` : `${maxBytes.toLocaleString('en-US')} bytes`;
+}
+
+function checkMarkUploadSize(size: number, maxBytes: number | null) {
+  const label = markUploadLimitLabel(maxBytes);
+  if (!label || maxBytes === null) throw new Error('Mark upload configuration unavailable.');
+  if (size < 1 || size > maxBytes) throw new Error('Choose an image no larger than ' + label + '.');
+}
 // Temporary resource ceilings for isolated feasibility, not an approved production contract.
 const MAX_EDGE = 2048;
 const MAX_PIXELS = 4_000_000;
@@ -30,10 +42,8 @@ function boundedHeader(
 }
 
 /** Inspect actual bytes and dimensions before invoking the browser image decoder. */
-export function inspectMarkImage(bytes: Uint8Array): MarkImageHeader {
-  if (!bytes.length || bytes.length > MARK_UPLOAD_MAX_BYTES) {
-    throw new Error('Choose an image no larger than 2 MB.');
-  }
+export function inspectMarkImage(bytes: Uint8Array, maxBytes: number | null): MarkImageHeader {
+  checkMarkUploadSize(bytes.length, maxBytes);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const png = [137, 80, 78, 71, 13, 10, 26, 10];
   if (png.every((value, index) => bytes[index] === value)) {
@@ -87,11 +97,9 @@ export function hasVisibleMark(pixels: Uint8ClampedArray): boolean {
 }
 
 /** Validate real decoding and visible pixels. Never retain image bytes, pixels or a bitmap here. */
-export async function validateLocalMarkUpload(file: File): Promise<MarkImageHeader> {
-  if (file.size < 1 || file.size > MARK_UPLOAD_MAX_BYTES) {
-    throw new Error('Choose an image no larger than 2 MB.');
-  }
-  const header = inspectMarkImage(new Uint8Array(await file.arrayBuffer()));
+export async function validateLocalMarkUpload(file: File, maxBytes: number | null): Promise<MarkImageHeader> {
+  checkMarkUploadSize(file.size, maxBytes);
+  const header = inspectMarkImage(new Uint8Array(await file.arrayBuffer()), maxBytes);
   if (file.type && file.type !== header.mime) {
     throw new Error('Image type does not match its contents.');
   }
@@ -118,8 +126,8 @@ export async function validateLocalMarkUpload(file: File): Promise<MarkImageHead
 }
 
 /** Original browser-validated image for this in-memory preview only; no persistent library. */
-export async function readLocalMarkUpload(file: File) {
-  const header = await validateLocalMarkUpload(file);
+export async function readLocalMarkUpload(file: File, maxBytes: number | null) {
+  const header = await validateLocalMarkUpload(file, maxBytes);
   const image = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {

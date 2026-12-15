@@ -14,7 +14,7 @@ import {
   type LocalMark,
   type MarkKind,
 } from '../model/localTypedMark';
-import { readLocalMarkUpload } from '../model/localMarkUpload';
+import { readLocalMarkUpload, markUploadLimitLabel } from '../model/localMarkUpload';
 import { Button, Notice } from '../../../shared/ui';
 import { LocalDrawingPad, inkColor } from './LocalDrawingPad';
 
@@ -52,6 +52,7 @@ export function TypedMarkPreview({ mark }: { mark: LocalMark }) {
 
 type Props = {
   kind: MarkKind;
+  maxUploadedMarkBytes: number | null;
   applied: LocalMark | null;
   reusable: LocalMark | null;
   onApply: (mark: LocalMark) => void;
@@ -63,6 +64,7 @@ type Props = {
 /** A fresh dialog draft cannot change applied fields until the user confirms. */
 export function LocalTypedMarkEditor({
   kind,
+  maxUploadedMarkBytes,
   applied,
   reusable,
   onApply,
@@ -70,6 +72,7 @@ export function LocalTypedMarkEditor({
   onApplyAll,
   onCancel,
 }: Props) {
+  const uploadLimitLabel = markUploadLimitLabel(maxUploadedMarkBytes);
   const [mode, setMode] = useState<MarkMode>(applied?.method ?? 'type');
   const [text, setText] = useState(applied?.method === 'type' ? applied.text : '');
   const [style, setStyle] = useState<MarkStyle>(
@@ -111,7 +114,7 @@ export function LocalTypedMarkEditor({
     }
     setChecking(true);
     try {
-      const result = await readLocalMarkUpload(files[0]);
+      const result = await readLocalMarkUpload(files[0], maxUploadedMarkBytes);
       if (generation === uploadGeneration.current)
         setUploaded({ method: 'upload', kind, ...result });
     } catch (error) {
@@ -134,7 +137,7 @@ export function LocalTypedMarkEditor({
         : mode === 'upload'
           ? uploaded
           : null;
-  const canApply = Boolean(mark) && !drawing && !checking && (mode !== 'upload' || !uploadError);
+  const canApply = Boolean(mark) && !drawing && !checking && (mode !== 'upload' || (!uploadError && Boolean(uploadLimitLabel)));
   if (confirmation) {
     return (
       <section className="mudra-signing-panel" aria-label="Confirm bulk application">
@@ -173,6 +176,8 @@ export function LocalTypedMarkEditor({
   return (
     <MarkCreation
       kind={kind}
+      uploadDescription={uploadLimitLabel ? 'PNG or JPEG · maximum ' + uploadLimitLabel : 'Mark upload configuration unavailable.'}
+      uploadDisabled={!uploadLimitLabel}
       mode={mode}
       text={text}
       style={style}

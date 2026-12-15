@@ -35,6 +35,7 @@ function Journey({ preset, density, policy, sampleMode }: Props) {
               maxPdfFilesPerRequest: 1,
               maxPdfPagesPerRequest: 2,
               maxRecipientsPerRequest: 1,
+              maxUploadedMarkBytes: 128,
             },
           }
         : snapshot;

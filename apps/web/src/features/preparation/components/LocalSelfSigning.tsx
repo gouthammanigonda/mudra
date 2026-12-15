@@ -33,6 +33,7 @@ import {
 
 type Props = {
   draft: LocalDraft;
+  maxUploadedMarkBytes: number | null;
   values: LocalSigningValues;
   onValues: (values: LocalSigningValues) => void;
   onCompleteLocalReview: () => boolean;
@@ -42,6 +43,7 @@ type Props = {
 /** UI-017 local signing context. Never mutates configuration, activates a request or submits. */
 export function LocalSelfSigning({
   draft,
+  maxUploadedMarkBytes,
   values,
   onValues,
   onCompleteLocalReview,
@@ -305,6 +307,7 @@ export function LocalSelfSigning({
           <LocalTypedMarkEditor
             key={field.id}
             kind={markKind}
+            maxUploadedMarkBytes={maxUploadedMarkBytes}
             applied={appliedMark}
             reusable={reusableMark}
             emptyMatchingIds={emptyMatchingMarkIds(draft, recipient?.id ?? '', markKind, values)}

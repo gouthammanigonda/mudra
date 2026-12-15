@@ -14,6 +14,8 @@ type Props = {
   style: MarkStyle;
   ink: MarkInk;
   drawSurface: ReactNode;
+  uploadDescription?: string;
+  uploadDisabled?: boolean;
   preview: ReactNode;
   savedPreview?: ReactNode;
   error?: string;
@@ -38,6 +40,8 @@ export function MarkCreation({
   style,
   ink,
   drawSurface,
+  uploadDescription = 'PNG or JPEG · maximum 2 MB',
+  uploadDisabled = false,
   preview,
   savedPreview,
   error,
@@ -98,7 +102,8 @@ export function MarkCreation({
             panel: (
               <Dropzone
                 title="Upload mark"
-                description="PNG or JPEG · maximum 2 MB"
+                description={uploadDescription}
+                disabled={uploadDisabled}
                 chooseLabel="Choose mark image"
                 accept="image/png,image/jpeg"
                 onFiles={onFiles}
