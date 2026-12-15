@@ -359,12 +359,16 @@ test('selected fields move and resize together as one history command', async ({
   expect(await snapshot()).toEqual(moved);
 });
 
-test('self-only review locks configuration and resumes own values without server submission', async ({ page }) => {
+test('self-only review locks configuration and resumes own values without server submission', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/iframe.html?id=screens-connected-preparation--real-pdf');
   await page.getByRole('button', { name: 'New document' }).click();
   await page.locator('input[type=file]').setInputFiles({
-    name: 'self-sign.pdf', mimeType: 'application/pdf', buffer: fixturePdf(2, true),
+    name: 'self-sign.pdf',
+    mimeType: 'application/pdf',
+    buffer: fixturePdf(2, true),
   });
   await expect(page.getByRole('group', { name: 'self-sign.pdf' })).toContainText('2 pages');
   await page.getByRole('button', { name: 'Add recipients' }).click();

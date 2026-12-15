@@ -5,10 +5,25 @@ import { ReadOnlyPreview } from '../../../shared/pdf/ReadOnlyPreview';
 import { SigningNavigator } from '../../../shared/pdf/SigningNavigator';
 import { SigningReview } from '../../../shared/pdf/SigningReview';
 import { toViewPercent } from '../../../shared/pdf/pageGeometry';
-import { Button, Checkbox, DateControl, Dialog, Notice, RadioGroup, Textarea, TextInput, Typography } from '../../../shared/ui';
+import {
+  Button,
+  Checkbox,
+  DateControl,
+  Dialog,
+  Notice,
+  RadioGroup,
+  Textarea,
+  TextInput,
+  Typography,
+} from '../../../shared/ui';
 import { formatDateOnly } from '../../../shared/ui/fields/dateOnly';
 import { geometryForPage, pageIds, type LocalDraft } from '../model/localDraft';
-import { entryState, entryValue, signingEntries, type LocalSigningValues } from '../model/localSigning';
+import {
+  entryState,
+  entryValue,
+  signingEntries,
+  type LocalSigningValues,
+} from '../model/localSigning';
 
 type Props = {
   draft: LocalDraft;
@@ -22,7 +37,9 @@ export function LocalSelfSigning({ draft, values, onValues, documentForFile }: P
   const recipient = draft.recipients[0];
   const pages = pageIds(draft.files);
   const entries = signingEntries(draft, recipient?.id ?? '');
-  const initial = entries.find((entry) => entry.required && entryState(entry, values) !== 'complete') ?? entries[0];
+  const initial =
+    entries.find((entry) => entry.required && entryState(entry, values) !== 'complete') ??
+    entries[0];
   const [current, setCurrent] = useState(initial?.field.id ?? '');
   const [page, setPage] = useState(Math.max(1, pages.indexOf(initial?.field.pageId ?? '') + 1));
   const [zoom, setZoom] = useState(100);
@@ -36,18 +53,24 @@ export function LocalSelfSigning({ draft, values, onValues, documentForFile }: P
   function jump(number: number) {
     setPage(number);
     const stage = root.current?.querySelector<HTMLElement>('.mudra-read-preview-stage');
-    const target = Array.from(stage?.querySelectorAll<HTMLElement>('[data-signing-page]') ?? [])
-      .find((item) => item.dataset.signingPage === String(number));
-    if (stage && target) stage.scrollTop += target.getBoundingClientRect().top - stage.getBoundingClientRect().top;
+    const target = Array.from(
+      stage?.querySelectorAll<HTMLElement>('[data-signing-page]') ?? [],
+    ).find((item) => item.dataset.signingPage === String(number));
+    if (stage && target)
+      stage.scrollTop += target.getBoundingClientRect().top - stage.getBoundingClientRect().top;
   }
   useEffect(() => {
     const stage = root.current?.querySelector<HTMLElement>('.mudra-read-preview-stage');
-    const target = Array.from(stage?.querySelectorAll<HTMLElement>('[data-signing-page]') ?? [])
-      .find((item) => item.dataset.signingPage === String(page));
-    if (stage && target) stage.scrollTop += target.getBoundingClientRect().top - stage.getBoundingClientRect().top;
+    const target = Array.from(
+      stage?.querySelectorAll<HTMLElement>('[data-signing-page]') ?? [],
+    ).find((item) => item.dataset.signingPage === String(page));
+    if (stage && target)
+      stage.scrollTop += target.getBoundingClientRect().top - stage.getBoundingClientRect().top;
   }, [page]);
   function select(id: string) {
-    const entry = entries.find((item) => item.field.id === id || item.options.some((option) => option.id === id));
+    const entry = entries.find(
+      (item) => item.field.id === id || item.options.some((option) => option.id === id),
+    );
     if (!entry) return;
     setCurrent(entry.field.id);
     const selected = entry.options.find((option) => option.id === id) ?? entry.field;
@@ -58,7 +81,12 @@ export function LocalSelfSigning({ draft, values, onValues, documentForFile }: P
     if (active.options.length) {
       if (next !== '' && !active.options.some((option) => option.id === next)) return;
       if (active.required && next === '') return;
-      onValues({ ...values, ...Object.fromEntries(active.options.map((option) => [option.id, option.id === next ? 'true' : ''])) });
+      onValues({
+        ...values,
+        ...Object.fromEntries(
+          active.options.map((option) => [option.id, option.id === next ? 'true' : '']),
+        ),
+      });
     } else {
       if (field.type === 'Signature' || field.type === 'Initials') return;
       onValues({ ...values, [field.id]: next });
@@ -77,62 +105,201 @@ export function LocalSelfSigning({ draft, values, onValues, documentForFile }: P
 
   return (
     <section className="mudra-local-panel" aria-label="Local signing workspace">
-      <Typography as="h1" role="page-title">{draft.title}</Typography>
+      <Typography as="h1" role="page-title">
+        {draft.title}
+      </Typography>
       <p>Your role: Signer · {recipient?.name} · Local changes only</p>
-      <Notice title="Configuration locked in this preview" tone="info" message="No invitation, server activation, submission or final PDF has been created." />
+      <Notice
+        title="Configuration locked in this preview"
+        tone="info"
+        message="No invitation, server activation, submission or final PDF has been created."
+      />
       <div className="mudra-local-sign-layout" ref={root}>
-        <ReadOnlyPreview controls={{ page, pageCount: pages.length, zoom, onPageChange: jump, onZoomChange: setZoom, onFit: () => setZoom(100) }}>
+        <ReadOnlyPreview
+          controls={{
+            page,
+            pageCount: pages.length,
+            zoom,
+            onPageChange: jump,
+            onZoomChange: setZoom,
+            onFit: () => setZoom(100),
+          }}
+        >
           {pages.map((id, index) => {
             const geometry = geometryForPage(draft.files, id);
             if (!geometry) return null;
             const separator = id.lastIndexOf(':');
             const document = documentForFile(id.slice(0, separator));
-            const overlays = draft.fields.filter((item) => item.pageId === id).map((item) => {
-              const position = toViewPercent(item, geometry);
-              const own = item.recipientId === recipient?.id;
-              const displayed = own ? visibleValue(item.id) : '';
-              return <div className="mudra-sign-overlay" key={item.id} style={{
-                left: position.x + '%', top: position.y + '%', width: position.width + '%', height: position.height + '%',
-              }}>
-                {own ? <button type="button" aria-label={'Edit ' + (item.label || item.type)} aria-pressed={item.id === current || active?.options.some((option) => option.id === item.id) === true}
-                    onClick={() => select(item.id)}>{displayed || item.label || item.type}</button>
-                  : <span>Other signer · {item.type}</span>}
-              </div>;
-            });
-            return <section key={id} data-signing-page={index+1} className="mudra-sign-page" aria-label={'Signing page ' + (index+1)}>
-              <p>Page {index+1}</p>
-              {document ? <LocalPdfCanvas document={document} pageNumber={Number(id.slice(separator+1))} geometry={geometry} zoom={zoom} overlay={overlays} />
-                : <div className="mudra-local-paper" style={{width: Math.min(100,zoom)+'%'}}><strong>Sample page {index+1}</strong>{overlays}</div>}
-            </section>;
+            const overlays = draft.fields
+              .filter((item) => item.pageId === id)
+              .map((item) => {
+                const position = toViewPercent(item, geometry);
+                const own = item.recipientId === recipient?.id;
+                const displayed = own ? visibleValue(item.id) : '';
+                return (
+                  <div
+                    className="mudra-sign-overlay"
+                    key={item.id}
+                    style={{
+                      left: position.x + '%',
+                      top: position.y + '%',
+                      width: position.width + '%',
+                      height: position.height + '%',
+                    }}
+                  >
+                    {own ? (
+                      <button
+                        type="button"
+                        aria-label={'Edit ' + (item.label || item.type)}
+                        aria-pressed={
+                          item.id === current ||
+                          active?.options.some((option) => option.id === item.id) === true
+                        }
+                        onClick={() => select(item.id)}
+                      >
+                        {displayed || item.label || item.type}
+                      </button>
+                    ) : (
+                      <span>Other signer · {item.type}</span>
+                    )}
+                  </div>
+                );
+              });
+            return (
+              <section
+                key={id}
+                data-signing-page={index + 1}
+                className="mudra-sign-page"
+                aria-label={'Signing page ' + (index + 1)}
+              >
+                <p>Page {index + 1}</p>
+                {document ? (
+                  <LocalPdfCanvas
+                    document={document}
+                    pageNumber={Number(id.slice(separator + 1))}
+                    geometry={geometry}
+                    zoom={zoom}
+                    overlay={overlays}
+                  />
+                ) : (
+                  <div className="mudra-local-paper" style={{ width: Math.min(100, zoom) + '%' }}>
+                    <strong>Sample page {index + 1}</strong>
+                    {overlays}
+                  </div>
+                )}
+              </section>
+            );
           })}
         </ReadOnlyPreview>
         <section className="mudra-local-panel" aria-label="Your fields">
-          <SigningNavigator fields={entries.map((entry) => ({ id: entry.field.id, label: entry.label,
-            pageLabel: 'Page ' + (pages.indexOf(entry.field.pageId)+1), required: entry.required, state: entryState(entry, values) }))}
-            currentId={current} onSelect={select} onReview={() => setReview(true)} />
-          {active && field && <section className="mudra-local-panel" aria-label="Selected signing field">
-            <Typography as="h3" role="card-title">{label}</Typography>
-            {(field.type === 'Signature' || field.type === 'Initials') ? <Notice tone="info" title="Mark creation pending" message="The next batch connects real typed, drawn and uploaded marks. A placeholder cannot satisfy this field." />
-              : field.type === 'Date' ? <DateControl label={label} required={active.required} value={value} onValueChange={update} />
-              : field.type === 'Checkbox' ? <Checkbox label={label} required={active.required} checked={value === 'true'} onCheckedChange={(checked) => update(checked ? 'true' : '')} />
-              : field.type === 'Radio' ? <RadioGroup label={label} required={active.required} allowClear={!active.required} value={value}
-                  options={active.options.map((option) => ({ label: option.label || 'Option', value: option.id }))} onValueChange={update} />
-              : field.type === 'Text' ? <Textarea label={label} value={value} required={active.required} placeholder={field.placeholder} onValueChange={update} />
-              : <TextInput label={label} value={value} required={active.required} kind={field.type === 'Email' ? 'email' : 'text'} onValueChange={update} />}
-            {entryState(active,values) === 'invalid' && <p role="alert">This value is invalid. Correct it before signing.</p>}
-          </section>}
+          <SigningNavigator
+            fields={entries.map((entry) => ({
+              id: entry.field.id,
+              label: entry.label,
+              pageLabel: 'Page ' + (pages.indexOf(entry.field.pageId) + 1),
+              required: entry.required,
+              state: entryState(entry, values),
+            }))}
+            currentId={current}
+            onSelect={select}
+            onReview={() => setReview(true)}
+          />
+          {active && field && (
+            <section className="mudra-local-panel" aria-label="Selected signing field">
+              <Typography as="h3" role="card-title">
+                {label}
+              </Typography>
+              {field.type === 'Signature' || field.type === 'Initials' ? (
+                <Notice
+                  tone="info"
+                  title="Mark creation pending"
+                  message="The next batch connects real typed, drawn and uploaded marks. A placeholder cannot satisfy this field."
+                />
+              ) : field.type === 'Date' ? (
+                <DateControl
+                  label={label}
+                  required={active.required}
+                  value={value}
+                  onValueChange={update}
+                />
+              ) : field.type === 'Checkbox' ? (
+                <Checkbox
+                  label={label}
+                  required={active.required}
+                  checked={value === 'true'}
+                  onCheckedChange={(checked) => update(checked ? 'true' : '')}
+                />
+              ) : field.type === 'Radio' ? (
+                <RadioGroup
+                  label={label}
+                  required={active.required}
+                  allowClear={!active.required}
+                  value={value}
+                  options={active.options.map((option) => ({
+                    label: option.label || 'Option',
+                    value: option.id,
+                  }))}
+                  onValueChange={update}
+                />
+              ) : field.type === 'Text' ? (
+                <Textarea
+                  label={label}
+                  value={value}
+                  required={active.required}
+                  placeholder={field.placeholder}
+                  onValueChange={update}
+                />
+              ) : (
+                <TextInput
+                  label={label}
+                  value={value}
+                  required={active.required}
+                  kind={field.type === 'Email' ? 'email' : 'text'}
+                  onValueChange={update}
+                />
+              )}
+              {entryState(active, values) === 'invalid' && (
+                <p role="alert">This value is invalid. Correct it before signing.</p>
+              )}
+            </section>
+          )}
           <Button label="Review signing" onClick={() => setReview(true)} />
         </section>
       </div>
       <Dialog title="Review signing" open={review} wide onClose={() => setReview(false)}>
-        <SigningReview mode="sign" items={entries.map((entry) => {
-          const state = entryState(entry,values);
-          const raw = entryValue(entry,values);
-          const displayed = entry.options.length ? entry.options.find((option) => option.id === raw)?.label ?? '' : visibleValue(entry.field.id);
-          const issue = state === 'invalid' ? 'Invalid value' : entry.required && state !== 'complete' ? 'Required field is incomplete' : '';
-          return { id: entry.field.id, label: entry.label, value: displayed || 'Empty', ...(issue ? { issue } : {}) };
-        })} canFinish={false} onEdit={(id) => { setReview(false); select(id); }} onBack={() => setReview(false)} onFinish={() => undefined} />
-        <p>Finishing is unavailable until real mark creation and final local validation are integrated. Nothing is submitted in this preview.</p>
+        <SigningReview
+          mode="sign"
+          items={entries.map((entry) => {
+            const state = entryState(entry, values);
+            const raw = entryValue(entry, values);
+            const displayed = entry.options.length
+              ? (entry.options.find((option) => option.id === raw)?.label ?? '')
+              : visibleValue(entry.field.id);
+            const issue =
+              state === 'invalid'
+                ? 'Invalid value'
+                : entry.required && state !== 'complete'
+                  ? 'Required field is incomplete'
+                  : '';
+            return {
+              id: entry.field.id,
+              label: entry.label,
+              value: displayed || 'Empty',
+              ...(issue ? { issue } : {}),
+            };
+          })}
+          canFinish={false}
+          onEdit={(id) => {
+            setReview(false);
+            select(id);
+          }}
+          onBack={() => setReview(false)}
+          onFinish={() => undefined}
+        />
+        <p>
+          Finishing is unavailable until real mark creation and final local validation are
+          integrated. Nothing is submitted in this preview.
+        </p>
       </Dialog>
     </section>
   );
