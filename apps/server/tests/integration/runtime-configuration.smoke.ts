@@ -7,14 +7,17 @@ import { Kysely, MysqlDialect, sql } from 'kysely';
 import { createPool } from 'mysql2';
 import { loadConfig } from '../../src/app/config.js';
 import { createApp } from '../../src/app/createApp.js';
-import { createRuntimeConfigPrototype } from '../../src/app/runtime-config-prototype.js';
+import {
+  createRuntimeConfigPrototype,
+  createRuntimeConfigReadComposition,
+} from '../../src/app/runtime-config-prototype.js';
 import { createAccountCsrf } from '../../src/domains/identity/account-csrf.js';
 import { createConfigurationOperator } from '../../src/domains/identity/configuration-operator.js';
 import { createIdentity } from '../../src/domains/identity/identity.js';
+import { createIdentityComposition } from '../../src/domains/identity/identity-composition.js';
 import { createPasswordChangeAdmission } from '../../src/domains/identity/password-change-admission.js';
 import { createRateLimiter } from '../../src/domains/identity/rate-limit.js';
 import { seedLimits } from '../../src/domains/runtime-config/limits.js';
-import { createRuntimeConfigReadRouter } from '../../src/domains/runtime-config/read-router.js';
 import { migrateDatabase } from '../../src/infrastructure/database/migrations.js';
 import { runtimeConfigMigrations } from '../../src/infrastructure/database/runtime-config-migrations.js';
 
@@ -88,8 +91,25 @@ async function denied(response: Response, status: number, code: string) {
 try {
   assert.equal((await migrateDatabase(db)).length, 6);
   await assert.rejects(sql`SELECT revision FROM runtime_product_config`.execute(db));
+  const sharedIdentity = createIdentityComposition({
+    ...identity,
+    locks,
+    gateKey: randomBytes(32),
+    rateKey,
+    csrfKey,
+    transport: async () => 'accepted',
+  });
+  const readOptions = { db, locks, identity, csrfKey, rateKey, accountCsrf: sharedIdentity.csrf };
+  await assert.rejects(createRuntimeConfigReadComposition(readOptions));
   assert.equal((await migrateDatabase(db, runtimeConfigMigrations)).length, 3);
   assert.equal((await migrateDatabase(db, runtimeConfigMigrations)).length, 0);
+  await sql`UPDATE runtime_product_config SET schema_version = 2 WHERE id = 1`.execute(db);
+  try {
+    await assert.rejects(createRuntimeConfigReadComposition(readOptions));
+  } finally {
+    await sql`UPDATE runtime_product_config SET schema_version = 1 WHERE id = 1`.execute(db);
+  }
+  const readComposition = await createRuntimeConfigReadComposition(readOptions);
 
   const owner = await fixture('cfg-owner');
   const regular = await fixture('cfg-ordinary');
@@ -143,12 +163,11 @@ try {
   };
 
   const initial = { revision: '1', limits: seedLimits };
-  // Exercise the actual HTTP adapter with real synthetic sessions and the default policy.
-  const http = createApp(
-    async () => {},
-    undefined,
-    createRuntimeConfigReadRouter(origin, lockedPolicy.handle),
-  ).listen(0, '127.0.0.1');
+  // Exercise the same identity session through both routers using one configuration service.
+  const http = createApp(async () => {}, sharedIdentity.router, readComposition.router).listen(
+    0,
+    '127.0.0.1',
+  );
   await once(http, 'listening');
   try {
     const address = http.address();
@@ -157,6 +176,11 @@ try {
     const sessionClock = async () =>
       (await sql`SELECT updatedAt FROM session WHERE id = ${regular.session.sessionId}`.execute(db))
         .rows;
+    const session = await fetch(base + '/api/auth/get-session', {
+      headers: { cookie: regular.cookie, 'x-mudra-csrf': 'bootstrap' },
+    });
+    assert.equal(session.status, 200);
+    assert.equal((await session.json()).data.user.id, regular.session.userId);
     const before = await sessionClock();
     const response = await fetch(base + advisory, { headers: { cookie: regular.cookie } });
     assert.equal(response.status, 200);
@@ -216,12 +240,30 @@ try {
     const admin = await fetch(base + history, { headers: { cookie: owner.cookie } });
     assert.equal(admin.status, 404);
     await admin.arrayBuffer();
+    const write = await fetch(base + update, {
+      method: 'PATCH',
+      headers: { cookie: owner.cookie },
+    });
+    assert.equal(write.status, 404);
+    await write.arrayBuffer();
+    const revoked = await fixture('cfg-revoked');
+    const beforeRevocation = await fetch(base + advisory, { headers: { cookie: revoked.cookie } });
+    assert.equal(beforeRevocation.status, 200);
+    await beforeRevocation.arrayBuffer();
+    await sql`DELETE FROM session WHERE id = ${revoked.session.sessionId}`.execute(db);
+    await denied(
+      await fetch(base + advisory, { headers: { cookie: revoked.cookie } }),
+      401,
+      'AUTHENTICATION_REQUIRED',
+    );
     console.info('CFG_READ_HTTP_PASS');
+    console.info('CFG_SHARED_IDENTITY_COMPOSITION_PASS');
   } finally {
     await new Promise<void>((resolve, reject) => {
       http.close((error) => (error ? reject(error) : resolve()));
     });
   }
+  assert.equal(await sharedIdentity.stopAndDrain(5000), true);
   assert.deepEqual(await (await get(advisory, regular.cookie)).json(), { data: initial });
   await denied(await get(advisory, 'guest=synthetic'), 401, 'AUTHENTICATION_REQUIRED');
   await denied(await get(advisory, unverified.cookie), 403, 'VERIFICATION_REQUIRED');

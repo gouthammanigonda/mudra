@@ -1245,3 +1245,31 @@ Concurrent REL-AUTH-01 closeout merged at `74dc6efa00754d255343a73cb2cf21ffde478
 ### WP-0403 configuration integration checkpoint — 2026-12-15 IST
 
 PR #62 read API and frontend advisory client merged into main at `6fe0274af8c02600757558a19b6c1f497a0145a6`. Exact read candidate `2adfc322123d452b09c94eb7cb247ceb1a995870` passed all four recorded workflows (engineering foundation 49563200812, frontend 49563201026, private image 49563200645, authentication rehearsal 49563200688). PR #63 exact migration candidate `004154a651d18b412675abac4a1054b2d3e61331` passed engineering foundation [49568565676](https://github.com/gouthammanigonda/mudra/actions/runs/49568565676), including controlled CLI upgrade and readback, and both other recorded workflows. Reconcile the two candidates on the current main without modifying either original candidate's source history. The new branch preserves byte-identical migration entrypoint and CI test source from PR #63; combined CI must pass before integration. No live database or public API activation, no new limits, no document feature acceptance, and no waiver of CFG-T01–06, F-03 or MICRO-07. Next controlled runtime composition and transport checks under DOC-029; production rollout remains separate.
+
+### WP-0403 controlled runtime composition — 2026-12-15 IST
+
+Combined configuration integration PR #66 passed all three workflows at `657a670922441c353d1084ae3366e583d5563af0` and merged at `0657d9ee2bb73b2ef9b5456de3f9088475cc605c`. Controlled runtime composition candidate uses the existing identity resolver and pools, validates the installed snapshot before mounting the read-only adapter, and adds disposable tests for missing/incompatible schema, shared sessions, revocation and unmounted admin operations. See [DOC-029](../03-architecture/RUNTIME_CONFIGURATION.md#controlled-runtime-read-composition--2026-12-15-ist). New candidate CI pending. No hosted changes or document feature acceptance; preserve CFG, applicable F-03 and MICRO requirements. Production readiness, shutdown and proxy checks remain separate.
+
+### DEP-AUTO v0.1 owner approval — 2026-12-15 IST
+
+Owner explicitly approved DEP-AUTO v0.1 DA-01–06 on 2026-12-15 IST (14:29:47 UTC, conversation), exact proposal `f91dfc75f9387fc0df3073a6dbc030bf910bffbc`, [PR #64](https://github.com/gouthammanigonda/mudra/pull/64). Approved direction and isolated implementation only; each actual public release still requires exact approval, applicable CI/security/feature checks, verified COST-01 and host rehearsal. No public activation, provider change, paid resource, new credential grant or gate waiver authorized. First batch: local manifest validation and non-mutating planner; do not claim host verification or working apply commands.
+
+Retain the owner-approved incremental hosted delivery direction from 2026-12-15 10:51:38 UTC: verified approved backend contract, gated same-origin hosted API, integrated and verified frontend, eligible hosted frontend and recorded revision/review URL. Local work proceeds independently. This supersedes the outdated pending-release status in historical PR #58, not its approval. Existing private boundaries, F-01–06, G3 and zero-cost policy remain binding.
+
+[Approved deployment automation direction](../03-architecture/DEPLOYMENT_STRATEGY.md#dep-auto-v01--proposed-repeatable-deployment-batch-2026-12-15-ist).
+
+### DEP-AUTO artifact export/provenance checkpoint — 2026-12-15 IST
+
+Initial local planner candidate `8d0e9c1551601a882e3514baf550d6870f94d43f` passed engineering, staging and authentication rehearsal CI. PR #64 now adds an exact-main manual ARM64 export path and a local GitHub run/artifact/ZIP provenance verifier with synthetic tests. No host or public route change; activation remains disabled. Fresh exact-head CI, actual main dispatch, image/frontend verification and Oracle inventory/transfer rehearsal pending. See [deployment strategy](../03-architecture/DEPLOYMENT_STRATEGY.md#exact-main-artifact-export-and-provenance-candidate--2026-12-15-ist).
+
+### DEP-AUTO reconciliation with WP-0403 — 2026-12-15 IST
+
+Exact automation candidate `804a557727845776244a29701d56db8159a01d89` passed [engineering CI](https://github.com/gouthammanigonda/mudra/actions/runs/49573253383), [private staging](https://github.com/gouthammanigonda/mudra/actions/runs/49573253277) and [authentication rehearsal](https://github.com/gouthammanigonda/mudra/actions/runs/49573253345). Preserved merged WP-0403 entry and read-only configuration foundation (PR #62, main `6fe0274af8c02600757558a19b6c1f497a0145a6`). Reconciled independent documentation additions without changing either implementation. Fresh combined CI required. No public activation or actual main artifact export yet.
+
+### DEP-AUTO concurrent migration reconciliation — 2026-12-15 IST
+
+Preserved the newly integrated WP-0403 controlled migration source and CI checks on main `0657d9ee2bb73b2ef9b5456de3f9088475cc605c` while retaining the independent deployment planner and provenance fixtures. No live migration, host change or release authorization inferred. Combined candidate CI required.
+
+### DEP-AUTO runtime composition reconciliation — 2026-12-15 IST
+
+The exact candidate `22f2077bdaf576cd9a6a3a31143e5a67b0545264` passed [engineering CI](https://github.com/gouthammanigonda/mudra/actions/runs/49575631731), [private staging](https://github.com/gouthammanigonda/mudra/actions/runs/49575631693) and [authentication rehearsal](https://github.com/gouthammanigonda/mudra/actions/runs/49575631977). Reconciled subsequent main `7fc35bac2f04db7098b72515165cb378b1dccf1a` containing WP-0403 controlled runtime composition. Preserved the new runtime source and all tests byte-for-byte; deployment automation code unchanged. Combined CI is required before integration. No host mutation or release approval inferred.
