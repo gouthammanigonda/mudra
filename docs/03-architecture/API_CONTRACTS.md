@@ -309,3 +309,7 @@ Owner approved the account-deletion and account-bound recipient authorization di
 Owner approved the DEL-C01–06 direction as presented at PR #92 commit 902e27128ec7a08a8910bc7fe2b8d0f14a153cd1 on 2026-12-16 IST (2026-12-15 19:31:20 UTC, conversation). This is not approval of the newly specified v0.2 contract or the Google confirmation adjustment below.
 
 See [DEL-P01–06](security/IDENTITY_AND_SESSIONS.md#del-v02--exact-identity-release-candidate-proposed). POST /api/v1/me/deletion/confirmation issues session-bound Google-only email code (202); DELETE /api/v1/me accepts strict password or emailCode proof plus confirmation DELETE, returns 204 only on verified completion, or 202 pending after durable irrevocable intent. All actual OpenAPI, route allowlist, rate/error schema and implementation changes remain gated by v0.2 approval and feasibility.
+
+## DEL v0.2 — exact approval
+
+Owner explicitly approved DEL v0.2, DEL-P01–06 at `7dd09817f21e615cb82eb7d9b593af81bda2a054` on 2026-12-16 IST (2026-12-15 19:42:03 UTC, conversation). Prior proposal status superseded by exact direction approval; implementation and release acceptance remain separate. DEL-P02 strict request schemas added as isolated primitives; no endpoint or OpenAPI operation activated. Response contracts, admission and rate limits require integration tests.

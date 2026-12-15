@@ -263,3 +263,7 @@ Owner approved the account-deletion and account-bound recipient authorization di
 Owner approved the DEL-C01–06 direction as presented at PR #92 commit 902e27128ec7a08a8910bc7fe2b8d0f14a153cd1 on 2026-12-16 IST (2026-12-15 19:31:20 UTC, conversation). This is not approval of the newly specified v0.2 contract or the Google confirmation adjustment below.
 
 See DEL-P03–05 in [identity candidate](../security/IDENTITY_AND_SESSIONS.md#del-v02--exact-identity-release-candidate-proposed) for one proposed identity_delete_challenge table, independent ledger, nullable future live owner ID and explicit recipient binding states. Do not amend library DDL or application table counts until exact migration review; no document tables in identity release.
+
+## DEL v0.2 — exact approval
+
+Owner explicitly approved DEL v0.2, DEL-P01–06 at `7dd09817f21e615cb82eb7d9b593af81bda2a054` on 2026-12-16 IST (2026-12-15 19:42:03 UTC, conversation). Prior proposal status superseded by exact direction approval; implementation and release acceptance remain separate. Isolated identity_delete_challenge DDL exported but deliberately not registered in any migration provider. Real MySQL compatibility and sequencing with runtime configuration migrations pending. No migration performed.

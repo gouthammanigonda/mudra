@@ -168,3 +168,7 @@ Owner enabled [ruleset 29598361](https://github.com/gouthammanigonda/mudra/rules
 ## DEL v0.1 — account deletion direction (2026-12-16 IST)
 
 Owner approved the account-deletion and account-bound recipient authorization direction in conversation, 2026-12-16 IST (2026-12-15 19:25:13 UTC). This approves product direction, not an exact technical contract revision, implementation acceptance or deployment. For future work follow the [approved business direction](docs/01-product/BUSINESS_RULES.md#del-v01--approved-account-lifecycle-amendment) and [technical candidate](docs/03-architecture/security/IDENTITY_AND_SESSIONS.md#del-v01--technical-contract-candidate). Supersedes prior scope deferral only; manual support route remains live. No document-status blockers, no historical permission inheritance, no new domain; preserve document-bound evidence and independent guest context. WP-0403 continues; exact technical contract review and all applicable release gates remain mandatory.
+
+## DEL v0.2 — exact approval
+
+Owner explicitly approved DEL v0.2, DEL-P01–06 at `7dd09817f21e615cb82eb7d9b593af81bda2a054` on 2026-12-16 IST (2026-12-15 19:42:03 UTC, conversation). Prior proposal status superseded by exact direction approval; implementation and release acceptance remain separate. Follow the approved DEL-P01–06 contract and mandatory verification gates. Do not enable deletion or migrate production before ledger and concurrency acceptance. Preserve WP-0403 and existing release protections.

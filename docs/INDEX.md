@@ -143,3 +143,7 @@ Owner-approved direction (2026-12-16 IST; 2026-12-15 19:25:13 UTC); exact contra
 ### DEL v0.2 — contract review
 
 Owner approved prior DEL-C01–06 direction at 902e271; [DEL-P01–06 v0.2 candidate](03-architecture/security/IDENTITY_AND_SESSIONS.md#del-v02--exact-identity-release-candidate-proposed) remains proposed. Google-only confirmation, ordinary guest binding simplification, ledger/cleanup feasibility and exact release acceptance require review.
+
+### DEL v0.2 — approved contract and isolated implementation
+
+Owner explicitly approved DEL v0.2, DEL-P01–06 at `7dd09817f21e615cb82eb7d9b593af81bda2a054` on 2026-12-16 IST (2026-12-15 19:42:03 UTC, conversation). Prior proposal status superseded by exact direction approval; implementation and release acceptance remain separate. [Identity batch 01](03-architecture/security/IDENTITY_AND_SESSIONS.md#del-v02--exact-approval-and-isolated-batch-01) · [Status](04-planning/PROJECT_STATUS.md#del-v02-batch-01--unmounted-implementation-candidate). No public deletion endpoint yet.

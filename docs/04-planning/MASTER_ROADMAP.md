@@ -1305,3 +1305,7 @@ This is an integration/release workflow change, not a new phase or change to gra
 ### DEL v0.1 — priority identity follow-up (2026-12-16 IST)
 
 Owner approved the account-deletion and account-bound recipient authorization direction in conversation, 2026-12-16 IST (2026-12-15 19:25:13 UTC). This approves product direction, not an exact technical contract revision, implementation acceptance or deployment. Sequence: approved direction record → exact technical contract review → identity backend → minimal Profile frontend → focused acceptance → develop integration → exact-revision release approval. Document-specific recipient binding, ownerless handling and reference-safe cleanup are mandatory within existing document work packages before public document activation; no historical reassociation. Preserve ongoing WP-0403 and existing gates, costs, and release prerequisites. See [current status](PROJECT_STATUS.md#del-v01--owner-approved-account-deletion-direction-2026-12-16-ist).
+
+### DEL v0.2 — exact approval
+
+Owner explicitly approved DEL v0.2, DEL-P01–06 at `7dd09817f21e615cb82eb7d9b593af81bda2a054` on 2026-12-16 IST (2026-12-15 19:42:03 UTC, conversation). Prior proposal status superseded by exact direction approval; implementation and release acceptance remain separate. Identity follow-up remains P0; document-specific authorization and ownership changes remain mandatory before public document activation. No separate origin, historical reassociation, or new paid service.
