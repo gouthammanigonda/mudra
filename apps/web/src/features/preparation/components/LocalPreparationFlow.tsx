@@ -33,6 +33,7 @@ import {
 } from '../model/localDraft';
 import { LocalFieldEditor } from './LocalFieldEditor';
 import { LocalSelfSigning } from './LocalSelfSigning';
+import type { LocalMarks } from '../model/localMarks';
 import {
   initializeSigningValues,
   localCalendarDate,
@@ -66,6 +67,7 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
   const [review, setReview] = useState(false);
   const [signingLocked, setSigningLocked] = useState(false);
   const [signingValues, setSigningValues] = useState<LocalSigningValues>({});
+  const [signingMarks, setSigningMarks] = useState<LocalMarks>({});
   const [confirmSend, setConfirmSend] = useState(false);
   const [removal, setRemoval] = useState<Removal | null>(null);
   const [reassign, setReassign] = useState('');
@@ -119,6 +121,7 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
     setFinished(false);
     setSigningLocked(false);
     setSigningValues({});
+    setSigningMarks({});
     setSelectedFile('');
     setPage(1);
     setZoom(100);
@@ -276,12 +279,12 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
     return (
       <main className="mudra-local-panel">
         <Typography as="h1" role="page-title">
-          Request sent — preview
+          {signingLocked ? 'Local signing preview complete' : 'Request sent — preview'}
         </Typography>
         <Notice
           tone="success"
           title="Local flow completed"
-          message="No request was activated and no email was sent."
+          message={signingLocked ? "No signature was submitted and no final PDF was generated." : "No request was activated and no email was sent."}
         />
         <p>
           {draft.title} · {draft.recipients.length} recipients
@@ -524,6 +527,10 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
                     draft={draft}
                     values={signingValues}
                     onValues={setSigningValues}
+                    marks={signingMarks}
+                    onMarks={setSigningMarks}
+                    maxMarkBytes={limits?.maxUploadedMarkBytes ?? 0}
+                    onFinishPreview={() => setFinished(true)}
                     documentForFile={engine.document}
                   />
                 ) : (

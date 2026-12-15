@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { initializeSigningValues, signingEntries, entryState } from './localSigning';
+import { initializeSigningValues, signingEntries, entryState, canFinishLocalSigning } from './localSigning';
 import { emptyDraft, type LocalField } from './localDraft';
 
 const base: LocalField = {
@@ -52,4 +52,14 @@ test('signing prefills once and groups radio progress', () => {
       sign: 'placeholder',
     }),
   ).toBe('invalid');
+});
+
+test('local review rejects incomplete requirements and invalid populated optional values', () => {
+  const entries = signingEntries(draft, 'owner');
+  const values = initializeSigningValues(draft, 'owner', '2026-12-15');
+  const marks = {sign: {kind: 'Signature' as const, mode: 'type' as const, image: 'data:image/png;base64,fixture'}};
+  expect(canFinishLocalSigning(entries, values, marks)).toBe(false);
+  expect(canFinishLocalSigning(entries, {...values, a:'true'}, marks)).toBe(true);
+  const optional = {field:{...base, id:'email', type:'Email' as const, required:false}, options:[], required:false, label:'Email'};
+  expect(canFinishLocalSigning([...entries, optional], {...values,a:'true',email:'invalid'}, marks)).toBe(false);
 });

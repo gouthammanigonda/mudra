@@ -1,0 +1,50 @@
+name: Temporary local PDF candidate verification
+on:
+  pull_request:
+    branches: [frontend/wp0403-local-pdf-engine]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@10.11.0
+      - run: pnpm install --frozen-lockfile --strict-peer-dependencies
+      - run: pnpm exec prettier --write apps/web
+      - name: Exact formatted source handoff
+        run: |
+          python3 - <<'PY'
+          import base64, json, pathlib, subprocess
+          paths = subprocess.check_output(['git','diff','--name-only','--','apps/web','pnpm-lock.yaml'],text=True).splitlines()
+          for path in paths:
+              data = pathlib.Path(path).read_bytes()
+              encoded = base64.b64encode(data).decode()
+              blob = subprocess.check_output(['git','hash-object',path],text=True).strip()
+              print('MUDRA_FORMAT_META '+json.dumps({'path':path,'blob':blob,'chunks':(len(encoded)+2999)//3000}))
+              for i in range(0,len(encoded),3000):
+                  print('MUDRA_FORMAT_CHUNK '+json.dumps({'path':path,'index':i//3000,'data':encoded[i:i+3000]}))
+          PY
+      - name: Frontend typecheck lint and unit tests
+        run: |
+          pnpm --filter @mudra/web typecheck
+          pnpm exec eslint apps/web
+          pnpm --filter @mudra/web test
+          pnpm --filter @mudra/pdf-geometry test
+      - name: Connected real PDF, mark creation and local signing completion tests
+        run: |
+          pnpm --filter @mudra/web build:storybook
+          pnpm --filter @mudra/web exec playwright install --with-deps chromium
+          pnpm --filter @mudra/web test:browser local-pdf-engine.spec.ts connected-preparation.spec.ts
+      - name: Print synthetic browser failure context
+        if: failure()
+        run: |
+          if [ -d apps/web/test-results ]; then
+            find apps/web/test-results -name error-context.md -type f -print -exec cat {} \;
+          fi
