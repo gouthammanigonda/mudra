@@ -164,3 +164,57 @@
     display: grid;
   }
 }
+
+.mudra-scope {
+  .mudra-local-sign-layout {
+    display: grid;
+    min-width: 0;
+    gap: var(--space-16);
+
+    .mudra-read-preview-stage {
+      max-height: 32rem;
+      gap: var(--space-16);
+    }
+  }
+
+  .mudra-sign-page {
+    display: grid;
+    gap: var(--space-8);
+    width: 100%;
+    min-width: 0;
+    justify-items: center;
+  }
+
+  .mudra-sign-overlay {
+    position: absolute;
+    box-sizing: border-box;
+    min-width: 0;
+
+    > button, > span {
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      display: block;
+      border: 1px solid #2456a6;
+      border-radius: 4px;
+      background: #eaf0ff;
+      color: #2456a6;
+      font: inherit;
+      overflow: auto;
+      overflow-wrap: anywhere;
+      padding: 2px;
+    }
+
+    > button[aria-pressed='true'] {
+      outline: 2px solid #171717;
+      outline-offset: 2px;
+    }
+  }
+}
+
+@media (min-width: 1024px) {
+  .mudra-scope .mudra-local-sign-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+    align-items: start;
+  }
+}

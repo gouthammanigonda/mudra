@@ -28,7 +28,7 @@ class ReadbackTests(unittest.TestCase):
         self.m = {"sourceCommit": self.rev}
         self.write_archive()
 
-    def write_archive(self, oci=False, extra=None):
+    def write_archive(self, oci=False, extra=None, index_tag=None, index_size_delta=0):
         raw = json.dumps(self.config).encode()
         cid = c.sha(raw)
         layer_data = [b"synthetic layer one", b"synthetic layer two"]
@@ -46,6 +46,12 @@ class ReadbackTests(unittest.TestCase):
                            for x in layer_data]}).encode()
             image_id = "sha256:" + c.sha(manifest)
             files["blobs/sha256/" + image_id[7:]] = manifest
+            if index_tag is not None:
+                files["index.json"] = json.dumps({"schemaVersion": 2, "manifests": [{
+                    "digest": image_id, "mediaType": "application/vnd.oci.image.manifest.v1+json",
+                    "size": len(manifest) + index_size_delta,
+                    "annotations": {"io.containerd.image.name": "docker.io/library/" + index_tag},
+                }]}).encode()
         with tarfile.open(self.archive, "w:gz") as tar:
             for name, data in files.items():
                 member = tarfile.TarInfo(name)
@@ -55,13 +61,14 @@ class ReadbackTests(unittest.TestCase):
                 member = tarfile.TarInfo(extra)
                 member.size = 1
                 tar.addfile(member, io.BytesIO(b"x"))
-        self.m.update(archiveSha256=c.sha(self.archive.read_bytes()), archiveImageId=image_id)
+        self.m.update(archiveSha256=c.sha(self.archive.read_bytes()),
+                      archiveImageId="sha256:" + cid if index_tag is not None else image_id)
         self.inspect = {"Id": image_id, "Os": "linux", "Architecture": "arm64",
                         "RootFS": {"Type": "layers", "Layers": list(self.layers)},
                         "Config": dict(self.config["config"])}
 
     def verify(self):
-        config, layers, ids = c.read_archive(self.archive, self.m)
+        config, layers, ids = c.read_archive(self.archive, self.m, self.inspect["Id"])
         c.verify_inspect(config, layers, ids, self.inspect)
 
     def test_classic_config_identity(self):
@@ -75,6 +82,20 @@ class ReadbackTests(unittest.TestCase):
         self.write_archive(oci=True)
         self.inspect["Id"] = "sha256:" + c.sha(json.dumps(self.config).encode())
         self.verify()
+
+    def test_oci_loaded_tagged_manifest_with_ci_config_identity(self):
+        self.write_archive(oci=True, index_tag="mudra-preview:" + self.rev)
+        self.verify()
+
+    def test_refuse_wrong_oci_index_tag(self):
+        self.write_archive(oci=True, index_tag="mudra-preview:wrong")
+        with self.assertRaisesRegex(ValueError, "OCI_INDEX_TAG_BINDING"):
+            self.verify()
+
+    def test_refuse_wrong_oci_index_manifest_size(self):
+        self.write_archive(oci=True, index_tag="mudra-preview:" + self.rev, index_size_delta=1)
+        with self.assertRaisesRegex(ValueError, "OCI_INDEX_MANIFEST_SIZE"):
+            self.verify()
 
     def test_refuse_unrelated_image(self):
         self.inspect["Id"] = "sha256:" + "f"*64

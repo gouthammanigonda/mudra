@@ -32,6 +32,8 @@ import {
   type LocalRecipient,
 } from '../model/localDraft';
 import { LocalFieldEditor } from './LocalFieldEditor';
+import { LocalSelfSigning } from './LocalSelfSigning';
+import { initializeSigningValues, localCalendarDate, type LocalSigningValues } from '../model/localSigning';
 import { PreparationHeader } from './PreparationHeader';
 import { UploadContent } from './UploadContent';
 import './local-preparation.scss';
@@ -58,6 +60,8 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
   const [finished, setFinished] = useState(false);
   const [notice, setNotice] = useState('');
   const [review, setReview] = useState(false);
+  const [signingLocked, setSigningLocked] = useState(false);
+  const [signingValues, setSigningValues] = useState<LocalSigningValues>({});
   const [confirmSend, setConfirmSend] = useState(false);
   const [removal, setRemoval] = useState<Removal | null>(null);
   const [reassign, setReassign] = useState('');
@@ -79,7 +83,7 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
   }
 
   function go(next: Step) {
-    if (engine.busy) return;
+    if (engine.busy || signingLocked) return;
     setReview(false);
     setNotice('');
     if (next === 3 && step !== 3) setHistory(startHistory(draft.fields));
@@ -95,7 +99,7 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
     setReview(false);
     setHistory(startHistory(draft.fields));
     setEntry(true);
-    setNotice('Draft remains in this preview session only.');
+    setNotice(signingLocked ? 'Signing values remain in this preview session only.' : 'Draft remains in this preview session only.');
   }
 
   function reset() {
@@ -105,6 +109,8 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
     setHistory(startHistory([]));
     setEntry(false);
     setFinished(false);
+    setSigningLocked(false);
+    setSigningValues({});
     setSelectedFile('');
     setPage(1);
     setZoom(100);
@@ -245,7 +251,7 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
         <p>Local preview only. Start a new document or resume the draft in this session.</p>
         <Button label="New document" onClick={reset} />
         <Button
-          label="Resume draft"
+          label={signingLocked ? "Resume signing" : "Resume draft"}
           variant="secondary"
           disabled={draft.files.length === 0 || finished}
           onClick={() => {
@@ -384,7 +390,7 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
         </>
       ) : (
         <>
-          <PreparationHeader step={step} selfOnly={selfOnly} onBackToStep={go} onSaveExit={exit} />
+          <PreparationHeader step={step} selfOnly={selfOnly} locked={signingLocked} onBackToStep={go} onSaveExit={exit} />
           <main className="mudra-upload-screen-main">
             {step === 2 && (
               <>
@@ -464,25 +470,33 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
             )}
             {step === 3 && (
               <>
-                <section className="mudra-local-panel mudra-editor-mobile" aria-label="Preparation requires a larger screen">
-                  <Typography as="h1" role="page-title">Prepare on a larger screen</Typography>
-                  <p>Use a desktop or laptop to place and resize fields accurately. This local draft can be resumed in the same browser session; nothing has been saved to a server.</p>
+                <section
+                  className="mudra-local-panel mudra-editor-mobile"
+                  aria-label="Preparation requires a larger screen"
+                >
+                  <Typography as="h1" role="page-title">
+                    Prepare on a larger screen
+                  </Typography>
+                  <p>
+                    Use a desktop or laptop to place and resize fields accurately. This local draft
+                    can be resumed in the same browser session; nothing has been saved to a server.
+                  </p>
                   <Button label="Exit local preview" variant="secondary" onClick={exit} />
                 </section>
                 <div className="mudra-editor-desktop">
-                <LocalFieldEditor
-                  draft={draft}
-                  documentForFile={engine.document}
-                  onFields={editFields}
-                  onUndo={() => historyAction('undo')}
-                  onRedo={() => historyAction('redo')}
-                  canUndo={history.past.length > 0}
-                  canRedo={history.future.length > 0}
-                />
-                <footer className="mudra-upload-screen-footer">
-                  <Button label="Back" variant="secondary" onClick={() => go(2)} />
-                  <Button label="Review configuration" onClick={() => setReview(true)} />
-                </footer>
+                  <LocalFieldEditor
+                    draft={draft}
+                    documentForFile={engine.document}
+                    onFields={editFields}
+                    onUndo={() => historyAction('undo')}
+                    onRedo={() => historyAction('redo')}
+                    canUndo={history.past.length > 0}
+                    canRedo={history.future.length > 0}
+                  />
+                  <footer className="mudra-upload-screen-footer">
+                    <Button label="Back" variant="secondary" onClick={() => go(2)} />
+                    <Button label="Review configuration" onClick={() => setReview(true)} />
+                  </footer>
                 </div>
               </>
             )}
@@ -491,12 +505,8 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
                 <Typography as="h1" role="page-title">
                   {selfOnly ? 'Sign document' : 'Send request'}
                 </Typography>
-                {selfOnly ? (
-                  <Notice
-                    tone="info"
-                    title="Self-only signing"
-                    message="UI-017 signing is a separate next batch. No self-invitation will be sent."
-                  />
+                {selfOnly && signingLocked ? (
+                  <LocalSelfSigning draft={draft} values={signingValues} onValues={setSigningValues} documentForFile={engine.document} />
                 ) : (
                   <>
                     <TextInput
@@ -529,7 +539,7 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
                     />
                   </>
                 )}
-                <Button label="Back to preparation" variant="secondary" onClick={() => go(3)} />
+                {!signingLocked && <Button label="Back to preparation" variant="secondary" onClick={() => go(3)} />}
               </section>
             )}
           </main>
@@ -545,25 +555,50 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
             <Button label="Back to editor" variant="secondary" onClick={() => setReview(false)} />
             <Button
               label={selfOnly ? 'Continue to Sign' : 'Continue to Send'}
-              disabled={!validateReview() || (selfOnly && !draft.title.trim())}
-              onClick={() => go(4)}
+              disabled={!validateReview() || (selfOnly && (!draft.title.trim() || draft.title.trim().length > 120))}
+              onClick={() => {
+                if (!validateReview()) return;
+                if (selfOnly) {
+                  const recipient = draft.recipients[0];
+                  if (!recipient?.owner || !draft.title.trim() || draft.title.trim().length > 120) return;
+                  setSigningValues(initializeSigningValues(draft, recipient.id, localCalendarDate()));
+                  setSigningLocked(true);
+                  change({ title: draft.title.trim() });
+                }
+                go(4);
+              }}
             />
           </>
         }
       >
-        <p>
-          {draft.files.length} files · {sum.pages} pages
-        </p>
-        <p>
-          {draft.recipients.length} recipients · {draft.fields.length} fields
-        </p>
+        <section className="mudra-local-panel" aria-label="Review original files">
+          <Typography as="h3" role="card-title">{draft.files.length} files · {sum.pages} pages</Typography>
+          <ol>{draft.files.map((file) => <li key={file.id}>{file.name} · {file.pages} pages</li>)}</ol>
+          <Button label="Edit files" variant="secondary" onClick={() => go(1)} />
+        </section>
+        <section className="mudra-local-panel" aria-label="Review recipients and fields">
+          <Typography as="h3" role="card-title">{draft.recipients.length} recipients · {draft.fields.length} fields</Typography>
+          {draft.recipients.map((recipient) => {
+            const fields = draft.fields.filter((field) => field.recipientId === recipient.id);
+            return <div key={recipient.id}>
+              <strong>{recipient.name} · {recipient.role === 'signer' ? 'Signer' : 'Viewer'}</strong>
+              <p>{fields.length} fields · {fields.filter((field) => field.required).length} required</p>
+              {recipient.role === 'signer' && <p>{fields.some((field) => field.required && (field.type === 'Signature' || field.type === 'Initials')) ? 'Required signing mark configured' : 'Required signature or initials missing'}</p>}
+            </div>;
+          })}
+          <div className="mudra-local-tools"><Button label="Edit recipients" variant="secondary" onClick={() => go(2)} />
+          <Button label="Edit fields" variant="secondary" onClick={() => setReview(false)} /></div>
+        </section>
         {selfOnly && (
+          <>
+          <Notice tone="info" title="Enter signing" message="Continuing locks preparation in this local preview. No self-invitation or real activation occurs." />
           <TextInput
             label="Document title"
             value={draft.title}
             maxLength={120}
             onValueChange={(title) => change({ title })}
           />
+          </>
         )}
         {reviewIssues.length > 0 ? (
           <ul>
