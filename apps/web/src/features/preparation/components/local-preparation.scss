@@ -63,10 +63,26 @@
       z-index: 2;
     }
 
-    .mudra-gesture-nw { top: -5px; left: -5px; cursor: nwse-resize; }
-    .mudra-gesture-ne { top: -5px; right: -5px; cursor: nesw-resize; }
-    .mudra-gesture-sw { bottom: -5px; left: -5px; cursor: nesw-resize; }
-    .mudra-gesture-se { bottom: -5px; right: -5px; cursor: nwse-resize; }
+    .mudra-gesture-nw {
+      top: -5px;
+      left: -5px;
+      cursor: nwse-resize;
+    }
+    .mudra-gesture-ne {
+      top: -5px;
+      right: -5px;
+      cursor: nesw-resize;
+    }
+    .mudra-gesture-sw {
+      bottom: -5px;
+      left: -5px;
+      cursor: nesw-resize;
+    }
+    .mudra-gesture-se {
+      bottom: -5px;
+      right: -5px;
+      cursor: nwse-resize;
+    }
 
     > button.mudra-field-overlay {
       width: 100%;

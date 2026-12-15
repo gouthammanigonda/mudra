@@ -215,9 +215,19 @@ export function LocalFieldEditor({
                           setGeometryError('The field must remain inside the page.');
                           return;
                         }
-                        if (targetId === field.pageId && native.x === field.x && native.y === field.y &&
-                            native.width === field.width && native.height === field.height) return;
-                        onFields(draft.fields.map((row) => row.id === field.id ? { ...row, ...native, pageId: targetId } : row));
+                        if (
+                          targetId === field.pageId &&
+                          native.x === field.x &&
+                          native.y === field.y &&
+                          native.width === field.width &&
+                          native.height === field.height
+                        )
+                          return;
+                        onFields(
+                          draft.fields.map((row) =>
+                            row.id === field.id ? { ...row, ...native, pageId: targetId } : row,
+                          ),
+                        );
                         setSelected(field.id);
                         setGeometryError('');
                       }}

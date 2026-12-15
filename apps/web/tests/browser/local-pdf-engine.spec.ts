@@ -149,7 +149,9 @@ test('pointer drag and corner resize commit one native rectangle per gesture', a
   await expect(field).toHaveAttribute('data-native-rect', moved);
 });
 
-test('pointer drag can transfer a field to a rotated page and undo restores source', async ({ page }) => {
+test('pointer drag can transfer a field to a rotated page and undo restores source', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/iframe.html?id=screens-connected-preparation--real-pdf');
   await page.getByRole('button', { name: 'New document' }).click();
@@ -176,9 +178,16 @@ test('pointer drag can transfer a field to a rotated page and undo restores sour
   const destination = (await pages.nth(1).boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
-  await page.mouse.move(destination.x + destination.width / 2, destination.y + destination.height / 2, { steps: 20 });
+  await page.mouse.move(
+    destination.x + destination.width / 2,
+    destination.y + destination.height / 2,
+    { steps: 20 },
+  );
   await page.mouse.up();
   await expect(pages.nth(1).locator('[data-native-rect]')).toHaveCount(1);
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
-  await expect(pages.first().locator('[data-native-rect]')).toHaveAttribute('data-native-rect', original);
+  await expect(pages.first().locator('[data-native-rect]')).toHaveAttribute(
+    'data-native-rect',
+    original,
+  );
 });
