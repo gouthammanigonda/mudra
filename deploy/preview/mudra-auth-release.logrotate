@@ -1,0 +1,14 @@
+/var/log/mudra-auth-release/access.log {
+    daily
+    maxsize 5M
+    rotate 5
+    compress
+    missingok
+    notifempty
+    create 0640 root adm
+    postrotate
+        if /usr/bin/systemctl is-active --quiet mudra-auth-release.service; then
+            /usr/sbin/nginx -p /run/mudra-auth-release/ -c /etc/mudra-auth-release/nginx.conf -s reopen
+        fi
+    endscript
+}

@@ -1151,3 +1151,14 @@ Owner supplied Mudra Production Verification Center screenshot (2026-12-14 23:41
 ### Google branding verification and publication — 2026-12-15 IST
 
 Owner supplied Mudra Production Branding screenshot (2026-12-14 23:44:54 UTC) showing Google branding verified, with Publish branding available and the verified result expiring in seven days if not published. Owner confirmed publication (2026-12-14 23:45:46 UTC). Brand verification supported by screenshot; publication is owner-reported, not independently read back. Earlier post-publishing Verification Center showed data access verification not required. Hosted production-client private sign-in passed before publishing; unrestricted post-publishing sign-in and exact Audience status not independently exercised/read back. No further provider configuration required on current evidence; retain development separation and public information verification file. Public authentication remains private. Remaining focused AUTH-T20, AUTH-T22, provider runtime deltas and F-01/F-02, WP-0402 and REL-AUTH-01 dispositions remain open. No host changes or new costs authorized by this checkpoint.
+
+### WP-0402 integration and release preparation
+
+Main was verified at `f22d5c4`. PHASE-004 continues under conditional G3. The
+[integrated acceptance and release review](IDENTITY_TEST_MATRIX.md#wp-0402-release-acceptance-reconciliation)
+reconciles PRs #52–56 without changing their source branches. The exact AUTH-T22 regression is
+included in the candidate. Public information and OAuth publishing have separate owner evidence.
+The public listener is information-only pending release approval. The
+[host delta and proposed rollout](../../deploy/preview/RELEASE.md) identify the authorized
+Oracle operator action needed for AUTH-T20 and the remaining F-01/F-02, WP-0402 and REL-AUTH-01
+decisions. WP-0403 work begins after the existing entry requirements are satisfied.

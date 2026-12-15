@@ -29,3 +29,9 @@ The preview process listens on IPv4 loopback only. It expects exactly one `X-Mud
 ## Remaining verification
 
 Pinned formatter, preflight and ordinary CI; real MySQL TLS with both pools and schema readback; production preview build/browser tests, startup/shutdown and missing-config checks; effective Nginx proxy and downstream log canaries; two client peers and durable rate-limit isolation; headers and caching/CSP; exact public provider configuration; bounded host resources; rollback to private health-only. No executable or hosted acceptance results claimed at this checkpoint. No actual host vhost, firewall/DNS modification, secrets or paid provisioning.
+
+## Current deployment review
+
+The earlier preparation text records the starting state. The owner has since reported the
+running private ARM preview, approved public information pages, and published Google branding.
+Use the [REL-AUTH-01 review](RELEASE.md) and [reconciled acceptance matrix](../../docs/04-planning/IDENTITY_TEST_MATRIX.md#wp-0402-release-acceptance-reconciliation) for the exact hosted checks and release decisions.
