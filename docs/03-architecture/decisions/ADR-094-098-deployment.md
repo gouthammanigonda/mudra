@@ -105,3 +105,18 @@ Owner explicitly approved DOC-029 v0.1 CFG-R01–05 and CR-003 v0.1 Option A on 
   }
 ]
 -->
+
+### ADR-095/097/098 supplement — approved DB-TLS-01–06 (2026-12-11 IST)
+[DOC-027 staging integration supplement v0.1](../DEPLOYMENT_STRATEGY.md#db-tls-batch), owner approval at checkpoint 2f06cdb. Verified private TLS, separate accounts, managed-version compatibility candidate, bounded resource/log/recovery preparation. No public release approval, security waiver, baseline upgrade or work-package transition.
+
+### ADR-094/095 supplement — COST-01 v0.1 owner-approved conditional direction (2026-12-15 IST)
+
+[DOC-027 COST-01](../DEPLOYMENT_STRATEGY.md#cost-01) records the existing PAYG tenancy,
+the continued INR 0 boundary and the approved limited amendment to G3-02. Owner explicitly approved finalization of the homepage, privacy policy and terms, COST-01, and publication of the information-only pages on 2026-12-15 IST (2026-12-14 21:52:20 UTC, conversation), against PR #56 review head `806226704a64853792a968ea67ec339fa9b9ff48`. Existing PAYG use is conditional on verified free eligibility and aggregate usage; the budget alert is not a cap. No paid use or release/security waiver. The approved budget and other architecture decisions remain in effect.
+
+
+### ADR-097/098 implementation acceptance checkpoint — 2026-12-15 IST
+
+Owner explicitly approved F-01 (private identity scope), F-02 (frontend contract and visual/accessibility parity), and WP-0402 closure on 2026-12-15 IST (08:50:52 UTC) at exact review revision `cd2f47bb922d8695568dcbe2b619193b4c4a1890`. [PR #57 approval](https://github.com/gouthammanigonda/mudra/pull/57#issuecomment-7729137767) and [merge into main](https://github.com/gouthammanigonda/mudra/commit/21abc6892660aba1a0cacb95985001110f52be2c) verified. Exact review CI: [foundation](https://github.com/gouthammanigonda/mudra/actions/runs/49496698978), [frontend](https://github.com/gouthammanigonda/mudra/actions/runs/49496699003), [private image](https://github.com/gouthammanigonda/mudra/actions/runs/49496699048), [preview rehearsal](https://github.com/gouthammanigonda/mudra/actions/runs/49496698982) all passed. Owner-operated private AUTH-T20, controlled rotation and credential readback retained; public log reopen regression passed in isolation. Prior six-screen visual disposition and VoiceOver remain owner-reported at recorded scope. Historical private log gap unrecoverable; no independent SSH, timer-scheduling or full workload proof.
+
+REL-AUTH-01 remains proposed and unapproved. Before public application activation, resolve downstream collector/retention, effective staged proxy and artifact parity, missing hosted Resend application delivery delta, spam placement, manual deletion/retention and COST-01 free-usage disposition, staged rollback and release-path checks. Public listener remains information-only based on last evidence. No credential cleanup, paid provisioning, F-03 waiver, security exception or further feature scope approved. Conditional G3 remains unchanged. WP-0403 configuration foundation is next; reconcile approved CFG-R01–05/CR-003 review and isolated prototype PRs #47–48 against current main before integration, then implement under existing entry requirements. No document feature implementation or entry acceptance claimed.

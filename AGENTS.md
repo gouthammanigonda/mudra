@@ -133,3 +133,10 @@ Owner approved frontend resource optimizations and delegated backend resource-op
 ## 25. Isolated configuration implementation — 2026-12-11 IST
 Owner explicitly approved DOC-029 v0.1 CFG-R01–05 and CR-003 v0.1 Option A on 2026-12-11 IST (06:31:05 UTC, conversation), against exact proposal commit `b2753ee00a0fbfc7d0606d0903632e008a6f0d46`. Authorizes isolated local backend prototype with disposable MySQL and synthetic identities only. Executable changes must remain outside main and staging until WP-0402 acceptance and WP-0403 entry. AUTH-T20 hosted proxy/log evidence, F-01/F-02 and applicable F-03 remain binding. No public mount, paid provisioning, numeric product-limit changes or deployment approval.
 Follow [DOC-029](docs/03-architecture/RUNTIME_CONFIGURATION.md); keep production composition and existing identity acceptance intact.
+
+
+## WP-0402 acceptance and WP-0403 entry — 2026-12-15 IST
+
+WP-0402 accepted for private identity scope and merged in PR #57. See [current status](docs/04-planning/PROJECT_STATUS.md#wp-0402-closure--2026-12-15-ist). Next WP-0403 entry review: reconcile CFG contracts and isolated prototype before integration. REL-AUTH-01 public authentication remains separately gated. This checkpoint supersedes earlier current-work-package and identity-acceptance statements above only; preserves all security, visual, scope, budget and release requirements.
+
+Current checkpoint (2026-12-15 IST): WP-0402, F-01 private scope and F-02 are accepted through PR #57. DOC-029 v0.1 and CR-003 Option A are unchanged; the isolated prototype remains subject to WP-0403 entry and current-tree verification before executable integration or activation. REL-AUTH-01 remains separate and unapproved.

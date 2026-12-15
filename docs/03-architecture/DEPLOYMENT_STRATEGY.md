@@ -102,3 +102,60 @@ Apply within existing work packages: WP-0403 upload/config/rendering, WP-0404 ed
   }
 ]
 -->
+
+<a id="hosted-feasibility-2026-12-11"></a>
+## Hosted feasibility supplement — 2026-12-11 IST (evidence and proposed next batch)
+Owner-reported interactive infrastructure evidence, not release approval: AMD Micro with 945 MiB usable physical RAM after removing crash kernel reservation, separate private MySQL.Free with 8 GiB RAM/50 GiB storage, TCP reachability and certificate-verified TLS 1.3 through an SSH tunnel. Custom imported private-CA server certificate has a private DNS identity and IP SAN, one-year validity; CA signing key remains offline, server key uploaded only through OCI certificate import. Restricted certificate IAM configuration and attachment reported successful. Record renewal and key custody procedure before release. No secrets in repository. Automatic DNF metadata refresh disabled after confirmed earlier OOM events; retain security updates under controlled maintenance, monitoring and bounded persistent logs. Stability during actual workload remains unproven. Managed MySQL reports 26.10.0-cloud, not approved local MySQL 8.4 baseline; treat as compatibility candidate only.
+
+Proposed next review (not approved implementation): hosted/staging database TLS configuration in shared mysql2 factory and validated server environment; trusted CA supplied by external read-only file, mandatory certificate chain and hostname validation in hosted mode, reject invalid/missing configuration, no insecure fallback; preserve explicit local-only development compatibility. No public API/schema change. Separate migration and runtime accounts with narrow schema grants, mandatory TLS and host restriction; runtime DDL denial and non-TLS rejection to be verified. Use existing six reviewed migrations only on isolated staging after TLS verification, repeat-run no-op and schema equality, real driver authentication and transaction/identity tests; no destructive rollback. Keep migration secrets separate from runtime. Verify private ingress scope and server identity from actual deployment, not only Mac tunnel. Managed version upgrades, free-tier eligibility, backups/purge ledger and restore, resource admission and hosting stability remain open. No change to F-01/F-02 or WP-0403 entry gate. See [checkpoint](../04-planning/PROJECT_STATUS.md#hosted-infrastructure-feasibility-checkpoint--2026-12-11-ist).
+
+<a id="db-tls-batch"></a>
+## DB-TLS-01–06 — approved staging integration supplement v0.1
+Owner explicitly approved DB-TLS-01–06, resource-limited staging preparation, persistent bounded logging/server recovery preparation and controlled stability testing before public release on 2026-12-11 IST (15:51:32 UTC), against checkpoint `2f06cdb4f40730654f1411caddee89088e81dedd`. Preserve zero recurring expenditure, security and existing gates. Authorization is for staging feasibility and implementation, not public activation or release.
+- DB-TLS-01: validated centralized connection settings, explicit local-only exception, fail closed on missing or invalid hosted TLS inputs.
+- DB-TLS-02: external trusted CA, certificate and DNS identity verification in pinned mysql2; no insecure fallback. Use DNS identity rather than IP for hosted connections; confirm actual driver positive and negative handshake results before acceptance.
+- DB-TLS-03: preserve local/CI MySQL 8.4, shared factory across API/worker/migrations, no dependency changes.
+- DB-TLS-04: separate staging runtime and migration credentials, mandatory encrypted sessions, verify least privilege and rejected unencrypted/incorrect-identity connections. Never use administrator at runtime.
+- DB-TLS-05: controlled existing six forward migrations on isolated staging only after secure connectivity; repeat-run no-op and schema equality.
+- DB-TLS-06: real managed-version and identity regression tests; record actual evidence, no baseline upgrade implied.
+Resource-limited staging preparation: bounded persistent logs, controlled package maintenance, prebuilt images, explicit memory/CPU budgets based on measured headroom, restart/recovery and admission tests; exact operational limits remain measurement-driven. No public endpoints before F-01/F-02, no WP-0403 transition or production release. Retain private networking and no-cost restrictions. Existing backup and purge-ledger release blockers remain.
+
+<a id="hosted-tls-execution"></a>
+## Hosted TLS and resilience execution checklist — 2026-12-11 IST
+DB-TLS-01–03 shared factory integrated through PR #49; synthetic real-MySQL verification passed. Remaining DB-TLS-04–06: use a clean local checkout of tested revision and existing loopback SSH tunnel, production-mode config with certificate DNS hostname, absolute trusted CA path, separate runtime/migration credentials entered locally without disclosure. Start with existing worker entrypoint (SELECT 1 only, no jobs or DDL); check both identities and TLS session cipher, verify wrong identity/CA and plaintext denials and actual grants. Never use administrator as app credentials. Then run the existing migration entrypoint only with migrator against confirmed empty isolated staging schema; review six migration results, rerun no-op, compare schema, verify app DDL denial with safe isolated probe and run managed-version identity compatibility tests. No manual table creation or destructive rollback. Existing loopback-only identity test runner uses separate pools; reconcile its TLS configuration and isolation before hosted identity acceptance; public routes stay unmounted. Do not put cloud secrets in CI or tracked env files.
+Host recovery preparation (approved operational scope, not yet applied): configure a dedicated journald drop-in with persistent storage, SystemMaxUse=128M, SystemKeepFree=2G, RuntimeMaxUse=32M; inspect existing configuration before applying, preserve audit/security logging, restart journald and flush, check effective configuration and disk use. Values are initial tuning decisions, not measured limits; journal rotation applies to archived files and does not cap other logging services. Verify previous-boot evidence after a planned reboot, not by provoking a host-wide OOM. Keep controlled package security maintenance, monitor idle and peak memory/CPU/swap/disk, use prebuilt images and measured cgroup budgets before starting services. Document restart, failure and overload results. No paid resources or production deployment. Existing private networking, backup/purge recovery, post-trial eligibility, F-01/F-02 and MICRO-07 acceptance remain mandatory.
+
+### Host recovery checkpoint — 2026-12-11 IST
+Approved initial journald settings applied by owner: persistent storage, compression, 128 MiB SystemMaxUse, 2 GiB SystemKeepFree, 32 MiB RuntimeMaxUse. Owner-provided journal output verified persistent and runtime budgets and successful flush. Controlled reboot followed by SSH recovery, previous boot listing and retrieval of pre-reboot marker passed. Does not prove crash-time durability or application stability. Before reboot 393 MiB available of 945 MiB RAM; 118 MiB swap occupied but no active swapping in four measured intervals. Post-reboot memory and DB reachability recheck pending. [Status evidence](../04-planning/PROJECT_STATUS.md#host-persistent-journal-and-controlled-reboot-evidence--2026-12-11-ist). Second AMD Micro for separate background worker is an alternative for investigation, not an approved deployment change; confirm free eligibility, quota, private networking, account isolation and actual workload feasibility before selection. No new provisioning or gate closure.
+
+Post-reboot checkpoint update: owner reported 380 MiB available RAM, zero swap occupied and successful private MySQL TCP reachability. Integration CI and graph publication passed at 0cc39a9. Ampere capacity request sent by owner; decision deferred pending response. Existing Micro remains the staging feasibility candidate; execute local read-only driver checks over SSH before any hosted migrations. No additional compute or paid provisioning approved.
+
+<a id="managed-staging-migration-evidence"></a>
+### Managed staging migration evidence — 2026-12-12 IST
+Owner-provided local terminal results through the SSH tunnel: runtime CLI and shared mysql2/Kysely connection passed, migrator CLI TLS cipher TLS_AES_128_GCM_SHA256 and shared worker connectivity passed. Runtime grants limited to data operations; unauthorized CREATE rejected with 1142, empty staging confirmed before migration. CLI incorrect hostname and unrelated CA rejected with 2026. Existing migration entrypoint applied 6; second execution applied 0; runtime inventory matched all six identity tables plus two Kysely metadata tables. No application code or dependency changes. See [status](../04-planning/PROJECT_STATUS.md#wp-0402-managed-staging-migration-evidence--2026-12-12-ist). DB-TLS-04–06 not fully accepted: full schema equality, hosted driver-specific rejection/mandatory encryption evidence, direct compute DNS/TLS, managed identity/transaction regression remain. Do not duplicate established platform CLI tests; use isolated automated acceptance for remaining integration checks and never send real credentials in plaintext. No relaxation of security or acceptance criteria. Next prepare prebuilt private staging deployment and reviewed isolated identity composition, then measure resource usage and proxy/log behavior. No on-host build, public release, paid service, or WP-0403 transition authorized.
+
+<a id="cost-01"></a>
+## COST-01 v0.1 — approved conditional existing-tenancy amendment (2026-12-15 IST)
+
+DEP-01 and ADR-094 retain the owner-approved INR 0 recurring target and prohibition on paid
+provisioning or consumption. The G3-02 non-upgraded Oracle account direction is the approved
+baseline. The actual account is PAYG as of 2026-12-09, per the owner-supplied subscription
+screen. That screen supersedes the earlier Free Trial banner interpretation. The owner supplied
+Cost Analysis showing SGD 0.00 through December 14 UTC and a console Always Free label for
+the DB. The new ARM instance, aggregate storage and backups, home-region allowance, and cost
+after delayed usage posts still need readback. The owner confirmed setting a monthly SGD 1
+actual-spend alert. Its scope and delivery are unverified. OCI treats budgets as soft limits,
+with periodic evaluation.
+
+**Owner-approved decision.** Continue using only the existing eligible resources on PAYG after
+explicitly accepting the tenancy difference and verifying aggregate usage fits free allowances.
+Keep the budget notification as a detection measure, review actual service usage after billing
+latency, and hold public exposure for unverified eligibility or any cost. If that risk is
+unacceptable, retain the non-upgraded baseline and hold exposure. Either outcome retains the
+INR 0 target and requires a separate owner decision before any paid use. The earlier alert confirmation alone did not constitute approval.
+
+Owner explicitly approved finalization of the homepage, privacy policy and terms, COST-01, and publication of the information-only pages on 2026-12-15 IST (2026-12-14 21:52:20 UTC, conversation), against PR #56 review head `806226704a64853792a968ea67ec339fa9b9ff48`. COST-01 Option: retain existing PAYG only within verified free allowances. This explicitly supersedes the non-upgraded-account restriction in G3-02 for the existing tenancy only. No paid use, new paid provisioning, or waiver of usage/eligibility verification is authorized.
+
+[Billing and budget evidence](https://github.com/gouthammanigonda/mudra/blob/c6c4636be6830999f22fa499667a5fa52008695a/docs/04-planning/WP_0402_ACCEPTANCE.md#oci-billing-correction--2026-12-15-ist) ·
+[OCI Always Free resources](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) ·
+[OCI budget behavior](https://docs.oracle.com/en-us/iaas/Content/Billing/Concepts/budgetsoverview.htm)

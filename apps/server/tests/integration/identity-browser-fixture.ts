@@ -5,32 +5,23 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:https';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { createPool as createLockPool } from 'mysql2';
 import { createPool } from 'mysql2/promise';
 import { createApp } from '../../src/app/createApp.js';
-import { loadConfig } from '../../src/app/config.js';
+import { identityFixturePoolOptions } from './identity-fixture-database.js';
 import { createIdentityComposition } from '../../src/domains/identity/identity-composition.js';
 
-const config = loadConfig();
-assert.equal(process.env.CI, 'true');
-assert.equal(config.DB_NAME, 'mudra_test');
-assert.equal(config.DB_HOST, '127.0.0.1');
-
 const origin = 'https://127.0.0.1:3443';
+const hosted = process.env.MUDRA_HOSTED_IDENTITY_FIXTURE === '1';
 const clientId = 'synthetic-browser.apps.googleusercontent.com';
+const frontendEmail = 'browser-frontend@example.invalid';
+const frontendGoogleEmail = 'browser-frontend-google@example.invalid';
 const ownerEmail = 'browser-owner@example.invalid';
 const googleEmail = 'browser-google@example.invalid';
 const restrictedEmail = 'browser-restricted@example.invalid';
-const options = {
-  host: config.DB_HOST,
-  port: config.DB_PORT,
-  user: config.DB_USER,
-  password: config.DB_PASSWORD,
-  database: config.DB_NAME,
-  timezone: 'Z',
-  connectionLimit: 6,
-};
+const options = identityFixturePoolOptions();
 const database = createPool(options);
 const locks = createLockPool(options);
 const mailbox = new Map<string, string>();
@@ -44,15 +35,24 @@ const identity = createIdentityComposition({
   csrfKey: randomBytes(32),
   google: { clientId, clientSecret: 'synthetic-browser-only' },
   transport: async (mail) => {
-    if (mail.to !== ownerEmail && mail.to !== restrictedEmail) return 'rejected';
+    if (mail.to !== ownerEmail && mail.to !== restrictedEmail && mail.to !== frontendEmail) {
+      return 'rejected';
+    }
     const value = mail.text.split('\n\n')[1];
     if (!value) return 'rejected';
     const url = new URL(value);
     if (url.origin !== origin || url.search || !url.hash) return 'rejected';
-    if (url.pathname === '/verify-email')
-      mailbox.set(mail.to === restrictedEmail ? 'restricted-verify' : 'verify', url.href);
-    else if (url.pathname === '/reset-password') mailbox.set('reset', url.href);
-    else return 'rejected';
+    if (url.pathname === '/verify-email') {
+      const purpose =
+        mail.to === restrictedEmail
+          ? 'restricted-verify'
+          : mail.to === frontendEmail
+            ? 'frontend-verify'
+            : 'verify';
+      mailbox.set(purpose, url.href);
+    } else if (url.pathname === '/reset-password') {
+      mailbox.set(mail.to === frontendEmail ? 'frontend-reset' : 'reset', url.href);
+    } else return 'rejected';
     return 'accepted';
   },
 });
@@ -76,7 +76,7 @@ globalThis.fetch = async (input, init) => {
     throw new Error('Unexpected browser fixture outbound request');
   const form = new URLSearchParams(await request.text());
   const code = form.get('code') ?? '';
-  const match = /^(signin|link|restricted)\.([A-Za-z0-9_-]{43})$/.exec(code);
+  const match = /^(signin|link|restricted|frontend)\.([A-Za-z0-9_-]{43})$/.exec(code);
   const verifier = form.get('code_verifier');
   if (
     !match ||
@@ -87,12 +87,19 @@ globalThis.fetch = async (input, init) => {
     return Response.json({ error: 'invalid_grant' }, { status: 400 });
   const linking = match[1] === 'link';
   const restricted = match[1] === 'restricted';
+  const frontend = match[1] === 'frontend';
   const now = Math.floor(Date.now() / 1000);
   const claims = {
     iss: 'https://accounts.google.com',
     aud: clientId,
     sub: 'browser-google-' + match[1],
-    email: linking ? ownerEmail : restricted ? restrictedEmail : googleEmail,
+    email: linking
+      ? ownerEmail
+      : restricted
+        ? restrictedEmail
+        : frontend
+          ? frontendGoogleEmail
+          : googleEmail,
     email_verified: true,
     ...(restricted ? {} : { hd: 'example.invalid' }),
     name: 'Synthetic browser identity',
@@ -131,9 +138,35 @@ app.get('/fixture/inbox/:purpose', (req, res) => {
   }
   res.json({ url: value });
 });
+const webBuild = new URL(
+  hosted ? '../../../identity-web/' : '../../../web/dist-identity-acceptance/',
+  import.meta.url,
+);
+const webIndex = fileURLToPath(new URL('index.html', webBuild));
+app.use(
+  '/assets',
+  express.static(fileURLToPath(new URL('assets/', webBuild)), {
+    dotfiles: 'deny',
+    index: false,
+  }),
+);
 app.get(
-  ['/', '/dashboard', '/sign-in', '/verify-email', '/reset-password', '/settings/profile'],
-  (_req, res) => {
+  [
+    '/',
+    '/dashboard',
+    '/sign-in',
+    '/register',
+    '/verify-email',
+    '/forgot-password',
+    '/reset-password',
+    '/settings/profile',
+  ],
+  (req, res) => {
+    // Existing raw API browser cases retain their inert HTML surface.
+    if (req.get('X-Mudra-Test-Web') === 'react') {
+      res.sendFile(webIndex);
+      return;
+    }
     res
       .type('html')
       .send(
@@ -147,41 +180,44 @@ app.use(
   }, identity.router),
 );
 
-// A disposable certificate is used only by the isolated browser test.
-const temporary = mkdtempSync(join(tmpdir(), 'mudra-identity-browser-'));
-let cert: Buffer;
-let key: Buffer;
-try {
-  const certPath = join(temporary, 'cert.pem');
-  const keyPath = join(temporary, 'key.pem');
-  execFileSync(
-    'openssl',
-    [
-      'req',
-      '-x509',
-      '-newkey',
-      'rsa:2048',
-      '-nodes',
-      '-days',
-      '1',
-      '-subj',
-      '/CN=127.0.0.1',
-      '-addext',
-      'subjectAltName=IP:127.0.0.1',
-      '-keyout',
-      keyPath,
-      '-out',
-      certPath,
-    ],
-    { stdio: 'ignore' },
-  );
-  cert = readFileSync(certPath);
-  key = readFileSync(keyPath);
-} finally {
-  rmSync(temporary, { recursive: true, force: true });
+const server = hosted ? app.listen(3444, '127.0.0.1') : listenDirectly();
+
+function listenDirectly() {
+  // A disposable certificate is used only by the isolated browser test.
+  const temporary = mkdtempSync(join(tmpdir(), 'mudra-identity-browser-'));
+  let cert: Buffer;
+  let key: Buffer;
+  try {
+    const certPath = join(temporary, 'cert.pem');
+    const keyPath = join(temporary, 'key.pem');
+    execFileSync(
+      'openssl',
+      [
+        'req',
+        '-x509',
+        '-newkey',
+        'rsa:2048',
+        '-nodes',
+        '-days',
+        '1',
+        '-subj',
+        '/CN=127.0.0.1',
+        '-addext',
+        'subjectAltName=IP:127.0.0.1',
+        '-keyout',
+        keyPath,
+        '-out',
+        certPath,
+      ],
+      { stdio: 'ignore' },
+    );
+    cert = readFileSync(certPath);
+    key = readFileSync(keyPath);
+  } finally {
+    rmSync(temporary, { recursive: true, force: true });
+  }
+  return createServer({ cert, key }, app).listen(3443, '127.0.0.1');
 }
-const server = createServer({ cert, key }, app);
-server.listen(3443, '127.0.0.1');
 let stopping = false;
 async function stop() {
   if (stopping) return;
