@@ -1,0 +1,476 @@
+import { useState } from 'react';
+import type { RuntimeLimitsSnapshot } from '../../../api/configuration';
+import {
+  Button,
+  Checkbox,
+  Dialog,
+  Notice,
+  Select,
+  Textarea,
+  TextInput,
+  Typography,
+  type UploadItem,
+} from '../../../shared/ui';
+import {
+  checkFiles,
+  commitFields,
+  emptyDraft,
+  fieldIssues,
+  fileSelectionError,
+  hasOverlap,
+  isSelfOnly,
+  normalizedEmail,
+  recipientIssues,
+  redoFields,
+  sendIssues,
+  startHistory,
+  totals,
+  undoFields,
+  type LocalDraft,
+  type LocalField,
+  type LocalRecipient,
+} from '../model/localDraft';
+import { LocalFieldEditor } from './LocalFieldEditor';
+import { PreparationHeader } from './PreparationHeader';
+import { UploadContent } from './UploadContent';
+import './local-preparation.scss';
+
+type Step = 1 | 2 | 3 | 4;
+const owner: LocalRecipient = {
+  id: 'preview-owner',
+  name: 'Alex Morgan',
+  email: 'alex@example.invalid',
+  role: 'signer',
+  owner: true,
+};
+
+type Removal = { kind: 'file' | 'recipient' | 'viewer'; id: string };
+type Props = { configuration: Readonly<RuntimeLimitsSnapshot> | null };
+
+/** Isolated local journey. No document API, persistence, upload or email side effects. */
+export function LocalPreparationFlow({ configuration }: Props) {
+  const limits = configuration?.limits ?? null;
+  const [draft, setDraft] = useState(emptyDraft);
+  const [step, setStep] = useState<Step>(1);
+  const [entry, setEntry] = useState(true);
+  const [finished, setFinished] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [review, setReview] = useState(false);
+  const [confirmSend, setConfirmSend] = useState(false);
+  const [removal, setRemoval] = useState<Removal | null>(null);
+  const [reassign, setReassign] = useState('');
+  const [history, setHistory] = useState(() => startHistory([]));
+  const [selectedFile, setSelectedFile] = useState('');
+  const [page, setPage] = useState(1);
+  const [zoom, setZoom] = useState(100);
+  const selfOnly = isSelfOnly(draft.recipients);
+  const fileIssue = checkFiles(draft.files, limits);
+  const recipientErrors = recipientIssues(draft.recipients, limits);
+  const fieldErrors = fieldIssues(draft);
+  const overlap = hasOverlap(draft.fields);
+  const errors = sendIssues(draft, limits);
+  const sum = totals(draft.files);
+
+  function change(patch: Partial<LocalDraft>) {
+    setDraft((old) => ({ ...old, ...patch }));
+    setNotice('');
+  }
+
+  function go(next: Step) {
+    setReview(false);
+    setNotice('');
+    if (next === 3 && step !== 3) setHistory(startHistory(draft.fields));
+    if (next !== 3 && step === 3) setHistory(startHistory(draft.fields));
+    setStep(next);
+  }
+
+  function exit() {
+    setReview(false);
+    setHistory(startHistory(draft.fields));
+    setEntry(true);
+    setNotice('Draft remains in this preview session only.');
+  }
+
+  function reset() {
+    setDraft(emptyDraft());
+    setStep(1);
+    setHistory(startHistory([]));
+    setEntry(false);
+    setFinished(false);
+    setSelectedFile('');
+    setPage(1);
+    setZoom(100);
+    setRemoval(null);
+    setNotice('');
+  }
+
+  function addSample() {
+    const file = {
+      id: crypto.randomUUID(),
+      name: 'Sample ' + crypto.randomUUID().slice(0, 6) + '.pdf',
+      bytes: 2_400_000,
+      pages: 2,
+    };
+    const files = [...draft.files, file];
+    const error = checkFiles(files, limits);
+    if (error) {
+      setNotice(error);
+      return;
+    }
+    change({ files });
+    setSelectedFile(file.id);
+    setPage(1);
+  }
+
+  function addRecipient() {
+    if (!limits || draft.recipients.length >= limits.maxRecipientsPerRequest) return;
+    change({
+      recipients: [
+        ...draft.recipients,
+        { id: crypto.randomUUID(), name: '', email: '', role: 'signer' },
+      ],
+    });
+  }
+
+  function updateRecipient(id: string, patch: Partial<LocalRecipient>) {
+    const row = draft.recipients.find((recipient) => recipient.id === id);
+    if (!row || row.owner) return;
+    if (patch.role === 'viewer' && draft.fields.some((field) => field.recipientId === id)) {
+      setRemoval({ kind: 'viewer', id });
+      setReassign('');
+      return;
+    }
+    const recipients = draft.recipients.map((recipient) => {
+      if (recipient.id !== id) return recipient;
+      const next = { ...recipient, ...patch };
+      const ownerExists = draft.recipients.some((other) => other.owner && other.id !== id);
+      if (!ownerExists && normalizedEmail(next.email) === owner.email) {
+        return { ...owner, id };
+      }
+      return next;
+    });
+    change({ recipients });
+  }
+
+  function askRemove(kind: Removal['kind'], id: string) {
+    setRemoval({ kind, id });
+    setReassign('');
+  }
+
+  function affected(field: LocalField, target: Removal) {
+    return target.kind === 'file'
+      ? field.pageId.startsWith(target.id + ':')
+      : field.recipientId === target.id;
+  }
+
+  function applyRemoval() {
+    if (!removal) return;
+    const target = removal;
+    const canReassign = target.kind !== 'file' && draft.recipients.some(
+      (row) => row.id === reassign && row.id !== target.id && row.role === 'signer',
+    );
+    const fields = draft.fields.flatMap((field) => {
+      if (!affected(field, target)) return [field];
+      return canReassign ? [{ ...field, recipientId: reassign }] : [];
+    });
+    if (target.kind === 'file') {
+      change({ files: draft.files.filter((file) => file.id !== target.id), fields });
+      setPage(1);
+    } else {
+      const recipients = target.kind === 'viewer'
+        ? draft.recipients.map((row): LocalRecipient => row.id === target.id
+          ? { ...row, role: 'viewer' }
+          : row)
+        : draft.recipients.filter((row) => row.id !== target.id);
+      change({ recipients, fields });
+    }
+    setHistory(startHistory(fields));
+    setRemoval(null);
+  }
+
+  function toggleOwner(checked: boolean) {
+    const existing = draft.recipients.find((row) => row.owner);
+    if (!checked && existing) {
+      askRemove('recipient', existing.id);
+      return;
+    }
+    if (checked && !existing && limits && draft.recipients.length < limits.maxRecipientsPerRequest) {
+      const matching = draft.recipients.find((row) => normalizedEmail(row.email) === owner.email);
+      if (matching) updateRecipient(matching.id, { email: owner.email });
+      else change({ recipients: [...draft.recipients, owner] });
+    }
+  }
+
+  function editFields(fields: LocalField[]) {
+    const next = commitFields(history, fields);
+    setHistory(next);
+    change({ fields: next.present });
+  }
+
+  function historyAction(direction: 'undo' | 'redo') {
+    const next = direction === 'undo' ? undoFields(history) : redoFields(history);
+    setHistory(next);
+    change({ fields: next.present });
+  }
+
+  function validateReview() {
+    return !fileIssue && !recipientErrors.length && !fieldErrors.length;
+  }
+
+  if (entry) {
+    return (
+      <main className="mudra-local-panel">
+        <Typography as="h1" role="page-title">Preparation journey</Typography>
+        <p>Local preview only. Start a new document or resume the draft in this session.</p>
+        <Button label="New document" onClick={reset} />
+        <Button
+          label="Resume draft"
+          variant="secondary"
+          disabled={draft.files.length === 0 || finished}
+          onClick={() => {
+            setEntry(false);
+            setNotice('');
+          }}
+        />
+        {notice && <p role="status">{notice}</p>}
+      </main>
+    );
+  }
+
+  if (finished) {
+    return (
+      <main className="mudra-local-panel">
+        <Typography as="h1" role="page-title">Request sent — preview</Typography>
+        <Notice
+          tone="success"
+          title="Local flow completed"
+          message="No request was activated and no email was sent."
+        />
+        <p>{draft.title} · {draft.recipients.length} recipients</p>
+        <Button label="Back to documents" onClick={() => setEntry(true)} />
+      </main>
+    );
+  }
+
+  const file = draft.files.find((row) => row.id === selectedFile) ?? draft.files[0];
+  const items: UploadItem[] = draft.files.map((row) => ({
+    id: row.id,
+    name: row.name,
+    format: 'PDF',
+    details: row.bytes / 1_000_000 + ' MB · ' + row.pages + ' pages',
+    state: { kind: 'ready' },
+  }));
+
+  const reviewIssues = [fileIssue, ...recipientErrors, ...fieldErrors].filter(Boolean);
+
+  return (
+    <div className="mudra-local-flow">
+      <div className="mudra-local-banner">
+        Local preview · no server save or activation · Configuration revision{' '}
+        {configuration?.revision ?? 'unavailable'}
+      </div>
+      {notice && <div className="mudra-local-banner" role="status">{notice}</div>}
+      {step === 1 ? (
+        <>
+          <div className="mudra-local-banner">
+            <Button label="Add inspected sample PDF" variant="secondary" onClick={addSample} />
+            <p>Accepted sample totals: {sum.bytes} bytes · {draft.files.length} files · {sum.pages} pages</p>
+          </div>
+          <UploadContent
+            limits={limits}
+            items={items}
+            controls={{
+              page,
+              pageCount: file?.pages ?? 1,
+              zoom,
+              onPageChange: setPage,
+              onZoomChange: setZoom,
+              onFit: () => setZoom(100),
+            }}
+            preview={
+              <div className="mudra-local-paper" style={{ width: Math.min(100, zoom) + '%' }}>
+                <strong>{file?.name}</strong>
+                <p>Synthetic inspected sample · Page {page}</p>
+              </div>
+            }
+            canContinue={!fileIssue}
+            onFiles={(files) => {
+              const error = fileSelectionError(draft.files, files, limits);
+              setNotice(error || 'Local PDF parser not installed. Use inspected samples for now.');
+            }}
+            onCancel={() => undefined}
+            onRetry={() => undefined}
+            onPreview={(id) => {
+              setSelectedFile(id);
+              setPage(1);
+            }}
+            onRemove={(id) => askRemove('file', id)}
+            onMove={(id, direction) => {
+              const files = [...draft.files];
+              const index = files.findIndex((row) => row.id === id);
+              const target = index + (direction === 'up' ? -1 : 1);
+              const a = files[index];
+              const b = files[target];
+              if (!a || !b) return;
+              files[index] = b;
+              files[target] = a;
+              change({ files });
+            }}
+            onBack={exit}
+            onSaveExit={exit}
+            onContinue={() => {
+              if (!fileIssue) go(2);
+            }}
+          />
+        </>
+      ) : (
+        <>
+          <PreparationHeader step={step} selfOnly={selfOnly} onBackToStep={go} onSaveExit={exit} />
+          <main className="mudra-upload-screen-main">
+            {step === 2 && (
+              <>
+                <Typography as="h1" role="page-title">Add recipients</Typography>
+                <section className="mudra-local-panel" aria-label="Recipients">
+                  <Checkbox
+                    label="I am the signer"
+                    checked={draft.recipients.some((row) => row.owner)}
+                    disabled={!limits}
+                    onCheckedChange={toggleOwner}
+                  />
+                  {draft.recipients.map((row, index) => (
+                    <fieldset className="mudra-local-recipient" key={row.id}>
+                      <legend>Recipient {index + 1}</legend>
+                      <TextInput
+                        label="Name"
+                        value={row.name}
+                        disabled={row.owner === true}
+                        onValueChange={(name) => updateRecipient(row.id, { name })}
+                      />
+                      <TextInput
+                        label="Email"
+                        kind="email"
+                        value={row.email}
+                        disabled={row.owner === true}
+                        onValueChange={(email) => updateRecipient(row.id, { email })}
+                      />
+                      <Select
+                        label="Role"
+                        value={row.role}
+                        disabled={row.owner === true}
+                        options={[
+                          { value: 'signer', label: 'Signer' },
+                          { value: 'viewer', label: 'Viewer' },
+                        ]}
+                        onValueChange={(role) => {
+                          if (role === 'signer' || role === 'viewer') {
+                            updateRecipient(row.id, { role });
+                          }
+                        }}
+                      />
+                      <Button label="Remove recipient" variant="tertiary" onClick={() => askRemove('recipient', row.id)} />
+                    </fieldset>
+                  ))}
+                  <p>{draft.recipients.length} of {limits?.maxRecipientsPerRequest ?? '—'} recipients</p>
+                  <Button
+                    label="Add recipient"
+                    variant="secondary"
+                    disabled={!limits || draft.recipients.length >= limits.maxRecipientsPerRequest}
+                    onClick={addRecipient}
+                  />
+                  {recipientErrors.length > 0 && <ul>{recipientErrors.map((error) => <li key={error}>{error}</li>)}</ul>}
+                </section>
+                <footer className="mudra-upload-screen-footer">
+                  <Button label="Back" variant="secondary" onClick={() => go(1)} />
+                  <Button label="Prepare PDFs" disabled={Boolean(fileIssue || recipientErrors.length)} onClick={() => go(3)} />
+                </footer>
+              </>
+            )}
+            {step === 3 && (
+              <>
+                <LocalFieldEditor
+                  draft={draft}
+                  onFields={editFields}
+                  onUndo={() => historyAction('undo')}
+                  onRedo={() => historyAction('redo')}
+                  canUndo={history.past.length > 0}
+                  canRedo={history.future.length > 0}
+                />
+                <footer className="mudra-upload-screen-footer">
+                  <Button label="Back" variant="secondary" onClick={() => go(2)} />
+                  <Button label="Review configuration" onClick={() => setReview(true)} />
+                </footer>
+              </>
+            )}
+            {step === 4 && (
+              <section className="mudra-local-panel" aria-label="Send request">
+                <Typography as="h1" role="page-title">{selfOnly ? 'Sign document' : 'Send request'}</Typography>
+                {selfOnly ? (
+                  <Notice tone="info" title="Self-only signing" message="UI-017 signing is a separate next batch. No self-invitation will be sent." />
+                ) : (
+                  <>
+                    <TextInput label="Document title" value={draft.title} maxLength={120} onValueChange={(title) => change({ title })} />
+                    <Textarea label="Message" value={draft.message} maxLength={1000} onValueChange={(message) => change({ message })} />
+                    <p>{draft.files.length} files · {draft.recipients.length} recipients · {draft.fields.length} fields</p>
+                    {errors.length > 0 && <ul>{errors.map((error) => <li key={error}>{error}</li>)}</ul>}
+                    <Button label="Send request" disabled={errors.length > 0} onClick={() => setConfirmSend(true)} />
+                  </>
+                )}
+                <Button label="Back to preparation" variant="secondary" onClick={() => go(3)} />
+              </section>
+            )}
+          </main>
+        </>
+      )}
+      <Dialog
+        title="Review configuration"
+        open={review}
+        wide
+        onClose={() => setReview(false)}
+        footer={
+          <>
+            <Button label="Back to editor" variant="secondary" onClick={() => setReview(false)} />
+            <Button label={selfOnly ? 'Continue to Sign' : 'Continue to Send'} disabled={!validateReview() || (selfOnly && !draft.title.trim())} onClick={() => go(4)} />
+          </>
+        }
+      >
+        <p>{draft.files.length} files · {sum.pages} pages</p>
+        <p>{draft.recipients.length} recipients · {draft.fields.length} fields</p>
+        {selfOnly && <TextInput label="Document title" value={draft.title} maxLength={120} onValueChange={(title) => change({ title })} />}
+        {reviewIssues.length > 0 ? (
+          <ul>{reviewIssues.map((issue) => <li key={issue}>{issue}</li>)}</ul>
+        ) : (
+          <p>Local configuration checks passed.</p>
+        )}
+        {overlap && <Notice tone="warning" title="Fields overlap" message="Overlaps are advisory, not blocking." />}
+      </Dialog>
+      <Dialog title="Confirm local send" open={confirmSend} onClose={() => setConfirmSend(false)} footer={
+        <>
+          <Button label="Cancel" variant="secondary" onClick={() => setConfirmSend(false)} />
+          <Button label="Confirm preview send" disabled={errors.length > 0 || selfOnly} onClick={() => {
+            if (errors.length || selfOnly) return;
+            setConfirmSend(false);
+            setFinished(true);
+          }} />
+        </>
+      }>
+        <p>This completes only the local preview. No request or email is sent.</p>
+      </Dialog>
+      <Dialog title="Confirm change" open={removal !== null} onClose={() => setRemoval(null)} footer={
+        <>
+          <Button label="Keep" variant="secondary" onClick={() => setRemoval(null)} />
+          <Button label="Apply change" onClick={applyRemoval} />
+        </>
+      }>
+        <p>{removal ? draft.fields.filter((field) => affected(field, removal)).length : 0} assigned fields affected.</p>
+        {removal && removal.kind !== 'file' ? (
+          <Select label="Affected fields" value={reassign || 'remove'} options={[
+            { value: 'remove', label: 'Remove affected fields' },
+            ...draft.recipients.filter((row) => row.id !== removal.id && row.role === 'signer').map((row) => ({ value: row.id, label: 'Reassign to ' + row.name })),
+          ]} onValueChange={(value) => setReassign(value === 'remove' ? '' : value)} />
+        ) : (
+          <p>Removing the file also removes fields on its pages.</p>
+        )}
+      </Dialog>
+    </div>
+  );
+}
