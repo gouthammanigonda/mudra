@@ -37,7 +37,7 @@ jobs:
           pnpm exec eslint apps/web
           pnpm --filter @mudra/web test
           pnpm --filter @mudra/pdf-geometry test
-      - name: Connected real PDF, gestures, palette and navigation tests
+      - name: Connected real PDF, group gestures and responsive guard tests
         run: |
           pnpm --filter @mudra/web build:storybook
           pnpm --filter @mudra/web exec playwright install --with-deps chromium

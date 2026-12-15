@@ -13,7 +13,7 @@ import {
 import { Button, Checkbox, Select, Typography } from '../../../shared/ui';
 import { geometryForPage, pageIds, type LocalDraft, type LocalField } from '../model/localDraft';
 import { duplicateFieldBatch, moveFieldBatch } from '../model/fieldBatch';
-import { FieldGesture } from './FieldGesture';
+import { FieldGesture, type GesturePlacement } from './FieldGesture';
 import { PlacementPalette } from './PlacementPalette';
 import './local-preparation.scss';
 
@@ -114,15 +114,20 @@ export function LocalFieldEditor({
   function jumpToPage(id: string) {
     setPage(id);
     const scroller = root.current?.querySelector<HTMLElement>('.mudra-pdf-pages');
-    const target = Array.from(scroller?.querySelectorAll<HTMLElement>('[data-preparation-page]') ?? [])
-      .find((item) => item.dataset.preparationPage === id);
+    const target = Array.from(
+      scroller?.querySelectorAll<HTMLElement>('[data-preparation-page]') ?? [],
+    ).find((item) => item.dataset.preparationPage === id);
     if (!scroller || !target) return;
     const bounds = target.getBoundingClientRect();
     const visible = scroller.getBoundingClientRect();
     scroller.scrollTop += bounds.top - visible.top;
   }
 
-  function add(fieldType = type, targetId = page, view: Rect = { x: 10, y: 15, width: 40, height: 12 }) {
+  function add(
+    fieldType = type,
+    targetId = page,
+    view: Rect = { x: 10, y: 15, width: 40, height: 12 },
+  ) {
     const geometry = geometryForPage(draft.files, targetId);
     if (!geometry || !signers.some((row) => row.id === recipient)) return;
     const native = fromViewPercent(view, geometry);
@@ -148,6 +153,30 @@ export function LocalFieldEditor({
     setGeometryError('');
   }
 
+  function commitGesture(placements: GesturePlacement[]) {
+    const changes = new Map<string, LocalField>();
+    for (const placement of placements) {
+      const field = draft.fields.find((row) => row.id === placement.id);
+      const geometry = geometryForPage(draft.files, placement.pageId);
+      const rectangle = geometry ? fromViewPercent(placement.view, geometry) : null;
+      if (!field || !rectangle) {
+        setGeometryError('The field must remain inside the page.');
+        return;
+      }
+      changes.set(field.id, { ...field, ...rectangle, pageId: placement.pageId });
+    }
+    if (!changes.size) return;
+    const next = draft.fields.map((field) => changes.get(field.id) ?? field);
+    if (next.every((field, index) => {
+      const old = draft.fields[index];
+      return old && field.pageId === old.pageId && field.x === old.x && field.y === old.y &&
+        field.width === old.width && field.height === old.height;
+    })) return;
+    onFields(next);
+    setSelection([...changes.keys()]);
+    setGeometryError('');
+  }
+
   function remove() {
     if (!chosen.length) return;
     onFields(draft.fields.filter((field) => !selection.includes(field.id)));
@@ -163,7 +192,11 @@ export function LocalFieldEditor({
     )
       return;
     if (event.defaultPrevented || event.nativeEvent.isComposing || event.altKey) return;
-    if (event.currentTarget.dataset.paletteDragging || event.currentTarget.querySelector('[data-gesturing]')) return;
+    if (
+      event.currentTarget.dataset.paletteDragging ||
+      event.currentTarget.querySelector('[data-gesturing]')
+    )
+      return;
     const command = event.ctrlKey || event.metaKey;
     const key = event.key.toLowerCase();
     if (command) {
@@ -262,13 +295,26 @@ export function LocalFieldEditor({
         palette={
           <>
             <div className="mudra-local-tools">
-              <Typography as="h3" role="card-title">Fields</Typography>
-              <Button label="Pages" variant="tertiary" aria-expanded={pagesOpen} onClick={() => setPagesOpen((old) => !old)} />
+              <Typography as="h3" role="card-title">
+                Fields
+              </Typography>
+              <Button
+                label="Pages"
+                variant="tertiary"
+                aria-expanded={pagesOpen}
+                onClick={() => setPagesOpen((old) => !old)}
+              />
             </div>
             {pagesOpen && (
               <nav aria-label="Page navigation" className="mudra-local-page-list">
                 {pages.map((id, index) => (
-                  <Button key={id} label={'Page ' + (index + 1)} variant="secondary" aria-current={page === id ? 'page' : undefined} onClick={() => jumpToPage(id)} />
+                  <Button
+                    key={id}
+                    label={'Page ' + (index + 1)}
+                    variant="secondary"
+                    aria-current={page === id ? 'page' : undefined}
+                    onClick={() => jumpToPage(id)}
+                  />
                 ))}
               </nav>
             )}
@@ -284,9 +330,13 @@ export function LocalFieldEditor({
               onValueChange={jumpToPage}
               options={pages.map((id, index) => ({ value: id, label: 'Page ' + (index + 1) }))}
             />
-            <PlacementPalette selected={type} disabled={!signers.some((row) => row.id === recipient)} onSelect={setType}
+            <PlacementPalette
+              selected={type}
+              disabled={!signers.some((row) => row.id === recipient)}
+              onSelect={setType}
               onPlace={(fieldType, targetId, view) => add(fieldType, targetId, view)}
-              onReject={() => setGeometryError('Drop the field on a visible PDF page.')} />
+              onReject={() => setGeometryError('Drop the field on a visible PDF page.')}
+            />
             <Button label="Place field" onClick={() => add()} />
             <Typography as="h3" role="card-title">
               Select fields
@@ -329,33 +379,11 @@ export function LocalFieldEditor({
                       pageId={id}
                       native={{ x: field.x, y: field.y, width: field.width, height: field.height }}
                       view={view}
-                      selected={active?.id === field.id}
+                      selected={selection.includes(field.id)}
                       onToggle={() => toggle(field.id)}
                       onSelect={() => selectOne(field.id)}
                       onReject={() => setGeometryError('The field must remain inside a page.')}
-                      onCommit={(targetId, nextView) => {
-                        const target = geometryForPage(draft.files, targetId);
-                        const native = target ? fromViewPercent(nextView, target) : null;
-                        if (!native) {
-                          setGeometryError('The field must remain inside the page.');
-                          return;
-                        }
-                        if (
-                          targetId === field.pageId &&
-                          native.x === field.x &&
-                          native.y === field.y &&
-                          native.width === field.width &&
-                          native.height === field.height
-                        )
-                          return;
-                        onFields(
-                          draft.fields.map((row) =>
-                            row.id === field.id ? { ...row, ...native, pageId: targetId } : row,
-                          ),
-                        );
-                        selectOne(field.id);
-                        setGeometryError('');
-                      }}
+                      onCommit={commitGesture}
                     >
                       <FieldOverlay
                         type={field.type}

@@ -258,7 +258,9 @@ test('palette drag places a field on a chosen page and invalid drops do not chan
   await page.goto('/iframe.html?id=screens-connected-preparation--real-pdf');
   await page.getByRole('button', { name: 'New document' }).click();
   await page.locator('input[type=file]').setInputFiles({
-    name: 'palette.pdf', mimeType: 'application/pdf', buffer: fixturePdf(2, true),
+    name: 'palette.pdf',
+    mimeType: 'application/pdf',
+    buffer: fixturePdf(2, true),
   });
   await expect(page.getByRole('group', { name: 'palette.pdf' })).toContainText('2 pages');
   await page.getByRole('button', { name: 'Add recipients' }).click();
@@ -269,9 +271,14 @@ test('palette drag places a field on a chosen page and invalid drops do not chan
   await page.getByRole('button', { name: 'Pages', exact: true }).click();
   const navigation = page.getByRole('navigation', { name: 'Page navigation' });
   await navigation.getByRole('button', { name: 'Page 2', exact: true }).click();
-  await expect(navigation.getByRole('button', { name: 'Page 2', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(navigation.getByRole('button', { name: 'Page 2', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
   const pages = page.locator('[data-preparation-page]');
-  const tile = page.getByRole('group', { name: 'Field types' }).getByRole('button', { name: 'Signature', exact: true });
+  const tile = page
+    .getByRole('group', { name: 'Field types' })
+    .getByRole('button', { name: 'Signature', exact: true });
   const bounds = (await pages.nth(1).boundingBox())!;
   const source = (await tile.boundingBox())!;
   await page.mouse.move(source.x + source.width / 2, source.y + source.height / 2);
@@ -293,4 +300,57 @@ test('palette drag places a field on a chosen page and invalid drops do not chan
   await expect(page.getByText('Drop the field on a visible PDF page.')).toBeVisible();
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
   await expect(page.locator('[data-native-rect]')).toHaveCount(0);
+});
+
+test('selected fields move and resize together as one history command', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/iframe.html?id=screens-connected-preparation--real-pdf');
+  await page.getByRole('button', { name: 'New document' }).click();
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'group.pdf', mimeType: 'application/pdf', buffer: fixturePdf(1),
+  });
+  await expect(page.getByRole('group', { name: 'group.pdf' })).toContainText('1 pages');
+  await page.getByRole('button', { name: 'Add recipients' }).click();
+  await page.getByRole('button', { name: 'Add recipient' }).click();
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Taylor Example');
+  await page.getByRole('textbox', { name: 'Email', exact: true }).fill('taylor@example.invalid');
+  await page.getByRole('button', { name: 'Prepare PDFs' }).click();
+  await page.getByRole('button', { name: 'Place field' }).click();
+  const editor = page.getByRole('region', { name: 'PDF field editor' });
+  await editor.focus();
+  for (let i = 0; i < 4; i++) await page.keyboard.press('Shift+ArrowDown');
+  await page.getByRole('button', { name: 'Place field' }).click();
+  await editor.getByRole('checkbox', { name: 'Field 1 · Signature · Page 1' }).check();
+  await expect(editor.getByText('2 fields selected', { exact: true })).toBeVisible();
+  const fields = editor.locator('[data-native-rect]');
+  const snapshot = () => fields.evaluateAll(nodes => nodes.map(node => node.getAttribute('data-native-rect')));
+  const before = await snapshot();
+  async function drag(x: number, y: number, dx: number, dy: number) {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y + dy, { steps: 10 });
+    await page.mouse.up();
+  }
+  const box = (await fields.first().boundingBox())!;
+  await drag(box.x + box.width / 2, box.y + box.height / 2, 18, 0);
+  const moved = await snapshot();
+  expect(moved[0]).not.toBe(before[0]);
+  expect(moved[1]).not.toBe(before[1]);
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  expect(await snapshot()).toEqual(before);
+  await page.getByRole('button', { name: 'Redo', exact: true }).click();
+  expect(await snapshot()).toEqual(moved);
+  await expect(editor.getByText('2 fields selected', { exact: true })).toBeVisible();
+  const corner = (await fields.first().locator('.mudra-gesture-se').boundingBox())!;
+  await drag(corner.x + corner.width / 2, corner.y + corner.height / 2, 10, 10);
+  const resized = await snapshot();
+  for (let i = 0; i < 2; i++) expect(JSON.parse(resized[i]!).width).toBeGreaterThan(JSON.parse(moved[i]!).width);
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  expect(await snapshot()).toEqual(moved);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole('heading', { name: 'Prepare on a larger screen' })).toBeVisible();
+  await expect(editor).toBeHidden();
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await expect(editor).toBeVisible();
+  expect(await snapshot()).toEqual(moved);
 });
