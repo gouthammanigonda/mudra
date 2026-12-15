@@ -219,3 +219,26 @@
     align-items: start;
   }
 }
+
+.mudra-scope {
+  .mudra-mark-draw {
+    width: 100%;
+    height: 150px;
+    display: block;
+    touch-action: none;
+    background: #fff;
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius);
+  }
+  .mudra-local-mark-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-height: 9rem;
+    object-fit: contain;
+    background: #fff;
+  }
+  .mudra-sign-overlay .mudra-local-mark-image {
+    max-height: none;
+  }
+}

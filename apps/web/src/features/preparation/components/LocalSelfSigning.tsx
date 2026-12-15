@@ -17,8 +17,16 @@ import {
   Typography,
 } from '../../../shared/ui';
 import { formatDateOnly } from '../../../shared/ui/fields/dateOnly';
+import {
+  applyLocalMark,
+  emptyMatchingFields,
+  isMarkKind,
+  type LocalMarks,
+} from '../model/localMarks';
+import { LocalMarkDialog, LocalMarkPreview } from './LocalMarkDialog';
 import { geometryForPage, pageIds, type LocalDraft } from '../model/localDraft';
 import {
+  canFinishLocalSigning,
   entryState,
   entryValue,
   signingEntries,
@@ -29,21 +37,39 @@ type Props = {
   draft: LocalDraft;
   values: LocalSigningValues;
   onValues: (values: LocalSigningValues) => void;
+  marks: LocalMarks;
+  onMarks: (marks: LocalMarks) => void;
+  maxMarkBytes: number;
+  onFinishPreview: () => void;
   documentForFile: (id: string) => PDFDocumentProxy | undefined;
 };
 
 /** UI-017 local signing context. Never mutates configuration, activates a request or submits. */
-export function LocalSelfSigning({ draft, values, onValues, documentForFile }: Props) {
+export function LocalSelfSigning({
+  draft,
+  values,
+  onValues,
+  marks,
+  onMarks,
+  maxMarkBytes,
+  onFinishPreview,
+  documentForFile,
+}: Props) {
   const recipient = draft.recipients[0];
   const pages = pageIds(draft.files);
   const entries = signingEntries(draft, recipient?.id ?? '');
   const initial =
-    entries.find((entry) => entry.required && entryState(entry, values) !== 'complete') ??
+    entries.find((entry) => entry.required && entryState(entry, values, marks) !== 'complete') ??
     entries[0];
   const [current, setCurrent] = useState(initial?.field.id ?? '');
   const [page, setPage] = useState(Math.max(1, pages.indexOf(initial?.field.pageId ?? '') + 1));
   const [zoom, setZoom] = useState(100);
   const [review, setReview] = useState(false);
+  const [markFieldId, setMarkFieldId] = useState('');
+  const markField = draft.fields.find(
+    (item) =>
+      item.id === markFieldId && item.recipientId === recipient?.id && isMarkKind(item.type),
+  );
   const root = useRef<HTMLDivElement>(null);
   const active = entries.find((entry) => entry.field.id === current);
   const field = active?.field;
@@ -155,9 +181,16 @@ export function LocalSelfSigning({ draft, values, onValues, documentForFile }: P
                           item.id === current ||
                           active?.options.some((option) => option.id === item.id) === true
                         }
-                        onClick={() => select(item.id)}
+                        onClick={() => {
+                          select(item.id);
+                          if (isMarkKind(item.type)) setMarkFieldId(item.id);
+                        }}
                       >
-                        {displayed || item.label || item.type}
+                        {isMarkKind(item.type) && marks[item.id] ? (
+                          <LocalMarkPreview mark={marks[item.id]!} />
+                        ) : (
+                          displayed || item.label || item.type
+                        )}
                       </button>
                     ) : (
                       <span>Other signer · {item.type}</span>
@@ -198,7 +231,7 @@ export function LocalSelfSigning({ draft, values, onValues, documentForFile }: P
               label: entry.label,
               pageLabel: 'Page ' + (pages.indexOf(entry.field.pageId) + 1),
               required: entry.required,
-              state: entryState(entry, values),
+              state: entryState(entry, values, marks),
             }))}
             currentId={current}
             onSelect={select}
@@ -210,11 +243,13 @@ export function LocalSelfSigning({ draft, values, onValues, documentForFile }: P
                 {label}
               </Typography>
               {field.type === 'Signature' || field.type === 'Initials' ? (
-                <Notice
-                  tone="info"
-                  title="Mark creation pending"
-                  message="The next batch connects real typed, drawn and uploaded marks. A placeholder cannot satisfy this field."
-                />
+                <>
+                  {marks[field.id] && <LocalMarkPreview mark={marks[field.id]!} />}
+                  <Button
+                    label={(marks[field.id] ? 'Edit ' : 'Create ') + field.type.toLowerCase()}
+                    onClick={() => setMarkFieldId(field.id)}
+                  />
+                </>
               ) : field.type === 'Date' ? (
                 <DateControl
                   label={label}
@@ -258,7 +293,7 @@ export function LocalSelfSigning({ draft, values, onValues, documentForFile }: P
                   onValueChange={update}
                 />
               )}
-              {entryState(active, values) === 'invalid' && (
+              {entryState(active, values, marks) === 'invalid' && (
                 <p role="alert">This value is invalid. Correct it before signing.</p>
               )}
             </section>
@@ -266,11 +301,37 @@ export function LocalSelfSigning({ draft, values, onValues, documentForFile }: P
           <Button label="Review signing" onClick={() => setReview(true)} />
         </section>
       </div>
+      {markField &&
+        isMarkKind(markField.type) &&
+        recipient &&
+        (() => {
+          const kind = markField.type;
+          const existing =
+            marks[markField.id] ??
+            draft.fields
+              .filter((row) => row.recipientId === recipient.id && row.type === kind)
+              .map((row) => marks[row.id])
+              .find((mark) => Boolean(mark));
+          return (
+            <LocalMarkDialog
+              key={markField.id}
+              kind={kind}
+              maxBytes={maxMarkBytes}
+              {...(existing ? { existing } : {})}
+              emptyCount={emptyMatchingFields(draft, recipient.id, kind, marks).length}
+              onClose={() => setMarkFieldId('')}
+              onApply={(mark, bulk) => {
+                onMarks(applyLocalMark(draft, recipient.id, marks, markField.id, mark, bulk));
+                setMarkFieldId('');
+              }}
+            />
+          );
+        })()}
       <Dialog title="Review signing" open={review} wide onClose={() => setReview(false)}>
         <SigningReview
           mode="sign"
           items={entries.map((entry) => {
-            const state = entryState(entry, values);
+            const state = entryState(entry, values, marks);
             const raw = entryValue(entry, values);
             const displayed = entry.options.length
               ? (entry.options.find((option) => option.id === raw)?.label ?? '')
@@ -284,22 +345,27 @@ export function LocalSelfSigning({ draft, values, onValues, documentForFile }: P
             return {
               id: entry.field.id,
               label: entry.label,
-              value: displayed || 'Empty',
+              value:
+                isMarkKind(entry.field.type) && marks[entry.field.id] ? (
+                  <LocalMarkPreview mark={marks[entry.field.id]!} />
+                ) : (
+                  displayed || (entry.required ? 'Empty' : 'Optional — empty')
+                ),
               ...(issue ? { issue } : {}),
             };
           })}
-          canFinish={false}
+          previewOnly
+          canFinish={canFinishLocalSigning(entries, values, marks)}
           onEdit={(id) => {
             setReview(false);
             select(id);
           }}
           onBack={() => setReview(false)}
-          onFinish={() => undefined}
+          onFinish={() => {
+            if (canFinishLocalSigning(entries, values, marks)) onFinishPreview();
+          }}
         />
-        <p>
-          Finishing is unavailable until real mark creation and final local validation are
-          integrated. Nothing is submitted in this preview.
-        </p>
+        <p>Only local field validation is checked here. No signing submission or final PDF is produced.</p>
       </Dialog>
     </section>
   );
