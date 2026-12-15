@@ -105,6 +105,24 @@ Staged the release Nginx config and public files from `51dc9a004c10ad53ebb28a59e
 
 Before the exact release approval, reconcile tenancy-side logging, obtain the COST-01 free-usage and delayed billing readback, and record Resend plan, headroom, tracking, spam placement, hosted application receipt and the operational deletion/retention disposition. If no attributable receipt exists, include the one synthetic receipt check in the owner-approved release smoke as specified above. Keep the public service inactive until the documented approval. No private acceptance suite, Google configuration or database change was repeated.
 
+## Public release checklist — 2026-12-15 IST
+
+| Item | Disposition |
+| --- | --- |
+| Release files and artifact | The inactive staging evidence above and green CI on PR #60 at `77161bc3d0e25e46494d4fc8edd777f07423bf70` are retained. Release config, service, hook, route list, page copy and binary inputs are unchanged by this evidence update. |
+| Collector and host retention | SSH readback confirmed persistent journald with 128 MiB maximum use, 2 GiB keep-free and 32 MiB runtime maximum use, forwarding to local syslog, and inactive `systemd-journal-upload` and `systemd-journal-remote`. The preview container uses Docker `json-file` with `5m` and two files. The dedicated private proxy rotates daily, at `5M`, with five rotations. The release access log uses the reviewed separate policy with the same thresholds. These are storage and rotation bounds, not fixed-day retention guarantees. The OCI tenancy-side log and agent configuration inventory remains open. |
+| Resend usage and privacy | Signed-in Usage showed Free, 15 of 3,000 monthly emails, 0 of 100 daily, and disabled transactional pay-as-you-go. The Mudra domain offered new tracking-subdomain setup, with both click and open tracking unchecked. No provider setting changed. Resend publishes a 30-day Free-plan window for sent email and logs, no dashboard or API deletion for individual sent messages, and a limited provider erasure request process. [Provider retention and erasure terms](https://resend.com/security/gdpr#how-long-is-data-retained). |
+| Resend release-path receipt | The existing direct-provider receipt and spam placement remain on record. An application-origin receipt remains outstanding. If no attributable receipt exists, explicitly include one synthetic application email in the release smoke using an owner-controlled inbox. Record delivery and inbox or spam placement without copying recipient details, links or tokens into GitHub. |
+| COST-01 | Oracle console requested interactive sign-in. Verify aggregate ARM usage in the home region, storage, DB and backups against free allowances, read back costs after the billing delay, and confirm the alert scope and delivery. Keep public exposure on hold while eligibility or cost is unverified. |
+| Manual account deletion | Owner previously confirmed the manual support route. The operator workflow below awaits owner confirmation and actual backup and security-record retention readback. |
+| Exact release approval and handoff | Pending. After prerequisite evidence is accepted, obtain explicit owner approval for the unchanged staged release files and image. Use the existing service handoff and rollback procedure. Then record the live browser and same-origin API result, the single hosted receipt if outstanding, and the public URL. |
+
+### Manual account deletion operator workflow for confirmation
+
+Accept requests through the published support address. Verify control of the account with the established identity process before acting. Escalate ambiguous ownership, dependencies, or any retention hold. Never request passwords or verification links. Keep the case identifier, disposition and timestamps in restricted operator records.
+
+Use the reviewed private maintenance path and check exact account ownership and dependencies before the operator executes any destructive action. Revoke active sessions and outstanding reset or verification access, remove the active account and its scoped identity data, and verify that the old credentials and links no longer work. Record which data remains in backups or security records, how it expires, and how restored data will be checked against the deletion record before access is restored. Forward qualifying provider erasure requests through Resend's documented support process. Use a synthetic account for any rehearsal. This workflow does not authorize unreviewed database deletes or establish unverified retention periods.
+
 
 ### WP-0402 closure — 2026-12-15 IST
 
