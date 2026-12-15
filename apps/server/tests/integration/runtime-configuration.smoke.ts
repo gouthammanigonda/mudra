@@ -8,6 +8,7 @@ import { createPool } from 'mysql2';
 import { loadConfig } from '../../src/app/config.js';
 import { createConfiguredServer } from '../../src/app/configured-server.js';
 import { createRuntimeConfigPrototype } from '../../src/app/runtime-config-prototype.js';
+import { verifyAdminHttp } from './runtime-config-admin-http.js';
 import { createAccountCsrf } from '../../src/domains/identity/account-csrf.js';
 import { createConfigurationOperator } from '../../src/domains/identity/configuration-operator.js';
 import { createIdentity } from '../../src/domains/identity/identity.js';
@@ -160,6 +161,25 @@ try {
   };
 
   const initial = { revision: '1', limits: seedLimits };
+  // Separate fixture protects the existing rate-admission and revision assertions.
+  const httpOwner = await fixture('cfg-admin-http-owner');
+  const adminCandidate = createRuntimeConfigPrototype({
+    ...setup,
+    ownerId: httpOwner.session.userId,
+  });
+  const adminClock = async () =>
+    (await sql`SELECT updatedAt FROM session WHERE id = ${httpOwner.session.sessionId}`.execute(db))
+      .rows;
+  const beforeAdmin = await adminClock();
+  await verifyAdminHttp({
+    origin,
+    owner: httpOwner,
+    ordinary: regular,
+    password,
+    handle: adminCandidate.handle,
+  });
+  assert.deepEqual(await adminClock(), beforeAdmin);
+  console.info('CFG_ADMIN_HTTP_AUTH_PASS');
   // Exercise the same identity session through both routers using one configuration service.
   const http = configured.app.listen(0, '127.0.0.1');
   await once(http, 'listening');
