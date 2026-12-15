@@ -54,7 +54,9 @@ export function LocalTypedMarkEditor({ kind, applied, reusable, onApply, onCance
         mode === 'type' && text.trim() ? <TypedMarkPreview mark={mark} /> : <span>No mark</span>
       }
       savedPreview={reusable ? <TypedMarkPreview mark={reusable} /> : undefined}
-      {...(mode === 'upload' ? { error: 'Image upload is not available in this preview yet.' } : {})}
+      {...(mode === 'upload'
+        ? { error: 'Image upload is not available in this preview yet.' }
+        : {})}
       canApply={canApply}
       onModeChange={setMode}
       onTextChange={setText}
