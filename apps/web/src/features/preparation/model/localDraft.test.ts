@@ -28,9 +28,7 @@ test('uses injected inclusive byte, file and page limits; missing limits fail cl
   expect(checkFiles([{ ...file, pages: 51 }], limits)).toContain('page limit');
   expect(checkFiles([file], { ...limits, maxPdfFilesPerRequest: 0 })).toContain('file count');
   expect(checkFiles([file], null)).toContain('unavailable');
-  expect(fileSelectionError([file], [{ name: 'b.pdf', size: 1 }], limits)).toContain(
-    'byte limit',
-  );
+  expect(fileSelectionError([file], [{ name: 'b.pdf', size: 1 }], limits)).toContain('byte limit');
 });
 
 test('counts the owner and detects case-insensitive duplicate recipients', () => {

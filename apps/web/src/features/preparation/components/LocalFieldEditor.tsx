@@ -40,9 +40,11 @@ export function LocalFieldEditor({
 
   function update(patch: Partial<LocalField>) {
     if (!active) return;
-    onFields(draft.fields.map((field) => (field.id === active.id
-      ? boundField({ ...field, ...patch })
-      : field)));
+    onFields(
+      draft.fields.map((field) =>
+        field.id === active.id ? boundField({ ...field, ...patch }) : field,
+      ),
+    );
   }
 
   function add(field?: LocalField) {
@@ -80,15 +82,30 @@ export function LocalFieldEditor({
       </Typography>
       <p>Local sample pages. Position controls use preview coordinates, not PDF geometry.</p>
       <div className="mudra-local-tools" role="group" aria-label="Field editing">
-        <Button label="Copy" variant="secondary" disabled={!active} onClick={() => {
-          if (active) setClipboard(active);
-        }} />
-        <Button label="Paste" variant="secondary" disabled={!clipboard} onClick={() => {
-          if (clipboard) add(clipboard);
-        }} />
-        <Button label="Duplicate" variant="secondary" disabled={!active} onClick={() => {
-          if (active) add(active);
-        }} />
+        <Button
+          label="Copy"
+          variant="secondary"
+          disabled={!active}
+          onClick={() => {
+            if (active) setClipboard(active);
+          }}
+        />
+        <Button
+          label="Paste"
+          variant="secondary"
+          disabled={!clipboard}
+          onClick={() => {
+            if (clipboard) add(clipboard);
+          }}
+        />
+        <Button
+          label="Duplicate"
+          variant="secondary"
+          disabled={!active}
+          onClick={() => {
+            if (active) add(active);
+          }}
+        />
         <Button label="Delete" variant="secondary" disabled={!active} onClick={remove} />
       </div>
       <PdfWorkspaceFrame
@@ -131,32 +148,36 @@ export function LocalFieldEditor({
               >
                 <strong>Sample page {index + 1}</strong>
                 <p>Synthetic agreement</p>
-                {draft.fields.filter((field) => field.pageId === id).map((field) => {
-                  const slot = signers.findIndex((row) => row.id === field.recipientId) + 1;
-                  const signer = signers[slot - 1];
-                  return (
-                    <div
-                      key={field.id}
-                      className="mudra-local-field"
-                      style={{
-                        left: field.x + '%',
-                        top: field.y + '%',
-                        width: field.width + '%',
-                        height: field.height + '%',
-                      }}
-                    >
-                      <FieldOverlay
-                        type={field.type}
-                        {...(signer ? {
-                          recipient: { slot: slot as RecipientSlot, label: signer.name },
-                        } : {})}
-                        required={field.required}
-                        selected={field.id === selected}
-                        onSelect={() => setSelected(field.id)}
-                      />
-                    </div>
-                  );
-                })}
+                {draft.fields
+                  .filter((field) => field.pageId === id)
+                  .map((field) => {
+                    const slot = signers.findIndex((row) => row.id === field.recipientId) + 1;
+                    const signer = signers[slot - 1];
+                    return (
+                      <div
+                        key={field.id}
+                        className="mudra-local-field"
+                        style={{
+                          left: field.x + '%',
+                          top: field.y + '%',
+                          width: field.width + '%',
+                          height: field.height + '%',
+                        }}
+                      >
+                        <FieldOverlay
+                          type={field.type}
+                          {...(signer
+                            ? {
+                                recipient: { slot: slot as RecipientSlot, label: signer.name },
+                              }
+                            : {})}
+                          required={field.required}
+                          selected={field.id === selected}
+                          onSelect={() => setSelected(field.id)}
+                        />
+                      </div>
+                    );
+                  })}
               </div>
             ))}
           </>
@@ -167,9 +188,13 @@ export function LocalFieldEditor({
               <FieldProperties
                 value={active}
                 recipients={signers.map((row) => ({ value: row.id, label: row.name }))}
-                radioGroups={[{ value: 'Group 1', label: 'Group 1' }, {
-                  value: 'Group 2', label: 'Group 2',
-                }]}
+                radioGroups={[
+                  { value: 'Group 1', label: 'Group 1' },
+                  {
+                    value: 'Group 2',
+                    label: 'Group 2',
+                  },
+                ]}
                 onChange={update}
                 onDuplicate={() => add(active)}
                 onDelete={remove}
@@ -181,14 +206,46 @@ export function LocalFieldEditor({
                 onValueChange={(pageId) => update({ pageId })}
               />
               <div className="mudra-local-tools" role="group" aria-label="Position and size">
-                <Button label="Move left" variant="secondary" onClick={() => update({ x: active.x - 2 })} />
-                <Button label="Move right" variant="secondary" onClick={() => update({ x: active.x + 2 })} />
-                <Button label="Move up" variant="secondary" onClick={() => update({ y: active.y - 2 })} />
-                <Button label="Move down" variant="secondary" onClick={() => update({ y: active.y + 2 })} />
-                <Button label="Wider" variant="secondary" onClick={() => update({ width: active.width + 2 })} />
-                <Button label="Narrower" variant="secondary" onClick={() => update({ width: active.width - 2 })} />
-                <Button label="Taller" variant="secondary" onClick={() => update({ height: active.height + 2 })} />
-                <Button label="Shorter" variant="secondary" onClick={() => update({ height: active.height - 2 })} />
+                <Button
+                  label="Move left"
+                  variant="secondary"
+                  onClick={() => update({ x: active.x - 2 })}
+                />
+                <Button
+                  label="Move right"
+                  variant="secondary"
+                  onClick={() => update({ x: active.x + 2 })}
+                />
+                <Button
+                  label="Move up"
+                  variant="secondary"
+                  onClick={() => update({ y: active.y - 2 })}
+                />
+                <Button
+                  label="Move down"
+                  variant="secondary"
+                  onClick={() => update({ y: active.y + 2 })}
+                />
+                <Button
+                  label="Wider"
+                  variant="secondary"
+                  onClick={() => update({ width: active.width + 2 })}
+                />
+                <Button
+                  label="Narrower"
+                  variant="secondary"
+                  onClick={() => update({ width: active.width - 2 })}
+                />
+                <Button
+                  label="Taller"
+                  variant="secondary"
+                  onClick={() => update({ height: active.height + 2 })}
+                />
+                <Button
+                  label="Shorter"
+                  variant="secondary"
+                  onClick={() => update({ height: active.height - 2 })}
+                />
               </div>
             </>
           ) : (

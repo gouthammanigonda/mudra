@@ -85,7 +85,10 @@ export function normalizedEmail(email: string) {
   return email.trim().toLowerCase();
 }
 
-export function recipientIssues(recipients: readonly LocalRecipient[], limits: RuntimeLimits | null) {
+export function recipientIssues(
+  recipients: readonly LocalRecipient[],
+  limits: RuntimeLimits | null,
+) {
   const issues: string[] = [];
   if (!limits) issues.push('Configuration unavailable.');
   else if (recipients.length > limits.maxRecipientsPerRequest) {
@@ -160,14 +163,16 @@ export function fieldIssues(draft: LocalDraft): string[] {
 
 export function hasOverlap(fields: readonly LocalField[]) {
   return fields.some((a, i) =>
-    fields.slice(i + 1).some(
-      (b) =>
-        a.pageId === b.pageId &&
-        a.x < b.x + b.width &&
-        b.x < a.x + a.width &&
-        a.y < b.y + b.height &&
-        b.y < a.y + a.height,
-    ),
+    fields
+      .slice(i + 1)
+      .some(
+        (b) =>
+          a.pageId === b.pageId &&
+          a.x < b.x + b.width &&
+          b.x < a.x + a.width &&
+          a.y < b.y + b.height &&
+          b.y < a.y + a.height,
+      ),
   );
 }
 
