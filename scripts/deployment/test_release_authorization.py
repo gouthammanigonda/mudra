@@ -8,6 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from authorization_consumption import verify_and_consume_fixture
+from owner_trust import fingerprint, validate_anchor
 from provenance import REPO
 from release_authorization import NAMESPACE, TARGET, verify_authorization, verify_record
 
@@ -74,6 +75,21 @@ class ReleaseAuthorizationTests(unittest.TestCase):
                           self.sign(raw, namespace="other-purpose")):
             with self.subTest(signature=signature[:12]), self.assertRaises(ValueError):
                 self.verify(raw=raw, signature=signature)
+
+    def test_rotated_anchor_rejects_old_release_signature(self):
+        raw = json.dumps(self.record).encode()
+        old_signature = self.sign(raw)
+        replacement = " ".join(self.other.with_suffix(".pub").read_text().split()[:2])
+        trusted = validate_anchor(replacement, fingerprint(replacement))
+        with self.assertRaisesRegex(ValueError, "OWNER_SIGNATURE_INVALID"):
+            self.verify(raw=raw, signature=old_signature, public_key=trusted)
+        result = self.verify(raw=raw, signature=self.sign(raw, self.other),
+                             public_key=trusted)
+        self.assertFalse(result["activationAllowed"])
+
+    def test_revoked_anchor_cannot_verify_release(self):
+        with self.assertRaisesRegex(ValueError, "OWNER_SIGNER_NOT_ENROLLED"):
+            validate_anchor(None, None)
 
     def test_tampered_bytes_refused_even_if_same_json(self):
         raw = json.dumps(self.record).encode()

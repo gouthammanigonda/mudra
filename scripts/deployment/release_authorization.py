@@ -12,6 +12,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from provenance import REPO, SMALL, matches, read_manifest, regular_file, require
+from owner_trust import validate_anchor
 
 TARGET = "mudra-goutham.duckdns.org"
 NAMESPACE = "mudra-public-release-v1"
@@ -19,6 +20,7 @@ PRINCIPAL = "mudra-release-owner"
 # Deliberately disabled until the owner enrolls a separately controlled key.
 # Never use the deployment SSH key, CI key or automation-managed private key.
 OWNER_PUBLIC_KEY = None
+OWNER_FINGERPRINT = None
 FIELDS = {
     "version", "scope", "repository", "target", "releaseId", "sourceCommit",
     "manifestSha256", "archiveSha256", "artifactId", "ciRun",
@@ -113,10 +115,10 @@ def verify_record(raw, signature, manifest, manifest_hash, preparation,
 
 
 def verify_authorization(args, preparation):
-    require(OWNER_PUBLIC_KEY is not None, "OWNER_SIGNER_NOT_ENROLLED")
+    public_key = validate_anchor(OWNER_PUBLIC_KEY, OWNER_FINGERPRINT)
     manifest, digest = read_manifest(args.manifest)
     return verify_record(
         bounded_bytes(args.authorization), bounded_bytes(args.signature),
         manifest, digest, preparation, bounded_bytes(args.host_evidence),
-        bounded_bytes(args.cost_evidence), OWNER_PUBLIC_KEY, datetime.now(timezone.utc),
+        bounded_bytes(args.cost_evidence), public_key, datetime.now(timezone.utc),
     )
