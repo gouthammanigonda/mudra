@@ -244,6 +244,29 @@ jobs:
           GRANT ALL ON mudra_cfg_test.* TO 'mudra_test'@'%';
           SQL
           pnpm --filter @mudra/server exec node --import tsx tests/integration/runtime-configuration.smoke.ts
+      - name: Controlled configuration migration CLI upgrade
+        env:
+          MYSQL_PWD: synthetic-root-only
+          DB_HOST: 127.0.0.1
+          DB_PORT: ${{ job.services.mysql.ports[3306] }}
+          DB_NAME: mudra_cfg_upgrade_test
+          DB_USER: mudra_test
+          DB_PASSWORD: synthetic-test-only
+        run: |
+          set -euo pipefail
+          docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root <<'SQL'
+          CREATE DATABASE mudra_cfg_upgrade_test;
+          GRANT ALL ON mudra_cfg_upgrade_test.* TO 'mudra_test'@'%';
+          SQL
+          node apps/server/dist/entrypoints/migrate.js | tee "$RUNNER_TEMP/cfg-baseline.log"
+          grep -F '"applied":6' "$RUNNER_TEMP/cfg-baseline.log"
+          node apps/server/dist/entrypoints/migrate.js --runtime-config | tee "$RUNNER_TEMP/cfg-upgrade.log"
+          grep -F '"applied":3' "$RUNNER_TEMP/cfg-upgrade.log"
+          node apps/server/dist/entrypoints/migrate.js --runtime-config | tee "$RUNNER_TEMP/cfg-repeat.log"
+          grep -F '"applied":0' "$RUNNER_TEMP/cfg-repeat.log"
+          if node apps/server/dist/entrypoints/migrate.js --unsupported-option; then
+            exit 1
+          fi
       - name: Independently validate API specifications
         run: |
           python3 -m venv /tmp/mudra-contracts
