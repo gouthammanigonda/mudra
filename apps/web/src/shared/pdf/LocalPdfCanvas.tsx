@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import type { PDFDocumentProxy } from 'pdfjs-dist';
+import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 import type { PageGeometry } from './pageGeometry';
 import './local-pdf-canvas.scss';
 
@@ -23,6 +23,7 @@ export function LocalPdfCanvas({
 }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const renderTail = useRef<Promise<void>>(Promise.resolve());
   const [near, setNear] = useState(false);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   useEffect(() => {
@@ -41,10 +42,11 @@ export function LocalPdfCanvas({
     let cancelled = false;
     let cancelRender: (() => void) | undefined;
     async function render() {
-      if (!element) return;
+      if (!element || cancelled) return;
       setStatus('loading');
+      let page: PDFPageProxy | undefined;
       try {
-        const page = await document.getPage(pageNumber);
+        page = await document.getPage(pageNumber);
         if (cancelled) return;
         const natural = page.getViewport({ scale: 1 });
         const cssScale = (Math.min(1, 640 / natural.width) * zoom) / 100;
@@ -67,12 +69,25 @@ export function LocalPdfCanvas({
         if (!cancelled) setStatus('ready');
       } catch {
         if (!cancelled) setStatus('error');
+      } finally {
+        page?.cleanup();
       }
     }
-    void render();
+    // A cancelled render must settle before another attempt can reuse its canvas.
+    const completion = renderTail.current.then(render).catch(() => {
+      if (!cancelled) setStatus('error');
+    });
+    renderTail.current = completion;
     return () => {
       cancelled = true;
       cancelRender?.();
+      void completion.then(() => {
+        // Offscreen/unmounted canvases no longer need their pixel backing store.
+        if (!element.isConnected) {
+          element.width = 0;
+          element.height = 0;
+        }
+      });
     };
   }, [document, pageNumber, zoom, near, geometry]);
   return (

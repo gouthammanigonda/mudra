@@ -516,3 +516,78 @@ test('PDF page quota is inclusive and rejected files do not consume remaining pa
   await expect(page.getByRole('group', { name: 'extra.pdf' })).toHaveCount(0);
   await expect(page.getByText(/Accepted: 2 files · .* · 50 pages/)).toBeVisible();
 });
+
+test('rapid preview zoom changes settle on the latest actual PDF rendering', async ({ page }) => {
+  await page.goto('/iframe.html?id=screens-local-pdf-engine--local-files');
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'zoom.pdf',
+    mimeType: 'application/pdf',
+    buffer: fixturePdf(2, false, { painted: true }),
+  });
+  await expect(page.getByRole('group', { name: 'zoom.pdf' })).toContainText('2 pages');
+  const controls = page.getByRole('group', { name: 'Preview controls' });
+  await controls.getByRole('button', { name: 'Zoom in' }).click();
+  await controls.getByRole('button', { name: 'Zoom out' }).click();
+  await controls.getByRole('button', { name: 'Next page' }).click();
+  await controls.getByRole('button', { name: 'Zoom in' }).click();
+  await expect(controls).toContainText('125%');
+  await expect(controls).toContainText('Page 2 / 2');
+  const canvas = page.getByRole('img', { name: 'Rendered PDF page 2' });
+  await expect(canvas).toBeVisible();
+  await expect
+    .poll(() =>
+      canvas.evaluate((element: HTMLCanvasElement) => {
+        const context = element.getContext('2d')!;
+        return Array.from(
+          context.getImageData(Math.floor(element.width / 2), Math.floor(element.height / 2), 1, 1)
+            .data,
+        );
+      }),
+    )
+    .toEqual([255, 0, 0, 255]);
+  await expect(page.getByText('Page could not be rendered.')).toHaveCount(0);
+});
+
+test('offscreen PDF canvases unload and restore without shifting native fields', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/iframe.html?id=screens-connected-preparation--real-pdf');
+  await page.getByRole('button', { name: 'New document' }).click();
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'many-pages.pdf',
+    mimeType: 'application/pdf',
+    buffer: fixturePdf(12, false, { painted: true }),
+  });
+  await expect(page.getByRole('group', { name: 'many-pages.pdf' })).toContainText('12 pages');
+  await page.getByRole('button', { name: 'Add recipients' }).click();
+  await page.getByRole('button', { name: 'Add recipient' }).click();
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Taylor Example');
+  await page.getByRole('textbox', { name: 'Email', exact: true }).fill('taylor@example.invalid');
+  await page.getByRole('button', { name: 'Prepare PDFs' }).click();
+  await page.getByRole('button', { name: 'Place field' }).click();
+  const pages = page.locator('[data-preparation-page]');
+  await expect(pages).toHaveCount(12);
+  const first = pages.first();
+  const last = pages.last();
+  const field = first.locator('[data-native-rect]');
+  const original = (await field.getAttribute('data-native-rect'))!;
+  const dimensions = await first.evaluate((element) => {
+    const { width, height } = element.getBoundingClientRect();
+    return { width, height };
+  });
+  await expect(first.locator('canvas')).toBeVisible();
+  await last.scrollIntoViewIfNeeded();
+  await expect(last.locator('canvas')).toBeVisible();
+  await expect(first.locator('canvas')).toHaveCount(0);
+  await expect(field).toHaveAttribute('data-native-rect', original);
+  expect(
+    await first.evaluate((element) => {
+      const { width, height } = element.getBoundingClientRect();
+      return { width, height };
+    }),
+  ).toEqual(dimensions);
+  await first.scrollIntoViewIfNeeded();
+  await expect(first.locator('canvas')).toBeVisible();
+  await expect(last.locator('canvas')).toHaveCount(0);
+  await expect(field).toHaveAttribute('data-native-rect', original);
+  await expect(page.getByText('Page could not be rendered.')).toHaveCount(0);
+});
