@@ -268,37 +268,37 @@ class CombinedSwitch:
 
     def stage(self, previous, candidate):
         with lock(self.root):
-            require(not os.path.lexists(self.root / INTENT), "pending recovery required")
-            for read, _, old, _ in self.records(previous, candidate):
-                require((read("current"), read("previous"), read("candidate")) == (old, None, None),
-                        "stage requires an empty candidate and rollback slot")
-            self.ops.host_preflight(previous)
-            require(self.ops.ready(previous), "previous release not ready")
-            self.ops.ledger()
+            self.check_locked(previous, candidate, staged=False)
             self.ops.stage(candidate)
+
+    def check_locked(self, previous, candidate, *, staged):
+        require(not os.path.lexists(self.root / INTENT), "pending recovery required")
+        for read, _, old, new in self.records(previous, candidate):
+            require((read("current"), read("previous"), read("candidate")) ==
+                    (old, None, new if staged else None), "unexpected staged state")
+        self.ops.host_preflight(previous)
+        require(self.ops.ready(previous), "previous release not ready")
+        self.ops.ledger()
 
     def activate(self, previous, candidate):
         with lock(self.root):
-            require(not os.path.lexists(self.root / INTENT), "pending recovery required")
-            for read, _, old, new in self.records(previous, candidate):
-                require((read("current"), read("previous"), read("candidate")) == (old, None, new),
-                        "unexpected staged state")
-            self.ops.host_preflight(previous)
-            require(self.ops.ready(previous), "previous release not ready")
+            self.check_locked(previous, candidate, staged=True)
+            self.switch_locked(previous, candidate)
+
+    def switch_locked(self, previous, candidate):
+        atomic_write(self.root, INTENT, json.dumps({"previous": previous, "candidate": candidate}).encode())
+        try:
+            self.ops.stop()
+            for _, move, _, _ in self.records(previous, candidate):
+                move("current", "previous")
+                move("candidate", "current")
+            self.ops.start()
+            require(self.ops.ready(candidate), "candidate readiness failed")
             self.ops.ledger()
-            atomic_write(self.root, INTENT, json.dumps({"previous": previous, "candidate": candidate}).encode())
-            try:
-                self.ops.stop()
-                for _, move, _, _ in self.records(previous, candidate):
-                    move("current", "previous")
-                    move("candidate", "current")
-                self.ops.start()
-                require(self.ops.ready(candidate), "candidate readiness failed")
-                self.ops.ledger()
-            except BaseException:
-                self.recover_locked()
-                raise
-            self.clear()
+        except BaseException:
+            self.recover_locked()
+            raise
+        self.clear()
 
     def clear(self):
         (self.root / INTENT).unlink()
