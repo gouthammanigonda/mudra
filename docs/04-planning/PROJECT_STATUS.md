@@ -45,6 +45,15 @@ The [WP-0402 final acceptance report](WP_0402_ACCEPTANCE.md) supersedes the earl
 
 ## Verification
 
+### DEP-AUTO Oracle combined adapter — 2026-12-15 IST
+
+PHASE-004 remains under conditional G3. WP-0403 implementation remains separate on `develop`. Deployment-only review starts from exact main `6a7ab28372eb7eb53275d08e603d66393afbdf25` after PRs #80, #82 and #84. Main [foundation](https://github.com/gouthammanigonda/mudra/actions/runs/49602971213) and [knowledge graph publication](https://github.com/gouthammanigonda/mudra/actions/runs/49602971488) passed. Active ruleset `29598361` still covers both permanent branches without bypass actors.
+
+- Read-only Oracle inventory confirmed the loaded Docker start/stop/guard commands, systemd ordering for both proxies, active image and canonical frontend digest, restricted container parameters, the existing private env-file/CA mount metadata, and fixed route/guard identities. Compared the env file with active container values in memory and reported only the match. Existing MySQL runtime access returned exactly six identity migration names via read-only SELECT. No live file, credential, unit, runtime or database change.
+- `NeedDaemonReload=yes` was observed on the API, public Nginx, private Nginx and ingress guard units. Live apply is gated until loaded definitions are reconciled in an authorized host window. Exact release approval, current release artifact and cost evidence also remain required.
+- Implemented Oracle-specific candidate staging, two-proxy stop/start ordering, immutable container and static directory slots, durable intent, conservative recovery, and read-only session/ledger checks. `pnpm deploy:all` exposes combined preparation, read-only host inventory and isolated rehearsal. The code contains the host operations, but the CLI exposes no live apply. The separately reviewed release-authorization handoff is still required.
+- Local fixtures exercised service ordering, failures after each stop, container/static rename and start boundary, retry after failed prior readiness, digest drift and stale systemd refusal. The protected deployment PR adds a targeted real systemd/Docker rehearsal using synthetic releases on the existing disposable CI runner. No prior successful hosted acceptance was repeated.
+
 ### DEP-AUTO exact-main export and isolated rehearsal — 2026-12-15 IST
 
 PHASE-004 remains under conditional G3. WP-0403 remains on its separate `develop` track. This deployment-only batch starts from `48b23b98167ac7f658a8b26742fbb05cefbcb0be`, the merge of PR #74 after PR #64. It covers DA-01/02/04/05/06 evidence and a combined rollback rehearsal. Hosted activation, migrations, FE-only/BE-only switches and new infrastructure remain outside this batch.
