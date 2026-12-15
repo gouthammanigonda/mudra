@@ -20,7 +20,9 @@ assert.equal(config.DB_USER, 'mudra_tls');
 assert.equal(config.DB_PASSWORD, 'synthetic-tls-only');
 assert.ok(config.DB_TLS_CA_FILE);
 const db = createDatabase(config);
-const entry = fileURLToPath(new URL('../../dist/entrypoints/configured-preview.js', import.meta.url));
+const entry = fileURLToPath(
+  new URL('../../dist/entrypoints/configured-preview.js', import.meta.url),
+);
 
 async function freePort() {
   const listener = createServer().listen(0, '127.0.0.1');
@@ -64,24 +66,33 @@ function launch(port: number, overrides: NodeJS.ProcessEnv = {}) {
     output = (output + chunk.toString('utf8')).slice(-4096);
   });
   child.stderr?.resume();
-  const exited = new Promise<{ code: number | null; signal: NodeJS.Signals | null }>((resolve, reject) => {
-    child.once('error', reject);
-    child.once('exit', (code, signal) => resolve({ code, signal }));
-  });
+  const exited = new Promise<{ code: number | null; signal: NodeJS.Signals | null }>(
+    (resolve, reject) => {
+      child.once('error', reject);
+      child.once('exit', (code, signal) => resolve({ code, signal }));
+    },
+  );
   async function waitExit(timeoutMs: number) {
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       return await Promise.race([
         exited,
         new Promise<never>((_, reject) => {
-          timer = setTimeout(() => reject(new Error('Configured subprocess exit deadline exceeded')), timeoutMs);
+          timer = setTimeout(
+            () => reject(new Error('Configured subprocess exit deadline exceeded')),
+            timeoutMs,
+          );
         }),
       ]);
     } finally {
       clearTimeout(timer);
     }
   }
-  return { child, waitExit, listening: () => output.includes('Configured preview listening on private ingress') };
+  return {
+    child,
+    waitExit,
+    listening: () => output.includes('Configured preview listening on private ingress'),
+  };
 }
 
 async function failedStart(overrides: NodeJS.ProcessEnv = {}) {
@@ -120,7 +131,9 @@ async function gracefulSignal(signal: 'SIGTERM' | 'SIGINT') {
     assert.equal(advisory.status, 401);
     assert.equal(advisory.headers.get('cache-control'), 'private, no-store');
     await advisory.arrayBuffer();
-    const admin = await fetch(base + '/api/v1/admin/config/history', { signal: AbortSignal.timeout(3000) });
+    const admin = await fetch(base + '/api/v1/admin/config/history', {
+      signal: AbortSignal.timeout(3000),
+    });
     assert.equal(admin.status, 404);
     await admin.arrayBuffer();
     assert.equal(process.child.kill(signal), true);
@@ -147,7 +160,11 @@ try {
   }
   await gracefulSignal('SIGTERM');
   await gracefulSignal('SIGINT');
-  const active = await sql<{ revision: string }>`SELECT CAST(revision AS CHAR) AS revision FROM runtime_product_config WHERE id = 1`.execute(db);
+  const active = await sql<{
+    revision: string;
+  }>`SELECT CAST(revision AS CHAR) AS revision FROM runtime_product_config WHERE id = 1`.execute(
+    db,
+  );
   assert.equal(active.rows[0]?.revision, '1');
   console.info('CFG_CONFIGURED_PROCESS_SIGNAL_PASS');
 } finally {
