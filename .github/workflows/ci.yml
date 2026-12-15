@@ -50,7 +50,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           if ! git diff --quiet HEAD^1 HEAD -- scripts/deployment/oracle_service.py scripts/deployment/rehearse_oracle_systemd.py; then
-            pnpm deploy:all rehearse --systemd
+            python3 scripts/deployment/rehearse_oracle_systemd.py
           fi
       - name: Verify one core auth boundary
         run: |

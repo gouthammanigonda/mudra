@@ -98,6 +98,7 @@ def exercise(ops, images):
                            for slot in ("current", "candidate")]
     adapter = CombinedSwitch(ops, ops.static_root)
     ops.start()
+    require(ops.ready(previous), "fixture previous runtime did not start")
     try:
         adapter.activate(previous, candidate)
     except ValueError as exc:
@@ -108,6 +109,7 @@ def exercise(ops, images):
     require(ops.ready(previous) and not (ops.static_root / INTENT).exists(), "real pair rollback failed")
     require(ops.run("docker", "inspect", "--format", "{{.State.ExitCode}}", container_name("candidate")).strip()
             == "42", "candidate startup failure was not injected")
+    print("ORACLE_ADAPTER_CANDIDATE_FAILURE_ROLLBACK_PASS", flush=True)
     checked_command("docker", "rm", "-v", ops.fixture_container(container_name("candidate")))
     make_container(ops, "candidate", images["candidate"], succeeds=True)
     adapter.activate(previous, candidate)
