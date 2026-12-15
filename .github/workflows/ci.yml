@@ -244,6 +244,56 @@ jobs:
           GRANT ALL ON mudra_cfg_test.* TO 'mudra_test'@'%';
           SQL
           pnpm --filter @mudra/server exec node --import tsx tests/integration/runtime-configuration.smoke.ts
+      - name: Controlled configuration migration CLI upgrade
+        env:
+          MYSQL_PWD: synthetic-root-only
+          DB_HOST: 127.0.0.1
+          DB_PORT: ${{ job.services.mysql.ports[3306] }}
+          DB_NAME: mudra_cfg_upgrade_test
+          DB_USER: mudra_test
+          DB_PASSWORD: synthetic-test-only
+        run: |
+          set -euo pipefail
+          docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root <<'SQL'
+          CREATE DATABASE mudra_cfg_upgrade_test;
+          GRANT ALL ON mudra_cfg_upgrade_test.* TO 'mudra_test'@'%';
+          SQL
+          node apps/server/dist/entrypoints/migrate.js | tee "$RUNNER_TEMP/cfg-baseline.log"
+          grep -F '"applied":6' "$RUNNER_TEMP/cfg-baseline.log"
+          docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root mudra_cfg_upgrade_test <<'SQL'
+          INSERT INTO `user` (id, name, email, emailVerified)
+          VALUES ('cfg-upgrade-fixture', 'Synthetic', 'cfg-upgrade@example.invalid', 1);
+          SQL
+          node apps/server/dist/entrypoints/migrate.js --runtime-config | tee "$RUNNER_TEMP/cfg-upgrade.log"
+          grep -F '"applied":3' "$RUNNER_TEMP/cfg-upgrade.log"
+          node apps/server/dist/entrypoints/migrate.js --runtime-config | tee "$RUNNER_TEMP/cfg-repeat.log"
+          grep -F '"applied":0' "$RUNNER_TEMP/cfg-repeat.log"
+          if node apps/server/dist/entrypoints/migrate.js --unsupported-option; then
+            exit 1
+          fi
+          # A six-migration provider must fail closed against an already upgraded ledger.
+          if node apps/server/dist/entrypoints/migrate.js; then
+            exit 1
+          fi
+          docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root --batch --skip-column-names mudra_cfg_upgrade_test > "$RUNNER_TEMP/cfg-readback.log" <<'SQL'
+          SELECT COUNT(*) FROM `user`
+          WHERE id = 'cfg-upgrade-fixture' AND email = 'cfg-upgrade@example.invalid' AND emailVerified = 1;
+          SELECT COUNT(*) FROM runtime_product_config c
+          JOIN runtime_product_config_history h ON h.revision = c.revision
+          WHERE c.id = 1 AND c.schema_version = 1 AND c.revision = 1
+            AND h.schema_version = 1 AND h.actor_user_id IS NULL
+            AND h.previous_limits_json IS NULL AND h.changed_at = c.updated_at
+            AND JSON_LENGTH(c.limits_json) = 5 AND c.limits_json = h.new_limits_json
+            AND JSON_EXTRACT(c.limits_json, '$.maxPdfBytesPerRequest') = 25000000
+            AND JSON_EXTRACT(c.limits_json, '$.maxPdfFilesPerRequest') = 10
+            AND JSON_EXTRACT(c.limits_json, '$.maxPdfPagesPerRequest') = 50
+            AND JSON_EXTRACT(c.limits_json, '$.maxRecipientsPerRequest') = 10
+            AND JSON_EXTRACT(c.limits_json, '$.maxUploadedMarkBytes') = 2000000;
+          SELECT COUNT(*) FROM runtime_product_config_history;
+          SQL
+          printf '1\n1\n1\n' > "$RUNNER_TEMP/cfg-expected.log"
+          diff -u "$RUNNER_TEMP/cfg-expected.log" "$RUNNER_TEMP/cfg-readback.log"
+          echo CONFIG_MIGRATION_UPGRADE_READBACK_PASS
       - name: Independently validate API specifications
         run: |
           python3 -m venv /tmp/mudra-contracts
