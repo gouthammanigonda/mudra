@@ -23,8 +23,7 @@ export async function stopConfiguredProcess(options: Options, timeoutMs: number)
           })
         : Promise.resolve(true);
       const drained = await options.stopAndDrain(remaining());
-      if (!drained || expired || !(await closed) || expired || remaining() === 0)
-        return false;
+      if (!drained || expired || !(await closed) || expired || remaining() === 0) return false;
       // No new connections or admitted work remain. The caller owns each pool exactly once.
       await options.closePools();
       return !expired && remaining() > 0;
