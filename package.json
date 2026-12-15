@@ -21,7 +21,8 @@
     "test:boundaries": "node --test scripts/module-boundaries.test.mjs",
     "audit:dependencies": "pnpm audit --audit-level high",
     "deploy:plan": "node scripts/deployment/plan.mjs",
-    "test:deployment": "node --test scripts/deployment/plan.test.mjs"
+    "test:deployment": "node --test scripts/deployment/plan.test.mjs",
+    "deploy:verify-artifact": "python3 scripts/deployment/provenance.py"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
