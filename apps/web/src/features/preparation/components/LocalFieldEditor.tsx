@@ -47,8 +47,12 @@ export function LocalFieldEditor({
   const [clipboard, setClipboard] = useState<LocalField[]>([]);
   const chosen = draft.fields.filter((field) => selection.includes(field.id));
   const active = chosen.length === 1 ? chosen[0] : undefined;
-  function selectOne(id: string) { setSelection([id]); }
-  function toggle(id: string) { setSelection((old) => old.includes(id) ? old.filter((item) => item !== id) : [...old, id]); }
+  function selectOne(id: string) {
+    setSelection([id]);
+  }
+  function toggle(id: string) {
+    setSelection((old) => (old.includes(id) ? old.filter((item) => item !== id) : [...old, id]));
+  }
 
   function update(patch: Partial<LocalField>) {
     if (!active) return;
@@ -90,7 +94,11 @@ export function LocalFieldEditor({
   }
 
   function duplicate(fields: LocalField[], targetPage?: string) {
-    if (!fields.length || fields.some((field) => !signers.some((row) => row.id === field.recipientId))) return;
+    if (
+      !fields.length ||
+      fields.some((field) => !signers.some((row) => row.id === field.recipientId))
+    )
+      return;
     const copies = duplicateFieldBatch(fields, draft.files, () => crypto.randomUUID(), targetPage);
     if (!copies) {
       setGeometryError('All copied fields must fit inside their pages.');
@@ -140,24 +148,47 @@ export function LocalFieldEditor({
 
   function shortcuts(event: KeyboardEvent<HTMLDivElement>) {
     const target = event.target;
-    if (!(target instanceof HTMLElement) ||
-        target.closest('input, textarea, select, [contenteditable], [role="textbox"]')) return;
+    if (
+      !(target instanceof HTMLElement) ||
+      target.closest('input, textarea, select, [contenteditable], [role="textbox"]')
+    )
+      return;
     if (event.defaultPrevented || event.nativeEvent.isComposing || event.altKey) return;
     if (event.currentTarget.querySelector('[data-gesturing]')) return;
     const command = event.ctrlKey || event.metaKey;
     const key = event.key.toLowerCase();
     if (command) {
-      if (key === 'a') { event.preventDefault(); setSelection(draft.fields.map((field) => field.id)); }
-      else if (key === 'c' && chosen.length) { event.preventDefault(); copy(); }
-      else if (key === 'v' && clipboard.length) { event.preventDefault(); duplicate(clipboard); }
-      else if (key === 'd' && chosen.length) { event.preventDefault(); duplicate(chosen); }
-      else if (key === 'z') { event.preventDefault(); if (event.shiftKey ? canRedo : canUndo) (event.shiftKey ? onRedo : onUndo)(); }
-      else if (key === 'y') { event.preventDefault(); if (canRedo) onRedo(); }
+      if (key === 'a') {
+        event.preventDefault();
+        setSelection(draft.fields.map((field) => field.id));
+      } else if (key === 'c' && chosen.length) {
+        event.preventDefault();
+        copy();
+      } else if (key === 'v' && clipboard.length) {
+        event.preventDefault();
+        duplicate(clipboard);
+      } else if (key === 'd' && chosen.length) {
+        event.preventDefault();
+        duplicate(chosen);
+      } else if (key === 'z') {
+        event.preventDefault();
+        if (event.shiftKey ? canRedo : canUndo) (event.shiftKey ? onRedo : onUndo)();
+      } else if (key === 'y') {
+        event.preventDefault();
+        if (canRedo) onRedo();
+      }
       return;
     }
-    if (key === 'escape') { setSelection([]); return; }
+    if (key === 'escape') {
+      setSelection([]);
+      return;
+    }
     if (!chosen.length) return;
-    if (key === 'delete' || key === 'backspace') { event.preventDefault(); remove(); return; }
+    if (key === 'delete' || key === 'backspace') {
+      event.preventDefault();
+      remove();
+      return;
+    }
     const amount = event.shiftKey ? 5 : 1;
     if (key === 'arrowleft' || key === 'arrowright' || key === 'arrowup' || key === 'arrowdown') {
       event.preventDefault();
@@ -169,7 +200,13 @@ export function LocalFieldEditor({
   }
 
   return (
-    <div className="mudra-local-editor" role="region" aria-label="PDF field editor" tabIndex={0} onKeyDown={shortcuts}>
+    <div
+      className="mudra-local-editor"
+      role="region"
+      aria-label="PDF field editor"
+      tabIndex={0}
+      onKeyDown={shortcuts}
+    >
       <Typography as="h2" role="section-title">
         Prepare your documents
       </Typography>
@@ -181,10 +218,25 @@ export function LocalFieldEditor({
       <div className="mudra-local-tools" role="group" aria-label="Field editing">
         <span role="status">{chosen.length} fields selected</span>
         <Button label="Copy" variant="secondary" disabled={!chosen.length} onClick={copy} />
-        <Button label="Paste" variant="secondary" disabled={!clipboard.length} onClick={() => duplicate(clipboard)} />
-        <Button label="Duplicate" variant="secondary" disabled={!chosen.length} onClick={() => duplicate(chosen)} />
+        <Button
+          label="Paste"
+          variant="secondary"
+          disabled={!clipboard.length}
+          onClick={() => duplicate(clipboard)}
+        />
+        <Button
+          label="Duplicate"
+          variant="secondary"
+          disabled={!chosen.length}
+          onClick={() => duplicate(chosen)}
+        />
         <Button label="Delete" variant="secondary" disabled={!chosen.length} onClick={remove} />
-        <Button label="Clear selection" variant="tertiary" disabled={!chosen.length} onClick={() => setSelection([])} />
+        <Button
+          label="Clear selection"
+          variant="tertiary"
+          disabled={!chosen.length}
+          onClick={() => setSelection([])}
+        />
       </div>
       <PdfWorkspaceFrame
         paletteOpen={paletteOpen}
@@ -213,9 +265,23 @@ export function LocalFieldEditor({
             />
             <FieldPalette selected={type} onSelect={setType} />
             <Button label="Place field" onClick={() => add()} />
-            <Typography as="h3" role="card-title">Select fields</Typography>
+            <Typography as="h3" role="card-title">
+              Select fields
+            </Typography>
             {draft.fields.map((field, index) => (
-              <Checkbox key={field.id} label={'Field ' + (index + 1) + ' · ' + field.type + ' · Page ' + (pages.indexOf(field.pageId) + 1)} checked={selection.includes(field.id)} onCheckedChange={() => toggle(field.id)} />
+              <Checkbox
+                key={field.id}
+                label={
+                  'Field ' +
+                  (index + 1) +
+                  ' · ' +
+                  field.type +
+                  ' · Page ' +
+                  (pages.indexOf(field.pageId) + 1)
+                }
+                checked={selection.includes(field.id)}
+                onCheckedChange={() => toggle(field.id)}
+              />
             ))}
           </>
         }

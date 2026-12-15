@@ -15,12 +15,15 @@ export function moveFieldBatch(
     const geometry = geometryForPage(files, field.pageId);
     if (!geometry) return null;
     const view = toViewPercent(field, geometry);
-    const rectangle = fromViewPercent({
-      x: view.x + delta.dx,
-      y: view.y + delta.dy,
-      width: view.width + (delta.dw ?? 0),
-      height: view.height + (delta.dh ?? 0),
-    }, geometry);
+    const rectangle = fromViewPercent(
+      {
+        x: view.x + delta.dx,
+        y: view.y + delta.dy,
+        width: view.width + (delta.dw ?? 0),
+        height: view.height + (delta.dh ?? 0),
+      },
+      geometry,
+    );
     if (!rectangle) return null;
     next.push({ ...field, ...rectangle });
   }
