@@ -63,16 +63,29 @@ export function readLocalMark(value: string, kind: MarkKind): LocalMark | null {
       if (
         mark.kind !== kind ||
         (mark.mime !== 'image/png' && mark.mime !== 'image/jpeg') ||
-        typeof mark.width !== 'number' || !Number.isInteger(mark.width) ||
-        typeof mark.height !== 'number' || !Number.isInteger(mark.height) ||
-        mark.width < 1 || mark.height < 1 || mark.width > 2048 || mark.height > 2048 ||
+        typeof mark.width !== 'number' ||
+        !Number.isInteger(mark.width) ||
+        typeof mark.height !== 'number' ||
+        !Number.isInteger(mark.height) ||
+        mark.width < 1 ||
+        mark.height < 1 ||
+        mark.width > 2048 ||
+        mark.height > 2048 ||
         mark.width * mark.height > 4_000_000 ||
         typeof mark.image !== 'string' ||
         mark.image.length > 2_666_692 ||
         !mark.image.startsWith('data:' + mark.mime + ';base64,') ||
         !/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(mark.image)
-      ) return null;
-      return { method: 'upload', kind, mime: mark.mime, width: mark.width, height: mark.height, image: mark.image };
+      )
+        return null;
+      return {
+        method: 'upload',
+        kind,
+        mime: mark.mime,
+        width: mark.width,
+        height: mark.height,
+        image: mark.image,
+      };
     }
     if (
       !mark ||

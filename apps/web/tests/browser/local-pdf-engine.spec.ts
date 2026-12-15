@@ -826,7 +826,9 @@ test('drawn marks require visible strokes and survive cancelled clearing', async
   await expect(review.getByRole('button', { name: 'Finish signing' })).toBeDisabled();
 });
 
-test('uploaded PNG and JPEG marks require decoded visible content and explicit application', async ({ page }) => {
+test('uploaded PNG and JPEG marks require decoded visible content and explicit application', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/iframe.html?id=screens-connected-preparation--real-pdf');
   await page.getByRole('button', { name: 'New document' }).click();
@@ -840,30 +842,38 @@ test('uploaded PNG and JPEG marks require decoded visible content and explicit a
   await page.getByRole('checkbox', { name: 'I am the signer' }).check();
   await page.getByRole('button', { name: 'Prepare PDFs' }).click();
   await page.getByRole('button', { name: 'Place field' }).click();
-  await page.getByRole('group', { name: 'Field types' }).getByRole('button', { name: 'Initials', exact: true }).click();
+  await page
+    .getByRole('group', { name: 'Field types' })
+    .getByRole('button', { name: 'Initials', exact: true })
+    .click();
   await page.getByRole('combobox', { name: 'Placement page' }).selectOption({ label: 'Page 2' });
   await page.getByRole('button', { name: 'Place field' }).click();
   await page.getByRole('button', { name: 'Review configuration' }).click();
   const configuration = page.getByRole('dialog', { name: 'Review configuration' });
-  await configuration.getByRole('textbox', { name: 'Document title' }).fill('Uploaded marks example');
+  await configuration
+    .getByRole('textbox', { name: 'Document title' })
+    .fill('Uploaded marks example');
   await configuration.getByRole('button', { name: 'Continue to Sign' }).click();
 
   const fixture = async (mime: 'image/png' | 'image/jpeg', blank = false) => {
-    const url = await page.evaluate(({ mime, blank }) => {
-      const canvas = document.createElement('canvas');
-      canvas.width = 100;
-      canvas.height = 50;
-      const context = canvas.getContext('2d')!;
-      if (mime === 'image/jpeg') {
-        context.fillStyle = '#fff';
-        context.fillRect(0, 0, 100, 50);
-      }
-      if (!blank) {
-        context.fillStyle = '#bb4422';
-        context.fillRect(10, 10, 80, 12);
-      }
-      return canvas.toDataURL(mime);
-    }, { mime, blank });
+    const url = await page.evaluate(
+      ({ mime, blank }) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 100;
+        canvas.height = 50;
+        const context = canvas.getContext('2d')!;
+        if (mime === 'image/jpeg') {
+          context.fillStyle = '#fff';
+          context.fillRect(0, 0, 100, 50);
+        }
+        if (!blank) {
+          context.fillStyle = '#bb4422';
+          context.fillRect(10, 10, 80, 12);
+        }
+        return canvas.toDataURL(mime);
+      },
+      { mime, blank },
+    );
     return Buffer.from(url.split(',')[1]!, 'base64');
   };
   const signing = page.getByRole('region', { name: 'Local signing workspace' });
@@ -873,28 +883,51 @@ test('uploaded PNG and JPEG marks require decoded visible content and explicit a
   const apply = dialog.getByRole('button', { name: 'Apply to this field' });
   const input = dialog.locator('input[type=file]');
   await expect(apply).toBeDisabled();
-  await input.setInputFiles({ name: 'blank.png', mimeType: 'image/png', buffer: await fixture('image/png', true) });
+  await input.setInputFiles({
+    name: 'blank.png',
+    mimeType: 'image/png',
+    buffer: await fixture('image/png', true),
+  });
   await expect(dialog.getByText('Choose an image containing a visible mark.')).toBeVisible();
   await expect(apply).toBeDisabled();
-  await input.setInputFiles({ name: 'fake.png', mimeType: 'image/png', buffer: Buffer.from('not an image') });
+  await input.setInputFiles({
+    name: 'fake.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('not an image'),
+  });
   await expect(dialog.getByText('Choose a PNG or JPEG image.')).toBeVisible();
   await expect(apply).toBeDisabled();
-  await input.setInputFiles({ name: 'oversize.png', mimeType: 'image/png', buffer: Buffer.alloc(2_000_001) });
+  await input.setInputFiles({
+    name: 'oversize.png',
+    mimeType: 'image/png',
+    buffer: Buffer.alloc(2_000_001),
+  });
   await expect(dialog.getByText('Choose an image no larger than 2 MB.')).toBeVisible();
   await expect(apply).toBeDisabled();
-  await input.setInputFiles({ name: 'mark.png', mimeType: 'image/png', buffer: await fixture('image/png') });
+  await input.setInputFiles({
+    name: 'mark.png',
+    mimeType: 'image/png',
+    buffer: await fixture('image/png'),
+  });
   await expect(apply).toBeEnabled();
   const png = dialog.getByRole('img', { name: 'Uploaded signature' });
   await expect(png).toBeVisible();
-  await expect.poll(() => png.evaluate((image: HTMLImageElement) => {
-    if (!image.complete || !image.naturalWidth) return [];
-    const canvas = document.createElement('canvas');
-    canvas.width = image.naturalWidth;
-    canvas.height = image.naturalHeight;
-    const context = canvas.getContext('2d')!;
-    context.drawImage(image, 0, 0);
-    return [...context.getImageData(20, 15, 1, 1).data, ...context.getImageData(0, 0, 1, 1).data];
-  })).toEqual([187, 68, 34, 255, 0, 0, 0, 0]);
+  await expect
+    .poll(() =>
+      png.evaluate((image: HTMLImageElement) => {
+        if (!image.complete || !image.naturalWidth) return [];
+        const canvas = document.createElement('canvas');
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        const context = canvas.getContext('2d')!;
+        context.drawImage(image, 0, 0);
+        return [
+          ...context.getImageData(20, 15, 1, 1).data,
+          ...context.getImageData(0, 0, 1, 1).data,
+        ];
+      }),
+    )
+    .toEqual([187, 68, 34, 255, 0, 0, 0, 0]);
   await expect(signing.getByText('0 of 2 completed')).toBeVisible();
   await apply.click();
   await expect(signing.getByText('1 of 2 completed')).toBeVisible();
@@ -904,9 +937,14 @@ test('uploaded PNG and JPEG marks require decoded visible content and explicit a
   const initials = page.getByRole('dialog', { name: 'Create initials' });
   await initials.getByRole('tab', { name: 'Upload' }).click();
   await initials.locator('input[type=file]').setInputFiles({
-    name: 'initials.jpg', mimeType: 'image/jpeg', buffer: await fixture('image/jpeg'),
+    name: 'initials.jpg',
+    mimeType: 'image/jpeg',
+    buffer: await fixture('image/jpeg'),
   });
-  await expect(initials.getByRole('img', { name: 'Uploaded initials' })).toHaveAttribute('src', /^data:image\/jpeg;base64,/);
+  await expect(initials.getByRole('img', { name: 'Uploaded initials' })).toHaveAttribute(
+    'src',
+    /^data:image\/jpeg;base64,/,
+  );
   await initials.getByRole('button', { name: 'Apply to this field' }).click();
   await expect(signing.getByText('2 of 2 completed')).toBeVisible();
   await page.getByRole('button', { name: 'Exit local signing' }).click();

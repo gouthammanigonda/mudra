@@ -10,7 +10,11 @@ export type MarkImageHeader = Readonly<{
   height: number;
 }>;
 
-function boundedHeader(mime: MarkImageHeader['mime'], width: number, height: number): MarkImageHeader {
+function boundedHeader(
+  mime: MarkImageHeader['mime'],
+  width: number,
+  height: number,
+): MarkImageHeader {
   if (
     !Number.isInteger(width) ||
     !Number.isInteger(height) ||
@@ -33,11 +37,7 @@ export function inspectMarkImage(bytes: Uint8Array): MarkImageHeader {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const png = [137, 80, 78, 71, 13, 10, 26, 10];
   if (png.every((value, index) => bytes[index] === value)) {
-    if (
-      bytes.length < 33 ||
-      view.getUint32(8) !== 13 ||
-      view.getUint32(12) !== 0x49484452
-    ) {
+    if (bytes.length < 33 || view.getUint32(8) !== 13 || view.getUint32(12) !== 0x49484452) {
       throw new Error('Invalid PNG image header.');
     }
     return boundedHeader('image/png', view.getUint32(16), view.getUint32(20));
@@ -79,7 +79,8 @@ export function hasVisibleMark(pixels: Uint8ClampedArray): boolean {
     const g = Math.round(255 * (1 - alpha) + pixels[i + 1]! * alpha);
     const b = Math.round(255 * (1 - alpha) + pixels[i + 2]! * alpha);
     if (Math.min(r, g, b) < 253) hasInk = true;
-    if (Math.max(Math.abs(r - firstR), Math.abs(g - firstG), Math.abs(b - firstB)) > 2) varies = true;
+    if (Math.max(Math.abs(r - firstR), Math.abs(g - firstG), Math.abs(b - firstB)) > 2)
+      varies = true;
     if (hasInk && varies) return true;
   }
   return false;

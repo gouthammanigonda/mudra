@@ -8,7 +8,12 @@ import {
   type MarkMode,
   type MarkStyle,
 } from '../../../shared/pdf/MarkCreation';
-import { type LocalTypedMark, type LocalUploadedMark, type LocalMark, type MarkKind } from '../model/localTypedMark';
+import {
+  type LocalTypedMark,
+  type LocalUploadedMark,
+  type LocalMark,
+  type MarkKind,
+} from '../model/localTypedMark';
 import { readLocalMarkUpload } from '../model/localMarkUpload';
 import { LocalDrawingPad, inkColor } from './LocalDrawingPad';
 
@@ -58,16 +63,25 @@ export function LocalTypedMarkEditor({ kind, applied, reusable, onApply, onCance
   const [style, setStyle] = useState<MarkStyle>(
     applied?.method === 'type' ? applied.style : 'Allura',
   );
-  const [ink, setInk] = useState<MarkInk>(applied && applied.method !== 'upload' ? applied.ink : 'black');
+  const [ink, setInk] = useState<MarkInk>(
+    applied && applied.method !== 'upload' ? applied.ink : 'black',
+  );
   const [image, setImage] = useState<string | null>(
     applied?.method === 'draw' ? applied.image : null,
   );
   const [drawing, setDrawing] = useState(false);
-  const [uploaded, setUploaded] = useState<LocalUploadedMark | null>(applied?.method === 'upload' ? applied : null);
+  const [uploaded, setUploaded] = useState<LocalUploadedMark | null>(
+    applied?.method === 'upload' ? applied : null,
+  );
   const [uploadError, setUploadError] = useState('');
   const [checking, setChecking] = useState(false);
   const uploadGeneration = useRef(0);
-  useEffect(() => () => { uploadGeneration.current += 1; }, []);
+  useEffect(
+    () => () => {
+      uploadGeneration.current += 1;
+    },
+    [],
+  );
   function stopUpload() {
     uploadGeneration.current += 1;
     setChecking(false);
@@ -85,7 +99,8 @@ export function LocalTypedMarkEditor({ kind, applied, reusable, onApply, onCance
     setChecking(true);
     try {
       const result = await readLocalMarkUpload(files[0]);
-      if (generation === uploadGeneration.current) setUploaded({ method: 'upload', kind, ...result });
+      if (generation === uploadGeneration.current)
+        setUploaded({ method: 'upload', kind, ...result });
     } catch (error) {
       if (generation === uploadGeneration.current) {
         setUploadError(error instanceof Error ? error.message : 'Image could not be opened.');
@@ -101,7 +116,9 @@ export function LocalTypedMarkEditor({ kind, applied, reusable, onApply, onCance
       ? typed
       : mode === 'draw' && image
         ? { method: 'draw', kind, ink, image }
-        : mode === 'upload' ? uploaded : null;
+        : mode === 'upload'
+          ? uploaded
+          : null;
   const canApply = Boolean(mark) && !drawing && !checking && (mode !== 'upload' || !uploadError);
   return (
     <MarkCreation
@@ -119,7 +136,15 @@ export function LocalTypedMarkEditor({ kind, applied, reusable, onApply, onCance
           onDrawing={setDrawing}
         />
       }
-      preview={checking && mode === 'upload' ? <span role="status">Checking image…</span> : mark ? <TypedMarkPreview mark={mark} /> : <span>No mark</span>}
+      preview={
+        checking && mode === 'upload' ? (
+          <span role="status">Checking image…</span>
+        ) : mark ? (
+          <TypedMarkPreview mark={mark} />
+        ) : (
+          <span>No mark</span>
+        )
+      }
       savedPreview={reusable ? <TypedMarkPreview mark={reusable} /> : undefined}
       {...(mode === 'upload' && uploadError ? { error: uploadError } : {})}
       canApply={canApply}
@@ -131,7 +156,9 @@ export function LocalTypedMarkEditor({ kind, applied, reusable, onApply, onCance
       onTextChange={setText}
       onStyleChange={setStyle}
       onInkChange={setInk}
-      onFiles={(files) => { void selectUpload(files); }}
+      onFiles={(files) => {
+        void selectUpload(files);
+      }}
       onClear={() => {
         if (mode === 'draw') {
           setImage(null);
@@ -143,7 +170,10 @@ export function LocalTypedMarkEditor({ kind, applied, reusable, onApply, onCance
           setUploaded(null);
         }
       }}
-      onCancel={() => { stopUpload(); onCancel(); }}
+      onCancel={() => {
+        stopUpload();
+        onCancel();
+      }}
       onApply={() => {
         if (canApply && mark) onApply(mark);
       }}
