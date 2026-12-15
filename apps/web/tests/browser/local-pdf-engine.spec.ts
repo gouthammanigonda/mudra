@@ -8,9 +8,8 @@ function fixturePdf(pages: number, rotated = false) {
       ' /Kids [' +
       Array.from({ length: pages }, (_, i) => String(i + 3) + ' 0 R').join(' ') +
       '] >>',
-    ...Array.from(
-      { length: pages },
-      (_, index) => rotated && index === 1
+    ...Array.from({ length: pages }, (_, index) =>
+      rotated && index === 1
         ? '<< /Type /Page /Parent 2 0 R /MediaBox [-20 -30 280 370] /Rotate 90 >>'
         : '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 400] >>',
     ),
@@ -56,7 +55,9 @@ test('local PDF engine reads real page count, renders canvas and rejects invalid
   await expect(page.getByRole('group', { name: 'synthetic.pdf' })).toBeVisible();
 });
 
-test('real PDF journey preserves native coordinates across zoom and page movement', async ({ page }) => {
+test('real PDF journey preserves native coordinates across zoom and page movement', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/iframe.html?id=screens-connected-preparation--real-pdf');
   await page.getByRole('button', { name: 'New document' }).click();

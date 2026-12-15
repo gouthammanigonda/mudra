@@ -47,7 +47,9 @@ export function LocalFieldEditor({
 
   function update(patch: Partial<LocalField>) {
     if (!active) return;
-    onFields(draft.fields.map((field) => field.id === active.id ? { ...field, ...patch } : field));
+    onFields(
+      draft.fields.map((field) => (field.id === active.id ? { ...field, ...patch } : field)),
+    );
     setGeometryError('');
   }
 
@@ -71,7 +73,12 @@ export function LocalFieldEditor({
     const geometry = geometryForPage(draft.files, active.pageId);
     if (!geometry) return;
     const rect = toViewPercent(active, geometry);
-    updateView({ x: rect.x + dx, y: rect.y + dy, width: rect.width + dw, height: rect.height + dh });
+    updateView({
+      x: rect.x + dx,
+      y: rect.y + dy,
+      width: rect.width + dw,
+      height: rect.height + dh,
+    });
   }
 
   function add(field?: LocalField) {
@@ -79,7 +86,8 @@ export function LocalFieldEditor({
     const geometry = geometryForPage(draft.files, targetId);
     if (!geometry || !signers.some((row) => row.id === (field?.recipientId ?? recipient))) return;
     const original = field ? toViewPercent(field, geometry) : null;
-    const view = original ? { ...original, x: original.x + 3, y: original.y + 3 }
+    const view = original
+      ? { ...original, x: original.x + 3, y: original.y + 3 }
       : { x: 10, y: 15, width: 40, height: 12 };
     const native = fromViewPercent(view, geometry);
     if (!native) {
@@ -114,7 +122,10 @@ export function LocalFieldEditor({
       <Typography as="h2" role="section-title">
         Prepare your documents
       </Typography>
-      <p>Local document preview. Field positions use native page coordinates; no signing values are saved.</p>
+      <p>
+        Local document preview. Field positions use native page coordinates; no signing values are
+        saved.
+      </p>
       {geometryError && <p role="alert">{geometryError}</p>}
       <div className="mudra-local-tools" role="group" aria-label="Field editing">
         <Button
@@ -180,37 +191,58 @@ export function LocalFieldEditor({
               const separator = id.lastIndexOf(':');
               const document = documentForFile(id.slice(0, separator));
               const number = Number(id.slice(separator + 1));
-              const overlays = draft.fields.filter((field) => field.pageId === id).map((field) => {
-                const slot = signers.findIndex((row) => row.id === field.recipientId) + 1;
-                const signer = signers[slot - 1];
-                const view = toViewPercent(field, geometry);
-                return (
-                  <div
-                    key={field.id}
-                    className="mudra-local-field"
-                    data-field-id={field.id}
-                    data-native-rect={JSON.stringify({ x: field.x, y: field.y, width: field.width, height: field.height })}
-                    style={{
-                      left: view.x + '%',
-                      top: view.y + '%',
-                      width: view.width + '%',
-                      height: view.height + '%',
-                    }}
-                  >
-                    <FieldOverlay
-                      type={field.type}
-                      {...(signer ? { recipient: { slot: slot as RecipientSlot, label: signer.name } } : {})}
-                      required={field.required}
-                      selected={field.id === selected}
-                      onSelect={() => setSelected(field.id)}
-                    />
-                  </div>
-                );
-              });
+              const overlays = draft.fields
+                .filter((field) => field.pageId === id)
+                .map((field) => {
+                  const slot = signers.findIndex((row) => row.id === field.recipientId) + 1;
+                  const signer = signers[slot - 1];
+                  const view = toViewPercent(field, geometry);
+                  return (
+                    <div
+                      key={field.id}
+                      className="mudra-local-field"
+                      data-field-id={field.id}
+                      data-native-rect={JSON.stringify({
+                        x: field.x,
+                        y: field.y,
+                        width: field.width,
+                        height: field.height,
+                      })}
+                      style={{
+                        left: view.x + '%',
+                        top: view.y + '%',
+                        width: view.width + '%',
+                        height: view.height + '%',
+                      }}
+                    >
+                      <FieldOverlay
+                        type={field.type}
+                        {...(signer
+                          ? { recipient: { slot: slot as RecipientSlot, label: signer.name } }
+                          : {})}
+                        required={field.required}
+                        selected={field.id === selected}
+                        onSelect={() => setSelected(field.id)}
+                      />
+                    </div>
+                  );
+                });
               return document ? (
-                <LocalPdfCanvas key={id} document={document} pageNumber={number} zoom={zoom} geometry={geometry} overlay={overlays} />
+                <LocalPdfCanvas
+                  key={id}
+                  document={document}
+                  pageNumber={number}
+                  zoom={zoom}
+                  geometry={geometry}
+                  overlay={overlays}
+                />
               ) : (
-                <div key={id} className="mudra-local-paper" style={{ width: Math.min(100, zoom) + '%' }} aria-label={'Sample page ' + (index + 1)}>
+                <div
+                  key={id}
+                  className="mudra-local-paper"
+                  style={{ width: Math.min(100, zoom) + '%' }}
+                  aria-label={'Sample page ' + (index + 1)}
+                >
                   <strong>Sample page {index + 1}</strong>
                   <p>Synthetic agreement</p>
                   {overlays}
@@ -243,41 +275,13 @@ export function LocalFieldEditor({
                 onValueChange={(pageId) => updateView({}, pageId)}
               />
               <div className="mudra-local-tools" role="group" aria-label="Position and size">
-                <Button
-                  label="Move left"
-                  variant="secondary"
-                  onClick={() => shiftView(-2)}
-                />
-                <Button
-                  label="Move right"
-                  variant="secondary"
-                  onClick={() => shiftView(2)}
-                />
-                <Button
-                  label="Move up"
-                  variant="secondary"
-                  onClick={() => shiftView(0, -2)}
-                />
-                <Button
-                  label="Move down"
-                  variant="secondary"
-                  onClick={() => shiftView(0, 2)}
-                />
-                <Button
-                  label="Wider"
-                  variant="secondary"
-                  onClick={() => shiftView(0, 0, 2)}
-                />
-                <Button
-                  label="Narrower"
-                  variant="secondary"
-                  onClick={() => shiftView(0, 0, -2)}
-                />
-                <Button
-                  label="Taller"
-                  variant="secondary"
-                  onClick={() => shiftView(0, 0, 0, 2)}
-                />
+                <Button label="Move left" variant="secondary" onClick={() => shiftView(-2)} />
+                <Button label="Move right" variant="secondary" onClick={() => shiftView(2)} />
+                <Button label="Move up" variant="secondary" onClick={() => shiftView(0, -2)} />
+                <Button label="Move down" variant="secondary" onClick={() => shiftView(0, 2)} />
+                <Button label="Wider" variant="secondary" onClick={() => shiftView(0, 0, 2)} />
+                <Button label="Narrower" variant="secondary" onClick={() => shiftView(0, 0, -2)} />
+                <Button label="Taller" variant="secondary" onClick={() => shiftView(0, 0, 0, 2)} />
                 <Button
                   label="Shorter"
                   variant="secondary"

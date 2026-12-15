@@ -17,7 +17,10 @@ const snapshot: RuntimeLimitsSnapshot = {
   },
 };
 
-type Props = CoreSpecimenProps & { policy: 'approved' | 'small' | 'unavailable'; sampleMode: boolean };
+type Props = CoreSpecimenProps & {
+  policy: 'approved' | 'small' | 'unavailable';
+  sampleMode: boolean;
+};
 
 function Journey({ preset, density, policy, sampleMode }: Props) {
   const configuration =
@@ -44,7 +47,11 @@ function Journey({ preset, density, policy, sampleMode }: Props) {
         editable: { ...getPresetEditableTheme(preset), density },
       }}
     >
-      <LocalPreparationFlow key={policy + String(sampleMode)} configuration={configuration} sampleMode={sampleMode} />
+      <LocalPreparationFlow
+        key={policy + String(sampleMode)}
+        configuration={configuration}
+        sampleMode={sampleMode}
+      />
     </ThemeScope>
   );
 }

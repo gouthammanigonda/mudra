@@ -141,7 +141,8 @@ export function fieldIssues(draft: LocalDraft): string[] {
     }
     const geometry = geometryForPage(draft.files, field.pageId);
     try {
-      if (!geometry || !containsRect(geometry.bounds, field)) issues.push('A field is outside its PDF page.');
+      if (!geometry || !containsRect(geometry.bounds, field))
+        issues.push('A field is outside its PDF page.');
     } catch {
       issues.push('A field has invalid geometry.');
     }

@@ -88,7 +88,10 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
   }
 
   function exit() {
-    if (engine.busy) { setNotice('Cancel inspection before leaving this step.'); return; }
+    if (engine.busy) {
+      setNotice('Cancel inspection before leaving this step.');
+      return;
+    }
     setReview(false);
     setHistory(startHistory(draft.fields));
     setEntry(true);
@@ -301,12 +304,15 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
       {step === 1 ? (
         <>
           <div className="mudra-local-banner">
-            {sampleMode && <Button label="Add inspected sample PDF" variant="secondary" onClick={addSample} />}
-            {engine.busy && <Button label="Cancel inspection" variant="secondary" onClick={engine.cancel} />}
+            {sampleMode && (
+              <Button label="Add inspected sample PDF" variant="secondary" onClick={addSample} />
+            )}
+            {engine.busy && (
+              <Button label="Cancel inspection" variant="secondary" onClick={engine.cancel} />
+            )}
             {!sampleMode && <p>Use test PDFs only; documents remain in this browser session.</p>}
             <p>
-              Accepted totals: {sum.bytes} bytes · {draft.files.length} files · {sum.pages}{' '}
-              pages
+              Accepted totals: {sum.bytes} bytes · {draft.files.length} files · {sum.pages} pages
             </p>
           </div>
           <UploadContent
@@ -322,7 +328,12 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
             }}
             preview={
               document && selectedGeometry ? (
-                <LocalPdfCanvas document={document} pageNumber={page} zoom={zoom} geometry={selectedGeometry} />
+                <LocalPdfCanvas
+                  document={document}
+                  pageNumber={page}
+                  zoom={zoom}
+                  geometry={selectedGeometry}
+                />
               ) : sampleMode ? (
                 <div className="mudra-local-paper" style={{ width: Math.min(100, zoom) + '%' }}>
                   <strong>{file?.name}</strong>
@@ -333,11 +344,17 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
             busy={engine.busy}
             canContinue={!fileIssue && !engine.busy}
             onFiles={(files) => {
-              void engine.admit(files, draft.files, limits, (accepted) => {
-                setDraft((old) => ({ ...old, files: [...old.files, accepted] }));
-                setSelectedFile(accepted.id);
-                setPage(1);
-              }, setNotice);
+              void engine.admit(
+                files,
+                draft.files,
+                limits,
+                (accepted) => {
+                  setDraft((old) => ({ ...old, files: [...old.files, accepted] }));
+                  setSelectedFile(accepted.id);
+                  setPage(1);
+                },
+                setNotice,
+              );
             }}
             onCancel={engine.cancel}
             onRetry={() => undefined}
