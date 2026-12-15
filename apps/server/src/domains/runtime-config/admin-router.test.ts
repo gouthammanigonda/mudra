@@ -116,6 +116,30 @@ describe('controlled configuration admin transport', () => {
     expect(handle).not.toHaveBeenCalled();
   });
 
+  it('rejects an incomplete body within the transport deadline', async () => {
+    const result = await new Promise<{ status: number | undefined; body: string }>((resolve, reject) => {
+      const req = httpRequest(base + update, {
+        method: 'PATCH',
+        headers: { ...patchHeaders, 'x-mudra-ingress-peer': '192.0.2.1', 'transfer-encoding': 'chunked' },
+      }, (res) => {
+        let body = '';
+        res.setEncoding('utf8');
+        res.on('data', (chunk: string) => { body += chunk; });
+        res.once('end', () => {
+          resolve({ status: res.statusCode, body });
+          req.destroy();
+        });
+        res.once('error', reject);
+      });
+      req.once('error', reject);
+      req.setTimeout(4500, () => req.destroy(new Error('Transport deadline was not enforced')));
+      req.write('{');
+    });
+    expect(result.status).toBe(400);
+    expect(JSON.parse(result.body).error.code).toBe('INVALID_REQUEST');
+    expect(handle).not.toHaveBeenCalled();
+  });
+
   it('rejects duplicate raw credential headers before dispatch', async () => {
     const result = await new Promise<number | undefined>((resolve, reject) => {
       const req = httpRequest(base + history, {
