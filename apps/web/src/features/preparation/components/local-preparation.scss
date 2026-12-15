@@ -42,6 +42,31 @@
     box-sizing: border-box;
     position: absolute;
     min-width: 0;
+    touch-action: none;
+    user-select: none;
+
+    &[data-gesturing] {
+      z-index: 10;
+    }
+
+    .mudra-overlay-handles {
+      display: none;
+    }
+
+    .mudra-gesture-handle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #fff;
+      border: 1px solid #171717;
+      touch-action: none;
+      z-index: 2;
+    }
+
+    .mudra-gesture-nw { top: -5px; left: -5px; cursor: nwse-resize; }
+    .mudra-gesture-ne { top: -5px; right: -5px; cursor: nesw-resize; }
+    .mudra-gesture-sw { bottom: -5px; left: -5px; cursor: nesw-resize; }
+    .mudra-gesture-se { bottom: -5px; right: -5px; cursor: nwse-resize; }
 
     > button.mudra-field-overlay {
       width: 100%;
@@ -49,6 +74,8 @@
       min-height: 0;
       overflow: hidden;
       padding: 2px;
+      cursor: move;
+      touch-action: none;
     }
   }
 

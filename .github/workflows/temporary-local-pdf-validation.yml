@@ -16,13 +16,14 @@ jobs:
         with:
           node-version: '24'
       - run: npm install --global pnpm@10.11.0
+      - run: pnpm install --lockfile-only --strict-peer-dependencies
       - run: pnpm install --frozen-lockfile --strict-peer-dependencies
       - run: pnpm exec prettier --write apps/web
       - name: Exact formatted source handoff
         run: |
           python3 - <<'PY'
           import base64, json, pathlib, subprocess
-          paths = subprocess.check_output(['git','diff','--name-only','--','apps/web'],text=True).splitlines()
+          paths = subprocess.check_output(['git','diff','--name-only','--','apps/web','pnpm-lock.yaml'],text=True).splitlines()
           for path in paths:
               data = pathlib.Path(path).read_bytes()
               encoded = base64.b64encode(data).decode()
@@ -37,7 +38,7 @@ jobs:
           pnpm exec eslint apps/web
           pnpm --filter @mudra/web test
           pnpm --filter @mudra/pdf-geometry test
-      - name: Connected real PDF and synthetic journey tests
+      - name: Connected real PDF, pointer gestures and synthetic journey tests
         run: |
           pnpm --filter @mudra/web build:storybook
           pnpm --filter @mudra/web exec playwright install --with-deps chromium

@@ -8,9 +8,8 @@ function fixturePdf(pages: number, rotated = false) {
       ' /Kids [' +
       Array.from({ length: pages }, (_, i) => String(i + 3) + ' 0 R').join(' ') +
       '] >>',
-    ...Array.from(
-      { length: pages },
-      (_, index) => rotated && index === 1
+    ...Array.from({ length: pages }, (_, index) =>
+      rotated && index === 1
         ? '<< /Type /Page /Parent 2 0 R /MediaBox [-20 -30 280 370] /Rotate 90 >>'
         : '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 400] >>',
     ),
@@ -56,7 +55,9 @@ test('local PDF engine reads real page count, renders canvas and rejects invalid
   await expect(page.getByRole('group', { name: 'synthetic.pdf' })).toBeVisible();
 });
 
-test('real PDF journey preserves native coordinates across zoom and page movement', async ({ page }) => {
+test('real PDF journey preserves native coordinates across zoom and page movement', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/iframe.html?id=screens-connected-preparation--real-pdf');
   await page.getByRole('button', { name: 'New document' }).click();
@@ -92,4 +93,92 @@ test('real PDF journey preserves native coordinates across zoom and page movemen
   await page.getByRole('button', { name: 'Send request', exact: true }).click();
   await page.getByRole('button', { name: 'Confirm preview send' }).click();
   await expect(page.getByRole('heading', { name: 'Request sent — preview' })).toBeVisible();
+});
+
+test('pointer drag and corner resize commit one native rectangle per gesture', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/iframe.html?id=screens-connected-preparation--real-pdf');
+  await page.getByRole('button', { name: 'New document' }).click();
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'gesture-pages.pdf',
+    mimeType: 'application/pdf',
+    buffer: fixturePdf(2, true),
+  });
+  await expect(page.getByRole('group', { name: 'gesture-pages.pdf' })).toContainText('2 pages');
+  await page.getByRole('button', { name: 'Add recipients' }).click();
+  await page.getByRole('button', { name: 'Add recipient' }).click();
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Taylor Example');
+  await page.getByRole('textbox', { name: 'Email', exact: true }).fill('taylor@example.invalid');
+  await page.getByRole('button', { name: 'Prepare PDFs' }).click();
+  await page.getByRole('button', { name: 'Place field' }).click();
+  const field = page.locator('[data-native-rect]');
+  const undo = page.getByRole('button', { name: 'Undo', exact: true });
+  const redo = page.getByRole('button', { name: 'Redo', exact: true });
+  const original = (await field.getAttribute('data-native-rect'))!;
+  await field.scrollIntoViewIfNeeded();
+  async function dragAt(x: number, y: number, dx: number, dy: number) {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y + dy, { steps: 10 });
+    await page.mouse.up();
+  }
+  const initial = (await field.boundingBox())!;
+  await dragAt(initial.x + initial.width / 2, initial.y + initial.height / 2, 30, 20);
+  await expect(field).not.toHaveAttribute('data-native-rect', original);
+  const moved = (await field.getAttribute('data-native-rect'))!;
+  await undo.click();
+  await expect(field).toHaveAttribute('data-native-rect', original);
+  await redo.click();
+  await expect(field).toHaveAttribute('data-native-rect', moved);
+  const handle = field.locator('.mudra-gesture-se');
+  const corner = (await handle.boundingBox())!;
+  await dragAt(corner.x + corner.width / 2, corner.y + corner.height / 2, 15, 15);
+  await expect(field).not.toHaveAttribute('data-native-rect', moved);
+  const resized = (await field.getAttribute('data-native-rect'))!;
+  expect(JSON.parse(resized).width).toBeGreaterThan(JSON.parse(moved).width);
+  expect(JSON.parse(resized).height).toBeGreaterThan(JSON.parse(moved).height);
+  await undo.click();
+  await expect(field).toHaveAttribute('data-native-rect', moved);
+  await redo.click();
+  await expect(field).toHaveAttribute('data-native-rect', resized);
+  const box = (await field.boundingBox())!;
+  await dragAt(box.x + box.width / 2, box.y + box.height / 2, -150, 0);
+  await expect(field).toHaveAttribute('data-native-rect', resized);
+  await expect(page.getByText('The field must remain inside a page.')).toBeVisible();
+  await undo.click();
+  await expect(field).toHaveAttribute('data-native-rect', moved);
+});
+
+test('pointer drag can transfer a field to a rotated page and undo restores source', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/iframe.html?id=screens-connected-preparation--real-pdf');
+  await page.getByRole('button', { name: 'New document' }).click();
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'cross-page.pdf',
+    mimeType: 'application/pdf',
+    buffer: fixturePdf(2, true),
+  });
+  await expect(page.getByRole('group', { name: 'cross-page.pdf' })).toContainText('2 pages');
+  await page.getByRole('button', { name: 'Add recipients' }).click();
+  await page.getByRole('button', { name: 'Add recipient' }).click();
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Taylor Example');
+  await page.getByRole('textbox', { name: 'Email', exact: true }).fill('taylor@example.invalid');
+  await page.getByRole('button', { name: 'Prepare PDFs' }).click();
+  await page.getByRole('button', { name: 'Zoom out' }).click();
+  await page.getByRole('button', { name: 'Zoom out' }).click();
+  await page.getByRole('button', { name: 'Place field' }).click();
+  const pages = page.locator('[data-preparation-page]');
+  const field = page.locator('[data-native-rect]');
+  await expect(pages).toHaveCount(2);
+  const original = (await field.getAttribute('data-native-rect'))!;
+  await field.scrollIntoViewIfNeeded();
+  const box = (await field.boundingBox())!;
+  const destination = (await pages.nth(1).boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(destination.x + destination.width / 2, destination.y + destination.height / 2, { steps: 20 });
+  await page.mouse.up();
+  await expect(pages.nth(1).locator('[data-native-rect]')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(pages.first().locator('[data-native-rect]')).toHaveAttribute('data-native-rect', original);
 });

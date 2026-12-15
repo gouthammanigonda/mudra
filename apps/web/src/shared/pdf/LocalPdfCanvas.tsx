@@ -3,10 +3,17 @@ import type { PDFDocumentProxy } from 'pdfjs-dist';
 import type { PageGeometry } from './pageGeometry';
 import './local-pdf-canvas.scss';
 
-type Props = { document: PDFDocumentProxy; pageNumber: number; zoom: number; geometry?: PageGeometry; overlay?: ReactNode };
+type Props = {
+  document: PDFDocumentProxy;
+  pageNumber: number;
+  zoom: number;
+  geometry?: PageGeometry;
+  overlay?: ReactNode;
+  preparationPageId?: string;
+};
 
 /** Render only mounted, near-visible pages; no links, forms, scripting or annotation UI. */
-export function LocalPdfCanvas({ document, pageNumber, zoom, geometry, overlay }: Props) {
+export function LocalPdfCanvas({ document, pageNumber, zoom, geometry, overlay, preparationPageId }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [near, setNear] = useState(false);
@@ -64,13 +71,33 @@ export function LocalPdfCanvas({ document, pageNumber, zoom, geometry, overlay }
   return (
     <div
       ref={container}
-      className={geometry ? 'mudra-local-pdf-canvas mudra-local-pdf-canvas--geometry' : 'mudra-local-pdf-canvas'}
+      data-preparation-page={preparationPageId}
+      className={
+        geometry
+          ? 'mudra-local-pdf-canvas mudra-local-pdf-canvas--geometry'
+          : 'mudra-local-pdf-canvas'
+      }
       aria-label={'PDF page ' + pageNumber}
-      style={geometry ? { width: Math.min(640, geometry.width) * zoom / 100, aspectRatio: geometry.width / geometry.height } : undefined}
+      style={
+        geometry
+          ? {
+              width: (Math.min(640, geometry.width) * zoom) / 100,
+              aspectRatio: geometry.width / geometry.height,
+            }
+          : undefined
+      }
     >
       {near && <canvas ref={canvas} aria-label={'Rendered PDF page ' + pageNumber} role="img" />}
-      {near && status === 'loading' && <p className="mudra-render-status" role="status">Rendering page…</p>}
-      {near && status === 'error' && <p className="mudra-render-status" role="alert">Page could not be rendered.</p>}
+      {near && status === 'loading' && (
+        <p className="mudra-render-status" role="status">
+          Rendering page…
+        </p>
+      )}
+      {near && status === 'error' && (
+        <p className="mudra-render-status" role="alert">
+          Page could not be rendered.
+        </p>
+      )}
       {overlay}
     </div>
   );

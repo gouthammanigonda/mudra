@@ -50,7 +50,7 @@ export function createConfigurationService(
   database: RuntimeConfigDb,
   allows: LimitsPolicy = (limits) => sameLimits(limits, seedLimits),
 ) {
-  let advisoryReads = 0;
+  const advisoryReads = new Set<Promise<Snapshot>>();
   let historyRunning = false;
 
   function enforcePolicy(limits: Limits) {
@@ -65,11 +65,11 @@ export function createConfigurationService(
   const advisory = createAdvisoryCache(
     () => {
       // Invalidation may overlap one previous refresh. Cap outstanding DB work even on timeout.
-      if (advisoryReads >= 2) throw new Error('Configuration read is busy');
-      advisoryReads++;
+      if (advisoryReads.size >= 2) throw new Error('Configuration read is busy');
       const read = readActive(database, 'advisory');
+      advisoryReads.add(read);
       const release = () => {
-        advisoryReads--;
+        advisoryReads.delete(read);
       };
       void read.then(release, release);
       return boundedRead(read);
@@ -115,6 +115,11 @@ export function createConfigurationService(
   return {
     invalidate: advisory.invalidate,
     readAdvisory: advisory.read,
+    // A response deadline does not cancel an already queued or running MySQL query.
+    // The lifecycle caller stops new reads before waiting for these actual operations.
+    async waitForAdvisoryIdle() {
+      await Promise.allSettled([...advisoryReads]);
+    },
     listHistory,
     writeLocked,
     async readForAdmission(tx: Transaction<Record<string, never>>) {
