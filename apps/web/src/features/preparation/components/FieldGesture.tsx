@@ -249,7 +249,9 @@ export function FieldGesture({
       data-field-id={id}
       data-selected={selected}
       data-native-rect={JSON.stringify(native)}
-      onPointerDownCapture={() => { suppressPointerClick.current = false; }}
+      onPointerDownCapture={() => {
+        suppressPointerClick.current = false;
+      }}
       onClickCapture={(event) => {
         if (suppressPointerClick.current && event.detail !== 0) {
           suppressPointerClick.current = false;

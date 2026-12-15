@@ -39,7 +39,11 @@ export function PreparationHeader({
           }
         }}
       />
-      <Button label={locked ? "Exit local signing" : "Save & exit"} variant="secondary" onClick={onSaveExit} />
+      <Button
+        label={locked ? 'Exit local signing' : 'Save & exit'}
+        variant="secondary"
+        onClick={onSaveExit}
+      />
     </header>
   );
 }

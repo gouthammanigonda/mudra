@@ -14,7 +14,10 @@
     "test:browser": "playwright test"
   },
   "dependencies": {
+    "@fontsource/allura": "5.3.0",
     "@fontsource/archivo-black": "5.3.1",
+    "@fontsource/caveat": "5.3.0",
+    "@fontsource/dancing-script": "5.3.0",
     "@fontsource/inter": "5.3.1",
     "@mudra/design-tokens": "workspace:*",
     "@mudra/pdf-geometry": "workspace:*",
@@ -25,6 +28,7 @@
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-router-dom": "7.18.7",
+    "signature_pad": "5.1.2",
     "zustand": "5.1.0"
   },
   "devDependencies": {
