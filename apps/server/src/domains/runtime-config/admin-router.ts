@@ -1,4 +1,4 @@
-import express, { type Request } from 'express';
+import express, { type Request as ExpressRequest } from 'express';
 import { randomUUID } from 'node:crypto';
 import { resolveIdentityPeer, type IdentityPeerMode } from '../identity/http-router.js';
 
@@ -32,7 +32,7 @@ type BodyResult =
   | { kind: 'oversized' | 'invalid' };
 
 // Bound the actual incoming stream, not only its declared Content-Length.
-function readBody(req: Request): Promise<BodyResult> {
+function readBody(req: ExpressRequest): Promise<BodyResult> {
   return new Promise((resolve) => {
     const bytes = new Uint8Array(maxBytes);
     let used = 0;
@@ -85,7 +85,7 @@ function readBody(req: Request): Promise<BodyResult> {
 // Only for explicit controlled composition. No production route mount is added here.
 export function createRuntimeConfigAdminRouter(
   origin: string,
-  handle: (request: globalThis.Request, ip: string) => Promise<Response>,
+  handle: (request: Request, ip: string) => Promise<Response>,
   peerMode: IdentityPeerMode = 'direct',
 ) {
   const router = express.Router({ caseSensitive: true, strict: true });
@@ -134,7 +134,7 @@ export function createRuntimeConfigAdminRouter(
       target.includes('#') ||
       (isUpdate && target !== rawPath) ||
       req.headers.authorization !== undefined ||
-      (length !== undefined && (!/^\\d+$/.test(length) || transfer !== undefined)) ||
+      (length !== undefined && (!/^\d+$/.test(length) || transfer !== undefined)) ||
       (transfer !== undefined && transfer.toLowerCase() !== 'chunked') ||
       (!isUpdate && (transfer !== undefined || (length !== undefined && length !== '0')))
     ) {
@@ -166,7 +166,7 @@ export function createRuntimeConfigAdminRouter(
       }
       let body: Uint8Array<ArrayBuffer> | undefined;
       if (isUpdate) {
-        if (!/^application\\/json(?:\\s*;\\s*charset\\s*=\\s*utf-8)?$/i.test(req.headers['content-type'] ?? '')) {
+        if (!/^application\/json(?:\s*;\s*charset\s*=\s*utf-8)?$/i.test(req.headers['content-type'] ?? '')) {
           reject(415, 'UNSUPPORTED_MEDIA');
           return;
         }
@@ -183,7 +183,7 @@ export function createRuntimeConfigAdminRouter(
       }
       // Use the configured origin and exact target; never accept a client-supplied upstream host.
       const response = await handle(
-        new globalThis.Request(origin + target, {
+        new Request(origin + target, {
           method: req.method,
           headers,
           ...(body === undefined ? {} : { body }),
