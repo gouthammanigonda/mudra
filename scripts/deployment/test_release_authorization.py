@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
+from authorization_consumption import verify_and_consume_fixture
 from provenance import REPO
 from release_authorization import NAMESPACE, TARGET, verify_authorization, verify_record
 
@@ -118,6 +119,39 @@ class ReleaseAuthorizationTests(unittest.TestCase):
     def test_no_enrollment_fails_closed_before_file_access(self):
         with self.assertRaisesRegex(ValueError, "OWNER_SIGNER_NOT_ENROLLED"):
             verify_authorization(SimpleNamespace(), self.prep)
+
+
+    def consume_signed(self, root, raw, signature, clock):
+        return verify_and_consume_fixture(
+            root, raw, signature, self.manifest, self.digest, self.prep,
+            self.host, self.cost, self.public, clock,
+        )
+
+    def test_signed_consumption_and_replay_under_one_lock(self):
+        raw = json.dumps(self.record).encode()
+        signature = self.sign(raw)
+        with tempfile.TemporaryDirectory(prefix="mudra-deploy-rehearsal-") as root:
+            result = self.consume_signed(Path(root).resolve(), raw, signature, lambda: self.now)
+            self.assertFalse(result["activationAllowed"])
+            with self.assertRaises(FileExistsError):
+                self.consume_signed(Path(root).resolve(), raw, signature, lambda: self.now)
+
+    def test_signature_failure_leaves_no_receipt(self):
+        raw = json.dumps(self.record).encode()
+        with tempfile.TemporaryDirectory(prefix="mudra-deploy-rehearsal-") as root:
+            directory = Path(root).resolve()
+            with self.assertRaisesRegex(ValueError, "OWNER_SIGNATURE_INVALID"):
+                self.consume_signed(directory, raw, self.sign(raw, self.other), lambda: self.now)
+            self.assertEqual(list(directory.glob("consumed-*")), [])
+
+    def test_expiry_during_verification_leaves_no_receipt(self):
+        raw = json.dumps(self.record).encode()
+        times = iter([self.now, datetime(2026, 12, 16, 2, tzinfo=timezone.utc)])
+        with tempfile.TemporaryDirectory(prefix="mudra-deploy-rehearsal-") as root:
+            directory = Path(root).resolve()
+            with self.assertRaisesRegex(ValueError, "authorization expired"):
+                self.consume_signed(directory, raw, self.sign(raw), lambda: next(times))
+            self.assertEqual(list(directory.glob("consumed-*")), [])
 
 
 if __name__ == "__main__":
