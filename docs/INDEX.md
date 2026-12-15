@@ -109,3 +109,6 @@ Owner approved OAUTH-PUB-01 finalization and conditional information-only exposu
 [Information-page content and Google verification file checkpoint](04-planning/PROJECT_STATUS.md#information-content-and-google-file-checkpoint--2026-12-15-ist) — owner-confirmed manual deletion contact; self-service account deletion deferred for future scope review.
 
 [WP-0402 integrated acceptance evidence](04-planning/IDENTITY_TEST_MATRIX.md#wp-0402-release-acceptance-reconciliation) · [REL-AUTH-01 review and hosted AUTH-T20 delta](../deploy/preview/RELEASE.md)
+
+
+[WP-0402 owner approval and verified integration](04-planning/PROJECT_STATUS.md#wp-0402-closure--2026-12-15-ist) — F-01 private scope, F-02 and WP-0402 accepted at `cd2f47b`, merged via PR #57; REL-AUTH-01 separate and pending, WP-0403 configuration entry review next.

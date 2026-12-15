@@ -129,3 +129,8 @@ Shared transport owns request construction, explicit endpoint-specific CSRF proo
 
 ## 24. Resource-conscious implementation and portability — 2026-12-11 IST
 Owner approved frontend resource optimizations and delegated backend resource-optimization decisions to engineering lead within [DOC-027 Micro direction](docs/03-architecture/DEPLOYMENT_STRATEGY.md#micro-resource-portability). Apply MICRO-01–07 within existing work packages; choose measured, configurable approaches that avoid feature rewrites on host upgrades. Record delegated decisions and evidence, not individual owner approvals. Existing scope, canonical design, security, public API/schema review, exact product limits, no paid provisioning and release gates remain binding. No premature WP transition.
+
+
+## WP-0402 acceptance and WP-0403 entry — 2026-12-15 IST
+
+WP-0402 accepted for private identity scope and merged in PR #57. See [current status](docs/04-planning/PROJECT_STATUS.md#wp-0402-closure--2026-12-15-ist). Next WP-0403 entry review: reconcile CFG contracts and isolated prototype before integration. REL-AUTH-01 public authentication remains separately gated. This checkpoint supersedes earlier current-work-package and identity-acceptance statements above only; preserves all security, visual, scope, budget and release requirements.

@@ -2,7 +2,7 @@
 
 > **Canonical visual references (owner direction, 2026-12-01 IST):** [Design system HTML](../../design-reference/design-system.html) · [All 26 screens — revision 02](../../design-reference/index.html). These two Git-tracked HTML files are the sole current visual source of truth. Approved requirements, business rules, permissions and screen/flow specifications still govern behavior; prototypes do not override them. Historical design-tool artifacts and source-archive copies are not alternative authorities.
 
-- Phase: PHASE-004 — Implementation (WP-0401 complete; WP-0402 in progress).
+- Phase: PHASE-004 — Implementation (WP-0401 and WP-0402 complete; WP-0403 entry review next).
 - PHASE-002: Done — G2 explicitly approved, 2026-12-01 IST; exact DOC-012 v0.21, canonical HTML references and tracked deferred validation.
 - PHASE-001: Done — G1 approved by product owner, 2026-12-01 IST (2026-11-30 UTC), all 15 features, 26 requirements, acceptance criteria, release boundaries and explicit deferrals (conversation).
 - PHASE-000: Done — G0 approved by product owner, 2026-11-29 (conversation, message UTC).
@@ -18,9 +18,9 @@
 - WP-0203/0204/0205: Done — G2 design review approved; accepted HTML visual references and recorded limitations.
 - WP-0301: Done — all four architecture direction batches approved, ADR-001–030; conditional feasibility and G3 pending.
 - WP-0302: Done for contract direction — reconciled security baseline 27 application tables and 46 REST operations; verification pending.
-- Current global work package: WP-0402 — RA-01–04, RT-01, GA-01–04, PROFILE-01/02 and LINK-01A–05 integrated and verified in the isolated identity composition; F-01/F-02 open.
-- Next global: Reconcile the integrated private FE/BE candidate and its exact-revision acceptance evidence, then request formal F-01/F-02 review. WP-0402 is the owner stop point.
-- Current independent frontend: UI-001–005 and UI-009 are implemented in draft PR #42, with the React identity routes gated to the acceptance build. Latest evidence and remaining manual/accessibility checks are in the [identity test matrix](IDENTITY_TEST_MATRIX.md#integrated-wp-0402-acceptance).
+- Current global work package: WP-0403 — Document foundation, entry/configuration review next; implementation not started on main.
+- Next global: Reconcile CFG-R01–05/CR-003 and the isolated configuration prototype against accepted main; preserve WP-0403 entry conditions. REL-AUTH-01 public authentication release remains separate and unapproved.
+- Current independent frontend: UI-001–005 and UI-009 accepted and integrated via PR #57; next post-login work follows WP-0403 entry and approved contracts/design. Public release remains gated.
 - Confirmed: Mudra, resume-oriented e-signature product, React, Node.js, MySQL.
 - Owner direction captured: individuals, self-signing and requested signing, account and link access, signer/viewer permissions, document-owner-only management and log visibility (no platform admin), document statuses, default and custom themes; frontend emphasis. Detailed scope and business rules remain open.
 - Module 01: Approved by product owner, 2026-11-30 IST. Better Auth self-hosted with custom React UI, Node.js and MySQL approved; Resend proposed. Account authentication estimated 16–32 focused hours; detailed configuration and invitation authorization design remain open.
@@ -1185,3 +1185,10 @@ owner decision. WP-0402 remains in review and main integration follows approved
 closure. Public collector and application-to-provider delivery evidence are scoped
 in the [REL-AUTH-01 checklist](../../deploy/preview/RELEASE.md#exact-approval-checklist).
 WP-0403 remains gated on WP-0402 closure and its existing entry requirements.
+
+
+### WP-0402 closure — 2026-12-15 IST
+
+Owner explicitly approved F-01 (private identity scope), F-02 (frontend contract and visual/accessibility parity), and WP-0402 closure on 2026-12-15 IST (08:50:52 UTC) at exact review revision `cd2f47bb922d8695568dcbe2b619193b4c4a1890`. [PR #57 approval](https://github.com/gouthammanigonda/mudra/pull/57#issuecomment-7729137767) and [merge into main](https://github.com/gouthammanigonda/mudra/commit/21abc6892660aba1a0cacb95985001110f52be2c) verified. Exact review CI: [foundation](https://github.com/gouthammanigonda/mudra/actions/runs/49496698978), [frontend](https://github.com/gouthammanigonda/mudra/actions/runs/49496699003), [private image](https://github.com/gouthammanigonda/mudra/actions/runs/49496699048), [preview rehearsal](https://github.com/gouthammanigonda/mudra/actions/runs/49496698982) all passed. Owner-operated private AUTH-T20, controlled rotation and credential readback retained; public log reopen regression passed in isolation. Prior six-screen visual disposition and VoiceOver remain owner-reported at recorded scope. Historical private log gap unrecoverable; no independent SSH, timer-scheduling or full workload proof.
+
+REL-AUTH-01 remains proposed and unapproved. Before public application activation, resolve downstream collector/retention, effective staged proxy and artifact parity, missing hosted Resend application delivery delta, spam placement, manual deletion/retention and COST-01 free-usage disposition, staged rollback and release-path checks. Public listener remains information-only based on last evidence. No credential cleanup, paid provisioning, F-03 waiver, security exception or further feature scope approved. Conditional G3 remains unchanged. WP-0403 configuration foundation is next; reconcile approved CFG-R01–05/CR-003 review and isolated prototype PRs #47–48 against current main before integration, then implement under existing entry requirements. No document feature implementation or entry acceptance claimed.
