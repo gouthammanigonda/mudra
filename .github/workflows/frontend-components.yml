@@ -1,7 +1,7 @@
 name: Frontend component acceptance
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
     paths:
       - 'apps/web/**'
       - 'packages/design-tokens/**'
