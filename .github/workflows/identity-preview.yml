@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'deploy/preview/**'
+      - 'scripts/deployment/**'
       - 'deploy/staging/Dockerfile'
       - '.github/workflows/identity-preview.yml'
       - '.dockerignore'
@@ -101,8 +102,8 @@ jobs:
       - run: pnpm --filter @mudra/web exec playwright install --with-deps chromium
       - name: Exercise real preview API and browser behind Nginx with disposable TLS MySQL
         run: bash deploy/preview/verify-runtime-rehearsal.sh
-      - name: Package verified preview image for private transfer
-        if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'deploy/identity-preview') || (github.event_name == 'workflow_dispatch' && github.repository == 'gouthammanigonda/mudra' && github.ref == 'refs/heads/main' && matrix.arch == 'arm64')
+      - name: Package preview image for readback or eligible private transfer
+        if: matrix.arch == 'arm64' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'deploy/identity-preview')
         env:
           PREVIEW_HEAD: ${{ github.event_name == 'workflow_dispatch' && github.sha || github.event.pull_request.head.sha }}
         run: |
@@ -115,6 +116,9 @@ jobs:
           printf '%s\n' "$PREVIEW_HEAD" > preview-transfer/pr-head.txt
           docker save "$image" | gzip -1 > preview-transfer/mudra-preview.tar.gz
           (cd preview-transfer && sha256sum mudra-preview.tar.gz image-id.txt base-image.txt source-commit.txt pr-head.txt > SHA256SUMS)
+      - name: Read back exact ARM64 archive and frontend files
+        if: matrix.arch == 'arm64'
+        run: bash scripts/deployment/rehearse-component-readback.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'deploy/identity-preview') || (github.event_name == 'workflow_dispatch' && github.repository == 'gouthammanigonda/mudra' && github.ref == 'refs/heads/main' && matrix.arch == 'arm64')
         with:
