@@ -1,0 +1,44 @@
+name: Draft config owner lifecycle preflight
+on:
+  push:
+    branches: [backend/wp0403-config-owner-lifecycle]
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@10.11.0
+      - run: pnpm install --frozen-lockfile
+      - name: Format explicitly changed paths
+        run: |
+          pnpm exec prettier --write apps/server/src/app/configured-server.ts apps/server/src/app/createApp.ts apps/server/src/app/runtime-config-prototype.ts apps/server/src/app/config.test.ts apps/server/src/domains/runtime-config/configuration-service.ts apps/server/src/domains/runtime-config/configuration-service-lifecycle.test.ts apps/server/tests/integration/runtime-configuration.smoke.ts
+          echo SERVER_FORMAT_BEGIN
+          cat apps/server/src/app/configured-server.ts
+          echo SERVER_FORMAT_END
+          echo APP_FORMAT_BEGIN
+          cat apps/server/src/app/createApp.ts
+          echo APP_FORMAT_END
+          echo COMPOSITION_FORMAT_BEGIN
+          cat apps/server/src/app/runtime-config-prototype.ts
+          echo COMPOSITION_FORMAT_END
+          echo CONFIG_TEST_FORMAT_BEGIN
+          cat apps/server/src/app/config.test.ts
+          echo CONFIG_TEST_FORMAT_END
+          echo SERVICE_FORMAT_BEGIN
+          cat apps/server/src/domains/runtime-config/configuration-service.ts
+          echo SERVICE_FORMAT_END
+          echo HISTORY_TEST_FORMAT_BEGIN
+          cat apps/server/src/domains/runtime-config/configuration-service-lifecycle.test.ts
+          echo HISTORY_TEST_FORMAT_END
+          echo SMOKE_FORMAT_BEGIN
+          cat apps/server/tests/integration/runtime-configuration.smoke.ts
+          echo SMOKE_FORMAT_END
+      - run: pnpm preflight:full
