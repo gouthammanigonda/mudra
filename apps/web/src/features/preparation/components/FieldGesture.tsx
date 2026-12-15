@@ -10,6 +10,7 @@ type Props = {
   selected: boolean;
   children: ReactNode;
   onSelect: () => void;
+  onToggle?: () => void;
   onCommit: (pageId: string, view: Rect) => void;
   onReject: () => void;
 };
@@ -23,6 +24,7 @@ export function FieldGesture({
   selected,
   children,
   onSelect,
+  onToggle,
   onCommit,
   onReject,
 }: Props) {
@@ -177,6 +179,13 @@ export function FieldGesture({
       className="mudra-local-field"
       data-field-id={id}
       data-native-rect={JSON.stringify(native)}
+      onClickCapture={(event) => {
+        if (onToggle && (event.shiftKey || event.ctrlKey || event.metaKey)) {
+          event.preventDefault();
+          event.stopPropagation();
+          onToggle();
+        }
+      }}
       style={{
         left: view.x + '%',
         top: view.y + '%',

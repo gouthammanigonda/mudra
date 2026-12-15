@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import type { Rect } from '@mudra/pdf-geometry';
 import { LocalPdfCanvas } from '../../../shared/pdf/LocalPdfCanvas';
@@ -11,8 +11,9 @@ import {
   type FieldType,
   type RecipientSlot,
 } from '../../../shared/pdf/PdfPatterns';
-import { Button, Select, Typography } from '../../../shared/ui';
+import { Button, Checkbox, Select, Typography } from '../../../shared/ui';
 import { geometryForPage, pageIds, type LocalDraft, type LocalField } from '../model/localDraft';
+import { duplicateFieldBatch, moveFieldBatch } from '../model/fieldBatch';
 import { FieldGesture } from './FieldGesture';
 import './local-preparation.scss';
 
@@ -38,13 +39,16 @@ export function LocalFieldEditor({
   const [page, setPage] = useState(pages[0] ?? '');
   const [recipient, setRecipient] = useState(signers[0]?.id ?? '');
   const [type, setType] = useState<FieldType>('Signature');
-  const [selected, setSelected] = useState('');
+  const [selection, setSelection] = useState<string[]>([]);
   const [zoom, setZoom] = useState(100);
   const [paletteOpen, setPaletteOpen] = useState(true);
   const [inspectorOpen, setInspectorOpen] = useState(true);
   const [geometryError, setGeometryError] = useState('');
-  const [clipboard, setClipboard] = useState<LocalField | null>(null);
-  const active = draft.fields.find((field) => field.id === selected);
+  const [clipboard, setClipboard] = useState<LocalField[]>([]);
+  const chosen = draft.fields.filter((field) => selection.includes(field.id));
+  const active = chosen.length === 1 ? chosen[0] : undefined;
+  function selectOne(id: string) { setSelection([id]); }
+  function toggle(id: string) { setSelection((old) => old.includes(id) ? old.filter((item) => item !== id) : [...old, id]); }
 
   function update(patch: Partial<LocalField>) {
     if (!active) return;
@@ -70,16 +74,31 @@ export function LocalFieldEditor({
   }
 
   function shiftView(dx = 0, dy = 0, dw = 0, dh = 0) {
-    if (!active) return;
-    const geometry = geometryForPage(draft.files, active.pageId);
-    if (!geometry) return;
-    const rect = toViewPercent(active, geometry);
-    updateView({
-      x: rect.x + dx,
-      y: rect.y + dy,
-      width: rect.width + dw,
-      height: rect.height + dh,
-    });
+    if (!chosen.length) return;
+    const moved = moveFieldBatch(chosen, draft.files, { dx, dy, dw, dh });
+    if (!moved) {
+      setGeometryError('All selected fields must remain inside their pages.');
+      return;
+    }
+    const changes = new Map(moved.map((field) => [field.id, field]));
+    onFields(draft.fields.map((field) => changes.get(field.id) ?? field));
+    setGeometryError('');
+  }
+
+  function copy() {
+    if (chosen.length) setClipboard(chosen.map((field) => ({ ...field })));
+  }
+
+  function duplicate(fields: LocalField[], targetPage?: string) {
+    if (!fields.length || fields.some((field) => !signers.some((row) => row.id === field.recipientId))) return;
+    const copies = duplicateFieldBatch(fields, draft.files, () => crypto.randomUUID(), targetPage);
+    if (!copies) {
+      setGeometryError('All copied fields must fit inside their pages.');
+      return;
+    }
+    onFields([...draft.fields, ...copies]);
+    setSelection(copies.map((field) => field.id));
+    setGeometryError('');
   }
 
   function add(field?: LocalField) {
@@ -108,18 +127,49 @@ export function LocalFieldEditor({
       id: crypto.randomUUID(),
     };
     onFields([...draft.fields, next]);
-    setSelected(next.id);
+    selectOne(next.id);
     setGeometryError('');
   }
 
   function remove() {
-    if (!active) return;
-    onFields(draft.fields.filter((field) => field.id !== active.id));
-    setSelected('');
+    if (!chosen.length) return;
+    onFields(draft.fields.filter((field) => !selection.includes(field.id)));
+    setSelection([]);
+    setGeometryError('');
+  }
+
+  function shortcuts(event: KeyboardEvent<HTMLDivElement>) {
+    const target = event.target;
+    if (!(target instanceof HTMLElement) ||
+        target.closest('input, textarea, select, [contenteditable], [role="textbox"]')) return;
+    if (event.defaultPrevented || event.nativeEvent.isComposing || event.altKey) return;
+    if (event.currentTarget.querySelector('[data-gesturing]')) return;
+    const command = event.ctrlKey || event.metaKey;
+    const key = event.key.toLowerCase();
+    if (command) {
+      if (key === 'a') { event.preventDefault(); setSelection(draft.fields.map((field) => field.id)); }
+      else if (key === 'c' && chosen.length) { event.preventDefault(); copy(); }
+      else if (key === 'v' && clipboard.length) { event.preventDefault(); duplicate(clipboard); }
+      else if (key === 'd' && chosen.length) { event.preventDefault(); duplicate(chosen); }
+      else if (key === 'z') { event.preventDefault(); if (event.shiftKey ? canRedo : canUndo) (event.shiftKey ? onRedo : onUndo)(); }
+      else if (key === 'y') { event.preventDefault(); if (canRedo) onRedo(); }
+      return;
+    }
+    if (key === 'escape') { setSelection([]); return; }
+    if (!chosen.length) return;
+    if (key === 'delete' || key === 'backspace') { event.preventDefault(); remove(); return; }
+    const amount = event.shiftKey ? 5 : 1;
+    if (key === 'arrowleft' || key === 'arrowright' || key === 'arrowup' || key === 'arrowdown') {
+      event.preventDefault();
+      if (key === 'arrowleft') shiftView(-amount);
+      if (key === 'arrowright') shiftView(amount);
+      if (key === 'arrowup') shiftView(0, -amount);
+      if (key === 'arrowdown') shiftView(0, amount);
+    }
   }
 
   return (
-    <div className="mudra-local-editor">
+    <div className="mudra-local-editor" role="region" aria-label="PDF field editor" tabIndex={0} onKeyDown={shortcuts}>
       <Typography as="h2" role="section-title">
         Prepare your documents
       </Typography>
@@ -129,31 +179,12 @@ export function LocalFieldEditor({
       </p>
       {geometryError && <p role="alert">{geometryError}</p>}
       <div className="mudra-local-tools" role="group" aria-label="Field editing">
-        <Button
-          label="Copy"
-          variant="secondary"
-          disabled={!active}
-          onClick={() => {
-            if (active) setClipboard(active);
-          }}
-        />
-        <Button
-          label="Paste"
-          variant="secondary"
-          disabled={!clipboard}
-          onClick={() => {
-            if (clipboard) add(clipboard);
-          }}
-        />
-        <Button
-          label="Duplicate"
-          variant="secondary"
-          disabled={!active}
-          onClick={() => {
-            if (active) add(active);
-          }}
-        />
-        <Button label="Delete" variant="secondary" disabled={!active} onClick={remove} />
+        <span role="status">{chosen.length} fields selected</span>
+        <Button label="Copy" variant="secondary" disabled={!chosen.length} onClick={copy} />
+        <Button label="Paste" variant="secondary" disabled={!clipboard.length} onClick={() => duplicate(clipboard)} />
+        <Button label="Duplicate" variant="secondary" disabled={!chosen.length} onClick={() => duplicate(chosen)} />
+        <Button label="Delete" variant="secondary" disabled={!chosen.length} onClick={remove} />
+        <Button label="Clear selection" variant="tertiary" disabled={!chosen.length} onClick={() => setSelection([])} />
       </div>
       <PdfWorkspaceFrame
         paletteOpen={paletteOpen}
@@ -182,6 +213,10 @@ export function LocalFieldEditor({
             />
             <FieldPalette selected={type} onSelect={setType} />
             <Button label="Place field" onClick={() => add()} />
+            <Typography as="h3" role="card-title">Select fields</Typography>
+            {draft.fields.map((field, index) => (
+              <Checkbox key={field.id} label={'Field ' + (index + 1) + ' · ' + field.type + ' · Page ' + (pages.indexOf(field.pageId) + 1)} checked={selection.includes(field.id)} onCheckedChange={() => toggle(field.id)} />
+            ))}
           </>
         }
         pages={
@@ -205,8 +240,9 @@ export function LocalFieldEditor({
                       pageId={id}
                       native={{ x: field.x, y: field.y, width: field.width, height: field.height }}
                       view={view}
-                      selected={field.id === selected}
-                      onSelect={() => setSelected(field.id)}
+                      selected={active?.id === field.id}
+                      onToggle={() => toggle(field.id)}
+                      onSelect={() => selectOne(field.id)}
                       onReject={() => setGeometryError('The field must remain inside a page.')}
                       onCommit={(targetId, nextView) => {
                         const target = geometryForPage(draft.files, targetId);
@@ -228,7 +264,7 @@ export function LocalFieldEditor({
                             row.id === field.id ? { ...row, ...native, pageId: targetId } : row,
                           ),
                         );
-                        setSelected(field.id);
+                        selectOne(field.id);
                         setGeometryError('');
                       }}
                     >
@@ -238,8 +274,8 @@ export function LocalFieldEditor({
                           ? { recipient: { slot: slot as RecipientSlot, label: signer.name } }
                           : {})}
                         required={field.required}
-                        selected={field.id === selected}
-                        onSelect={() => setSelected(field.id)}
+                        selected={selection.includes(field.id)}
+                        onSelect={() => selectOne(field.id)}
                       />
                     </FieldGesture>
                   );
@@ -284,7 +320,7 @@ export function LocalFieldEditor({
                   },
                 ]}
                 onChange={update}
-                onDuplicate={() => add(active)}
+                onDuplicate={() => duplicate([active])}
                 onDelete={remove}
               />
               <Select
@@ -308,6 +344,17 @@ export function LocalFieldEditor({
                 />
               </div>
             </>
+          ) : chosen.length > 1 ? (
+            <div className="mudra-local-tools" role="group" aria-label="Batch position and size">
+              <Button label="Move left" variant="secondary" onClick={() => shiftView(-2)} />
+              <Button label="Move right" variant="secondary" onClick={() => shiftView(2)} />
+              <Button label="Move up" variant="secondary" onClick={() => shiftView(0, -2)} />
+              <Button label="Move down" variant="secondary" onClick={() => shiftView(0, 2)} />
+              <Button label="Wider" variant="secondary" onClick={() => shiftView(0, 0, 2)} />
+              <Button label="Narrower" variant="secondary" onClick={() => shiftView(0, 0, -2)} />
+              <Button label="Taller" variant="secondary" onClick={() => shiftView(0, 0, 0, 2)} />
+              <Button label="Shorter" variant="secondary" onClick={() => shiftView(0, 0, 0, -2)} />
+            </div>
           ) : (
             <p>Select a field to change its properties.</p>
           )

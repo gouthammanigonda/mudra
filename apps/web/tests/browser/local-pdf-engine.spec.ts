@@ -191,3 +191,53 @@ test('pointer drag can transfer a field to a rotated page and undo restores sour
     original,
   );
 });
+
+test('multi-selection shortcuts batch changes and preserve form input behavior', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/iframe.html?id=screens-connected-preparation--real-pdf');
+  await page.getByRole('button', { name: 'New document' }).click();
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'keyboard.pdf', mimeType: 'application/pdf', buffer: fixturePdf(2, true),
+  });
+  await expect(page.getByRole('group', { name: 'keyboard.pdf' })).toContainText('2 pages');
+  await page.getByRole('button', { name: 'Add recipients' }).click();
+  await page.getByRole('button', { name: 'Add recipient' }).click();
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Taylor Example');
+  await page.getByRole('textbox', { name: 'Email', exact: true }).fill('taylor@example.invalid');
+  await page.getByRole('button', { name: 'Prepare PDFs' }).click();
+  await page.getByRole('button', { name: 'Place field' }).click();
+  await page.getByRole('combobox', { name: 'Placement page' }).selectOption({ label: 'Page 2' });
+  await page.getByRole('button', { name: 'Place field' }).click();
+  const editor = page.getByRole('region', { name: 'PDF field editor' });
+  const fields = editor.locator('[data-native-rect]');
+  const snapshot = () => fields.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-native-rect')));
+  const before = await snapshot();
+  await editor.getByRole('checkbox', { name: 'Field 1 · Signature · Page 1' }).check();
+  await expect(editor.getByText('2 fields selected', { exact: true })).toBeVisible();
+  await editor.focus();
+  await page.keyboard.press('ArrowRight');
+  const moved = await snapshot();
+  expect(moved).not.toEqual(before);
+  await page.keyboard.press('Control+z');
+  expect(await snapshot()).toEqual(before);
+  await page.keyboard.press('Control+Shift+z');
+  expect(await snapshot()).toEqual(moved);
+  await page.keyboard.press('Control+c');
+  await page.keyboard.press('Control+v');
+  await expect(fields).toHaveCount(4);
+  expect(new Set(await fields.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-field-id')))).size).toBe(4);
+  await page.keyboard.press('Delete');
+  await expect(fields).toHaveCount(2);
+  await page.keyboard.press('Control+z');
+  await expect(fields).toHaveCount(4);
+  await page.keyboard.press('Control+z');
+  await expect(fields).toHaveCount(2);
+  await page.keyboard.press('Escape');
+  await editor.getByRole('checkbox', { name: 'Field 1 · Signature · Page 1' }).check();
+  const label = editor.getByRole('textbox', { name: 'Label', exact: true });
+  await label.fill('Editable label');
+  await label.press('Control+a');
+  await label.press('Backspace');
+  await expect(label).toHaveValue('');
+  await expect(fields).toHaveCount(2);
+});
