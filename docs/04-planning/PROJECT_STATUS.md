@@ -1298,3 +1298,7 @@ PR #64 is integrated; PR #71 established permanent branch governance and owner-e
 ### DEP-AUTO durable activation candidate — 2026-12-15 IST
 
 PR #80 merged at `df7acae6ada9d7627867d18caaed91db1b76a272` after its two applicable CI workflows passed. PR #81 is the protected synchronization path. New isolated candidate persists activation intent before switching, tests real subprocess interruption, retains recovery evidence on failed prior readiness and rejects unknown active state. No actual systemd handoff, Oracle transfer, deployment command or production change. See [deployment strategy](../03-architecture/DEPLOYMENT_STRATEGY.md#durable-combined-activation-model--2026-12-15-ist).
+
+### DEP-AUTO systemd lifecycle rehearsal candidate — 2026-12-15 IST
+
+Durable recovery PR #82 passed engineering and authentication rehearsal CI and merged at `fb772fc7a05bda1d7a1d69081e187ecd929131a6`. Added a disposable CI-only real systemd process restart/failed startup/interrupted orchestration and recovery check. Actual production service adapter, compatible host readback and combined deploy command remain pending. See [deployment strategy](../03-architecture/DEPLOYMENT_STRATEGY.md#disposable-systemd-restart-and-recovery-candidate--2026-12-15-ist). No host mutation or public rollout.
