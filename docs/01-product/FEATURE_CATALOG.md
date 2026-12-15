@@ -495,3 +495,7 @@ All five modules' selected requirements, including the Module 02 AI amendment an
   }
 ]
 -->
+
+## Account deletion — approved scope direction (DEL v0.1)
+
+Owner approved the account-deletion and account-bound recipient authorization direction in conversation, 2026-12-16 IST (2026-12-15 19:25:13 UTC). This approves product direction, not an exact technical contract revision, implementation acceptance or deployment. FEAT-001/002: permanent self-service account deletion with fresh identity proof and a minimal Profile confirmation; no document-status blockers, recovery period, ownership transfer, separate signing site or historical dashboard reassociation. Existing sent documents, recipient obligations and submitted signatures remain under their original lifecycle and retention. This supersedes earlier scope deferral for future implementation; the live manual support route remains until a separately approved release.

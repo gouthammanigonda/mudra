@@ -299,3 +299,7 @@ Owner approval — 2026-12-10 IST (2026-12-09 20:10:14 UTC). The product owner e
 
 ## Planned runtime configuration APIs — CFG-03/04 (2026-12-11 IST)
 Owner-approved direction only: [CFG-01–10](DEPLOYMENT_STRATEGY.md#runtime-product-limits). Candidate GET limits, restricted PATCH limits and restricted GET history. Superseded by approved DOC-029 v0.1 above; existing 46-operation domain and identity inventories unchanged. Configuration supplement is separately versioned and not mounted.
+
+## DEL v0.1 — proposed API delta (not mounted)
+
+Owner approved the account-deletion and account-bound recipient authorization direction in conversation, 2026-12-16 IST (2026-12-15 19:25:13 UTC). This approves product direction, not an exact technical contract revision, implementation acceptance or deployment. Candidate: authenticated same-origin POST reauthentication initiation and DELETE /api/v1/me for deletion of the session's own account, with session-bound CSRF, strict bounded inputs, safe errors, rate limits and recent purpose-bound single-use proof. Google continuation must bind the original session/account and expected provider identity; callback cannot create/link/switch accounts as a side effect. No deletion on GET; no caller-selected user ID. Define exact success/pending/uncertain outcomes, retries and public allowlist/log labels before implementation. Document APIs must check stored account association, not email equality alone. OpenAPI operation inventory and deployed route allowlist remain unchanged pending exact contract approval.
