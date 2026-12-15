@@ -1,7 +1,10 @@
 import type { RuntimeConfigDb } from '../infrastructure/database/runtime-config-repository.js';
 import { createIdentityComposition } from '../domains/identity/identity-composition.js';
 import { createApp } from './createApp.js';
-import { createReadLifecycle, createRuntimeConfigReadComposition } from './runtime-config-prototype.js';
+import {
+  createReadLifecycle,
+  createRuntimeConfigReadComposition,
+} from './runtime-config-prototype.js';
 
 type Options = Parameters<typeof createIdentityComposition>[0] & {
   db: RuntimeConfigDb;
