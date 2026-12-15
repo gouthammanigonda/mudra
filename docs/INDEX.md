@@ -139,3 +139,7 @@ See [deployment strategy](03-architecture/DEPLOYMENT_STRATEGY.md#permanent-devel
 ### Approved UPLOAD-SCHEMA v0.2 — 2026-12-16 IST
 
 Owner explicitly approved UPLOAD-SCHEMA v0.2 UP-S01–06 at `4661a1ae401b31749b1e540fac18fc1d543fd98e` on 2026-12-16 IST (2026-12-15 20:06:46 UTC, conversation). Retain approved DEL v0.2; nullable live owner only for activated retained documents, non-null reservation owner, immutable pinned policy, five-table initial slice, explicit RESTRICT and coordinated migration order. No public activation or deletion release waiver. The approved amendment is in DOC-017. [Approved DOC-017 reconciliation](03-architecture/database/PHYSICAL_SCHEMA.md#wp-0403-upload-persistence-reconciliation--upload-schema-v02-approved-2026-12-16-ist). Implementation and verification remain staged; no new graph node or requirement ID introduced by this amendment.
+
+### Proposed DOC-029 v0.2 retention configuration
+
+[RET-01–06 exact contract proposal](03-architecture/RUNTIME_CONFIGURATION.md#retention-configuration-amendment--doc-029-v02-proposed-scope-approved) — owner-approved scope, unchanged durations, prospective pinning; technical revision pending approval. DOC-029 v0.1 remains the approved executable configuration baseline. See [status](04-planning/PROJECT_STATUS.md#wp-0403-retention-configuration-amendment--2026-12-16-ist).
