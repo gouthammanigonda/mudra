@@ -36,7 +36,11 @@ export function createApp(
   if (identityRouter) app.use(['/api/auth', '/api/v1/me'], identityRouter);
   // Controlled injection only. No existing startup entry point mounts configuration routes.
   if (runtimeConfigReadRouter) app.use('/api/v1/config/limits', runtimeConfigReadRouter);
-  if (runtimeConfigAdminRouter) app.use(['/api/v1/admin/config/limits', '/api/v1/admin/config/history'], runtimeConfigAdminRouter);
+  if (runtimeConfigAdminRouter)
+    app.use(
+      ['/api/v1/admin/config/limits', '/api/v1/admin/config/history'],
+      runtimeConfigAdminRouter,
+    );
   app.use((_req, res) => {
     res.status(404).json({
       error: {
