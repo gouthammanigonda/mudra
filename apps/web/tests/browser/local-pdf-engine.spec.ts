@@ -1006,3 +1006,43 @@ test('bulk application confirms empty same-kind targets and preserves existing m
   await expect(review.getByText('Required field is incomplete')).toHaveCount(1);
   await expect(review.getByRole('button', { name: 'Finish signing' })).toBeDisabled();
 });
+
+test('self-only review completes explicitly without real signing submission', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/iframe.html?id=screens-connected-preparation--real-pdf');
+  await page.getByRole('button', { name: 'New document' }).click();
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'local-review.pdf', mimeType: 'application/pdf', buffer: fixturePdf(2),
+  });
+  await expect(page.getByRole('group', { name: 'local-review.pdf' })).toContainText('2 pages');
+  await page.getByRole('button', { name: 'Add recipients' }).click();
+  await page.getByRole('checkbox', { name: 'I am the signer' }).check();
+  await page.getByRole('button', { name: 'Prepare PDFs' }).click();
+  await page.getByRole('button', { name: 'Place field' }).click();
+  await page.getByRole('button', { name: 'Review configuration' }).click();
+  const configuration = page.getByRole('dialog', { name: 'Review configuration' });
+  await configuration.getByRole('textbox', { name: 'Document title' }).fill('Local review example');
+  await configuration.getByRole('button', { name: 'Continue to Sign' }).click();
+  const signing = page.getByRole('region', { name: 'Local signing workspace' });
+  await signing.getByRole('button', { name: 'Review signing', exact: true }).click();
+  const review = page.getByRole('dialog', { name: 'Review signing' });
+  await expect(review.getByRole('button', { name: 'Complete local review' })).toBeDisabled();
+  await expect(review.getByRole('button', { name: 'Finish signing' })).toBeDisabled();
+  await review.getByRole('button', { name: 'Edit Signature' }).click();
+  await signing.getByRole('button', { name: 'Create signature', exact: true }).click();
+  const mark = page.getByRole('dialog', { name: 'Create signature' });
+  await mark.getByRole('textbox', { name: 'Mark text' }).fill('Review example');
+  await mark.getByRole('button', { name: 'Apply to this field' }).click();
+  await expect(signing.getByText('1 of 1 completed')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Local signing review complete' })).toHaveCount(0);
+  await signing.getByRole('button', { name: 'Review signing', exact: true }).click();
+  await expect(review.getByText('Local field checks passed')).toBeVisible();
+  await expect(review.getByRole('button', { name: 'Finish signing' })).toBeDisabled();
+  await review.getByRole('button', { name: 'Complete local review' }).click();
+  await expect(page.getByRole('heading', { name: 'Local signing review complete' })).toBeVisible();
+  await expect(page.getByText('Local values passed validation. No signature was submitted and no final PDF was created.')).toBeVisible();
+  await page.getByRole('button', { name: 'Back to documents' }).click();
+  await expect(page.getByRole('button', { name: 'Resume signing' })).toBeDisabled();
+  await page.getByRole('button', { name: 'New document' }).click();
+  await expect(page.getByRole('group', { name: 'local-review.pdf' })).toHaveCount(0);
+});

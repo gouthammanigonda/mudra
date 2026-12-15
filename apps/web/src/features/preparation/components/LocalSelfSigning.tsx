@@ -23,6 +23,8 @@ import { geometryForPage, pageIds, type LocalDraft } from '../model/localDraft';
 import {
   entryState,
   entryValue,
+  assessSigningReview,
+  signingEntryIssue,
   emptyMatchingMarkIds,
   applyConfirmedMark,
   signingEntries,
@@ -33,11 +35,12 @@ type Props = {
   draft: LocalDraft;
   values: LocalSigningValues;
   onValues: (values: LocalSigningValues) => void;
+  onCompleteLocalReview: () => boolean;
   documentForFile: (id: string) => PDFDocumentProxy | undefined;
 };
 
 /** UI-017 local signing context. Never mutates configuration, activates a request or submits. */
-export function LocalSelfSigning({ draft, values, onValues, documentForFile }: Props) {
+export function LocalSelfSigning({ draft, values, onValues, onCompleteLocalReview, documentForFile }: Props) {
   const recipient = draft.recipients[0];
   const pages = pageIds(draft.files);
   const entries = signingEntries(draft, recipient?.id ?? '');
@@ -48,6 +51,8 @@ export function LocalSelfSigning({ draft, values, onValues, documentForFile }: P
   const [page, setPage] = useState(Math.max(1, pages.indexOf(initial?.field.pageId ?? '') + 1));
   const [zoom, setZoom] = useState(100);
   const [review, setReview] = useState(false);
+  const [reviewError, setReviewError] = useState('');
+  const assessment = assessSigningReview(draft, recipient?.id ?? '', values);
   const [markOpen, setMarkOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const active = entries.find((entry) => entry.field.id === current);
@@ -317,17 +322,11 @@ export function LocalSelfSigning({ draft, values, onValues, documentForFile }: P
         <SigningReview
           mode="sign"
           items={entries.map((entry) => {
-            const state = entryState(entry, values);
             const raw = entryValue(entry, values);
             const displayed = entry.options.length
               ? (entry.options.find((option) => option.id === raw)?.label ?? '')
               : visibleValue(entry.field.id);
-            const issue =
-              state === 'invalid'
-                ? 'Invalid value'
-                : entry.required && state !== 'complete'
-                  ? 'Required field is incomplete'
-                  : '';
+            const issue = signingEntryIssue(entry, values);
             return {
               id: entry.field.id,
               label: entry.label,
@@ -343,10 +342,25 @@ export function LocalSelfSigning({ draft, values, onValues, documentForFile }: P
           onBack={() => setReview(false)}
           onFinish={() => undefined}
         />
-        <p>
-          Finishing is unavailable until all mark methods and final local validation are integrated.
-          Nothing is submitted in this preview.
-        </p>
+        <Notice
+          title={assessment.ready ? 'Local field checks passed' : 'Local review incomplete'}
+          tone={assessment.ready ? 'success' : 'warning'}
+          message={assessment.ready
+            ? 'You may complete this local review. Real submission remains unavailable.'
+            : 'Complete required fields and correct invalid values before completing the local review.'}
+        />
+        {!assessment.scopeValid && <p role="alert">The local signing context is invalid.</p>}
+        {reviewError && <p role="alert">{reviewError}</p>}
+        <Button
+          label="Complete local review"
+          disabled={!assessment.ready}
+          onClick={() => {
+            if (!assessment.ready || !onCompleteLocalReview()) {
+              setReviewError('Local validation failed. Review the current configuration and values.');
+            }
+          }}
+        />
+        <p>Nothing is submitted in this preview. Finish signing requires the server.</p>
       </Dialog>
     </section>
   );

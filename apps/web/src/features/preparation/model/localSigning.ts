@@ -151,3 +151,38 @@ export function applyConfirmedMark(
       eligible.some((id, index) => id !== confirmedIds[index])) return null;
   return { ...values, ...Object.fromEntries(eligible.map((id) => [id, encoded])) };
 }
+
+export function signingEntryIssue(entry: SigningEntry, values: LocalSigningValues): string {
+  const state = entryState(entry, values);
+  return state === 'invalid'
+    ? 'Invalid value'
+    : entry.required && state !== 'complete'
+      ? 'Required field is incomplete'
+      : '';
+}
+
+/** Local validation only: it cannot attest to server access, revision, submission or finalization. */
+export function assessSigningReview(
+  draft: LocalDraft,
+  recipientId: string,
+  values: LocalSigningValues,
+) {
+  const entries = signingEntries(draft, recipientId);
+  const issues = entries.flatMap((entry) => {
+    const message = signingEntryIssue(entry, values);
+    return message ? [{ id: entry.field.id, message }] : [];
+  });
+  const ownIds = new Set(orderedSigningFields(draft, recipientId).map((field) => field.id));
+  const eligible = draft.recipients.some((row) => row.id === recipientId && row.role === 'signer');
+  const hasRequiredMark = entries.some((entry) => entry.required &&
+    (entry.field.type === 'Signature' || entry.field.type === 'Initials'));
+  const required = entries.filter((entry) => entry.required);
+  const scopeValid = eligible && hasRequiredMark && Object.keys(values).every((id) => ownIds.has(id));
+  return {
+    issues,
+    requiredCount: required.length,
+    completedCount: required.filter((entry) => entryState(entry, values) === 'complete').length,
+    scopeValid,
+    ready: scopeValid && issues.length === 0,
+  };
+}

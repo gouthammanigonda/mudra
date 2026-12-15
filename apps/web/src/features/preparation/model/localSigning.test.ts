@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { initializeSigningValues, signingEntries, entryState, emptyMatchingMarkIds, applyConfirmedMark } from './localSigning';
+import { initializeSigningValues, signingEntries, entryState, emptyMatchingMarkIds, applyConfirmedMark, assessSigningReview } from './localSigning';
 import { emptyDraft, type LocalField } from './localDraft';
 
 const base: LocalField = {
@@ -110,4 +110,35 @@ test('bulk mark application is atomic and scoped to empty same-kind fields of th
   expect(applyConfirmedMark(bulkDraft, 'owner', 'signature', values, mark, ['empty-a', 'other-sign'])).toBeNull();
   expect(applyConfirmedMark(bulkDraft, 'owner', 'initials', values, mark, ['initials'])).toBeNull();
   expect(emptyMatchingMarkIds(bulkDraft, 'missing', 'signature', values)).toEqual([]);
+});
+
+test('review requires every required value and rejects invalid optional values at 100 percent progress', () => {
+  const reviewDraft = {
+    ...draft,
+    fields: [
+      ...draft.fields,
+      { ...base, id: 'optional-email', type: 'Email' as const, required: false },
+      { ...base, id: 'optional-text', type: 'Text' as const, required: false },
+      { ...base, id: 'check', type: 'Checkbox' as const },
+    ],
+  };
+  const sign = JSON.stringify({ method: 'type', kind: 'signature', text: 'Alex', style: 'Allura', ink: 'black' });
+  const values = { ...initializeSigningValues(reviewDraft, 'owner', '2026-12-15'), sign, a: 'true', check: 'true' };
+  const good = assessSigningReview(reviewDraft, 'owner', values);
+  expect(good.ready).toBe(true);
+  expect(good.requiredCount).toBe(5);
+  expect(good.completedCount).toBe(5);
+  const invalid = assessSigningReview(reviewDraft, 'owner', { ...values, 'optional-email': 'not-email', 'optional-text': 'a'.repeat(501) });
+  expect(invalid.completedCount).toBe(5);
+  expect(invalid.ready).toBe(false);
+  expect(invalid.issues).toEqual(expect.arrayContaining([
+    { id: 'optional-email', message: 'Invalid value' },
+    { id: 'optional-text', message: 'Invalid value' },
+  ]));
+  expect(assessSigningReview(reviewDraft, 'owner', { ...values, check: '' }).ready).toBe(false);
+  expect(assessSigningReview(reviewDraft, 'owner', { ...values, b: 'true' }).ready).toBe(false);
+  expect(assessSigningReview(reviewDraft, 'owner', { ...values, date: '2026-02-30' }).ready).toBe(false);
+  expect(assessSigningReview(reviewDraft, 'owner', { ...values, foreign: 'foreign-value' }).scopeValid).toBe(false);
+  expect(assessSigningReview(reviewDraft, 'missing', {}).ready).toBe(false);
+  expect(assessSigningReview({ ...reviewDraft, fields: reviewDraft.fields.filter((field) => field.id !== 'sign') }, 'owner', {}).scopeValid).toBe(false);
 });

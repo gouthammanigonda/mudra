@@ -1,4 +1,4 @@
-name: Isolated FE bulk mark preflight
+name: Isolated FE signing review preflight
 on:
   push:
     branches: [frontend/wp0403-local-pdf-engine]
@@ -19,9 +19,9 @@ jobs:
       - run: pnpm install --frozen-lockfile --strict-peer-dependencies
       - name: Format changed source and report exact bytes
         run: |
-          pnpm exec prettier --write apps/web/src/features/preparation/model/localSigning.ts apps/web/src/features/preparation/model/localSigning.test.ts apps/web/src/features/preparation/components/LocalTypedMarkEditor.tsx apps/web/src/features/preparation/components/LocalSelfSigning.tsx apps/web/tests/browser/local-pdf-engine.spec.ts
+          pnpm exec prettier --write apps/web/src/features/preparation/model/localSigning.ts apps/web/src/features/preparation/model/localSigning.test.ts apps/web/src/features/preparation/components/LocalTypedMarkEditor.tsx apps/web/src/features/preparation/components/LocalSelfSigning.tsx apps/web/tests/browser/local-pdf-engine.spec.ts apps/web/src/features/preparation/components/LocalPreparationFlow.tsx
           git diff --check
-          for file in apps/web/src/features/preparation/model/localSigning.ts apps/web/src/features/preparation/model/localSigning.test.ts apps/web/src/features/preparation/components/LocalTypedMarkEditor.tsx apps/web/src/features/preparation/components/LocalSelfSigning.tsx apps/web/tests/browser/local-pdf-engine.spec.ts; do
+          for file in apps/web/src/features/preparation/model/localSigning.ts apps/web/src/features/preparation/model/localSigning.test.ts apps/web/src/features/preparation/components/LocalTypedMarkEditor.tsx apps/web/src/features/preparation/components/LocalSelfSigning.tsx apps/web/tests/browser/local-pdf-engine.spec.ts apps/web/src/features/preparation/components/LocalPreparationFlow.tsx; do
             if ! git diff --quiet -- "$file"; then
               printf 'FORMATTED %s ' "$file"
               base64 -w0 "$file"

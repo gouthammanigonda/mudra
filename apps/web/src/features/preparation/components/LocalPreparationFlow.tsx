@@ -36,6 +36,7 @@ import { LocalSelfSigning } from './LocalSelfSigning';
 import {
   initializeSigningValues,
   localCalendarDate,
+  assessSigningReview,
   type LocalSigningValues,
 } from '../model/localSigning';
 import { PreparationHeader } from './PreparationHeader';
@@ -277,12 +278,14 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
     return (
       <main className="mudra-local-panel">
         <Typography as="h1" role="page-title">
-          Request sent — preview
+          {selfOnly ? 'Local signing review complete' : 'Request sent — preview'}
         </Typography>
         <Notice
           tone="success"
           title="Local flow completed"
-          message="No request was activated and no email was sent."
+          message={selfOnly
+            ? 'Local values passed validation. No signature was submitted and no final PDF was created.'
+            : 'No request was activated and no email was sent.'}
         />
         <p>
           {draft.title} · {draft.recipients.length} recipients
@@ -525,6 +528,13 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
                     draft={draft}
                     values={signingValues}
                     onValues={setSigningValues}
+                    onCompleteLocalReview={() => {
+                      const recipient = draft.recipients[0];
+                      if (!selfOnly || !signingLocked || errors.length || !recipient ||
+                        !assessSigningReview(draft, recipient.id, signingValues).ready) return false;
+                      setFinished(true);
+                      return true;
+                    }}
                     documentForFile={engine.document}
                   />
                 ) : (
