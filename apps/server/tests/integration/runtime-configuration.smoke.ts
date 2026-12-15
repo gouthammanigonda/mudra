@@ -356,10 +356,7 @@ try {
   const previousOperator = await fixture('cfg-bind-old');
   const nextOperator = await fixture('cfg-bind-new');
   await assert.rejects(createConfiguredServer({ ...serverOptions, ownerId: ' invalid' }));
-  async function verifyBinding(
-    bound: typeof owner,
-    deniedOperator: typeof owner,
-  ) {
+  async function verifyBinding(bound: typeof owner, deniedOperator: typeof owner) {
     const composed = await createConfiguredServer({
       ...serverOptions,
       ownerId: bound.session.userId,
@@ -381,7 +378,13 @@ try {
               : {}),
           },
           ...(write
-            ? { body: JSON.stringify({ expectedRevision: '1', currentPassword: password, changes: { maxPdfFilesPerRequest: 10 } }) }
+            ? {
+                body: JSON.stringify({
+                  expectedRevision: '1',
+                  currentPassword: password,
+                  changes: { maxPdfFilesPerRequest: 10 },
+                }),
+              }
             : {}),
         });
       await denied(await send(history, deniedOperator), 404, 'RESOURCE_UNAVAILABLE');
