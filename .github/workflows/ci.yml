@@ -33,6 +33,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Local deployment planner safety fixtures
         run: pnpm test:deployment
+      - name: GitHub artifact provenance safety fixtures
+        run: python3 -m unittest discover -s scripts/deployment -p 'test_*.py'
       - name: Verify one core auth boundary
         run: |
           test ! -f apps/server/src/domains/identity/http-boundary.ts
