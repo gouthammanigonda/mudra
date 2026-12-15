@@ -694,6 +694,13 @@
       "anchor": "cr-001"
     },
     {
+      "id": "CR-003",
+      "type": "decision",
+      "title": "Proposed isolated configuration development sequence",
+      "path": "docs/03-architecture/RUNTIME_CONFIGURATION.md",
+      "anchor": "cr-003"
+    },
+    {
       "id": "DOC-006",
       "type": "document",
       "title": "Product Vision",
@@ -830,6 +837,12 @@
       "type": "document",
       "title": "G3 readiness register",
       "path": "docs/03-architecture/ARCHITECTURE_READINESS.md"
+    },
+    {
+      "id": "DOC-029",
+      "type": "document",
+      "title": "Proposed runtime configuration foundation",
+      "path": "docs/03-architecture/RUNTIME_CONFIGURATION.md"
     },
     {
       "id": "FEAT-001",
@@ -2243,6 +2256,21 @@
     {
       "from": "CR-001",
       "to": "WP-0406",
+      "type": "relates_to"
+    },
+    {
+      "from": "CR-003",
+      "to": "DOC-028",
+      "type": "relates_to"
+    },
+    {
+      "from": "CR-003",
+      "to": "WP-0402",
+      "type": "relates_to"
+    },
+    {
+      "from": "CR-003",
+      "to": "WP-0403",
       "type": "relates_to"
     },
     {
@@ -4871,6 +4899,11 @@
       "type": "depends_on"
     },
     {
+      "from": "DOC-027",
+      "to": "DOC-029",
+      "type": "contains"
+    },
+    {
       "from": "DOC-028",
       "to": "DOC-017",
       "type": "depends_on"
@@ -4894,6 +4927,46 @@
       "from": "DOC-028",
       "to": "DOC-027",
       "type": "depends_on"
+    },
+    {
+      "from": "DOC-029",
+      "to": "CR-003",
+      "type": "contains"
+    },
+    {
+      "from": "DOC-029",
+      "to": "DOC-017",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-029",
+      "to": "DOC-019",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-029",
+      "to": "DOC-027",
+      "type": "depends_on"
+    },
+    {
+      "from": "DOC-029",
+      "to": "REQ-004",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-029",
+      "to": "REQ-006",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-029",
+      "to": "REQ-012",
+      "type": "relates_to"
+    },
+    {
+      "from": "DOC-029",
+      "to": "WP-0403",
+      "type": "relates_to"
     },
     {
       "from": "FEAT-003",
