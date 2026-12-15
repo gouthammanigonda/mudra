@@ -163,3 +163,46 @@ Owner explicitly approved finalization of the homepage, privacy policy and terms
 ### COST-01 post-activation checkpoint — 2026-12-15 IST
 
 The [approved public identity preview evidence](../../deploy/preview/RELEASE.md#public-deployment-evidence--2026-12-15-ist) records owner approval at `10180f6e69d2347da428e61335d155e9c237fd60`, verified existing home-region compute/storage allocations within published free allowances, pre-release posted cost SGD 0.00, root SGD 1 actual-spend budget alert, and public smoke passed at 19:19:48 IST. No paid provisioning or upgrade was reported. The alert is a soft detection control, delivery untested. Billing lag means the release window is not yet verified in posted usage. Review from 2026-12-16 19:20 IST and repeat only if necessary to cover that window. Any charge or ineligible usage must trigger the existing COST-01 hold/review procedure. No guarantee of future zero charges, new provider or budget change, broader release or security waiver.
+
+## DEP-AUTO v0.1 — proposed repeatable deployment batch (2026-12-15 IST)
+
+**Status: PROPOSED; review only.** Owner requested release first, automation afterward, and authorized proceeding with the post-release closeout and next review. REL-AUTH-01 is live and documented in PR #60. This proposal does not authorize a host change, new dependency, route exposure, credential grant, paid resource, or automatic public release. Current reference is main `74dc6efa00754d255343a73cb2cf21ffde478450`. WP-0403 proceeds independently under its approved entry/activation requirements; coordinate with the separate PR #62 and do not overwrite its work.
+
+Retain the owner-approved incremental hosted FE/BE delivery direction (2026-12-15 10:51:38 UTC, [historical PR #58](https://github.com/gouthammanigonda/mudra/pull/58)): verified approved backend contract → eligible same-origin hosted APIs after release approval → frontend integration → verified hosted frontend → deployed revision and review URL. Local/private work may proceed concurrently. PR #58 predates public activation; do not merge its stale status text. Reconcile its approved delivery direction into the current governing records after this review.
+
+### Existing foundation and gap
+
+The [identity preview workflow](../../.github/workflows/identity-preview.yml) builds architecture-specific images, exercises synthetic TLS MySQL and browser flows, then packages a checksummed archive with source/PR identity and one-day artifact retention. The [Dockerfile](../../deploy/staging/Dockerfile) identity-preview target currently includes both server code and the frontend artifact. The public Nginx service serves staged static files and forwards the permitted API routes to the guarded loopback backend. The current root package has preflight/build commands but no public deploy command. Reuse these foundations. Do not assume the current private health-only staging target is the public runtime. No builds on Oracle. No new registry or always-on CI runner.
+
+### Consolidated decisions for review
+
+| ID | Proposed direction (recommended) | Alternative / trade-off |
+| --- | --- | --- |
+| DA-01 | Start with an operator-triggered local CLI using existing SSH identity and pinned CI artifacts; prepare, dry-run and apply are distinct. No automatic deploy on merge. | GitHub Actions remote deployment requires a reviewed secret/runner trust boundary and adds operational risk; defer. |
+| DA-02 | One release manifest identifies approved exact source, CI workflow/run, archive SHA-256, platform, image identity, frontend file-manifest digest, API compatibility, migration plan, approved route list and rollback target. Fail closed on mismatch or expired/unavailable artifact. | Floating tags or building on host are simpler but lose reproducibility and exceed resource assumptions; reject. |
+| DA-03 | Plan three entry points for FE, BE and combined changes, backed by one orchestrator. First prove combined artifact deployment; FE-only is allowed only for verified frontend/API compatibility and independently identifiable static files. BE-only must retain the compatible active frontend. | Always replace both is simpler and an acceptable initial implementation; separate build pipelines or duplicate tooling are unnecessary until justified. |
+| DA-04 | Use the current restricted SSH/operator path, guarded loopback service, existing TLS/DNS, Nginx and private DB. Verify effective unit/container identity, ARM architecture, config file paths and migration state before any mutation. Serialize releases with a lock; use private temporary staging, explicit paths and bounded disk/resource checks. | Changing topology, opening internal ports, uploading secrets to CI or adding an admin deployment endpoint are out of scope. |
+| DA-05 | Keep explicit exact-revision owner release authorization; run the applicable CI, cost and feature/security gates first. Stage and check artifacts, activate only allowed changes, perform focused health/route/browser smoke, persist on success. Roll back only where compatible; halt and use approved recovery when schema changes are not reversible. | Unconditional rollback or implicit deployment on every merge is unsafe. A short bounded restart window is acceptable only when documented in the release plan; no zero-downtime promise. |
+| DA-06 | Record sanitized release evidence, previous/current component identities, result, rollback outcome and public URL. Reuse Playwright synthetic tests; do not run destructive production suites, record credentials or send repeated provider emails. Maintain COST-01 post-billing check and stop on ineligible usage. | Manual evidence-only handoff is a fallback when automation cannot prove safety; no fabricated green status. |
+
+### Proposed operator experience (not implemented)
+
+```text
+pnpm deploy:plan --revision <approved-source> --component all
+pnpm deploy:all  --revision <approved-source> --approval <release-record>
+pnpm deploy:fe   --revision <approved-source> --approval <release-record>
+pnpm deploy:be   --revision <approved-source> --approval <release-record>
+```
+
+Names and flags are illustrative until the implementation review. Dry-run must not mutate the host; apply must refuse absent or stale approval, wrong host, incompatible component, missing artifact, changed guard, unsafe schema transition, insufficient resources or unverified cost eligibility. Commands must not accept secrets as command-line arguments. Obtain current host unit/container/volume paths via sanitized readback; do not assume earlier private-runner UID or config paths match the live public release. Keep the retained information-only fallback and the exact prior compatible application revision.
+
+### Implementation and verification order
+
+1. Inventory current live runtime and documented handoff with read-only host checks; define manifest and local dry-run, fixture-only tests for revision/approval/digest/platform/compatibility and unsafe-path refusal. No live changes.
+2. Implement shared transfer/verification and serialized staged apply in an isolated candidate. Rehearse using a disposable target and synthetic data; exercise failed checks, interrupted transfer, stale lock, startup failure, and compatible rollback. Confirm no credential leakage; run repository-pinned full preflight and CI.
+3. Review exact candidate and eligible release manifest with owner; only then use the existing authorized host path. Verify bounded readiness, public sign-in/anonymous session and approved route denials; use one provider check only if relevant and authorized. Record deployed revision and URL.
+4. Add separate FE/BE execution only when manifest compatibility and rollback tests prove it safe. Consider a manually triggered GitHub workflow later under a separate security review. No new paid infrastructure, auto-deploy or production runner in this batch.
+
+Acceptance: deterministic dry-run and rejection tests; exact artifact/host identities; immutable prior release record; serialized activation; failed activation restores compatible known-good release or safely halts; no public DB/health/internal or unpublished endpoint exposure; successful approved public smoke; repeatable sanitized evidence. Live deployment rehearsal remains unverified until executed in authorized local/host environment. Existing Playwright coverage and local/protected OpenAPI viewer improvement are separate follow-on tasks, not new release gates.
+
+**Approval requested:** DA-01–06 as one batch at DEP-AUTO v0.1. Approve proposed direction only, not public activation. Existing conditional G3, F-01–06, product/API/schema review, exact release approvals and INR 0 constraints remain unchanged. No graph declaration change.
