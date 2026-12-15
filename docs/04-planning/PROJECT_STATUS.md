@@ -1369,3 +1369,7 @@ Owner explicitly approved UPLOAD-SCHEMA v0.2 UP-S01–06 at `4661a1ae401b31749b1
 ### WP-0403 document persistence preflight — 2026-12-16 IST
 
 Pinned [preflight 49636205431](https://github.com/gouthammanigonda/mudra/actions/runs/49636205431) passed 215 unit tests and engineering/graph checks, DOCUMENT_SCHEMA_FRESH_PASS and DOCUMENT_SCHEMA_UPGRADE_PASS on disposable MySQL. Exact formatted source committed; isolated workflow removed. Standard integration CI required. Permanent migration provider and deletion fence/cleanup integration remain pending; no CLI or production activation. REQ-018 draft-only deletion unchanged. See [DOC-017](../03-architecture/database/PHYSICAL_SCHEMA.md#disposable-mysql-verification--2026-12-16-ist).
+
+### DEP-AUTO owner trust policy — 2026-12-16 IST
+
+PR #99 merged at `09f63317250404ed8874f87ea6564e2a9ace778a` after exact-head foundation and authentication rehearsal passed. Owner explicitly approved KEY-01–04 v0.1 at `d39aa0f427ca988c851220dd646c620543887c9d` on 2026-12-16 IST (2026-12-15 21:22:38 UTC). PR #101 adds canonical public-key/fingerprint validation and isolated enrollment challenge proof; both pinned anchor constants remain unset. Five fixture test methods added; fresh CI pending. Actual enrollment, remote revocation enforcement, production admission and public release remain separate. See [deployment strategy](../03-architecture/DEPLOYMENT_STRATEGY.md#dep-auto-owner-signing-trust-policy-v01--approved).
