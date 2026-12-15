@@ -1347,3 +1347,58 @@ Owner explicitly approved DEL v0.2, DEL-P01–06, exact commit `7dd09817f21e615c
 ### DEL v0.2 batch 01 — unmounted implementation candidate
 
 Owner explicitly approved DEL v0.2, DEL-P01–06 at `7dd09817f21e615cb82eb7d9b593af81bda2a054` on 2026-12-16 IST (2026-12-15 19:42:03 UTC, conversation). Prior proposal status superseded by exact direction approval; implementation and release acceptance remain separate. Reconciled develop without overwriting WP-0403 code. Added pure confirmation-code primitives, strict input schemas, unit-test cases and unregistered DDL. No runtime endpoint, migration, provider send, deletion, ledger, restore or host test executed. Source inspection confirms existing password proof, identity locks, token gate and bounded Resend transport are reusable. Actual backup/export inventory and independent ledger location, crash/replay semantics, stale login/signup/Google callback fencing and exact cleanup remain blocking. Local checkout unavailable (GitHub DNS resolution failed; pnpm absent); remote CI required. Continue with durable ledger/fence feasibility and disposable MySQL integration, not public activation.
+
+<a id="del-identity"></a>
+#### DEL-IDENTITY — identity deletion follow-up
+
+Approved DEL v0.2. Isolated confirmation primitives and unregistered DDL implemented; ledger, transactional service, UI and acceptance remain pending.
+
+<a id="del-document"></a>
+#### DEL-DOCUMENT — document lifecycle gate
+
+Approved DEL-P04/05. Complete association, ownership, evidence and cleanup changes before public document activation.
+
+<!-- mudra-graph
+[
+  {
+    "id": "DEL-IDENTITY",
+    "type": "task",
+    "title": "Self-service identity deletion",
+    "anchor": "del-identity",
+    "edges": [
+      {
+        "to": "REQ-001",
+        "type": "implements"
+      },
+      {
+        "to": "DOC-021",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-009",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "DEL-DOCUMENT",
+    "type": "task",
+    "title": "Deletion-safe document ownership and recipient authorization",
+    "anchor": "del-document",
+    "edges": [
+      {
+        "to": "REQ-003",
+        "type": "implements"
+      },
+      {
+        "to": "DOC-022",
+        "type": "relates_to"
+      },
+      {
+        "to": "DEL-IDENTITY",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->

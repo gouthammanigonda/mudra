@@ -1037,6 +1037,10 @@ Apply [MICRO-01–07](../03-architecture/DEPLOYMENT_STRATEGY.md#micro-resource-p
       {
         "to": "WP-0401",
         "type": "depends_on"
+      },
+      {
+        "to": "DEL-IDENTITY",
+        "type": "contains"
       }
     ]
   },
@@ -1053,6 +1057,10 @@ Apply [MICRO-01–07](../03-architecture/DEPLOYMENT_STRATEGY.md#micro-resource-p
       {
         "to": "WP-0402",
         "type": "depends_on"
+      },
+      {
+        "to": "DEL-DOCUMENT",
+        "type": "contains"
       }
     ]
   },

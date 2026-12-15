@@ -701,6 +701,20 @@
       "anchor": "cr-003"
     },
     {
+      "id": "DEL-DOCUMENT",
+      "type": "task",
+      "title": "Deletion-safe document ownership and recipient authorization",
+      "path": "docs/04-planning/PROJECT_STATUS.md",
+      "anchor": "del-document"
+    },
+    {
+      "id": "DEL-IDENTITY",
+      "type": "task",
+      "title": "Self-service identity deletion",
+      "path": "docs/04-planning/PROJECT_STATUS.md",
+      "anchor": "del-identity"
+    },
+    {
       "id": "DOC-006",
       "type": "document",
       "title": "Product Vision",
@@ -2271,6 +2285,36 @@
     {
       "from": "CR-003",
       "to": "WP-0403",
+      "type": "relates_to"
+    },
+    {
+      "from": "DEL-DOCUMENT",
+      "to": "DEL-IDENTITY",
+      "type": "relates_to"
+    },
+    {
+      "from": "DEL-DOCUMENT",
+      "to": "DOC-022",
+      "type": "relates_to"
+    },
+    {
+      "from": "DEL-DOCUMENT",
+      "to": "REQ-003",
+      "type": "implements"
+    },
+    {
+      "from": "DEL-IDENTITY",
+      "to": "DOC-021",
+      "type": "relates_to"
+    },
+    {
+      "from": "DEL-IDENTITY",
+      "to": "REQ-001",
+      "type": "implements"
+    },
+    {
+      "from": "DEL-IDENTITY",
+      "to": "UI-009",
       "type": "relates_to"
     },
     {
@@ -7600,8 +7644,18 @@
     },
     {
       "from": "WP-0402",
+      "to": "DEL-IDENTITY",
+      "type": "contains"
+    },
+    {
+      "from": "WP-0402",
       "to": "WP-0401",
       "type": "depends_on"
+    },
+    {
+      "from": "WP-0403",
+      "to": "DEL-DOCUMENT",
+      "type": "contains"
     },
     {
       "from": "WP-0403",
