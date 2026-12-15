@@ -51,7 +51,9 @@ const transfers: UploadItem[] = [
 ];
 
 function UploadExample({ scenario }: { scenario: Scenario }) {
-  const initialItems = scenario === 'ready' ? readyItems : scenario === 'transfers' ? transfers : [];
+  const initialItems: UploadItem[] = [];
+  if (scenario === 'ready') initialItems.push(...readyItems);
+  if (scenario === 'transfers') initialItems.push(...transfers);
   const [items, setItems] = useState<UploadItem[]>(initialItems);
   const [selected, setSelected] = useState('agreement');
   const [page, setPage] = useState(1);
