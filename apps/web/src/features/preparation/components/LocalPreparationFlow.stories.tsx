@@ -17,9 +17,9 @@ const snapshot: RuntimeLimitsSnapshot = {
   },
 };
 
-type Props = CoreSpecimenProps & { policy: 'approved' | 'small' | 'unavailable' };
+type Props = CoreSpecimenProps & { policy: 'approved' | 'small' | 'unavailable'; sampleMode: boolean };
 
-function Journey({ preset, density, policy }: Props) {
+function Journey({ preset, density, policy, sampleMode }: Props) {
   const configuration =
     policy === 'unavailable'
       ? null
@@ -44,7 +44,7 @@ function Journey({ preset, density, policy }: Props) {
         editable: { ...getPresetEditableTheme(preset), density },
       }}
     >
-      <LocalPreparationFlow key={policy} configuration={configuration} />
+      <LocalPreparationFlow key={policy + String(sampleMode)} configuration={configuration} sampleMode={sampleMode} />
     </ThemeScope>
   );
 }
@@ -52,7 +52,7 @@ function Journey({ preset, density, policy }: Props) {
 const meta = {
   title: 'Screens/Connected preparation',
   component: Journey,
-  args: { preset: 'Light', density: 'Default', policy: 'approved' },
+  args: { preset: 'Light', density: 'Default', policy: 'approved', sampleMode: true },
   argTypes: {
     preset: { control: 'select', options: [...presetNames] },
     density: { control: 'select', options: ['Compact', 'Default', 'Comfortable'] },
@@ -63,5 +63,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Flow: Story = {};
+export const RealPdf: Story = { args: { sampleMode: false } };
 export const TightLimits: Story = { args: { policy: 'small' } };
 export const Unavailable: Story = { args: { policy: 'unavailable' } };

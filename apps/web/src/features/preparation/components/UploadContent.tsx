@@ -23,6 +23,7 @@ type Props = {
   controls: PreviewControls;
   preview: ReactNode;
   canContinue: boolean;
+  busy?: boolean;
   onFiles: (files: File[]) => void;
   onCancel: (id: string) => void;
   onRetry: (id: string) => void;
@@ -41,6 +42,7 @@ export function UploadContent({
   controls,
   preview,
   canContinue,
+  busy = false,
   onFiles,
   onCancel,
   onRetry,
@@ -53,7 +55,7 @@ export function UploadContent({
 }: Props) {
   const ready = items.length > 0 && items.every((item) => item.state.kind === 'ready');
   const hasLimits = limits !== null;
-  const available = hasLimits && items.length < limits.maxPdfFilesPerRequest;
+  const available = !busy && hasLimits && items.length < limits.maxPdfFilesPerRequest;
   const sizeLabel = limits ? String(limits.maxPdfBytesPerRequest / 1_000_000) + ' MB' : '';
 
   return (
@@ -144,7 +146,7 @@ export function UploadContent({
           <Button
             label="Add recipients"
             icon="arrow"
-            disabled={!hasLimits || !ready || !canContinue}
+            disabled={busy || !hasLimits || !ready || !canContinue}
             onClick={onContinue}
           />
         </footer>

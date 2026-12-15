@@ -16,31 +16,28 @@ jobs:
         with:
           node-version: '24'
       - run: npm install --global pnpm@10.11.0
-      - name: Resolve scoped web TypeScript compatibility and exact candidate lockfile
-        run: pnpm install --lockfile-only --strict-peer-dependencies
       - run: pnpm install --frozen-lockfile --strict-peer-dependencies
-      - name: Apply pinned formatter to candidate frontend
-        run: pnpm exec prettier --write apps/web
-      - name: Read-only generated source and dependency metadata handoff
+      - run: pnpm exec prettier --write apps/web
+      - name: Exact formatted source handoff
         run: |
           python3 - <<'PY'
-          import base64, hashlib, json, pathlib, subprocess
-          paths = subprocess.check_output(['git', 'diff', '--name-only', '--', 'apps/web', 'pnpm-lock.yaml'], text=True).splitlines()
+          import base64, json, pathlib, subprocess
+          paths = subprocess.check_output(['git','diff','--name-only','--','apps/web'],text=True).splitlines()
           for path in paths:
-              assert path == 'pnpm-lock.yaml' or path.startswith('apps/web/')
               data = pathlib.Path(path).read_bytes()
               encoded = base64.b64encode(data).decode()
               blob = subprocess.check_output(['git','hash-object',path],text=True).strip()
-              print('MUDRA_GENERATED_META ' + json.dumps({'path':path,'blob':blob,'size':len(data),'sha256':hashlib.sha256(data).hexdigest(),'chunks':(len(encoded)+2999)//3000}))
-              for i in range(0, len(encoded), 3000):
-                  print('MUDRA_GENERATED_CHUNK ' + json.dumps({'path':path,'index':i//3000,'data':encoded[i:i+3000]}))
+              print('MUDRA_FORMAT_META '+json.dumps({'path':path,'blob':blob,'chunks':(len(encoded)+2999)//3000}))
+              for i in range(0,len(encoded),3000):
+                  print('MUDRA_FORMAT_CHUNK '+json.dumps({'path':path,'index':i//3000,'data':encoded[i:i+3000]}))
           PY
-      - name: Frontend typecheck, lint and unit tests
+      - name: Frontend typecheck lint and unit tests
         run: |
           pnpm --filter @mudra/web typecheck
           pnpm exec eslint apps/web
           pnpm --filter @mudra/web test
-      - name: Build and verify browser PDF fixtures
+          pnpm --filter @mudra/pdf-geometry test
+      - name: Connected real PDF and synthetic journey tests
         run: |
           pnpm --filter @mudra/web build:storybook
           pnpm --filter @mudra/web exec playwright install --with-deps chromium

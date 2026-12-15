@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { LocalPdfCanvas } from '../../../shared/pdf/LocalPdfCanvas';
+import { useLocalPdfImport } from '../model/useLocalPdfImport';
 import type { RuntimeLimitsSnapshot } from '../../../api/configuration';
 import {
   Button,
@@ -16,7 +18,6 @@ import {
   commitFields,
   emptyDraft,
   fieldIssues,
-  fileSelectionError,
   hasOverlap,
   isSelfOnly,
   normalizedEmail,
@@ -45,11 +46,12 @@ const owner: LocalRecipient = {
 };
 
 type Removal = { kind: 'file' | 'recipient' | 'viewer'; id: string };
-type Props = { configuration: Readonly<RuntimeLimitsSnapshot> | null };
+type Props = { configuration: Readonly<RuntimeLimitsSnapshot> | null; sampleMode?: boolean };
 
 /** Isolated local journey. No document API, persistence, upload or email side effects. */
-export function LocalPreparationFlow({ configuration }: Props) {
+export function LocalPreparationFlow({ configuration, sampleMode = false }: Props) {
   const limits = configuration?.limits ?? null;
+  const engine = useLocalPdfImport();
   const [draft, setDraft] = useState(emptyDraft);
   const [step, setStep] = useState<Step>(1);
   const [entry, setEntry] = useState(true);
@@ -77,6 +79,7 @@ export function LocalPreparationFlow({ configuration }: Props) {
   }
 
   function go(next: Step) {
+    if (engine.busy) return;
     setReview(false);
     setNotice('');
     if (next === 3 && step !== 3) setHistory(startHistory(draft.fields));
@@ -85,6 +88,7 @@ export function LocalPreparationFlow({ configuration }: Props) {
   }
 
   function exit() {
+    if (engine.busy) { setNotice('Cancel inspection before leaving this step.'); return; }
     setReview(false);
     setHistory(startHistory(draft.fields));
     setEntry(true);
@@ -92,6 +96,7 @@ export function LocalPreparationFlow({ configuration }: Props) {
   }
 
   function reset() {
+    engine.clear();
     setDraft(emptyDraft());
     setStep(1);
     setHistory(startHistory([]));
@@ -105,6 +110,7 @@ export function LocalPreparationFlow({ configuration }: Props) {
   }
 
   function addSample() {
+    if (!sampleMode || engine.busy) return;
     const file = {
       id: crypto.randomUUID(),
       name: 'Sample ' + crypto.randomUUID().slice(0, 6) + '.pdf',
@@ -153,6 +159,7 @@ export function LocalPreparationFlow({ configuration }: Props) {
   }
 
   function askRemove(kind: Removal['kind'], id: string) {
+    if (engine.busy) return;
     setRemoval({ kind, id });
     setReassign('');
   }
@@ -166,22 +173,26 @@ export function LocalPreparationFlow({ configuration }: Props) {
   function applyRemoval() {
     if (!removal) return;
     const target = removal;
-    const canReassign = target.kind !== 'file' && draft.recipients.some(
-      (row) => row.id === reassign && row.id !== target.id && row.role === 'signer',
-    );
+    const canReassign =
+      target.kind !== 'file' &&
+      draft.recipients.some(
+        (row) => row.id === reassign && row.id !== target.id && row.role === 'signer',
+      );
     const fields = draft.fields.flatMap((field) => {
       if (!affected(field, target)) return [field];
       return canReassign ? [{ ...field, recipientId: reassign }] : [];
     });
     if (target.kind === 'file') {
+      engine.remove(target.id);
       change({ files: draft.files.filter((file) => file.id !== target.id), fields });
       setPage(1);
     } else {
-      const recipients = target.kind === 'viewer'
-        ? draft.recipients.map((row): LocalRecipient => row.id === target.id
-          ? { ...row, role: 'viewer' }
-          : row)
-        : draft.recipients.filter((row) => row.id !== target.id);
+      const recipients =
+        target.kind === 'viewer'
+          ? draft.recipients.map(
+              (row): LocalRecipient => (row.id === target.id ? { ...row, role: 'viewer' } : row),
+            )
+          : draft.recipients.filter((row) => row.id !== target.id);
       change({ recipients, fields });
     }
     setHistory(startHistory(fields));
@@ -194,7 +205,12 @@ export function LocalPreparationFlow({ configuration }: Props) {
       askRemove('recipient', existing.id);
       return;
     }
-    if (checked && !existing && limits && draft.recipients.length < limits.maxRecipientsPerRequest) {
+    if (
+      checked &&
+      !existing &&
+      limits &&
+      draft.recipients.length < limits.maxRecipientsPerRequest
+    ) {
       const matching = draft.recipients.find((row) => normalizedEmail(row.email) === owner.email);
       if (matching) updateRecipient(matching.id, { email: owner.email });
       else change({ recipients: [...draft.recipients, owner] });
@@ -220,7 +236,9 @@ export function LocalPreparationFlow({ configuration }: Props) {
   if (entry) {
     return (
       <main className="mudra-local-panel">
-        <Typography as="h1" role="page-title">Preparation journey</Typography>
+        <Typography as="h1" role="page-title">
+          Preparation journey
+        </Typography>
         <p>Local preview only. Start a new document or resume the draft in this session.</p>
         <Button label="New document" onClick={reset} />
         <Button
@@ -240,19 +258,25 @@ export function LocalPreparationFlow({ configuration }: Props) {
   if (finished) {
     return (
       <main className="mudra-local-panel">
-        <Typography as="h1" role="page-title">Request sent — preview</Typography>
+        <Typography as="h1" role="page-title">
+          Request sent — preview
+        </Typography>
         <Notice
           tone="success"
           title="Local flow completed"
           message="No request was activated and no email was sent."
         />
-        <p>{draft.title} · {draft.recipients.length} recipients</p>
+        <p>
+          {draft.title} · {draft.recipients.length} recipients
+        </p>
         <Button label="Back to documents" onClick={() => setEntry(true)} />
       </main>
     );
   }
 
   const file = draft.files.find((row) => row.id === selectedFile) ?? draft.files[0];
+  const document = file ? engine.document(file.id) : undefined;
+  const selectedGeometry = file?.geometry?.[page - 1];
   const items: UploadItem[] = draft.files.map((row) => ({
     id: row.id,
     name: row.name,
@@ -269,12 +293,21 @@ export function LocalPreparationFlow({ configuration }: Props) {
         Local preview · no server save or activation · Configuration revision{' '}
         {configuration?.revision ?? 'unavailable'}
       </div>
-      {notice && <div className="mudra-local-banner" role="status">{notice}</div>}
+      {notice && (
+        <div className="mudra-local-banner" role="status">
+          {notice}
+        </div>
+      )}
       {step === 1 ? (
         <>
           <div className="mudra-local-banner">
-            <Button label="Add inspected sample PDF" variant="secondary" onClick={addSample} />
-            <p>Accepted sample totals: {sum.bytes} bytes · {draft.files.length} files · {sum.pages} pages</p>
+            {sampleMode && <Button label="Add inspected sample PDF" variant="secondary" onClick={addSample} />}
+            {engine.busy && <Button label="Cancel inspection" variant="secondary" onClick={engine.cancel} />}
+            {!sampleMode && <p>Use test PDFs only; documents remain in this browser session.</p>}
+            <p>
+              Accepted totals: {sum.bytes} bytes · {draft.files.length} files · {sum.pages}{' '}
+              pages
+            </p>
           </div>
           <UploadContent
             limits={limits}
@@ -288,17 +321,25 @@ export function LocalPreparationFlow({ configuration }: Props) {
               onFit: () => setZoom(100),
             }}
             preview={
-              <div className="mudra-local-paper" style={{ width: Math.min(100, zoom) + '%' }}>
-                <strong>{file?.name}</strong>
-                <p>Synthetic inspected sample · Page {page}</p>
-              </div>
+              document && selectedGeometry ? (
+                <LocalPdfCanvas document={document} pageNumber={page} zoom={zoom} geometry={selectedGeometry} />
+              ) : sampleMode ? (
+                <div className="mudra-local-paper" style={{ width: Math.min(100, zoom) + '%' }}>
+                  <strong>{file?.name}</strong>
+                  <p>Synthetic inspected sample · Page {page}</p>
+                </div>
+              ) : null
             }
-            canContinue={!fileIssue}
+            busy={engine.busy}
+            canContinue={!fileIssue && !engine.busy}
             onFiles={(files) => {
-              const error = fileSelectionError(draft.files, files, limits);
-              setNotice(error || 'Local PDF parser not installed. Use inspected samples for now.');
+              void engine.admit(files, draft.files, limits, (accepted) => {
+                setDraft((old) => ({ ...old, files: [...old.files, accepted] }));
+                setSelectedFile(accepted.id);
+                setPage(1);
+              }, setNotice);
             }}
-            onCancel={() => undefined}
+            onCancel={engine.cancel}
             onRetry={() => undefined}
             onPreview={(id) => {
               setSelectedFile(id);
@@ -306,6 +347,7 @@ export function LocalPreparationFlow({ configuration }: Props) {
             }}
             onRemove={(id) => askRemove('file', id)}
             onMove={(id, direction) => {
+              if (engine.busy) return;
               const files = [...draft.files];
               const index = files.findIndex((row) => row.id === id);
               const target = index + (direction === 'up' ? -1 : 1);
@@ -319,7 +361,7 @@ export function LocalPreparationFlow({ configuration }: Props) {
             onBack={exit}
             onSaveExit={exit}
             onContinue={() => {
-              if (!fileIssue) go(2);
+              if (!fileIssue && !engine.busy) go(2);
             }}
           />
         </>
@@ -329,7 +371,9 @@ export function LocalPreparationFlow({ configuration }: Props) {
           <main className="mudra-upload-screen-main">
             {step === 2 && (
               <>
-                <Typography as="h1" role="page-title">Add recipients</Typography>
+                <Typography as="h1" role="page-title">
+                  Add recipients
+                </Typography>
                 <section className="mudra-local-panel" aria-label="Recipients">
                   <Checkbox
                     label="I am the signer"
@@ -367,21 +411,37 @@ export function LocalPreparationFlow({ configuration }: Props) {
                           }
                         }}
                       />
-                      <Button label="Remove recipient" variant="tertiary" onClick={() => askRemove('recipient', row.id)} />
+                      <Button
+                        label="Remove recipient"
+                        variant="tertiary"
+                        onClick={() => askRemove('recipient', row.id)}
+                      />
                     </fieldset>
                   ))}
-                  <p>{draft.recipients.length} of {limits?.maxRecipientsPerRequest ?? '—'} recipients</p>
+                  <p>
+                    {draft.recipients.length} of {limits?.maxRecipientsPerRequest ?? '—'} recipients
+                  </p>
                   <Button
                     label="Add recipient"
                     variant="secondary"
                     disabled={!limits || draft.recipients.length >= limits.maxRecipientsPerRequest}
                     onClick={addRecipient}
                   />
-                  {recipientErrors.length > 0 && <ul>{recipientErrors.map((error) => <li key={error}>{error}</li>)}</ul>}
+                  {recipientErrors.length > 0 && (
+                    <ul>
+                      {recipientErrors.map((error) => (
+                        <li key={error}>{error}</li>
+                      ))}
+                    </ul>
+                  )}
                 </section>
                 <footer className="mudra-upload-screen-footer">
                   <Button label="Back" variant="secondary" onClick={() => go(1)} />
-                  <Button label="Prepare PDFs" disabled={Boolean(fileIssue || recipientErrors.length)} onClick={() => go(3)} />
+                  <Button
+                    label="Prepare PDFs"
+                    disabled={Boolean(fileIssue || recipientErrors.length)}
+                    onClick={() => go(3)}
+                  />
                 </footer>
               </>
             )}
@@ -389,6 +449,7 @@ export function LocalPreparationFlow({ configuration }: Props) {
               <>
                 <LocalFieldEditor
                   draft={draft}
+                  documentForFile={engine.document}
                   onFields={editFields}
                   onUndo={() => historyAction('undo')}
                   onRedo={() => historyAction('redo')}
@@ -403,16 +464,45 @@ export function LocalPreparationFlow({ configuration }: Props) {
             )}
             {step === 4 && (
               <section className="mudra-local-panel" aria-label="Send request">
-                <Typography as="h1" role="page-title">{selfOnly ? 'Sign document' : 'Send request'}</Typography>
+                <Typography as="h1" role="page-title">
+                  {selfOnly ? 'Sign document' : 'Send request'}
+                </Typography>
                 {selfOnly ? (
-                  <Notice tone="info" title="Self-only signing" message="UI-017 signing is a separate next batch. No self-invitation will be sent." />
+                  <Notice
+                    tone="info"
+                    title="Self-only signing"
+                    message="UI-017 signing is a separate next batch. No self-invitation will be sent."
+                  />
                 ) : (
                   <>
-                    <TextInput label="Document title" value={draft.title} maxLength={120} onValueChange={(title) => change({ title })} />
-                    <Textarea label="Message" value={draft.message} maxLength={1000} onValueChange={(message) => change({ message })} />
-                    <p>{draft.files.length} files · {draft.recipients.length} recipients · {draft.fields.length} fields</p>
-                    {errors.length > 0 && <ul>{errors.map((error) => <li key={error}>{error}</li>)}</ul>}
-                    <Button label="Send request" disabled={errors.length > 0} onClick={() => setConfirmSend(true)} />
+                    <TextInput
+                      label="Document title"
+                      value={draft.title}
+                      maxLength={120}
+                      onValueChange={(title) => change({ title })}
+                    />
+                    <Textarea
+                      label="Message"
+                      value={draft.message}
+                      maxLength={1000}
+                      onValueChange={(message) => change({ message })}
+                    />
+                    <p>
+                      {draft.files.length} files · {draft.recipients.length} recipients ·{' '}
+                      {draft.fields.length} fields
+                    </p>
+                    {errors.length > 0 && (
+                      <ul>
+                        {errors.map((error) => (
+                          <li key={error}>{error}</li>
+                        ))}
+                      </ul>
+                    )}
+                    <Button
+                      label="Send request"
+                      disabled={errors.length > 0}
+                      onClick={() => setConfirmSend(true)}
+                    />
                   </>
                 )}
                 <Button label="Back to preparation" variant="secondary" onClick={() => go(3)} />
@@ -429,44 +519,93 @@ export function LocalPreparationFlow({ configuration }: Props) {
         footer={
           <>
             <Button label="Back to editor" variant="secondary" onClick={() => setReview(false)} />
-            <Button label={selfOnly ? 'Continue to Sign' : 'Continue to Send'} disabled={!validateReview() || (selfOnly && !draft.title.trim())} onClick={() => go(4)} />
+            <Button
+              label={selfOnly ? 'Continue to Sign' : 'Continue to Send'}
+              disabled={!validateReview() || (selfOnly && !draft.title.trim())}
+              onClick={() => go(4)}
+            />
           </>
         }
       >
-        <p>{draft.files.length} files · {sum.pages} pages</p>
-        <p>{draft.recipients.length} recipients · {draft.fields.length} fields</p>
-        {selfOnly && <TextInput label="Document title" value={draft.title} maxLength={120} onValueChange={(title) => change({ title })} />}
+        <p>
+          {draft.files.length} files · {sum.pages} pages
+        </p>
+        <p>
+          {draft.recipients.length} recipients · {draft.fields.length} fields
+        </p>
+        {selfOnly && (
+          <TextInput
+            label="Document title"
+            value={draft.title}
+            maxLength={120}
+            onValueChange={(title) => change({ title })}
+          />
+        )}
         {reviewIssues.length > 0 ? (
-          <ul>{reviewIssues.map((issue) => <li key={issue}>{issue}</li>)}</ul>
+          <ul>
+            {reviewIssues.map((issue) => (
+              <li key={issue}>{issue}</li>
+            ))}
+          </ul>
         ) : (
           <p>Local configuration checks passed.</p>
         )}
-        {overlap && <Notice tone="warning" title="Fields overlap" message="Overlaps are advisory, not blocking." />}
+        {overlap && (
+          <Notice
+            tone="warning"
+            title="Fields overlap"
+            message="Overlaps are advisory, not blocking."
+          />
+        )}
       </Dialog>
-      <Dialog title="Confirm local send" open={confirmSend} onClose={() => setConfirmSend(false)} footer={
-        <>
-          <Button label="Cancel" variant="secondary" onClick={() => setConfirmSend(false)} />
-          <Button label="Confirm preview send" disabled={errors.length > 0 || selfOnly} onClick={() => {
-            if (errors.length || selfOnly) return;
-            setConfirmSend(false);
-            setFinished(true);
-          }} />
-        </>
-      }>
+      <Dialog
+        title="Confirm local send"
+        open={confirmSend}
+        onClose={() => setConfirmSend(false)}
+        footer={
+          <>
+            <Button label="Cancel" variant="secondary" onClick={() => setConfirmSend(false)} />
+            <Button
+              label="Confirm preview send"
+              disabled={errors.length > 0 || selfOnly}
+              onClick={() => {
+                if (errors.length || selfOnly) return;
+                setConfirmSend(false);
+                setFinished(true);
+              }}
+            />
+          </>
+        }
+      >
         <p>This completes only the local preview. No request or email is sent.</p>
       </Dialog>
-      <Dialog title="Confirm change" open={removal !== null} onClose={() => setRemoval(null)} footer={
-        <>
-          <Button label="Keep" variant="secondary" onClick={() => setRemoval(null)} />
-          <Button label="Apply change" onClick={applyRemoval} />
-        </>
-      }>
-        <p>{removal ? draft.fields.filter((field) => affected(field, removal)).length : 0} assigned fields affected.</p>
+      <Dialog
+        title="Confirm change"
+        open={removal !== null}
+        onClose={() => setRemoval(null)}
+        footer={
+          <>
+            <Button label="Keep" variant="secondary" onClick={() => setRemoval(null)} />
+            <Button label="Apply change" onClick={applyRemoval} />
+          </>
+        }
+      >
+        <p>
+          {removal ? draft.fields.filter((field) => affected(field, removal)).length : 0} assigned
+          fields affected.
+        </p>
         {removal && removal.kind !== 'file' ? (
-          <Select label="Affected fields" value={reassign || 'remove'} options={[
-            { value: 'remove', label: 'Remove affected fields' },
-            ...draft.recipients.filter((row) => row.id !== removal.id && row.role === 'signer').map((row) => ({ value: row.id, label: 'Reassign to ' + row.name })),
-          ]} onValueChange={(value) => setReassign(value === 'remove' ? '' : value)} />
+          <Select
+            label="Affected fields"
+            value={reassign || 'remove'}
+            options={[
+              { value: 'remove', label: 'Remove affected fields' },
+              ...draft.recipients
+                .filter((row) => row.id !== removal.id && row.role === 'signer')
+                .map((row) => ({ value: row.id, label: 'Reassign to ' + row.name })),
+            ]}
+            onValueChange={(value) => setReassign(value === 'remove' ? '' : value)}
+          />
         ) : (
           <p>Removing the file also removes fields on its pages.</p>
         )}

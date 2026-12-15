@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
+import type { PageGeometry } from './pageGeometry';
 import './local-pdf-canvas.scss';
 
-type Props = { document: PDFDocumentProxy; pageNumber: number; zoom: number };
+type Props = { document: PDFDocumentProxy; pageNumber: number; zoom: number; geometry?: PageGeometry; overlay?: ReactNode };
 
 /** Render only mounted, near-visible pages; no links, forms, scripting or annotation UI. */
-export function LocalPdfCanvas({ document, pageNumber, zoom }: Props) {
+export function LocalPdfCanvas({ document, pageNumber, zoom, geometry, overlay }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [near, setNear] = useState(false);
@@ -32,7 +33,7 @@ export function LocalPdfCanvas({ document, pageNumber, zoom }: Props) {
         const page = await document.getPage(pageNumber);
         if (cancelled) return;
         const natural = page.getViewport({ scale: 1 });
-        const cssScale = Math.min(1, 640 / natural.width) * zoom / 100;
+        const cssScale = (Math.min(1, 640 / natural.width) * zoom) / 100;
         const pixelScale = Math.min(
           cssScale * Math.min(window.devicePixelRatio || 1, 2),
           2048 / natural.width,
@@ -44,8 +45,8 @@ export function LocalPdfCanvas({ document, pageNumber, zoom }: Props) {
         if (!context) throw new Error('Canvas unavailable');
         element.width = Math.max(1, Math.floor(viewport.width));
         element.height = Math.max(1, Math.floor(viewport.height));
-        element.style.width = natural.width * cssScale + 'px';
-        element.style.height = 'auto';
+        element.style.width = geometry ? '100%' : natural.width * cssScale + 'px';
+        element.style.height = geometry ? '100%' : 'auto';
         const task = page.render({ canvas: element, canvasContext: context, viewport });
         cancelRender = () => task.cancel();
         await task.promise;
@@ -59,12 +60,18 @@ export function LocalPdfCanvas({ document, pageNumber, zoom }: Props) {
       cancelled = true;
       cancelRender?.();
     };
-  }, [document, pageNumber, zoom, near]);
+  }, [document, pageNumber, zoom, near, geometry]);
   return (
-    <div ref={container} className="mudra-local-pdf-canvas" aria-label={'PDF page ' + pageNumber}>
+    <div
+      ref={container}
+      className={geometry ? 'mudra-local-pdf-canvas mudra-local-pdf-canvas--geometry' : 'mudra-local-pdf-canvas'}
+      aria-label={'PDF page ' + pageNumber}
+      style={geometry ? { width: Math.min(640, geometry.width) * zoom / 100, aspectRatio: geometry.width / geometry.height } : undefined}
+    >
       {near && <canvas ref={canvas} aria-label={'Rendered PDF page ' + pageNumber} role="img" />}
-      {near && status === 'loading' && <p role="status">Rendering page…</p>}
-      {near && status === 'error' && <p role="alert">Page could not be rendered.</p>}
+      {near && status === 'loading' && <p className="mudra-render-status" role="status">Rendering page…</p>}
+      {near && status === 'error' && <p className="mudra-render-status" role="alert">Page could not be rendered.</p>}
+      {overlay}
     </div>
   );
 }
