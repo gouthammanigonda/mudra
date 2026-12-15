@@ -98,7 +98,13 @@ export function entryState(
   }
   if (isMarkKind(field.type)) {
     const mark = marks[field.id];
-    return mark ? (mark.kind === field.type && mark.image.startsWith('data:image/png;base64,') ? 'complete' : 'invalid') : value.trim() ? 'invalid' : 'empty';
+    return mark
+      ? mark.kind === field.type && mark.image.startsWith('data:image/png;base64,')
+        ? 'complete'
+        : 'invalid'
+      : value.trim()
+        ? 'invalid'
+        : 'empty';
   }
   if (!value.trim()) return 'empty';
   switch (field.type) {
@@ -117,4 +123,12 @@ export function entryState(
     default:
       return 'invalid';
   }
+}
+
+/** Preview-only validation; final fit, access, revision and server validation remain mandatory. */
+export function canFinishLocalSigning(entries: SigningEntry[], values: LocalSigningValues, marks: LocalMarks) {
+  return entries.length > 0 && entries.every((entry) => {
+    const state = entryState(entry, values, marks);
+    return state !== 'invalid' && (!entry.required || state === 'complete');
+  });
 }

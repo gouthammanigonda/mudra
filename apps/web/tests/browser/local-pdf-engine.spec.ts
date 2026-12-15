@@ -391,7 +391,9 @@ test('self-only review locks configuration and resumes own values without server
   await expect(signing.getByText('1 of 2 completed')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Back to preparation' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Send request', exact: true })).toHaveCount(0);
-  await expect(signing.getByRole('button', { name: 'Create signature', exact: true })).toBeVisible();
+  await expect(
+    signing.getByRole('button', { name: 'Create signature', exact: true }),
+  ).toBeVisible();
   await signing.getByRole('button', { name: /Name · Page 2/ }).click();
   const name = signing.getByRole('textbox', { name: 'Name', exact: true });
   await expect(name).toHaveValue('Alex Morgan');
@@ -402,17 +404,21 @@ test('self-only review locks configuration and resumes own values without server
   await expect(name).toHaveValue('Taylor Example');
   await signing.getByRole('button', { name: 'Review signing', exact: true }).click();
   const signingReview = page.getByRole('dialog', { name: 'Review signing' });
-  await expect(signingReview.getByRole('button', { name: 'Finish signing' })).toBeDisabled();
+  await expect(signingReview.getByRole('button', { name: 'Finish local preview' })).toBeDisabled();
   await expect(signingReview.getByText('Required field is incomplete')).toBeVisible();
   await expect(signingReview.getByText('Taylor Example', { exact: true })).toBeVisible();
 });
 
-test('typed, drawn and uploaded marks require explicit apply and are scoped to this signing session', async ({ page }) => {
+test('typed, drawn and uploaded marks require explicit apply and are scoped to this signing session', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/iframe.html?id=screens-connected-preparation--real-pdf');
   await page.getByRole('button', { name: 'New document' }).click();
   await page.locator('input[type=file]').setInputFiles({
-    name: 'marks.pdf', mimeType: 'application/pdf', buffer: fixturePdf(2, true),
+    name: 'marks.pdf',
+    mimeType: 'application/pdf',
+    buffer: fixturePdf(2, true),
   });
   await expect(page.getByRole('group', { name: 'marks.pdf' })).toContainText('2 pages');
   await page.getByRole('button', { name: 'Add recipients' }).click();
@@ -421,7 +427,10 @@ test('typed, drawn and uploaded marks require explicit apply and are scoped to t
   await page.getByRole('button', { name: 'Place field' }).click();
   await page.getByRole('combobox', { name: 'Placement page' }).selectOption({ label: 'Page 2' });
   await page.getByRole('button', { name: 'Place field' }).click();
-  await page.getByRole('group', { name: 'Field types' }).getByRole('button', { name: 'Initials', exact: true }).click();
+  await page
+    .getByRole('group', { name: 'Field types' })
+    .getByRole('button', { name: 'Initials', exact: true })
+    .click();
   await page.getByRole('button', { name: 'Place field' }).click();
   await page.getByRole('button', { name: 'Review configuration' }).click();
   const review = page.getByRole('dialog', { name: 'Review configuration' });
@@ -434,18 +443,28 @@ test('typed, drawn and uploaded marks require explicit apply and are scoped to t
   await mark.getByRole('textbox', { name: 'Mark text' }).fill('Alex Example');
   await mark.getByRole('radio', { name: 'Blue', exact: true }).check();
   await expect(mark.getByRole('img', { name: 'Signature preview' })).toBeVisible();
-  await mark.getByRole('button', { name: 'Apply to all empty matching fields (2)', exact: true }).click();
-  await expect(mark.getByText('Apply this signature to 2 empty matching fields? Existing marks will not change.')).toBeVisible();
+  await mark
+    .getByRole('button', { name: 'Apply to all empty matching fields (2)', exact: true })
+    .click();
+  await expect(
+    mark.getByText(
+      'Apply this signature to 2 empty matching fields? Existing marks will not change.',
+    ),
+  ).toBeVisible();
   await mark.getByRole('button', { name: 'Confirm apply to empty fields' }).click();
   await expect(signing.getByText('2 of 3 completed')).toBeVisible();
   const signatures = signing.locator('.mudra-sign-overlay img');
-  const original = await signatures.evaluateAll(nodes => nodes.map(node => node.getAttribute('src')));
+  const original = await signatures.evaluateAll((nodes) =>
+    nodes.map((node) => node.getAttribute('src')),
+  );
   expect(original).toHaveLength(2);
   expect(original[0]).toBe(original[1]);
   await signing.getByRole('button', { name: 'Edit signature', exact: true }).last().click();
   await mark.getByRole('tab', { name: 'Draw' }).click();
   const canvas = mark.locator('canvas');
+  await expect(canvas).toHaveAttribute('data-draw-ready', 'true');
   await canvas.scrollIntoViewIfNeeded();
+  await canvas.hover({ position: { x: 20, y: 45 } });
   const box = (await canvas.boundingBox())!;
   await page.mouse.move(box.x + 20, box.y + 45);
   await page.mouse.down();
@@ -454,21 +473,39 @@ test('typed, drawn and uploaded marks require explicit apply and are scoped to t
   await page.mouse.up();
   await expect(mark.getByRole('button', { name: 'Apply to this field' })).toBeEnabled();
   await mark.getByRole('button', { name: 'Apply to this field' }).click();
-  const replaced = await signatures.evaluateAll(nodes => nodes.map(node => node.getAttribute('src')));
-  expect(replaced.filter((src,i) => src !== original[i])).toHaveLength(1);
+  const replaced = await signatures.evaluateAll((nodes) =>
+    nodes.map((node) => node.getAttribute('src')),
+  );
+  expect(replaced.filter((src, i) => src !== original[i])).toHaveLength(1);
   await signing.getByRole('button', { name: /Initials · Page 2/ }).click();
   await signing.getByRole('button', { name: 'Create initials', exact: true }).click();
   mark = page.getByRole('dialog', { name: 'Create initials' });
   await expect(mark.getByRole('button', { name: 'Use existing mark' })).toHaveCount(0);
   await mark.getByRole('tab', { name: 'Upload' }).click();
   const fixture = await page.evaluate(() => {
-    const canvas = document.createElement('canvas'); canvas.width=100; canvas.height=40;
-    const context=canvas.getContext('2d')!; context.fillStyle='#224488'; context.fillRect(10,10,60,8);
+    const canvas = document.createElement('canvas');
+    canvas.width = 100;
+    canvas.height = 40;
+    const context = canvas.getContext('2d')!;
+    context.fillStyle = '#224488';
+    context.fillRect(10, 10, 60, 8);
     return canvas.toDataURL().split(',')[1]!;
   });
-  await mark.locator('input[type=file]').setInputFiles({ name: 'invalid.png', mimeType: 'image/png', buffer: Buffer.from('not an image') });
+  await mark
+    .locator('input[type=file]')
+    .setInputFiles({
+      name: 'invalid.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from('not an image'),
+    });
   await expect(mark.getByText('Unsupported or oversized mark image.')).toBeVisible();
-  await mark.locator('input[type=file]').setInputFiles({ name: 'mark.png', mimeType: 'image/png', buffer: Buffer.from(fixture,'base64') });
+  await mark
+    .locator('input[type=file]')
+    .setInputFiles({
+      name: 'mark.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(fixture, 'base64'),
+    });
   await expect(mark.getByRole('button', { name: 'Apply to this field' })).toBeEnabled();
   await mark.getByRole('button', { name: 'Apply to this field' }).click();
   await expect(signing.getByText('3 of 3 completed')).toBeVisible();
@@ -476,7 +513,11 @@ test('typed, drawn and uploaded marks require explicit apply and are scoped to t
   await page.getByRole('button', { name: 'Resume signing' }).click();
   await expect(signing.getByText('3 of 3 completed')).toBeVisible();
   await signing.getByRole('button', { name: 'Review signing', exact: true }).click();
-  const finalReview=page.getByRole('dialog', { name: 'Review signing' });
+  const finalReview = page.getByRole('dialog', { name: 'Review signing' });
   await expect(finalReview.getByRole('img')).toHaveCount(3);
-  await expect(finalReview.getByRole('button', { name: 'Finish signing' })).toBeDisabled();
+  await expect(finalReview.getByRole('button', { name: 'Finish local preview' })).toBeEnabled();
+  await finalReview.getByRole('button', { name: 'Finish local preview' }).click();
+  await expect(page.getByRole('heading', { name: 'Local signing preview complete' })).toBeVisible();
+  await expect(page.getByText('No signature was submitted and no final PDF was generated.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Download final PDF' })).toHaveCount(0);
 });

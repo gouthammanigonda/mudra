@@ -14,6 +14,7 @@ type ReviewProps = {
   items: readonly ReviewItem[];
   canFinish: boolean;
   pending?: boolean;
+  previewOnly?: boolean;
   onEdit: (id: string) => void;
   onBack: () => void;
   onFinish: () => void;
@@ -24,12 +25,13 @@ export function SigningReview({
   items,
   canFinish,
   pending = false,
+  previewOnly = false,
   onEdit,
   onBack,
   onFinish,
 }: ReviewProps) {
   const hasIssues = items.some((item) => Boolean(item.issue));
-  const finishLabel = mode === 'sign' ? 'Finish signing' : 'Send request';
+  const finishLabel = previewOnly ? 'Finish local preview' : mode === 'sign' ? 'Finish signing' : 'Send request';
 
   return (
     <section className="mudra-signing-panel" aria-label="Review">
@@ -61,7 +63,7 @@ export function SigningReview({
         ))}
       </ul>
       <p>
-        {mode === 'sign'
+        {previewOnly ? 'Finishing ends only this local preview.' : mode === 'sign'
           ? 'Your fields will be locked after submission.'
           : 'Review the request before sending.'}
       </p>
