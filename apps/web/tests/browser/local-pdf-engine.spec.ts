@@ -258,7 +258,9 @@ test('palette drag places a field on a chosen page and invalid drops do not chan
   await page.goto('/iframe.html?id=screens-connected-preparation--real-pdf');
   await page.getByRole('button', { name: 'New document' }).click();
   await page.locator('input[type=file]').setInputFiles({
-    name: 'palette.pdf', mimeType: 'application/pdf', buffer: fixturePdf(2, true),
+    name: 'palette.pdf',
+    mimeType: 'application/pdf',
+    buffer: fixturePdf(2, true),
   });
   await expect(page.getByRole('group', { name: 'palette.pdf' })).toContainText('2 pages');
   await page.getByRole('button', { name: 'Add recipients' }).click();
@@ -269,9 +271,14 @@ test('palette drag places a field on a chosen page and invalid drops do not chan
   await page.getByRole('button', { name: 'Pages', exact: true }).click();
   const navigation = page.getByRole('navigation', { name: 'Page navigation' });
   await navigation.getByRole('button', { name: 'Page 2', exact: true }).click();
-  await expect(navigation.getByRole('button', { name: 'Page 2', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(navigation.getByRole('button', { name: 'Page 2', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
   const pages = page.locator('[data-preparation-page]');
-  const tile = page.getByRole('group', { name: 'Field types' }).getByRole('button', { name: 'Signature', exact: true });
+  const tile = page
+    .getByRole('group', { name: 'Field types' })
+    .getByRole('button', { name: 'Signature', exact: true });
   const bounds = (await pages.nth(1).boundingBox())!;
   const source = (await tile.boundingBox())!;
   await page.mouse.move(source.x + source.width / 2, source.y + source.height / 2);
