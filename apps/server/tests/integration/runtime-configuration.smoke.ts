@@ -414,7 +414,9 @@ try {
   const normalPool = createPool(databasePoolOptions(config));
   const processDatabase = normalPool.promise();
   const processLocks = createPool(databasePoolOptions(config));
-  const processDb = new Kysely<Record<string, never>>({ dialect: new MysqlDialect({ pool: normalPool }) });
+  const processDb = new Kysely<Record<string, never>>({
+    dialect: new MysqlDialect({ pool: normalPool }),
+  });
   let poolsClosed = false;
   let processListener: ReturnType<typeof configured.app.listen> | undefined;
   try {
@@ -431,18 +433,26 @@ try {
     const ready = await fetch('http://127.0.0.1:' + address.port + '/api/v1/health/ready');
     assert.equal(ready.status, 200);
     await ready.arrayBuffer();
-    assert.equal(await stopConfiguredProcess({
-      server: processListener,
-      stopAndDrain: processApp.stopAndDrain,
-      async closePools() {
-        assert.equal(processListener?.listening, false);
-        await Promise.all([
-          processDb.destroy(),
-          new Promise<void>((resolve, reject) => processLocks.end((error) => error ? reject(error) : resolve())),
-        ]);
-        poolsClosed = true;
-      },
-    }, 5000), true);
+    assert.equal(
+      await stopConfiguredProcess(
+        {
+          server: processListener,
+          stopAndDrain: processApp.stopAndDrain,
+          async closePools() {
+            assert.equal(processListener?.listening, false);
+            await Promise.all([
+              processDb.destroy(),
+              new Promise<void>((resolve, reject) =>
+                processLocks.end((error) => (error ? reject(error) : resolve())),
+              ),
+            ]);
+            poolsClosed = true;
+          },
+        },
+        5000,
+      ),
+      true,
+    );
     assert.equal(poolsClosed, true);
     await assert.rejects(processDatabase.query('SELECT 1'));
     await assert.rejects(processLocks.promise().query('SELECT 1'));
@@ -455,7 +465,9 @@ try {
     if (!poolsClosed) {
       await Promise.allSettled([
         processDb.destroy(),
-        new Promise<void>((resolve, reject) => processLocks.end((error) => error ? reject(error) : resolve())),
+        new Promise<void>((resolve, reject) =>
+          processLocks.end((error) => (error ? reject(error) : resolve())),
+        ),
       ]);
     }
   }
