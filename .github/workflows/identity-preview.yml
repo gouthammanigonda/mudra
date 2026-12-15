@@ -13,10 +13,31 @@ on:
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
   workflow_dispatch:
+    inputs:
+      expected_revision:
+        description: 'Exact 40-character current main commit to build; no deployment'
+        required: true
+        type: string
 permissions:
   contents: read
 jobs:
+  revision:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Verify dispatch source and exact revision
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          EXPECTED_REVISION: ${{ inputs.expected_revision }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = 'gouthammanigonda/mudra'
+          test "$GITHUB_REF" = 'refs/heads/main'
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          [[ "$EXPECTED_REVISION" =~ ^[a-f0-9]{40}$ ]]
+          test "$EXPECTED_REVISION" = "$GITHUB_SHA"
   nginx:
+    needs: revision
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -28,6 +49,7 @@ jobs:
       - name: Verify release log directory and worker reopen after rotation
         run: bash deploy/preview/verify-release-log-reopen.sh
   image:
+    needs: revision
     strategy:
       fail-fast: false
       matrix:
@@ -47,6 +69,7 @@ jobs:
       - name: Build exact preview target
         run: |
           set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           docker pull --platform linux/$PREVIEW_ARCH node:24-bookworm-slim
           base=$(docker image inspect node:24-bookworm-slim --format '{{index .RepoDigests 0}}')
           docker build --platform linux/$PREVIEW_ARCH --build-arg NODE_IMAGE="$base" -f deploy/staging/Dockerfile --target identity-preview -t mudra-preview:"$GITHUB_SHA" .
@@ -79,9 +102,9 @@ jobs:
       - name: Exercise real preview API and browser behind Nginx with disposable TLS MySQL
         run: bash deploy/preview/verify-runtime-rehearsal.sh
       - name: Package verified preview image for private transfer
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'deploy/identity-preview'
+        if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'deploy/identity-preview') || (github.event_name == 'workflow_dispatch' && github.repository == 'gouthammanigonda/mudra' && github.ref == 'refs/heads/main' && matrix.arch == 'arm64')
         env:
-          PREVIEW_HEAD: ${{ github.event.pull_request.head.sha }}
+          PREVIEW_HEAD: ${{ github.event_name == 'workflow_dispatch' && github.sha || github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
           mkdir -p preview-transfer
@@ -93,7 +116,7 @@ jobs:
           docker save "$image" | gzip -1 > preview-transfer/mudra-preview.tar.gz
           (cd preview-transfer && sha256sum mudra-preview.tar.gz image-id.txt base-image.txt source-commit.txt pr-head.txt > SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'deploy/identity-preview'
+        if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'deploy/identity-preview') || (github.event_name == 'workflow_dispatch' && github.repository == 'gouthammanigonda/mudra' && github.ref == 'refs/heads/main' && matrix.arch == 'arm64')
         with:
           name: mudra-preview-${{ matrix.arch }}-${{ github.sha }}
           path: preview-transfer/
