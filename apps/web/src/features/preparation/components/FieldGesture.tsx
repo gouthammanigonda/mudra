@@ -37,6 +37,7 @@ export function FieldGesture({
   onReject,
 }: Props) {
   const node = useRef<HTMLDivElement>(null);
+  const suppressPointerClick = useRef(false);
   const callbacks = useRef({ onSelect, onCommit, onReject });
   useEffect(() => {
     callbacks.current = { onSelect, onCommit, onReject };
@@ -111,6 +112,7 @@ export function FieldGesture({
             )
           : [element];
       if (!targets.includes(element)) return;
+      suppressPointerClick.current = true;
       kind = action;
       dx = 0;
       dy = 0;
@@ -247,7 +249,14 @@ export function FieldGesture({
       data-field-id={id}
       data-selected={selected}
       data-native-rect={JSON.stringify(native)}
+      onPointerDownCapture={() => { suppressPointerClick.current = false; }}
       onClickCapture={(event) => {
+        if (suppressPointerClick.current && event.detail !== 0) {
+          suppressPointerClick.current = false;
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
         if (onToggle && (event.shiftKey || event.ctrlKey || event.metaKey)) {
           event.preventDefault();
           event.stopPropagation();

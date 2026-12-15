@@ -4,11 +4,13 @@ import './upload-screen.scss';
 export function PreparationHeader({
   step,
   selfOnly = false,
+  locked = false,
   onBackToStep,
   onSaveExit,
 }: {
   step: 1 | 2 | 3 | 4;
   selfOnly?: boolean;
+  locked?: boolean;
   onBackToStep?: (step: 1 | 2 | 3) => void;
   onSaveExit: () => void;
 }) {
@@ -17,7 +19,7 @@ export function PreparationHeader({
     id: String(index + 1),
     label,
     state: index + 1 === step ? 'active' : index + 1 < step ? 'completed' : 'upcoming',
-    canVisit: index + 1 < step,
+    canVisit: !locked && index + 1 < step,
   }));
   return (
     <header className="mudra-preparation-header">
@@ -31,12 +33,13 @@ export function PreparationHeader({
         label="Preparation steps"
         steps={steps}
         onStepChange={(id) => {
+          if (locked) return;
           if (id === '1' || id === '2' || id === '3') {
             onBackToStep?.(Number(id) as 1 | 2 | 3);
           }
         }}
       />
-      <Button label="Save & exit" variant="secondary" onClick={onSaveExit} />
+      <Button label={locked ? "Exit local signing" : "Save & exit"} variant="secondary" onClick={onSaveExit} />
     </header>
   );
 }

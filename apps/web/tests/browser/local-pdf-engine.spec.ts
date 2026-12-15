@@ -358,3 +358,47 @@ test('selected fields move and resize together as one history command', async ({
   await expect(editor).toBeVisible();
   expect(await snapshot()).toEqual(moved);
 });
+
+test('self-only review locks configuration and resumes own values without server submission', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/iframe.html?id=screens-connected-preparation--real-pdf');
+  await page.getByRole('button', { name: 'New document' }).click();
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'self-sign.pdf', mimeType: 'application/pdf', buffer: fixturePdf(2, true),
+  });
+  await expect(page.getByRole('group', { name: 'self-sign.pdf' })).toContainText('2 pages');
+  await page.getByRole('button', { name: 'Add recipients' }).click();
+  await page.getByRole('checkbox', { name: 'I am the signer' }).check();
+  await page.getByRole('button', { name: 'Prepare PDFs' }).click();
+  await page.getByRole('button', { name: 'Place field' }).click();
+  const palette = page.getByRole('group', { name: 'Field types' });
+  await palette.getByRole('button', { name: 'Name', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Placement page' }).selectOption({ label: 'Page 2' });
+  await page.getByRole('button', { name: 'Place field' }).click();
+  await page.getByRole('button', { name: 'Review configuration' }).click();
+  const review = page.getByRole('dialog', { name: 'Review configuration' });
+  await expect(review.getByText('self-sign.pdf · 2 pages')).toBeVisible();
+  await expect(review.getByText('Alex Morgan · Signer')).toBeVisible();
+  await expect(review.getByRole('button', { name: 'Continue to Sign' })).toBeDisabled();
+  await review.getByRole('textbox', { name: 'Document title' }).fill('Self-only example');
+  await review.getByRole('button', { name: 'Continue to Sign' }).click();
+  const signing = page.getByRole('region', { name: 'Local signing workspace' });
+  await expect(signing).toBeVisible();
+  await expect(signing.getByText('1 of 2 completed')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Back to preparation' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Send request', exact: true })).toHaveCount(0);
+  await expect(signing.getByText('Mark creation pending')).toBeVisible();
+  await signing.getByRole('button', { name: /Name · Page 2/ }).click();
+  const name = signing.getByRole('textbox', { name: 'Name', exact: true });
+  await expect(name).toHaveValue('Alex Morgan');
+  await name.fill('Taylor Example');
+  await page.getByRole('button', { name: 'Exit local signing' }).click();
+  await page.getByRole('button', { name: 'Resume signing' }).click();
+  await signing.getByRole('button', { name: /Name · Page 2/ }).click();
+  await expect(name).toHaveValue('Taylor Example');
+  await signing.getByRole('button', { name: 'Review signing', exact: true }).click();
+  const signingReview = page.getByRole('dialog', { name: 'Review signing' });
+  await expect(signingReview.getByRole('button', { name: 'Finish signing' })).toBeDisabled();
+  await expect(signingReview.getByText('Required field is incomplete')).toBeVisible();
+  await expect(signingReview.getByText('Taylor Example', { exact: true })).toBeVisible();
+});
