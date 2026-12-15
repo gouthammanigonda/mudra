@@ -116,3 +116,36 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.mudra-scope .mudra-local-editor {
+  .mudra-field-palette [data-palette-type] {
+    touch-action: none;
+    user-select: none;
+    min-width: 0;
+
+    > button {
+      width: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+  }
+
+  .mudra-local-page-list {
+    display: grid;
+    gap: var(--space-8);
+  }
+}
+
+.mudra-palette-ghost {
+  position: fixed;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 2px solid #2456a6;
+  border-radius: 4px;
+  background: #eaf0ff;
+  color: #2456a6;
+  pointer-events: none;
+  font: 12px system-ui, sans-serif;
+}
