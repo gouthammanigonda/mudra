@@ -745,3 +745,58 @@ test('typed signature and initials apply separately and cancelled edits preserve
   await expect(finalReview.getByText('TE', { exact: true })).toBeVisible();
   await expect(finalReview.getByRole('button', { name: 'Finish signing' })).toBeDisabled();
 });
+
+test('drawn marks require visible strokes and survive cancelled clearing', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/iframe.html?id=screens-connected-preparation--real-pdf');
+  await page.getByRole('button', { name: 'New document' }).click();
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'drawn-mark.pdf',
+    mimeType: 'application/pdf',
+    buffer: fixturePdf(1),
+  });
+  await expect(page.getByRole('group', { name: 'drawn-mark.pdf' })).toContainText('1 pages');
+  await page.getByRole('button', { name: 'Add recipients' }).click();
+  await page.getByRole('checkbox', { name: 'I am the signer' }).check();
+  await page.getByRole('button', { name: 'Prepare PDFs' }).click();
+  await page.getByRole('button', { name: 'Place field' }).click();
+  await page.getByRole('button', { name: 'Review configuration' }).click();
+  const configuration = page.getByRole('dialog', { name: 'Review configuration' });
+  await configuration.getByRole('textbox', { name: 'Document title' }).fill('Drawn mark example');
+  await configuration.getByRole('button', { name: 'Continue to Sign' }).click();
+  const signing = page.getByRole('region', { name: 'Local signing workspace' });
+  await signing.getByRole('button', { name: 'Create signature', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Create signature' });
+  await dialog.getByRole('tab', { name: 'Draw' }).click();
+  const apply = dialog.getByRole('button', { name: 'Apply to this field' });
+  await expect(apply).toBeDisabled();
+  await dialog.getByRole('radio', { name: 'Blue' }).check();
+  const canvas = dialog.locator('canvas[aria-label="Draw your mark"]');
+  await expect(canvas).toBeVisible();
+  const bounds = (await canvas.boundingBox())!;
+  await page.mouse.move(bounds.x + 20, bounds.y + 40);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + 65, bounds.y + 75, { steps: 10 });
+  await page.mouse.move(bounds.x + 100, bounds.y + 25, { steps: 10 });
+  await page.mouse.up();
+  await expect(apply).toBeEnabled();
+  const preview = dialog.getByRole('img', { name: 'Drawn signature' });
+  await expect(preview).toBeVisible();
+  const image = await preview.getAttribute('src');
+  expect(image).toMatch(/^data:image\/png;base64,/);
+  await apply.click();
+  await expect(signing.getByText('1 of 1 completed')).toBeVisible();
+  await signing.getByRole('button', { name: 'Edit signature', exact: true }).click();
+  await expect(dialog.getByRole('tab', { name: 'Draw' })).toHaveAttribute('aria-selected', 'true');
+  await expect(dialog.getByRole('img', { name: 'Drawn signature' })).toHaveAttribute('src', image!);
+  await dialog.getByRole('button', { name: 'Clear' }).click();
+  await expect(apply).toBeDisabled();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(signing.getByText('1 of 1 completed')).toBeVisible();
+  await page.getByRole('button', { name: 'Exit local signing' }).click();
+  await page.getByRole('button', { name: 'Resume signing' }).click();
+  await signing.getByRole('button', { name: 'Review signing', exact: true }).click();
+  const review = page.getByRole('dialog', { name: 'Review signing' });
+  await expect(review.getByRole('img', { name: 'Drawn signature' })).toHaveAttribute('src', image!);
+  await expect(review.getByRole('button', { name: 'Finish signing' })).toBeDisabled();
+});

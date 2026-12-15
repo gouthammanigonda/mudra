@@ -35,3 +35,42 @@ export function readTypedMark(value: string, kind: MarkKind): LocalTypedMark | n
     return null;
   }
 }
+
+export type LocalDrawnMark = Readonly<{
+  method: 'draw';
+  kind: MarkKind;
+  ink: MarkInk;
+  image: string;
+}>;
+export type LocalMark = LocalTypedMark | LocalDrawnMark;
+
+// Bounded browser-created PNG only; not independent image validation or an API contract.
+export function readLocalMark(value: string, kind: MarkKind): LocalMark | null {
+  const typed = readTypedMark(value, kind);
+  if (typed) return typed;
+  try {
+    const mark = JSON.parse(value) as Partial<LocalDrawnMark> | null;
+    if (
+      !mark ||
+      mark.method !== 'draw' ||
+      mark.kind !== kind ||
+      (mark.ink !== 'black' && mark.ink !== 'blue') ||
+      typeof mark.image !== 'string' ||
+      mark.image.length > 400_000 ||
+      !/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(mark.image)
+    ) return null;
+    const header = atob(mark.image.slice('data:image/png;base64,'.length, 'data:image/png;base64,'.length + 32));
+    if (header.slice(0, 8) !== '\x89PNG\r\n\x1a\n' || header.slice(12, 16) !== 'IHDR') return null;
+    const dimension = (offset: number) =>
+      header.charCodeAt(offset) * 16777216 +
+      header.charCodeAt(offset + 1) * 65536 +
+      header.charCodeAt(offset + 2) * 256 +
+      header.charCodeAt(offset + 3);
+    const width = dimension(16);
+    const height = dimension(20);
+    if (width < 1 || width > 480 || height < 1 || height > 150) return null;
+    return { method: 'draw', kind, ink: mark.ink, image: mark.image };
+  } catch {
+    return null;
+  }
+}

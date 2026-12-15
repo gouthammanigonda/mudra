@@ -17,7 +17,7 @@ import {
   Typography,
 } from '../../../shared/ui';
 import { LocalTypedMarkEditor, TypedMarkPreview } from './LocalTypedMarkEditor';
-import { readTypedMark, type MarkKind } from '../model/localTypedMark';
+import { readLocalMark, type MarkKind } from '../model/localTypedMark';
 import { formatDateOnly } from '../../../shared/ui/fields/dateOnly';
 import { geometryForPage, pageIds, type LocalDraft } from '../model/localDraft';
 import {
@@ -54,11 +54,11 @@ export function LocalSelfSigning({ draft, values, onValues, documentForFile }: P
   const label = active?.label || field?.type || 'Field';
   const markKind: MarkKind | null =
     field?.type === 'Signature' ? 'signature' : field?.type === 'Initials' ? 'initials' : null;
-  const appliedMark = markKind ? readTypedMark(value, markKind) : null;
+  const appliedMark = markKind ? readLocalMark(value, markKind) : null;
   const reusableMark = markKind
     ? (entries
         .filter((entry) => entry.field.type === field?.type && entry.field.id !== field?.id)
-        .map((entry) => readTypedMark(values[entry.field.id] ?? '', markKind))
+        .map((entry) => readLocalMark(values[entry.field.id] ?? '', markKind))
         .find((mark) => mark !== null) ?? null)
     : null;
 
@@ -110,7 +110,7 @@ export function LocalSelfSigning({ draft, values, onValues, documentForFile }: P
     if (!own) return '';
     const raw = values[id] ?? '';
     if (own.type === 'Signature' || own.type === 'Initials') {
-      const mark = readTypedMark(raw, own.type === 'Signature' ? 'signature' : 'initials');
+      const mark = readLocalMark(raw, own.type === 'Signature' ? 'signature' : 'initials');
       return mark ? <TypedMarkPreview mark={mark} /> : '';
     }
     if (own.type === 'Checkbox' || own.type === 'Radio') return raw === 'true' ? '✓' : '';
@@ -296,7 +296,7 @@ export function LocalSelfSigning({ draft, values, onValues, documentForFile }: P
             reusable={reusableMark}
             onCancel={() => setMarkOpen(false)}
             onApply={(mark) => {
-              if (mark.kind !== markKind || !mark.text.trim()) return;
+              if (!readLocalMark(JSON.stringify(mark), markKind)) return;
               onValues({ ...values, [field.id]: JSON.stringify(mark) });
               setMarkOpen(false);
             }}

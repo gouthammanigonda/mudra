@@ -8,15 +8,19 @@ import {
   type MarkMode,
   type MarkStyle,
 } from '../../../shared/pdf/MarkCreation';
-import { type LocalTypedMark, type MarkKind } from '../model/localTypedMark';
+import { type LocalTypedMark, type LocalMark, type MarkKind } from '../model/localTypedMark';
+import { LocalDrawingPad, inkColor } from './LocalDrawingPad';
 
-export function TypedMarkPreview({ mark }: { mark: LocalTypedMark }) {
+export function TypedMarkPreview({ mark }: { mark: LocalMark }) {
+  if (mark.method === 'draw') {
+    return <img src={mark.image} alt={'Drawn ' + mark.kind} style={{ display: 'block', maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', background: '#fff' }} />;
+  }
   return (
     <span
       style={{
         fontFamily: mark.style + ', cursive',
         fontWeight: mark.style === 'Allura' ? 400 : 600,
-        color: mark.ink === 'black' ? '#202020' : '#174A99',
+        color: inkColor(mark.ink),
         fontSize: '1.5em',
         overflowWrap: 'anywhere',
       }}
@@ -28,20 +32,26 @@ export function TypedMarkPreview({ mark }: { mark: LocalTypedMark }) {
 
 type Props = {
   kind: MarkKind;
-  applied: LocalTypedMark | null;
-  reusable: LocalTypedMark | null;
-  onApply: (mark: LocalTypedMark) => void;
+  applied: LocalMark | null;
+  reusable: LocalMark | null;
+  onApply: (mark: LocalMark) => void;
   onCancel: () => void;
 };
 
 /** A fresh dialog draft cannot change applied fields until the user confirms. */
 export function LocalTypedMarkEditor({ kind, applied, reusable, onApply, onCancel }: Props) {
-  const [mode, setMode] = useState<MarkMode>('type');
-  const [text, setText] = useState(applied?.text ?? '');
-  const [style, setStyle] = useState<MarkStyle>(applied?.style ?? 'Allura');
+  const [mode, setMode] = useState<MarkMode>(applied?.method ?? 'type');
+  const [text, setText] = useState(applied?.method === 'type' ? applied.text : '');
+  const [style, setStyle] = useState<MarkStyle>(applied?.method === 'type' ? applied.style : 'Allura');
   const [ink, setInk] = useState<MarkInk>(applied?.ink ?? 'black');
-  const mark: LocalTypedMark = { method: 'type', kind, text, style, ink };
-  const canApply = mode === 'type' && Boolean(text.trim());
+  const [image, setImage] = useState<string | null>(applied?.method === 'draw' ? applied.image : null);
+  const [drawing, setDrawing] = useState(false);
+  const [padKey, setPadKey] = useState(0);
+  const typed: LocalTypedMark = { method: 'type', kind, text, style, ink };
+  const mark: LocalMark | null =
+    mode === 'type' && text.trim() ? typed :
+      mode === 'draw' && image ? { method: 'draw', kind, ink, image } : null;
+  const canApply = Boolean(mark) && !drawing;
   return (
     <MarkCreation
       kind={kind}
@@ -49,33 +59,43 @@ export function LocalTypedMarkEditor({ kind, applied, reusable, onApply, onCance
       text={text}
       style={style}
       ink={ink}
-      drawSurface={<p>Drawing is not available in this preview yet.</p>}
-      preview={
-        mode === 'type' && text.trim() ? <TypedMarkPreview mark={mark} /> : <span>No mark</span>
-      }
+      drawSurface={<LocalDrawingPad key={padKey} ink={ink} initialImage={image} onImage={setImage} onDrawing={setDrawing} />}
+      preview={mark ? <TypedMarkPreview mark={mark} /> : <span>No mark</span>}
       savedPreview={reusable ? <TypedMarkPreview mark={reusable} /> : undefined}
       {...(mode === 'upload'
         ? { error: 'Image upload is not available in this preview yet.' }
         : {})}
       canApply={canApply}
-      onModeChange={setMode}
+      onModeChange={(next) => { setDrawing(false); setMode(next); }}
       onTextChange={setText}
       onStyleChange={setStyle}
       onInkChange={setInk}
       onFiles={() => undefined}
-      onClear={() => setText('')}
+      onClear={() => {
+        if (mode === 'draw') {
+          setImage(null);
+          setDrawing(false);
+          setPadKey((key) => key + 1);
+        } else if (mode === 'type') setText('');
+      }}
       onCancel={onCancel}
       onApply={() => {
-        if (canApply) onApply(mark);
+        if (canApply && mark) onApply(mark);
       }}
       {...(reusable
         ? {
             onUseExisting: () => {
               // Reuse loads the draft; applying it still requires explicit confirmation.
-              setText(reusable.text);
-              setStyle(reusable.style);
+              if (reusable.method === 'type') {
+                setText(reusable.text);
+                setStyle(reusable.style);
+              } else {
+                setImage(reusable.image);
+                setPadKey((key) => key + 1);
+              }
               setInk(reusable.ink);
-              setMode('type');
+              setDrawing(false);
+              setMode(reusable.method);
             },
           }
         : {})}
