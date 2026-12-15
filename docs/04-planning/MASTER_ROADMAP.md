@@ -1295,3 +1295,9 @@ Owner explicitly approved DEP-AUTO v0.1 DA-01–06 on 2026-12-15 IST (14:29:47 U
 Retain the owner-approved incremental hosted delivery direction from 2026-12-15 10:51:38 UTC: verified approved backend contract, gated same-origin hosted API, integrated and verified frontend, eligible hosted frontend and recorded revision/review URL. Local work proceeds independently. This supersedes the outdated pending-release status in historical PR #58, not its approval. Existing private boundaries, F-01–06, G3 and zero-cost policy remain binding.
 
 [Approved deployment automation direction](../03-architecture/DEPLOYMENT_STRATEGY.md#dep-auto-v01--proposed-repeatable-deployment-batch-2026-12-15-ist).
+
+### Permanent develop integration — 2026-12-15 IST
+
+Owner directed a permanent `develop` integration branch on 2026-12-15 IST (15:45:11 UTC, conversation), initialized from the verified DEP-AUTO PR #64 merge `62508d6339c5a397d5bd861253c76f84b3f5ec81`. Keep `main` as the default stable release branch and `develop` as the permanent FE/BE integration branch. New feature branches start from `develop`, target `develop` for integration and pass applicable tests. Promote a tested, coherent integration revision through a `develop` → `main` release PR (merge commit, preserving ancestry). Test the release PR against current main and verify post-merge main before an exact-revision authorized deployment. Never delete, force-push or directly commit feature changes to either permanent branch. Deployment/tooling-only changes may target main in dedicated reviewed PRs, then merge main back into develop before the next promotion. Keep active feature branches synchronized with develop; preserve existing stacked PR relationships. No auto-deploy, new environment, provider change, public-route activation, paid use or waiver of existing gates.
+
+This is an integration/release workflow change, not a new phase or change to graph dependencies.
