@@ -25,13 +25,17 @@ describe('configured process ownership', () => {
 
   it('does not close pools when admitted work cannot drain', async () => {
     const closePools = vi.fn(async () => {});
-    expect(await stopConfiguredProcess({ stopAndDrain: async () => false, closePools }, 100)).toBe(false);
+    expect(await stopConfiguredProcess({ stopAndDrain: async () => false, closePools }, 100)).toBe(
+      false,
+    );
     expect(closePools).not.toHaveBeenCalled();
   });
 
   it('does not close pools after the deadline even if a delayed drain eventually succeeds', async () => {
     let complete!: (result: boolean) => void;
-    const drain = new Promise<boolean>((resolve) => { complete = resolve; });
+    const drain = new Promise<boolean>((resolve) => {
+      complete = resolve;
+    });
     const closePools = vi.fn(async () => {});
     expect(await stopConfiguredProcess({ stopAndDrain: () => drain, closePools }, 10)).toBe(false);
     complete(true);
@@ -42,9 +46,13 @@ describe('configured process ownership', () => {
 
   it('reports failed pool cleanup and supports a signal before listener startup', async () => {
     const stopAndDrain = vi.fn(async () => true);
-    const closePools = vi.fn(async () => { throw new Error('Synthetic close failure'); });
+    const closePools = vi.fn(async () => {
+      throw new Error('Synthetic close failure');
+    });
     expect(await stopConfiguredProcess({ stopAndDrain, closePools }, 100)).toBe(false);
     expect(closePools).toHaveBeenCalledOnce();
-    expect(await stopConfiguredProcess({ stopAndDrain, closePools: async () => {} }, 100)).toBe(true);
+    expect(await stopConfiguredProcess({ stopAndDrain, closePools: async () => {} }, 100)).toBe(
+      true,
+    );
   });
 });
