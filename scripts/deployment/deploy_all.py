@@ -9,6 +9,7 @@ from pathlib import Path
 from component_readback import main as verify_components
 from oracle_service import checked_command
 from provenance import main as verify_provenance, require
+from release_authorization import verify_authorization
 
 ROOT = Path(__file__).resolve().parents[2]
 ORACLE = "ubuntu@129.203.113.22"
@@ -60,6 +61,10 @@ def main(argv=None):
     planner = modes.add_parser("prepare", help="verify one combined local release and GitHub artifact")
     for flag in ("revision", "manifest", "approval", "artifact-dir", "zip", "artifact-id", "inspect-json", "frontend-dir"):
         planner.add_argument("--" + flag, required=True)
+    authority = modes.add_parser("authorize", help="verify exact signed owner authorization; no live apply")
+    for flag in ("revision", "manifest", "approval", "artifact-dir", "zip", "artifact-id", "inspect-json",
+                 "frontend-dir", "authorization", "signature", "host-evidence", "cost-evidence"):
+        authority.add_argument("--" + flag, required=True)
     read = modes.add_parser("inventory", help="read the existing Oracle service state over pinned SSH")
     read.add_argument("--identity-file", required=True)
     rehearsal = modes.add_parser("rehearse", help="exercise the Oracle adapter against isolated service fixtures")
@@ -67,6 +72,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.mode == "prepare":
         print(json.dumps(prepare(args), indent=2))
+    elif args.mode == "authorize":
+        print(json.dumps(verify_authorization(args, prepare(args)), indent=2))
     elif args.mode == "inventory":
         print(inventory(args.identity_file).strip())
         print("ORACLE_READ_ONLY_INVENTORY activationAllowed=false")
