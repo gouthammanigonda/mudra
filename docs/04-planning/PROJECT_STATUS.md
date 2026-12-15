@@ -1294,3 +1294,7 @@ PR #64 exact head `6ff9acd8ecfb34a4abcdbb1a9a4c7e0a42ed74cd` passed [engineering
 ### DEP-AUTO component readback — 2026-12-15 IST
 
 PR #64 is integrated; PR #71 established permanent branch governance and owner-enabled ruleset 29598361 was verified. Next main-targeted candidate adds Docker archive metadata/loaded-image and frontend manifest checks, synthetic cases, and actual ARM64 CI archive/readback rehearsal. No local host inspection or public release performed. See [deployment strategy](../03-architecture/DEPLOYMENT_STRATEGY.md#local-component-readback-candidate--2026-12-15-ist).
+
+### DEP-AUTO durable activation candidate — 2026-12-15 IST
+
+PR #80 merged at `df7acae6ada9d7627867d18caaed91db1b76a272` after its two applicable CI workflows passed. PR #81 is the protected synchronization path. New isolated candidate persists activation intent before switching, tests real subprocess interruption, retains recovery evidence on failed prior readiness and rejects unknown active state. No actual systemd handoff, Oracle transfer, deployment command or production change. See [deployment strategy](../03-architecture/DEPLOYMENT_STRATEGY.md#durable-combined-activation-model--2026-12-15-ist).
