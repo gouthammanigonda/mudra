@@ -15,7 +15,10 @@ if (args.length !== 0 && !includeRuntimeConfig) {
 // Keep the identity-only release unchanged until a controlled configuration migration is approved.
 const db = createDatabase(loadConfig());
 try {
-  const results = await migrateDatabase(db, includeRuntimeConfig ? runtimeConfigMigrations : undefined);
+  const results = await migrateDatabase(
+    db,
+    includeRuntimeConfig ? runtimeConfigMigrations : undefined,
+  );
   logger.info(
     { applied: results.filter((entry) => entry.status === 'Success').length },
     'Migration command completed',
