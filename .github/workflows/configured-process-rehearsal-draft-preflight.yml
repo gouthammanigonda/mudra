@@ -1,0 +1,29 @@
+name: Draft configured process rehearsal preflight
+on:
+  push:
+    branches: [backend/wp0403-configured-process-rehearsal]
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@10.11.0
+      - run: pnpm install --frozen-lockfile
+      - name: Format subprocess smoke and CI invocation
+        run: |
+          pnpm exec prettier --write apps/server/tests/integration/configured-preview-process.smoke.ts .github/workflows/ci.yml
+          echo SIGNAL_FORMAT_BEGIN
+          cat apps/server/tests/integration/configured-preview-process.smoke.ts
+          echo SIGNAL_FORMAT_END
+          echo CI_FORMAT_BEGIN
+          cat .github/workflows/ci.yml
+          echo CI_FORMAT_END
+      - run: pnpm preflight:full
