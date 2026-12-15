@@ -3,13 +3,15 @@
 This helper is read-only. A matching bundle does not authorize remote execution.
 """
 
+import base64
+import binascii
 import hashlib
 import os
 import re
 import stat
 from pathlib import Path
 
-from provenance import require
+from provenance import REPO, github_json, require
 
 MAX_TOOL_BYTES = 1024 * 1024
 
@@ -44,3 +46,39 @@ def verify_tool_bundle(root, expected):
         os.close(directory)
     return {"result": "TOOL_BUNDLE_BYTES_VERIFIED", "files": actual,
             "activationAllowed": False}
+
+
+def trusted_tool_digests(revision, filenames):
+    """Read exact GitHub commit blobs, not mutable branch contents or remote claims."""
+    require(isinstance(revision, str) and re.fullmatch(r"[a-f0-9]{40}", revision),
+            "invalid tool revision")
+    require(isinstance(filenames, (tuple, list)) and 0 < len(filenames) <= 64
+            and all(isinstance(name, str) and re.fullmatch(r"[a-zA-Z0-9_]+\.py", name)
+                    for name in filenames) and len(set(filenames)) == len(filenames),
+            "invalid trusted tool list")
+    head = github_json(f"repos/{REPO}/commits/main")
+    require(head.get("sha") == revision, "tool revision is not current main")
+    digests = {}
+    for name in sorted(filenames):
+        path = "scripts/deployment/" + name
+        blob = github_json(f"repos/{REPO}/contents/{path}?ref={revision}")
+        require(blob.get("path") == path and blob.get("type") == "file"
+                and blob.get("encoding") == "base64", "unexpected GitHub tool response")
+        encoded = blob.get("content")
+        require(isinstance(encoded, str) and len(encoded) <= 2 * MAX_TOOL_BYTES,
+                "invalid GitHub tool content")
+        try:
+            data = base64.b64decode(encoded.replace("\n", ""), validate=True)
+        except binascii.Error as error:
+            raise ValueError("invalid GitHub tool encoding") from error
+        require(0 < len(data) <= MAX_TOOL_BYTES and blob.get("size") == len(data),
+                "invalid GitHub tool size")
+        # Git object identity plus SHA-256 of the actual bytes.
+        git_header = f"blob {len(data)}\0".encode("ascii")
+        require(blob.get("sha") == hashlib.sha1(git_header + data).hexdigest(),
+                "GitHub blob identity mismatch")
+        digests[name] = hashlib.sha256(data).hexdigest()
+    require(github_json(f"repos/{REPO}/commits/main").get("sha") == revision,
+            "main changed during tool verification")
+    return {"result": "GITHUB_TOOL_DIGESTS_VERIFIED", "sourceCommit": revision,
+            "files": digests, "activationAllowed": False}
