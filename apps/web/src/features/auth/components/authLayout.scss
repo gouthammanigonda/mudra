@@ -180,6 +180,14 @@
 
     > .mudra-icon {
       color: var(--primary);
+      width: 48px;
+      height: 48px;
+    }
+
+    > .mudra-button {
+      width: 100%;
+      min-height: 48px;
+      margin-top: var(--space-12);
     }
   }
 

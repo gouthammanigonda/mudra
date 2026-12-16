@@ -10,11 +10,13 @@ export function VerifyEmailPage({
   session,
   refresh,
   logout,
+  actions = { confirm: verifyEmail, resend: resendVerification },
 }: {
   link: { token: string | null } | null;
   session: SessionState;
   refresh: () => Promise<void>;
   logout: () => Promise<boolean>;
+  actions?: { confirm: typeof verifyEmail; resend: typeof resendVerification };
 }) {
   const busy = useRef(false);
   const [pending, setPending] = useState<'confirm' | 'resend' | 'logout'>();
@@ -35,12 +37,12 @@ export function VerifyEmailPage({
       if (action === 'confirm' && link?.token) {
         const proof = link.token;
         link.token = null;
-        await verifyEmail(proof);
+        await actions.confirm(proof);
         setResult('verified');
         await refresh();
       }
       if (action === 'resend' && account) {
-        await resendVerification(account.csrfToken);
+        await actions.resend(account.csrfToken);
         setResult('accepted');
       }
       if (action === 'logout') {

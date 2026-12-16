@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-async function openReference(page: Page) {
+async function openReference(page: Page, screen = '001', title = 'Welcome back.') {
   // Render the canonical source, excluding only the reference review toolbar.
   // Use the same pinned font assets as the React build to eliminate remote-font variance.
   const fonts = await Promise.all(
@@ -39,8 +39,8 @@ async function openReference(page: Page) {
       body: await readFile(resolve(process.cwd(), '../../design-reference/index.html'), 'utf8'),
     }),
   );
-  await page.goto('/canonical-ui-001.html#001');
-  await expect(page.locator('#app .auth-form h2')).toHaveText('Welcome back.');
+  await page.goto('/canonical-ui-001.html#' + screen);
+  await expect(page.locator('#app .auth-form h2')).toHaveText(title);
   await page.addStyleTag({ content: '#review,.preview-notice{display:none!important}' });
   await page.evaluate(() => document.fonts.ready);
 }
@@ -69,8 +69,18 @@ const comparisons = [
   ['field gap', '.auth-form .field', '.mudra-auth-form .mudra-field', 'marginBottom'],
   ['eye position', '.eye', '.mudra-field-control-row--reveal > .mudra-button', 'position'],
   ['eye width', '.eye', '.mudra-field-control-row--reveal > .mudra-button', 'width'],
-  ['eye icon width', '.eye svg', '.mudra-field-control-row--reveal > .mudra-button .mudra-icon', 'width'],
-  ['eye icon height', '.eye svg', '.mudra-field-control-row--reveal > .mudra-button .mudra-icon', 'height'],
+  [
+    'eye icon width',
+    '.eye svg',
+    '.mudra-field-control-row--reveal > .mudra-button .mudra-icon',
+    'width',
+  ],
+  [
+    'eye icon height',
+    '.eye svg',
+    '.mudra-field-control-row--reveal > .mudra-button .mudra-icon',
+    'height',
+  ],
   [
     'password clearance',
     '.password-wrap input',
@@ -225,4 +235,35 @@ for (const viewport of [
       await reference.close();
     }
   });
+}
+
+// Capture the recovery screens with the same reference, fonts, and viewports.
+// Security-driven state/copy differences are retained, not masked.
+for (const item of [
+  { id: '002', title: 'Make it yours.', story: 'identity-register--default' },
+  { id: '003', title: 'Check your inbox.', story: 'identity-recovery--verify' },
+  { id: '004', title: 'Reset your password.', story: 'identity-recovery--forgot' },
+  { id: '005', title: 'A fresh start.', story: 'identity-recovery--reset' },
+]) {
+  for (const width of [320, 390, 768, 1024, 1280, 1440]) {
+    test('UI-' + item.id + ' canonical review at ' + width + 'px', async ({ page }, testInfo) => {
+      const viewport = { width, height: 900 };
+      await page.setViewportSize(viewport);
+      const reference = await page.context().newPage();
+      await reference.setViewportSize(viewport);
+      try {
+        await openReference(reference, item.id, item.title);
+        await page.goto('/iframe.html?id=' + item.story);
+        await expect(page.getByRole('heading', { name: item.title, exact: true })).toBeVisible();
+        await page.evaluate(() => document.fonts.ready);
+        await reference.screenshot({ fullPage: true, animations: 'disabled', path: testInfo.outputPath('reference.png') });
+        await page.screenshot({ fullPage: true, animations: 'disabled', path: testInfo.outputPath('implementation.png') });
+        const measurements = await Promise.all(comparisons.slice(0, 7).map(async ([label, refSelector, implSelector, property]) => ({
+          label, property, reference: await style(reference, refSelector, property), implementation: await style(page, implSelector, property),
+        })));
+        await writeFile(testInfo.outputPath('measurements.json'), JSON.stringify({ viewport, screen: item.id, measurements, limitations: 'Full unmasked screenshot pair; security states and required password guidance retained; no visual acceptance inferred.' }, null, 2) + '\\n');
+        for (const measurement of measurements) expect.soft(measurement.implementation, measurement.label).toBe(measurement.reference);
+      } finally { await reference.close(); }
+    });
+  }
 }

@@ -5,7 +5,9 @@ import { Announcement, Button, Link, Notice, TextInput } from '../../../shared/u
 import { AuthLayout } from '../components/AuthLayout';
 import { validateIdentityEmail } from '../model/signInForm';
 
-export function ForgotPasswordPage() {
+export function ForgotPasswordPage({
+  requestReset = requestPasswordReset,
+}: { requestReset?: typeof requestPasswordReset } = {}) {
   const field = useRef<HTMLInputElement>(null);
   const busy = useRef(false);
   const [email, setEmail] = useState('');
@@ -30,7 +32,7 @@ export function ForgotPasswordPage() {
     busy.current = true;
     setPending(true);
     try {
-      await requestPasswordReset(email.trim());
+      await requestReset(email.trim());
       setAccepted(true);
     } catch (error) {
       setFeedback(
@@ -48,7 +50,7 @@ export function ForgotPasswordPage() {
     <AuthLayout
       variant="recovery"
       title="Reset your password."
-      description="Enter your registered email address."
+      description="Enter your registered email address. We’ll send you a reset link."
     >
       <Announcement urgent message={feedback} />
       <Announcement message={accepted ? acknowledgement : ''} />
@@ -69,6 +71,8 @@ export function ForgotPasswordPage() {
           onValueChange={(value) => {
             setEmail(value);
             setError(undefined);
+            setAccepted(false);
+            setFeedback('');
           }}
         />
         <Button
@@ -80,7 +84,7 @@ export function ForgotPasswordPage() {
         />
       </form>
       <p className="mudra-auth-return">
-        <Link href="/sign-in" label="Back to sign in" background="canvas" />
+        <Link href="/sign-in" label="← Back to sign in" background="canvas" />
       </p>
     </AuthLayout>
   );
