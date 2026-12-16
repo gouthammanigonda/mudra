@@ -160,10 +160,13 @@ export function createUploadRouter(options: Options) {
         new globalThis.Request(options.origin + req.originalUrl, { method: 'POST', headers }),
       );
       if (authorization.kind === 'unauthenticated') {
-        return reject(401, 'UNAUTHENTICATED', 'Authentication required');
+        return reject(401, 'AUTHENTICATION_REQUIRED', 'Authentication required');
+      }
+      if (authorization.kind === 'csrf') {
+        return reject(403, 'CSRF_INVALID', 'Upload authorization failed');
       }
       if (authorization.kind !== 'authorized') {
-        return reject(403, 'FORBIDDEN', 'Upload authorization failed');
+        return reject(403, 'INVALID_ORIGIN', 'Upload origin is not permitted');
       }
       if (!authorization.account.emailVerified) {
         return reject(403, 'FORBIDDEN', 'Verify your email before uploading');
