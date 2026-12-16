@@ -23,7 +23,9 @@ export async function upgradeRetentionConfigData(tx: Db) {
     previous_limits_json IS NULL AS previous_is_null,
     CASE WHEN JSON_STORAGE_SIZE(previous_limits_json) <= 1024 THEN previous_limits_json END AS previous_limits,
     CASE WHEN JSON_STORAGE_SIZE(new_limits_json) <= 1024 THEN new_limits_json END AS new_limits
-    FROM runtime_product_config_history ORDER BY runtime_product_config_history.revision DESC LIMIT 1001 FOR UPDATE`.execute(tx);
+    FROM runtime_product_config_history ORDER BY runtime_product_config_history.revision DESC LIMIT 1001 FOR UPDATE`.execute(
+    tx,
+  );
   const latest = BigInt(previous.revision);
   const expectedCount = Number(latest < 1000n ? latest : 1000n);
   if (rows.length !== expectedCount) throw new Error('Invalid configuration history length');
