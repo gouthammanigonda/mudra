@@ -95,6 +95,7 @@ test('React identity routes verify email, edit profile, rotate credentials, sign
   await expect(page.getByRole('link', { name: 'Continue to dashboard' })).toBeVisible();
   await page.getByRole('link', { name: 'Continue to dashboard' }).click();
   await page.getByRole('link', { name: 'Profile settings' }).click();
+  await expect(page.locator('.mudra-profile-panel .ant-avatar')).toBeVisible();
 
   const name = page.getByLabel('Full name');
   await expect(name).toHaveValue('Frontend Fixture');
