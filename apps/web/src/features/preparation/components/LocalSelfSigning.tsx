@@ -151,7 +151,11 @@ export function LocalSelfSigning({
   }
 
   return (
-    <section className="mudra-local-sign-workspace" aria-label="Local signing workspace" data-review={review}>
+    <section
+      className="mudra-local-sign-workspace"
+      aria-label="Local signing workspace"
+      data-review={review}
+    >
       <header className="mudra-local-sign-heading">
         <div>
           <Typography as="h1" role="page-title">
@@ -308,7 +312,10 @@ export function LocalSelfSigning({
             </Typography>
           </section>
         ) : (
-          <section className="mudra-local-panel mudra-local-sign-inspector" aria-label="Your fields">
+          <section
+            className="mudra-local-panel mudra-local-sign-inspector"
+            aria-label="Your fields"
+          >
             <div className="mudra-local-sign-recipient">1 · {recipient?.name}</div>
             <Typography as="h2" role="section-title">
               Your fields

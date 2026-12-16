@@ -140,6 +140,7 @@ function ViewerDocument({
                 </nav>
               )}
               <ReadOnlyPreview
+                compact
                 controls={{
                   page,
                   pageCount: state.pages.length,

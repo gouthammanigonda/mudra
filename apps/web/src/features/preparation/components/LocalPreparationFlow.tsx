@@ -287,25 +287,28 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
   if (finished) {
     return (
       <main className="mudra-upload-screen-main">
-        <section className="mudra-local-panel mudra-local-completion-card" aria-label="Local signing receipt">
+        <section
+          className="mudra-local-panel mudra-local-completion-card"
+          aria-label="Local signing receipt"
+        >
           <div className="mudra-local-completion-stamp" aria-hidden="true">
             <Icon name="check" size={24} />
           </div>
           <Typography as="h1" role="page-title">
             Local signing review complete
           </Typography>
-        <Notice
-          tone="success"
-          title="Local flow completed"
-          message={
-            selfOnly
-              ? 'Local values passed validation. No signature was submitted and no final PDF was created.'
-              : 'No request was activated and no email was sent.'
-          }
-        />
-        <p>
-          {draft.title} · {draft.recipients.length} recipients
-        </p>
+          <Notice
+            tone="success"
+            title="Local flow completed"
+            message={
+              selfOnly
+                ? 'Local values passed validation. No signature was submitted and no final PDF was created.'
+                : 'No request was activated and no email was sent.'
+            }
+          />
+          <p>
+            {draft.title} · {draft.recipients.length} recipients
+          </p>
           <Button label="Back to documents" onClick={() => setEntry(true)} />
         </section>
       </main>

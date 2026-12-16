@@ -44,3 +44,49 @@
     min-height: 44px;
   }
 }
+
+
+.mudra-scope {
+  .mudra-workspace-main .mudra-appearance {
+    padding: 0;
+    gap: var(--space-24);
+  }
+
+  .mudra-appearance-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-20);
+    border-bottom: 1px solid var(--separator);
+
+    > .mudra-button,
+    > span {
+      padding: 10px 2px;
+      min-height: 44px;
+      border-radius: 0;
+      border-bottom: 2px solid transparent;
+      font-weight: 600;
+    }
+
+    > span[aria-current='page'] {
+      display: flex;
+      align-items: center;
+      color: var(--text);
+      border-bottom-color: var(--primary);
+    }
+  }
+
+  .mudra-appearance-confirmed {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: var(--space-8) 0;
+    background: transparent;
+    border: 0;
+  }
+
+  .mudra-appearance .mudra-theme-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+    gap: var(--space-16);
+  }
+}

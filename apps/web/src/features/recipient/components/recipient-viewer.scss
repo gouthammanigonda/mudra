@@ -1,10 +1,17 @@
 .mudra-scope {
   .mudra-viewer-layout {
     display: grid;
-    gap: var(--space-16);
+    gap: 0;
     min-width: 0;
-    padding: var(--space-24);
-    align-items: start;
+    padding: 0;
+    align-items: stretch;
+
+    > .mudra-card {
+      align-content: start;
+      border-radius: 0;
+      box-shadow: none;
+      padding: var(--space-24);
+    }
   }
   .mudra-viewer-document,
   .mudra-viewer-status,
@@ -17,6 +24,30 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-8);
+    padding: var(--space-8) var(--space-12);
+    background: var(--surface);
+    border-bottom: 1px solid var(--separator);
+  }
+
+  .mudra-viewer-document,
+  .mudra-viewer-canvas-layout,
+  .mudra-viewer-document .mudra-read-preview {
+    gap: 0;
+  }
+
+  .mudra-viewer-document .mudra-read-preview-stage {
+    min-height: 360px;
+    padding: var(--space-20);
+    border: 0;
+    border-radius: 0;
+    background: var(--secondary-hover);
+  }
+
+  .mudra-viewer-document .mudra-read-preview-tools {
+    justify-content: center;
+    padding: var(--space-12);
+    background: var(--surface);
+    border-top: 1px solid var(--separator);
   }
   .mudra-viewer-status p,
   .mudra-viewer-status h2 {
@@ -63,7 +94,16 @@
 @media (min-width: 1024px) {
   .mudra-scope {
     .mudra-viewer-layout {
-      grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+      grid-template-columns: minmax(0, 1fr) 340px;
+
+      > .mudra-card {
+        border-top: 0;
+        border-inline-end: 0;
+      }
+    }
+
+    .mudra-viewer-document .mudra-read-preview-stage {
+      min-height: 540px;
     }
     .mudra-viewer-canvas-layout--expanded {
       grid-template-columns: minmax(0, 132px) minmax(0, 1fr);
@@ -80,8 +120,12 @@
 }
 @media (max-width: 767px) {
   .mudra-scope {
-    .mudra-viewer-layout {
+    .mudra-viewer-layout > .mudra-card {
       padding: var(--space-16);
+    }
+
+    .mudra-viewer-document .mudra-read-preview-stage {
+      padding: var(--space-12);
     }
     .mudra-viewer-layout .mudra-button {
       min-height: 44px;

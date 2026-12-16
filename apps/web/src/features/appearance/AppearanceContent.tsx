@@ -48,22 +48,22 @@ export function AppearanceContent({
   const busy = pending !== null;
   return (
     <section className="mudra-appearance" aria-label="Appearance settings">
-      <header className="mudra-appearance-heading">
+      <header className="mudra-appearance-header">
         <Typography as="h1" role="page-title">
           Settings
         </Typography>
         <Typography as="p" role="supporting">
           Make Mudra feel like yours.
         </Typography>
-        <nav className="mudra-appearance-actions" aria-label="Settings sections">
+        <nav className="mudra-appearance-tabs" aria-label="Settings sections">
           <Button label="Profile" variant="tertiary" disabled={busy} onClick={onProfile} />
           <span aria-current="page">Appearance</span>
         </nav>
       </header>
-      <section className="mudra-appearance-current">
-        <Typography as="h2" role="section-title">
-          Current appearance
-        </Typography>
+      <section
+        className="mudra-appearance-current mudra-appearance-confirmed"
+        aria-label="Current appearance"
+      >
         <p>Confirmed: {preferenceName(confirmed, saved)}</p>
         {pending ? (
           <p role="status">Applying {preferenceName(pending, saved)} — confirmation pending.</p>
@@ -91,6 +91,7 @@ export function AppearanceContent({
               key={preset}
               name={preset}
               preset={preset}
+              workspace
               active={samePreference(confirmed, preference)}
               disabled={busy}
               pending={pending !== null && samePreference(pending, preference)}
@@ -143,6 +144,7 @@ export function AppearanceContent({
               key={theme.id}
               name={theme.name}
               preset={theme.preset}
+              workspace
               editable={theme.editable}
               active={samePreference(confirmed, preference)}
               disabled={busy}
