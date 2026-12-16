@@ -1,0 +1,26 @@
+name: Temporary PDF geometry observation rehearsal
+on:
+  push:
+    branches: [backend/wp0403-geometry-observation]
+permissions:
+  contents: read
+jobs:
+  synthetic-geometry:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@10.11.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @mudra/server build
+      - name: Install existing isolated feasibility dependencies
+        working-directory: scripts/feasibility
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Compare actual synthetic parser observations with compiled gate
+        working-directory: scripts/feasibility
+        run: timeout --kill-after=5s 60s node --max-old-space-size=256 --test pdf-geometry-agreement.test.mjs
