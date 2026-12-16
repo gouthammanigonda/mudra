@@ -16,7 +16,12 @@ let requests = 0;
 const server = createServer(async (req, res) => {
   try {
     requests++;
-    assert.equal(req.url, '/probe-bucket/' + key);
+    const url = new URL(req.url ?? '/', 'http://127.0.0.1');
+    assert.equal(url.pathname, '/probe-bucket/' + key);
+    for (const [name, value] of url.searchParams) {
+      assert.equal(name, 'x-id');
+      assert.equal(value, req.method === 'PUT' ? 'PutObject' : 'GetObject');
+    }
     assert.match(req.headers.authorization ?? '', /^AWS4-HMAC-SHA256 /);
     if (req.method === 'PUT') {
       assert.equal(req.headers['if-none-match'], '*');
@@ -48,6 +53,7 @@ const server = createServer(async (req, res) => {
     res.end(stored);
   } catch (error) {
     failure = error;
+    console.error('SYNTHETIC_FIXTURE_ASSERTION', error.message);
     res.writeHead(500);
     res.end();
   }
@@ -74,6 +80,7 @@ function put() {
 }
 try {
   await put();
+  assert.ifError(failure);
   await assert.rejects(put(), (error) => error?.$metadata?.httpStatusCode === 412);
   const response = await client.send(new GetObjectCommand({
     Bucket: 'probe-bucket', Key: key,
