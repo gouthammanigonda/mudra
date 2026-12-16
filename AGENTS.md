@@ -172,3 +172,7 @@ Owner approved the account-deletion and account-bound recipient authorization di
 ## DEL v0.2 — exact approval
 
 Owner explicitly approved DEL v0.2, DEL-P01–06 at `7dd09817f21e615cb82eb7d9b593af81bda2a054` on 2026-12-16 IST (2026-12-15 19:42:03 UTC, conversation). Prior proposal status superseded by exact direction approval; implementation and release acceptance remain separate. Follow the approved DEL-P01–06 contract and mandatory verification gates. Do not enable deletion or migrate production before ledger and concurrency acceptance. Preserve WP-0403 and existing release protections.
+
+## Parallel API coordination — 2026-12-16 IST
+
+Follow the owner-directed [API execution plan v0.1](docs/04-planning/API_EXECUTION_PLAN.md) for operation ownership, shared dependency coordination and dev-only mock handoff. Read current develop and relevant candidate branches before modifying shared files or migration registration. No mock-to-real fallback, production mock routes, or scope/gate waivers. Track A owns document writes; Track B owns identity/deletion and eligible supporting read projections. Preserve existing DEL-P03/UP-S05/RET-02 reconciliation and exact contract review. Tooling candidate verification remains separate from real API acceptance.
