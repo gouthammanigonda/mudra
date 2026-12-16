@@ -334,6 +334,8 @@ jobs:
           for name in mudra_doc_fresh_test mudra_doc_upgrade_test; do
             DB_NAME="$name" pnpm --filter @mudra/server exec tsx tests/integration/document-persistence.smoke.ts
           done
+      - name: Verify loopback-only mock API scenarios
+        run: node --test scripts/api-mock/server.test.mjs
       - name: Verify loopback-only API documentation boundary
         run: node --test scripts/api-docs/server.test.mjs
       - name: Render pinned Scalar documentation when reference inputs change
@@ -352,6 +354,7 @@ jobs:
           /tmp/mudra-contracts/bin/openapi-spec-validator docs/03-architecture/auth-core.openapi.json
           /tmp/mudra-contracts/bin/openapi-spec-validator docs/03-architecture/auth-google.openapi.json
           /tmp/mudra-contracts/bin/openapi-spec-validator docs/03-architecture/runtime-configuration.openapi.yaml
+          /tmp/mudra-contracts/bin/python scripts/api-mock/validate_fixtures.py
       - run: python3 scripts/test_markdown_paths.py
       - run: python3 scripts/generate_graph.py --check
       - run: python3 scripts/test_graph.py
