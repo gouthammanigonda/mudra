@@ -14,7 +14,8 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await select.click();
       const listbox = page.getByRole('listbox', { name: 'Recipient role' });
       await expect(listbox).toBeVisible();
-      await expect(listbox.getByRole('option', { name: 'Unavailable', exact: true })).toBeDisabled();
+      const unavailable = listbox.getByRole('option', { name: 'Unavailable', exact: true });
+      await expect(unavailable).toBeDisabled();
       await page.getByRole('option', { name: 'Viewer', exact: true }).click();
       await select.click();
       await expect(page.getByRole('option', { name: 'Viewer', exact: true })).toHaveAttribute(
