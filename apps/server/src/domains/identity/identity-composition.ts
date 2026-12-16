@@ -28,6 +28,7 @@ import { createDeletionHttpBoundary } from './deletion-http-boundary.js';
 import type { createDeletionRecovery } from './deletion-recovery.js';
 import { createDeletionService } from './deletion-service.js';
 import { createGuardedCredentialLogin } from './guarded-credential-login.js';
+import { lockUnfencedAccount } from './account-authority.js';
 
 interface Config {
   database: Pool;
@@ -158,6 +159,7 @@ export function createIdentityComposition(config: Config) {
         identity: { ...identityConfig, google: config.google },
         locks: config.locks,
         proofKey: config.gateKey,
+        deletionFenceEnabled: Boolean(config.deletionRecovery),
         csrf,
         limiter,
       }),
@@ -169,6 +171,24 @@ export function createIdentityComposition(config: Config) {
             db,
             connection,
             lockAccounts: () => lock('mudra-google-accounts'),
+            ...(config.deletionRecovery
+              ? {
+                  async checkAccountAuthority(userId: string) {
+                    // Provider resolution has already acquired the global Google lock.
+                    // Retain both named locks until the library callback finishes.
+                    await lock('mudra-identity-recovery:' + userId);
+                    await connection.beginTransaction();
+                    try {
+                      const allowed = await lockUnfencedAccount(connection, userId);
+                      await connection.commit();
+                      return allowed;
+                    } catch (error) {
+                      await connection.rollback();
+                      throw error;
+                    }
+                  },
+                }
+              : {}),
           });
           return callbackAuth.handler(request);
         }),
