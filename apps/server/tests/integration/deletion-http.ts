@@ -9,6 +9,8 @@ import { createIdentity } from '../../src/domains/identity/identity.js';
 import { createAccountProfile } from '../../src/domains/identity/account-profile.js';
 import { createIdentityComposition } from '../../src/domains/identity/identity-composition.js';
 import { createDeletionRecovery } from '../../src/domains/identity/deletion-recovery.js';
+import { createIdentityCleanup } from '../../src/domains/identity/deletion-cleanup.js';
+import { reapplyConfirmedDeletionFence } from '../../src/domains/identity/deletion-fence.js';
 import { createDeletionReconciler } from '../../src/domains/identity/deletion-reconciler.js';
 import { createRecoveryBridge } from '../../src/domains/identity/recovery-bridge.js';
 import type { RecoveryMail } from '../../src/domains/identity/recovery-delivery.js';
@@ -318,6 +320,83 @@ export async function verifyDeletionHttp(db: Db, config: Config) {
     assert.equal((await reconcile(null, 1)).pending, 1);
     assert.equal(intents.size, total);
     console.info('DELETION_PERSISTED_FENCE_RECONCILIATION_PASS');
+
+    // Exercise restore orchestration using real identity persistence. Recreate
+    // pre-fence rows, not a real backup import. This intentionally scoped
+    // snapshot and readiness flag are fixtures, not REC-02 acceptance.
+    const restoredOwner = await signup();
+    assert.equal((await action(restoredOwner, 'DELETE', passwordInput)).status, 202);
+    const restoreIntent = [...intents.values()].find(
+      (record) => record.accountId === restoredOwner.id,
+    );
+    assert.ok(restoreIntent);
+    await sql`DELETE FROM identity_delete_fence WHERE user_id = ${restoredOwner.id}`.execute(db);
+    const restoredLogin = await auth.handler(
+      new Request(origin + '/api/auth/sign-in/email', {
+        method: 'POST',
+        headers: { origin, 'content-type': 'application/json' },
+        body: JSON.stringify({ email: restoredOwner.email, password }),
+      }),
+    );
+    assert.equal(restoredLogin.status, 200);
+    let snapshotAvailable = false;
+    let domainReady = false;
+    const restoreLedger: IndependentRecoveryLedger = {
+      async appendOnce() {
+        assert.fail('A confirmed restored intent does not need another append');
+      },
+      async readDurableAccountIntent(id) {
+        return id === restoreIntent.intentId ? restoreIntent : null;
+      },
+      async readVerifiedRestoreSnapshot() {
+        if (!snapshotAvailable) throw new Error('Synthetic snapshot unavailable');
+        return [restoreIntent];
+      },
+    };
+    const cleanIdentity = createIdentityCleanup(pool, restoreLedger, async () => domainReady);
+    const restore = createDeletionRecovery(restoreLedger, {
+      async cleanConfirmedIntent(intent) {
+        await reapplyConfirmedDeletionFence(pool, intent);
+        return (await cleanIdentity(intent)) === 'identity-rows-removed' ? 'complete' : 'pending';
+      },
+    });
+    await assert.rejects(restore.replayAccountDeletions([]), /snapshot unavailable/);
+    const beforeReplay = await sql`SELECT id FROM session
+      WHERE userId = ${restoredOwner.id}`.execute(db);
+    assert.equal(beforeReplay.rows.length, 1);
+    snapshotAvailable = true;
+    await assert.rejects(restore.replayAccountDeletions([]), /cleanup pending/);
+    const afterFence = await sql`SELECT id FROM session
+      WHERE userId = ${restoredOwner.id}`.execute(db);
+    assert.equal(afterFence.rows.length, 0);
+    const fence = await sql`SELECT intent_id FROM identity_delete_fence
+      WHERE user_id = ${restoredOwner.id}`.execute(db);
+    assert.deepEqual(fence.rows, [{ intent_id: restoreIntent.intentId }]);
+    domainReady = true;
+    await restore.replayAccountDeletions([]);
+    const removed = await sql`SELECT id FROM \`user\` WHERE id = ${restoredOwner.id}`.execute(db);
+    assert.equal(removed.rows.length, 0);
+    const replacement = await auth.handler(
+      new Request(origin + '/api/auth/sign-up/email', {
+        method: 'POST',
+        headers: { origin, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          name: 'Restore replacement fixture',
+          email: restoredOwner.email,
+          password,
+        }),
+      }),
+    );
+    assert.equal(replacement.status, 200);
+    const fresh: { user: { id: string } } = await replacement.json();
+    assert.notEqual(fresh.user.id, restoredOwner.id);
+    await restore.replayAccountDeletions([]);
+    const surviving = await sql`SELECT id FROM \`user\` WHERE id = ${fresh.user.id}`.execute(db);
+    assert.equal(surviving.rows.length, 1);
+    const freshSessions = await sql`SELECT id FROM session
+      WHERE userId = ${fresh.user.id}`.execute(db);
+    assert.equal(freshSessions.rows.length, 1);
+    console.info('DELETION_RESTORE_IDENTITY_REPLAY_PASS');
   } finally {
     await composition.stopAndDrain(10000);
     await new Promise<void>((resolve, reject) =>
