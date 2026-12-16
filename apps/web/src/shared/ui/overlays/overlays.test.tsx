@@ -21,6 +21,6 @@ test('supplemental tooltip description is associated even before visual display'
     <HelpTooltip label="Help" text="Final PDF available after completion." />,
   );
   expect(html).toContain('aria-describedby=');
-  expect(html).toContain('role="tooltip"');
+  expect(html).toContain('mudra-visually-hidden');
   expect(html).toContain('Final PDF available after completion.');
 });

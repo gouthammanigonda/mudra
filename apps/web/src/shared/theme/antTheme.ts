@@ -42,6 +42,7 @@ export function createAntTheme(resolved: ResolvedTheme, scopeKey: string): Theme
       boxShadow: shadow,
     },
     components: {
+      Skeleton: { paragraphLiHeight: 16, blockRadius: radius.small },
       Card: {
         borderRadiusLG: radius.card,
         bodyPadding: 16,

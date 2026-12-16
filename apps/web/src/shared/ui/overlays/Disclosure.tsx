@@ -1,66 +1,6 @@
-import { Avatar, Button as AntButton, Dropdown } from 'antd';
+import { Avatar, Button as AntButton, Dropdown, Popover, Tooltip } from 'antd';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Button } from '../Button';
-
-type DisclosureProps = {
-  label: string;
-  children: (close: () => void) => ReactNode;
-};
-
-/** Disclosure with normal button/tab semantics, not an ARIA application menu. */
-function Disclosure({ label, children }: DisclosureProps) {
-  const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const id = useId();
-
-  function close() {
-    setOpen(false);
-    trigger.current?.focus();
-  }
-
-  useEffect(() => {
-    if (!open) return;
-    function outside(event: PointerEvent) {
-      if (event.target instanceof Node && !root.current?.contains(event.target)) {
-        setOpen(false);
-      }
-    }
-    document.addEventListener('pointerdown', outside);
-    return () => document.removeEventListener('pointerdown', outside);
-  }, [open]);
-
-  return (
-    <div
-      className="mudra-disclosure"
-      ref={root}
-      onKeyDown={(event) => {
-        if (open && event.key === 'Escape') {
-          event.preventDefault();
-          event.stopPropagation();
-          close();
-        }
-      }}
-      onBlur={(event) => {
-        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
-          setOpen(false);
-        }
-      }}
-    >
-      <Button
-        ref={trigger}
-        label={label}
-        variant="secondary"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen((value) => !value)}
-      />
-      <div id={id} className="mudra-disclosure-panel" hidden={!open}>
-        {open && children(close)}
-      </div>
-    </div>
-  );
-}
 
 export type OverflowAction = {
   id: string;
@@ -81,14 +21,28 @@ export function OverflowMenu({
 }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef(false);
   const id = useId();
+
+  useEffect(() => {
+    if (open || !restoreFocus.current) return;
+    // Restore after the vendor menu has completed its keyboard event and close commit.
+    const frame = requestAnimationFrame(() => {
+      restoreFocus.current = false;
+      const active = document.activeElement;
+      if (active === document.body || document.getElementById(id)?.contains(active)) {
+        trigger.current?.focus();
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open, id]);
   if (new Set(actions.map((action) => action.id)).size !== actions.length) {
     throw new Error('Overflow actions require unique identifiers');
   }
 
   function closeAndRestoreFocus() {
+    restoreFocus.current = true;
     setOpen(false);
-    trigger.current?.focus();
   }
 
   return (
@@ -106,7 +60,10 @@ export function OverflowMenu({
         trigger={['click']}
         placement={avatarInitials ? 'bottomRight' : 'bottomLeft'}
         open={open}
-        onOpenChange={(visible) => setOpen(visible)}
+        onOpenChange={(visible) => {
+          if (visible) restoreFocus.current = false;
+          setOpen(visible);
+        }}
         autoFocus
         destroyOnHidden
         menu={{
@@ -166,46 +123,84 @@ export function OverflowMenu({
 }
 
 export function ContextPopover({ label, children }: { label: string; children: ReactNode }) {
-  return <Disclosure label={label}>{() => children}</Disclosure>;
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  const id = useId();
+
+  return (
+    <div
+      className="mudra-disclosure"
+      onKeyDownCapture={(event) => {
+        if (open && event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          setOpen(false);
+          trigger.current?.focus();
+        }
+      }}
+      onBlur={(event) => {
+        if (
+          event.relatedTarget &&
+          !trigger.current?.contains(event.relatedTarget) &&
+          !content.current?.contains(event.relatedTarget)
+        ) {
+          setOpen(false);
+        }
+      }}
+    >
+      <Popover
+        trigger="click"
+        placement="bottomLeft"
+        open={open}
+        onOpenChange={setOpen}
+        destroyOnHidden
+        content={
+          <div
+            id={id}
+            ref={content}
+            style={{ overflowWrap: 'anywhere', maxWidth: 'min(20rem, 80vw)' }}
+          >
+            {children}
+          </div>
+        }
+      >
+        <Button
+          ref={trigger}
+          label={label}
+          variant="secondary"
+          aria-expanded={open}
+          aria-controls={open ? id : undefined}
+        />
+      </Popover>
+    </div>
+  );
 }
 
 /** Supplemental text only; essential instructions remain visible outside tooltips. */
 export function HelpTooltip({ label, text }: { label: string; text: string }) {
   const id = useId();
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
-  const open = (hovered || focused) && !dismissed;
+  const [open, setOpen] = useState(false);
   return (
     <div
-      className="mudra-help-tooltip"
-      onPointerEnter={() => {
-        setHovered(true);
-        setDismissed(false);
-      }}
-      onPointerLeave={() => setHovered(false)}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && open) {
+      className="mudra-disclosure"
+      onKeyDownCapture={(event) => {
+        if (open && event.key === 'Escape') {
           event.stopPropagation();
-          setDismissed(true);
+          setOpen(false);
         }
       }}
     >
-      <Button
-        label={label}
-        variant="secondary"
-        aria-describedby={id}
-        onFocus={() => {
-          setFocused(true);
-          setDismissed(false);
-        }}
-        onBlur={() => setFocused(false)}
-      />
-      <span
-        id={id}
-        role="tooltip"
-        className={open ? 'mudra-tooltip-visible' : 'mudra-visually-hidden'}
+      <Tooltip
+        title={text}
+        trigger={['hover', 'focus']}
+        open={open}
+        onOpenChange={setOpen}
+        destroyOnHidden
       >
+        <Button label={label} variant="secondary" aria-describedby={open ? undefined : id} />
+      </Tooltip>
+      <span id={id} className="mudra-visually-hidden">
         {text}
       </span>
     </div>

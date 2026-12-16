@@ -27,15 +27,17 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await expect(
         preview.getByText('Final PDF availability depends on completion.'),
       ).toBeVisible();
+      await expect(preview.locator('.ant-popover')).toBeVisible();
       await info.press('Escape');
+      await expect(info).toHaveAttribute('aria-expanded', 'false');
       const help = preview.getByRole('button', { name: 'Help', exact: true });
       await help.focus();
       await expect(help).toHaveAccessibleDescription(
         'The final PDF is available after completion.',
       );
-      await expect(preview.locator('.mudra-tooltip-visible')).toBeVisible();
+      await expect(preview.getByRole('tooltip')).toBeVisible();
       await help.press('Escape');
-      await expect(preview.locator('.mudra-tooltip-visible')).toHaveCount(0);
+      await expect(preview.getByRole('tooltip')).not.toBeVisible();
 
       const trigger = preview.getByRole('button', { name: 'Open confirmation' });
       await trigger.click();
