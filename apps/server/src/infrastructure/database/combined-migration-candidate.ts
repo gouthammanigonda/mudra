@@ -6,7 +6,10 @@ import { documentRehearsalMigrations } from './document-migrations.js';
 import { identityDeletionChallengeMigration } from './identity-deletion-migration.js';
 import { identityDeletionFenceMigration } from './identity-deletion-fence-migration.js';
 import { migrateDatabase } from './migrations.js';
-import { addRetentionPinColumns, extendRetentionHistoryCheck } from './retention-migration-candidate.js';
+import {
+  addRetentionPinColumns,
+  extendRetentionHistoryCheck,
+} from './retention-migration-candidate.js';
 import { runtimeConfigMigrations } from './runtime-config-migrations.js';
 
 type Db = ReturnType<typeof createDatabase>;
@@ -58,7 +61,8 @@ async function applyDdl(db: Db, config: Config, keys: string[], end: number) {
   const migrations = await candidate.getMigrations();
   const provider: MigrationProvider = {
     async getMigrations() {
-      return Object.fromEntries(Object.entries(migrations).filter(([key]) => keys.slice(0, end).includes(key)));
+      const prefix = keys.slice(0, end);
+      return Object.fromEntries(Object.entries(migrations).filter(([key]) => prefix.includes(key)));
     },
   };
   // Pin the connection and check the same lock the stock MySQL adapter uses.
@@ -72,8 +76,9 @@ async function applyDdl(db: Db, config: Config, keys: string[], end: number) {
     try {
       const before = await readLedger(connection, config.DB_NAME);
       requirePrefix(before, keys.slice(0, end));
-      if (![0, 6, 8, 9, 18].includes(before.length))
+      if (![0, 6, 8, 9, 18].includes(before.length)) {
         throw new Error('Partial DDL requires reconciliation');
+      }
       const results = await migrateDatabase(connection, provider);
       const after = await readLedger(connection, config.DB_NAME);
       requirePrefix(after, keys.slice(0, end));
@@ -90,6 +95,12 @@ async function applyDdl(db: Db, config: Config, keys: string[], end: number) {
   });
 }
 
+const rehearsalDatabases = [
+  'mudra_combined_fresh_test',
+  'mudra_combined_identity_test',
+  'mudra_combined_config_test',
+];
+
 // Explicitly restricted to disposable CI. No hosted use or permanent registration.
 // Exclusive migration ownership and writer quiescence are still required across phases.
 export async function runCombinedMigrationRehearsal(config: Config) {
@@ -98,21 +109,28 @@ export async function runCombinedMigrationRehearsal(config: Config) {
     config.DB_HOST !== '127.0.0.1' ||
     config.DB_USER !== 'mudra_test' ||
     config.DB_PASSWORD !== 'synthetic-test-only' ||
-    !['mudra_combined_fresh_test', 'mudra_combined_identity_test', 'mudra_combined_config_test'].includes(config.DB_NAME)
+    !rehearsalDatabases.includes(config.DB_NAME)
   ) {
     throw new Error('Combined migration rehearsal requires disposable CI');
   }
   const keys = Object.keys(await candidate.getMigrations()).sort();
   const seedKeys = Object.keys(await runtimeConfigMigrations.getMigrations()).sort();
-  if (keys.length !== 19 || seedKeys.length !== 9 || keys[8] !== seedKey || keys[18] !== retentionKey)
+  if (
+    keys.length !== 19 ||
+    seedKeys.length !== 9 ||
+    keys[8] !== seedKey ||
+    keys[18] !== retentionKey
+  ) {
     throw new Error('Unexpected candidate migration keys');
+  }
   requirePrefix(seedKeys, keys);
   const db = createDatabase(config);
   try {
     const initial = await readLedger(db, config.DB_NAME);
     requirePrefix(initial, keys);
-    if (![0, 6, 8, 9, 18, 19].includes(initial.length))
+    if (![0, 6, 8, 9, 18, 19].includes(initial.length)) {
       throw new Error('Partial DDL requires reconciliation');
+    }
     let applied = 0;
     if (initial.length < 9) {
       applied += await applyDdl(db, config, keys, 8);
