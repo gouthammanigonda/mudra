@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import type { Readable } from 'node:stream';
-import express, { type Request, type Response } from 'express';
+import express, { type Response } from 'express';
 import { z } from 'zod';
 import type { createAccountCsrf } from '../domains/identity/account-csrf.js';
 import { resolveIdentityPeer, type IdentityPeerMode } from '../domains/identity/http-router.js';
 import { maximumRevision, seedLimits } from '../domains/runtime-config/limits.js';
+import { createMultipartDecoder } from '../infrastructure/pdf/decode-multipart.js';
 import { submitUpload } from '../infrastructure/pdf/submit-upload.js';
 
 const firstPath = '/api/v1/documents/uploads';
@@ -35,20 +35,10 @@ const fields = z.strictObject({
     .optional(),
 });
 
-type DecodedUpload =
-  | {
-      kind: 'decoded';
-      metadata: z.input<typeof fields>;
-      source: Readable;
-      dispose: () => Promise<void>;
-    }
-  | { kind: 'invalid' | 'too-large' | 'unsupported' | 'unavailable' };
+type DecodedUpload = Awaited<ReturnType<ReturnType<typeof createMultipartDecoder>>>;
 
-// The actual multipart decoder must finish all part validation before returning,
-// own a bounded private spool, and handle every part order without buffering the
-// whole PDF. The existing shared admission owner supplies the resource lease.
-// This router is NOT mounted until those real implementations and acceptance
-// are verified. No test success fallback and no synthetic parser binding.
+// Explicit controlled composition only; production does not mount this router.
+// Admission must cover the decoder's private spool and the entire upload service.
 type Options = {
   origin: string;
   csrf: Pick<ReturnType<typeof createAccountCsrf>, 'authorize'>;
@@ -59,7 +49,7 @@ type Options = {
     peer: string,
     signal: AbortSignal,
   ) => Promise<(() => void) | null>;
-  decodeMultipart: (request: Request, signal: AbortSignal) => Promise<DecodedUpload>;
+  multipartMaxBodyBytes: number;
 };
 
 function send(res: Response, status: number, data: unknown) {
@@ -67,6 +57,11 @@ function send(res: Response, status: number, data: unknown) {
 }
 
 export function createUploadRouter(options: Options) {
+  const decodeMultipart = createMultipartDecoder({
+    scratchRoot: options.service.scratchRoot,
+    maxFileBytes: seedLimits.maxPdfBytesPerRequest,
+    maxBodyBytes: options.multipartMaxBodyBytes,
+  });
   const router = express.Router({ caseSensitive: true, strict: true });
   router.post([firstPath, additionalPath], async (req, res) => {
     const requestId = String(res.getHeader('X-Request-Id') ?? randomUUID());
@@ -181,7 +176,7 @@ export function createUploadRouter(options: Options) {
       if (!lease) return unavailable();
       release = lease;
       if (signal.aborted) return unavailable();
-      const parsed = await options.decodeMultipart(req, signal);
+      const parsed = await decodeMultipart(req, signal);
       if (parsed.kind === 'too-large') return tooLarge();
       if (parsed.kind === 'unsupported') {
         return reject(415, 'UNSUPPORTED_MEDIA', 'Unsupported file media type');
