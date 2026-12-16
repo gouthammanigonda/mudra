@@ -336,6 +336,12 @@ jobs:
           done
       - name: Verify loopback-only API documentation boundary
         run: node --test scripts/api-docs/server.test.mjs
+      - name: Render pinned Scalar documentation when reference inputs change
+        if: github.event_name == 'pull_request'
+        run: |
+          if ! git diff --quiet HEAD^1 HEAD -- scripts/api-docs docs/03-architecture/openapi.json docs/03-architecture/auth-core.openapi.json docs/03-architecture/auth-recovery.openapi.json docs/03-architecture/auth-google.openapi.json docs/03-architecture/runtime-configuration.openapi.yaml; then
+            bash scripts/api-docs/start.sh --smoke
+          fi
 
       - name: Independently validate API specifications
         run: |
