@@ -95,3 +95,60 @@ test('no writes, unknown routes, real credentials or external origins', async ()
   });
   assert.throws(() => createMockServer('unknown'), /Unknown mock scenario/);
 });
+
+test('generated PDF bytes match draft metadata and read endpoint', async () => {
+  const { syntheticPdf } = await import('./synthetic-pdf.mjs');
+  const pdf = syntheticPdf();
+  assert.equal(pdf.length, fixtures.draft.data.files[0].byteSize);
+  assert.equal(pdf.toString('ascii', 0, 8), '%PDF-1.4');
+  const content = documentPath + '/files/' + fixtures.upload.data.file.id + '/content';
+  await withServer('success', async (origin) => {
+    const response = await fetch(origin + content);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('content-type'), 'application/pdf');
+    assert.equal(response.headers.get('x-mudra-mock'), 'true');
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), pdf);
+  });
+  await withServer('empty', async (origin) => {
+    assert.equal((await fetch(origin + content)).status, 404);
+  });
+});
+
+test('preparation starts empty and accepts only one synthetic first upload', async () => {
+  const { syntheticPdf } = await import('./synthetic-pdf.mjs');
+  const pdf = syntheticPdf();
+  await withServer('preparation', async (origin) => {
+    const path = origin + '/api/v1/documents/uploads';
+    const content = documentPath + '/files/' + fixtures.upload.data.file.id + '/content';
+    const headers = {
+      Origin: origin,
+      'X-Mudra-CSRF': fixtures.session.data.csrfToken,
+      'Idempotency-Key': 'synthetic-upload-001',
+    };
+    const form = (bytes = pdf) => {
+      const body = new FormData();
+      body.append('file', new Blob([bytes], { type: 'application/pdf' }), 'synthetic.pdf');
+      return body;
+    };
+    assert.equal((await fetch(origin + documentPath + '/draft')).status, 404);
+    assert.equal((await fetch(origin + content)).status, 404);
+    assert.equal((await (await fetch(origin + '/api/v1/documents')).json()).meta.total, 0);
+    assert.equal((await fetch(path, { method: 'POST', headers, body: form(Buffer.from('not the fixture')) })).status, 422);
+    assert.equal((await fetch(path, { method: 'POST', headers, body: form(Buffer.alloc(17000)) })).status, 413);
+    assert.equal((await fetch(path, { method: 'POST', body: form() })).status, 403);
+    assert.equal((await fetch(origin + documentPath)).status, 404);
+    for (let i = 0; i < 2; i++) {
+      const response = await fetch(path, { method: 'POST', headers, body: form() });
+      assert.equal(response.status, 201);
+      assert.deepEqual(await response.json(), fixtures.upload);
+    }
+    assert.equal((await fetch(path, { method: 'POST', headers: { ...headers, 'Idempotency-Key': 'synthetic-upload-002' }, body: form() })).status, 409);
+    assert.deepEqual(await (await fetch(origin + documentPath + '/draft')).json(), fixtures.draft);
+    assert.deepEqual(await (await fetch(origin + '/api/v1/documents')).json(), fixtures.list);
+    assert.deepEqual(Buffer.from(await (await fetch(origin + content)).arrayBuffer()), pdf);
+    assert.equal((await fetch(origin + documentPath + '/draft', { method: 'PUT', headers })).status, 405);
+  });
+  await withServer('preparation', async (origin) => {
+    assert.equal((await fetch(origin + documentPath)).status, 404);
+  });
+});
