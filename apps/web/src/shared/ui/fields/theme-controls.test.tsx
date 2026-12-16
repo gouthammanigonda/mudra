@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { ColorPicker, Slider } from 'antd';
-import { DateControl, TextInput } from '../index';
+import { ColorPicker, DatePicker, Slider } from 'antd';
+import dayjs from 'dayjs';
+import { TextInput } from '../index';
 import { assertSliderValue, isOpaqueHex } from './themeControlValues';
 import { formatDateOnly, isDateOnly } from './dateOnly';
 
@@ -15,18 +16,20 @@ test('calendar validation handles leap years and date-only formatting', () => {
   expect(formatDateOnly('2026-12-07')).toBe('07/12/2026');
 });
 
-test('date input is native and optional clear is absent for required dates', () => {
-  const optional = renderToStaticMarkup(
-    <DateControl label="Date" value="2026-12-07" onValueChange={noop} />,
+test('direct date picker preserves date-only display and required label', () => {
+  const html = renderToStaticMarkup(
+    <DatePicker
+      aria-label="Date"
+      aria-required
+      value={dayjs('2026-12-07')}
+      format="DD/MM/YYYY"
+      allowClear={false}
+    />,
   );
-  expect(optional).toContain('type="date"');
-  expect(optional).toContain('07/12/2026');
-  expect(optional).toContain('aria-label="Clear date"');
-  const required = renderToStaticMarkup(
-    <DateControl label="Date" value="" required onValueChange={noop} />,
-  );
-  expect(required).toContain('required=""');
-  expect(required).not.toContain('Clear date');
+  expect(html).toContain('ant-picker');
+  expect(html).toContain('07/12/2026');
+  expect(html).toContain('aria-required="true"');
+  expect(html).not.toContain('ant-picker-clear');
 });
 
 test('slider validates exact bounds and color separates invalid draft', () => {

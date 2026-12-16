@@ -49,39 +49,6 @@
     min-height: max(2rem, var(--field-min));
   }
 
-  // Temporary styles for select, date and color controls awaiting migration.
-  .mudra-field-control:not(.mudra-antd-field) {
-    padding: var(--space-8) var(--control-padding);
-    border: 1px solid var(--input-border);
-    border-radius: var(--radius);
-    background: var(--input-bg);
-    color: var(--text);
-    font-size: var(--type-body-size);
-    font-weight: var(--type-body-weight);
-    line-height: var(--type-body-line-height);
-
-    &::placeholder {
-      color: var(--muted);
-      opacity: 1;
-    }
-
-    &:read-only {
-      background: var(--canvas);
-    }
-
-    &[aria-invalid='true']:not(:disabled) {
-      border-color: var(--error);
-    }
-
-    &:disabled {
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px dashed var(--control-border);
-      opacity: 1;
-      cursor: default;
-    }
-  }
-
   .mudra-textarea {
     min-height: max(6.25rem, var(--field-min));
     resize: vertical;

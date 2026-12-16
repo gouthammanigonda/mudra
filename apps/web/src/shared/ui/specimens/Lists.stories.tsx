@@ -1,13 +1,14 @@
-import { Select } from 'antd';
+import { DatePicker, Select } from 'antd';
+import dayjs from 'dayjs';
 import { getPresetEditableTheme, presetNames } from '@mudra/design-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { Field } from '../fields/Field';
+import { isDateOnly } from '../fields/dateOnly';
 import { ThemeScope } from '../../theme/ThemeScope';
 import {
   Button,
   DataList,
-  DateControl,
   FilterToolbar,
   Pagination,
   StatusIndicator,
@@ -126,14 +127,24 @@ export function ListSpecimens({ preset, density }: CoreSpecimenProps) {
                 />
               )}
             </Field>
-            <DateControl
-              label="Updated from"
-              value={from}
-              onValueChange={(next) => {
-                setFrom(next);
-                setPage(1);
-              }}
-            />
+            <Field label="Updated from">
+              {(attributes) => (
+                <DatePicker
+                  id={attributes.id}
+                  aria-label="Updated from"
+                  className="mudra-field-control mudra-antd-field"
+                  format="DD/MM/YYYY"
+                  value={from ? dayjs(from) : null}
+                  onChange={(next) => {
+                    const value = next?.format('YYYY-MM-DD') ?? '';
+                    if (value === '' || isDateOnly(value)) {
+                      setFrom(value);
+                      setPage(1);
+                    }
+                  }}
+                />
+              )}
+            </Field>
           </FilterToolbar>
         </section>
         <section className="mudra-specimen-panel">

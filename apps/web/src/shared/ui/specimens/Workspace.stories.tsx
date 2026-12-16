@@ -1,10 +1,12 @@
-import { Select } from 'antd';
+import { DatePicker, Select } from 'antd';
+import dayjs from 'dayjs';
 import { getPresetEditableTheme, presetNames } from '@mudra/design-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { Field } from '../fields/Field';
+import { isDateOnly } from '../fields/dateOnly';
 import { ThemeScope } from '../../theme/ThemeScope';
-import { DateControl, ResponsiveFilters, Typography, WorkspaceShell } from '../index';
+import { ResponsiveFilters, Typography, WorkspaceShell } from '../index';
 import type { CoreSpecimenProps } from './CoreSpecimens';
 import './specimens.scss';
 
@@ -65,7 +67,21 @@ function WorkspaceExamples() {
             />
           )}
         </Field>
-        <DateControl label="Updated from" value={from} onValueChange={setFrom} />
+        <Field label="Updated from">
+          {(attributes) => (
+            <DatePicker
+              id={attributes.id}
+              aria-label="Updated from"
+              className="mudra-field-control mudra-antd-field"
+              format="DD/MM/YYYY"
+              value={from ? dayjs(from) : null}
+              onChange={(next) => {
+                const value = next?.format('YYYY-MM-DD') ?? '';
+                if (value === '' || isDateOnly(value)) setFrom(value);
+              }}
+            />
+          )}
+        </Field>
       </ResponsiveFilters>
       <p role="status">Account action: {action}</p>
       <p>Filter: {status}</p>

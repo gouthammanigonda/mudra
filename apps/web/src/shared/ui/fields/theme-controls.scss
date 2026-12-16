@@ -5,13 +5,3 @@
   gap: var(--space-8);
   min-width: 0;
 }
-
-// Temporary date input scheme until the DatePicker migration.
-.mudra-scope input[type='date'] {
-  color-scheme: light;
-}
-
-.mudra-scope[data-theme='Dark'] input[type='date'],
-.mudra-scope[data-theme='Afterglow'] input[type='date'] {
-  color-scheme: dark;
-}

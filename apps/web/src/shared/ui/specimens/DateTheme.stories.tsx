@@ -1,9 +1,12 @@
 import { getPresetEditableTheme, presetNames } from '@mudra/design-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Button, ColorPicker, Slider } from 'antd';
+import { Button, ColorPicker, DatePicker, Slider } from 'antd';
+import dayjs from 'dayjs';
 import { useState } from 'react';
 import { ThemeScope } from '../../theme/ThemeScope';
-import { DateControl, TextInput, Typography } from '../index';
+import { TextInput, Typography } from '../index';
+import { Field } from '../fields/Field';
+import { formatDateOnly, isDateOnly } from '../fields/dateOnly';
 import { assertSliderValue, isOpaqueHex } from '../fields/themeControlValues';
 import type { CoreSpecimenProps } from './CoreSpecimens';
 import './specimens.scss';
@@ -37,13 +40,47 @@ export function DateThemeSpecimens({ preset, density }: CoreSpecimenProps) {
           <Typography as="h2" role="section-title">
             CMP-11 Date
           </Typography>
-          <DateControl label="Signing date" value={date} onValueChange={setDate} />
-          <DateControl
-            label="Unavailable date"
-            value="2026-12-01"
-            disabled
-            onValueChange={() => undefined}
-          />
+          <Field
+            label="Signing date"
+            hint={date ? 'Date: ' + formatDateOnly(date) : 'Date format: DD/MM/YYYY.'}
+          >
+            {(attributes) => (
+              <div className="mudra-field-control-row">
+                <DatePicker
+                  id={attributes.id}
+                  aria-label="Signing date"
+                  aria-describedby={attributes['aria-describedby']}
+                  className="mudra-field-control mudra-antd-field"
+                  format="DD/MM/YYYY"
+                  value={date ? dayjs(date) : null}
+                  allowClear={false}
+                  onChange={(next) => {
+                    const value = next?.format('YYYY-MM-DD') ?? '';
+                    if (value === '' || isDateOnly(value)) setDate(value);
+                  }}
+                />
+                <Button disabled={!date} onClick={() => setDate('')}>
+                  Clear signing date
+                </Button>
+              </div>
+            )}
+          </Field>
+          <Field label="Unavailable date" disabled>
+            {(attributes) => (
+              <div className="mudra-field-control-row">
+                <DatePicker
+                  id={attributes.id}
+                  aria-label="Unavailable date"
+                  className="mudra-field-control mudra-antd-field"
+                  format="DD/MM/YYYY"
+                  value={dayjs('2026-12-01')}
+                  allowClear={false}
+                  disabled
+                />
+                <Button disabled>Clear unavailable date</Button>
+              </div>
+            )}
+          </Field>
         </section>
         <section className="mudra-specimen-panel">
           <Typography as="h2" role="section-title">

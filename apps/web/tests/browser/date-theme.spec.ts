@@ -9,8 +9,9 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       );
       await expect(page.locator('.mudra-scope')).toHaveAttribute('data-theme', preset);
       const date = page.getByLabel('Signing date', { exact: true });
-      await date.fill('2028-02-29');
-      await expect(date).toHaveValue('2028-02-29');
+      await date.fill('29/02/2028');
+      await date.press('Enter');
+      await expect(date).toHaveValue('29/02/2028');
       await expect(date).toHaveAccessibleDescription('Date: 29/02/2028');
       await expect(page.getByRole('button', { name: 'Clear unavailable date' })).toBeDisabled();
       await page.getByRole('button', { name: 'Clear signing date' }).click();
@@ -43,7 +44,10 @@ test('date and theme controls reflow at narrow viewport and enlarged text', asyn
   await page.goto('/iframe.html?id=forms-date-and-theme--specimens');
   const date = page.getByLabel('Signing date', { exact: true });
   await expect(date).toBeVisible();
-  await expect(date).toHaveCSS('min-height', '44px');
+  await expect(date.locator('xpath=ancestor::*[contains(@class, "mudra-field-control")][1]')).toHaveCSS(
+    'min-height',
+    '44px',
+  );
   const scope = page.locator('.mudra-scope');
   expect(await scope.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
   await page.addStyleTag({ content: 'html { font-size: 200%; }' });

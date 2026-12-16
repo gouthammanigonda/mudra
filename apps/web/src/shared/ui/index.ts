@@ -5,7 +5,6 @@ export { Link } from './Link';
 export { TextInput, type InputKind } from './fields/TextInput';
 export { Textarea } from './fields/Textarea';
 export { type FieldSize } from './fields/Field';
-export { DateControl } from './fields/DateControl';
 export { Tabs, SegmentedControl, type TabItem } from './navigation/Tabs';
 export { NavigationList, type NavigationItem } from './navigation/Navigation';
 export { Stepper, type StepItem, type StepState } from './navigation/Stepper';
