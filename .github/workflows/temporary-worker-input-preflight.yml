@@ -1,0 +1,30 @@
+name: Temporary worker input preflight
+on:
+  push:
+    branches: [backend/wp0403-pdf-worker-input]
+permissions:
+  contents: read
+jobs:
+  pinned-preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@10.11.0
+      - run: pnpm install --frozen-lockfile
+      - name: Format changed files and capture exact bytes
+        run: |
+          pnpm exec prettier --write apps/server/src/infrastructure/pdf/worker-input.ts apps/server/src/infrastructure/pdf/worker-input.test.ts
+          git diff --check
+          for file in apps/server/src/infrastructure/pdf/worker-input.ts apps/server/src/infrastructure/pdf/worker-input.test.ts; do
+            echo "FORMATTED_PATH=$file"
+            git hash-object "$file"
+            base64 -w 76 "$file"
+            echo END_FORMATTED_FILE
+          done
+      - run: pnpm preflight:full
