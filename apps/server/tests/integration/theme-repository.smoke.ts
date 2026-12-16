@@ -1,0 +1,113 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { getPresetEditableTheme } from '@mudra/design-tokens';
+import { sql } from 'kysely';
+import { createPool } from 'mysql2';
+import { loadConfig } from '../../src/app/config.js';
+import { prepareDeletionFence } from '../../src/domains/identity/deletion-fence.js';
+import { createDatabase, databasePoolOptions } from '../../src/infrastructure/database/database.js';
+import { themeTableDdl } from '../../src/infrastructure/database/theme-table-ddl.js';
+import {
+  changeThemePreference,
+  readThemes,
+  updateTheme,
+} from '../../src/infrastructure/database/theme-repository.js';
+
+assert.equal(process.env.CI, 'true');
+const config = loadConfig();
+assert.equal(config.DB_HOST, '127.0.0.1');
+assert.equal(config.DB_NAME, 'mudra_combined_fresh_test');
+assert.equal(config.DB_USER, 'mudra_test');
+assert.equal(config.DB_PASSWORD, 'synthetic-test-only');
+
+const db = createDatabase(config);
+const pool = createPool(databasePoolOptions(config));
+const userId = randomUUID();
+const otherId = randomUUID();
+const session = { userId, sessionId: randomUUID() };
+const other = { userId: otherId, sessionId: randomUUID() };
+const themeId = randomUUID();
+const tokens = { ...getPresetEditableTheme('Light'), uiFamily: 'system' };
+
+try {
+  // DDL only in disposable CI, without migration key allocation.
+  await sql.raw(themeTableDdl.customTheme).execute(db);
+  await sql.raw(themeTableDdl.preference).execute(db);
+  for (const identity of [session, other]) {
+    await sql`INSERT INTO \`user\` (id,name,email,emailVerified)
+      VALUES (${identity.userId},'Synthetic',${identity.userId + '@example.invalid'},1)`.execute(db);
+    await sql`INSERT INTO session (id,userId,expiresAt,updatedAt,token)
+      VALUES (${identity.sessionId},${identity.userId},UTC_TIMESTAMP(3) + INTERVAL 1 DAY,
+      UTC_TIMESTAMP(3),${randomUUID()})`.execute(db);
+  }
+  assert.deepEqual(await readThemes(pool, session), {
+    kind: 'authorized',
+    value: {
+      themes: [],
+      preference: { mode: 'PRESET', presetId: 'Light', revision: '0' },
+      schemaVersion: 1,
+    },
+  });
+  assert.equal((await sql`SELECT user_id FROM theme_preference`.execute(db)).rows.length, 0);
+  // Seed a real row rather than expose a create command before replay coordination.
+  await sql`INSERT INTO custom_theme
+    (id,user_id,name,name_normalized,base_preset,schema_version,revision,tokens,created_at,updated_at)
+    VALUES (${themeId},${userId},'Fixture','fixture','Light',1,1,${JSON.stringify(tokens)},
+      UTC_TIMESTAMP(3),UTC_TIMESTAMP(3))`.execute(db);
+  await assert.rejects(
+    changeThemePreference(pool, other, '0', { mode: 'CUSTOM', customThemeId: themeId }),
+    /Theme unavailable/,
+  );
+  await assert.rejects(
+    sql`INSERT INTO theme_preference (user_id,mode,custom_theme_id,revision,updated_at)
+      VALUES (${otherId},'CUSTOM',${themeId},1,UTC_TIMESTAMP(3))`.execute(db),
+  );
+  await assert.rejects(
+    sql`INSERT INTO theme_preference (user_id,mode,revision,updated_at)
+      VALUES (${otherId},'PRESET',1,UTC_TIMESTAMP(3))`.execute(db),
+  );
+  assert.deepEqual(
+    await changeThemePreference(pool, session, '0', { mode: 'CUSTOM', customThemeId: themeId }),
+    {
+      kind: 'authorized',
+      value: { mode: 'CUSTOM', customThemeId: themeId, revision: '1' },
+    },
+  );
+  const attempts = await Promise.allSettled(
+    ['First', 'Second'].map((name) =>
+      updateTheme(pool, session, themeId, {
+        name,
+        tokens,
+        expectedRevision: '1',
+        expectedPreferenceRevision: '1',
+        apply: false,
+      }),
+    ),
+  );
+  assert.equal(attempts.filter((item) => item.status === 'fulfilled').length, 1);
+  assert.equal(attempts.filter((item) => item.status === 'rejected').length, 1);
+  const state = await readThemes(pool, session);
+  if (state.kind !== 'authorized') assert.fail('Expected authorized snapshot');
+  assert.equal(state.value.themes[0]?.revision, '2');
+  assert.equal(state.value.preference.revision, '1');
+  await assert.rejects(
+    updateTheme(pool, other, themeId, {
+      name: 'Foreign',
+      tokens,
+      expectedRevision: '2',
+      apply: false,
+    }),
+    /Theme unavailable/,
+  );
+  assert.ok(await prepareDeletionFence(pool, session, async () => true));
+  assert.deepEqual(await readThemes(pool, session), { kind: 'denied' });
+  assert.deepEqual(await changeThemePreference(pool, session, '1', { mode: 'SYSTEM' }), {
+    kind: 'denied',
+  });
+  console.log('THEME_DB_ISOLATED_READ_UPDATE_FENCE_PASS');
+} finally {
+  await db.destroy();
+  await new Promise<void>((resolve, reject) => {
+    pool.end((error) => (error ? reject(error) : resolve()));
+  });
+}
