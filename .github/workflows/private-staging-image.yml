@@ -24,8 +24,23 @@ jobs:
         with:
           persist-credentials: false
       - name: Build immutable Linux amd64 candidate
+        env:
+          DOCKERHUB_USERNAME: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && secrets.DOCKERHUB_USERNAME || '' }}
+          DOCKERHUB_TOKEN: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && secrets.DOCKERHUB_TOKEN || '' }}
+          TRUSTED_DOCKER_PULL: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
         run: |
           set -euo pipefail
+          # Keep credentials outside the checkout and build context, scoped to this step.
+          export DOCKER_CONFIG="$(mktemp -d "$RUNNER_TEMP/mudra-docker.XXXXXXXX")"
+          chmod 700 "$DOCKER_CONFIG"
+          trap 'docker logout >/dev/null 2>&1 || true; rm -rf -- "$DOCKER_CONFIG"' EXIT
+          if [ "$TRUSTED_DOCKER_PULL" = true ]; then
+            test -n "$DOCKERHUB_USERNAME" && test -n "$DOCKERHUB_TOKEN" || { echo 'Docker Hub CI secrets missing'; exit 1; }
+            printf '%s' "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+          fi
+          unset DOCKERHUB_USERNAME DOCKERHUB_TOKEN
+          docker pull mysql:8.4
+          docker pull nginx:1.26.3-alpine
           docker pull --platform linux/amd64 node:24-bookworm-slim
           base=$(docker image inspect node:24-bookworm-slim --format '{{index .RepoDigests 0}}')
           docker build --platform linux/amd64 --build-arg NODE_IMAGE="$base" -f deploy/staging/Dockerfile -t mudra-staging:"$GITHUB_SHA" .
