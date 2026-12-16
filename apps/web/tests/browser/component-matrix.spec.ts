@@ -25,6 +25,21 @@ async function openCanonical(page: Page) {
         weight: 400,
         file: 'archivo-black/files/archivo-black-latin-400-normal.woff2',
       },
+      {
+        family: 'Allura',
+        weight: 400,
+        file: 'allura/files/allura-latin-400-normal.woff2',
+      },
+      {
+        family: 'Dancing Script',
+        weight: 600,
+        file: 'dancing-script/files/dancing-script-latin-600-normal.woff2',
+      },
+      {
+        family: 'Caveat',
+        weight: 600,
+        file: 'caveat/files/caveat-latin-600-normal.woff2',
+      },
     ].map(async ({ family, weight, file }) => {
       const bytes = await readFile(resolve(process.cwd(), 'node_modules/@fontsource', file));
       return (
@@ -51,6 +66,8 @@ async function openCanonical(page: Page) {
     }),
   );
   await page.goto('/canonical-components.html');
+  // Remove sticky review chrome occlusion from element screenshots; preserve layout and specimens.
+  await page.addStyleTag({ content: 'body > header { position: static !important; }' });
   await expect(page.locator('#cmp-01')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 }
