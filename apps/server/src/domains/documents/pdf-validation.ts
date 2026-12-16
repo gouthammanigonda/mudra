@@ -21,8 +21,12 @@ export type PdfValidationPorts = Readonly<{
   observeGeometry: (maxPages: number, signal: AbortSignal) => Promise<GeometryObservations>;
 }>;
 
-type PdfValidationResult =
-  | Readonly<{ kind: 'inspection-verified'; pageCount: number }>
+export type PdfValidationResult =
+  | Readonly<{
+      kind: 'inspection-verified';
+      pageCount: number;
+      pages: readonly NativePageObservation[];
+    }>
   | Readonly<{
       kind: 'rejected';
       reason:
@@ -66,7 +70,15 @@ export async function validatePdfInspection(
     if (signal.aborted || geometry.kind !== 'observed') return { kind: 'unavailable' };
     const result = verifyPageGeometry(geometry.native, geometry.rendered, maxPages);
     if (result.kind === 'rejected') return result;
-    return { kind: 'inspection-verified', pageCount: result.pageCount };
+    const pages = geometry.native.map((page) =>
+      Object.freeze({
+        media: Object.freeze([...page.media] as [number, number, number, number]),
+        crop: Object.freeze([...page.crop] as [number, number, number, number]),
+        rotation: page.rotation,
+        userUnit: page.userUnit,
+      }),
+    );
+    return { kind: 'inspection-verified', pageCount: result.pageCount, pages: Object.freeze(pages) };
   } catch {
     // Do not disclose parser exceptions or diagnostics.
     return { kind: 'unavailable' };

@@ -18,7 +18,7 @@ function fixture() {
   const observeGeometry = vi
     .fn<PdfValidationPorts['observeGeometry']>()
     .mockResolvedValue({ kind: 'observed', native: [native], rendered: [rendered] });
-  return { executeStructure, inspectContent, observeGeometry };
+  return { executeStructure, inspectContent, observeGeometry, native };
 }
 
 describe('WP-0403 internal PDF validation composition', () => {
@@ -28,6 +28,7 @@ describe('WP-0403 internal PDF validation composition', () => {
     expect(await validatePdfInspection(ports, 5, signal)).toEqual({
       kind: 'inspection-verified',
       pageCount: 1,
+      pages: [ports.native],
     });
     expect(ports.executeStructure.mock.calls).toEqual([
       ['encryption', signal],
@@ -41,6 +42,16 @@ describe('WP-0403 internal PDF validation composition', () => {
     expect(ports.inspectContent.mock.invocationCallOrder[0]).toBeLessThan(
       ports.observeGeometry.mock.invocationCallOrder[0]!,
     );
+  });
+
+  test('retains immutable agreed native geometry for persistence', async () => {
+    const ports = fixture();
+    const result = await validatePdfInspection(ports, 5, new AbortController().signal);
+    if (result.kind !== 'inspection-verified') throw new Error('Expected verified inspection');
+    expect(result.pages[0]).not.toBe(ports.native);
+    expect(Object.isFrozen(result.pages)).toBe(true);
+    expect(Object.isFrozen(result.pages[0]?.media)).toBe(true);
+    expect(Object.isFrozen(result.pages[0]?.crop)).toBe(true);
   });
 
   test('encryption prevents any content or geometry inspection', async () => {
