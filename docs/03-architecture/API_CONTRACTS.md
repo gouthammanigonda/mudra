@@ -305,3 +305,28 @@ Owner-approved direction only: [CFG-01–10](DEPLOYMENT_STRATEGY.md#runtime-prod
 Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b12d74273368b61277c5d066` (PR #100), 2026-12-16 IST (2026-12-15 21:18:57 UTC, conversation). Implementation and verification authorized within owning work packages and existing release gates. No change to effective defaults or numeric policy; no production migration, public activation or gate waiver.
 
 Public GET limits remains five-key projection; restricted PATCH and history extend to the ten-key policy and version-aware history. Existing auth/CSRF/proof and durable admission controls remain. The current executable v1 OpenAPI is unchanged in isolated batch 01; update it with compatible route/service implementation. [Exact contract](RUNTIME_CONFIGURATION.md#retention-configuration-amendment--doc-029-v02-proposed-scope-approved).
+
+
+## Local API reference — Scalar
+
+Owner directed API documentation work and approved the easier free self-hosted renderer (Scalar selected), 2026-12-16 IST (00:25:20–00:25:59 UTC, conversation). This is developer tooling only, not a new public API or release approval. Keep existing OpenAPI documents canonical and do not duplicate their schemas. The local server is independent of Express and Vite, binds IPv4 loopback only, checks the Host header, serves only allowlisted files and GET routes, has no proxy or application credentials, and is not part of a production image or route mount. The renderer is version-pinned to @scalar/api-reference 1.88.0; npm retrieves the published package at explicit launch, without lifecycle scripts, and extracts its standalone browser entry to a temporary directory. No application dependency or lockfile changes. No CDN script at page load. Actual package retrieval, browser/CSP compatibility and fresh CI remain verification requirements; registry access failed in the chat environment.
+
+Run from the repository root on Node 24:
+
+```bash
+bash scripts/api-docs/start.sh
+```
+
+Open http://127.0.0.1:4174/api-docs. Stop with Ctrl+C. For offline reuse of a separately verified bundle, run `node scripts/api-docs/server.mjs /absolute/path/to/scalar.js`. Never pass a bundle from an untrusted source. The launcher fetches the exact version through npm's registry integrity checks; a repository-pinned tarball integrity and independent advisory assessment are not yet recorded. No user should enter real credentials or signing data; examples must be synthetic. The UI is read-only: hide request execution, disable persistence and telemetry, restrict network connections to the local origin with CSP and provide no target API forwarding. Public access requires a separate security/release decision.
+
+| Reference | Operations | Source | Availability |
+|---|---:|---|---|
+| Domain | 46 | [OpenAPI](openapi.json) | Profile/health implemented at their appropriate compositions; remaining operations are design contracts unless separately verified. Health remains private. |
+| Core auth | 5 | [OpenAPI](auth-core.openapi.json) | Identity router supports these paths conditionally; refer to accepted REL-AUTH-01 scope, not current develop as deployed. |
+| Recovery / verification | 4 | [OpenAPI](auth-recovery.openapi.json) | Controlled identity composition; acceptance recorded. |
+| Google | 3 | [OpenAPI](auth-google.openapi.json) | Controlled Google composition; start, shared callback and explicit link start. |
+| Configuration | 3 | [OpenAPI](runtime-configuration.openapi.yaml) | Approved v0.2 specification on develop; staged controlled v2 composition; public activation not inferred. |
+
+Baseline inspected: main `5526fe0429cf6bda7dd21c65b2c14819b99d2297`, develop `9bcf6bfd43d7c8e698640f83dbf931cb50311eaa`. 61 documented operations are not 61 implemented APIs. Source readback: [application composition](../../apps/server/src/app/createApp.ts), [identity router](../../apps/server/src/domains/identity/http-router.ts), [configuration read router](../../apps/server/src/domains/runtime-config/read-router.ts), [configuration admin router](../../apps/server/src/domains/runtime-config/admin-router.ts). Standalone development entrypoint currently mounts health only; identity/configuration are injected in controlled compositions. The public auth preview is an independently recorded release, not a claim that every current source route is publicly mounted. Account deletion and document admission remain in their respective staged workstreams; do not invent or expose missing wire contracts.
+
+Verification: `node --test scripts/api-docs/server.test.mjs` checks all five unchanged spec bytes, method/host/file allowlists, local security headers and synthetic renderer. `bash scripts/api-docs/start.sh --smoke` uses the existing pinned Playwright Chromium installation to render each reference and refuse unexpected outbound/API requests. CI retains independent standards validation of all five specifications and runs the browser rehearsal when reference inputs change. Full semantic operation/status/payload drift detection remains a follow-up: require backend changes to update the relevant approved specification and tests, and reconcile implementation status using actual route and release evidence. No application API changes, production mount or new dependency in the workspace.
