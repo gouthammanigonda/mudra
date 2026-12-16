@@ -1,6 +1,8 @@
+import { Select } from 'antd';
 import { getPresetEditableTheme, presetNames } from '@mudra/design-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { Field } from '../fields/Field';
 import { ThemeScope } from '../../theme/ThemeScope';
 import {
   Button,
@@ -8,7 +10,6 @@ import {
   DateControl,
   FilterToolbar,
   Pagination,
-  Select,
   StatusIndicator,
   Typography,
   type SortDirection,
@@ -78,31 +79,53 @@ export function ListSpecimens({ preset, density }: CoreSpecimenProps) {
             }}
             onReset={reset}
           >
-            <Select
-              label="Status"
-              value={status}
-              options={[
-                { value: 'all', label: 'All statuses' },
-                { value: 'Draft', label: 'Draft' },
-                { value: 'Completed', label: 'Completed' },
-              ]}
-              onValueChange={(next) => {
-                setStatus(next);
-                setPage(1);
-              }}
-            />
-            <Select
-              label="Sort"
-              value={direction}
-              options={[
-                { value: 'descending', label: 'Newest first' },
-                { value: 'ascending', label: 'Oldest first' },
-              ]}
-              onValueChange={(next) => {
-                setDirection(next === 'ascending' ? 'ascending' : 'descending');
-                setPage(1);
-              }}
-            />
+            <Field label="Status">
+              {(attributes) => (
+                <Select<string>
+                  id={attributes.id}
+                  aria-label="Status"
+                  aria-required={attributes.required}
+                  aria-invalid={attributes['aria-invalid']}
+                  aria-describedby={attributes['aria-describedby']}
+                  disabled={attributes.disabled}
+                  className="mudra-field-control mudra-antd-field"
+                  virtual={false}
+                  value={status}
+                  options={[
+                    { value: 'all', label: 'All statuses' },
+                    { value: 'Draft', label: 'Draft' },
+                    { value: 'Completed', label: 'Completed' },
+                  ]}
+                  onChange={(next) => {
+                    setStatus(next);
+                    setPage(1);
+                  }}
+                />
+              )}
+            </Field>
+            <Field label="Sort">
+              {(attributes) => (
+                <Select<string>
+                  id={attributes.id}
+                  aria-label="Sort"
+                  aria-required={attributes.required}
+                  aria-invalid={attributes['aria-invalid']}
+                  aria-describedby={attributes['aria-describedby']}
+                  disabled={attributes.disabled}
+                  className="mudra-field-control mudra-antd-field"
+                  virtual={false}
+                  value={direction}
+                  options={[
+                    { value: 'descending', label: 'Newest first' },
+                    { value: 'ascending', label: 'Oldest first' },
+                  ]}
+                  onChange={(next) => {
+                    setDirection(next === 'ascending' ? 'ascending' : 'descending');
+                    setPage(1);
+                  }}
+                />
+              )}
+            </Field>
             <DateControl
               label="Updated from"
               value={from}

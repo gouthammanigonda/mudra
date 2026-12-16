@@ -1,9 +1,10 @@
 import { getPresetEditableTheme, presetNames } from '@mudra/design-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Checkbox, Flex, Radio, Switch } from 'antd';
+import { Checkbox, Flex, Radio, Switch, Select } from 'antd';
 import { useState } from 'react';
+import { Field } from '../fields/Field';
 import { ThemeScope } from '../../theme/ThemeScope';
-import { Button, Select, Typography } from '../index';
+import { Button, Typography } from '../index';
 import type { CoreSpecimenProps } from './CoreSpecimens';
 import './specimens.scss';
 
@@ -37,22 +38,42 @@ export function ChoiceSpecimens({ preset, density }: CoreSpecimenProps) {
           <Typography as="h2" role="section-title">
             CMP-07 Select
           </Typography>
-          <Select
-            label="Recipient role"
-            value={role}
-            onValueChange={setRole}
-            options={options}
-            placeholder="Choose a role"
-            required
-            error={role === '' ? 'Choose a recipient role.' : undefined}
-          />
-          <Select
-            label="Unavailable select"
-            value="signer"
-            onValueChange={() => undefined}
-            options={options}
-            disabled
-          />
+          <Field label="Recipient role" required error={role === '' ? 'Choose a recipient role.' : undefined}>
+            {(attributes) => (
+              <Select<string>
+                id={attributes.id}
+                aria-label="Recipient role"
+                aria-required={attributes.required}
+                aria-invalid={attributes['aria-invalid']}
+                aria-describedby={attributes['aria-describedby']}
+                disabled={attributes.disabled}
+                className="mudra-field-control mudra-antd-field"
+                virtual={false}
+                status={role === '' ? 'error' : ''}
+                value={role || null}
+                onChange={setRole}
+                options={options}
+                placeholder="Choose a role"
+              />
+            )}
+          </Field>
+          <Field label="Unavailable select" disabled>
+            {(attributes) => (
+              <Select<string>
+                id={attributes.id}
+                aria-label="Unavailable select"
+                aria-required={attributes.required}
+                aria-invalid={attributes['aria-invalid']}
+                aria-describedby={attributes['aria-describedby']}
+                disabled={attributes.disabled}
+                className="mudra-field-control mudra-antd-field"
+                virtual={false}
+                value="signer"
+                onChange={() => undefined}
+                options={options}
+              />
+            )}
+          </Field>
         </section>
         <section className="mudra-specimen-panel">
           <Typography as="h2" role="section-title">

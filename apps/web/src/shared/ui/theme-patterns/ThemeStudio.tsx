@@ -4,8 +4,9 @@ import {
   type EditableTheme,
   type Preset,
 } from '@mudra/design-tokens';
-import { Button as AntButton, ColorPicker, Slider } from 'antd';
+import { Button as AntButton, ColorPicker, Slider, Select } from 'antd';
 import { type FocusEvent, useId, useRef, useState } from 'react';
+import { Field } from '../fields/Field';
 import { ThemeScope } from '../../theme/ThemeScope';
 import { assertSliderValue, isOpaqueHex } from '../fields/themeControlValues';
 import { useWorkspaceViewport } from '../navigation/viewport';
@@ -13,7 +14,6 @@ import {
   Button,
   Dialog,
   Notice,
-  Select,
   StatusIndicator,
   SummaryCard,
   Tabs,
@@ -188,24 +188,57 @@ export function ThemeStudio({
       </fieldset>
       <fieldset className="mudra-theme-group">
         <legend>Typography</legend>
-        <Select
-          label="UI font"
-          value={values.uiFamily}
-          options={options(['Inter', 'system sans-serif'])}
-          onValueChange={(value) => change('uiFamily', value as EditableTheme['uiFamily'])}
-        />
-        <Select
-          label="Body weight"
-          value={String(values.bodyWeight)}
-          options={options([400, 500])}
-          onValueChange={(value) => change('bodyWeight', Number(value) as 400 | 500)}
-        />
-        <Select
-          label="Emphasis weight"
-          value={String(values.emphasisWeight)}
-          options={options([600, 700])}
-          onValueChange={(value) => change('emphasisWeight', Number(value) as 600 | 700)}
-        />
+        <Field label="UI font">
+          {(attributes) => (
+            <Select<string>
+              id={attributes.id}
+              aria-label="UI font"
+              aria-required={attributes.required}
+              aria-invalid={attributes['aria-invalid']}
+              aria-describedby={attributes['aria-describedby']}
+              disabled={attributes.disabled}
+              className="mudra-field-control mudra-antd-field"
+              virtual={false}
+              value={values.uiFamily}
+              options={options(['Inter', 'system sans-serif'])}
+              onChange={(value) => change('uiFamily', value as EditableTheme['uiFamily'])}
+            />
+          )}
+        </Field>
+        <Field label="Body weight">
+          {(attributes) => (
+            <Select<string>
+              id={attributes.id}
+              aria-label="Body weight"
+              aria-required={attributes.required}
+              aria-invalid={attributes['aria-invalid']}
+              aria-describedby={attributes['aria-describedby']}
+              disabled={attributes.disabled}
+              className="mudra-field-control mudra-antd-field"
+              virtual={false}
+              value={String(values.bodyWeight)}
+              options={options([400, 500])}
+              onChange={(value) => change('bodyWeight', Number(value) as 400 | 500)}
+            />
+          )}
+        </Field>
+        <Field label="Emphasis weight">
+          {(attributes) => (
+            <Select<string>
+              id={attributes.id}
+              aria-label="Emphasis weight"
+              aria-required={attributes.required}
+              aria-invalid={attributes['aria-invalid']}
+              aria-describedby={attributes['aria-describedby']}
+              disabled={attributes.disabled}
+              className="mudra-field-control mudra-antd-field"
+              virtual={false}
+              value={String(values.emphasisWeight)}
+              options={options([600, 700])}
+              onChange={(value) => change('emphasisWeight', Number(value) as 600 | 700)}
+            />
+          )}
+        </Field>
         <div>
           <span>Base font size: {values.baseFontSize} px</span>
           <Slider
@@ -233,18 +266,40 @@ export function ThemeStudio({
             onChange={(value) => change('baseRadius', value)}
           />
         </div>
-        <Select
-          label="Density"
-          value={values.density}
-          options={options(['Compact', 'Default', 'Comfortable'])}
-          onValueChange={(value) => change('density', value as EditableTheme['density'])}
-        />
-        <Select
-          label="Shadow"
-          value={values.shadow}
-          options={options(['None', 'Subtle', 'Raised'])}
-          onValueChange={(value) => change('shadow', value as EditableTheme['shadow'])}
-        />
+        <Field label="Density">
+          {(attributes) => (
+            <Select<string>
+              id={attributes.id}
+              aria-label="Density"
+              aria-required={attributes.required}
+              aria-invalid={attributes['aria-invalid']}
+              aria-describedby={attributes['aria-describedby']}
+              disabled={attributes.disabled}
+              className="mudra-field-control mudra-antd-field"
+              virtual={false}
+              value={values.density}
+              options={options(['Compact', 'Default', 'Comfortable'])}
+              onChange={(value) => change('density', value as EditableTheme['density'])}
+            />
+          )}
+        </Field>
+        <Field label="Shadow">
+          {(attributes) => (
+            <Select<string>
+              id={attributes.id}
+              aria-label="Shadow"
+              aria-required={attributes.required}
+              aria-invalid={attributes['aria-invalid']}
+              aria-describedby={attributes['aria-describedby']}
+              disabled={attributes.disabled}
+              className="mudra-field-control mudra-antd-field"
+              virtual={false}
+              value={values.shadow}
+              options={options(['None', 'Subtle', 'Raised'])}
+              onChange={(value) => change('shadow', value as EditableTheme['shadow'])}
+            />
+          )}
+        </Field>
       </fieldset>
       <div className="mudra-theme-validation">
         <p role="status">
@@ -298,15 +353,26 @@ export function ThemeStudio({
       </Typography>
       <p>Synthetic content only. Changes do not affect the application theme.</p>
       {!canSave && <p>Preview only — invalid input or contrast issues must be corrected.</p>}
-      <Select
-        label="Preview width"
-        value={previewWidth}
-        options={[
-          { label: 'Desktop', value: 'desktop' },
-          { label: 'Mobile', value: 'mobile' },
-        ]}
-        onValueChange={setPreviewWidth}
-      />
+      <Field label="Preview width">
+        {(attributes) => (
+          <Select<string>
+            id={attributes.id}
+            aria-label="Preview width"
+            aria-required={attributes.required}
+            aria-invalid={attributes['aria-invalid']}
+            aria-describedby={attributes['aria-describedby']}
+            disabled={attributes.disabled}
+            className="mudra-field-control mudra-antd-field"
+            virtual={false}
+            value={previewWidth}
+            options={[
+              { label: 'Desktop', value: 'desktop' },
+              { label: 'Mobile', value: 'mobile' },
+            ]}
+            onChange={setPreviewWidth}
+          />
+        )}
+      </Field>
       <Tabs
         label="Preview content"
         value={previewTab}

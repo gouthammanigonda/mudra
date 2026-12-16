@@ -1,3 +1,4 @@
+import { Select } from 'antd';
 import {
   getPresetEditableTheme,
   presetNames,
@@ -6,8 +7,9 @@ import {
 } from '@mudra/design-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState, type ReactNode } from 'react';
+import { Field } from '../fields/Field';
 import { ThemeScope } from '../../theme/ThemeScope';
-import { Button, Select, StatusIndicator, TextInput, Typography } from '../index';
+import { Button, StatusIndicator, TextInput, Typography } from '../index';
 import type { CoreSpecimenProps } from '../specimens/CoreSpecimens';
 import '../specimens/specimens.scss';
 import { ComponentCatalog } from './ComponentCatalog';
@@ -44,24 +46,57 @@ function ButtonSpecimen() {
         />
       </div>
       <div className="mudra-catalog-controls">
-        <Select
-          label="Button variant"
-          value={variant}
-          options={catalogOptions(buttonVariants)}
-          onValueChange={(value) => setVariant(value as typeof variant)}
-        />
-        <Select
-          label="Button size"
-          value={size}
-          options={catalogOptions(buttonSizes)}
-          onValueChange={(value) => setSize(value as typeof size)}
-        />
-        <Select
-          label="Button state"
-          value={state}
-          options={catalogOptions(buttonStates)}
-          onValueChange={setState}
-        />
+        <Field label="Button variant">
+          {(attributes) => (
+            <Select<string>
+              id={attributes.id}
+              aria-label="Button variant"
+              aria-required={attributes.required}
+              aria-invalid={attributes['aria-invalid']}
+              aria-describedby={attributes['aria-describedby']}
+              disabled={attributes.disabled}
+              className="mudra-field-control mudra-antd-field"
+              virtual={false}
+              value={variant}
+              options={catalogOptions(buttonVariants)}
+              onChange={(value) => setVariant(value as typeof variant)}
+            />
+          )}
+        </Field>
+        <Field label="Button size">
+          {(attributes) => (
+            <Select<string>
+              id={attributes.id}
+              aria-label="Button size"
+              aria-required={attributes.required}
+              aria-invalid={attributes['aria-invalid']}
+              aria-describedby={attributes['aria-describedby']}
+              disabled={attributes.disabled}
+              className="mudra-field-control mudra-antd-field"
+              virtual={false}
+              value={size}
+              options={catalogOptions(buttonSizes)}
+              onChange={(value) => setSize(value as typeof size)}
+            />
+          )}
+        </Field>
+        <Field label="Button state">
+          {(attributes) => (
+            <Select<string>
+              id={attributes.id}
+              aria-label="Button state"
+              aria-required={attributes.required}
+              aria-invalid={attributes['aria-invalid']}
+              aria-describedby={attributes['aria-describedby']}
+              disabled={attributes.disabled}
+              className="mudra-field-control mudra-antd-field"
+              virtual={false}
+              value={state}
+              options={catalogOptions(buttonStates)}
+              onChange={setState}
+            />
+          )}
+        </Field>
       </div>
     </div>
   );

@@ -1,9 +1,10 @@
+import { Select } from 'antd';
 import { useId } from 'react';
+import { Field } from '../../../shared/ui/fields/Field';
 import {
   Button,
   DocumentIllustration,
   Icon,
-  Select,
   StatusIndicator,
   TextInput,
   Typography,
@@ -64,20 +65,29 @@ export function RecipientEditor({
           disabled={disabled}
           required
         />
-        <Select
-          label="Role"
-          options={[
-            { value: 'signer', label: 'Signer' },
-            { value: 'viewer', label: 'Viewer' },
-          ]}
-          value={recipient.role}
-          onValueChange={(value) => {
-            if (value === 'signer' || value === 'viewer') onRoleRequest(value);
-          }}
-          error={errors?.role}
-          disabled={disabled}
-          required
-        />
+        <Field label="Role" required error={errors?.role} disabled={disabled}>
+          {(attributes) => (
+            <Select<string>
+              id={attributes.id}
+              aria-label="Role"
+              aria-required={attributes.required}
+              aria-invalid={attributes['aria-invalid']}
+              aria-describedby={attributes['aria-describedby']}
+              disabled={attributes.disabled}
+              className="mudra-field-control mudra-antd-field"
+              virtual={false}
+              status={errors?.role ? 'error' : ''}
+              options={[
+                { value: 'signer', label: 'Signer' },
+                { value: 'viewer', label: 'Viewer' },
+              ]}
+              value={recipient.role}
+              onChange={(value) => {
+                if (value === 'signer' || value === 'viewer') onRoleRequest(value);
+              }}
+            />
+          )}
+        </Field>
       </div>
       <div className="mudra-recipient-footer">
         <Typography as="span" role="metadata" id={id}>

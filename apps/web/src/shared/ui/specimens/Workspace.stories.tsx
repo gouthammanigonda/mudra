@@ -1,8 +1,10 @@
+import { Select } from 'antd';
 import { getPresetEditableTheme, presetNames } from '@mudra/design-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { Field } from '../fields/Field';
 import { ThemeScope } from '../../theme/ThemeScope';
-import { DateControl, ResponsiveFilters, Select, Typography, WorkspaceShell } from '../index';
+import { DateControl, ResponsiveFilters, Typography, WorkspaceShell } from '../index';
 import type { CoreSpecimenProps } from './CoreSpecimens';
 import './specimens.scss';
 
@@ -42,16 +44,27 @@ function WorkspaceExamples() {
           setFrom('');
         }}
       >
-        <Select
-          label="Status"
-          value={status}
-          onValueChange={setStatus}
-          options={[
-            { value: 'all', label: 'All statuses' },
-            { value: 'draft', label: 'Draft' },
-            { value: 'completed', label: 'Completed' },
-          ]}
-        />
+        <Field label="Status">
+          {(attributes) => (
+            <Select<string>
+              id={attributes.id}
+              aria-label="Status"
+              aria-required={attributes.required}
+              aria-invalid={attributes['aria-invalid']}
+              aria-describedby={attributes['aria-describedby']}
+              disabled={attributes.disabled}
+              className="mudra-field-control mudra-antd-field"
+              virtual={false}
+              value={status}
+              onChange={setStatus}
+              options={[
+                { value: 'all', label: 'All statuses' },
+                { value: 'draft', label: 'Draft' },
+                { value: 'completed', label: 'Completed' },
+              ]}
+            />
+          )}
+        </Field>
         <DateControl label="Updated from" value={from} onValueChange={setFrom} />
       </ResponsiveFilters>
       <p role="status">Account action: {action}</p>

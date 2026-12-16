@@ -1,6 +1,7 @@
-import { Checkbox } from 'antd';
+import { Checkbox, Select } from 'antd';
 import { useId, type ReactNode } from 'react';
-import { Button, Icon, Notice, Select, TextInput, Typography } from '../ui';
+import { Field } from '../ui/fields/Field';
+import { Button, Icon, Notice, TextInput, Typography } from '../ui';
 import './pdf-patterns.scss';
 
 export const fieldTypes = [
@@ -242,14 +243,24 @@ export function FieldProperties({
       <Typography as="h3" role="card-title">
         {value.type}
       </Typography>
-      <Select
-        label="Recipient"
-        options={recipients}
-        placeholder="Unassigned"
-        value={value.recipientId}
-        onValueChange={(recipientId) => onChange({ ...value, recipientId })}
-        disabled={disabled}
-      />
+      <Field label="Recipient" disabled={disabled}>
+        {(attributes) => (
+          <Select<string>
+            id={attributes.id}
+            aria-label="Recipient"
+            aria-required={attributes.required}
+            aria-invalid={attributes['aria-invalid']}
+            aria-describedby={attributes['aria-describedby']}
+            disabled={attributes.disabled}
+            className="mudra-field-control mudra-antd-field"
+            virtual={false}
+            options={[{ value: '', label: 'Unassigned' }, ...recipients]}
+            placeholder="Unassigned"
+            value={value.recipientId}
+            onChange={(recipientId) => onChange({ ...value, recipientId })}
+          />
+        )}
+      </Field>
       <TextInput
         label="Label"
         value={value.label}
@@ -274,14 +285,24 @@ export function FieldProperties({
         />
       )}
       {value.type === 'Radio' && (
-        <Select
-          label="Radio group"
-          value={value.radioGroup}
-          options={radioGroups}
-          placeholder="Choose a group"
-          onValueChange={(radioGroup) => onChange({ ...value, radioGroup })}
-          disabled={disabled}
-        />
+        <Field label="Radio group" disabled={disabled}>
+          {(attributes) => (
+            <Select<string>
+              id={attributes.id}
+              aria-label="Radio group"
+              aria-required={attributes.required}
+              aria-invalid={attributes['aria-invalid']}
+              aria-describedby={attributes['aria-describedby']}
+              disabled={attributes.disabled}
+              className="mudra-field-control mudra-antd-field"
+              virtual={false}
+              value={value.radioGroup}
+              options={[{ value: '', label: 'Choose a group' }, ...radioGroups]}
+              placeholder="Choose a group"
+              onChange={(radioGroup) => onChange({ ...value, radioGroup })}
+            />
+          )}
+        </Field>
       )}
       {overlap && (
         <Notice

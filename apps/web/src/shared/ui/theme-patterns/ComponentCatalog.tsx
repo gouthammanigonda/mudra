@@ -1,5 +1,7 @@
+import { Select } from 'antd';
 import { useState, type ReactNode } from 'react';
-import { Button, Link, Select, TextInput, Typography } from '../index';
+import { Field } from '../fields/Field';
+import { Button, Link, TextInput, Typography } from '../index';
 import './theme-patterns.scss';
 
 export type CatalogEntry = {
@@ -32,15 +34,26 @@ export function ComponentCatalog({ entries }: { entries: readonly CatalogEntry[]
         Component catalog
       </Typography>
       <TextInput label="Search components" kind="search" value={query} onValueChange={setQuery} />
-      <Select
-        label="Category"
-        value={category}
-        options={[
-          { label: 'All categories', value: 'all' },
-          ...categories.map((name) => ({ label: name, value: name })),
-        ]}
-        onValueChange={setCategory}
-      />
+      <Field label="Category">
+        {(attributes) => (
+          <Select<string>
+            id={attributes.id}
+            aria-label="Category"
+            aria-required={attributes.required}
+            aria-invalid={attributes['aria-invalid']}
+            aria-describedby={attributes['aria-describedby']}
+            disabled={attributes.disabled}
+            className="mudra-field-control mudra-antd-field"
+            virtual={false}
+            value={category}
+            options={[
+              { label: 'All categories', value: 'all' },
+              ...categories.map((name) => ({ label: name, value: name })),
+            ]}
+            onChange={setCategory}
+          />
+        )}
+      </Field>
       <div
         className="mudra-theme-actions mudra-catalog-results"
         role="group"
