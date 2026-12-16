@@ -54,12 +54,29 @@ const comparisons = [
   ['subtitle gap', '.auth-form > p', '.mudra-auth-subtitle', 'marginBottom'],
   ['google minimum height', '.google', '.mudra-auth-form > .mudra-button', 'minHeight'],
   ['divider gap', '.or', '.mudra-auth-divider', 'marginTop'],
-  ['input minimum height', '.auth-form input[type=email]', '.mudra-auth-form input[type=email]', 'minHeight'],
-  ['input padding', '.auth-form input[type=email]', '.mudra-auth-form input[type=email]', 'paddingLeft'],
+  [
+    'input minimum height',
+    '.auth-form input[type=email]',
+    '.mudra-auth-form input[type=email]',
+    'minHeight',
+  ],
+  [
+    'input padding',
+    '.auth-form input[type=email]',
+    '.mudra-auth-form input[type=email]',
+    'paddingLeft',
+  ],
   ['field gap', '.auth-form .field', '.mudra-auth-form .mudra-field', 'marginBottom'],
   ['eye position', '.eye', '.mudra-field-control-row--reveal > .mudra-button', 'position'],
   ['eye width', '.eye', '.mudra-field-control-row--reveal > .mudra-button', 'width'],
-  ['password clearance', '.password-wrap input', '.mudra-field-control-row--reveal input', 'paddingRight'],
+  ['eye icon width', '.eye svg', '.mudra-field-control-row--reveal > .mudra-button .mudra-icon', 'width'],
+  ['eye icon height', '.eye svg', '.mudra-field-control-row--reveal > .mudra-button .mudra-icon', 'height'],
+  [
+    'password clearance',
+    '.password-wrap input',
+    '.mudra-field-control-row--reveal input',
+    'paddingRight',
+  ],
   ['submit margin', '.auth-form .submit', '.mudra-auth-form form > .mudra-button', 'marginTop'],
 ] as const;
 async function style(page: Page, selector: string, key: string) {
@@ -177,15 +194,33 @@ for (const viewport of [
           pixels: diff.pixels,
         },
         limitations:
-          'Reference review toolbar and preview-only notice hidden; fonts pinned. Real footer omits design-reference metadata; native accessibility retained. No pixel-difference acceptance threshold; all differences remain visible.',
+          'Reference review toolbar and preview-only notice hidden; fonts pinned. Real footer omits design-reference metadata; native accessibility retained. Reference eye width is recorded unmodified; the declared 44px target and non-overlapping input hit area are checked separately. No pixel-difference acceptance threshold; all differences remain visible.',
       };
       await writeFile(
         testInfo.outputPath('measurements.json'),
         JSON.stringify(report, null, 2) + '\n',
       );
       console.log('UI-001 VISUAL COMPARISON ' + JSON.stringify(report));
-      for (const item of measurements)
-        expect.soft(item.implementation, item.label).toBe(item.reference);
+      for (const item of measurements) {
+        if (item.label === 'eye width') {
+          // The canonical .eye rule declares 44px, but the prototype cascade stretches the button
+          // over the entire password field. Preserve the declared target and report both values.
+          expect.soft(item.implementation, 'declared 44px password toggle').toBe('44px');
+        } else {
+          expect.soft(item.implementation, item.label).toBe(item.reference);
+        }
+      }
+      const password = page.locator('.mudra-field-control-row--reveal input');
+      const toggle = page.getByRole('button', { name: 'Show password' });
+      const inputBox = await password.boundingBox();
+      const toggleBox = await toggle.boundingBox();
+      expect(inputBox).not.toBeNull();
+      expect(toggleBox).not.toBeNull();
+      expect(toggleBox!.x).toBeGreaterThan(inputBox!.x + inputBox!.width / 2);
+      await password.click({ position: { x: 12, y: 12 } });
+      await expect(password).toBeFocused();
+      await toggle.click();
+      await expect(password).toHaveAttribute('type', 'text');
     } finally {
       await reference.close();
     }

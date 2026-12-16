@@ -68,6 +68,7 @@ export function ResetPasswordPage({
             ref={passwordField}
             name="new-password"
             label="New password"
+            placeholder="Enter a new password"
             kind="password"
             autoComplete="new-password"
             value={password}
@@ -86,6 +87,7 @@ export function ResetPasswordPage({
             ref={confirmationField}
             name="confirm-password"
             label="Confirm password"
+            placeholder="Repeat your new password"
             kind="password"
             autoComplete="new-password"
             value={confirmation}
@@ -101,8 +103,8 @@ export function ResetPasswordPage({
           />
           <Button
             type="submit"
-          icon="arrow"
-          iconPosition="end"
+            icon="arrow"
+            iconPosition="end"
             label="Reset password"
             {...(pending ? { pendingLabel: 'Resetting…' } : {})}
           />

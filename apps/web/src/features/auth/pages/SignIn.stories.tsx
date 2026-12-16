@@ -14,7 +14,10 @@ function SignInSpecimen({ fail = false, hold = false }: { fail?: boolean; hold?:
         actions={{
           email: async () => {
             setRequests((count) => count + 1);
-            if (hold) await new Promise<void>((resolve) => { release.current = resolve; });
+            if (hold)
+              await new Promise<void>((resolve) => {
+                release.current = resolve;
+              });
             if (fail) throw new Error('synthetic');
           },
           google: async () => {
@@ -25,11 +28,21 @@ function SignInSpecimen({ fail = false, hold = false }: { fail?: boolean; hold?:
         }}
         onAuthenticated={async () => setResult('Synthetic session refresh')}
       />
-      <p role="status" className={result ? undefined : "mudra-visually-hidden"}>{result}</p>
-      {hold && <aside aria-label="Synthetic request controls">
-        <p>Requests: {requests}</p>
-        <Button label="Resolve synthetic request" onClick={() => { release.current?.(); release.current = null; }} />
-      </aside>}
+      <p role="status" className={result ? undefined : 'mudra-visually-hidden'}>
+        {result}
+      </p>
+      {hold && (
+        <aside aria-label="Synthetic request controls">
+          <p>Requests: {requests}</p>
+          <Button
+            label="Resolve synthetic request"
+            onClick={() => {
+              release.current?.();
+              release.current = null;
+            }}
+          />
+        </aside>
+      )}
     </ThemeScope>
   );
 }

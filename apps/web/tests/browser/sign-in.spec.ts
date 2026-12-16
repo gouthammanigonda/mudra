@@ -80,7 +80,7 @@ test('UI-001 rejects competing requests while a sign-in is pending', async ({ pa
   await expect(email).toBeDisabled();
   await expect(password).toHaveValue('');
   // Also exercise the synchronous guard, not only the disabled buttons.
-  await page.locator('form').evaluate(form => {
+  await page.locator('form').evaluate((form) => {
     form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   });
   await expect(page.getByText('Requests: 1', { exact: true })).toBeVisible();
