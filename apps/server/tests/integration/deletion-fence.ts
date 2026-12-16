@@ -8,6 +8,7 @@ import {
   prepareDeletionFence,
   reapplyConfirmedDeletionFence,
 } from '../../src/domains/identity/deletion-fence.js';
+import { createDeletionChallengeStore } from '../../src/domains/identity/deletion-challenge-store.js';
 import { createIdentity } from '../../src/domains/identity/identity.js';
 import {
   databasePoolOptions,
@@ -167,6 +168,92 @@ export async function verifyDeletionFence(db: Db, config: Config) {
         console.info('DELETION_FENCE_RESTORE_REHEARSAL_PASS');
       }
     }
+    // Exercise persistence and consumption with the actual challenge/fence schema.
+    const email = randomUUID() + '@example.invalid';
+    const signup = await auth.handler(
+      request('sign-up/email', { name: 'Challenge fixture', email, password }),
+    );
+    assert.equal(signup.status, 200);
+    const created: { user: { id: string } } = await signup.json();
+    const userId = created.user.id;
+    const sessions = await sql<{
+      id: string;
+    }>`SELECT id FROM session WHERE userId = ${userId}`.execute(db);
+    const session = { userId, sessionId: sessions.rows[0]!.id };
+    const store = createDeletionChallengeStore(randomBytes(32));
+    const guarded = <T>(work: Parameters<typeof withAccountAuthority<T>>[2]) =>
+      withAccountAuthority(pool, { userId, session }, work);
+    const issue = async () => {
+      const result = await guarded((scope) => store.issue(scope, session));
+      if (result.kind !== 'authorized') throw new Error('Fixture account denied');
+      return result.value;
+    };
+    const first = await issue();
+    const second = await issue();
+    assert.notEqual(first.challengeId, second.challengeId);
+    await guarded((scope) => store.invalidate(scope, userId, first.challengeId));
+    const current = await sql<{
+      challenge_id: string;
+      code_digest: Buffer;
+    }>`SELECT challenge_id, code_digest FROM identity_delete_challenge WHERE user_id = ${userId}`.execute(
+      db,
+    );
+    assert.equal(current.rows[0]?.challenge_id, second.challengeId);
+    assert.equal(current.rows[0]?.code_digest.length, 32);
+    const wrong = (second.code[0] === '0' ? '1' : '0') + second.code.slice(1);
+    for (let i = 0; i < 5; i++) {
+      assert.equal(
+        await prepareDeletionFence(pool, session, (scope) =>
+          store.verifyAndConsume(scope, session, wrong),
+        ),
+        null,
+      );
+    }
+    assert.equal(
+      await prepareDeletionFence(pool, session, (scope) =>
+        store.verifyAndConsume(scope, session, second.code),
+      ),
+      null,
+    );
+    const failed = await sql<{
+      failed_attempts: number;
+    }>`SELECT failed_attempts FROM identity_delete_challenge WHERE user_id = ${userId}`.execute(db);
+    assert.equal(Number(failed.rows[0]?.failed_attempts), 5);
+
+    const third = await issue();
+    const otherSession = { userId, sessionId: randomUUID() };
+    await insertSession(db, userId, otherSession.sessionId);
+    assert.equal(
+      await prepareDeletionFence(pool, otherSession, (scope) =>
+        store.verifyAndConsume(scope, otherSession, third.code),
+      ),
+      null,
+    );
+    // Force a rollback after consuming valid proof and verify the same proof
+    // remains usable with no fence or revoked session.
+    await assert.rejects(
+      guarded(async (scope) => {
+        assert.equal(await store.verifyAndConsume(scope, session, third.code), true);
+        throw new Error('Fixture rollback');
+      }),
+      /Fixture rollback/,
+    );
+    const intent = await prepareDeletionFence(pool, session, (scope) =>
+      store.verifyAndConsume(scope, session, third.code),
+    );
+    assert.equal(intent?.kind, 'account-deletion');
+    const remaining =
+      await sql`SELECT user_id FROM identity_delete_challenge WHERE user_id = ${userId}`.execute(
+        db,
+      );
+    assert.equal(remaining.rows.length, 0);
+    assert.equal(
+      await prepareDeletionFence(pool, session, (scope) =>
+        store.verifyAndConsume(scope, session, third.code),
+      ),
+      null,
+    );
+    console.info('DELETION_CHALLENGE_PERSISTENCE_REHEARSAL_PASS');
     console.info('DELETION_FENCE_AUTHORITY_REHEARSAL_PASS');
   } finally {
     await new Promise<void>((resolve, reject) =>
