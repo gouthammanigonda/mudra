@@ -1218,20 +1218,30 @@ test('signing upload reflects the injected runtime limit rather than a hardcoded
   await expect(dialog.getByRole('button', { name: 'Apply to this field' })).toBeDisabled();
 });
 
-test('cropped and rotated UserUnit pages preserve static annotation and AcroForm appearances', async ({ page }) => {
+test('cropped and rotated UserUnit pages preserve static annotation and AcroForm appearances', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/iframe.html?id=screens-local-pdf-engine--local-files');
   const buffer = representativePdf();
   // Independently rendered synthetic fixture; do not silently change its expected pixels.
-  expect(createHash('sha256').update(buffer).digest('hex')).toBe('89997d1b11e8fa26f46dfcb9200ee59f96dc57aefbb13032879bed9dd04d2c04');
+  expect(createHash('sha256').update(buffer).digest('hex')).toBe(
+    '89997d1b11e8fa26f46dfcb9200ee59f96dc57aefbb13032879bed9dd04d2c04',
+  );
   await page.locator('input[type=file]').setInputFiles({
     name: 'representative-fidelity.pdf',
     mimeType: 'application/pdf',
     buffer,
   });
-  await expect(page.getByRole('group', { name: 'representative-fidelity.pdf' })).toContainText('4 pages');
+  await expect(page.getByRole('group', { name: 'representative-fidelity.pdf' })).toContainText(
+    '4 pages',
+  );
   // Relative centers in the unrotated crop, derived from the authored native rectangles.
-  const points = [[0.2, 5 / 6], [0.5, 0.6], [0.8, 0.3]];
+  const points = [
+    [0.2, 5 / 6],
+    [0.5, 0.6],
+    [0.8, 0.3],
+  ];
   for (let index = 0; index < 4; index++) {
     if (index) await page.getByRole('button', { name: 'Next page' }).click();
     const canvas = page.getByRole('img', { name: 'Rendered PDF page ' + (index + 1) });
@@ -1239,24 +1249,47 @@ test('cropped and rotated UserUnit pages preserve static annotation and AcroForm
     const rotated = points.map(([x, y]) => {
       const px = x!;
       const py = y!;
-      return [[px, py], [1 - py, px], [1 - px, 1 - py], [py, 1 - px]][index]!;
+      return [
+        [px, py],
+        [1 - py, px],
+        [1 - px, 1 - py],
+        [py, 1 - px],
+      ][index]!;
     });
-    await expect.poll(() => canvas.evaluate((element: HTMLCanvasElement, centers) => {
-      const ctx = element.getContext('2d');
-      if (!ctx || !element.width || !element.height) return null;
-      return {
-        width: element.width,
-        height: element.height,
-        pixels: centers.map(([x, y]) =>
-          [...ctx.getImageData(Math.floor(x! * element.width), Math.floor(y! * element.height), 1, 1).data]),
-      };
-    }, rotated)).toEqual({
-      width: index % 2 ? 450 : 300,
-      height: index % 2 ? 300 : 450,
-      pixels: [[255, 0, 0, 255], [0, 255, 0, 255], [0, 0, 255, 255]],
-    });
+    await expect
+      .poll(() =>
+        canvas.evaluate((element: HTMLCanvasElement, centers) => {
+          const ctx = element.getContext('2d');
+          if (!ctx || !element.width || !element.height) return null;
+          return {
+            width: element.width,
+            height: element.height,
+            pixels: centers.map(([x, y]) => [
+              ...ctx.getImageData(
+                Math.floor(x! * element.width),
+                Math.floor(y! * element.height),
+                1,
+                1,
+              ).data,
+            ]),
+          };
+        }, rotated),
+      )
+      .toEqual({
+        width: index % 2 ? 450 : 300,
+        height: index % 2 ? 300 : 450,
+        pixels: [
+          [255, 0, 0, 255],
+          [0, 255, 0, 255],
+          [0, 0, 255, 255],
+        ],
+      });
     // PDF-origin widgets are rendered, never editable controls in Mudra's canvas preview.
-    await expect(page.locator('.mudra-local-pdf-canvas input, .mudra-local-pdf-canvas a, .mudra-local-pdf-canvas iframe')).toHaveCount(0);
+    await expect(
+      page.locator(
+        '.mudra-local-pdf-canvas input, .mudra-local-pdf-canvas a, .mudra-local-pdf-canvas iframe',
+      ),
+    ).toHaveCount(0);
   }
 });
 
@@ -1265,7 +1298,9 @@ test('native placement respects an inset crop and UserUnit on rotated pages', as
   await page.goto('/iframe.html?id=screens-connected-preparation--real-pdf');
   await page.getByRole('button', { name: 'New document' }).click();
   await page.locator('input[type=file]').setInputFiles({
-    name: 'crop-placement.pdf', mimeType: 'application/pdf', buffer: representativePdf(),
+    name: 'crop-placement.pdf',
+    mimeType: 'application/pdf',
+    buffer: representativePdf(),
   });
   await expect(page.getByRole('group', { name: 'crop-placement.pdf' })).toContainText('4 pages');
   await page.getByRole('button', { name: 'Add recipients' }).click();
