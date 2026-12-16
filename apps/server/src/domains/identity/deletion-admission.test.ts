@@ -2,11 +2,15 @@ import { describe, expect, it, vi } from 'vitest';
 import { createDeletionAdmission } from './deletion-admission.js';
 import type { RateDecision } from './rate-limit.js';
 
+type ReserveFailure = Parameters<typeof createDeletionAdmission>[0]['reserveFailure'];
+
 function setup() {
   const refund = vi.fn(async () => {});
-  const reserveFailure = vi.fn<Parameters<typeof createDeletionAdmission>[0]['reserveFailure']>(
-    async () => ({ allowed: true, retryAfterSeconds: 0, releaseOnSuccess: refund }),
-  );
+  const reserveFailure = vi.fn<ReserveFailure>(async () => ({
+    allowed: true,
+    retryAfterSeconds: 0,
+    releaseOnSuccess: refund,
+  }));
   return { ...createDeletionAdmission({ reserveFailure }), reserveFailure, refund };
 }
 
