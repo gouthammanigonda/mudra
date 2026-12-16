@@ -4,6 +4,8 @@ import { once } from 'node:events';
 import { createIdentity } from '../../src/domains/identity/identity.js';
 import { createRecoveryBridge } from '../../src/domains/identity/recovery-bridge.js';
 import { prepareDeletionFence } from '../../src/domains/identity/deletion-fence.js';
+import { createIdentityCleanup } from '../../src/domains/identity/deletion-cleanup.js';
+import { identityDeletionChallengeMigration } from '../../src/infrastructure/database/identity-deletion-migration.js';
 import { loadConfig } from '../../src/app/config.js';
 import { createDatabase } from '../../src/infrastructure/database/database.js';
 import { identityDeletionFenceMigration } from '../../src/infrastructure/database/identity-deletion-fence-migration.js';
@@ -535,9 +537,12 @@ async function testDeletionGoogleAuthority() {
   const db = createDatabase(config);
   const previousLocal = local;
   let created = false;
+  let challengeCreated = false;
   try {
     await identityDeletionFenceMigration.up(db);
     created = true;
+    await identityDeletionChallengeMigration.up(db);
+    challengeCreated = true;
     const controlled = createIdentityComposition({
       database,
       locks,
@@ -656,6 +661,57 @@ async function testDeletionGoogleAuthority() {
         assert.equal(remaining.length, 0);
       }
       console.info('DELETION_GOOGLE_LINK_AUTHORITY_PASS');
+
+      // DEL-P03: the provider exchange may outlive physical identity cleanup.
+      // No real provider, recovery store or production domain-readiness claim.
+      const cleanupEmail = 'google-physical-deletion@example.invalid';
+      const cleanupToken = idToken('synthetic-physical-deletion', cleanupEmail, {
+        hd: 'example.invalid',
+      });
+      assert.equal((await complete(cleanupToken)).authenticated, true);
+      const cleanupRows = await accountRows(cleanupEmail);
+      const cleanupId = cleanupRows[0]?.id;
+      assert.ok(typeof cleanupId === 'string');
+      const [cleanupSessions] = await database.execute<RowDataPacket[]>(
+        'SELECT id FROM session WHERE userId = ?',
+        [cleanupId],
+      );
+      assert.equal(cleanupSessions.length, 1);
+      const cleanupSessionId = cleanupSessions[0]?.id;
+      assert.ok(typeof cleanupSessionId === 'string');
+      const stale = await complete(cleanupToken, false, async () => {
+        const intent = await prepareDeletionFence(
+          locks,
+          { userId: cleanupId, sessionId: cleanupSessionId },
+          async () => true,
+        );
+        assert.ok(intent);
+        const cleanup = createIdentityCleanup(
+          locks,
+          {
+            async readDurableAccountIntent() {
+              return intent;
+            },
+          },
+          async () => true,
+        );
+        assert.equal(await cleanup(intent), 'identity-rows-removed');
+        assert.equal((await accountRows(cleanupEmail)).length, 0);
+      });
+      assert.equal(
+        stale.authenticated,
+        false,
+        'A pre-deletion Google authorization must not create a replacement account',
+      );
+      assert.equal(stale.location, failure);
+      assert.equal((await accountRows(cleanupEmail)).length, 0);
+      console.info('DELETION_GOOGLE_PHYSICAL_CLEANUP_AUTHORITY_PASS');
+
+      // A genuinely fresh start is allowed, but must create a different identity.
+      assert.equal((await complete(cleanupToken)).authenticated, true);
+      const freshRows = await accountRows(cleanupEmail);
+      assert.equal(freshRows.length, 1);
+      assert.notEqual(freshRows[0]?.id, cleanupId);
     } finally {
       await controlled.stopAndDrain(15000);
       await new Promise<void>((resolve, reject) =>
@@ -664,6 +720,7 @@ async function testDeletionGoogleAuthority() {
     }
   } finally {
     local = previousLocal;
+    if (challengeCreated) await db.schema.dropTable('identity_delete_challenge').execute();
     if (created) await db.schema.dropTable('identity_delete_fence').execute();
     await db.destroy();
   }
