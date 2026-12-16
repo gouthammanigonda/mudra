@@ -1,6 +1,7 @@
+import { Switch } from 'antd';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { Checkbox, RadioGroup, Select, Switch } from '../index';
+import { Checkbox, RadioGroup, Select } from '../index';
 
 const noop = () => undefined;
 
@@ -30,7 +31,7 @@ test('mixed checkbox and switch expose the correct accessible states through Ant
   );
   expect(checkbox).toContain('ant-checkbox');
   expect(checkbox).toContain('aria-checked="mixed"');
-  const toggle = renderToStaticMarkup(<Switch label="Show hints" checked onCheckedChange={noop} />);
+  const toggle = renderToStaticMarkup(<Switch aria-label="Show hints" checked onChange={noop} />);
   expect(toggle).toContain('role="switch"');
   expect(toggle).toContain('ant-switch');
   expect(toggle).toContain('aria-checked="true"');

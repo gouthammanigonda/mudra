@@ -1,8 +1,9 @@
 import { getPresetEditableTheme, presetNames } from '@mudra/design-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Flex, Switch } from 'antd';
 import { useState } from 'react';
 import { ThemeScope } from '../../theme/ThemeScope';
-import { Checkbox, RadioGroup, Select, Switch, Typography } from '../index';
+import { Checkbox, RadioGroup, Select, Typography } from '../index';
 import type { CoreSpecimenProps } from './CoreSpecimens';
 import './specimens.scss';
 
@@ -90,8 +91,14 @@ export function ChoiceSpecimens({ preset, density }: CoreSpecimenProps) {
           <Typography as="h2" role="section-title">
             CMP-10 Switch
           </Typography>
-          <Switch label="Show hints" checked={showHints} onCheckedChange={setShowHints} />
-          <Switch label="Unavailable setting" checked onCheckedChange={() => undefined} disabled />
+          <Flex align="center" gap={8}>
+            <Switch aria-label="Show hints" checked={showHints} onChange={setShowHints} />
+            <span>Show hints</span>
+          </Flex>
+          <Flex align="center" gap={8}>
+            <Switch aria-label="Unavailable setting" checked disabled />
+            <span>Unavailable setting</span>
+          </Flex>
         </section>
       </main>
     </ThemeScope>

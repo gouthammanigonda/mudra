@@ -1,4 +1,4 @@
-import { Checkbox as AntCheckbox, Radio as AntRadio, Switch as AntSwitch } from 'antd';
+import { Checkbox as AntCheckbox, Radio as AntRadio } from 'antd';
 import { useId } from 'react';
 import { Button } from '../Button';
 
@@ -15,11 +15,6 @@ type CheckboxProps = ChoiceProps & {
   indeterminate?: boolean;
   onCheckedChange: (checked: boolean) => void;
   required?: boolean;
-};
-
-type SwitchProps = ChoiceProps & {
-  checked: boolean;
-  onCheckedChange: (checked: boolean) => void;
 };
 
 /** Mixed state is for aggregate selection, not a third submitted value. */
@@ -53,42 +48,6 @@ export function Checkbox({
       >
         {label}
       </AntCheckbox>
-      {hint && (
-        <p className="mudra-field-hint" id={`${fieldId}-hint`}>
-          {hint}
-        </p>
-      )}
-    </div>
-  );
-}
-
-/** A boolean setting; the parent owns any explicit Apply/Save action. */
-export function Switch({
-  label,
-  id,
-  name,
-  hint,
-  disabled = false,
-  checked,
-  onCheckedChange,
-}: SwitchProps) {
-  const generatedId = useId();
-  const fieldId = id ?? generatedId;
-  if (!label.trim()) throw new Error('Choice requires a visible label');
-  return (
-    <div className="mudra-choice-field">
-      <label className="mudra-choice" htmlFor={fieldId}>
-        <AntSwitch
-          id={fieldId}
-          checked={checked}
-          disabled={disabled}
-          aria-label={label}
-          aria-describedby={hint ? `${fieldId}-hint` : undefined}
-          onChange={onCheckedChange}
-        />
-        <span>{label}</span>
-      </label>
-      {name && checked && !disabled && <input type="hidden" name={name} value="on" />}
       {hint && (
         <p className="mudra-field-hint" id={`${fieldId}-hint`}>
           {hint}

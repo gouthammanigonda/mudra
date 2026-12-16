@@ -1,4 +1,4 @@
-import { ConfigProvider, Input, type InputProps, type InputRef } from 'antd';
+import { ConfigProvider, Input, Typography, type InputProps, type InputRef } from 'antd';
 import enUS from 'antd/locale/en_US';
 import type { ComponentPropsWithRef } from 'react';
 import { Field, type FieldProps } from './Field';
@@ -54,6 +54,7 @@ export function TextInput({
   passwordRevealStyle = 'text',
   labelAction,
   ref,
+  autoComplete,
   ...native
 }: Props) {
   const fieldProps = { label, id, hint, error, required, disabled, size, labelAction };
@@ -63,6 +64,7 @@ export function TextInput({
       {(attributes) => {
         const props: InputProps = {
           ...native,
+          ...(autoComplete === undefined ? {} : { autoComplete }),
           ...attributes,
           className: 'mudra-field-control mudra-antd-field',
           size: size ?? 'medium',
@@ -86,7 +88,11 @@ export function TextInput({
                 ref={bindRef}
                 visibilityToggle={allowPasswordReveal}
                 {...(passwordRevealStyle === 'text'
-                  ? { iconRender: (visible: boolean) => (visible ? 'Hide' : 'Show') }
+                  ? {
+                      iconRender: (visible: boolean) => (
+                        <Typography.Text type="secondary">{visible ? 'Hide' : 'Show'}</Typography.Text>
+                      ),
+                    }
                   : {})}
               />
             </ConfigProvider>
