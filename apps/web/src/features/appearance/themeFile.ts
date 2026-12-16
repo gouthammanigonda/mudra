@@ -24,7 +24,8 @@ export function parseThemeFile(bytes: Uint8Array): ThemeDraft {
   if (Object.keys(value).length !== keys.length || keys.some((key) => !Object.hasOwn(value, key))) {
     throw new Error('Theme file must contain only schemaVersion, name, basePreset and tokens.');
   }
-  if (value.schemaVersion !== LOCAL_THEME_FILE_VERSION) throw new Error('Unsupported theme file version.');
+  if (value.schemaVersion !== LOCAL_THEME_FILE_VERSION)
+    throw new Error('Unsupported theme file version.');
   if (typeof value.name !== 'string' || !value.name.trim() || [...value.name.trim()].length > 40) {
     throw new Error('Theme name must contain 1–40 characters.');
   }
@@ -32,8 +33,11 @@ export function parseThemeFile(bytes: Uint8Array): ThemeDraft {
     throw new Error('Unknown base preset.');
   }
   let editable;
-  try { editable = { ...parseEditableTheme(value.tokens) }; }
-  catch { throw new Error('Theme tokens contain unknown keys or invalid values.'); }
+  try {
+    editable = { ...parseEditableTheme(value.tokens) };
+  } catch {
+    throw new Error('Theme tokens contain unknown keys or invalid values.');
+  }
   // Contrast is validated in Studio, not at structural admission. Inaccessible drafts may preview only.
   return { id: null, name: value.name.trim(), preset: value.basePreset as Preset, editable };
 }
@@ -42,12 +46,18 @@ export function encodeThemeFile(theme: SavedTheme): string {
   if (!validSavedTheme(theme) || !theme.name.trim() || [...theme.name.trim()].length > 40) {
     throw new Error('Only valid saved themes can be exported.');
   }
-  return JSON.stringify({
-    schemaVersion: LOCAL_THEME_FILE_VERSION,
-    name: theme.name.trim(),
-    basePreset: theme.preset,
-    tokens: parseEditableTheme(theme.editable),
-  }, null, 2) + '\n';
+  return (
+    JSON.stringify(
+      {
+        schemaVersion: LOCAL_THEME_FILE_VERSION,
+        name: theme.name.trim(),
+        basePreset: theme.preset,
+        tokens: parseEditableTheme(theme.editable),
+      },
+      null,
+      2,
+    ) + '\n'
+  );
 }
 
 export async function readThemeFile(file: File): Promise<ThemeDraft> {
@@ -65,9 +75,18 @@ export function downloadThemeFile(theme: SavedTheme) {
   const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }));
   const link = document.createElement('a');
   link.href = url;
-  link.download = (theme.name.trim().replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'mudra-theme') + '.json';
-  try { document.body.append(link); link.click(); }
-  finally { link.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 0); }
+  link.download =
+    (theme.name
+      .trim()
+      .replace(/[^a-zA-Z0-9_-]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'mudra-theme') + '.json';
+  try {
+    document.body.append(link);
+    link.click();
+  } finally {
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
 }
 
 export function importedContrastFailures(draft: ThemeDraft) {

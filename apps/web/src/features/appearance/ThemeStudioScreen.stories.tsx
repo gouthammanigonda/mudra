@@ -98,15 +98,28 @@ function Flow({ count }: { count: number }) {
             onDuplicate={(theme) => setIntent({ kind: 'duplicate', source: theme })}
             onDelete={setDeleting}
             onExport={(theme) => {
-              try { downloadThemeFile(theme); setFeedback('Local theme JSON download requested.'); }
-              catch { setFeedback('Theme export failed. Try again.'); }
+              try {
+                downloadThemeFile(theme);
+                setFeedback('Local theme JSON download requested.');
+              } catch {
+                setFeedback('Theme export failed. Try again.');
+              }
             }}
             onImport={() => setImporting(true)}
             onProfile={() => setFeedback('Profile requested')}
             onRefresh={() => setFeedback('Local preview refreshed')}
           />
         )}
-        {importing && <ThemeImportDialog saved={current.saved} onClose={() => setImporting(false)} onPreview={(imported) => { setImporting(false); setDraft(imported); }} />}
+        {importing && (
+          <ThemeImportDialog
+            saved={current.saved}
+            onClose={() => setImporting(false)}
+            onPreview={(imported) => {
+              setImporting(false);
+              setDraft(imported);
+            }}
+          />
+        )}
         {intent && (
           <ThemeNameDialog
             intent={intent}

@@ -1,0 +1,39 @@
+import { expect, test } from '@playwright/test';
+const route = '/iframe.html?id=screens-ui-024-developer-showcase--catalog';
+
+test('showcase exposes all 36 families and shared interactive examples without changing the outer theme', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto(route);
+  const catalog = page.getByRole('region', { name: 'Component catalog' });
+  const results = catalog.getByRole('group', { name: 'Matching components' });
+  await expect(results.getByRole('button')).toHaveCount(36);
+  await page.getByRole('button', {name:'Dark',exact:true}).click();
+  await expect(page.locator('.mudra-app-scope').first()).toHaveAttribute('data-theme','Light');
+  await expect(page.locator('.mudra-preview').first()).toHaveAttribute('data-theme','Dark');
+  await page.getByRole('combobox',{name:'Preview density'}).selectOption('Compact');
+  const search = catalog.getByRole('searchbox',{name:'Search components'});
+  await search.fill('CMP-03');
+  await catalog.getByRole('combobox',{name:'Button state'}).selectOption('Disabled');
+  await expect(catalog.getByRole('button',{name:'Example action'})).toBeDisabled();
+  await search.fill('CMP-25');
+  await expect(catalog.locator('[data-family="CMP-25"]')).toBeVisible();
+  await expect(catalog.getByText('CMP-25 Recipients',{exact:true})).toBeVisible();
+  await search.fill('CMP-32');
+  await expect(catalog.locator('[data-family="CMP-32"]')).toBeVisible();
+  await expect(catalog.getByRole('tab',{name:'Draw'})).toBeVisible();
+  await search.fill('CMP-35');
+  await expect(catalog.getByRole('region',{name:'Theme Studio'})).toBeVisible();
+  await search.fill('no matching family');
+  await expect(catalog.getByText('No matching components.')).toBeVisible();
+});
+test('showcase filters categories at narrow width and retains token documentation', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(route);
+  const catalog=page.getByRole('region',{name:'Component catalog'});
+  await catalog.getByRole('combobox',{name:'Category'}).selectOption('Actions');
+  await expect(catalog.getByRole('group',{name:'Matching components'}).getByRole('button')).toHaveCount(2);
+  await catalog.getByRole('button',{name:'CMP-03 Button'}).click();
+  await expect(catalog.getByText('Accessibility example:',{exact:false})).toBeVisible();
+  await expect(page.getByRole('region',{name:'Theme tokens'})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});

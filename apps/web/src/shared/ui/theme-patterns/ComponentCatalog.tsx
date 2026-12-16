@@ -8,6 +8,7 @@ export type CatalogEntry = {
   category: string;
   variants: string;
   tokens: readonly string[];
+  accessibility?: string;
   specimen?: ReactNode;
   specimenHref?: string;
 };
@@ -74,6 +75,7 @@ export function ComponentCatalog({ entries }: { entries: readonly CatalogEntry[]
               </li>
             ))}
           </ul>
+          {selected.accessibility && <p>{selected.accessibility}</p>}
           {selected.specimen}
           {selected.specimenHref && (
             <Link
