@@ -1,4 +1,4 @@
-import Busboy from '@fastify/busboy';
+import { Busboy } from '@fastify/busboy';
 import { createReadStream, createWriteStream } from 'node:fs';
 import { chmod, mkdtemp, rm } from 'node:fs/promises';
 import { isAbsolute, join } from 'node:path';

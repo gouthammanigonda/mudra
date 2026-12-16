@@ -17,13 +17,21 @@ const file = (bytes = pdf, filename = 'test.pdf', mime = 'application/pdf') =>
 const field = (name: string, value: string) =>
   'Content-Disposition: form-data; name="' + name + '"\r\n\r\n' + value;
 function body(parts: string[]) {
-  return parts.map((part) => '--' + boundary + '\r\n' + part + '\r\n').join('') +
-    '--' + boundary + '--\r\n';
+  return (
+    parts.map((part) => '--' + boundary + '\r\n' + part + '\r\n').join('') +
+    '--' +
+    boundary +
+    '--\r\n'
+  );
 }
 function request(text: string, contentType = 'multipart/form-data; boundary=' + boundary) {
   const bytes = Buffer.from(text);
   return Object.assign(
-    Readable.from(Array.from({ length: Math.ceil(bytes.length / 7) }, (_, i) => bytes.subarray(i * 7, i * 7 + 7))),
+    Readable.from(
+      Array.from({ length: Math.ceil(bytes.length / 7) }, (_, i) =>
+        bytes.subarray(i * 7, i * 7 + 7),
+      ),
+    ),
     { headers: { 'content-type': contentType, 'content-length': String(bytes.length) } },
   );
 }
@@ -89,7 +97,9 @@ describe('real multipart parser, synthetic transport only', () => {
 
   test('rejects unsupported media, oversized boundary and incomplete body', async () => {
     expect((await decode(body([file(pdf, 'test.pdf', 'text/plain')]))).kind).toBe('unsupported');
-    expect((await decode(body([file()]), 'multipart/form-data; boundary=' + 'a'.repeat(71))).kind).toBe('invalid');
+    expect(
+      (await decode(body([file()]), 'multipart/form-data; boundary=' + 'a'.repeat(71))).kind,
+    ).toBe('invalid');
     expect((await decode('--' + boundary + '\r\n' + file())).kind).not.toBe('decoded');
     expect(await readdir(root)).toEqual([]);
   });
