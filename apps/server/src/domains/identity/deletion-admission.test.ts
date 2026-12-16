@@ -19,9 +19,10 @@ describe('DEL-P02 durable admission policies', () => {
     const { reserveIssue, reserveFailure, refund } = setup();
     const result = await reserveIssue('192.0.2.1', 'fixture-account');
     expect(result.allowed).toBe(true);
-    expect(
-      reserveFailure.mock.calls.map(([policy, scope]) => [policy.limit, policy.windowSeconds, scope]),
-    ).toEqual([
+    const calls = reserveFailure.mock.calls.map(([policy, scope]) => {
+      return [policy.limit, policy.windowSeconds, scope];
+    });
+    expect(calls).toEqual([
       [30, 900, ['192.0.2.1']],
       [3, 900, ['fixture-account']],
       [10, 86400, ['fixture-account']],
