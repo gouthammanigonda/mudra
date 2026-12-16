@@ -27,7 +27,9 @@
     font-family: var(--display);
     font-size: 1.875rem;
     letter-spacing: -0.075em;
-    span { color: var(--primary); }
+    span {
+      color: var(--primary);
+    }
   }
 
   .mudra-recipient-main {
@@ -48,8 +50,13 @@
     text-align: center;
     overflow-wrap: anywhere;
 
-    p, h1 { margin: 0; }
-    .mudra-notice { text-align: start; }
+    p,
+    h1 {
+      margin: 0;
+    }
+    .mudra-notice {
+      text-align: start;
+    }
   }
 
   .mudra-recipient-stamp {
@@ -62,7 +69,10 @@
     background: var(--accent-soft);
     color: var(--error);
     transform: rotate(-7deg);
-    svg { width: 44px; height: 44px; }
+    svg {
+      width: 44px;
+      height: 44px;
+    }
   }
 
   .mudra-recipient-actions {
@@ -70,7 +80,9 @@
     justify-content: center;
     flex-wrap: wrap;
     gap: var(--space-12);
-    &:empty { display: none; }
+    &:empty {
+      display: none;
+    }
   }
 }
 
@@ -78,7 +90,11 @@
   .mudra-scope {
     .mudra-recipient-head,
     .mudra-recipient-main,
-    .mudra-recipient-card { padding: var(--space-16); }
-    .mudra-recipient-actions .mudra-button { min-height: 44px; }
+    .mudra-recipient-card {
+      padding: var(--space-16);
+    }
+    .mudra-recipient-actions .mudra-button {
+      min-height: 44px;
+    }
   }
 }

@@ -4,9 +4,19 @@ import { useState } from 'react';
 import { ThemeScope } from '../../../shared/theme/ThemeScope';
 import { Button, Notice, Typography } from '../../../shared/ui';
 import type { CoreSpecimenProps } from '../../../shared/ui/specimens/CoreSpecimens';
-import { RecipientAccess, type RecipientAccessState, type RecipientDestination } from './RecipientAccess';
+import {
+  RecipientAccess,
+  type RecipientAccessState,
+  type RecipientDestination,
+} from './RecipientAccess';
 
-type Scenario = 'resolving' | 'unavailable' | 'sign-in' | 'received' | 'retryable' | RecipientDestination;
+type Scenario =
+  | 'resolving'
+  | 'unavailable'
+  | 'sign-in'
+  | 'received'
+  | 'retryable'
+  | RecipientDestination;
 type Props = CoreSpecimenProps & { scenario: Scenario; registered: boolean };
 
 function initialState(scenario: Scenario): RecipientAccessState {
@@ -40,19 +50,36 @@ function Fixture({ scenario }: { scenario: Scenario }) {
         renderAuthorized={(destination) => (
           <main className="mudra-recipient-main">
             <section className="mudra-recipient-card" aria-label={labels[destination]}>
-              <Typography as="h1" role="page-title">{labels[destination]}</Typography>
-              <Typography as="p" role="body">Service agreement · synthetic fixture</Typography>
-              <Notice tone="info" title="Resolved preview destination" message="This is a presentation specimen, not a real authorized document or server response." />
+              <Typography as="h1" role="page-title">
+                {labels[destination]}
+              </Typography>
+              <Typography as="p" role="body">
+                Service agreement · synthetic fixture
+              </Typography>
+              <Notice
+                tone="info"
+                title="Resolved preview destination"
+                message="This is a presentation specimen, not a real authorized document or server response."
+              />
             </section>
           </main>
         )}
-        onRetry={() => { setAction('Retry requested'); setState({ kind: 'resolving' }); }}
+        onRetry={() => {
+          setAction('Retry requested');
+          setState({ kind: 'resolving' });
+        }}
         onSignIn={() => setAction('Safe sign-in requested')}
         onReceived={() => setAction('Received documents requested')}
       />
       <aside aria-label="Synthetic access controls" style={{ padding: 'var(--space-16)' }}>
-        <p>Synthetic preview only — no real invitation, access token, document request or submission.</p>
-        <Button label="Simulate access loss" variant="secondary" onClick={() => setState({ kind: 'unavailable' })} />
+        <p>
+          Synthetic preview only — no real invitation, access token, document request or submission.
+        </p>
+        <Button
+          label="Simulate access loss"
+          variant="secondary"
+          onClick={() => setState({ kind: 'unavailable' })}
+        />
         <p role="status">{action}</p>
       </aside>
     </>
@@ -61,7 +88,14 @@ function Fixture({ scenario }: { scenario: Scenario }) {
 
 function Preview({ preset, density, scenario, registered }: Props) {
   return (
-    <ThemeScope mode={registered ? 'registered' : 'guest'} selection={{ kind: 'custom', preset, editable: { ...getPresetEditableTheme(preset), density } }}>
+    <ThemeScope
+      mode={registered ? 'registered' : 'guest'}
+      selection={{
+        kind: 'custom',
+        preset,
+        editable: { ...getPresetEditableTheme(preset), density },
+      }}
+    >
       <Fixture key={scenario + String(registered)} scenario={scenario} />
     </ThemeScope>
   );
@@ -74,7 +108,20 @@ const meta = {
   argTypes: {
     preset: { control: 'select', options: [...presetNames] },
     density: { control: 'select', options: ['Compact', 'Default', 'Comfortable'] },
-    scenario: { control: 'select', options: ['resolving', 'unavailable', 'sign-in', 'received', 'retryable', 'signing', 'viewer', 'submitted', 'final'] },
+    scenario: {
+      control: 'select',
+      options: [
+        'resolving',
+        'unavailable',
+        'sign-in',
+        'received',
+        'retryable',
+        'signing',
+        'viewer',
+        'submitted',
+        'final',
+      ],
+    },
   },
 } satisfies Meta<typeof Preview>;
 export default meta;

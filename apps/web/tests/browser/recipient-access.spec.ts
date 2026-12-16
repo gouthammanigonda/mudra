@@ -2,7 +2,9 @@ import { expect, test } from '@playwright/test';
 
 const root = '/iframe.html?id=screens-ui-016-recipient-access--';
 
-test('recipient entry never renders private data before resolution or after access loss', async ({ page }) => {
+test('recipient entry never renders private data before resolution or after access loss', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(root + 'resolving');
   await expect(page.getByRole('heading', { name: 'Checking document access' })).toBeVisible();
@@ -18,7 +20,9 @@ test('recipient entry never renders private data before resolution or after acce
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test('recipient retry and safe account actions stay separate from authorization', async ({ page }) => {
+test('recipient retry and safe account actions stay separate from authorization', async ({
+  page,
+}) => {
   await page.goto(root + 'retryable');
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByRole('heading', { name: 'Checking document access' })).toBeVisible();
@@ -29,7 +33,11 @@ test('recipient retry and safe account actions stay separate from authorization'
   await page.goto(root + 'received-return');
   await page.getByRole('button', { name: 'Back to received documents' }).click();
   await expect(page.getByText('Received documents requested')).toBeVisible();
-  for (const [story, heading] of [['viewer', 'Read-only viewer'], ['submitted', 'Submitted fields'], ['final', 'Final document']]) {
+  for (const [story, heading] of [
+    ['viewer', 'Read-only viewer'],
+    ['submitted', 'Submitted fields'],
+    ['final', 'Final document'],
+  ]) {
     await page.goto(root + story);
     await expect(page.getByRole('heading', { name: heading! })).toBeVisible();
   }
