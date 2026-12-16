@@ -73,7 +73,9 @@ describe('WP-0403 internal PDF validation composition', () => {
       const ports = fixture();
       ports.inspectContent.mockResolvedValueOnce(content);
       expect(await validatePdfInspection(ports, 5, new AbortController().signal)).toEqual(
-        content === 'unsafe' ? { kind: 'rejected', reason: 'UNSAFE_CONTENT' } : { kind: 'unavailable' },
+        content === 'unsafe'
+          ? { kind: 'rejected', reason: 'UNSAFE_CONTENT' }
+          : { kind: 'unavailable' },
       );
       expect(ports.observeGeometry).not.toHaveBeenCalled();
     }
