@@ -15,7 +15,7 @@ import {
   readHistory,
   readHistoryV2,
 } from '../../src/infrastructure/database/runtime-config-repository.js';
-import { upgradeRetentionConfigData } from '../../src/infrastructure/database/retention-config-upgrade.js';
+import { runAtomicConfigDataMigration } from '../../src/infrastructure/database/atomic-config-data-migration.js';
 import { backfillLegacyRetentionPins } from '../../src/infrastructure/database/retention-document-backfill.js';
 import {
   addRetentionPinColumns,
@@ -88,9 +88,47 @@ async function insertOwner() {
 try {
   const upgrade = config.DB_NAME === 'mudra_doc_upgrade_test';
   if (upgrade) {
-    assert.equal((await migrateDatabase(db, runtimeConfigMigrations)).length, 9);
+    assert.equal((await migrateDatabase(db)).length, 6);
     await insertOwner();
   }
+  const seedDdl: MigrationProvider = {
+    async getMigrations() {
+      const migrations = await runtimeConfigMigrations.getMigrations();
+      return Object.fromEntries(
+        Object.entries(migrations).filter(([name]) => name !== '0009_runtime_product_config_v1_seed'),
+      );
+    },
+  };
+  assert.equal((await migrateDatabase(db, seedDdl)).length, upgrade ? 2 : 8);
+  const readLedgerNames = async (database = db) =>
+    (
+      await sql<{ name: string }>`SELECT name FROM kysely_migration ORDER BY name`.execute(database)
+    ).rows.map(({ name }) => name);
+  const seedPriorLedger = await readLedgerNames();
+  assert.equal(seedPriorLedger.length, 8);
+  // Reject the final ledger INSERT after the actual seed DML. All rows must roll back.
+  await sql`ALTER TABLE kysely_migration ADD CONSTRAINT synthetic_seed_failure
+    CHECK (name <> '0009_runtime_product_config_v1_seed')`.execute(db);
+  try {
+    await assert.rejects(runAtomicConfigDataMigration(config, 'seed-v1'));
+    assert.deepEqual(await readLedgerNames(), seedPriorLedger);
+    for (const table of ['runtime_product_config', 'runtime_product_config_history']) {
+      const count = await sql<{ total: number }>`SELECT COUNT(*) AS total
+        FROM ${sql.table(table)}`.execute(db);
+      assert.equal(Number(count.rows[0]?.total), 0);
+    }
+  } finally {
+    await sql`ALTER TABLE kysely_migration DROP CHECK synthetic_seed_failure`.execute(db);
+  }
+  const seedResults = await Promise.all([
+    runAtomicConfigDataMigration(config, 'seed-v1'),
+    runAtomicConfigDataMigration(config, 'seed-v1'),
+  ]);
+  assert.deepEqual(seedResults.sort(), ['already-complete', 'applied']);
+  assert.equal((await migrateDatabase(db, runtimeConfigMigrations)).length, 0);
+  assert.deepEqual(await readActive(db, 'advisory'), { revision: '1', limits: seedLimits });
+  assert.equal((await readHistory(db)).data.length, 1);
+  console.info(upgrade ? 'MIG_SAFE_SEED_IDENTITY_UPGRADE_PASS' : 'MIG_SAFE_SEED_FRESH_PASS');
   const base = Object.keys(await runtimeConfigMigrations.getMigrations()).sort();
   const candidates = [
     '0010_identity_delete_challenge',
@@ -103,7 +141,7 @@ try {
   const applied = await migrateDatabase(db, coordinatedMigrations);
   assert.deepEqual(
     applied.map(({ migrationName }) => migrationName),
-    upgrade ? candidates : expected,
+    candidates,
   );
   assert.equal((await migrateDatabase(db, coordinatedMigrations)).length, 0);
   await assert.rejects(migrateDatabase(db, runtimeConfigMigrations));
@@ -330,128 +368,72 @@ try {
     /Legacy retention deadline/,
   );
   await sql`UPDATE document SET purge_at = NULL WHERE id = ${draft}`.execute(db);
-  // Feasibility only: the stock MySQL migrator executes up() and then writes
-  // its ledger separately. Use the pinned v0.28.17 migration lock and put this
-  // specific DML transition plus its ledger row in one InnoDB transaction.
-  // Never run DDL or another migration inside this transaction.
+  // Exercise the actual candidate module instead of the earlier inline fixture.
   const migrationLock = 'ea586330-2c93-47c8-908d-981d9d270f9d';
   const priorLedger = [...expected, ...remainingDdl];
-  const readLedgerNames = async (database = db) =>
-    (
-      await sql<{ name: string }>`SELECT name FROM kysely_migration ORDER BY name`.execute(database)
-    ).rows.map(({ name }) => name);
-
-  const atomicUpgrade = async (interruptBeforeCommit = false, beforeCommit?: () => Promise<void>) =>
-    db.connection().execute(async (connection) => {
-      const lock = await sql<{ acquired: number | null }>`SELECT
-        GET_LOCK(${migrationLock}, 5) AS acquired`.execute(connection);
-      assert.equal(lock.rows[0]?.acquired, 1);
-      try {
-        const engines = await sql<{ name: string; engine: string }>`SELECT
-          TABLE_NAME AS name, ENGINE AS engine FROM information_schema.TABLES
-          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN
-          ('document', 'runtime_product_config', 'runtime_product_config_history', 'kysely_migration')`.execute(
-          connection,
-        );
-        assert.equal(engines.rows.length, 4);
-        assert.ok(engines.rows.every(({ engine }) => engine === 'InnoDB'));
-        return await connection.transaction().execute(async (tx) => {
-          assert.deepEqual(await readLedgerNames(tx), priorLedger);
-          assert.equal(await backfillLegacyRetentionPins(tx), 1);
-          const migrated = await upgradeRetentionConfigData(tx);
-          await sql`INSERT INTO kysely_migration (name, timestamp)
-            VALUES (${retentionDataKey}, ${new Date().toISOString()})`.execute(tx);
-          if (interruptBeforeCommit) throw new Error('Synthetic atomic migration rollback');
-          await beforeCommit?.();
-          return migrated;
-        });
-      } finally {
-        const released = await sql<{ released: number | null }>`SELECT
-          RELEASE_LOCK(${migrationLock}) AS released`.execute(connection);
-        assert.equal(released.rows[0]?.released, 1);
-      }
-    });
-
-  // A completed ledger row must never cause the stock migrator to re-run DML.
-  // If the row is absent, this provider deliberately refuses non-atomic execution.
   const dataProvider = withRetentionDataMigration(async () => {
     throw new Error('Use the reviewed atomic data migration path');
   });
-  const beforePinRows = (
-    await sql`SELECT id, retention_config_revision, retention_days, purge_at
-      FROM document ORDER BY id`.execute(db)
-  ).rows;
-  await assert.rejects(atomicUpgrade(true), /Synthetic atomic migration rollback/);
-  assert.deepEqual(await readLedgerNames(), priorLedger);
-  assert.deepEqual(await readHistory(db), beforeHistory);
-  assert.deepEqual(await readActive(db, 'advisory'), { revision: '1', limits: seedLimits });
-  assert.deepEqual(
+  const readPinRows = async () =>
     (
       await sql`SELECT id, retention_config_revision, retention_days, purge_at
         FROM document ORDER BY id`.execute(db)
-    ).rows,
-    beforePinRows,
-  );
+    ).rows;
+  const beforePinRows = await readPinRows();
+  await sql`ALTER TABLE kysely_migration ADD CONSTRAINT synthetic_retention_failure
+    CHECK (name <> '0019_retention_config_v2_data')`.execute(db);
+  try {
+    await assert.rejects(runAtomicConfigDataMigration(config, 'retention-v2'));
+    assert.deepEqual(await readLedgerNames(), priorLedger);
+    assert.deepEqual(await readHistory(db), beforeHistory);
+    assert.deepEqual(await readActive(db, 'advisory'), { revision: '1', limits: seedLimits });
+    assert.deepEqual(await readPinRows(), beforePinRows);
+  } finally {
+    await sql`ALTER TABLE kysely_migration DROP CHECK synthetic_retention_failure`.execute(db);
+  }
   await assert.rejects(migrateDatabase(db, dataProvider));
   assert.deepEqual(await readLedgerNames(), priorLedger);
-  console.info('RETENTION_ATOMIC_ROLLBACK_PASS');
+  console.info('MIG_SAFE_RETENTION_ROLLBACK_PASS');
 
-  // Independent connections must not see the uncommitted completion or acquire
-  // the pinned migration lock used by the stock migrator.
-  const entered = Promise.withResolvers<void>();
-  const release = Promise.withResolvers<void>();
-  const contender = atomicUpgrade(false, async () => {
-    entered.resolve();
-    await release.promise;
-    throw new Error('Synthetic concurrent migration rollback');
-  });
-  const contenderResult = contender.then(
-    () => false,
-    () => true,
-  );
-  try {
-    await Promise.race([
-      entered.promise,
-      contenderResult.then(() => {
-        throw new Error('Atomic contender exited before holding the lock');
-      }),
-    ]);
-    await db.connection().execute(async (connection) => {
-      const lock = await sql<{ acquired: number | null }>`SELECT
-        GET_LOCK(${migrationLock}, 0) AS acquired`.execute(connection);
-      assert.equal(lock.rows[0]?.acquired, 0);
+  // A different connection owns the migration lock. The real module must
+  // reject within its bounded acquisition timeout, with no changes.
+  await db.connection().execute(async (connection) => {
+    const lock = await sql<{ acquired: number | null }>`SELECT
+      GET_LOCK(${migrationLock}, 0) AS acquired`.execute(connection);
+    assert.equal(lock.rows[0]?.acquired, 1);
+    try {
+      await assert.rejects(
+        runAtomicConfigDataMigration(config, 'retention-v2'),
+        /Migration lock unavailable/,
+      );
       assert.deepEqual(await readLedgerNames(connection), priorLedger);
       assert.deepEqual(await readActive(connection, 'advisory'), {
         revision: '1',
         limits: seedLimits,
       });
-    });
-  } finally {
-    release.resolve();
-    assert.equal(await contenderResult, true);
-  }
-  assert.deepEqual(await readLedgerNames(), priorLedger);
-  assert.deepEqual(await readHistory(db), beforeHistory);
-  console.info('RETENTION_ATOMIC_CONCURRENT_LOCK_PASS');
-
+    } finally {
+      await sql`SELECT RELEASE_LOCK(${migrationLock})`.execute(connection);
+    }
+  });
+  console.info('MIG_SAFE_LOCK_TIMEOUT_PASS');
   if (upgrade) {
-    // Simulate losing the caller acknowledgement after the complete transaction.
     await assert.rejects(async () => {
-      await atomicUpgrade();
-      throw new Error('Synthetic lost atomic migration acknowledgement');
-    }, /Synthetic lost atomic migration acknowledgement/);
+      assert.equal(await runAtomicConfigDataMigration(config, 'retention-v2'), 'applied');
+      throw new Error('Synthetic lost migration acknowledgement');
+    }, /Synthetic lost migration acknowledgement/);
+    assert.equal(await runAtomicConfigDataMigration(config, 'retention-v2'), 'already-complete');
+    console.info('MIG_SAFE_LOST_ACK_PASS');
   } else {
-    // Race two independent callers. The shared lock and exact predecessor
-    // ledger permit exactly one transaction to advance the migration.
-    const results = await Promise.allSettled([atomicUpgrade(), atomicUpgrade()]);
-    assert.equal(results.filter(({ status }) => status === 'fulfilled').length, 1);
-    assert.equal(results.filter(({ status }) => status === 'rejected').length, 1);
-    console.info('RETENTION_ATOMIC_SINGLE_WINNER_PASS');
+    const results = await Promise.all([
+      runAtomicConfigDataMigration(config, 'retention-v2'),
+      runAtomicConfigDataMigration(config, 'retention-v2'),
+    ]);
+    assert.deepEqual(results.sort(), ['already-complete', 'applied']);
+    console.info('MIG_SAFE_SINGLE_WINNER_PASS');
   }
   assert.deepEqual(await readLedgerNames(), [...priorLedger, retentionDataKey]);
-  await assert.rejects(atomicUpgrade());
+  assert.equal(await runAtomicConfigDataMigration(config, 'retention-v2'), 'already-complete');
   assert.equal((await migrateDatabase(db, dataProvider)).length, 0);
-  console.info(upgrade ? 'RETENTION_ATOMIC_LOST_ACK_PASS' : 'RETENTION_ATOMIC_FRESH_PASS');
   const migrated = await readActiveV2(db, 'advisory');
   assert.deepEqual(migrated, { revision: '2', limits: seedPolicyV2 });
   await assert.rejects(readActive(db, 'advisory'));
