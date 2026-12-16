@@ -1,4 +1,4 @@
-"""Validate read fixture payloads against the existing OpenAPI documents (CI venv)."""
+"""Validate static fixture payloads against the existing OpenAPI documents (CI venv)."""
 import json
 from pathlib import Path
 
@@ -34,5 +34,15 @@ validate(auth, "/get-session", {"data": None})
 validate(config, "/api/v1/config/limits", fixtures["limits"])
 validate(domain, "/dashboard", {"data": {"drafts": 0, "active": 0, "completed": 0, "actionRequired": 0, "recent": []}})
 validate(domain, "/documents", {"data": [], "meta": {"page": 1, "pageSize": 10, "total": 0}})
-validate(domain, "/documents/uploads", fixtures["upload"], response="201", method="post")
+for path, method, status, key in [
+    ("/documents/uploads", "post", "201", "upload"),
+    ("/documents/{id}/uploads", "post", "201", "appendUpload"),
+    ("/documents/{id}/draft", "put", "200", "draftUpdate"),
+    ("/documents/{id}/files/order", "put", "200", "revisionResult"),
+    ("/documents/{id}/files/{fileId}", "delete", "200", "revisionResult"),
+    ("/documents/{id}", "delete", "202", "deleteDraft"),
+]:
+    validate(domain, path, fixtures[key], status, method)
+    validate(domain, path, fixtures["uploadConflict" if method == "post" else "conflict"], "409", method)
+    validate(domain, path, fixtures["validation"], "422", method)
 print("API_MOCK_FIXTURE_CONTRACT_PASS")
