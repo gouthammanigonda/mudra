@@ -23,7 +23,7 @@ function utcSqlDate(ms: number) {
 export type IdentityTokenPurpose = 'VERIFY_EMAIL' | 'RESET_PASSWORD';
 
 // Internal gate only. Callers must obtain user ID/token from trusted library callbacks.
-export function createIdentityTokenGate(pool: Pool, key: Buffer) {
+export function createIdentityTokenGate(pool: Pool, key: Buffer, deletionFenceEnabled = false) {
   if (key.length < 32) throw new Error('Invalid token gate key');
   const secret = Buffer.from(key);
 
@@ -52,6 +52,8 @@ export function createIdentityTokenGate(pool: Pool, key: Buffer) {
         : null;
     },
     // Internal delivery lookup: do not accept a caller-supplied destination.
+    // Check committed deletion authority before starting provider delivery.
+    // An already handed-off email cannot be recalled; token claims recheck authority.
     async deliveryTarget(userId: string, purpose: IdentityTokenPurpose, token: string) {
       const fingerprint = digest(purpose, token);
       const [rows] = await pool.execute<RowDataPacket[]>(
@@ -60,7 +62,8 @@ export function createIdentityTokenGate(pool: Pool, key: Buffer) {
          WHERE g.user_id = ? AND BINARY g.user_id = BINARY ?
            AND g.purpose = ? AND g.token_digest = ?
            AND g.consumed_at IS NULL AND g.expires_at > UTC_TIMESTAMP(3)
-           AND (g.purpose <> 'VERIFY_EMAIL' OR u.emailVerified = 0)`,
+           AND (g.purpose <> 'VERIFY_EMAIL' OR u.emailVerified = 0)
+           ${deletionFenceEnabled ? 'AND NOT EXISTS (SELECT 1 FROM identity_delete_fence f WHERE f.user_id = g.user_id)' : ''}`,
         [userId, userId, purpose, fingerprint],
       );
       return rows.length === 1 && typeof rows[0]?.email === 'string'

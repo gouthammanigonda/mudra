@@ -15,6 +15,7 @@ import {
 } from '../../src/domains/identity/deletion-eligibility.js';
 import { createIdentity } from '../../src/domains/identity/identity.js';
 import { createIdentityCleanup } from '../../src/domains/identity/deletion-cleanup.js';
+import { createConfigurationOperator } from '../../src/domains/identity/configuration-operator.js';
 import { createRecoveryBridge } from '../../src/domains/identity/recovery-bridge.js';
 import {
   databasePoolOptions,
@@ -334,6 +335,16 @@ export async function verifyDeletionFence(db: Db, config: Config) {
     const verify = await bridge.issue(cleanupId, 'VERIFY_EMAIL', cleanupCookie);
     assert.ok(reset);
     assert.ok(verify);
+    // A verified operator can act before fencing. No actual config write is
+    // required to prove that the protected transaction callback is reached.
+    await sql`UPDATE \`user\` SET emailVerified = 1 WHERE id = ${cleanupId}`.execute(db);
+    const operator = createConfigurationOperator(pool, identityConfig, cleanupId, true);
+    let operatorCalls = 0;
+    const operatorWork = async () => ++operatorCalls;
+    assert.deepEqual(await operator(cleanupSession, cleanupCookie, password, operatorWork), {
+      kind: 'authorized',
+      value: 1,
+    });
     const cleanupChallenge = await withAccountAuthority(
       pool,
       { userId: cleanupId, session: cleanupSession },
@@ -342,6 +353,26 @@ export async function verifyDeletionFence(db: Db, config: Config) {
     assert.equal(cleanupChallenge.kind, 'authorized');
     const cleanupIntent = await prepareDeletionFence(pool, cleanupSession, async () => true);
     assert.ok(cleanupIntent);
+    // Bypass HTTP admission only in the disposable fixture to recreate a
+    // library session. The transaction guard must deny even a valid password.
+    const oldOperatorLogin = await auth.handler(
+      request('sign-in/email', { email: cleanupEmail, password }),
+    );
+    assert.equal(oldOperatorLogin.status, 200);
+    const oldOperatorCookie = oldOperatorLogin.headers
+      .getSetCookie()
+      .find((value) => value.includes('session_token='))
+      ?.split(';')[0];
+    assert.ok(oldOperatorCookie);
+    const oldOperatorSessions = await sql<{
+      id: string;
+    }>`SELECT id FROM session WHERE userId = ${cleanupId}`.execute(db);
+    assert.equal(oldOperatorSessions.rows.length, 1);
+    const staleOperator = { userId: cleanupId, sessionId: oldOperatorSessions.rows[0]!.id };
+    assert.deepEqual(await operator(staleOperator, oldOperatorCookie, password, operatorWork), {
+      kind: 'unauthenticated',
+    });
+    assert.equal(operatorCalls, 1);
     let durable: unknown;
     let domainReady = false;
     const cleanup = createIdentityCleanup(
@@ -408,6 +439,20 @@ export async function verifyDeletionFence(db: Db, config: Config) {
     assert.equal(registered.status, 200);
     const fresh: { user: { id: string } } = await registered.json();
     assert.notEqual(fresh.user.id, cleanupId);
+    const freshCookie = registered.headers
+      .getSetCookie()
+      .find((value) => value.includes('session_token='))
+      ?.split(';')[0];
+    assert.ok(freshCookie);
+    const freshSessions = await sql<{
+      id: string;
+    }>`SELECT id FROM session WHERE userId = ${fresh.user.id}`.execute(db);
+    const freshIdentity = { userId: fresh.user.id, sessionId: freshSessions.rows[0]!.id };
+    assert.deepEqual(await operator(freshIdentity, freshCookie, password, operatorWork), {
+      kind: 'ineligible',
+    });
+    assert.equal(operatorCalls, 1);
+    console.info('DELETION_CONFIGURATION_OPERATOR_AUTHORITY_PASS');
     assert.equal(await bridge.reset(cleanupId, reset, password + '-new'), false);
     assert.equal(await bridge.verify(cleanupId, verify), false);
     assert.equal(await cleanup(cleanupIntent), 'identity-rows-removed');

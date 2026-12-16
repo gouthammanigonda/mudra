@@ -121,7 +121,7 @@ async function verifyImmediateCompletion(tx: Tx, step: AtomicConfigStep) {
     previous_limits_json IS NULL AS previous_is_null,
     CASE WHEN JSON_STORAGE_SIZE(previous_limits_json) <= 1024 THEN previous_limits_json END AS previous_limits,
     CASE WHEN JSON_STORAGE_SIZE(new_limits_json) <= 1024 THEN new_limits_json END AS new_limits
-    FROM runtime_product_config_history ORDER BY revision DESC LIMIT 1 FOR UPDATE`.execute(tx);
+    FROM runtime_product_config_history ORDER BY runtime_product_config_history.revision DESC LIMIT 1 FOR UPDATE`.execute(tx);
   const row = history.rows[0];
   if (!row) throw new Error('Missing migration audit');
   const entry = decodeVersionedHistory(row);
@@ -191,7 +191,7 @@ async function verifyCompatibleState(tx: Tx, step: AtomicConfigStep) {
     previous_limits_json IS NULL AS previous_is_null,
     CASE WHEN JSON_STORAGE_SIZE(previous_limits_json) <= 1024 THEN previous_limits_json END AS previous_limits,
     CASE WHEN JSON_STORAGE_SIZE(new_limits_json) <= 1024 THEN new_limits_json END AS new_limits
-    FROM runtime_product_config_history ORDER BY revision DESC LIMIT 1001 FOR UPDATE`.execute(tx);
+    FROM runtime_product_config_history ORDER BY runtime_product_config_history.revision DESC LIMIT 1001 FOR UPDATE`.execute(tx);
   let expected = BigInt(active.revision);
   if (rows.length !== Number(expected < 1000n ? expected : 1000n))
     throw new Error('Invalid configuration history length');

@@ -9,9 +9,15 @@ import { createIdentity } from '../../src/domains/identity/identity.js';
 import { createAccountProfile } from '../../src/domains/identity/account-profile.js';
 import { createIdentityComposition } from '../../src/domains/identity/identity-composition.js';
 import { createDeletionRecovery } from '../../src/domains/identity/deletion-recovery.js';
+import { createIdentityCleanup } from '../../src/domains/identity/deletion-cleanup.js';
+import { reapplyConfirmedDeletionFence } from '../../src/domains/identity/deletion-fence.js';
 import { createDeletionReconciler } from '../../src/domains/identity/deletion-reconciler.js';
 import { createRecoveryBridge } from '../../src/domains/identity/recovery-bridge.js';
-import type { RecoveryMail } from '../../src/domains/identity/recovery-delivery.js';
+import {
+  createRecoveryDelivery,
+  type RecoveryMail,
+} from '../../src/domains/identity/recovery-delivery.js';
+import { createIdentityTokenGate } from '../../src/domains/identity/token-gate.js';
 import {
   databasePoolOptions,
   type createDatabase,
@@ -54,9 +60,31 @@ export async function verifyDeletionHttp(db: Db, config: Config) {
       return [...intents.values()];
     },
   };
+  // Only explicitly selected fixture accounts can reach the identity cleanup
+  // completion path. This is NOT a production cross-domain readiness check.
+  const completionFixtures = new Set<string>();
+  const cleanFixtureIdentity = createIdentityCleanup(pool, ledger, async (scope, intent) => {
+    if (!completionFixtures.has(intent.accountId)) return false;
+    const [documents] = await scope.connection.execute(
+      'SELECT id FROM document WHERE owner_id = ? LIMIT 1 FOR UPDATE',
+      [intent.accountId],
+    );
+    const [reservations] = await scope.connection.execute(
+      'SELECT id FROM upload_reservation WHERE owner_id = ? LIMIT 1 FOR UPDATE',
+      [intent.accountId],
+    );
+    return (
+      Array.isArray(documents) &&
+      documents.length === 0 &&
+      Array.isArray(reservations) &&
+      reservations.length === 0
+    );
+  });
   const recovery = createDeletionRecovery(ledger, {
-    async cleanConfirmedIntent() {
-      return 'pending';
+    async cleanConfirmedIntent(intent) {
+      if (!completionFixtures.has(intent.accountId)) return 'pending';
+      const outcome = await cleanFixtureIdentity(intent);
+      return outcome === 'identity-rows-removed' ? 'complete' : 'pending';
     },
   });
   const gateKey = randomBytes(32);
@@ -145,6 +173,15 @@ export async function verifyDeletionHttp(db: Db, config: Config) {
     const verificationToken = await bridge.issue(credential.id, 'VERIFY_EMAIL', credential.cookie);
     assert.ok(resetToken);
     assert.ok(verificationToken);
+    const deliveryGate = createIdentityTokenGate(pool.promise(), gateKey, true);
+    assert.equal(
+      await deliveryGate.deliveryTarget(credential.id, 'RESET_PASSWORD', resetToken),
+      credential.email,
+    );
+    assert.equal(
+      await deliveryGate.deliveryTarget(credential.id, 'VERIFY_EMAIL', verificationToken),
+      credential.email,
+    );
     const signedIn = await login(credential.email);
     assert.equal(signedIn.status, 200);
     assert.ok(signedIn.headers.getSetCookie().some((cookie) => cookie.includes('session_token=')));
@@ -263,6 +300,22 @@ export async function verifyDeletionHttp(db: Db, config: Config) {
     assert.equal(await bridge.verify(credential.id, verificationToken), false);
     console.info('DELETION_GUARDED_RECOVERY_PASS');
 
+    // A deferred dispatch holding a real pre-fence token cannot start mail
+    // delivery after the deletion fence has committed.
+    let deliveries = 0;
+    const deliver = createRecoveryDelivery({
+      origin,
+      gate: deliveryGate,
+      transport: async () => {
+        deliveries++;
+        return 'accepted';
+      },
+    });
+    assert.equal(await deliver(credential.id, 'RESET_PASSWORD', resetToken), 'stale');
+    assert.equal(await deliver(credential.id, 'VERIFY_EMAIL', verificationToken), 'stale');
+    assert.equal(deliveries, 0);
+    console.info('DELETION_DEFERRED_RECOVERY_DELIVERY_PASS');
+
     const google = await signup(true);
     const issued = await action(google, 'POST', {});
     assert.equal(issued.status, 202);
@@ -318,6 +371,136 @@ export async function verifyDeletionHttp(db: Db, config: Config) {
     assert.equal((await reconcile(null, 1)).pending, 1);
     assert.equal(intents.size, total);
     console.info('DELETION_PERSISTED_FENCE_RECONCILIATION_PASS');
+
+    // Exercise restore orchestration using real identity persistence. Recreate
+    // pre-fence rows, not a real backup import. This intentionally scoped
+    // snapshot and readiness flag are fixtures, not REC-02 acceptance.
+    const restoredOwner = await signup();
+    assert.equal((await action(restoredOwner, 'DELETE', passwordInput)).status, 202);
+    const restoreIntent = [...intents.values()].find(
+      (record) => record.accountId === restoredOwner.id,
+    );
+    assert.ok(restoreIntent);
+    await sql`DELETE FROM identity_delete_fence WHERE user_id = ${restoredOwner.id}`.execute(db);
+    const restoredLogin = await auth.handler(
+      new Request(origin + '/api/auth/sign-in/email', {
+        method: 'POST',
+        headers: { origin, 'content-type': 'application/json' },
+        body: JSON.stringify({ email: restoredOwner.email, password }),
+      }),
+    );
+    assert.equal(restoredLogin.status, 200);
+    let snapshotAvailable = false;
+    let domainReady = false;
+    const restoreLedger: IndependentRecoveryLedger = {
+      async appendOnce() {
+        assert.fail('A confirmed restored intent does not need another append');
+      },
+      async readDurableAccountIntent(id) {
+        return id === restoreIntent.intentId ? restoreIntent : null;
+      },
+      async readVerifiedRestoreSnapshot() {
+        if (!snapshotAvailable) throw new Error('Synthetic snapshot unavailable');
+        return [restoreIntent];
+      },
+    };
+    const cleanIdentity = createIdentityCleanup(pool, restoreLedger, async () => domainReady);
+    const restore = createDeletionRecovery(restoreLedger, {
+      async cleanConfirmedIntent(intent) {
+        await reapplyConfirmedDeletionFence(pool, intent);
+        return (await cleanIdentity(intent)) === 'identity-rows-removed' ? 'complete' : 'pending';
+      },
+    });
+    await assert.rejects(restore.replayAccountDeletions([]), /snapshot unavailable/);
+    const beforeReplay = await sql`SELECT id FROM session
+      WHERE userId = ${restoredOwner.id}`.execute(db);
+    assert.equal(beforeReplay.rows.length, 1);
+    snapshotAvailable = true;
+    await assert.rejects(restore.replayAccountDeletions([]), /cleanup pending/);
+    const afterFence = await sql`SELECT id FROM session
+      WHERE userId = ${restoredOwner.id}`.execute(db);
+    assert.equal(afterFence.rows.length, 0);
+    const fence = await sql`SELECT intent_id FROM identity_delete_fence
+      WHERE user_id = ${restoredOwner.id}`.execute(db);
+    assert.deepEqual(fence.rows, [{ intent_id: restoreIntent.intentId }]);
+    domainReady = true;
+    await restore.replayAccountDeletions([]);
+    const removed = await sql`SELECT id FROM \`user\` WHERE id = ${restoredOwner.id}`.execute(db);
+    assert.equal(removed.rows.length, 0);
+    const replacement = await auth.handler(
+      new Request(origin + '/api/auth/sign-up/email', {
+        method: 'POST',
+        headers: { origin, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          name: 'Restore replacement fixture',
+          email: restoredOwner.email,
+          password,
+        }),
+      }),
+    );
+    assert.equal(replacement.status, 200);
+    const fresh: { user: { id: string } } = await replacement.json();
+    assert.notEqual(fresh.user.id, restoredOwner.id);
+    await restore.replayAccountDeletions([]);
+    const surviving = await sql`SELECT id FROM \`user\` WHERE id = ${fresh.user.id}`.execute(db);
+    assert.equal(surviving.rows.length, 1);
+    const freshSessions = await sql`SELECT id FROM session
+      WHERE userId = ${fresh.user.id}`.execute(db);
+    assert.equal(freshSessions.rows.length, 1);
+    console.info('DELETION_RESTORE_IDENTITY_REPLAY_PASS');
+
+    // Full HTTP completion for an identity-only fixture with no document or
+    // reservation references. Do not mistake the synthetic ledger for REC-02.
+    const completeOwner = await signup();
+    completionFixtures.add(completeOwner.id);
+    const completeResponse = await action(completeOwner, 'DELETE', passwordInput);
+    assert.equal(completeResponse.status, 204);
+    assert.equal(await completeResponse.text(), '');
+    const cleared = completeResponse.headers.getSetCookie();
+    assert.equal(cleared.length, 1);
+    assert.match(cleared[0]!, /session_token=;/);
+    assert.doesNotMatch(cleared[0]!, /fixture_guest/);
+    const completedUser = await sql`SELECT id FROM \`user\` WHERE id = ${completeOwner.id}`.execute(
+      db,
+    );
+    assert.equal(completedUser.rows.length, 0);
+    assert.ok([...intents.values()].some((record) => record.accountId === completeOwner.id));
+    assert.equal((await login(completeOwner.email)).status, 401);
+    assert.equal((await action(completeOwner, 'DELETE', passwordInput)).status, 401);
+
+    // A retained reference prevents HTTP 204, even with a confirmed intent.
+    // No production document cleanup is simulated here.
+    const blockedOwner = await signup();
+    completionFixtures.add(blockedOwner.id);
+    const blockedDraft = randomUUID();
+    await sql`INSERT INTO document
+      (id,owner_id,status,revision,resume_step,purge_generation,finalization_generation,last_meaningful_at,created_at,updated_at)
+      VALUES (${blockedDraft},${blockedOwner.id},'DRAFT',0,1,0,0,UTC_TIMESTAMP(3),UTC_TIMESTAMP(3),UTC_TIMESTAMP(3))`.execute(
+      db,
+    );
+    const blockedResponse = await action(blockedOwner, 'DELETE', passwordInput);
+    assert.equal(blockedResponse.status, 202);
+    assert.deepEqual(await blockedResponse.json(), { data: { status: 'pending' } });
+    const blockedIntent = [...intents.values()].find(
+      (record) => record.accountId === blockedOwner.id,
+    );
+    assert.ok(blockedIntent);
+    assert.equal(await recovery.settleFence(blockedIntent), 'pending');
+    const blockedRows = await sql`SELECT id FROM document WHERE id = ${blockedDraft}`.execute(db);
+    assert.equal(blockedRows.rows.length, 1);
+    const blockedFence = await sql`SELECT user_id FROM identity_delete_fence
+      WHERE user_id = ${blockedOwner.id}`.execute(db);
+    assert.equal(blockedFence.rows.length, 1);
+    assert.equal((await login(blockedOwner.email)).status, 401);
+    // Test-only removal of the synthetic reference models completion of the
+    // external domain step; this is not a document deletion implementation.
+    await sql`DELETE FROM document WHERE id = ${blockedDraft}`.execute(db);
+    assert.equal(await recovery.settleFence(blockedIntent), 'complete');
+    const removedBlocked = await sql`SELECT id FROM \`user\` WHERE id = ${blockedOwner.id}`.execute(
+      db,
+    );
+    assert.equal(removedBlocked.rows.length, 0);
+    console.info('DELETION_HTTP_COMPLETION_BOUNDARY_PASS');
   } finally {
     await composition.stopAndDrain(10000);
     await new Promise<void>((resolve, reject) =>

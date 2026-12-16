@@ -540,7 +540,7 @@ try {
       sql`SELECT revision FROM runtime_product_config_history WHERE revision = 1 FOR UPDATE`.execute(
         tx,
       ),
-    'FROM runtime_product_config_history ORDER BY revision DESC LIMIT 1001 FOR UPDATE',
+    'FROM runtime_product_config_history ORDER BY runtime_product_config_history.revision DESC LIMIT 1001 FOR UPDATE',
   );
   assert.deepEqual(await readLedgerNames(), priorLedger);
   assert.deepEqual(await readHistory(db), beforeHistory);
