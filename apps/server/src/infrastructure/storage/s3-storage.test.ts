@@ -77,20 +77,27 @@ describe('private S3 transport', () => {
 
   test('does not report creation on byte or hash mismatch', async () => {
     send.mockImplementation(async (command) => {
-      for await (const _chunk of command.input.Body) {
-        // Consume stream as the SDK does.
+      for await (const chunk of command.input.Body) {
+        expect(Buffer.isBuffer(chunk)).toBe(true);
       }
       return {};
     });
     expect(
-      await storage.createOnce(identity, Readable.from([bytes]), { ...receipt, sha256: '0'.repeat(64) }, signal()),
+      await storage.createOnce(
+        identity,
+        Readable.from([bytes]),
+        { ...receipt, sha256: '0'.repeat(64) },
+        signal(),
+      ),
     ).toEqual({ kind: 'uncertain' });
   });
 
   test('does not send a cancelled request', async () => {
     const controller = new AbortController();
     controller.abort();
-    expect(await storage.createOnce(identity, Readable.from([bytes]), receipt, controller.signal)).toEqual({
+    expect(
+      await storage.createOnce(identity, Readable.from([bytes]), receipt, controller.signal),
+    ).toEqual({
       kind: 'uncertain',
     });
     expect(send).not.toHaveBeenCalled();
@@ -104,8 +111,8 @@ describe('private S3 transport', () => {
     send.mockResolvedValueOnce({ Body: Readable.from([bytes]), ContentLength: bytes.length - 1 });
     const stream = await storage.open(identity, signal());
     await expect(async () => {
-      for await (const _chunk of stream) {
-        // Consume until rejection.
+      for await (const chunk of stream) {
+        expect(Buffer.isBuffer(chunk)).toBe(true);
       }
     }).rejects.toThrow();
   });

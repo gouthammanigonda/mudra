@@ -117,10 +117,9 @@ export function createS3Storage(settings: StorageSettings): PrivateObjectStorage
       const { key } = verifyObjectIdentity(identity);
       const abort = AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]);
       try {
-        const response = await client.send(
-          new GetObjectCommand({ Bucket: bucket, Key: key }),
-          { abortSignal: abort },
-        );
+        const response = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }), {
+          abortSignal: abort,
+        });
         if (!(response.Body instanceof Readable)) throw new Error('Unavailable body');
         const body = response.Body;
         const length = response.ContentLength;
