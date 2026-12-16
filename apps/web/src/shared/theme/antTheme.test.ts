@@ -9,8 +9,14 @@ test('vendor theme maps canonical values for all five presets', () => {
     expect(config.inherit).toBe(false);
     expect(config.cssVar).toEqual({ key: preset });
     expect(config.token?.colorPrimary).toBe(resolved.colors.primary);
-    expect(config.token?.colorPrimaryHover).toBe(resolved.colors.primaryHover);
-    expect(config.token?.colorPrimaryActive).toBe(resolved.colors.primaryPressed);
+    expect(config.token?.colorTextBase).toBe(resolved.colors.text);
+    expect(config.token?.colorBgBase).toBe(resolved.colors.surface);
+    expect(config.token?.colorPrimaryHover).toBeUndefined();
+    expect(config.token?.colorPrimaryActive).toBeUndefined();
+    expect(config.token?.colorSuccess).toBe(resolved.colors.success);
+    expect(config.token?.colorWarning).toBe(resolved.colors.warning);
+    expect(config.token?.colorError).toBe(resolved.colors.error);
+    expect(config.token?.colorInfo).toBe(resolved.colors.info);
     expect(config.token?.colorBgContainer).toBe(resolved.colors.surface);
     expect(config.components?.Tag?.defaultBg).toBe(resolved.colors.accentSoft);
     expect(config.components?.Tag?.colorSuccessBg).toBe(resolved.colors.successTint);
@@ -18,7 +24,9 @@ test('vendor theme maps canonical values for all five presets', () => {
     expect(config.components?.Tag?.colorErrorBg).toBe(resolved.colors.errorTint);
     expect(config.components?.Tag?.colorInfoBg).toBe(resolved.colors.infoTint);
     expect(config.components?.Button?.primaryColor).toBe(resolved.colors.onPrimary);
-    expect(config.components?.Button?.defaultHoverBg).toBe(resolved.colors.secondaryHover);
+    expect(config.components?.Button?.defaultColor).toBe(resolved.colors.secondary);
+    expect(config.components?.Button?.defaultHoverBg).toBeUndefined();
+    expect(config.components?.Button?.defaultActiveBg).toBeUndefined();
   }
 });
 
