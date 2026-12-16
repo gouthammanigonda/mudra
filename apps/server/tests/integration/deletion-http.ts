@@ -8,6 +8,7 @@ import { createApp } from '../../src/app/createApp.js';
 import { createIdentity } from '../../src/domains/identity/identity.js';
 import { createIdentityComposition } from '../../src/domains/identity/identity-composition.js';
 import { createDeletionRecovery } from '../../src/domains/identity/deletion-recovery.js';
+import { createDeletionReconciler } from '../../src/domains/identity/deletion-reconciler.js';
 import type { RecoveryMail } from '../../src/domains/identity/recovery-delivery.js';
 import {
   databasePoolOptions,
@@ -51,6 +52,11 @@ export async function verifyDeletionHttp(db: Db, config: Config) {
       return [...intents.values()];
     },
   };
+  const recovery = createDeletionRecovery(ledger, {
+    async cleanConfirmedIntent() {
+      return 'pending';
+    },
+  });
   const composition = createIdentityComposition({
     ...identity,
     locks: pool,
@@ -61,11 +67,7 @@ export async function verifyDeletionHttp(db: Db, config: Config) {
       mail.push(message);
       return 'accepted';
     },
-    deletionRecovery: createDeletionRecovery(ledger, {
-      async cleanConfirmedIntent() {
-        return 'pending';
-      },
-    }),
+    deletionRecovery: recovery,
   });
   const server = createApp(async () => {}, composition.router).listen(0, '127.0.0.1');
   try {
@@ -157,6 +159,38 @@ export async function verifyDeletionHttp(db: Db, config: Config) {
       WHERE user_id IN (${credential.id}, ${google.id}, ${uncertain.id})`.execute(db);
     assert.equal(fenced.rows.length, 3);
     console.info('DELETION_CONTROLLED_HTTP_REHEARSAL_PASS');
+
+    // Recovery must find persisted fences even after the original request ends.
+    // Both pre-ledger and confirmed pending intents use the same immutable ID.
+    const reconcile = createDeletionReconciler(pool.promise(), recovery);
+    await assert.rejects(reconcile(null, 0), /bounds/);
+    await assert.rejects(reconcile('invalid'), /bounds/);
+    const firstPage = await reconcile(null, 1);
+    assert.equal(firstPage.scanned, 1);
+    assert.equal(firstPage.unconfirmed, 1);
+    assert.ok(firstPage.nextCursor);
+    unavailable = false;
+    const before = await sql<{
+      total: number;
+    }>`SELECT COUNT(*) AS total FROM identity_delete_fence`.execute(db);
+    const total = Number(before.rows[0]?.total);
+    let cursor: string | null = null;
+    let scanned = 0;
+    do {
+      const page = await reconcile(cursor, 2);
+      assert.equal(page.pending, page.scanned);
+      assert.equal(page.unconfirmed, 0);
+      assert.equal(page.complete, 0);
+      assert.ok(page.scanned <= 2);
+      scanned += page.scanned;
+      cursor = page.nextCursor;
+      assert.ok(scanned <= total);
+    } while (cursor !== null);
+    assert.equal(scanned, total);
+    assert.equal(intents.size, total);
+    assert.equal((await reconcile(null, 1)).pending, 1);
+    assert.equal(intents.size, total);
+    console.info('DELETION_PERSISTED_FENCE_RECONCILIATION_PASS');
   } finally {
     await composition.stopAndDrain(10000);
     await new Promise<void>((resolve, reject) =>
