@@ -370,18 +370,16 @@ export async function verifyDeletionFence(db: Db, config: Config) {
     await assert.rejects(cleanup(cleanupIntent));
     const heldFence = await sql`SELECT user_id FROM identity_delete_fence
       WHERE user_id = ${cleanupId}`.execute(db);
-    const heldCredential = await sql`SELECT id FROM account WHERE userId = ${cleanupId}`.execute(
-      db,
-    );
+    const heldCredentialQuery = sql`SELECT id FROM account WHERE userId = ${cleanupId}`;
+    const heldCredential = await heldCredentialQuery.execute(db);
     assert.equal(heldFence.rows.length, 1);
     assert.equal(heldCredential.rows.length, 1);
     await sql`DELETE FROM document WHERE id = ${cleanupDraft}`.execute(db);
     assert.equal(await cleanup(cleanupIntent), 'identity-rows-removed');
     assert.equal(await cleanup(cleanupIntent), 'identity-rows-removed');
     const removedUser = await sql`SELECT id FROM \`user\` WHERE id = ${cleanupId}`.execute(db);
-    const removedAccounts = await sql`SELECT id FROM account WHERE userId = ${cleanupId}`.execute(
-      db,
-    );
+    const removedAccountsQuery = sql`SELECT id FROM account WHERE userId = ${cleanupId}`;
+    const removedAccounts = await removedAccountsQuery.execute(db);
     const removedGate = await sql`SELECT user_id FROM identity_token_gate
       WHERE user_id = ${cleanupId}`.execute(db);
     const removedChallenge = await sql`SELECT user_id FROM identity_delete_challenge
@@ -397,9 +395,12 @@ export async function verifyDeletionFence(db: Db, config: Config) {
       removedChallenge,
       removedFence,
       removedReset,
-    ])
+    ]) {
       assert.equal(result.rows.length, 0);
-    const oldLogin = await auth.handler(request('sign-in/email', { email: cleanupEmail, password }));
+    }
+    const oldLogin = await auth.handler(
+      request('sign-in/email', { email: cleanupEmail, password }),
+    );
     assert.equal(oldLogin.status, 401);
     const registered = await auth.handler(
       request('sign-up/email', { name: 'Fresh fixture', email: cleanupEmail, password }),

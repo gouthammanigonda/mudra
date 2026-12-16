@@ -68,6 +68,18 @@ export function createIdentityCleanup(
           'DELETE FROM session WHERE userId = ? AND BINARY userId = BINARY ?',
           exact,
         );
+        // Remove personal data from Mudra's existing account-bound link proof,
+        // retaining its consumed state marker until normal expiry. Never touch
+        // ordinary Google authorization or another account's pending link.
+        await connection.execute(
+          `UPDATE verification SET value = 'null'
+           WHERE identifier LIKE 'mudra:google-link:%'
+             AND BINARY LEFT(identifier, 18) = BINARY 'mudra:google-link:'
+             AND BINARY JSON_UNQUOTE(JSON_EXTRACT(
+               CASE WHEN JSON_VALID(value) THEN value ELSE 'null' END, '$.userId'
+             )) = BINARY ?`,
+          [intent.accountId],
+        );
         // Pinned Better Auth reset records only; never delete arbitrary state by email.
         await connection.execute(
           `DELETE FROM verification WHERE identifier LIKE 'reset-password:%'
@@ -92,10 +104,7 @@ export function createIdentityCleanup(
           exact,
         );
         // Remaining RESTRICT references abort and roll back the entire slice.
-        await connection.execute(
-          'DELETE FROM `user` WHERE id = ? AND BINARY id = BINARY ?',
-          exact,
-        );
+        await connection.execute('DELETE FROM `user` WHERE id = ? AND BINARY id = BINARY ?', exact);
         return 'identity-rows-removed';
       },
     );
