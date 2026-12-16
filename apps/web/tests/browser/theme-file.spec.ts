@@ -26,13 +26,11 @@ test('export and import round trip requires explicit unique-name save and preser
   expect(bytes.toString('utf8')).not.toContain('sample-1');
   await page.getByRole('button', { name: 'Import JSON' }).click();
   const dialog = page.getByRole('dialog', { name: 'Import theme JSON' });
-  await dialog
-    .locator('input[type=file]')
-    .setInputFiles({
-      name: 'invalid.json',
-      mimeType: 'application/json',
-      buffer: Buffer.alloc(100001, 32),
-    });
+  await dialog.locator('input[type=file]').setInputFiles({
+    name: 'invalid.json',
+    mimeType: 'application/json',
+    buffer: Buffer.alloc(100001, 32),
+  });
   await expect(dialog.getByRole('alert')).toContainText('100,000 bytes');
   await dialog
     .locator('input[type=file]')

@@ -1,11 +1,51 @@
 .mudra-scope {
-  .mudra-showcase { display: grid; gap: var(--space-16); padding: var(--space-16); min-width: 0; }
-  .mudra-showcase-panel { display: grid; gap: var(--space-12); min-width: 0; padding: var(--space-16); background: var(--surface); border: 1px solid var(--separator); border-radius: var(--card-radius); overflow-wrap: anywhere; }
-  .mudra-showcase-hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-12); }
-  .mudra-showcase-art { width: min(100%, 10rem); }
-  .mudra-showcase-example { min-width: 0; overflow-wrap: anywhere; }
-  .mudra-showcase-swatches { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:var(--space-12); }
-  .mudra-showcase-swatches > div { display:grid; gap:var(--space-4); min-width:0; }
-  .mudra-showcase-swatches span { display:block; height:2.5rem; border:1px solid var(--control-border); border-radius:var(--radius); }
-  .mudra-showcase-swatches p { margin:0; }
+  .mudra-showcase {
+    display: grid;
+    gap: var(--space-16);
+    padding: var(--space-16);
+    min-width: 0;
+  }
+  .mudra-showcase-panel {
+    display: grid;
+    gap: var(--space-12);
+    min-width: 0;
+    padding: var(--space-16);
+    background: var(--surface);
+    border: 1px solid var(--separator);
+    border-radius: var(--card-radius);
+    overflow-wrap: anywhere;
+  }
+  .mudra-showcase-hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-12);
+  }
+  .mudra-showcase-art {
+    width: min(100%, 10rem);
+  }
+  .mudra-showcase-example {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .mudra-showcase-swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: var(--space-12);
+  }
+  .mudra-showcase-swatches > div {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+  .mudra-showcase-swatches span {
+    display: block;
+    height: 2.5rem;
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius);
+  }
+  .mudra-showcase-swatches p {
+    margin: 0;
+  }
 }

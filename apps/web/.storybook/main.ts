@@ -6,6 +6,7 @@ const config: StorybookConfig = {
     '../src/shared/ui/**/*.stories.tsx',
     '../src/features/**/*.stories.tsx',
     '../src/shared/pdf/**/*.stories.tsx',
+    '../src/app/showcase/**/*.stories.tsx',
   ],
   staticDirs: ['../public'],
 };
