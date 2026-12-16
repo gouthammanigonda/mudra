@@ -237,8 +237,9 @@ export async function verifyDeletionHttp(db: Db, config: Config) {
       .map((value) => value.split(';')[0])
       .join('; ');
     assert.ok(reintroducedCookie);
-    const reintroducedSessions =
-      await sql<{ id: string }>`SELECT id FROM session WHERE userId = ${credential.id}`.execute(db);
+    const reintroducedQuery = sql<{ id: string }>`SELECT id FROM session
+      WHERE userId = ${credential.id}`;
+    const reintroducedSessions = await reintroducedQuery.execute(db);
     assert.equal(reintroducedSessions.rows.length, 1);
     const reintroducedSession = reintroducedSessions.rows[0]!;
     try {
