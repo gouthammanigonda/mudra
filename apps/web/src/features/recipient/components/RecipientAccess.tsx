@@ -48,7 +48,9 @@ export function RecipientAccess({ state, renderAuthorized, onRetry, onSignIn, on
       </header>
       <main className="mudra-recipient-main">
         <section
-          className={resolving ? 'mudra-recipient-card' : 'mudra-recipient-card mudra-recipient-card--access'}
+          className={
+            resolving ? 'mudra-recipient-card' : 'mudra-recipient-card mudra-recipient-card--access'
+          }
           aria-label="Document access"
         >
           {resolving ? (

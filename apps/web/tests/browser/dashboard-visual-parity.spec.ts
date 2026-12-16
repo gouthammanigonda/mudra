@@ -40,9 +40,8 @@ async function openReference(page: Page, screen = '006', title = 'Dashboard') {
     }),
   );
   await page.goto('/canonical-ui-006.html#' + screen);
-  const titleSelector = screen === '021' || screen === '025'
-    ? '#app .focused-head .head-title'
-    : '#app .page-title';
+  const titleSelector =
+    screen === '021' || screen === '025' ? '#app .focused-head .head-title' : '#app .page-title';
   await expect(page.locator(titleSelector)).toHaveText(title);
   await page.addStyleTag({ content: '#review{display:none!important}' });
   await page.evaluate(() => document.fonts.ready);
@@ -347,37 +346,102 @@ for (const item of [
 }
 
 for (const item of [
-  { id: '021', title: 'Service agreement', story: 'screens-ui-021-read-only-viewer--original', ready: '.mudra-viewer-layout', refPanel: '.sign-layout', actualPanel: '.mudra-viewer-status' },
-  { id: '022', title: 'Settings', story: 'screens-ui-022-appearance-settings--populated', ready: '.mudra-appearance', refPanel: '.theme-tiles', actualPanel: '.mudra-theme-grid' },
-  { id: '023', title: 'Theme Studio', story: 'screens-ui-023-theme-studio--connected', ready: '.mudra-studio', refPanel: '.studio-panel', actualPanel: '.mudra-studio' },
-  { id: '024', title: 'Developer showcase', story: 'screens-ui-024-developer-showcase--catalog', ready: '.mudra-showcase', refPanel: '.page .hero', actualPanel: '.mudra-showcase-hero' },
-  { id: '025', title: 'Document access', story: 'screens-ui-016-recipient-access--wrong-account', ready: '.mudra-recipient-card--access', refPanel: '.success-wrap', actualPanel: '.mudra-recipient-card--access' },
-  { id: '026', title: 'Shared states', story: 'screens-ui-026-shared-states--examples', ready: '.mudra-shared-states', refPanel: '.state-examples', actualPanel: '.mudra-shared-states' },
+  {
+    id: '021',
+    title: 'Service agreement',
+    story: 'screens-ui-021-read-only-viewer--original',
+    ready: '.mudra-viewer-layout',
+    refPanel: '.sign-layout > .panel',
+    actualPanel: '.mudra-viewer-status',
+  },
+  {
+    id: '022',
+    title: 'Settings',
+    story: 'screens-ui-022-appearance-settings--populated',
+    ready: '.mudra-appearance',
+    refPanel: '.theme-tiles',
+    actualPanel: '.mudra-theme-grid',
+  },
+  {
+    id: '023',
+    title: 'Theme Studio',
+    story: 'screens-ui-023-theme-studio--connected',
+    ready: '.mudra-studio',
+    refPanel: '.studio-panel',
+    actualPanel: '.mudra-studio',
+  },
+  {
+    id: '024',
+    title: 'Developer showcase',
+    story: 'screens-ui-024-developer-showcase--catalog',
+    ready: '.mudra-showcase',
+    refPanel: '.page .hero',
+    actualPanel: '.mudra-showcase-hero',
+  },
+  {
+    id: '025',
+    title: 'Document access',
+    story: 'screens-ui-016-recipient-access--wrong-account',
+    ready: '.mudra-recipient-card--access',
+    refPanel: '.success-wrap',
+    actualPanel: '.mudra-recipient-card--access',
+  },
+  {
+    id: '026',
+    title: 'Shared states',
+    story: 'screens-ui-026-shared-states--examples',
+    ready: '.mudra-shared-states',
+    refPanel: '.state-examples > .panel',
+    actualPanel: '.mudra-shared-states > .mudra-card',
+  },
 ]) {
   for (const width of [390, 1440]) {
-    test('UI-' + item.id + ' canonical screenshot evidence at ' + width, async ({ page }, testInfo) => {
-      const viewport = { width, height: 900 };
-      await page.setViewportSize(viewport);
-      const reference = await page.context().newPage();
-      await reference.setViewportSize(viewport);
-      try {
-        await openReference(reference, item.id, item.title);
-        await page.goto('/iframe.html?id=' + item.story);
-        await expect(page.locator(item.ready).first()).toBeVisible();
-        if (item.id === '021') await expect(page.getByRole('img', { name: 'Rendered PDF page 1' })).toBeVisible();
-        await page.evaluate(() => document.fonts.ready);
-        await reference.screenshot({ fullPage: true, animations: 'disabled', path: testInfo.outputPath('reference.png') });
-        await page.screenshot({ fullPage: true, animations: 'disabled', path: testInfo.outputPath('implementation.png') });
-        const report = {
-          viewport,
-          reference: await reference.locator(item.refPanel).first().boundingBox(),
-          implementation: await page.locator(item.actualPanel).first().boundingBox(),
-          limitations: 'Evidence only: synthetic content, approved behavior and component catalog extensions may differ. No visual acceptance inferred.',
-        };
-        await writeFile(testInfo.outputPath('measurements.json'), JSON.stringify(report, null, 2) + '\n');
-      } finally {
-        await reference.close();
-      }
-    });
+    test(
+      'UI-' + item.id + ' canonical screenshot evidence at ' + width,
+      async ({ page }, testInfo) => {
+        const viewport = { width, height: 900 };
+        await page.setViewportSize(viewport);
+        const reference = await page.context().newPage();
+        await reference.setViewportSize(viewport);
+        try {
+          await openReference(reference, item.id, item.title);
+          await page.goto('/iframe.html?id=' + item.story);
+          if (item.id === '023') {
+            await page.getByRole('button', { name: 'Create theme', exact: true }).click();
+            const dialog = page.getByRole('dialog', { name: 'Create theme' });
+            await dialog.getByRole('textbox', { name: 'Theme name' }).fill('Visual review');
+            await dialog.getByRole('combobox', { name: 'Base preset' }).selectOption('Light');
+            await dialog.getByRole('button', { name: 'Open Theme Studio' }).click();
+          }
+          await expect(page.locator(item.ready).first()).toBeVisible();
+          if (item.id === '021')
+            await expect(page.getByRole('img', { name: 'Rendered PDF page 1' })).toBeVisible();
+          await page.evaluate(() => document.fonts.ready);
+          await reference.screenshot({
+            fullPage: true,
+            animations: 'disabled',
+            path: testInfo.outputPath('reference.png'),
+          });
+          await page.screenshot({
+            fullPage: true,
+            animations: 'disabled',
+            path: testInfo.outputPath('implementation.png'),
+          });
+          const report = {
+            viewport,
+            reference: await reference.locator(item.refPanel).first().boundingBox(),
+            implementation: await page.locator(item.actualPanel).first().boundingBox(),
+            limitations:
+              'Evidence only: synthetic content, approved behavior and component catalog extensions may differ. No visual acceptance inferred.',
+          };
+          await writeFile(
+            testInfo.outputPath('measurements.json'),
+            JSON.stringify(report, null, 2) + '\n',
+          );
+        } finally {
+          await reference.close();
+        }
+      },
+    );
   }
 }

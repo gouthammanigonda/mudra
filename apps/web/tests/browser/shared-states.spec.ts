@@ -2,7 +2,9 @@ import { expect, test } from '@playwright/test';
 
 const route = '/iframe.html?id=screens-ui-026-shared-states--examples';
 
-test('shared states demonstrate loading, empty, safe retry and truthful feedback', async ({ page }) => {
+test('shared states demonstrate loading, empty, safe retry and truthful feedback', async ({
+  page,
+}) => {
   for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(route);
@@ -14,6 +16,8 @@ test('shared states demonstrate loading, empty, safe retry and truthful feedback
     await page.getByRole('button', { name: 'Try again' }).click();
     await expect(page.getByText('Synthetic retry requested', { exact: true })).toBeVisible();
     await expect(page.getByText('Draft saved (example)', { exact: true })).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
   }
 });

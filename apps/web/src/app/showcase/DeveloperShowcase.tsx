@@ -10,7 +10,16 @@ import { DocumentPatterns } from '../../features/documents/index';
 import { PdfPatterns } from '../../shared/pdf/PdfPatternsSpecimen';
 import { SigningPatterns } from '../../shared/pdf/SigningPatternsSpecimen';
 import { ThemeScope } from '../../shared/theme/ThemeScope';
-import { Button, DocumentIllustration, Link, Notice, Select, TextInput, Typography, WorkspaceShell } from '../../shared/ui';
+import {
+  Button,
+  DocumentIllustration,
+  Link,
+  Notice,
+  Select,
+  TextInput,
+  Typography,
+  WorkspaceShell,
+} from '../../shared/ui';
 import { CoreSpecimens, type CoreSpecimenProps } from '../../shared/ui/specimens/CoreSpecimens';
 import { TextFieldSpecimens } from '../../shared/ui/specimens/TextFieldsSpecimen';
 import { ChoiceSpecimens } from '../../shared/ui/specimens/ChoicesSpecimen';
@@ -150,111 +159,178 @@ export function DeveloperShowcase() {
           { id: 'settings', label: 'Settings', href: '#showcase-catalog', icon: 'settings' },
         ]}
         accountActions={[
-          { id: 'profile', label: 'Profile', onSelect: () => setSampleAction('Synthetic profile action') },
-          { id: 'appearance', label: 'Appearance', onSelect: () => setSampleAction('Synthetic appearance action') },
-          { id: 'logout', label: 'Log out', onSelect: () => setSampleAction('Synthetic log-out action') },
+          {
+            id: 'profile',
+            label: 'Profile',
+            onSelect: () => setSampleAction('Synthetic profile action'),
+          },
+          {
+            id: 'appearance',
+            label: 'Appearance',
+            onSelect: () => setSampleAction('Synthetic appearance action'),
+          },
+          {
+            id: 'logout',
+            label: 'Log out',
+            onSelect: () => setSampleAction('Synthetic log-out action'),
+          },
         ]}
       >
-      <div className="mudra-showcase">
-        <header className="mudra-showcase-heading">
-          <Typography as="h1" role="page-title">Developer showcase</Typography>
-          <p>Design reference · all {entries.length} component families. Synthetic examples only.</p>
-        </header>
-        <section className="mudra-showcase-panel" id="showcase-intro">
-          <Typography as="h2" role="section-title">Mudra / Imprint</Typography>
-          <div className="mudra-showcase-hero">
-            <div>
-              <Typography as="p" role="eyebrow">
-                THE SYSTEM BEHIND THE EXPERIENCE
-              </Typography>
-              <Typography as="h2" role="hero">
-                Make your mark<span>.</span>
-              </Typography>
-              <p>One design language. Five expressive themes.</p>
-            </div>
-            <div className="mudra-showcase-art">
-              <DocumentIllustration />
-            </div>
-          </div>
-          <div className="mudra-theme-actions">
-            {presetNames.map((name) => (
-              <Button
-                key={name}
-                label={name}
-                variant="secondary"
-                aria-pressed={preset === name}
-                onClick={() => setPreset(name)}
-              />
-            ))}
-          </div>
-          <Select
-            label="Preview density"
-            value={density}
-            options={['Compact', 'Default', 'Comfortable'].map((value) => ({
-              label: value,
-              value,
-            }))}
-            onValueChange={(value) => setDensity(value as Density)}
-          />
-          <p>Only the synthetic preview changes. The surrounding showcase remains Light.</p>
-          <p>The complete component reference is included as design-system.html in the source package.</p>
-          <Link href="#showcase-catalog" label="Explore all 36 component families" background="surface" />
-        </section>
-        <ThemeScope
-          mode="preview"
-          selection={{
-            kind: 'custom',
-            preset,
-            editable: { ...getPresetEditableTheme(preset), density },
-          }}
-        >
-          <section className="mudra-showcase-panel" id="showcase-core" aria-label="Core specimens">
-            <Typography as="h2" role="section-title">Core specimens</Typography>
-            <div className="mudra-theme-actions">
-              <Button label="Primary" onClick={() => setSampleAction('Primary example activated')} />
-              <Button label="Secondary" variant="secondary" onClick={() => setSampleAction('Secondary example activated')} />
-              <Button label="Tertiary" variant="tertiary" onClick={() => setSampleAction('Tertiary example activated')} />
-              <Button label="Destructive" variant="destructive" onClick={() => setSampleAction('Destructive example activated; nothing was deleted')} />
-              <Button label="Add" variant="icon" icon="plus" onClick={() => setSampleAction('Add example activated')} />
-            </div>
-            <div className="mudra-showcase-fields">
-              <TextInput label="Text input" placeholder="Document title" value={sampleTitle} onValueChange={setSampleTitle} />
-              <Select label="Select" value={sampleOption} options={['Option 1', 'Option 2'].map(value => ({ label: value, value }))} onValueChange={setSampleOption} />
-            </div>
-            <Notice tone="success" title="Success" message="Example only: a saved draft would be acknowledged here." />
-            <p role="status">{sampleAction}</p>
-          </section>
-          <section className="mudra-showcase-panel" aria-label="Theme tokens">
-            <Typography as="h2" role="section-title">
-              Theme tokens
+        <div className="mudra-showcase">
+          <header className="mudra-showcase-heading">
+            <Typography as="h1" role="page-title">
+              Developer showcase
             </Typography>
-            <div className="mudra-showcase-swatches">
-              {Object.entries(theme.colors).map(([name, value]) => (
-                <div key={name}>
-                  <span style={{ background: value }} aria-hidden="true" />
-                  <code>{name}</code>
-                  <p>{value}</p>
-                </div>
+            <p>
+              Design reference · all {entries.length} component families. Synthetic examples only.
+            </p>
+          </header>
+          <section className="mudra-showcase-panel" id="showcase-intro">
+            <Typography as="h2" role="section-title">
+              Mudra / Imprint
+            </Typography>
+            <div className="mudra-showcase-hero">
+              <div>
+                <Typography as="p" role="eyebrow">
+                  THE SYSTEM BEHIND THE EXPERIENCE
+                </Typography>
+                <Typography as="h2" role="hero">
+                  Make your mark<span>.</span>
+                </Typography>
+                <p>One design language. Five expressive themes.</p>
+              </div>
+              <div className="mudra-showcase-art">
+                <DocumentIllustration />
+              </div>
+            </div>
+            <div className="mudra-theme-actions">
+              {presetNames.map((name) => (
+                <Button
+                  key={name}
+                  label={name}
+                  variant="secondary"
+                  aria-pressed={preset === name}
+                  onClick={() => setPreset(name)}
+                />
               ))}
             </div>
-            <p>Spacing: {theme.spacing.join(' · ')} px</p>
+            <Select
+              label="Preview density"
+              value={density}
+              options={['Compact', 'Default', 'Comfortable'].map((value) => ({
+                label: value,
+                value,
+              }))}
+              onValueChange={(value) => setDensity(value as Density)}
+            />
+            <p>Only the synthetic preview changes. The surrounding showcase remains Light.</p>
             <p>
-              Control radius: {theme.radius.control}px · Card radius: {theme.radius.card}px
+              The complete component reference is included as design-system.html in the source
+              package.
             </p>
-            <p>
-              Control height: {theme.density.controlMinHeight}px · Row height:{' '}
-              {theme.density.rowMinHeight}px
-            </p>
-            <p>
-              UI typeface: {theme.typography.uiFamily} · Display: {theme.typography.displayFamily}
-            </p>
-            <p>Shadow preset: {getPresetEditableTheme(preset).shadow}</p>
+            <Link
+              href="#showcase-catalog"
+              label="Explore all 36 component families"
+              background="surface"
+            />
           </section>
-          <div id="showcase-catalog">
-            <ComponentCatalog entries={entries} />
-          </div>
-        </ThemeScope>
-      </div>
+          <ThemeScope
+            mode="preview"
+            selection={{
+              kind: 'custom',
+              preset,
+              editable: { ...getPresetEditableTheme(preset), density },
+            }}
+          >
+            <section
+              className="mudra-showcase-panel"
+              id="showcase-core"
+              aria-label="Core specimens"
+            >
+              <Typography as="h2" role="section-title">
+                Core specimens
+              </Typography>
+              <div className="mudra-theme-actions">
+                <Button
+                  label="Primary"
+                  onClick={() => setSampleAction('Primary example activated')}
+                />
+                <Button
+                  label="Secondary"
+                  variant="secondary"
+                  onClick={() => setSampleAction('Secondary example activated')}
+                />
+                <Button
+                  label="Tertiary"
+                  variant="tertiary"
+                  onClick={() => setSampleAction('Tertiary example activated')}
+                />
+                <Button
+                  label="Destructive"
+                  variant="destructive"
+                  onClick={() =>
+                    setSampleAction('Destructive example activated; nothing was deleted')
+                  }
+                />
+                <Button
+                  label="Add"
+                  variant="icon"
+                  icon="plus"
+                  onClick={() => setSampleAction('Add example activated')}
+                />
+              </div>
+              <div className="mudra-showcase-fields">
+                <TextInput
+                  label="Text input"
+                  placeholder="Document title"
+                  value={sampleTitle}
+                  onValueChange={setSampleTitle}
+                />
+                <Select
+                  label="Select"
+                  value={sampleOption}
+                  options={['Option 1', 'Option 2'].map((value) => ({ label: value, value }))}
+                  onValueChange={setSampleOption}
+                />
+              </div>
+              <Notice
+                tone="success"
+                title="Success"
+                message="Example only: a saved draft would be acknowledged here."
+              />
+              <p role="status">{sampleAction}</p>
+            </section>
+            <section className="mudra-showcase-panel" aria-label="Theme tokens">
+              <Typography as="h2" role="section-title">
+                Theme tokens
+              </Typography>
+              <div className="mudra-showcase-swatches">
+                {Object.entries(theme.colors).map(([name, value]) => (
+                  <div key={name}>
+                    <span style={{ background: value }} aria-hidden="true" />
+                    <code>{name}</code>
+                    <p>{value}</p>
+                  </div>
+                ))}
+              </div>
+              <p>Spacing: {theme.spacing.join(' · ')} px</p>
+              <p>
+                Control radius: {theme.radius.control}px · Card radius: {theme.radius.card}px
+              </p>
+              <p>
+                Control height: {theme.density.controlMinHeight}px · Row height:{' '}
+                {theme.density.rowMinHeight}px
+              </p>
+              <p>
+                UI typeface: {theme.typography.uiFamily} · Display: {theme.typography.displayFamily}
+              </p>
+              <p>Shadow preset: {getPresetEditableTheme(preset).shadow}</p>
+            </section>
+            <div id="showcase-catalog">
+              <ComponentCatalog entries={entries} />
+            </div>
+          </ThemeScope>
+        </div>
       </WorkspaceShell>
     </ThemeScope>
   );
