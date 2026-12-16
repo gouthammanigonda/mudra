@@ -76,7 +76,9 @@ function fixture() {
       },
     ),
     replayDocumentPurge: vi.fn<
-      (record: Extract<RecoveryRecord, { kind: 'document-purge' }>) => Promise<'complete' | 'pending'>
+      (
+        record: Extract<RecoveryRecord, { kind: 'document-purge' }>,
+      ) => Promise<'complete' | 'pending'>
     >(async () => 'complete'),
     verifyReadiness: vi.fn(async (): Promise<'verified' | 'pending'> => 'verified'),
   };
