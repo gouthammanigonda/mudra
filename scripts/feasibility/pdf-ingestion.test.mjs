@@ -1,8 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { PDFDocument, PDFName, PDFNumber, degrees } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFNumber, PDFString, degrees } from 'pdf-lib';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { inspectObjectSignals } from './pdf-object-signals.mjs';
 
 // Synthetic feasibility evidence only. Neither parser's recovery behavior is an acceptance policy.
 async function withRenderer(bytes, inspect) {
@@ -120,4 +121,67 @@ test('STOR-03: benign existing text form is visible to both parsers', async () =
     assert.equal(await renderer.hasJSActions(), false);
     assert.equal(await renderer.getAttachments(), null);
   });
+});
+
+test('STOR-03: indirect chained action signals are visible without execution', async () => {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage();
+  const context = doc.context;
+  const script = context.register(context.obj({
+    S: 'JavaScript',
+    JS: PDFString.of('void 0;'),
+  }));
+  const first = context.register(context.obj({
+    S: 'GoTo',
+    D: [page.ref, 'Fit'],
+    Next: script,
+  }));
+  doc.catalog.set(PDFName.of('OpenAction'), first);
+  const bytes = await doc.save();
+  const parsed = await PDFDocument.load(bytes, { throwOnInvalidObject: true });
+  const result = inspectObjectSignals(parsed, 1000);
+  assert.ok(result.signals.includes('OPEN_ACTION'));
+  assert.ok(result.signals.includes('ACTION:/JavaScript'));
+  assert.throws(() => inspectObjectSignals(parsed, 1), /PROBE_OBJECT_BUDGET/);
+});
+
+test('STOR-03: ordinary form is not automatically an unsafe-content signal', async () => {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage();
+  const field = doc.getForm().createTextField('ordinary');
+  field.setText('Example');
+  field.addToPage(page);
+  const parsed = await PDFDocument.load(await doc.save(), { throwOnInvalidObject: true });
+  assert.deepEqual(inspectObjectSignals(parsed, 1000).signals, []);
+});
+
+test('STOR-03: observe parser recovery after a corrupted cross-reference offset', async () => {
+  const doc = await PDFDocument.create();
+  doc.addPage();
+  const original = Buffer.from(await doc.save({ useObjectStreams: false })).toString('latin1');
+  const match = /startxref\s+(\d+)\s+%%EOF/.exec(original);
+  assert.ok(match && Number(match[1]) > 0);
+  const damaged = original.replace(/(startxref\s+)\d+(\s+%%EOF)/, (_match, prefix, suffix) => prefix + '0' + suffix);
+  assert.notEqual(damaged, original);
+  const bytes = new Uint8Array(Buffer.from(damaged, 'latin1'));
+  const outcomes = {};
+  try {
+    const parsed = await PDFDocument.load(bytes, { throwOnInvalidObject: true });
+    outcomes.pdfLib = 'loaded:' + parsed.getPageCount();
+  } catch {
+    outcomes.pdfLib = 'rejected';
+  }
+  try {
+    outcomes.pdfJs = await withRenderer(bytes, async (renderer) => {
+      await renderer.getPage(1);
+      return 'loaded:' + renderer.numPages;
+    });
+  } catch {
+    outcomes.pdfJs = 'rejected';
+  }
+  console.log('CORRUPT_XREF_OUTCOMES=' + JSON.stringify(outcomes));
+  // A recovery success is an observation, never permission to accept damaged bytes.
+  for (const value of Object.values(outcomes)) {
+    assert.ok(value === 'rejected' || value.startsWith('loaded:'));
+  }
 });

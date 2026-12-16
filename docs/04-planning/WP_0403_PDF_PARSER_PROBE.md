@@ -31,3 +31,11 @@ HTTP tests belong to real upload integration, not this probe.
 ## Second probe increment
 
 Added actual blank AES-256 password-protected synthetic PDF (base64 fixture generated locally using PyMuPDF, dummy passwords only, verified needs_pass=1), and ordinary existing text-form fixture. Observe password rejection without attempting decryption, and readable benign form metadata without active-action signals. No automatic form flattening or approval of supported-form policy inferred. New tests pending. Preserve current develop mock cleanup and re-run exact candidate. Do not merge the temporary workflow; review production dependency decision separately.
+
+## Verified second probe run
+
+[49778045123](https://github.com/gouthammanigonda/mudra/actions/runs/49778045123) at `4170c21748e81851f9ece1440718e0165467d095`: five passed, zero failed on Node 24.22.3 with unchanged historical candidate dependency versions. Encrypted fixture rejected by both libraries; ordinary form readable by both, no JavaScript or attachment signals. PDF.js emitted a standard-font-data warning; no visual fidelity claim. Standard engineering CI still running at evidence capture.
+
+## Third probe increment
+
+Bounded, iterative parsed-object signal collection for indirect/chained action dictionaries and attachments. No action execution, raw input string scanning or stream decoding. Synthetic cases cover chained JavaScript, a low object-visit budget failure, ordinary form negative control and parser recovery behavior after intentionally corrupted startxref. The 1000-visit fixture budget is not a proposed production limit. Signal presence requires policy evaluation; signal absence does not imply safety. Cross-reference repair, object traversal completeness, strict allowlist, resource isolation, dependency pin/audit and exact error mapping remain open. Do not accept uploads based on this prototype. New tests pending.
