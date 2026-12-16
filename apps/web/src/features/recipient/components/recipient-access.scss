@@ -161,3 +161,33 @@
     }
   }
 }
+
+.mudra-scope {
+  .mudra-recipient-card--access {
+    margin-block: 48px;
+    box-shadow: var(--shadow);
+
+    h1 {
+      font: 400 36px/1.15 var(--display);
+      letter-spacing: -0.025em;
+    }
+
+    .mudra-recipient-stamp {
+      margin-bottom: var(--space-4);
+    }
+
+    .mudra-recipient-actions {
+      margin-top: var(--space-8);
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .mudra-scope .mudra-recipient-card--access {
+    margin-block: 24px;
+
+    h1 {
+      font-size: 28px;
+    }
+  }
+}

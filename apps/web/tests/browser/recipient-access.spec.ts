@@ -59,3 +59,21 @@ test('canonical invitation specimen stays synthetic and denies access without pr
   await expect(page.getByRole('heading', { name: 'This document is unavailable.' })).toBeVisible();
   await expect(page.getByText('Service agreement', { exact: false })).toHaveCount(0);
 });
+
+test('UI-025 denied layout remains centered and return actions remain permission-bound', async ({ page }) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(root + 'wrong-account');
+    const card = page.getByRole('region', { name: 'Document access' });
+    await expect(card.getByRole('heading', { name: 'This document is unavailable.' })).toBeVisible();
+    await expect(card.getByRole('button', { name: 'Back to sign in' })).toBeVisible();
+    await expect(card.getByRole('button', { name: 'Back to received documents' })).toHaveCount(0);
+    const box = await card.boundingBox();
+    expect(box).not.toBeNull();
+    expect(Math.abs(box!.x + box!.width / 2 - width / 2)).toBeLessThan(2);
+    expect(box!.width).toBeLessThanOrEqual(580);
+    await page.goto(root + 'unavailable');
+    await expect(page.getByRole('button', { name: 'Back to sign in' })).toHaveCount(0);
+    await expect(page.getByText('Service agreement · synthetic fixture')).toHaveCount(0);
+  }
+});

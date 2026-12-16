@@ -33,7 +33,7 @@ export function RecipientAccess({ state, renderAuthorized, onRetry, onSignIn, on
           <span className="mudra-recipient-wordmark">
             mudra<span>.</span>
           </span>
-          <span>Secure recipient access</span>
+          <span>Document access</span>
         </div>
         <StatusIndicator
           label={
@@ -47,7 +47,10 @@ export function RecipientAccess({ state, renderAuthorized, onRetry, onSignIn, on
         />
       </header>
       <main className="mudra-recipient-main">
-        <section className="mudra-recipient-card" aria-label="Document access">
+        <section
+          className={resolving ? 'mudra-recipient-card' : 'mudra-recipient-card mudra-recipient-card--access'}
+          aria-label="Document access"
+        >
           {resolving ? (
             <>
               <Typography as="h1" role="page-title">
