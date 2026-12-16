@@ -1,9 +1,10 @@
 import { getPresetEditableTheme, presetNames } from '@mudra/design-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Button, ColorPicker, Slider } from 'antd';
 import { useState } from 'react';
 import { ThemeScope } from '../../theme/ThemeScope';
-import { ColorPicker, DateControl, Slider, Typography } from '../index';
-import { isOpaqueHex } from '../fields/ThemeControls';
+import { DateControl, TextInput, Typography } from '../index';
+import { assertSliderValue, isOpaqueHex } from '../fields/themeControlValues';
 import type { CoreSpecimenProps } from './CoreSpecimens';
 import './specimens.scss';
 
@@ -17,6 +18,8 @@ export function DateThemeSpecimens({ preset, density }: CoreSpecimenProps) {
     setDraft(next);
     if (isOpaqueHex(next)) setColor(next);
   }
+  assertSliderValue(radius, 4, 16, 2);
+  assertSliderValue(fontSize, 14, 18, 1);
   return (
     <ThemeScope
       mode="preview"
@@ -46,31 +49,48 @@ export function DateThemeSpecimens({ preset, density }: CoreSpecimenProps) {
           <Typography as="h2" role="section-title">
             CMP-12 Slider and color
           </Typography>
-          <Slider
-            label="Radius"
-            value={radius}
-            min={4}
-            max={16}
-            step={2}
-            unit="px"
-            onValueChange={setRadius}
-          />
-          <Slider
-            label="Font size"
-            value={fontSize}
-            min={14}
-            max={18}
-            step={1}
-            unit="px"
-            onValueChange={setFontSize}
-          />
-          <ColorPicker
-            label="Primary color"
-            color={color}
-            hexDraft={draft}
-            onHexChange={updateColor}
-            error={isOpaqueHex(draft) ? undefined : 'Enter a six-digit hex color.'}
-          />
+          <div>
+            <span>Radius: {radius} px</span>
+            <Slider
+              ariaLabelForHandle="Radius"
+              ariaValueTextFormatterForHandle={(value) => value + ' px'}
+              value={radius}
+              min={4}
+              max={16}
+              step={2}
+              onChange={setRadius}
+            />
+          </div>
+          <div>
+            <span>Font size: {fontSize} px</span>
+            <Slider
+              ariaLabelForHandle="Font size"
+              ariaValueTextFormatterForHandle={(value) => value + ' px'}
+              value={fontSize}
+              min={14}
+              max={18}
+              step={1}
+              onChange={setFontSize}
+            />
+          </div>
+          <div className="mudra-color-pair">
+            <ColorPicker
+              value={color}
+              format="hex"
+              disabledAlpha
+              onChange={(next) => updateColor(next.toHexString())}
+            >
+              <Button aria-label="Primary color">{color.toLowerCase()}</Button>
+            </ColorPicker>
+            <TextInput
+              label="Primary color hex"
+              kind="hex"
+              value={draft}
+              onValueChange={updateColor}
+              error={isOpaqueHex(draft) ? undefined : 'Enter a six-digit hex color.'}
+              hint="Use #RRGGBB."
+            />
+          </div>
         </section>
       </main>
     </ThemeScope>

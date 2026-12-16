@@ -18,14 +18,14 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await expect(page.getByLabel('Unavailable date', { exact: true })).toBeDisabled();
       const radius = page.getByRole('slider', { name: 'Radius' });
       await radius.press('ArrowRight');
-      await expect(radius).toHaveValue('10');
+      await expect(radius).toHaveAttribute('aria-valuenow', '10');
       await radius.press('End');
       await expect(radius).toHaveValue('16');
       const picker = page.getByLabel('Primary color', { exact: true });
       const hex = page.getByRole('textbox', { name: 'Primary color hex' });
       await hex.fill('#12');
       await expect(hex).toHaveAttribute('aria-invalid', 'true');
-      await expect(picker).toHaveValue('#a34630');
+      await expect(picker).toHaveText('#a34630');
       await hex.fill('#123456');
       await expect(picker).toHaveValue('#123456');
       await expect(hex).not.toHaveAttribute('aria-invalid');

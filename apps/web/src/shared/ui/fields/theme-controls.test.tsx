@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { ColorPicker, DateControl, Slider } from '../index';
+import { ColorPicker, Slider } from 'antd';
+import { DateControl, TextInput } from '../index';
+import { assertSliderValue, isOpaqueHex } from './themeControlValues';
 import { formatDateOnly, isDateOnly } from './dateOnly';
 
 const noop = () => undefined;
@@ -28,15 +30,19 @@ test('date input is native and optional clear is absent for required dates', () 
 });
 
 test('slider validates exact bounds and color separates invalid draft', () => {
-  expect(() =>
-    renderToStaticMarkup(
-      <Slider label="Radius" value={7} min={4} max={16} step={2} onValueChange={noop} />,
-    ),
-  ).toThrow();
+  expect(() => assertSliderValue(7, 4, 16, 2)).toThrow();
+  expect(() => assertSliderValue(8, 4, 16, 2)).not.toThrow();
+  expect(isOpaqueHex('#12')).toBe(false);
+  expect(isOpaqueHex('#A34630')).toBe(true);
   const html = renderToStaticMarkup(
-    <ColorPicker label="Primary" color="#A34630" hexDraft="#12" onHexChange={noop} />,
+    <>
+      <Slider ariaLabelForHandle="Radius" value={8} min={4} max={16} step={2} />
+      <ColorPicker value="#A34630" format="hex" disabledAlpha />
+      <TextInput label="Primary hex" value="#12" onValueChange={noop} />
+    </>,
   );
-  expect(html).toContain('type="color"');
-  expect(html).toContain('value="#a34630"');
+  expect(html).toContain('role="slider"');
+  expect(html).toContain('aria-valuenow="8"');
+  expect(html).toContain('ant-color-picker');
   expect(html).toContain('value="#12"');
 });

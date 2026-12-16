@@ -4,16 +4,16 @@ import {
   type EditableTheme,
   type Preset,
 } from '@mudra/design-tokens';
+import { Button as AntButton, ColorPicker, Slider } from 'antd';
 import { type FocusEvent, useId, useRef, useState } from 'react';
 import { ThemeScope } from '../../theme/ThemeScope';
+import { assertSliderValue, isOpaqueHex } from '../fields/themeControlValues';
 import { useWorkspaceViewport } from '../navigation/viewport';
 import {
   Button,
-  ColorPicker,
   Dialog,
   Notice,
   Select,
-  Slider,
   StatusIndicator,
   SummaryCard,
   Tabs,
@@ -69,7 +69,7 @@ function controlsFor(role: ColorRole, preset: Preset): readonly ColorKey[] {
 }
 
 export function isThemeHex(value: string) {
-  return /^#[0-9a-fA-F]{6}$/.test(value);
+  return isOpaqueHex(value);
 }
 
 export function getColorDrafts(theme: EditableTheme): ColorDrafts {
@@ -115,6 +115,8 @@ export function ThemeStudio({
   const [previewWidth, setPreviewWidth] = useState('desktop');
   const [previewTitle, setPreviewTitle] = useState('Service agreement');
   const [confirmBaseReset, setConfirmBaseReset] = useState(false);
+  assertSliderValue(values.baseFontSize, 14, 18, 1);
+  assertSliderValue(values.baseRadius, 4, 16, 2);
   const theme = resolveTheme(preset, values);
   const invalidColors = editableColorKeys.filter((key) => !isThemeHex(colorDrafts[key]));
   const canSave = invalidColors.length === 0 && theme.contrastFailures.length === 0;
@@ -161,17 +163,27 @@ export function ThemeStudio({
       <fieldset className="mudra-theme-group">
         <legend>Colors</legend>
         {editableColorKeys.map((key) => (
-          <ColorPicker
-            key={key}
-            hexId={hexId(key)}
-            label={colorLabels[key]}
-            color={values[key]}
-            hexDraft={colorDrafts[key]}
-            {...(!isThemeHex(colorDrafts[key])
-              ? { error: 'Enter an opaque six-digit hex color.' }
-              : {})}
-            onHexChange={(value) => onColorChange(key, value)}
-          />
+          <div key={key} className="mudra-color-pair">
+            <ColorPicker
+              value={values[key]}
+              format="hex"
+              disabledAlpha
+              onChange={(next) => onColorChange(key, next.toHexString())}
+            >
+              <AntButton>{colorLabels[key] + ': ' + values[key]}</AntButton>
+            </ColorPicker>
+            <TextInput
+              id={hexId(key)}
+              label={colorLabels[key] + ' hex'}
+              kind="hex"
+              value={colorDrafts[key]}
+              onValueChange={(value) => onColorChange(key, value)}
+              {...(!isThemeHex(colorDrafts[key])
+                ? { error: 'Enter an opaque six-digit hex color.' }
+                : {})}
+              hint="Use #RRGGBB."
+            />
+          </div>
         ))}
       </fieldset>
       <fieldset className="mudra-theme-group">
@@ -194,27 +206,33 @@ export function ThemeStudio({
           options={options([600, 700])}
           onValueChange={(value) => change('emphasisWeight', Number(value) as 600 | 700)}
         />
-        <Slider
-          label="Base font size"
-          value={values.baseFontSize}
-          min={14}
-          max={18}
-          step={1}
-          unit="px"
-          onValueChange={(value) => change('baseFontSize', value)}
-        />
+        <div>
+          <span>Base font size: {values.baseFontSize} px</span>
+          <Slider
+            ariaLabelForHandle="Base font size"
+            ariaValueTextFormatterForHandle={(value) => value + ' px'}
+            value={values.baseFontSize}
+            min={14}
+            max={18}
+            step={1}
+            onChange={(value) => change('baseFontSize', value)}
+          />
+        </div>
       </fieldset>
       <fieldset className="mudra-theme-group">
         <legend>Shape, density and shadow</legend>
-        <Slider
-          label="Base radius"
-          value={values.baseRadius}
-          min={4}
-          max={16}
-          step={2}
-          unit="px"
-          onValueChange={(value) => change('baseRadius', value)}
-        />
+        <div>
+          <span>Base radius: {values.baseRadius} px</span>
+          <Slider
+            ariaLabelForHandle="Base radius"
+            ariaValueTextFormatterForHandle={(value) => value + ' px'}
+            value={values.baseRadius}
+            min={4}
+            max={16}
+            step={2}
+            onChange={(value) => change('baseRadius', value)}
+          />
+        </div>
         <Select
           label="Density"
           value={values.density}
