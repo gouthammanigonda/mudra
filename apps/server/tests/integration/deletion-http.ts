@@ -1,0 +1,167 @@
+import assert from 'node:assert/strict';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { once } from 'node:events';
+import { sql } from 'kysely';
+import { createPool } from 'mysql2';
+import type { Config } from '../../src/app/config.js';
+import { createApp } from '../../src/app/createApp.js';
+import { createIdentity } from '../../src/domains/identity/identity.js';
+import { createIdentityComposition } from '../../src/domains/identity/identity-composition.js';
+import { createDeletionRecovery } from '../../src/domains/identity/deletion-recovery.js';
+import type { RecoveryMail } from '../../src/domains/identity/recovery-delivery.js';
+import {
+  databasePoolOptions,
+  type createDatabase,
+} from '../../src/infrastructure/database/database.js';
+import type {
+  AccountDeletionIntent,
+  IndependentRecoveryLedger,
+} from '../../src/infrastructure/recovery/recovery-ledger.js';
+
+type Db = ReturnType<typeof createDatabase>;
+
+// Disposable MySQL plus the actual Express/identity composition. External
+// mail and ledger adapters are isolated fixtures, NOT provider durability evidence.
+export async function verifyDeletionHttp(db: Db, config: Config) {
+  assert.equal(process.env.CI, 'true');
+  assert.ok(['mudra_doc_fresh_test', 'mudra_doc_upgrade_test'].includes(config.DB_NAME));
+  assert.equal(config.DB_HOST, '127.0.0.1');
+  const pool = createPool(databasePoolOptions(config));
+  const origin = 'https://mudra.example.invalid';
+  const identity = {
+    database: pool.promise(),
+    origin,
+    secret: randomBytes(32).toString('hex'),
+  };
+  const auth = createIdentity(identity);
+  const password = 'Synthetic-deletion-http-123';
+  const intents = new Map<string, AccountDeletionIntent>();
+  const mail: RecoveryMail[] = [];
+  let unavailable = false;
+  const ledger: IndependentRecoveryLedger = {
+    async appendOnce(record) {
+      if (record.kind === 'account-deletion' && !intents.has(record.intentId))
+        intents.set(record.intentId, record);
+    },
+    async readDurableAccountIntent(id) {
+      if (unavailable) throw new Error('Synthetic ledger unavailable');
+      return intents.get(id);
+    },
+    async readVerifiedRestoreSnapshot() {
+      return [...intents.values()];
+    },
+  };
+  const composition = createIdentityComposition({
+    ...identity,
+    locks: pool,
+    gateKey: randomBytes(32),
+    rateKey: randomBytes(32),
+    csrfKey: randomBytes(32),
+    transport: async (message) => {
+      mail.push(message);
+      return 'accepted';
+    },
+    deletionRecovery: createDeletionRecovery(ledger, {
+      async cleanConfirmedIntent() {
+        return 'pending';
+      },
+    }),
+  });
+  const server = createApp(async () => {}, composition.router).listen(0, '127.0.0.1');
+  try {
+    await once(server, 'listening');
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const base = 'http://127.0.0.1:' + address.port;
+    async function signup(googleOnly = false) {
+      const email = randomUUID() + '@example.invalid';
+      const result = await auth.handler(
+        new Request(origin + '/api/auth/sign-up/email', {
+          method: 'POST',
+          headers: { origin, 'content-type': 'application/json' },
+          body: JSON.stringify({ name: 'Deletion HTTP fixture', email, password }),
+        }),
+      );
+      assert.equal(result.status, 200);
+      const { user } = (await result.json()) as { user: { id: string } };
+      const cookie = result.headers
+        .getSetCookie()
+        .map((value) => value.split(';')[0])
+        .join('; ');
+      assert.ok(cookie);
+      if (googleOnly) {
+        // Synthetic credential state only; not evidence of Google OAuth callback behavior.
+        await sql`UPDATE account SET providerId = 'google', password = NULL
+          WHERE userId = ${user.id} AND BINARY providerId = BINARY 'credential'`.execute(db);
+      }
+      const inspected = await composition.csrf.inspect(
+        new Request(origin + '/api/auth/get-session', {
+          headers: { cookie, 'x-mudra-csrf': 'bootstrap' },
+        }),
+      );
+      assert.ok(inspected);
+      return { id: user.id, email, cookie, proof: inspected.csrfToken };
+    }
+    const action = (
+      account: Awaited<ReturnType<typeof signup>>,
+      method: 'POST' | 'DELETE',
+      body: object,
+      csrf = account.proof,
+    ) =>
+      fetch(base + (method === 'POST' ? '/api/v1/me/deletion/confirmation' : '/api/v1/me'), {
+        method,
+        headers: {
+          origin,
+          cookie: account.cookie + '; fixture_guest=independent',
+          'content-type': 'application/json',
+          'x-mudra-csrf': csrf,
+        },
+        body: JSON.stringify(body),
+      });
+    const passwordInput = { method: 'password', currentPassword: password, confirmation: 'DELETE' };
+    const credential = await signup();
+    assert.equal((await action(credential, 'POST', {})).status, 403);
+    assert.equal((await action(credential, 'DELETE', passwordInput, 'invalid')).status, 403);
+    assert.equal(
+      (await action(credential, 'DELETE', { ...passwordInput, currentPassword: 'Wrong-fixture' }))
+        .status,
+      403,
+    );
+    const pending = await action(credential, 'DELETE', passwordInput);
+    assert.equal(pending.status, 202);
+    assert.deepEqual(await pending.json(), { data: { status: 'pending' } });
+    assert.equal(pending.headers.getSetCookie().length, 1);
+    assert.match(pending.headers.getSetCookie()[0]!, /session_token=;/);
+    assert.equal((await action(credential, 'DELETE', passwordInput)).status, 401);
+
+    const google = await signup(true);
+    const issued = await action(google, 'POST', {});
+    assert.equal(issued.status, 202);
+    assert.deepEqual(await issued.json(), { data: { status: 'accepted' } });
+    assert.equal(mail.length, 1);
+    assert.equal(mail[0]?.to, google.email);
+    const code = mail[0]?.text.match(/(?:^|\n)([0-9]{8})(?:\n|$)/)?.[1];
+    assert.ok(code);
+    const codeInput = { method: 'emailCode', code, confirmation: 'DELETE' };
+    assert.equal((await action(google, 'DELETE', codeInput)).status, 202);
+    assert.equal((await action(google, 'DELETE', codeInput)).status, 401);
+
+    const uncertain = await signup();
+    unavailable = true;
+    const unknown = await action(uncertain, 'DELETE', passwordInput);
+    assert.equal(unknown.status, 503);
+    assert.equal(unknown.headers.getSetCookie().length, 0);
+    assert.equal((await action(uncertain, 'DELETE', passwordInput)).status, 401);
+    assert.equal(intents.size, 3);
+    const fenced = await sql<{ user_id: string }>`SELECT user_id FROM identity_delete_fence
+      WHERE user_id IN (${credential.id}, ${google.id}, ${uncertain.id})`.execute(db);
+    assert.equal(fenced.rows.length, 3);
+    console.info('DELETION_CONTROLLED_HTTP_REHEARSAL_PASS');
+  } finally {
+    await composition.stopAndDrain(10000);
+    await new Promise<void>((resolve, reject) =>
+      server.close((error) => (error ? reject(error) : resolve())),
+    );
+    await pool.promise().end();
+  }
+}
