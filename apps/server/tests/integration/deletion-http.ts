@@ -153,9 +153,8 @@ export async function verifyDeletionHttp(db: Db, config: Config) {
     const fencedLogin = await login(credential.email);
     assert.equal(fencedLogin.status, 401);
     assert.equal(fencedLogin.headers.getSetCookie().length, 0);
-    const sessionsAfterFence = await sql`SELECT id FROM session WHERE userId = ${credential.id}`.execute(
-      db,
-    );
+    const sessionsAfterFence =
+      await sql`SELECT id FROM session WHERE userId = ${credential.id}`.execute(db);
     assert.equal(sessionsAfterFence.rows.length, 0);
     console.info('DELETION_GUARDED_CREDENTIAL_LOGIN_PASS');
 
