@@ -261,7 +261,7 @@ for (const item of [
         const measurements = await Promise.all(comparisons.slice(0, 7).map(async ([label, refSelector, implSelector, property]) => ({
           label, property, reference: await style(reference, refSelector, property), implementation: await style(page, implSelector, property),
         })));
-        await writeFile(testInfo.outputPath('measurements.json'), JSON.stringify({ viewport, screen: item.id, measurements, limitations: 'Full unmasked screenshot pair; security states and required password guidance retained; no visual acceptance inferred.' }, null, 2) + '\\n');
+        await writeFile(testInfo.outputPath('measurements.json'), JSON.stringify({ viewport, screen: item.id, measurements, limitations: 'Full unmasked screenshot pair; security states and required password guidance retained; no visual acceptance inferred.' }, null, 2) + '\n');
         for (const measurement of measurements) expect.soft(measurement.implementation, measurement.label).toBe(measurement.reference);
       } finally { await reference.close(); }
     });
