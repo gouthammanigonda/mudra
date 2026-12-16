@@ -1,0 +1,51 @@
+import type { Pool, RowDataPacket } from 'mysql2/promise';
+import { z } from 'zod';
+import type { createDeletionRecovery } from './deletion-recovery.js';
+import { accountDeletionIntentSchema } from '../../infrastructure/recovery/recovery-ledger.js';
+
+// Private maintenance primitive. No scheduler, public route or provider selection.
+// Each pass is bounded and ordered by the immutable, indexed intent ID. Start a
+// new sweep after the cursor is exhausted, including any previously pending rows.
+export function createDeletionReconciler(
+  pool: Pool,
+  recovery: Pick<ReturnType<typeof createDeletionRecovery>, 'settleFence'>,
+) {
+  return async (after: string | null = null, limit = 20) => {
+    if (
+      (after !== null && !z.uuidv4().safeParse(after).success) ||
+      !Number.isInteger(limit) ||
+      limit < 1 ||
+      limit > 100
+    )
+      throw new Error('Invalid deletion reconciliation bounds');
+
+    const [rows] = await pool.execute<RowDataPacket[]>(
+      `SELECT user_id, intent_id,
+        CONCAT(LEFT(DATE_FORMAT(prepared_at, '%Y-%m-%dT%H:%i:%s.%f'), 23), 'Z') AS prepared_at
+       FROM identity_delete_fence
+       WHERE intent_id > ?
+       ORDER BY intent_id LIMIT ?`,
+      [after ?? '', limit],
+    );
+    // Validate the whole page before attempting any external write. A malformed
+    // record is a maintenance failure, never permission to discard its fence.
+    const intents = rows.map((row) =>
+      accountDeletionIntentSchema.parse({
+        kind: 'account-deletion',
+        accountId: row.user_id,
+        intentId: row.intent_id,
+        preparedAt: row.prepared_at,
+      }),
+    );
+    const counts = { complete: 0, pending: 0, unconfirmed: 0 };
+    for (const intent of intents) {
+      const outcome = await recovery.settleFence(intent);
+      counts[outcome]++;
+    }
+    return {
+      ...counts,
+      scanned: intents.length,
+      nextCursor: intents.length === limit ? intents.at(-1)!.intentId : null,
+    };
+  };
+}
