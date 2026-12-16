@@ -19,13 +19,15 @@ export function createDeletionReconciler(
     )
       throw new Error('Invalid deletion reconciliation bounds');
 
+    // mysql2 binds numeric parameters as DOUBLE; MySQL LIMIT requires an integer.
+    // Only the validated bounded integer is interpolated; the cursor stays bound.
     const [rows] = await pool.execute<RowDataPacket[]>(
       `SELECT user_id, intent_id,
         CONCAT(LEFT(DATE_FORMAT(prepared_at, '%Y-%m-%dT%H:%i:%s.%f'), 23), 'Z') AS prepared_at
        FROM identity_delete_fence
        WHERE intent_id > ?
-       ORDER BY intent_id LIMIT ?`,
-      [after ?? '', limit],
+       ORDER BY intent_id LIMIT ${limit}`,
+      [after ?? ''],
     );
     // Validate the whole page before attempting any external write. A malformed
     // record is a maintenance failure, never permission to discard its fence.
