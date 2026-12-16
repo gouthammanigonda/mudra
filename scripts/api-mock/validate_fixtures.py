@@ -1,4 +1,4 @@
-"""Validate read fixture payloads against the existing OpenAPI documents (CI venv)."""
+"""Validate static fixture payloads against the existing OpenAPI documents (CI venv)."""
 import json
 from pathlib import Path
 
@@ -12,8 +12,8 @@ domain = json.loads((specs / "openapi.json").read_text())
 auth = json.loads((specs / "auth-core.openapi.json").read_text())
 config = yaml.safe_load((specs / "runtime-configuration.openapi.yaml").read_text())
 
-def validate(spec, path, fixture, response="200"):
-    response_object = spec["paths"][path]["get"]["responses"][response]
+def validate(spec, path, fixture, response="200", method="get"):
+    response_object = spec["paths"][path][method]["responses"][response]
     if "$ref" in response_object:
         response_object = spec["components"]["responses"][response_object["$ref"].split("/")[-1]]
     schema = response_object["content"]["application/json"]["schema"]
@@ -34,4 +34,15 @@ validate(auth, "/get-session", {"data": None})
 validate(config, "/api/v1/config/limits", fixtures["limits"])
 validate(domain, "/dashboard", {"data": {"drafts": 0, "active": 0, "completed": 0, "actionRequired": 0, "recent": []}})
 validate(domain, "/documents", {"data": [], "meta": {"page": 1, "pageSize": 10, "total": 0}})
+for path, method, status, key in [
+    ("/documents/uploads", "post", "201", "upload"),
+    ("/documents/{id}/uploads", "post", "201", "appendUpload"),
+    ("/documents/{id}/draft", "put", "200", "draftUpdate"),
+    ("/documents/{id}/files/order", "put", "200", "revisionResult"),
+    ("/documents/{id}/files/{fileId}", "delete", "200", "revisionResult"),
+    ("/documents/{id}", "delete", "202", "deleteDraft"),
+]:
+    validate(domain, path, fixtures[key], status, method)
+    validate(domain, path, fixtures["uploadConflict" if method == "post" else "conflict"], "409", method)
+    validate(domain, path, fixtures["validation"], "422", method)
 print("API_MOCK_FIXTURE_CONTRACT_PASS")
