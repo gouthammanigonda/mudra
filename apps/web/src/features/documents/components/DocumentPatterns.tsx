@@ -181,7 +181,9 @@ export function DashboardSummary({
         <ConfigProvider
           theme={{
             cssVar: { key: `mudra-dashboard-action-${id}` },
-            components: { Button: { defaultBg: 'var(--accent-soft)', defaultColor: 'var(--text)' } },
+            components: {
+              Button: { defaultBg: 'var(--accent-soft)', defaultColor: 'var(--text)' },
+            },
           }}
         >
           <AntButton
