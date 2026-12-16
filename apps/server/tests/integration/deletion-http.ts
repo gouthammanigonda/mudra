@@ -9,6 +9,7 @@ import { createIdentity } from '../../src/domains/identity/identity.js';
 import { createIdentityComposition } from '../../src/domains/identity/identity-composition.js';
 import { createDeletionRecovery } from '../../src/domains/identity/deletion-recovery.js';
 import { createDeletionReconciler } from '../../src/domains/identity/deletion-reconciler.js';
+import { createRecoveryBridge } from '../../src/domains/identity/recovery-bridge.js';
 import type { RecoveryMail } from '../../src/domains/identity/recovery-delivery.js';
 import {
   databasePoolOptions,
@@ -57,10 +58,17 @@ export async function verifyDeletionHttp(db: Db, config: Config) {
       return 'pending';
     },
   });
+  const gateKey = randomBytes(32);
+  const bridge = createRecoveryBridge({
+    ...identity,
+    locks: pool,
+    gateKey,
+    deletionFenceEnabled: true,
+  });
   const composition = createIdentityComposition({
     ...identity,
     locks: pool,
-    gateKey: randomBytes(32),
+    gateKey,
     rateKey: randomBytes(32),
     csrfKey: randomBytes(32),
     transport: async (message) => {
@@ -132,6 +140,10 @@ export async function verifyDeletionHttp(db: Db, config: Config) {
         body: JSON.stringify({ email, password: secret }),
       });
     const credential = await signup();
+    const resetToken = await bridge.issue(credential.id, 'RESET_PASSWORD');
+    const verificationToken = await bridge.issue(credential.id, 'VERIFY_EMAIL', credential.cookie);
+    assert.ok(resetToken);
+    assert.ok(verificationToken);
     const signedIn = await login(credential.email);
     assert.equal(signedIn.status, 200);
     assert.ok(signedIn.headers.getSetCookie().some((cookie) => cookie.includes('session_token=')));
@@ -157,6 +169,12 @@ export async function verifyDeletionHttp(db: Db, config: Config) {
       await sql`SELECT id FROM session WHERE userId = ${credential.id}`.execute(db);
     assert.equal(sessionsAfterFence.rows.length, 0);
     console.info('DELETION_GUARDED_CREDENTIAL_LOGIN_PASS');
+    // Real library-issued proofs from before the fence cannot mutate the account.
+    assert.equal(await bridge.issue(credential.id, 'RESET_PASSWORD'), null);
+    assert.equal(await bridge.issue(credential.id, 'VERIFY_EMAIL', credential.cookie), null);
+    assert.equal(await bridge.reset(credential.id, resetToken, password + '-new'), false);
+    assert.equal(await bridge.verify(credential.id, verificationToken), false);
+    console.info('DELETION_GUARDED_RECOVERY_PASS');
 
     const google = await signup(true);
     const issued = await action(google, 'POST', {});
