@@ -169,6 +169,57 @@ export async function verifyDeletionHttp(db: Db, config: Config) {
       await sql`SELECT id FROM session WHERE userId = ${credential.id}`.execute(db);
     assert.equal(sessionsAfterFence.rows.length, 0);
     console.info('DELETION_GUARDED_CREDENTIAL_LOGIN_PASS');
+    // A preparatory fence must also deny stale session reads and profile mutations.
+    const staleHeaders = {
+      origin,
+      cookie: credential.cookie,
+      'x-mudra-csrf': 'bootstrap',
+    };
+    const staleSession = await fetch(base + '/api/auth/get-session', { headers: staleHeaders });
+    assert.equal(staleSession.status, 200);
+    assert.deepEqual(await staleSession.json(), { data: null });
+    const staleProfile = await fetch(base + '/api/v1/me', { headers: staleHeaders });
+    assert.equal(staleProfile.status, 401);
+    const stalePatch = await fetch(base + '/api/v1/me', {
+      method: 'PATCH',
+      headers: {
+        ...staleHeaders,
+        'content-type': 'application/json',
+        'x-mudra-csrf': credential.proof,
+      },
+      body: JSON.stringify({ name: 'Must not be saved' }),
+    });
+    assert.equal(stalePatch.status, 401);
+    const retainedUser = await sql<{ name: string }>`SELECT name FROM \`user\`
+      WHERE id = ${credential.id}`.execute(db);
+    assert.deepEqual(retainedUser.rows, [{ name: 'Deletion HTTP fixture' }]);
+    console.info('DELETION_STALE_SESSION_PROFILE_PASS');
+
+    // The controlled signup route must not issue authority for a fenced mailbox.
+    // Fresh registration after permanent cleanup is a separate acceptance case.
+    const duplicateSignup = await fetch(base + '/api/auth/sign-up/email', {
+      method: 'POST',
+      headers: {
+        origin,
+        'content-type': 'application/json',
+        'x-mudra-csrf': 'bootstrap',
+      },
+      body: JSON.stringify({
+        name: 'Duplicate fenced signup',
+        email: credential.email,
+        password,
+      }),
+    });
+    assert.equal(duplicateSignup.status, 400);
+    assert.equal(duplicateSignup.headers.getSetCookie().length, 0);
+    const sameMailbox = await sql<{ id: string }>`SELECT id FROM \`user\`
+      WHERE email = ${credential.email}`.execute(db);
+    assert.deepEqual(sameMailbox.rows, [{ id: credential.id }]);
+    const sessionsAfterSignup =
+      await sql`SELECT id FROM session WHERE userId = ${credential.id}`.execute(db);
+    assert.equal(sessionsAfterSignup.rows.length, 0);
+    assert.equal(mail.length, 0);
+    console.info('DELETION_FENCED_DUPLICATE_SIGNUP_PASS');
     // Real library-issued proofs from before the fence cannot mutate the account.
     assert.equal(await bridge.issue(credential.id, 'RESET_PASSWORD'), null);
     assert.equal(await bridge.issue(credential.id, 'VERIFY_EMAIL', credential.cookie), null);
