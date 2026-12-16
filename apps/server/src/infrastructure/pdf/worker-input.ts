@@ -50,6 +50,7 @@ export async function withVerifiedPdfInput<T>(
   }
 
   let directory: string | undefined;
+  let outcome: { ok: true; value: T } | { ok: false; error: PdfWorkerInputError };
   try {
     directory = await mkdtemp(join(scratchRoot, 'mudra-pdf-'));
     await chmod(directory, 0o700);
@@ -66,18 +67,26 @@ export async function withVerifiedPdfInput<T>(
     if (signal.aborted) throw new PdfWorkerInputError('INPUT_UNAVAILABLE');
 
     // Callback must await all isolated worker activity before returning.
-    return await inspect(directory, signal);
+    const value = await inspect(directory, signal);
+    if (signal.aborted) throw new PdfWorkerInputError('INPUT_UNAVAILABLE');
+    outcome = { ok: true, value };
   } catch (error) {
-    if (error instanceof PdfWorkerInputError) throw error;
-    throw new PdfWorkerInputError('INPUT_UNAVAILABLE');
-  } finally {
-    source.destroy();
-    if (directory) {
-      try {
-        await rm(directory, { recursive: true, force: true });
-      } catch {
-        throw new PdfWorkerInputError('CLEANUP_FAILED');
-      }
+    outcome = {
+      ok: false,
+      error:
+        error instanceof PdfWorkerInputError
+          ? error
+          : new PdfWorkerInputError('INPUT_UNAVAILABLE'),
+    };
+  }
+  source.destroy();
+  if (directory) {
+    try {
+      await rm(directory, { recursive: true, force: true });
+    } catch {
+      throw new PdfWorkerInputError('CLEANUP_FAILED');
     }
   }
+  if (!outcome.ok) throw outcome.error;
+  return outcome.value;
 }

@@ -82,12 +82,7 @@ describe.skipIf(process.platform === 'win32')('private worker input lifecycle', 
     const source = new Readable({ read() {} });
     const inspect = vi.fn(async () => 'unexpected');
     await expect(
-      withVerifiedPdfInput(
-        source,
-        expected,
-        options(new AbortController().signal, 25),
-        inspect,
-      ),
+      withVerifiedPdfInput(source, expected, options(new AbortController().signal, 25), inspect),
     ).rejects.toMatchObject({ code: 'INPUT_UNAVAILABLE' });
     expect(source.destroyed).toBe(true);
     expect(inspect).not.toHaveBeenCalled();
@@ -99,12 +94,7 @@ describe.skipIf(process.platform === 'win32')('private worker input lifecycle', 
     controller.abort();
     const inspect = vi.fn(async () => 'unexpected');
     await expect(
-      withVerifiedPdfInput(
-        Readable.from([bytes]),
-        expected,
-        options(controller.signal),
-        inspect,
-      ),
+      withVerifiedPdfInput(Readable.from([bytes]), expected, options(controller.signal), inspect),
     ).rejects.toMatchObject({ code: 'INPUT_UNAVAILABLE' });
     await expect(
       withVerifiedPdfInput(
@@ -115,6 +105,17 @@ describe.skipIf(process.platform === 'win32')('private worker input lifecycle', 
       ),
     ).rejects.toMatchObject({ code: 'INPUT_UNAVAILABLE' });
     expect(inspect).not.toHaveBeenCalled();
+    expect(await readdir(scratchRoot)).toEqual([]);
+  });
+
+  test('does not return success if inspection is cancelled during the callback', async () => {
+    const controller = new AbortController();
+    await expect(
+      withVerifiedPdfInput(Readable.from([bytes]), expected, options(controller.signal), async () => {
+        controller.abort();
+        return 'unexpected';
+      }),
+    ).rejects.toMatchObject({ code: 'INPUT_UNAVAILABLE' });
     expect(await readdir(scratchRoot)).toEqual([]);
   });
 
