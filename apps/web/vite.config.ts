@@ -5,25 +5,7 @@ import { resolveApiProxyTarget } from './src/shared/config/apiProxy';
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', 'MUDRA_');
   return {
-    plugins: [
-      react(),
-      {
-        name: 'mudra-local-review',
-        apply: 'serve',
-        configureServer(server) {
-          server.middlewares.use((request, response, next) => {
-            const url = request.url ?? '';
-            if (url === '/preview' || url.startsWith('/preview?')) {
-              response.statusCode = 302;
-              response.setHeader('Location', '/preview/' + url.slice('/preview'.length));
-              response.end();
-              return;
-            }
-            next();
-          });
-        },
-      },
-    ],
+    plugins: [react()],
     build: {
       // Do not mix the private acceptance, public preview and ordinary foundation artifacts.
       outDir:

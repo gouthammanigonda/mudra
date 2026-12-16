@@ -9,9 +9,6 @@
   },
   "include": [
     "src",
-    "preview",
-    "playwright.preview.config.ts",
-    "tests/preview-browser",
     "vite.config.ts",
     "vitest.config.ts",
     "playwright.config.ts",

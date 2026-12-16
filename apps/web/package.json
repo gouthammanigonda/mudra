@@ -10,7 +10,7 @@
     "tokens:build": "pnpm --filter @mudra/design-tokens build && pnpm --filter @mudra/pdf-geometry build",
     "fonts:licenses": "node scripts/font-licenses.mjs",
     "storybook": "pnpm fonts:licenses && pnpm tokens:build && storybook dev -p 6006 --host 127.0.0.1",
-    "build:storybook": "pnpm fonts:licenses && pnpm tokens:build && storybook build",
+    "build:storybook": "pnpm fonts:licenses && pnpm tokens:build && MUDRA_SCREEN_TEST_FIXTURES=1 storybook build",
     "test:browser": "playwright test"
   },
   "dependencies": {
