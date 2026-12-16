@@ -44,6 +44,33 @@ async function openReference(page: Page, screen = '006', title = 'Dashboard') {
   await page.addStyleTag({ content: '#review{display:none!important}' });
   await page.evaluate(() => document.fonts.ready);
 }
+// Record absolute layout anchors for the real React shell and the canonical review.
+async function workspacePlacement(reference: Page, page: Page) {
+  const selectors = [
+    ['header', '.app-head', '.mudra-workspace-header'],
+    ['brand', '.app-head .brand', '.mudra-workspace-header .mudra-wordmark'],
+    ['account name', '.app-head .right .quiet', '.mudra-account-name'],
+    ['sidebar', '.app-nav', '.mudra-workspace-sidebar'],
+    ['navigation', '.app-nav nav', '.mudra-workspace-sidebar nav'],
+    ['main', '.page', '.mudra-workspace-main'],
+    ['page heading', '.page-head', '.mudra-workspace-main header'],
+    ['page title', '.page-title', '.mudra-workspace-main h1'],
+    ['summary', '.summary-grid', '.mudra-dashboard-metrics'],
+    ['action tile', '.summary-tile.action', '.mudra-dashboard-metric--action'],
+    ['summary small tiles', '.summary-tile:not(.action)', '.mudra-dashboard-small-metrics .mudra-dashboard-metric'],
+    ['first panel', '.page .panel', '.mudra-workspace-main :is(.mudra-dashboard-recent,.mudra-documents-panel,.mudra-detail-panel)'],
+  ] as const;
+  async function box(target: Page, selector: string) {
+    const locator = target.locator(selector).first();
+    return (await locator.count()) === 0 ? null : locator.boundingBox();
+  }
+  return Promise.all(selectors.map(async ([label, refSelector, implSelector]) => ({
+    label,
+    reference: await box(reference, refSelector),
+    implementation: await box(page, implSelector),
+  })));
+}
+
 const comparisons = [
   ['header padding', '.app-head', '.mudra-workspace-header', 'paddingLeft'],
   ['page gutter', '.page', '.mudra-workspace-main', 'paddingLeft'],
@@ -203,9 +230,11 @@ for (const viewport of [
         { a: expected.toString('base64'), b: actual.toString('base64') },
       );
       await writeFile(testInfo.outputPath('difference.png'), Buffer.from(diff.png, 'base64'));
+      const positions = await workspacePlacement(reference, page);
       const report = {
         viewport,
         measurements,
+        positions,
         pixelComparison: {
           width: diff.width,
           height: diff.height,
@@ -287,6 +316,7 @@ for (const item of [
               viewport,
               screen: item.id,
               measurements,
+              positions: await workspacePlacement(reference, page),
               limitations:
                 'Synthetic fixture content differs. Approved restricted recipient metadata and mobile filter usability take precedence. UI-008 retains the single-column tablet layout until real PDF preview reflow is verified. Full screenshot pairs retained.',
             },

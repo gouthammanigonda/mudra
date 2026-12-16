@@ -43,41 +43,53 @@ test('UI-006 distinguishes empty, loading and failed reads', async ({ page }) =>
   await expect(page.getByRole('status')).toHaveText('Preview action: Retry');
 });
 
-
 for (const width of [1440, 1024, 768, 390, 320]) {
-  test('workspace navigation remains reachable while scrolling at ' + width + 'px', async ({ page }) => {
-    await page.setViewportSize({ width, height: 480 });
-    await page.goto(route + 'populated');
-    const header = page.locator('.mudra-workspace-header');
-    const sidebar = page.locator('.mudra-workspace-sidebar');
-    const main = page.locator('.mudra-workspace-main');
-    await expect(header).toBeVisible();
-    await expect(main.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible();
-    const before = (await main.boundingBox())!;
-    const initialHeader = (await header.boundingBox())!;
-    await page.mouse.move(width - 20, 400);
-    await page.mouse.wheel(0, 350);
-    await expect.poll(async () => (await main.boundingBox())!.y).toBeLessThan(before.y - 20);
-    await expect.poll(async () => Math.abs((await header.boundingBox())!.y)).toBeLessThanOrEqual(1);
-    expect((await header.boundingBox())!.height).toBeCloseTo(initialHeader.height, 0);
-    if (width >= 768) {
-      await expect(sidebar).toBeVisible();
-      await expect.poll(async () => Math.abs((await sidebar.boundingBox())!.y - (await header.boundingBox())!.height)).toBeLessThanOrEqual(1);
-      const bottom = await sidebar.evaluate((element) => element.getBoundingClientRect().bottom);
-      expect(bottom).toBeLessThanOrEqual(481);
-      const toggle = sidebar.getByRole('button', { name: /sidebar/ });
-      await toggle.click();
-      await expect.poll(async () => Math.abs((await sidebar.boundingBox())!.y - (await header.boundingBox())!.height)).toBeLessThanOrEqual(1);
-      await expect(sidebar.getByRole('link', { name: 'Documents' })).toBeVisible();
-    } else {
-      await expect(sidebar).toHaveCount(0);
-      await header.getByRole('button', { name: 'Open navigation' }).click();
-      const drawer = page.getByRole('dialog', { name: 'Workspace navigation' });
-      await expect(drawer.getByRole('link', { name: 'Documents' })).toBeVisible();
-      await page.keyboard.press('Escape');
-      await expect(drawer).not.toBeVisible();
-    }
-    await header.getByRole('button', { name: /^Account menu/ }).click();
-    await expect(page.getByRole('button', { name: 'Profile', exact: true })).toBeVisible();
-  });
+  test(
+    'workspace navigation remains reachable while scrolling at ' + width + 'px',
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 480 });
+      await page.goto(route + 'populated');
+      const header = page.locator('.mudra-workspace-header');
+      const sidebar = page.locator('.mudra-workspace-sidebar');
+      const main = page.locator('.mudra-workspace-main');
+      await expect(header).toBeVisible();
+      await expect(main.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible();
+      const before = (await main.boundingBox())!;
+      const initialHeader = (await header.boundingBox())!;
+      await page.mouse.move(width - 20, 400);
+      await page.mouse.wheel(0, 350);
+      await expect.poll(async () => (await main.boundingBox())!.y).toBeLessThan(before.y - 20);
+      await expect
+        .poll(async () => Math.abs((await header.boundingBox())!.y))
+        .toBeLessThanOrEqual(1);
+      expect((await header.boundingBox())!.height).toBeCloseTo(initialHeader.height, 0);
+      if (width >= 768) {
+        await expect(sidebar).toBeVisible();
+        await expect
+          .poll(async () =>
+            Math.abs((await sidebar.boundingBox())!.y - (await header.boundingBox())!.height),
+          )
+          .toBeLessThanOrEqual(1);
+        const bottom = await sidebar.evaluate((element) => element.getBoundingClientRect().bottom);
+        expect(bottom).toBeLessThanOrEqual(481);
+        const toggle = sidebar.getByRole('button', { name: /sidebar/ });
+        await toggle.click();
+        await expect
+          .poll(async () =>
+            Math.abs((await sidebar.boundingBox())!.y - (await header.boundingBox())!.height),
+          )
+          .toBeLessThanOrEqual(1);
+        await expect(sidebar.getByRole('link', { name: 'Documents' })).toBeVisible();
+      } else {
+        await expect(sidebar).toHaveCount(0);
+        await header.getByRole('button', { name: 'Open navigation' }).click();
+        const drawer = page.getByRole('dialog', { name: 'Workspace navigation' });
+        await expect(drawer.getByRole('link', { name: 'Documents' })).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(drawer).not.toBeVisible();
+      }
+      await header.getByRole('button', { name: /^Account menu/ }).click();
+      await expect(page.getByRole('button', { name: 'Profile', exact: true })).toBeVisible();
+    },
+  );
 }

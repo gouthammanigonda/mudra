@@ -91,12 +91,18 @@ const placementSelectors = [
   ['footer', '.auth-bottom', '.mudra-auth-bottom'],
 ] as const;
 
+async function optionalBox(page: Page, selector: string) {
+  const locator = page.locator(selector).first();
+  // Some screen-specific controls do not exist in other auth screens.
+  return (await locator.count()) === 0 ? null : locator.boundingBox();
+}
+
 async function placement(reference: Page, page: Page) {
   return Promise.all(
     placementSelectors.map(async ([label, refSelector, implSelector]) => ({
       label,
-      reference: await reference.locator(refSelector).first().boundingBox(),
-      implementation: await page.locator(implSelector).first().boundingBox(),
+      reference: await optionalBox(reference, refSelector),
+      implementation: await optionalBox(page, implSelector),
     })),
   );
 }
@@ -249,6 +255,12 @@ for (const viewport of [
       );
       await writeFile(testInfo.outputPath('difference.png'), Buffer.from(diff.png, 'base64'));
       const positions = await placement(reference, page);
+      for (const item of positions) {
+        if (['shell', 'main', 'form', 'heading', 'description', 'google', 'divider', 'email input', 'password input', 'forgot link', 'submit', 'footer'].includes(item.label)) {
+          expect(item.reference, item.label + ' reference present').not.toBeNull();
+          expect(item.implementation, item.label + ' implementation present').not.toBeNull();
+        }
+      }
       const report = {
         viewport,
         measurements,
@@ -371,11 +383,19 @@ for (const item of [
         // Different approved recovery states can change vertical form height. Report all
         // absolute rectangles; assert shared horizontal structure and panel visibility.
         for (const position of positions) {
-          if (!['brand panel', 'main', 'form', 'heading', 'description'].includes(position.label)) continue;
-          expect.soft(Boolean(position.implementation), position.label + ' visibility').toBe(Boolean(position.reference));
+          if (!['brand panel', 'main', 'form', 'heading', 'description'].includes(position.label))
+            continue;
+          expect
+            .soft(Boolean(position.implementation), position.label + ' visibility')
+            .toBe(Boolean(position.reference));
           if (!position.reference || !position.implementation) continue;
           for (const axis of ['x', 'width'] as const)
-            expect.soft(Math.abs(position.implementation[axis] - position.reference[axis]), position.label + ' ' + axis).toBeLessThanOrEqual(2);
+            expect
+              .soft(
+                Math.abs(position.implementation[axis] - position.reference[axis]),
+                position.label + ' ' + axis,
+              )
+              .toBeLessThanOrEqual(2);
         }
       } finally {
         await reference.close();

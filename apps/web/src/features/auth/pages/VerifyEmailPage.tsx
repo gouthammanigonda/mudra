@@ -98,7 +98,7 @@ export function VerifyEmailPage({
           <Link
             href={session.kind === 'verified' ? '/dashboard' : '/sign-in'}
             label={session.kind === 'verified' ? 'Continue to dashboard' : 'Continue to sign in'}
-            background="surface"
+            background="canvas"
           />
         ) : (
           <>

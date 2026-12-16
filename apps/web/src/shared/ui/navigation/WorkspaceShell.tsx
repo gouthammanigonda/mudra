@@ -66,7 +66,10 @@ export function WorkspaceShell({
     const element = header.current;
     if (!root || !element) return;
     const measure = () => {
-      root.style.setProperty('--workspace-header-height', element.getBoundingClientRect().height + 'px');
+      root.style.setProperty(
+        '--workspace-header-height',
+        element.getBoundingClientRect().height + 'px',
+      );
     };
     measure();
     if (typeof ResizeObserver === 'undefined') return;
