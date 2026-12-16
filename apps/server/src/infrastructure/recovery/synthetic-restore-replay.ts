@@ -42,9 +42,7 @@ export async function rehearseSyntheticRestore(
     if (fences.some((fence) => fence.preparedAt > cutover)) {
       throw new Error('Invalid fixture fence');
     }
-    const { boundary } = z
-      .object({ boundary: z.string().min(1).max(128) })
-      .parse(input.coverage);
+    const { boundary } = z.object({ boundary: z.string().min(1).max(128) }).parse(input.coverage);
 
     async function checkBoundary() {
       if ((await ports.readWriterBoundary()) !== boundary) {
