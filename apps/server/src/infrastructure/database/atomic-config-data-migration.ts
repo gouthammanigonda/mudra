@@ -1,11 +1,13 @@
 import { sql, type Transaction } from 'kysely';
 import type { Config } from '../../app/config.js';
 import {
+  limitsSchema,
   limitsSchemaVersion,
   sameLimits,
   seedLimits,
 } from '../../domains/runtime-config/limits.js';
 import {
+  policyV2Schema,
   samePolicyV2,
   upgradeQuotaPolicyV1,
 } from '../../domains/runtime-config/retention-policy.js';
@@ -111,9 +113,8 @@ async function seedV1(tx: Tx) {
     FROM runtime_product_config WHERE id = 1`.execute(tx);
 }
 
-// Immediate completion readback only, under write quiescence. Later operator
-// changes need the full combined provider's compatible baseline verification.
-async function verifyCompleted(tx: Tx, step: AtomicConfigStep) {
+// Newly applied data steps must match the exact migration outcome.
+async function verifyImmediateCompletion(tx: Tx, step: AtomicConfigStep) {
   const history = await sql<Parameters<typeof decodeVersionedHistory>[0]>`SELECT
     CAST(revision AS CHAR) AS revision, schema_version, actor_user_id,
     CONCAT(LEFT(DATE_FORMAT(changed_at, '%Y-%m-%dT%H:%i:%s.%f'), 23), 'Z') AS changed_at,
@@ -146,16 +147,74 @@ async function verifyCompleted(tx: Tx, step: AtomicConfigStep) {
     ) {
       throw new Error('Retention completion requires reconciliation');
     }
-    const invalid = await sql<{ invalid: number }>`SELECT COUNT(*) AS invalid
-      FROM document WHERE
-      (status IN ('DRAFT','COMPLETED','CANCELLED','EXPIRED','FINALIZATION_FAILED')
-       OR (status = 'FINALIZING' AND first_failed_at IS NOT NULL))
-      AND (retention_config_revision IS NULL OR retention_days IS NULL OR purge_at IS NULL)`.execute(
-      tx,
-    );
-    if (Number(invalid.rows[0]?.invalid) !== 0)
-      throw new Error('Retention pins require reconciliation');
+    await verifyRetentionPins(tx, active.revision);
   }
+}
+
+async function verifyRetentionPins(tx: Tx, revision: string) {
+  const invalid = await sql<{ invalid: number }>`SELECT COUNT(*) AS invalid
+    FROM document WHERE
+    (
+      (status IN ('DRAFT','COMPLETED','CANCELLED','EXPIRED','FINALIZATION_FAILED')
+        OR (status = 'FINALIZING' AND first_failed_at IS NOT NULL))
+      AND (
+        retention_config_revision IS NULL OR retention_days IS NULL OR purge_at IS NULL
+        OR retention_config_revision > CAST(${revision} AS UNSIGNED)
+        OR retention_days = 0
+        OR NOT (purge_at <=> DATE_ADD(
+          CASE WHEN status = 'DRAFT' THEN last_meaningful_at
+            WHEN status IN ('FINALIZATION_FAILED','FINALIZING') THEN first_failed_at
+            ELSE terminal_at END, INTERVAL retention_days DAY))
+      )
+    ) OR (
+      (status IN ('AWAITING','PARTIAL') OR (status = 'FINALIZING' AND first_failed_at IS NULL))
+      AND (retention_config_revision IS NOT NULL OR retention_days IS NOT NULL OR purge_at IS NOT NULL)
+    )`.execute(tx);
+  if (Number(invalid.rows[0]?.invalid) !== 0)
+    throw new Error('Retention pins require reconciliation');
+}
+
+function sameSnapshot(version: number, left: unknown, right: unknown) {
+  return version === 1
+    ? sameLimits(limitsSchema.parse(left), limitsSchema.parse(right))
+    : samePolicyV2(policyV2Schema.parse(left), policyV2Schema.parse(right));
+}
+
+// Recorded migrations are read-only checks of the retained audit chain, not the old defaults.
+// A pruned transition is valid only when the entire retained window follows that transition.
+async function verifyCompatibleState(tx: Tx, step: AtomicConfigStep) {
+  const active = step === 'seed-v1' ? await readActive(tx, 'update') : await readActiveV2(tx, 'update');
+  const { rows } = await sql<Parameters<typeof decodeVersionedHistory>[0]>`SELECT
+    CAST(revision AS CHAR) AS revision, schema_version, actor_user_id,
+    CONCAT(LEFT(DATE_FORMAT(changed_at, '%Y-%m-%dT%H:%i:%s.%f'), 23), 'Z') AS changed_at,
+    previous_limits_json IS NULL AS previous_is_null,
+    CASE WHEN JSON_STORAGE_SIZE(previous_limits_json) <= 1024 THEN previous_limits_json END AS previous_limits,
+    CASE WHEN JSON_STORAGE_SIZE(new_limits_json) <= 1024 THEN new_limits_json END AS new_limits
+    FROM runtime_product_config_history ORDER BY revision DESC LIMIT 1001 FOR UPDATE`.execute(tx);
+  let expected = BigInt(active.revision);
+  if (rows.length !== Number(expected < 1000n ? expected : 1000n))
+    throw new Error('Invalid configuration history length');
+
+  let version = step === 'seed-v1' ? 1 : 2;
+  let next: unknown = active.limits;
+  for (const row of rows) {
+    const entry = decodeVersionedHistory(row);
+    if (
+      BigInt(entry.revision) !== expected ||
+      entry.schemaVersion !== version ||
+      !sameSnapshot(version, entry.newLimits, next)
+    ) {
+      throw new Error('Invalid configuration history chain');
+    }
+    expected -= 1n;
+    if (entry.previousSchemaVersion !== null) {
+      version = entry.previousSchemaVersion;
+      next = entry.previousLimits;
+    }
+  }
+  if (expected === 0n && version !== 1)
+    throw new Error('Missing configuration migration history');
+  if (step === 'retention-v2') await verifyRetentionPins(tx, active.revision);
 }
 
 // Caller must have stopped incompatible writers and excluded old migrators.
@@ -180,7 +239,7 @@ export async function runAtomicConfigDataMigration(config: Config, step: AtomicC
         const value = await connection.transaction().execute(async (tx) => {
           const actual = await ledger(tx);
           if (sameLedger(actual, after)) {
-            await verifyCompleted(tx, step);
+            await verifyCompatibleState(tx, step);
             return 'already-complete' as const;
           }
           if (!sameLedger(actual, before))
@@ -191,7 +250,7 @@ export async function runAtomicConfigDataMigration(config: Config, step: AtomicC
             await backfillLegacyRetentionPins(tx);
             await upgradeRetentionConfigData(tx);
           }
-          await verifyCompleted(tx, step);
+          await verifyImmediateCompletion(tx, step);
           await sql`INSERT INTO kysely_migration (name, timestamp)
             VALUES (${key}, ${new Date().toISOString()})`.execute(tx);
           return 'applied' as const;

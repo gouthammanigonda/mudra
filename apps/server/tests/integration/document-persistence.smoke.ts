@@ -588,6 +588,33 @@ try {
     revision: '18446744073709551615',
     limits: pinned,
   });
+  // The injected policy admits a synthetic change only; production defaults stay approved.
+  const updatedPolicy = await readActiveV2(db, 'advisory');
+  const updatedHistory = await readHistoryV2(db);
+  assert.equal(updatedPolicy.revision, '3');
+  assert.equal(updatedPolicy.limits.inactiveDraftRetentionDays, 15);
+  assert.equal(await runAtomicConfigDataMigration(config, 'retention-v2'), 'already-complete');
+  assert.deepEqual(await readActiveV2(db, 'advisory'), updatedPolicy);
+  assert.deepEqual(await readHistoryV2(db), updatedHistory);
+  assert.deepEqual(await readPins(), beforePins);
+  assert.deepEqual(await readLedgerNames(), [...priorLedger, retentionDataKey]);
+
+  // Valid JSON can still disagree with the audit chain; reject without rewriting it.
+  await sql`UPDATE runtime_product_config SET limits_json =
+    JSON_SET(limits_json, '$.inactiveDraftRetentionDays', 20) WHERE id = 1`.execute(db);
+  try {
+    await assert.rejects(
+      runAtomicConfigDataMigration(config, 'retention-v2'),
+      /Invalid configuration history chain/,
+    );
+    assert.equal((await readActiveV2(db, 'advisory')).limits.inactiveDraftRetentionDays, 20);
+    assert.deepEqual(await readHistoryV2(db), updatedHistory);
+  } finally {
+    await sql`UPDATE runtime_product_config SET limits_json =
+      JSON_SET(limits_json, '$.inactiveDraftRetentionDays', 15) WHERE id = 1`.execute(db);
+  }
+  assert.equal(await runAtomicConfigDataMigration(config, 'retention-v2'), 'already-complete');
+  console.info('MIG_SAFE_UPDATED_POLICY_NOOP_PASS');
   console.info('RETENTION_CONFIG_V2_REHEARSAL_PASS');
 
   // SQL-level reference safety only; this is not the account-deletion service.
