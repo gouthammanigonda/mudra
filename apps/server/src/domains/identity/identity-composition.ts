@@ -21,6 +21,12 @@ import { createGoogleHttpBoundary } from './google-http-boundary.js';
 import { createGoogleLink } from './google-link.js';
 import type { GoogleCredentials } from './google-provider.js';
 import { withPinnedIdentityConnection } from './pinned-identity-connection.js';
+import { createDeletionAdmission } from './deletion-admission.js';
+import { createDeletionChallengeStore } from './deletion-challenge-store.js';
+import { createDeletionDelivery } from './deletion-delivery.js';
+import { createDeletionHttpBoundary } from './deletion-http-boundary.js';
+import type { createDeletionRecovery } from './deletion-recovery.js';
+import { createDeletionService } from './deletion-service.js';
 
 interface Config {
   database: Pool;
@@ -34,6 +40,8 @@ interface Config {
   reservationMs?: number;
   google?: GoogleCredentials;
   peerMode?: IdentityPeerMode;
+  // Controlled integration only; no startup entrypoint supplies this dependency.
+  deletionRecovery?: Pick<ReturnType<typeof createDeletionRecovery>, 'settleFence'>;
 }
 
 // Internal composition only. No startup environment loading, paid transport or public
@@ -165,6 +173,20 @@ export function createIdentityComposition(config: Config) {
     profile: createAccountProfile(config.database),
     limiter,
   });
+  const deletion = config.deletionRecovery
+    ? createDeletionHttpBoundary({
+        origin: config.origin,
+        csrf,
+        service: createDeletionService({
+          pool: config.locks,
+          identity: identityConfig,
+          admission: createDeletionAdmission(limiter),
+          challenges: createDeletionChallengeStore(config.gateKey),
+          recovery: config.deletionRecovery,
+          sendCode: createDeletionDelivery(config.transport),
+        }),
+      })
+    : undefined;
   const router = createIdentityRouter(
     config.origin,
     guard(core),
@@ -173,6 +195,7 @@ export function createIdentityComposition(config: Config) {
     google && guard(google),
     guard(profile),
     config.peerMode,
+    deletion && guard(deletion),
   );
   return {
     router,
