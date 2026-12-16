@@ -86,9 +86,8 @@ function fixture() {
 describe('REC-C03 isolated combined replay', () => {
   test('requires both recovery kinds and final readiness', async () => {
     const f = fixture();
-    await expect(rehearseSyntheticRestore(f.input, f.ports)).resolves.toBe(
-      'synthetic-replay-complete',
-    );
+    const result = await rehearseSyntheticRestore(f.input, f.ports);
+    expect(result).toBe('synthetic-replay-complete');
     expect(f.clean).toHaveBeenCalledExactlyOnceWith(intent);
     expect(f.ports.replayDocumentPurge).toHaveBeenCalledExactlyOnceWith(purge);
     expect(f.ports.verifyReadiness).toHaveBeenCalledTimes(1);
@@ -110,9 +109,8 @@ describe('REC-C03 isolated combined replay', () => {
       intentId: '33333333-3333-4333-8333-333333333333',
     };
     f.input.survivingFences.push(surviving);
-    await expect(rehearseSyntheticRestore(f.input, f.ports)).resolves.toBe(
-      'synthetic-replay-complete',
-    );
+    const result = await rehearseSyntheticRestore(f.input, f.ports);
+    expect(result).toBe('synthetic-replay-complete');
     expect(f.durable.get(surviving.intentId)).toEqual(surviving);
     expect(f.clean.mock.calls).toEqual([[intent], [surviving]]);
   });
@@ -149,9 +147,8 @@ describe('REC-C03 isolated combined replay', () => {
     f.ports.replayDocumentPurge.mockRejectedValueOnce(new Error('synthetic interruption'));
     await expect(rehearseSyntheticRestore(f.input, f.ports)).rejects.toThrow('blocked');
     expect(f.ports.verifyReadiness).not.toHaveBeenCalled();
-    await expect(rehearseSyntheticRestore(f.input, f.ports)).resolves.toBe(
-      'synthetic-replay-complete',
-    );
+    const result = await rehearseSyntheticRestore(f.input, f.ports);
+    expect(result).toBe('synthetic-replay-complete');
     expect(f.clean).toHaveBeenCalledTimes(2);
     expect(f.ports.replayDocumentPurge).toHaveBeenCalledTimes(2);
   });
