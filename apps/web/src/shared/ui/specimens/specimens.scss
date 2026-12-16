@@ -26,3 +26,75 @@
 .mudra-specimen-art {
   width: min(100%, 8rem);
 }
+
+.mudra-scope .mudra-shared-states {
+  display: grid;
+  gap: var(--space-16);
+  min-width: 0;
+
+  > header {
+    margin-bottom: var(--space-12);
+
+    h1 {
+      margin: 0 0 var(--space-8);
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+    }
+  }
+
+  > .mudra-card {
+    padding: var(--space-24);
+    box-shadow: var(--shadow);
+  }
+
+  .mudra-empty-art {
+    width: min(100%, 100px);
+  }
+
+  .mudra-shared-states-loading .mudra-loading-state > [aria-busy] > .mudra-skeleton-lines {
+    display: none;
+  }
+
+  .mudra-shared-state-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    padding-block: var(--space-12);
+    border-bottom: 1px solid var(--separator);
+  }
+
+  .mudra-shared-state-file {
+    flex: none;
+    width: 40px;
+    height: 44px;
+    border-radius: var(--small-radius);
+    background: var(--accent-soft);
+  }
+
+  .mudra-shared-state-lines {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: var(--space-12);
+
+    span {
+      width: 65%;
+      height: 14px;
+      border-radius: 5px;
+      background: var(--separator);
+
+      &:last-child {
+        width: 35%;
+      }
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .mudra-scope .mudra-shared-states > .mudra-card {
+    padding: var(--space-16);
+  }
+}
