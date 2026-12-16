@@ -1,6 +1,6 @@
 import { createHmac, createSecretKey, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
-import { maximumRevision } from '../runtime-config/limits.js';
+import { maximumRevision, seedLimits } from '../runtime-config/limits.js';
 import { verifyObjectReceipt, type PrivateObjectReceipt } from './private-object.js';
 
 const uuid = z.uuidv4();
@@ -55,13 +55,15 @@ export function createUploadFingerprinter(secret: Uint8Array) {
     // Reject controls and ill-formed Unicode without normalization or lossy replacement.
     for (const value of [accountId, key, filename]) {
       if (
-        !value.isWellFormed() ||
-        [...value].some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)
+        [...value].some((char) => {
+          const code = char.codePointAt(0)!;
+          return code < 32 || code === 127 || (code >= 0xd800 && code <= 0xdfff);
+        })
       ) {
         throw new Error('Invalid upload fingerprint input');
       }
     }
-    const receipt = verifyObjectReceipt(actualReceipt, 25_000_000);
+    const receipt = verifyObjectReceipt(actualReceipt, seedLimits.maxPdfBytesPerRequest);
     if (receipt.byteLength < 5) throw new Error('Invalid upload receipt');
     const documentId = target.kind === 'additional' ? target.documentId : null;
     const expectedRevision = target.kind === 'additional' ? target.expectedRevision : null;
