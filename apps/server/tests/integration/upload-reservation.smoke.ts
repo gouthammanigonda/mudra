@@ -7,7 +7,10 @@ import { prepareDeletionFence } from '../../src/domains/identity/deletion-fence.
 import { seedLimits } from '../../src/domains/runtime-config/limits.js';
 import { createDatabase, databasePoolOptions } from '../../src/infrastructure/database/database.js';
 import { readReservationSnapshot } from '../../src/infrastructure/database/document-reservation-snapshot.js';
-import { reserveUpload } from '../../src/infrastructure/database/upload-reservation-service.js';
+import {
+  recordUploadReceipt,
+  reserveUpload,
+} from '../../src/infrastructure/database/upload-reservation-service.js';
 
 assert.equal(process.env.CI, 'true');
 const config = loadConfig();
@@ -68,6 +71,32 @@ try {
   );
   console.info('UPLOAD_FIRST_RESERVATION_PASS');
 
+  const receipt = { byteLength: 32, sha256: 'a'.repeat(64) };
+  const signal = new AbortController().signal;
+  await assert.rejects(
+    recordUploadReceipt(pool, other, { kind: 'first' }, first, receipt, signal),
+  );
+  await assert.rejects(
+    recordUploadReceipt(pool, session, { kind: 'first' }, first,
+      { ...receipt, byteLength: 129 }, signal),
+  );
+  await recordUploadReceipt(pool, session, { kind: 'first' }, first, receipt, signal);
+  const stored = await sql<{ state: string; bytes: string; digest: string }>`SELECT state,
+    CAST(byte_size AS CHAR) AS bytes, LOWER(HEX(sha256)) AS digest
+    FROM storage_object WHERE id = ${first.identity.id}`.execute(db);
+  assert.deepEqual(stored.rows, [{ state: 'STAGED', bytes: '32', digest: receipt.sha256 }]);
+  await assert.rejects(
+    recordUploadReceipt(pool, session, { kind: 'first' }, first, receipt, signal),
+  );
+  await assert.rejects(
+    recordUploadReceipt(pool, session, { kind: 'first' }, first,
+      { ...receipt, sha256: 'b'.repeat(64) }, signal),
+  );
+  const unchanged = await sql<{ digest: string }>`SELECT LOWER(HEX(sha256)) AS digest
+    FROM storage_object WHERE id = ${first.identity.id}`.execute(db);
+  assert.equal(unchanged.rows[0]?.digest, receipt.sha256);
+  console.info('UPLOAD_DURABLE_RECEIPT_PASS');
+
   const draft = randomUUID();
   await sql`INSERT INTO document
     (id,owner_id,status,revision,resume_step,purge_generation,finalization_generation,
@@ -109,6 +138,7 @@ try {
 
   await sql`UPDATE upload_reservation SET expires_at = UTC_TIMESTAMP(3)
     WHERE id = ${admitted.reservationId}`.execute(db);
+  await assert.rejects(recordUploadReceipt(pool, session, target, admitted, receipt, signal));
   const replacement = await reserveUpload(pool, session, target, bytes, lease);
   assert.equal(replacement.kind, 'reserved');
   assert.equal(
@@ -126,6 +156,8 @@ try {
   assert.deepEqual(await reserveUpload(pool, session, { kind: 'first' }, 128, lease), {
     kind: 'denied',
   });
+  if (replacement.kind !== 'reserved') throw new Error('Missing replacement');
+  await assert.rejects(recordUploadReceipt(pool, session, target, replacement, receipt, signal));
   console.info('UPLOAD_RESERVATION_DELETION_FENCE_PASS');
 } finally {
   await pool.promise().end();
