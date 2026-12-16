@@ -1,0 +1,38 @@
+name: Temporary Vite security lockfile verification
+on:
+  pull_request:
+    branches: [develop]
+permissions:
+  contents: read
+jobs:
+  generate:
+    if: github.head_ref == 'test/vite-646-lockfile'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@10.11.0
+      - name: Generate exact patched dependency lock
+        run: |
+          pnpm --filter @mudra/web add -D -E vite@6.4.6 --lockfile-only --strict-peer-dependencies --ignore-scripts
+          git diff --stat
+          git diff -- apps/web/package.json pnpm-lock.yaml
+          python3 - <<'PY'
+          import base64, json, pathlib, subprocess
+          for path in ['apps/web/package.json', 'pnpm-lock.yaml']:
+              encoded = base64.b64encode(pathlib.Path(path).read_bytes()).decode()
+              blob = subprocess.check_output(['git','hash-object',path],text=True).strip()
+              print('MUDRA_VITE_META '+json.dumps({'path':path,'blob':blob,'chunks':(len(encoded)+2999)//3000}))
+              for i in range(0,len(encoded),3000):
+                  print('MUDRA_VITE_CHUNK '+json.dumps({'path':path,'index':i//3000,'data':encoded[i:i+3000]}))
+          PY
+      - name: Verify generated frozen lock and audit
+        run: |
+          pnpm install --frozen-lockfile --strict-peer-dependencies --ignore-scripts
+          pnpm audit --audit-level high
