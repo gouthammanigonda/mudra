@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LocalPdfCanvas } from '../../../shared/pdf/LocalPdfCanvas';
 import { useLocalPdfImport } from '../model/useLocalPdfImport';
 import type { RuntimeLimitsSnapshot } from '../../../api/configuration';
@@ -67,6 +67,10 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
   const [finished, setFinished] = useState(false);
   const [notice, setNotice] = useState('');
   const [review, setReview] = useState(false);
+  const reviewRegion = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (review) reviewRegion.current?.focus();
+  }, [review]);
   const [signingLocked, setSigningLocked] = useState(false);
   const [signingValues, setSigningValues] = useState<LocalSigningValues>({});
   const [confirmSend, setConfirmSend] = useState(false);
@@ -531,7 +535,12 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
               </>
             )}
             {step === 3 && review && (
-              <section className="mudra-local-review" aria-label="Review configuration">
+              <section
+                ref={reviewRegion}
+                className="mudra-local-review"
+                aria-label="Review configuration"
+                tabIndex={-1}
+              >
                 <header>
                   <Typography as="h1" role="page-title">
                     Review field placement
@@ -547,111 +556,140 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
                     </Typography>
                     <LocalReviewPreview draft={draft} documentForFile={engine.document} />
                     <section className="mudra-local-review-files" aria-label="Review original files">
-          <Typography as="h3" role="card-title">
-            {draft.files.length} files · {sum.pages} pages
-          </Typography>
-          <ol>
-            {draft.files.map((file) => (
-              <li key={file.id}>
-                {file.name} · {file.pages} pages
-              </li>
-            ))}
-          </ol>
-          <Button label="Edit files" variant="secondary" onClick={() => go(1)} />
-        </section>
+                      <Typography as="h3" role="card-title">
+                        {draft.files.length} files · {sum.pages} pages
+                      </Typography>
+                      <ol>
+                        {draft.files.map((file) => (
+                          <li key={file.id}>
+                            {file.name} · {file.pages} pages
+                          </li>
+                        ))}
+                      </ol>
+                      <Button label="Edit files" variant="secondary" onClick={() => go(1)} />
+                    </section>
                   </section>
                   <section className="mudra-local-panel" aria-label="Review checks">
                     <Typography as="h2" role="section-title">
-                      {validateReview() ? 'Ready to continue' : 'Review required'}
+                      {validateReview() ? (selfOnly ? 'Ready to sign' : 'Ready to send') : 'Review required'}
                     </Typography>
-                    <div className="mudra-local-review-recipients" aria-label="Review recipients and fields">
-          <Typography as="h3" role="card-title">
-            {draft.recipients.length} recipients · {draft.fields.length} fields
-          </Typography>
-          {draft.recipients.map((recipient) => {
-            const fields = draft.fields.filter((field) => field.recipientId === recipient.id);
-            return (
-              <div key={recipient.id}>
-                <strong>
-                  {recipient.name} · {recipient.role === 'signer' ? 'Signer' : 'Viewer'}
-                </strong>
-                <p>
-                  {fields.length} fields · {fields.filter((field) => field.required).length}{' '}
-                  required
-                </p>
-                {recipient.role === 'signer' && (
-                  <p>
-                    {fields.some(
-                      (field) =>
-                        field.required && (field.type === 'Signature' || field.type === 'Initials'),
-                    )
-                      ? 'Required signing mark configured'
-                      : 'Required signature or initials missing'}
-                  </p>
-                )}
-              </div>
-            );
-          })}
-          <div className="mudra-local-tools">
-            <Button label="Edit recipients" variant="secondary" onClick={() => go(2)} />
-            <Button label="Edit fields" variant="secondary" onClick={() => setReview(false)} />
-          </div>
-        </div>
-        {selfOnly && (
-          <>
-            <Notice
-              tone="info"
-              title="Enter signing"
-              message="Continuing locks preparation in this local preview. No self-invitation or real activation occurs."
-            />
-            <TextInput
-              label="Document title"
-              value={draft.title}
-              maxLength={120}
-              onValueChange={(title) => change({ title })}
-            />
-          </>
-        )}
-        {reviewIssues.length > 0 ? (
-          <ul>
-            {reviewIssues.map((issue) => (
-              <li key={issue}>{issue}</li>
-            ))}
-          </ul>
-        ) : (
-          <p>Local configuration checks passed.</p>
-        )}
-        {overlap && (
-          <Notice
-            tone="warning"
-            title="Fields overlap"
-            message="Overlaps are advisory, not blocking."
-          />
-        )}
+                    {validateReview() && (
+                      <Notice
+                        tone="success"
+                        title="Local configuration checks passed."
+                        message="Each signer has at least one required signature or initials field."
+                      />
+                    )}
+                    <section
+                      className="mudra-local-review-recipients"
+                      aria-label="Review recipients and fields"
+                    >
+                      <Typography as="h3" role="card-title">
+                        {draft.recipients.length} recipients · {draft.fields.length} fields
+                      </Typography>
+                      {draft.recipients.map((recipient) => {
+                        const fields = draft.fields.filter((field) => field.recipientId === recipient.id);
+                        return (
+                          <div key={recipient.id}>
+                            <strong>
+                              {recipient.name} · {recipient.role === 'signer' ? 'Signer' : 'Viewer'}
+                            </strong>
+                            {recipient.role === 'viewer' && fields.length === 0 ? (
+                              <p>No assigned fields.</p>
+                            ) : (
+                              <p>
+                                {fields.length} fields ·{' '}
+                                {fields.filter((field) => field.required).length} required
+                              </p>
+                            )}
+                            {recipient.role === 'signer' && (
+                              <p>
+                                {fields.some(
+                                  (field) =>
+                                    field.required &&
+                                    (field.type === 'Signature' || field.type === 'Initials'),
+                                )
+                                  ? 'Required signing mark configured'
+                                  : 'Required signature or initials missing'}
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })}
+                      <div className="mudra-local-tools">
+                        <Button label="Edit recipients" variant="secondary" onClick={() => go(2)} />
+                        <Button
+                          label="Edit fields"
+                          variant="secondary"
+                          onClick={() => setReview(false)}
+                        />
+                      </div>
+                    </section>
+                    <Typography as="h3" role="card-title">
+                      Document checks
+                    </Typography>
+                    {reviewIssues.length > 0 ? (
+                      <ul>
+                        {reviewIssues.map((issue) => (
+                          <li key={issue}>{issue}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <ul>
+                        <li>All fields inside page bounds</li>
+                        <li>All files ready</li>
+                        <li>All required fields assigned</li>
+                      </ul>
+                    )}
+                    {overlap && (
+                      <Notice
+                        tone="warning"
+                        title="Fields overlap"
+                        message="Overlaps are advisory, not blocking."
+                      />
+                    )}
+                    {selfOnly && (
+                      <>
+                        <Notice
+                          tone="info"
+                          title="Enter signing"
+                          message="Continuing locks preparation in this local preview. No self-invitation or real activation occurs."
+                        />
+                        <TextInput
+                          label="Document title"
+                          value={draft.title}
+                          maxLength={120}
+                          onValueChange={(title) => change({ title })}
+                        />
+                      </>
+                    )}
                     <div className="mudra-upload-screen-footer">
-                      <Button label="Back to editor" variant="secondary" onClick={() => setReview(false)} />
-            <Button
-              label={selfOnly ? 'Continue to Sign' : 'Continue to Send'}
-              disabled={
-                !validateReview() ||
-                (selfOnly && (!draft.title.trim() || draft.title.trim().length > 120))
-              }
-              onClick={() => {
-                if (!validateReview()) return;
-                if (selfOnly) {
-                  const recipient = draft.recipients[0];
-                  if (!recipient?.owner || !draft.title.trim() || draft.title.trim().length > 120)
-                    return;
-                  setSigningValues(
-                    initializeSigningValues(draft, recipient.id, localCalendarDate()),
-                  );
-                  setSigningLocked(true);
-                  change({ title: draft.title.trim() });
-                }
-                go(4);
-              }}
-            />
-          </
+                      <Button
+                        label="Back to editor"
+                        variant="secondary"
+                        onClick={() => setReview(false)}
+                      />
+                      <Button
+                        label={selfOnly ? 'Continue to Sign' : 'Continue to Send'}
+                        disabled={
+                          !validateReview() ||
+                          (selfOnly && (!draft.title.trim() || draft.title.trim().length > 120))
+                        }
+                        onClick={() => {
+                          if (!validateReview()) return;
+                          if (selfOnly) {
+                            const recipient = draft.recipients[0];
+                            if (!recipient?.owner || !draft.title.trim() || draft.title.trim().length > 120)
+                              return;
+                            setSigningValues(
+                              initializeSigningValues(draft, recipient.id, localCalendarDate()),
+                            );
+                            setSigningLocked(true);
+                            change({ title: draft.title.trim() });
+                          }
+                          go(4);
+                        }}
+                      />
                     </div>
                   </section>
                 </div>
