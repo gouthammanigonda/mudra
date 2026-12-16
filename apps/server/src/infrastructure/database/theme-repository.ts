@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { parseWireThemeTokens, presetNames, type Preset } from '@mudra/design-tokens';
 import { sql } from 'kysely';
 import type { Pool } from 'mysql2';
@@ -13,12 +14,29 @@ import {
   defaultThemePreference,
   normalizeThemeName,
   planPreferenceChange,
+  planThemeCreation,
+  planThemeDeletion,
+  ThemeRuleError,
   planThemeUpdate,
   readThemeRevision,
   type CustomTheme,
   type Preference,
   type PreferenceChoice,
 } from '../../domains/themes/theme-rules.js';
+
+import {
+  requireThemeReplayFingerprint,
+  ThemeReplayConflict,
+  themeReplayReference,
+  type CreateThemeInput,
+  type DeleteThemeInput,
+  type createThemeFingerprinter,
+} from '../../domains/themes/theme-idempotency.js';
+import {
+  insertIdempotencyRecord,
+  lookupIdempotencyRecord,
+  type IdempotencyDigests,
+} from './idempotency-record.js';
 
 type Db = AccountAuthorityScope['db'];
 type ThemeRow = {
@@ -202,4 +220,78 @@ export function updateTheme(
   });
 }
 
-// No create/delete command wiring until a shared durable replay participant exists.
+// Account and theme rows are locked before the shared replay row. The record
+// stores only a theme ID, never the full response or the raw operation key.
+async function replayTheme(db: Db, digests: IdempotencyDigests) {
+  const record = await lookupIdempotencyRecord(db, digests, true);
+  if (!record) return null;
+  if (record.document_id !== null) return invalidStoredState();
+  if (record.live !== 1) throw new ThemeReplayConflict('Expired operation key');
+  requireThemeReplayFingerprint(record.fingerprint, digests.requestFingerprint);
+  return themeReplayReference.parse(
+    typeof record.result_ref === 'string' ? JSON.parse(record.result_ref) : record.result_ref,
+  );
+}
+
+export function createTheme(
+  pool: Pool,
+  session: SessionIdentity,
+  fingerprinter: ReturnType<typeof createThemeFingerprinter>,
+  operationKey: string,
+  input: CreateThemeInput,
+) {
+  const command = fingerprinter.create(session.userId, operationKey, input);
+  return guarded(pool, session, async ({ db }) => {
+    const snapshot = await readSnapshot(db, session.userId);
+    const replay = await replayTheme(db, command);
+    if (replay) {
+      const theme = snapshot.themes.find((candidate) => candidate.id === replay.themeId);
+      if (!theme) throw new ThemeRuleError('unavailable', 'Theme unavailable');
+      return { theme, preference: snapshot.preference };
+    }
+    const next = planThemeCreation(snapshot.themes, snapshot.preference, {
+      ...command.input,
+      id: randomUUID(),
+    });
+    const { theme } = next;
+    const { normalized } = normalizeThemeName(theme.name);
+    const inserted = await sql`INSERT INTO custom_theme
+      (id,user_id,name,name_normalized,base_preset,schema_version,revision,tokens,created_at,updated_at)
+      VALUES (${theme.id},${session.userId},${theme.name},${normalized},${theme.basePreset},
+        1,${theme.revision},${JSON.stringify(theme.tokens)},UTC_TIMESTAMP(3),UTC_TIMESTAMP(3))`.execute(db);
+    if (inserted.numAffectedRows !== 1n) return invalidStoredState();
+    await writePreference(db, session.userId, snapshot.preference, next.preference);
+    await insertIdempotencyRecord(db, command, null, themeReplayReference.parse({ themeId: theme.id }));
+    return next;
+  });
+}
+
+export function deleteTheme(
+  pool: Pool,
+  session: SessionIdentity,
+  fingerprinter: ReturnType<typeof createThemeFingerprinter>,
+  operationKey: string,
+  id: string,
+  input: DeleteThemeInput,
+) {
+  const command = fingerprinter.remove(session.userId, operationKey, id, input);
+  return guarded(pool, session, async ({ db }) => {
+    const snapshot = await readSnapshot(db, session.userId);
+    const replay = await replayTheme(db, command);
+    if (replay) {
+      if (replay.themeId !== id || snapshot.themes.some((theme) => theme.id === id)) {
+        return invalidStoredState();
+      }
+      return snapshot.preference;
+    }
+    const preference = planThemeDeletion(snapshot.themes, snapshot.preference, id, command.input);
+    await writePreference(db, session.userId, snapshot.preference, preference);
+    const deleted = await sql`DELETE FROM custom_theme WHERE id = ${id}
+      AND user_id = ${session.userId} AND BINARY user_id = BINARY ${session.userId}
+      AND revision = ${command.input.expectedRevision}`.execute(db);
+    if (deleted.numAffectedRows !== 1n) return invalidStoredState();
+    await insertIdempotencyRecord(db, command, null, themeReplayReference.parse({ themeId: id }));
+    return preference;
+  });
+}
+

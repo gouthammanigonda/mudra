@@ -4,11 +4,14 @@ import { getPresetEditableTheme } from '@mudra/design-tokens';
 import { sql } from 'kysely';
 import { createPool } from 'mysql2';
 import { loadConfig } from '../../src/app/config.js';
+import { createThemeFingerprinter } from '../../src/domains/themes/theme-idempotency.js';
 import { prepareDeletionFence } from '../../src/domains/identity/deletion-fence.js';
 import { createDatabase, databasePoolOptions } from '../../src/infrastructure/database/database.js';
 import { themeTableDdl } from '../../src/infrastructure/database/theme-table-ddl.js';
 import {
   changeThemePreference,
+  createTheme,
+  deleteTheme,
   readThemes,
   updateTheme,
 } from '../../src/infrastructure/database/theme-repository.js';
@@ -101,6 +104,31 @@ try {
     }),
     /Theme unavailable/,
   );
+  // Shared 0020 ledger exists before this fixture runs. No second replay table.
+  const fingerprinter = createThemeFingerprinter(Buffer.alloc(32, 9));
+  const key = randomUUID();
+  const input = { name: 'Replay fixture', basePreset: 'Light' as const, schemaVersion: 1 as const,
+    tokens, apply: true, expectedPreferenceRevision: '0' };
+  const creates = await Promise.all([1, 2].map(() => createTheme(pool, other, fingerprinter, key, input)));
+  const created = creates[0];
+  if (!created || created.kind !== 'authorized') assert.fail('Expected created theme');
+  assert.deepEqual(creates[1], created);
+  const createdId = created.value.theme.id;
+  assert.equal(created.value.preference.revision, '1');
+  await assert.rejects(createTheme(pool, other, fingerprinter, key, { ...input, name: 'Different' }), /Conflicting operation key/);
+  const deleteKey = randomUUID();
+  const deletion = { expectedRevision: '1', expectedPreferenceRevision: '1', confirmed: true as const };
+  await assert.rejects(deleteTheme(pool, session, fingerprinter, deleteKey, createdId, deletion), /Theme unavailable/);
+  const removed = await deleteTheme(pool, other, fingerprinter, deleteKey, createdId, deletion);
+  assert.deepEqual(removed, { kind: 'authorized', value: { mode: 'PRESET', presetId: 'Light', revision: '2' } });
+  assert.deepEqual(await deleteTheme(pool, other, fingerprinter, deleteKey, createdId, deletion), removed);
+  await assert.rejects(createTheme(pool, other, fingerprinter, key, input), /Theme unavailable/);
+  const cap = await Promise.allSettled([1, 2, 3, 4].map((n) =>
+    createTheme(pool, other, fingerprinter, randomUUID(), { ...input, name: 'Capacity ' + n, apply: false })));
+  assert.equal(cap.filter((item) => item.status === 'fulfilled').length, 3);
+  assert.equal(cap.filter((item) => item.status === 'rejected').length, 1);
+  assert.equal((await sql`SELECT id FROM idempotency_record WHERE operation = 'theme-create' AND document_id IS NULL`.execute(db)).rows.length, 4);
+  console.log('THEME_DB_SHARED_REPLAY_CAP_FALLBACK_PASS');
   assert.ok(await prepareDeletionFence(pool, session, async () => true));
   assert.deepEqual(await readThemes(pool, session), { kind: 'denied' });
   assert.deepEqual(await changeThemePreference(pool, session, '1', { mode: 'SYSTEM' }), {

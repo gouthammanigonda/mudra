@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import type { Pool } from 'mysql2';
 import {
   changeThemePreference,
+  createTheme,
+  deleteTheme,
   readThemes,
   updateTheme,
 } from '../../infrastructure/database/theme-repository.js';
@@ -9,9 +11,16 @@ import type { createAccountCsrf } from '../identity/account-csrf.js';
 import type { createRateLimiter } from '../identity/rate-limit.js';
 import {
   changeThemePreferenceRequest,
+  createThemeRequest,
+  deleteThemeRequest,
   themeIdParameter,
   updateThemeRequest,
 } from './theme-requests.js';
+import {
+  ThemeReplayConflict,
+  validThemeOperationKey,
+  type createThemeFingerprinter,
+} from './theme-idempotency.js';
 import { ThemeRuleError } from './theme-rules.js';
 
 type Limiter = ReturnType<typeof createRateLimiter>;
@@ -20,6 +29,7 @@ type Policy = Parameters<Limiter['consume']>[0];
 interface Config {
   origin: string;
   pool: Pool;
+  fingerprinter: ReturnType<typeof createThemeFingerprinter>;
   csrf: Pick<ReturnType<typeof createAccountCsrf>, 'resolve' | 'authorize'>;
   limiter: Pick<Limiter, 'consume'>;
   readPolicy: Policy;
@@ -38,6 +48,7 @@ const singletonHeaders = [
   'content-length',
   'transfer-encoding',
   'x-mudra-csrf',
+  'idempotency-key',
 ];
 
 function ambiguousTransport(headers: Headers): boolean {
@@ -99,7 +110,7 @@ async function readJson(request: Request, config: Config) {
 }
 
 // Unmounted candidate. Policy values and trusted ingress composition must be
-// reviewed before activation. No POST/DELETE path until durable replay exists.
+// reviewed before activation. All operations remain unmounted.
 export function createThemeHttpBoundary(config: Config) {
   const origin = new URL(config.origin);
   if (
@@ -134,7 +145,11 @@ export function createThemeHttpBoundary(config: Config) {
       const id = themeIdParameter.safeParse(url.pathname.slice(collection.length + 1));
       const writeTheme =
         request.method === 'PUT' && url.pathname.startsWith(collection + '/') && id.success;
-      if (!read && !writePreference && !writeTheme) return fail(404, 'RESOURCE_UNAVAILABLE');
+      const create = request.method === 'POST' && url.pathname === collection;
+      const remove = request.method === 'DELETE' && url.pathname.startsWith(collection + '/') && id.success;
+      if (!read && !writePreference && !writeTheme && !create && !remove) {
+        return fail(404, 'RESOURCE_UNAVAILABLE');
+      }
       if (
         ambiguousTransport(request.headers) ||
         url.search !== '' ||
@@ -171,15 +186,28 @@ export function createThemeHttpBoundary(config: Config) {
         headers.set('retry-after', String(admission.retryAfterSeconds));
         return fail(429, 'RATE_LIMIT');
       }
-      const respond = (result: { kind: 'denied' } | { kind: 'authorized'; value: unknown }) =>
+      const respond = (result: { kind: 'denied' } | { kind: 'authorized'; value: unknown }, status = 200) =>
         result.kind === 'authorized'
-          ? Response.json({ data: result.value }, { headers })
+          ? Response.json({ data: result.value }, { headers, status })
           : fail(401, 'AUTHENTICATION_REQUIRED');
       if (read) return respond(await readThemes(config.pool, account));
       const body = await readJson(request, config);
       if (body.kind === 'unsupported') return fail(415, 'UNSUPPORTED_MEDIA');
       if (body.kind === 'oversized') return fail(413, 'REQUEST_TOO_LARGE');
       if (body.kind !== 'valid') return fail(400, 'INVALID_REQUEST');
+      if (create || remove) {
+        const key = request.headers.get('idempotency-key');
+        if (!validThemeOperationKey(key)) return fail(400, 'INVALID_REQUEST');
+        if (create) {
+          const parsed = createThemeRequest.safeParse(body.value);
+          if (!parsed.success) return fail(422, 'VALIDATION_FAILED');
+          return respond(await createTheme(config.pool, account, config.fingerprinter, key, parsed.data), 201);
+        }
+        const parsed = deleteThemeRequest.safeParse(body.value);
+        if (!parsed.success) return fail(422, 'VALIDATION_FAILED');
+        if (!id.success) return fail(404, 'RESOURCE_UNAVAILABLE');
+        return respond(await deleteTheme(config.pool, account, config.fingerprinter, key, id.data, parsed.data));
+      }
       if (writePreference) {
         const parsed = changeThemePreferenceRequest.safeParse(body.value);
         if (!parsed.success) return fail(422, 'VALIDATION_FAILED');
@@ -203,6 +231,7 @@ export function createThemeHttpBoundary(config: Config) {
         }),
       );
     } catch (error) {
+      if (error instanceof ThemeReplayConflict) return fail(409, 'IDEMPOTENCY_CONFLICT');
       if (error instanceof ThemeRuleError) {
         if (error.kind === 'unavailable') return fail(404, 'RESOURCE_UNAVAILABLE');
         if (error.kind === 'validation') return fail(422, 'VALIDATION_FAILED');
