@@ -35,7 +35,7 @@ const maxScaled = 999_999_999_999_999_999n;
 function scaledDecimal(value: number): bigint {
   if (!Number.isFinite(value)) throw new Error('Invalid page geometry');
   const parts = Math.abs(value).toString().match(/^(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/);
-  if (!parts) throw new Error('Invalid page geometry');
+  if (!parts?.[1]) throw new Error('Invalid page geometry');
   const fraction = parts[2] ?? '';
   const digits = BigInt(parts[1] + fraction);
   const shift = 6 + Number(parts[3] ?? 0) - fraction.length;
@@ -133,7 +133,7 @@ export async function writeAcceptedUpload(
     inspected.pages.length > 50 ||
     inspected.filename.length === 0 ||
     [...inspected.filename].length > 255 ||
-    /[\u0000-\u001f\u007f]/u.test(inspected.filename) ||
+    [...inspected.filename].some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127) ||
     signal.aborted
   ) {
     throw new Error('Invalid inspected upload');
