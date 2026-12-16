@@ -437,7 +437,9 @@ test('self-only review locks configuration and resumes own values without server
   await review.getByRole('button', { name: 'Continue to Sign' }).click();
   const signing = page.getByRole('region', { name: 'Local signing workspace' });
   await expect(signing).toBeVisible();
+  await expect(signing.getByRole('heading', { name: 'Your fields' })).toBeVisible();
   await expect(signing.getByText('1 of 2 completed')).toBeVisible();
+  await expect(signing.getByText('Configuration locked in this preview. No server activation or submission.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Back to preparation' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Send request', exact: true })).toHaveCount(0);
   await expect(

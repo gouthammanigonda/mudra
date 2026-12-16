@@ -2,7 +2,7 @@ import { getPresetEditableTheme, presetNames } from '@mudra/design-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { ThemeScope } from '../../../shared/theme/ThemeScope';
-import { Button, Notice, Typography } from '../../../shared/ui';
+import { Button, Icon, Notice, StatusIndicator, Typography } from '../../../shared/ui';
 import type { CoreSpecimenProps } from '../../../shared/ui/specimens/CoreSpecimens';
 import {
   RecipientAccess,
@@ -17,7 +17,7 @@ type Scenario =
   | 'received'
   | 'retryable'
   | RecipientDestination;
-type Props = CoreSpecimenProps & { scenario: Scenario; registered: boolean };
+type Props = CoreSpecimenProps & { scenario: Scenario; registered: boolean; invitation?: boolean };
 
 function initialState(scenario: Scenario): RecipientAccessState {
   switch (scenario) {
@@ -86,7 +86,59 @@ function Fixture({ scenario }: { scenario: Scenario }) {
   );
 }
 
-function Preview({ preset, density, scenario, registered }: Props) {
+/** Canonical HTML invitation specimen only. DOC-011 requires direct authorized entry in the app. */
+function InvitationFixture() {
+  const [destination, setDestination] = useState<Scenario | null>(null);
+  if (destination) return <Fixture scenario={destination} />;
+  return (
+    <div className="mudra-recipient-access">
+      <header className="mudra-recipient-head">
+        <div className="mudra-recipient-brand">
+          <span className="mudra-recipient-wordmark">
+            mudra<span>.</span>
+          </span>
+          <span>Secure recipient access</span>
+        </div>
+        <StatusIndicator label="Invitation preview" />
+      </header>
+      <main className="mudra-recipient-main">
+        <section className="mudra-recipient-card mudra-recipient-invitation" aria-label="Invitation preview">
+          <div className="mudra-recipient-stamp mudra-recipient-stamp--submitted" aria-hidden="true">
+            <Icon name="lock" size={24} />
+          </div>
+          <Typography as="p" role="eyebrow">
+            DOCUMENT INVITATION
+          </Typography>
+          <Typography as="h1" role="page-title">
+            You’ve been invited.
+          </Typography>
+          <Typography as="p" role="supporting">
+            Jamie Chen has requested your signature on <strong>Service agreement</strong>.
+          </Typography>
+          <div className="mudra-recipient-invitation-summary">
+            <strong>Alex Morgan</strong>
+            <Typography as="p" role="metadata">
+              Signer · alex@example.invalid
+            </Typography>
+            <Typography as="p" role="metadata">
+              Access link expires after 7 days (policy example).
+            </Typography>
+          </div>
+          <div className="mudra-recipient-invitation-actions">
+            <Button label="Review and sign" onClick={() => setDestination('signing')} />
+            <Button label="Read-only viewer preview" variant="secondary" onClick={() => setDestination('viewer')} />
+            <Button label="Invalid link example" variant="tertiary" onClick={() => setDestination('unavailable')} />
+          </div>
+          <Typography as="p" role="metadata">
+            Synthetic invitation · No actual access token
+          </Typography>
+        </section>
+      </main>
+    </div>
+  );
+}
+
+function Preview({ preset, density, scenario, registered, invitation = false }: Props) {
   return (
     <ThemeScope
       mode={registered ? 'registered' : 'guest'}
@@ -96,7 +148,11 @@ function Preview({ preset, density, scenario, registered }: Props) {
         editable: { ...getPresetEditableTheme(preset), density },
       }}
     >
-      <Fixture key={scenario + String(registered)} scenario={scenario} />
+      {invitation ? (
+        <InvitationFixture />
+      ) : (
+        <Fixture key={scenario + String(registered)} scenario={scenario} />
+      )}
     </ThemeScope>
   );
 }
@@ -135,3 +191,5 @@ export const Signing: Story = { args: { scenario: 'signing' } };
 export const Viewer: Story = { args: { scenario: 'viewer' } };
 export const Submitted: Story = { args: { scenario: 'submitted' } };
 export const Final: Story = { args: { scenario: 'final' } };
+
+export const Invitation: Story = { args: { invitation: true } };

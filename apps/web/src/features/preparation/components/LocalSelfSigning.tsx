@@ -77,6 +77,18 @@ export function LocalSelfSigning({
         .find((mark) => mark !== null) ?? null)
     : null;
 
+  function fitPageWidth() {
+    const stage = root.current?.querySelector<HTMLElement>('.mudra-read-preview-stage');
+    if (!stage) return;
+    const style = getComputedStyle(stage);
+    const available = stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const widest = Math.max(
+      1,
+      ...pages.map((id) => Math.min(640, geometryForPage(draft.files, id)?.width ?? 0)),
+    );
+    setZoom(Math.max(50, Math.min(150, Math.floor((available / widest) * 100))));
+  }
+
   function jump(number: number) {
     setPage(number);
     const stage = root.current?.querySelector<HTMLElement>('.mudra-read-preview-stage');
@@ -134,25 +146,28 @@ export function LocalSelfSigning({
   }
 
   return (
-    <section className="mudra-local-panel" aria-label="Local signing workspace">
-      <Typography as="h1" role="page-title">
-        {draft.title}
-      </Typography>
-      <p>Your role: Signer · {recipient?.name} · Local changes only</p>
-      <Notice
-        title="Configuration locked in this preview"
-        tone="info"
-        message="No invitation, server activation, submission or final PDF has been created."
-      />
+    <section className="mudra-local-sign-workspace" aria-label="Local signing workspace">
+      <header className="mudra-local-sign-heading">
+        <div>
+          <Typography as="h1" role="page-title">
+            {draft.title}
+          </Typography>
+          <p>Your role: Signer · {recipient?.name} · Local changes only</p>
+        </div>
+        <Typography as="p" role="metadata">
+          Configuration locked in this preview. No server activation or submission.
+        </Typography>
+      </header>
       <div className="mudra-local-sign-layout" ref={root}>
         <ReadOnlyPreview
+          compact
           controls={{
             page,
             pageCount: pages.length,
             zoom,
             onPageChange: jump,
             onZoomChange: setZoom,
-            onFit: () => setZoom(100),
+            onFit: fitPageWidth,
           }}
         >
           {pages.map((id, index) => {
@@ -221,7 +236,11 @@ export function LocalSelfSigning({
             );
           })}
         </ReadOnlyPreview>
-        <section className="mudra-local-panel" aria-label="Your fields">
+        <section className="mudra-local-panel mudra-local-sign-inspector" aria-label="Your fields">
+          <div className="mudra-local-sign-recipient">1 · {recipient?.name}</div>
+          <Typography as="h2" role="section-title">
+            Your fields
+          </Typography>
           <SigningNavigator
             fields={entries.map((entry) => ({
               id: entry.field.id,
@@ -235,7 +254,7 @@ export function LocalSelfSigning({
             onReview={() => setReview(true)}
           />
           {active && field && (
-            <section className="mudra-local-panel" aria-label="Selected signing field">
+            <section className="mudra-local-sign-selected" aria-label="Selected signing field">
               <Typography as="h3" role="card-title">
                 {label}
               </Typography>

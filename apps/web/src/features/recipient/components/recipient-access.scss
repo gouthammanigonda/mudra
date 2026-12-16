@@ -102,3 +102,43 @@
 .mudra-scope .mudra-recipient-stamp--submitted {
   color: var(--primary);
 }
+
+
+.mudra-scope {
+  .mudra-recipient-invitation {
+    margin-block: 48px;
+    box-shadow: var(--shadow);
+
+    h1 {
+      font: 400 36px/1.15 var(--display);
+      letter-spacing: -0.025em;
+    }
+  }
+
+  .mudra-recipient-invitation-summary {
+    padding: var(--space-12);
+    border-radius: var(--radius);
+    background: var(--canvas);
+    text-align: start;
+
+    p {
+      margin-top: var(--space-8);
+    }
+  }
+
+  .mudra-recipient-invitation-actions {
+    display: grid;
+    gap: var(--space-12);
+    margin-top: var(--space-8);
+  }
+}
+
+@media (max-width: 767px) {
+  .mudra-scope .mudra-recipient-invitation {
+    margin-block: 24px;
+
+    h1 {
+      font-size: 28px;
+    }
+  }
+}

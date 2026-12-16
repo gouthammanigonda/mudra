@@ -44,3 +44,19 @@ test('recipient retry and safe account actions stay separate from authorization'
   await page.goto(root + 'viewer&args=preset:Dark');
   await expect(page.locator('.mudra-scope')).toHaveAttribute('data-theme', 'Light');
 });
+
+
+test('canonical invitation specimen stays synthetic and denies access without private details', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(root + 'invitation');
+  await expect(page.getByRole('heading', { name: 'You’ve been invited.' })).toBeVisible();
+  await expect(page.getByText('Synthetic invitation · No actual access token')).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('ui-016-implementation.png'), fullPage: true });
+  await page.getByRole('button', { name: 'Review and sign' }).click();
+  await expect(page.getByRole('heading', { name: 'Signing workspace' })).toBeVisible();
+  await page.getByRole('button', { name: 'Simulate access loss' }).click();
+  await expect(page.getByRole('heading', { name: 'This document is unavailable.' })).toBeVisible();
+  await expect(page.getByText('Service agreement', { exact: false })).toHaveCount(0);
+});

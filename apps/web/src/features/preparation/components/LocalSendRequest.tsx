@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { Button, Icon, Notice, StatusIndicator, Textarea, TextInput, Typography } from '../../../shared/ui';
+import {
+  Button,
+  Icon,
+  Notice,
+  StatusIndicator,
+  Textarea,
+  TextInput,
+  Typography,
+} from '../../../shared/ui';
 import { totals, type LocalDraft } from '../model/localDraft';
 
 function RecipientSummary({ draft }: { draft: LocalDraft }) {
@@ -8,7 +16,12 @@ function RecipientSummary({ draft }: { draft: LocalDraft }) {
       {draft.recipients.map((recipient) => (
         <div className="mudra-local-send-recipient" key={recipient.id}>
           <span className="mudra-local-send-avatar" aria-hidden="true">
-            {recipient.name.trim().split(/\s+/).slice(0, 2).map((word) => word[0]?.toUpperCase()).join('')}
+            {recipient.name
+              .trim()
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((word) => word[0]?.toUpperCase())
+              .join('')}
           </span>
           <div>
             <strong>{recipient.name}</strong>
@@ -116,7 +129,8 @@ export function LocalSendRequest({
           </Typography>
           <RecipientSummary draft={draft} />
           <Typography as="p" role="metadata">
-            Signing requests are valid for 14 days after real activation. No expiry has started in this preview.
+            Signing requests are valid for 14 days after real activation. No expiry has started in
+            this preview.
           </Typography>
           <Button label="Edit recipients" variant="secondary" onClick={onEditRecipients} />
         </section>
@@ -135,12 +149,17 @@ export function LocalSendCompletion({ draft, onExit }: { draft: LocalDraft; onEx
   return (
     <div className="mudra-local-completion">
       <header className="mudra-local-completion-header">
-        <span className="mudra-preparation-wordmark">mudra<span>.</span></span>
+        <span className="mudra-preparation-wordmark">
+          mudra<span>.</span>
+        </span>
         <strong>Request preview</strong>
         <Button label="Back to documents" variant="secondary" onClick={onExit} />
       </header>
       <main className="mudra-upload-screen-main">
-        <section className="mudra-local-panel mudra-local-completion-card" aria-label="Local request receipt">
+        <section
+          className="mudra-local-panel mudra-local-completion-card"
+          aria-label="Local request receipt"
+        >
           <div className="mudra-local-completion-stamp" aria-hidden="true">
             <Icon name="check" size={24} />
           </div>
@@ -156,7 +175,9 @@ export function LocalSendCompletion({ draft, onExit }: { draft: LocalDraft; onEx
               {draft.recipients.length} recipients · {draft.files.length} files · {sum.pages} pages
             </Typography>
             <StatusIndicator label="Local preview complete" tone="success" icon="check" />
-            <Typography as="p" role="metadata">Invitations not sent</Typography>
+            <Typography as="p" role="metadata">
+              Invitations not sent
+            </Typography>
           </div>
           <div className="mudra-local-tools mudra-local-completion-actions">
             <Button
@@ -167,8 +188,13 @@ export function LocalSendCompletion({ draft, onExit }: { draft: LocalDraft; onEx
             <Button label="Return to preparation list" variant="secondary" onClick={onExit} />
           </div>
           {showSummary && (
-            <section className="mudra-local-completion-receipt" aria-label="Preview recipient summary">
-              <Typography as="h2" role="section-title">Recipients</Typography>
+            <section
+              className="mudra-local-completion-receipt"
+              aria-label="Preview recipient summary"
+            >
+              <Typography as="h2" role="section-title">
+                Recipients
+              </Typography>
               <RecipientSummary draft={draft} />
             </section>
           )}

@@ -320,7 +320,8 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
   const reviewIssues = [fileIssue, ...recipientErrors, ...fieldErrors].filter(Boolean);
 
   return (
-    <div className="mudra-local-flow" data-editor={step === 3 && !review}>
+    <div className="mudra-local-flow" data-editor={step === 3 && !review}
+      data-signing={step === 4 && signingLocked}>
       <div className="mudra-local-banner">
         Local preview · no server save or activation · Configuration revision{' '}
         {configuration?.revision ?? 'unavailable'}
@@ -712,12 +713,9 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
                 </div>
               </section>
             )}
-            {step === 4 && (
-              selfOnly && signingLocked ? (
-                <section className="mudra-local-panel" aria-label="Sign document">
-                  <Typography as="h1" role="page-title">
-                    Sign document
-                  </Typography>
+            {step === 4 &&
+              (selfOnly && signingLocked ? (
+                <section className="mudra-local-sign-shell" aria-label="Sign document">
                   <LocalSelfSigning
                     draft={draft}
                     maxUploadedMarkBytes={limits?.maxUploadedMarkBytes ?? null}
@@ -751,8 +749,7 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
                     if (!errors.length && !selfOnly) setConfirmSend(true);
                   }}
                 />
-              )
-            )}
+              ))}
           </main>
         </>
       )}

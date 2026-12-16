@@ -30,7 +30,9 @@ test('connected preparation keeps the draft across four steps and completes loca
   await expect(page.getByRole('button', { name: 'Send request', exact: true })).toBeDisabled();
   await page.getByRole('textbox', { name: 'Document title' }).fill('Sample agreement');
   await expect(summary).toContainText('Sample agreement');
-  await page.getByRole('textbox', { name: 'Message (optional)' }).fill('Please review this sample.');
+  await page
+    .getByRole('textbox', { name: 'Message (optional)' })
+    .fill('Please review this sample.');
   await page.screenshot({ path: testInfo.outputPath('ui-014-implementation.png'), fullPage: true });
   await page.getByRole('button', { name: 'Send request', exact: true }).click();
   const confirm = page.getByRole('dialog', { name: 'Confirm local send' });
@@ -40,7 +42,9 @@ test('connected preparation keeps the draft across four steps and completes loca
   await expect(page.getByText('Invitations not sent', { exact: true })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('ui-015-implementation.png'), fullPage: true });
   await page.getByRole('button', { name: 'View preview summary' }).click();
-  await expect(page.getByRole('region', { name: 'Preview recipient summary' })).toContainText('Taylor Example');
+  await expect(page.getByRole('region', { name: 'Preview recipient summary' })).toContainText(
+    'Taylor Example',
+  );
   await page.getByRole('button', { name: 'Back to documents', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Resume draft' })).toBeDisabled();
 });

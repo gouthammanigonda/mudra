@@ -569,7 +569,6 @@
   }
 }
 
-
 .mudra-scope {
   .mudra-local-send-form,
   .mudra-local-send-recipients {
@@ -684,5 +683,118 @@
     .mudra-local-send-recipient {
       flex-wrap: wrap;
     }
+  }
+}
+
+.mudra-scope {
+  .mudra-local-flow[data-signing='true'] > .mudra-upload-screen-main {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+
+  .mudra-local-sign-workspace,
+  .mudra-local-sign-shell {
+    display: grid;
+    min-width: 0;
+  }
+
+  .mudra-local-sign-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-12);
+    padding: var(--space-12) var(--space-24);
+    border-bottom: 1px solid var(--separator);
+    background: var(--surface);
+
+    h1,
+    p {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    > div {
+      min-width: 0;
+    }
+  }
+
+  .mudra-local-sign-layout {
+    gap: 0;
+
+    .mudra-read-preview {
+      gap: 0;
+    }
+
+    .mudra-read-preview-stage {
+      min-height: 360px;
+      max-height: min(720px, 72dvh);
+      padding: var(--space-20);
+      background: var(--secondary-hover);
+      border: 0;
+      border-radius: 0;
+      scrollbar-gutter: stable;
+    }
+
+    .mudra-read-preview-tools {
+      justify-content: center;
+      padding: var(--space-12);
+      background: var(--surface);
+      border-top: 1px solid var(--separator);
+    }
+
+    .mudra-local-sign-inspector {
+      align-content: start;
+      border-radius: 0;
+      box-shadow: none;
+
+      > h2 {
+        margin: 0;
+      }
+    }
+  }
+
+  .mudra-local-sign-recipient {
+    justify-self: start;
+    padding: 5px 10px;
+    background: #eaf0ff;
+    color: #2456a6;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .mudra-local-sign-selected {
+    display: grid;
+    gap: var(--space-12);
+    padding: var(--space-12);
+    min-width: 0;
+    border: 1px solid var(--separator);
+    border-radius: var(--radius);
+    background: var(--canvas);
+  }
+}
+
+@media (min-width: 1024px) {
+  .mudra-scope .mudra-local-sign-layout {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    align-items: stretch;
+
+    .mudra-read-preview-stage {
+      min-height: 540px;
+    }
+
+    .mudra-local-sign-inspector {
+      border-top: 0;
+      border-inline-end: 0;
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .mudra-scope .mudra-local-sign-heading,
+  .mudra-scope .mudra-local-sign-layout .mudra-read-preview-stage {
+    padding: var(--space-12);
   }
 }
