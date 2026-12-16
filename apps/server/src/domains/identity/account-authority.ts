@@ -16,7 +16,7 @@ export async function lockAccountRow(connection: Connection, userId: string): Pr
 }
 
 // Called inside the pinned transaction after taking the per-account recovery lock.
-async function lockUnfencedAccount(
+export async function lockUnfencedAccount(
   connection: Connection,
   userId: string,
   session?: SessionIdentity,
