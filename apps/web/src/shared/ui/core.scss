@@ -68,124 +68,21 @@
     width: 100%;
   }
 
+  // Layout and target-size constraints only; AntD owns button styling.
   .mudra-button {
-    --button-min: var(--control);
-    display: inline-grid;
-    place-items: center;
-    min-height: max(2rem, var(--button-min));
-    min-width: max(2rem, var(--button-min));
+    min-height: max(2rem, var(--control));
+    height: auto;
     max-width: 100%;
-    padding: 0 var(--space-16);
-    border: 1px solid transparent;
-    border-radius: var(--radius);
-    font-weight: var(--type-label-weight);
-    line-height: 1.35;
-    text-align: center;
     white-space: normal;
     overflow-wrap: anywhere;
-    cursor: pointer;
   }
 
   .mudra-button--small {
-    --button-min: calc(var(--control) - 0.5rem);
-    padding-inline: var(--space-12);
+    min-height: max(2rem, calc(var(--control) - 0.5rem));
   }
 
   .mudra-button--large {
-    --button-min: calc(var(--control) + 0.5rem);
-    padding-inline: var(--space-20);
-  }
-
-  .mudra-button-content,
-  .mudra-button-pending {
-    grid-area: 1 / 1;
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    gap: var(--space-8);
-    min-width: 0;
-  }
-
-  .mudra-button[data-pending='true'] .mudra-button-content {
-    visibility: hidden;
-  }
-
-  .mudra-button--primary {
-    background: var(--button-bg);
-    color: var(--button-fg);
-
-    &:not(:disabled):hover {
-      background: var(--primary-hover);
-    }
-
-    &:not(:disabled):active {
-      background: var(--primary-pressed);
-    }
-  }
-
-  .mudra-button--secondary,
-  .mudra-button--icon {
-    background: var(--surface);
-    color: var(--secondary);
-    border-color: var(--control-border);
-
-    &:not(:disabled):hover {
-      background: var(--secondary-hover);
-    }
-
-    &:not(:disabled):active {
-      background: var(--secondary-pressed);
-    }
-  }
-
-  .mudra-button--icon {
-    padding-inline: var(--space-8);
-  }
-
-  .mudra-button--tertiary {
-    background: transparent;
-    color: var(--text);
-    text-decoration: underline;
-
-    &:not(:disabled):hover {
-      background: var(--secondary-hover);
-    }
-
-    &:not(:disabled):active {
-      background: var(--secondary-pressed);
-    }
-  }
-
-  .mudra-button--destructive {
-    background: var(--surface);
-    color: var(--error);
-    border-color: var(--error);
-
-    &:not(:disabled):hover,
-    &:not(:disabled):active {
-      background: var(--error-tint);
-    }
-  }
-
-  .mudra-button:disabled {
-    cursor: default;
-  }
-
-  .mudra-button:disabled:not([data-pending='true']) {
-    background: var(--surface);
-    color: var(--muted);
-    border: 1px dashed var(--control-border);
-    text-decoration: none;
-  }
-
-  .mudra-spinner {
-    width: 0.875rem;
-    height: 0.875rem;
-    flex: none;
-    border: 2px solid currentColor;
-    border-right-color: transparent;
-    border-radius: 50%;
-    animation: mudra-spin 1s linear infinite;
+    min-height: calc(var(--control) + 0.5rem);
   }
 
   .mudra-link {
@@ -210,18 +107,6 @@
   }
 }
 
-@keyframes mudra-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mudra-scope .mudra-spinner {
-    animation: none;
-  }
-}
-
 @media (max-width: 767px) {
   .mudra-scope {
     @each $role in hero, page-title, metric {
@@ -235,7 +120,13 @@
 
 @media (max-width: 767px), (pointer: coarse) {
   .mudra-scope .mudra-button {
-    min-height: max(44px, var(--button-min));
-    min-width: max(44px, var(--button-min));
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mudra-scope .mudra-button .ant-btn-loading-icon svg {
+    animation: none;
   }
 }
