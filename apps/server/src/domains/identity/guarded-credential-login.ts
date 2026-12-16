@@ -30,12 +30,13 @@ export function createGuardedCredentialLogin(pool: Pool, identity: IdentityConfi
         'SELECT email FROM `user` WHERE id = ? AND BINARY id = BINARY ? FOR UPDATE',
         [userId, userId],
       );
-      if (current.length !== 1 || current[0]?.email !== input.email) return rejected(input.password);
+      if (current.length !== 1 || current[0]?.email !== input.email) {
+        return rejected(input.password);
+      }
       const response = await createIdentity(identity, scope).handler(request);
       if (!response.ok) return response;
-      const data = z
-        .object({ user: z.object({ id: z.string() }) })
-        .parse(await response.clone().json());
+      const responseSchema = z.object({ user: z.object({ id: z.string() }) });
+      const data = responseSchema.parse(await response.clone().json());
       if (data.user.id !== userId) throw new Error('Guarded login account mismatch');
       return response;
     });
