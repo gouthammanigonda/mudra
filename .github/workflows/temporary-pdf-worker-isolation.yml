@@ -1,0 +1,62 @@
+name: Temporary isolated PDF worker rehearsal
+on:
+  push:
+    branches: [backend/wp0403-pdf-isolation]
+permissions:
+  contents: read
+jobs:
+  isolated-arm-worker:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@10.11.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @mudra/server build
+      - name: Prepare only synthetic inputs and exact compiled inspection modules
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = aarch64
+          bundle="$RUNNER_TEMP/pdf-worker-bundle"
+          mkdir -p "$bundle/qpdf" "$bundle/dist/infrastructure/pdf" "$bundle/dist/domains/documents"
+          archive=qpdf-12.4.3-bin-linux-aarch64.zip
+          curl --fail --silent --show-error --location --max-time 120 "https://github.com/qpdf/qpdf/releases/download/v12.4.3/$archive" -o "$RUNNER_TEMP/$archive"
+          echo "6141a6ab3e94f48de878748981c3a14601f56d504fca972fea642dc17595d67d  $RUNNER_TEMP/$archive" | sha256sum --check --strict
+          unzip -q "$RUNNER_TEMP/$archive" -d "$bundle/qpdf"
+          binary=$(find "$bundle/qpdf" -type f -name qpdf -path '*/bin/qpdf' -print -quit)
+          test -n "$binary"
+          chmod a+rx "$binary"
+          "$binary" --version | grep -F '12.4.3'
+          cp apps/server/dist/infrastructure/pdf/qpdf-executor.js "$bundle/dist/infrastructure/pdf/"
+          cp apps/server/dist/domains/documents/qpdf-structure.js "$bundle/dist/domains/documents/"
+          cp scripts/feasibility/pdf-worker-isolation-probe.mjs "$bundle/"
+          printf '{"type":"module"}\n' > "$bundle/package.json"
+          node scripts/feasibility/pdf-worker-isolation-probe.mjs --prepare "$bundle"
+          chmod -R a+rX "$bundle"
+          printf 'PDF_BUNDLE=%s\nPDF_BINARY=/probe/qpdf/%s\n' "$bundle" "${binary#"$bundle/qpdf/"}" >> "$GITHUB_ENV"
+      - name: Run synthetic worker in a restricted disposable Docker container
+        run: |
+          set -euo pipefail
+          docker pull node:24-bookworm-slim
+          image=$(docker image inspect node:24-bookworm-slim --format '{{index .RepoDigests 0}}')
+          test -n "$image"
+          echo "PROBE_NODE_IMAGE=$image"
+          name="mudra-pdf-isolation-${GITHUB_RUN_ID}"
+          trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
+          docker create --name "$name" --network none --read-only --cap-drop ALL \
+            --security-opt no-new-privileges --user 1000:1000 \
+            --memory 256m --memory-swap 256m --cpus 0.5 --pids-limit 32 \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777 \
+            --mount "type=bind,src=$PDF_BUNDLE,dst=/probe,readonly" \
+            "$image" node --max-old-space-size=64 /probe/pdf-worker-isolation-probe.mjs "$PDF_BINARY"
+          docker inspect "$name" --format 'NETWORK={{.HostConfig.NetworkMode}} ROOT_READ_ONLY={{.HostConfig.ReadonlyRootfs}} MEMORY={{.HostConfig.Memory}} PIDS={{.HostConfig.PidsLimit}} USER={{.Config.User}}'
+          timeout --kill-after=5s 60s docker start -a "$name"
+          test "$(docker inspect "$name" --format '{{.State.ExitCode}}')" = 0
+          docker rm "$name"
+          ! docker inspect "$name" >/dev/null 2>&1
+          echo PDF_WORKER_CONTAINER_CLEANUP_PASS
