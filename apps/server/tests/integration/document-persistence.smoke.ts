@@ -23,6 +23,7 @@ import {
 import { createConfigurationServiceV2 } from '../../src/domains/runtime-config/configuration-service.js';
 import { verifyRetentionConfigHttp } from './retention-config-v2-http.js';
 import { verifyDeletionFence } from './deletion-fence.js';
+import { verifyDeletionHttp } from './deletion-http.js';
 import { seedPolicyV2 } from '../../src/domains/runtime-config/retention-policy.js';
 import { seedLimits } from '../../src/domains/runtime-config/limits.js';
 
@@ -321,6 +322,7 @@ try {
   assert.equal(cleanup.rows[0]?.id, pendingObject);
   console.info(upgrade ? 'DOCUMENT_SCHEMA_UPGRADE_PASS' : 'DOCUMENT_SCHEMA_FRESH_PASS');
   await verifyDeletionFence(db, config);
+  await verifyDeletionHttp(db, config);
 } finally {
   await db.destroy();
 }
