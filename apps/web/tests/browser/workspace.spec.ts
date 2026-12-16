@@ -21,7 +21,8 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await page.getByRole('button', { name: 'Appearance', exact: true }).press('Enter');
       await expect(page.getByRole('status')).toHaveText('Account action: Appearance');
       await expect(account).toBeFocused();
-      await page.getByRole('combobox', { name: 'Status' }).selectOption('draft');
+      await page.getByRole('combobox', { name: 'Status' }).click();
+      await page.getByRole('option', { name: 'Draft', exact: true }).click();
       await page.setViewportSize({ width: 320, height: 900 });
       await expect(shell).toHaveAttribute('data-layout', 'mobile');
       await expect(page.getByRole('navigation', { name: 'Workspace' })).toHaveCount(0);
@@ -36,9 +37,19 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await filters.click();
       const filterDrawer = page.getByRole('dialog', { name: 'Filters', exact: true });
       const status = filterDrawer.getByRole('combobox', { name: 'Status' });
-      await expect(status).toHaveValue('draft');
+      await status.click();
+      await expect(page.getByRole('option', { name: 'Draft', exact: true })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+      await status.press('Escape');
       await filterDrawer.getByRole('button', { name: 'Clear filters' }).click();
-      await expect(status).toHaveValue('all');
+      await status.click();
+      await expect(page.getByRole('option', { name: 'All statuses', exact: true })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+      await status.press('Escape');
       await filterDrawer.getByRole('button', { name: 'Done' }).click();
       await expect(filterDrawer).not.toBeVisible();
       await expect(filters).toBeFocused();

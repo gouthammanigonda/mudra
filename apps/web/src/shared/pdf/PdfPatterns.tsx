@@ -237,6 +237,13 @@ export function FieldProperties({
   disabled = false,
   overlap = false,
 }: PropertyProps) {
+  for (const options of [recipients, radioGroups]) {
+    const values = new Set(options.map((option) => option.value));
+    if (values.size !== options.length || values.has('')) {
+      throw new Error('Select options require unique non-empty values');
+    }
+  }
+
   return (
     <fieldset className="mudra-field-properties" disabled={disabled}>
       <legend>Field properties</legend>

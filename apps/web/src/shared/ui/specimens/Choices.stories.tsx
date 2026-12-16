@@ -38,7 +38,11 @@ export function ChoiceSpecimens({ preset, density }: CoreSpecimenProps) {
           <Typography as="h2" role="section-title">
             CMP-07 Select
           </Typography>
-          <Field label="Recipient role" required error={role === '' ? 'Choose a recipient role.' : undefined}>
+          <Field
+            label="Recipient role"
+            required
+            error={role === '' ? 'Choose a recipient role.' : undefined}
+          >
             {(attributes) => (
               <Select<string>
                 id={attributes.id}
