@@ -35,6 +35,7 @@ test('status has explicit text and no automatic live announcement', () => {
   const html = renderToStaticMarkup(
     <StatusIndicator label="Completed" tone="success" icon="check" />,
   );
+  expect(html).toContain('ant-tag');
   expect(html).toContain('mudra-status--success');
   expect(html).toContain('Completed');
   expect(html).not.toContain('aria-live');
