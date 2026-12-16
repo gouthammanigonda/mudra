@@ -14,6 +14,8 @@ import {
   type ThemeDraft,
 } from './localThemeManagement';
 import { ThemeNameDialog, ThemeStudioScreen, type NameIntent } from './ThemeStudioScreen';
+import { ThemeImportDialog } from './ThemeImportDialog';
+import { downloadThemeFile } from './themeFile';
 
 const fixtures: readonly SavedTheme[] = [
   {
@@ -45,6 +47,7 @@ function Flow({ count }: { count: number }) {
   const [intent, setIntent] = useState<NameIntent | null>(null);
   const [deleting, setDeleting] = useState<SavedTheme | null>(null);
   const [feedback, setFeedback] = useState('');
+  const [importing, setImporting] = useState(false);
   return (
     <ThemeScope mode="registered" selection={preferenceSelection(current.confirmed, current.saved)}>
       <WorkspaceShell
@@ -94,12 +97,16 @@ function Flow({ count }: { count: number }) {
             onRename={(theme) => setIntent({ kind: 'rename', source: theme })}
             onDuplicate={(theme) => setIntent({ kind: 'duplicate', source: theme })}
             onDelete={setDeleting}
-            onExport={() => setFeedback('JSON export is not connected in this preview.')}
-            onImport={() => setFeedback('JSON import is not connected in this preview.')}
+            onExport={(theme) => {
+              try { downloadThemeFile(theme); setFeedback('Local theme JSON download requested.'); }
+              catch { setFeedback('Theme export failed. Try again.'); }
+            }}
+            onImport={() => setImporting(true)}
             onProfile={() => setFeedback('Profile requested')}
             onRefresh={() => setFeedback('Local preview refreshed')}
           />
         )}
+        {importing && <ThemeImportDialog saved={current.saved} onClose={() => setImporting(false)} onPreview={(imported) => { setImporting(false); setDraft(imported); }} />}
         {intent && (
           <ThemeNameDialog
             intent={intent}

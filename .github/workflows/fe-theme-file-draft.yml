@@ -1,0 +1,38 @@
+name: Isolated FE theme file preflight
+on:
+  push:
+    branches: [frontend/wp0403-local-pdf-engine]
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@10.11.0
+      - run: pnpm install --frozen-lockfile --strict-peer-dependencies
+      - name: Format changed source and report exact bytes
+        run: |
+          pnpm exec prettier --write apps/web/src/features/appearance/themeFile.ts apps/web/src/features/appearance/ThemeImportDialog.tsx apps/web/src/features/appearance/ThemeStudioScreen.stories.tsx apps/web/src/features/appearance/themeFile.test.ts apps/web/tests/browser/theme-file.spec.ts
+          git diff --check
+          for file in apps/web/src/features/appearance/themeFile.ts apps/web/src/features/appearance/ThemeImportDialog.tsx apps/web/src/features/appearance/ThemeStudioScreen.stories.tsx apps/web/src/features/appearance/themeFile.test.ts apps/web/tests/browser/theme-file.spec.ts; do
+            if ! git diff --quiet -- "$file"; then
+              printf 'FORMATTED %s ' "$file"
+              base64 -w0 "$file"
+              printf '\n'
+            fi
+          done
+      - run: pnpm preflight:full
+      - run: pnpm --filter @mudra/web build:storybook
+      - run: pnpm --filter @mudra/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @mudra/web exec playwright test theme-file.spec.ts theme-studio.spec.ts appearance.spec.ts recipient-viewer.spec.ts recipient-submission.spec.ts recipient-access.spec.ts local-pdf-engine.spec.ts
+      - name: Print synthetic browser failure context
+        if: failure()
+        run: |
+          find apps/web/test-results -name error-context.md -print -exec cat {} \; || true
