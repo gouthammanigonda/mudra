@@ -524,11 +524,8 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
                     onRedo={() => historyAction('redo')}
                     canUndo={history.past.length > 0}
                     canRedo={history.future.length > 0}
+                    onReview={() => setReview(true)}
                   />
-                  <footer className="mudra-upload-screen-footer">
-                    <Button label="Back" variant="secondary" onClick={() => go(2)} />
-                    <Button label="Review configuration" onClick={() => setReview(true)} />
-                  </footer>
                 </div>
               </>
             )}

@@ -101,6 +101,9 @@ test('real PDF journey preserves native coordinates across zoom and page movemen
   expect((await inspector.boundingBox())!.x).toBeGreaterThan((await canvas.boundingBox())!.x);
   await expect(page.getByText('mixed-pages.pdf · Page 1', { exact: true })).toBeVisible();
   await expect(page.getByText('mixed-pages.pdf · Page 2', { exact: true })).toBeAttached();
+  await expect(inspector.getByRole('button', { name: 'Review configuration' })).toBeVisible();
+  await expect(page.locator('.mudra-editor-desktop > footer')).toHaveCount(0);
+  await expect(palette.locator('.mudra-field-palette')).toHaveCSS('grid-template-columns', /px$/);
   await expect(toolbar.getByRole('group', { name: 'History' })).toBeVisible();
   await expect(toolbar.getByRole('group', { name: 'Document zoom' })).toBeVisible();
   await expect(toolbar.getByRole('group', { name: 'Field editing' })).toBeVisible();
@@ -112,6 +115,8 @@ test('real PDF journey preserves native coordinates across zoom and page movemen
   await expect(field).toHaveCount(1);
   const original = await field.getAttribute('data-native-rect');
   expect(JSON.parse(original!)).toEqual({ x: 30, y: 292, width: 120, height: 48 });
+  await expect(inspector.locator('.mudra-local-dimensions')).toContainText('Width (pt)120');
+  await expect(inspector.locator('.mudra-local-dimensions')).toContainText('Height (pt)48');
   await page.getByRole('button', { name: 'Zoom in' }).click();
   await expect(field).toHaveAttribute('data-native-rect', original!);
   await toolbar.getByRole('button', { name: 'Fit page width' }).click();

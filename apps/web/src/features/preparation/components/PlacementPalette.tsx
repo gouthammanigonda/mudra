@@ -147,7 +147,7 @@ export function PlacementPalette({ selected, disabled, onSelect, onPlace, onReje
         <div key={type} data-palette-type={type}>
           <Button
             label={type}
-            icon={type === 'Signature' || type === 'Initials' ? 'pen' : 'file'}
+            icon={type === 'Signature' ? 'pen' : type === 'Checkbox' ? 'check' : 'file'}
             variant="secondary"
             aria-pressed={selected === type}
             disabled={disabled}

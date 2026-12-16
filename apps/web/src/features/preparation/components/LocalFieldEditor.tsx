@@ -25,6 +25,7 @@ export function LocalFieldEditor({
   onRedo,
   canUndo,
   canRedo,
+  onReview,
 }: {
   draft: LocalDraft;
   documentForFile: (id: string) => PDFDocumentProxy | undefined;
@@ -33,6 +34,7 @@ export function LocalFieldEditor({
   onRedo: () => void;
   canUndo: boolean;
   canRedo: boolean;
+  onReview: () => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const pages = pageIds(draft.files);
@@ -127,7 +129,8 @@ export function LocalFieldEditor({
     const scroller = root.current?.querySelector<HTMLElement>('.mudra-pdf-pages');
     if (!scroller) return;
     const style = getComputedStyle(scroller);
-    const available = scroller.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const available =
+      scroller.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
     const widest = Math.max(
       1,
       ...pages.map((id) => Math.min(640, geometryForPage(draft.files, id)?.width ?? 0)),
@@ -296,6 +299,7 @@ export function LocalFieldEditor({
         fieldActions={
           <>
             <span role="status">{chosen.length} fields selected</span>
+            {!inspectorOpen && <Button label="Review configuration" onClick={onReview} />}
             <Button label="Copy" variant="secondary" disabled={!chosen.length} onClick={copy} />
             <Button
               label="Paste"
@@ -320,7 +324,7 @@ export function LocalFieldEditor({
         }
         palette={
           <>
-            <div className="mudra-local-tools">
+            <div className="mudra-local-tools mudra-local-palette-heading">
               <Typography as="h3" role="card-title">
                 Fields
               </Typography>
@@ -364,9 +368,11 @@ export function LocalFieldEditor({
               onReject={() => setGeometryError('Drop the field on a visible PDF page.')}
             />
             <Button label="Place field" onClick={() => add()} />
-            <Typography as="h3" role="card-title">
-              Select fields
-            </Typography>
+            {draft.fields.length > 0 && (
+              <Typography as="h3" role="card-title">
+                Select fields
+              </Typography>
+            )}
             {draft.fields.map((field, index) => (
               <Checkbox
                 key={field.id}
@@ -460,7 +466,11 @@ export function LocalFieldEditor({
           </>
         }
         inspector={
-          active ? (
+          <>
+            <Typography as="p" role="eyebrow">
+              FIELD PROPERTIES
+            </Typography>
+            {active ? (
             <>
               <FieldProperties
                 value={active}
@@ -476,6 +486,16 @@ export function LocalFieldEditor({
                 onDuplicate={() => duplicate([active])}
                 onDelete={remove}
               />
+              <dl className="mudra-local-dimensions">
+                <div>
+                  <dt>Width (pt)</dt>
+                  <dd>{Number(active.width.toFixed(2))}</dd>
+                </div>
+                <div>
+                  <dt>Height (pt)</dt>
+                  <dd>{Number(active.height.toFixed(2))}</dd>
+                </div>
+              </dl>
               <Select
                 label="Move to page"
                 value={active.pageId}
@@ -510,7 +530,14 @@ export function LocalFieldEditor({
             </div>
           ) : (
             <p>Select a field to change its properties.</p>
-          )
+          )}
+            <p className="mudra-local-coordinate-note">
+              Coordinates are independent of theme and zoom.
+            </p>
+            <div className="mudra-local-review-action">
+              <Button label="Review configuration" onClick={onReview} />
+            </div>
+          </>
         }
       />
     </div>
