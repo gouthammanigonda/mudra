@@ -64,3 +64,24 @@ For each operation, record path/method/operationId, screen IDs, owning workstrea
 4. Record operation-level readiness with exact spec revision, implementation commit, test/CI evidence and FE integration evidence. Merge eligible tested feature branches to develop; public release remains independently gated. Keep DEL-P03/UP-S05/RET-02 reconciliation, shared migration registration and existing mandatory checks.
 
 No work-package completion, real API test pass or hosted activation follows merely from this workflow amendment. See [real API handoff evidence](https://github.com/gouthammanigonda/mudra/pull/106#issuecomment-7765861353).
+
+
+## P0 shared backend foundation — 2026-12-16 IST
+
+Owner approved ENG-01–10 and the P0-first correction at 10:40:19 UTC. See [engineering rules](../../AGENTS.md#engineering-execution-discipline--eng-0110-owner-approved-2026-12-16-ist). Review baseline develop `48cf91bb9b67984df4f26493b0b1a9f530fbf974` (cleanup PR #109 merged); DEL PR #92 exact head `7b24baaf2bf1334b60fc77b05599be91baf0381d`. Current phase/package remains conditional G3 / WP-0403.
+
+**Migration coordination (not a new migration framework):** verified existing provider source and approved DOC-017/018. Keep applied names immutable. Distinguish registered providers, disposable keys and candidate DDL; none of these observations establishes the live Oracle ledger.
+
+| Slice | Evidence / current registration | Owner / next action |
+|---|---|---|
+| Identity 0001–0006 | Existing reviewedMigrations provider; default migration CLI | B; preserve exact names and auth schema |
+| Runtime config 0007–0009 | Explicit runtimeConfigMigrations provider; controlled CLI selection | Existing config owner; preserve existing history and seed |
+| Deletion challenge 0010 | Disposable combined rehearsal key; DDL not permanently registered | B; reconcile actual target ledger and fence |
+| Document tables 0011–0015 | Disposable document, storage_object, upload_reservation, document_file, document_page order; no permanent provider | A; preserve dependency order, coordinate with B |
+| Deletion fence | Separate DDL candidate, directly applied in isolated fence rehearsal; no permanent key | B; include before enabling guarded service composition; exact key subject to combined review |
+| Retention v2 | Isolated DDL/upgrade candidate after existing prerequisites; final registration pending | Config owner + A/B; reconcile ordering and verify pin/audit integrity |
+| Theme tables | Not started; no keys reserved | Deferred; no upfront future migrations |
+
+Track B owns the existing `withAccountAuthority` / `withAccountTransaction` contract and DEL-P03. Do not introduce another lock or guard. Fix exact-head foundation CI: run 49774207110 failed at pinned Prettier on `apps/server/src/domains/identity/deletion-admission.test.ts`; two other workflows passed. Standard full checks still required, and isolated fence/restore evidence does not establish external ledger durability, permanent cleanup or all identity entrypoint fencing. Track A continues eligible isolated PDF ingress/parser work (#110/#113); no conflicting document writes before UP-S05/RET-02 reconciliation. Theme #111 stays planning-only.
+
+**Combined handoff:** B supplies reviewed guard/admission/recovery and cleanup ordering; A supplies document service lock/persistence requirements; config owner supplies compatible retention upgrade and provider requirements. Compare exact current provider keys with actual disposable and target ledger evidence, allocate one noncolliding ordered candidate set, test a single coherent provider from fresh and existing nine-entry baseline, verify schema/FKs, zero-op repeat and old-provider rejection, then exercise both account-deletion vs upload/write commit orders, rollback and recovery. No network I/O under authority locks. No renumbering applied keys, auto-repair, startup DDL, production migration, new route or gate waiver. Review material schema/contract decisions before registration. Do not wait for unrelated future migrations. Use existing PRs and tests; no additional tracker, framework or mock tooling.
