@@ -181,12 +181,15 @@ export function ContextPopover({ label, children }: { label: string; children: R
 export function HelpTooltip({ label, text }: { label: string; text: string }) {
   const id = useId();
   const [open, setOpen] = useState(false);
+  const dismissed = useRef(false);
   return (
     <div
       className="mudra-disclosure"
       onKeyDownCapture={(event) => {
         if (open && event.key === 'Escape') {
+          event.preventDefault();
           event.stopPropagation();
+          dismissed.current = true;
           setOpen(false);
         }
       }}
@@ -195,10 +198,23 @@ export function HelpTooltip({ label, text }: { label: string; text: string }) {
         title={text}
         trigger={['hover', 'focus']}
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={(visible) => {
+          // Ignore delayed vendor hover/focus requests after Escape until a fresh entry.
+          if (!visible || !dismissed.current) setOpen(visible);
+        }}
         destroyOnHidden
       >
-        <Button label={label} variant="secondary" aria-describedby={open ? undefined : id} />
+        <Button
+          label={label}
+          variant="secondary"
+          aria-describedby={open ? undefined : id}
+          onFocus={() => {
+            dismissed.current = false;
+          }}
+          onPointerEnter={() => {
+            dismissed.current = false;
+          }}
+        />
       </Tooltip>
       <span id={id} className="mudra-visually-hidden">
         {text}

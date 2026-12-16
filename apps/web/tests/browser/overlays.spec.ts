@@ -43,9 +43,16 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await expect(tooltip).toBeVisible();
       await help.press('Escape');
       await expect(tooltip).not.toBeVisible();
+      await expect(help).toBeFocused();
       await expect(help).toHaveAccessibleDescription(
         'The final PDF is available after completion.',
       );
+      // A fresh focus can reopen help, but Escape must dismiss it again.
+      await info.focus();
+      await help.focus();
+      await expect(tooltip).toBeVisible();
+      await help.press('Escape');
+      await expect(tooltip).not.toBeVisible();
 
       const trigger = preview.getByRole('button', { name: 'Open confirmation' });
       await trigger.click();
