@@ -171,4 +171,4 @@ Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b
 
 [Local Scalar API reference](03-architecture/API_CONTRACTS.md#local-api-reference--scalar) — owner-approved free developer documentation direction, five canonical specifications, candidate local-only tooling and CI; browser verification and integration pending. No production route.
 
-[API execution plan v0.1](04-planning/API_EXECUTION_PLAN.md) — owner-directed parallel API coordination and isolated synthetic mock candidate; review/CI pending.
+[API execution plan v0.3](04-planning/API_EXECUTION_PLAN.md) — owner-approved real-first API integration, parallel A/B ownership and real API test handoff; mock backlog closed, existing isolated examples optional only.
