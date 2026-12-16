@@ -21,9 +21,7 @@ describe('DEL-P02 deletion email delivery', () => {
     await expect(send('fixture@example.invalid', '123')).rejects.toThrow(
       'Deletion delivery unavailable',
     );
-    await expect(send('not-an-email', '12345678')).rejects.toThrow(
-      'Deletion delivery unavailable',
-    );
+    await expect(send('not-an-email', '12345678')).rejects.toThrow('Deletion delivery unavailable');
     expect(transport).not.toHaveBeenCalled();
   });
 
