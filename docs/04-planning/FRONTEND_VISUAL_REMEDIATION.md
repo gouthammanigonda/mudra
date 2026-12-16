@@ -187,3 +187,7 @@ CMP-01 adds actual approved mark font specimens (Allura/Dancing Script/Caveat), 
 ### Targeted keyboard and text-resize verification candidate
 
 Adds one keyboard regression exercising real shared button activation, checkbox/switch Space activation, and tab arrow navigation. Adds two 200% root-text-size reflow tests at 390 and 1440 widths for seven representative family examples (CMP-01/03/05/08/13/17/36), verifies measured root font doubling, both document and specimen width, and continued editing after resize. Root text-size injection is a browser test approximation, not physical-device or native zoom validation. Failures must remain visible and corrected, not waived. Other keyboard/variant/assistive-technology checks and exact-head CI remain required. No release or design approval inferred.
+
+### Viewer and accessibility verification readback — 2026-12-16 IST
+
+Exact `1a8a73ad6c04a2173ed26997b6a8fbb4e9efd706` [isolated run](https://github.com/gouthammanigonda/mudra/actions/runs/49833348514) passed 238 unit and 231 targeted browser tests after pinned formatting, including mobile viewer scrolling, mark/icon/token checks, keyboard controls and seven representative families at 200% root text size on two widths. Staging and auth rehearsal passed; standard engineering failed formatting on two tests, exact formatter blobs adopted (duplicate output verified identical). Standard frontend run still in progress at readback. Fresh exact-head CI, actual image review and remaining variants/native accessibility/API work required.

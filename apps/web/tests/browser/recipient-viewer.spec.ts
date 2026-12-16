@@ -127,27 +127,40 @@ test('agreement preview renders real synthetic text pages without final download
 });
 
 for (const width of [320, 390]) {
-  test('mobile viewer keeps document scrollable and status reachable at ' + width, async ({ page }) => {
-    await page.setViewportSize({ width, height: 844 });
-    await page.goto(root + 'agreement');
-    const frame = page.getByRole('region', { name: 'Scrollable PDF page' });
-    const first = frame.getByRole('img', { name: 'Rendered PDF page 1' });
-    await expect(first).toBeVisible();
-    await expect(page.getByText('Successful local display events: 1')).toBeVisible();
-    await expect.poll(() => frame.evaluate((node) => node.scrollHeight > node.clientHeight)).toBe(true);
-    await frame.focus();
-    await expect(frame).toBeFocused();
-    await page.keyboard.press('End');
-    await expect.poll(() => frame.evaluate((node) => node.scrollTop + node.clientHeight >= node.scrollHeight - 2)).toBe(true);
-    await page.getByRole('button', { name: 'Next page' }).click();
-    await expect(frame.getByRole('img', { name: 'Rendered PDF page 2' })).toBeVisible();
-    await expect.poll(() => frame.evaluate((node) => node.scrollTop)).toBe(0);
-    const status = page.getByRole('region', { name: 'Document status' });
-    await expect(status).toBeVisible();
-    expect((await status.boundingBox())!.y).toBeLessThan(844);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await page.getByRole('button', { name: 'Exit', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'This document is unavailable.' })).toBeVisible();
-    await expect(page.locator('canvas')).toHaveCount(0);
-  });
+  test(
+    'mobile viewer keeps document scrollable and status reachable at ' + width,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(root + 'agreement');
+      const frame = page.getByRole('region', { name: 'Scrollable PDF page' });
+      const first = frame.getByRole('img', { name: 'Rendered PDF page 1' });
+      await expect(first).toBeVisible();
+      await expect(page.getByText('Successful local display events: 1')).toBeVisible();
+      await expect
+        .poll(() => frame.evaluate((node) => node.scrollHeight > node.clientHeight))
+        .toBe(true);
+      await frame.focus();
+      await expect(frame).toBeFocused();
+      await page.keyboard.press('End');
+      await expect
+        .poll(() =>
+          frame.evaluate((node) => node.scrollTop + node.clientHeight >= node.scrollHeight - 2),
+        )
+        .toBe(true);
+      await page.getByRole('button', { name: 'Next page' }).click();
+      await expect(frame.getByRole('img', { name: 'Rendered PDF page 2' })).toBeVisible();
+      await expect.poll(() => frame.evaluate((node) => node.scrollTop)).toBe(0);
+      const status = page.getByRole('region', { name: 'Document status' });
+      await expect(status).toBeVisible();
+      expect((await status.boundingBox())!.y).toBeLessThan(844);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+      );
+      await page.getByRole('button', { name: 'Exit', exact: true }).click();
+      await expect(
+        page.getByRole('heading', { name: 'This document is unavailable.' }),
+      ).toBeVisible();
+      await expect(page.locator('canvas')).toHaveCount(0);
+    },
+  );
 }

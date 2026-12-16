@@ -167,41 +167,42 @@ test('keyboard activation, choice controls and tab navigation work inside the ca
 });
 
 for (const width of [390, 1440]) {
-  test('representative component families reflow at 200% root text size at ' + width, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto(route);
-    const base = await page.evaluate(() =>
-      parseFloat(getComputedStyle(document.documentElement).fontSize),
-    );
-    await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
-    const scaled = await page.evaluate(() =>
-      parseFloat(getComputedStyle(document.documentElement).fontSize),
-    );
-    expect(scaled).toBeGreaterThanOrEqual(base * 2);
-    const catalog = page.getByRole('region', { name: 'Component catalog' });
-    const search = catalog.getByRole('searchbox', { name: 'Search components' });
-    for (const id of ['CMP-01', 'CMP-03', 'CMP-05', 'CMP-08', 'CMP-13', 'CMP-17', 'CMP-36']) {
-      await search.fill(id);
-      const specimen = catalog.locator('[data-family="' + id + '"]');
-      await expect(specimen).toBeVisible();
-      const dimensions = await specimen.evaluate((node) => ({
-        viewport: document.documentElement.clientWidth,
-        root: document.documentElement.scrollWidth,
-        width: node.clientWidth,
-        content: node.scrollWidth,
-      }));
-      expect
-        .soft(dimensions.root, id + ' document reflow')
-        .toBeLessThanOrEqual(dimensions.viewport + 1);
-      expect
-        .soft(dimensions.content, id + ' specimen reflow')
-        .toBeLessThanOrEqual(dimensions.width + 1);
-    }
-    await search.fill('CMP-05');
-    const title = catalog.getByRole('textbox', { name: 'Document title' });
-    await title.fill('Accessible resized title');
-    await expect(title).toHaveValue('Accessible resized title');
-  });
+  test(
+    'representative component families reflow at 200% root text size at ' + width,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(route);
+      const base = await page.evaluate(() =>
+        parseFloat(getComputedStyle(document.documentElement).fontSize),
+      );
+      await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+      const scaled = await page.evaluate(() =>
+        parseFloat(getComputedStyle(document.documentElement).fontSize),
+      );
+      expect(scaled).toBeGreaterThanOrEqual(base * 2);
+      const catalog = page.getByRole('region', { name: 'Component catalog' });
+      const search = catalog.getByRole('searchbox', { name: 'Search components' });
+      for (const id of ['CMP-01', 'CMP-03', 'CMP-05', 'CMP-08', 'CMP-13', 'CMP-17', 'CMP-36']) {
+        await search.fill(id);
+        const specimen = catalog.locator('[data-family="' + id + '"]');
+        await expect(specimen).toBeVisible();
+        const dimensions = await specimen.evaluate((node) => ({
+          viewport: document.documentElement.clientWidth,
+          root: document.documentElement.scrollWidth,
+          width: node.clientWidth,
+          content: node.scrollWidth,
+        }));
+        expect
+          .soft(dimensions.root, id + ' document reflow')
+          .toBeLessThanOrEqual(dimensions.viewport + 1);
+        expect
+          .soft(dimensions.content, id + ' specimen reflow')
+          .toBeLessThanOrEqual(dimensions.width + 1);
+      }
+      await search.fill('CMP-05');
+      const title = catalog.getByRole('textbox', { name: 'Document title' });
+      await title.fill('Accessible resized title');
+      await expect(title).toHaveValue('Accessible resized title');
+    },
+  );
 }
