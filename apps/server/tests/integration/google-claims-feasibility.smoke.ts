@@ -671,7 +671,11 @@ async function testDeletionGoogleAuthority() {
         );
         return rows;
       }
-      async function removeIdentity(id: string, sessionId: string, email: string) {
+      async function removeIdentity(id: string, email: string) {
+        // Session IDs are intentionally absent from the public session projection.
+        const sessions = await activeSessions(id);
+        const sessionId = sessions[0]?.id;
+        assert.ok(typeof sessionId === 'string');
         const intent = await prepareDeletionFence(locks, { userId: id, sessionId }, async () => true);
         assert.ok(intent);
         assert.equal((await activeSessions(id)).length, 0);
@@ -698,11 +702,10 @@ async function testDeletionGoogleAuthority() {
       assert.ok(originalLogin.sessionCookie);
       const oldAccount = await browserSession(originalLogin.sessionCookie);
       const cleanupId: string = oldAccount.user.id;
-      const oldSessionId: string = oldAccount.session.id;
-      let retryCleanup: (() => Promise<unknown>) | undefined;
+      const retry: { cleanup?: () => Promise<unknown> } = {};
       const replacement = await complete(cleanupToken, false, async () => {
-        const { cleanup, intent } = await removeIdentity(cleanupId, oldSessionId, cleanupEmail);
-        retryCleanup = () => cleanup(intent);
+        const { cleanup, intent } = await removeIdentity(cleanupId, cleanupEmail);
+        retry.cleanup = () => cleanup(intent);
       });
       assert.ok(replacement.sessionCookie);
       const replacementSession = await browserSession(replacement.sessionCookie);
@@ -714,8 +717,8 @@ async function testDeletionGoogleAuthority() {
       const freshRows = await accountRows(cleanupEmail);
       assert.equal(freshRows.length, 1);
       assert.equal(freshRows[0]?.id, replacementId);
-      assert.ok(retryCleanup);
-      assert.equal(await retryCleanup(), 'identity-rows-removed');
+      assert.ok(retry.cleanup);
+      assert.equal(await retry.cleanup(), 'identity-rows-removed');
       assert.equal((await browserSession(replacement.sessionCookie)).user.id, replacementId);
       assert.equal((await complete(cleanupToken)).authenticated, true);
       assert.equal((await accountRows(cleanupEmail))[0]?.id, replacementId);
@@ -734,7 +737,7 @@ async function testDeletionGoogleAuthority() {
       assert.equal(firstSession.user.id, secondSession.user.id);
       const loginFirstId: string = firstSession.user.id;
       assert.equal((await activeSessions(loginFirstId)).length, 2);
-      await removeIdentity(loginFirstId, firstSession.session.id, loginFirstEmail);
+      await removeIdentity(loginFirstId, loginFirstEmail);
       assert.equal(await browserSession(first.sessionCookie), null);
       assert.equal(await browserSession(second.sessionCookie), null);
       assert.equal((await activeSessions(loginFirstId)).length, 0);
@@ -749,7 +752,7 @@ async function testDeletionGoogleAuthority() {
       assert.ok(other.sessionCookie);
       const otherSession = await browserSession(other.sessionCookie);
       const unaffected = await complete(otherToken, false, async () => {
-        await removeIdentity(replacementId, replacementSession.session.id, cleanupEmail);
+        await removeIdentity(replacementId, cleanupEmail);
       });
       assert.ok(unaffected.sessionCookie);
       assert.equal((await browserSession(unaffected.sessionCookie)).user.id, otherSession.user.id);
