@@ -11,14 +11,14 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       const table = page.getByRole('table', { name: 'Document results' });
       await expect(table.getByRole('row')).toHaveCount(3);
       const pagination = page.getByRole('navigation', { name: 'Pagination' });
-      const previous = pagination.locator('.ant-pagination-prev');
-      const next = pagination.locator('.ant-pagination-next');
-      await expect(previous).toHaveAttribute('aria-disabled', 'true');
+      const previous = pagination.getByRole('button', { name: 'Previous page' });
+      const next = pagination.getByRole('button', { name: 'Next page' });
+      await expect(previous).toBeDisabled();
       await expect(pagination).toContainText('1–2 of 3');
       await next.click();
       await expect(table.getByRole('row')).toHaveCount(2);
       await expect(pagination).toContainText('3–3 of 3');
-      await expect(next).toHaveAttribute('aria-disabled', 'true');
+      await expect(next).toBeDisabled();
       await table.getByRole('columnheader', { name: 'Updated' }).press('Enter');
       await expect(table.getByRole('columnheader', { name: 'Updated' })).toHaveAttribute(
         'aria-sort',
