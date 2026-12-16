@@ -1,0 +1,145 @@
+import { randomUUID } from 'node:crypto';
+import { sql } from 'kysely';
+import type { Pool } from 'mysql2';
+import {
+  sameUploadFingerprint,
+  uploadResultRefSchema,
+  type UploadDigests,
+  type UploadOperationTarget,
+  type createUploadFingerprinter,
+} from '../../domains/documents/upload-idempotency.js';
+import { withAccountAuthority } from '../../domains/identity/account-authority.js';
+import {
+  readLockedSessionClock,
+  type SessionIdentity,
+} from '../../domains/identity/session-activity.js';
+import type { ReservedAttempt } from './upload-reservation-service.js';
+import { writeAcceptedUpload } from './upload-acceptance-write.js';
+import type { RuntimeConfigDb } from './runtime-config-repository.js';
+
+type InspectedUpload = Parameters<typeof writeAcceptedUpload>[4];
+type RecordRow = {
+  id: string;
+  document_id: string | null;
+  fingerprint: string;
+  result_ref: unknown;
+  live: number;
+};
+
+async function lookup(db: RuntimeConfigDb, digests: UploadDigests, lock: boolean) {
+  const suffix = lock ? sql`FOR UPDATE` : sql``;
+  const result = await sql<RecordRow>`SELECT id, document_id,
+    LOWER(HEX(request_fingerprint)) AS fingerprint,
+    CASE WHEN JSON_STORAGE_SIZE(result_ref) <= 1024 THEN result_ref END AS result_ref,
+    expires_at > UTC_TIMESTAMP(3) AS live
+    FROM idempotency_record WHERE scope_digest = UNHEX(${digests.scopeDigest})
+      AND operation = ${digests.operation} AND key_digest = UNHEX(${digests.keyDigest}) ${suffix}`.execute(
+    db,
+  );
+  if (result.rows.length > 1) throw new Error('Invalid upload result state');
+  return result.rows[0];
+}
+
+// This internal command is not mounted. The schema is provided by the shared
+// migration owner. The caller must supply independently verified stored bytes,
+// inspected geometry and a deployment-compatible dedicated fingerprint key.
+// No blind retry, provider I/O or cleanup outside the existing authority protocol.
+export async function commitUploadCommand(
+  pool: Pool,
+  fingerprinter: ReturnType<typeof createUploadFingerprinter>,
+  session: SessionIdentity,
+  target: UploadOperationTarget,
+  operationKey: string,
+  attempt: ReservedAttempt,
+  inspected: InspectedUpload,
+  signal: AbortSignal,
+) {
+  const digests = fingerprinter(
+    {
+      accountId: session.userId,
+      target,
+      key: operationKey,
+      filename: inspected.filename,
+      allowDuplicate: inspected.allowDuplicate,
+    },
+    inspected.receipt,
+  );
+  return withAccountAuthority(pool, { userId: session.userId, session }, async (scope) => {
+    const { db, connection } = scope;
+    if (signal.aborted) throw new Error('Upload command unavailable');
+    const verified = await sql`SELECT id FROM \`user\` WHERE id = ${session.userId}
+      AND BINARY id = BINARY ${session.userId} AND emailVerified = 1 FOR UPDATE`.execute(db);
+    if (verified.rows.length !== 1) return { kind: 'denied' as const };
+
+    // The shared account lock serializes same-actor writers. A replay first
+    // resolves the document then takes its lock before locking the result row.
+    const observed = await lookup(db, digests, false);
+    if (observed) {
+      if (
+        !observed.document_id ||
+        (target.kind === 'additional' && target.documentId !== observed.document_id)
+      ) {
+        throw new Error('Invalid upload result scope');
+      }
+      const documentId = observed.document_id;
+      const doc = await sql<{ revision: string }>`SELECT CAST(revision AS CHAR) AS revision
+        FROM document WHERE id = ${documentId} AND BINARY owner_id = BINARY ${session.userId}
+          AND purge_started_at IS NULL
+          AND (purge_at IS NULL OR purge_at > UTC_TIMESTAMP(3)) FOR UPDATE`.execute(db);
+      if (doc.rows.length !== 1) return { kind: 'denied' as const };
+      const record = await lookup(db, digests, true);
+      if (!record || record.id !== observed.id || record.document_id !== documentId) {
+        throw new Error('Upload result requires reconciliation');
+      }
+      // Never treat a still-present expired record as a new command.
+      if (record.live !== 1) return { kind: 'expired-key' as const };
+      if (!sameUploadFingerprint(record.fingerprint, digests.requestFingerprint)) {
+        return { kind: 'idempotency-conflict' as const };
+      }
+      const ref = uploadResultRefSchema.parse(
+        typeof record.result_ref === 'string' ? JSON.parse(record.result_ref) : record.result_ref,
+      );
+      const file = await sql`SELECT f.id FROM document_file f JOIN storage_object o
+        ON o.id = f.object_id WHERE f.id = ${ref.fileId} AND f.document_id = ${documentId}
+          AND o.kind = 'ORIGINAL' AND o.state = 'VERIFIED' FOR UPDATE`.execute(db);
+      if (file.rows.length !== 1 || !(await readLockedSessionClock(connection, session))) {
+        return { kind: 'denied' as const };
+      }
+      const current = await sql<{ revision: string }>`SELECT CAST(revision AS CHAR) AS revision
+        FROM document WHERE id = ${documentId} AND purge_started_at IS NULL
+          AND (purge_at IS NULL OR purge_at > UTC_TIMESTAMP(3)) FOR UPDATE`.execute(db);
+      const liveRecord = await lookup(db, digests, true);
+      if (current.rows.length !== 1 || liveRecord?.live !== 1 || signal.aborted) {
+        return { kind: 'denied' as const };
+      }
+      // A safe reference, not a cached HTTP response. Current authorized DTO
+      // projection and staged retry cleanup belong to the endpoint composition.
+      return {
+        kind: 'replay-reference' as const,
+        documentId,
+        currentRevision: current.rows[0]!.revision,
+        result: ref,
+      };
+    }
+
+    const write = await writeAcceptedUpload(scope, session, target, attempt, inspected, signal);
+    if (write.kind !== 'written') return write;
+    const ref = uploadResultRefSchema.parse({
+      fileId: write.file.id,
+      revision: write.revision,
+      duplicateWarning: write.duplicateWarning,
+    });
+    // Same physical transaction as every document/file/page/object/reservation
+    // write. Any insert failure rolls all of them back. Unique constraint is
+    // mandatory; never ignore a collision or replace the original result.
+    const saved = await sql`INSERT INTO idempotency_record
+      (id,document_id,scope_digest,operation,key_digest,request_fingerprint,result_ref,created_at,expires_at)
+      VALUES (${randomUUID()},${write.documentId},UNHEX(${digests.scopeDigest}),${digests.operation},
+        UNHEX(${digests.keyDigest}),UNHEX(${digests.requestFingerprint}),${JSON.stringify(ref)},
+        UTC_TIMESTAMP(3),UTC_TIMESTAMP(3) + INTERVAL 24 HOUR)`.execute(db);
+    if (saved.numAffectedRows !== 1n || signal.aborted) {
+      throw new Error('Upload result unavailable');
+    }
+    return write;
+  });
+}
