@@ -149,3 +149,7 @@ Implemented both remaining guarded commands and unmounted HTTP branches using me
 ### Create/delete draft preflight verified — 2026-12-17 IST
 
 Exact `59eec61326085e043a133d662b9278f1be154107` [pinned preflight 49917176331](https://github.com/gouthammanigonda/mudra/actions/runs/49917176331), job 153845901572, passed frozen install, pinned formatting, full type/lint/boundary/test/build checks (177 server, 12 design-token, 128 web tests) on formatted worktree. Standard foundation 49917171761 failed formatting only in the four emitted source paths before MySQL. Apply exact formatter output and remove temporary workflow, then require normal CI; no actual new replay/HTTP MySQL result inferred. No route or production change.
+
+### Real-session HTTP acceptance fixture candidate — 2026-12-17 IST
+
+Added disposable `theme-http.smoke.ts` after theme repository DDL fixture, using actual Better Auth synthetic signup/cookie, account CSRF, durable rate limiter and real MySQL commands through the unmounted Fetch boundary. Covers all five success paths, lost-response replay, fingerprint mismatch, wrong origin/CSRF, missing key, media/byte limits, version validation, foreign access, stale revision, inactive deletion, deleted create replay, passive clock, rate rejection and revoked session. Test-only policy values (not approved production budgets). No actual execution yet, no Express/ingress or public-route acceptance. Existing normal CI and temporary pinned formatting required. Exact recovery and migration gates retained.
