@@ -138,3 +138,8 @@ STOR-01 private S3-compatible storage and conditional R2 candidate; STOR-02 auth
   }
 ]
 -->
+
+## PDF-VAL-01 v0.1 — approved conditional structural validation
+
+Owner explicitly approved PDF-VAL-01 v0.1 on 2026-12-16 IST (11:40:11 UTC), exactly at `9a4f58266fb488eedf70f24f5e9a2d9f2e1025b2`. QPDF 12.4.3 is the conditional independent structural validation candidate; retain separate encryption/content and geometry gates, immutable original bytes, pinned provenance, security review, isolated non-root/no-network execution, shared admission and measured resource acceptance. No production installation or exact operational budget approval. P0 authority/migration prerequisites unchanged.
+See [ADR-012](../decisions/ADR-006-016-technology-stack.md#adr-012) and [feasibility](../../04-planning/WP_0403_PDF_PARSER_PROBE.md). No sanitizer claim.
