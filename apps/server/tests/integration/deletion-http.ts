@@ -121,7 +121,22 @@ export async function verifyDeletionHttp(db: Db, config: Config) {
         body: JSON.stringify(body),
       });
     const passwordInput = { method: 'password', currentPassword: password, confirmation: 'DELETE' };
+    const login = (email: string, secret = password) =>
+      fetch(base + '/api/auth/sign-in/email', {
+        method: 'POST',
+        headers: {
+          origin,
+          'content-type': 'application/json',
+          'x-mudra-csrf': 'bootstrap',
+        },
+        body: JSON.stringify({ email, password: secret }),
+      });
     const credential = await signup();
+    const signedIn = await login(credential.email);
+    assert.equal(signedIn.status, 200);
+    assert.ok(signedIn.headers.getSetCookie().some((cookie) => cookie.includes('session_token=')));
+    assert.equal((await login(credential.email, 'Wrong-fixture')).status, 401);
+    assert.equal((await login(randomUUID() + '@example.invalid')).status, 401);
     assert.equal((await action(credential, 'POST', {})).status, 403);
     assert.equal((await action(credential, 'DELETE', passwordInput, 'invalid')).status, 403);
     assert.equal(
@@ -135,6 +150,14 @@ export async function verifyDeletionHttp(db: Db, config: Config) {
     assert.equal(pending.headers.getSetCookie().length, 1);
     assert.match(pending.headers.getSetCookie()[0]!, /session_token=;/);
     assert.equal((await action(credential, 'DELETE', passwordInput)).status, 401);
+    const fencedLogin = await login(credential.email);
+    assert.equal(fencedLogin.status, 401);
+    assert.equal(fencedLogin.headers.getSetCookie().length, 0);
+    const sessionsAfterFence = await sql`SELECT id FROM session WHERE userId = ${credential.id}`.execute(
+      db,
+    );
+    assert.equal(sessionsAfterFence.rows.length, 0);
+    console.info('DELETION_GUARDED_CREDENTIAL_LOGIN_PASS');
 
     const google = await signup(true);
     const issued = await action(google, 'POST', {});
