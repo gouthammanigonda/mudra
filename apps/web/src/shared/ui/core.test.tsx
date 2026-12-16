@@ -1,7 +1,16 @@
 import { contrastRatio, presetNames, resolveTheme } from '@mudra/design-tokens';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { Button, DocumentIllustration, Icon, Link, Typography } from './index';
+import {
+  Button,
+  DocumentIllustration,
+  Icon,
+  Link,
+  Typography,
+  typographyRoles,
+  typographyRoleSizes,
+  typographySizes,
+} from './index';
 
 test('typography separates visual role from semantic heading level', () => {
   const html = renderToStaticMarkup(
@@ -11,6 +20,40 @@ test('typography separates visual role from semantic heading level', () => {
   );
   expect(html).toMatch(/<h3[^>]*mudra-type--page-title[^>]*>Documents<\/h3>/);
   expect(html).toContain('ant-typography');
+});
+
+test('typography size aliases reuse approved roles without changing semantic elements', () => {
+  expect(Object.keys(typographyRoleSizes).sort()).toEqual([...typographyRoles].sort());
+  for (const [size, role] of Object.entries(typographySizes)) {
+    expect(typographyRoleSizes[role]).toBe(size);
+  }
+  expect(
+    renderToStaticMarkup(
+      <Typography size="xl" as="h2">
+        Documents
+      </Typography>,
+    ),
+  ).toBe(
+    renderToStaticMarkup(
+      <Typography role="section-title" as="h2">
+        Documents
+      </Typography>,
+    ),
+  );
+  expect(
+    renderToStaticMarkup(
+      <Typography size="xs" role="eyebrow" as="span">
+        Workspace
+      </Typography>,
+    ),
+  ).toContain('mudra-type--eyebrow');
+  expect(() =>
+    renderToStaticMarkup(
+      <Typography size="xs" role="hero" as="h1">
+        Mudra
+      </Typography>,
+    ),
+  ).toThrow('Typography size must match its approved visual role');
 });
 
 test('icons and illustrations distinguish decorative from informative artwork', () => {

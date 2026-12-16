@@ -30,14 +30,22 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await expect(preview.locator('.ant-popover')).toBeVisible();
       await info.press('Escape');
       await expect(info).toHaveAttribute('aria-expanded', 'false');
+      await expect(preview.locator('.ant-popover')).not.toBeVisible();
       const help = preview.getByRole('button', { name: 'Help', exact: true });
       await help.focus();
       await expect(help).toHaveAccessibleDescription(
         'The final PDF is available after completion.',
       );
-      await expect(preview.getByRole('tooltip')).toBeVisible();
+      const tooltip = preview.getByRole('tooltip', {
+        name: 'The final PDF is available after completion.',
+        exact: true,
+      });
+      await expect(tooltip).toBeVisible();
       await help.press('Escape');
-      await expect(preview.getByRole('tooltip')).not.toBeVisible();
+      await expect(tooltip).not.toBeVisible();
+      await expect(help).toHaveAccessibleDescription(
+        'The final PDF is available after completion.',
+      );
 
       const trigger = preview.getByRole('button', { name: 'Open confirmation' });
       await trigger.click();

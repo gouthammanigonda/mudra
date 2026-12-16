@@ -17,21 +17,52 @@ export const typographyRoles = [
 
 export type TypographyRole = (typeof typographyRoles)[number];
 
+// Size aliases reuse approved visual roles, including responsive and theme scaling.
+export const typographySizes = {
+  xs: 'metadata',
+  s: 'supporting',
+  m: 'body',
+  l: 'card-title',
+  xl: 'section-title',
+  '2xl': 'page-title',
+  '3xl': 'hero',
+  '4xl': 'metric',
+} as const satisfies Record<string, TypographyRole>;
+
+export type TypographySize = keyof typeof typographySizes;
+
+export const typographyRoleSizes = {
+  hero: '3xl',
+  'page-title': '2xl',
+  metric: '4xl',
+  'section-title': 'xl',
+  'card-title': 'l',
+  body: 'm',
+  'long-reading': 'l',
+  label: 'm',
+  supporting: 's',
+  metadata: 'xs',
+  eyebrow: 'xs',
+} as const satisfies Record<TypographyRole, TypographySize>;
+
 const titleLevels = { h1: 1, h2: 2, h3: 3, h4: 4, h5: 5 } as const;
 type Element = keyof typeof titleLevels | 'h6' | 'p' | 'span' | 'div' | 'label';
 
 type Props = {
-  role: TypographyRole;
   as: Element;
   children: ReactNode;
   id?: string;
   htmlFor?: string;
-};
+} & ({ role: TypographyRole; size?: TypographySize } | { role?: never; size: TypographySize });
 
 /** Keep semantic heading levels independent of Mudra's visual roles. */
-export function Typography({ role, as, children, id, htmlFor }: Props) {
+export function Typography({ role, size, as, children, id, htmlFor }: Props) {
+  if (role && size && typographyRoleSizes[role] !== size) {
+    throw new Error('Typography size must match its approved visual role');
+  }
+  const resolvedRole = role ?? (size === undefined ? 'body' : typographySizes[size]);
   const props = {
-    className: `mudra-type mudra-type--${role}`,
+    className: `mudra-type mudra-type--${resolvedRole}`,
     ...(id === undefined ? {} : { id }),
   };
 
