@@ -18,7 +18,6 @@ import {
   databasePoolOptions,
   type createDatabase,
 } from '../../src/infrastructure/database/database.js';
-import { identityDeletionFenceMigration } from '../../src/infrastructure/database/identity-deletion-fence-migration.js';
 
 type Db = ReturnType<typeof createDatabase>;
 
@@ -30,7 +29,6 @@ async function insertSession(db: Db, userId: string, sessionId: string) {
 }
 
 export async function verifyDeletionFence(db: Db, config: Config) {
-  await identityDeletionFenceMigration.up(db);
   const pool = createPool(databasePoolOptions(config));
   const origin = 'https://mudra.example.invalid';
   const password = 'Synthetic-only-fence-test-123';
