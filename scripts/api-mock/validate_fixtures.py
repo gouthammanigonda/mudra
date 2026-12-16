@@ -12,8 +12,8 @@ domain = json.loads((specs / "openapi.json").read_text())
 auth = json.loads((specs / "auth-core.openapi.json").read_text())
 config = yaml.safe_load((specs / "runtime-configuration.openapi.yaml").read_text())
 
-def validate(spec, path, fixture, response="200"):
-    response_object = spec["paths"][path]["get"]["responses"][response]
+def validate(spec, path, fixture, response="200", method="get"):
+    response_object = spec["paths"][path][method]["responses"][response]
     if "$ref" in response_object:
         response_object = spec["components"]["responses"][response_object["$ref"].split("/")[-1]]
     schema = response_object["content"]["application/json"]["schema"]
@@ -34,4 +34,5 @@ validate(auth, "/get-session", {"data": None})
 validate(config, "/api/v1/config/limits", fixtures["limits"])
 validate(domain, "/dashboard", {"data": {"drafts": 0, "active": 0, "completed": 0, "actionRequired": 0, "recent": []}})
 validate(domain, "/documents", {"data": [], "meta": {"page": 1, "pageSize": 10, "total": 0}})
+validate(domain, "/documents/uploads", fixtures["upload"], response="201", method="post")
 print("API_MOCK_FIXTURE_CONTRACT_PASS")
