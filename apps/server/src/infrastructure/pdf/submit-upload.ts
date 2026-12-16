@@ -2,10 +2,7 @@ import { Writable, type Readable } from 'node:stream';
 import type { Pool } from 'mysql2';
 import { PdfIngressError, stagePdfBytes } from '../../domains/documents/pdf-ingress.js';
 import type { PrivateObjectStorage } from '../../domains/documents/private-object.js';
-import {
-  validatePdfInspection,
-  type PdfValidationPorts,
-} from '../../domains/documents/pdf-validation.js';
+import type { PdfValidationResult } from '../../domains/documents/pdf-validation.js';
 import type { createUploadFingerprinter } from '../../domains/documents/upload-idempotency.js';
 import type { SessionIdentity } from '../../domains/identity/session-activity.js';
 import { seedLimits } from '../../domains/runtime-config/limits.js';
@@ -29,7 +26,12 @@ type UploadDependencies = Readonly<{
   scratchRoot: string;
   timeoutMs: number;
   leaseMs: number;
-  bindInspection: (directory: string) => PdfValidationPorts;
+  // Trusted isolated-worker adapter; validates the bounded worker response.
+  inspectPdf: (
+    directory: string,
+    maxPages: number,
+    signal: AbortSignal,
+  ) => Promise<PdfValidationResult>;
 }>;
 
 type UploadInput = Readonly<{
@@ -50,7 +52,7 @@ export async function submitUpload(
   source: Readable,
   input: UploadInput,
 ) {
-  const { pool, storage, fingerprinter, scratchRoot, timeoutMs, leaseMs, bindInspection } =
+  const { pool, storage, fingerprinter, scratchRoot, timeoutMs, leaseMs, inspectPdf } =
     dependencies;
   const identity = {
     accountId: session.userId,
@@ -122,8 +124,8 @@ export async function submitUpload(
       (receipt, stageSignal) =>
         recordUploadReceipt(pool, session, input.target, admission, receipt, stageSignal),
       (directory, workerSignal) =>
-        validatePdfInspection(
-          bindInspection(directory),
+        inspectPdf(
+          directory,
           admission.snapshot.limits.maxPdfPagesPerRequest,
           workerSignal,
         ),

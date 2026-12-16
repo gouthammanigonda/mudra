@@ -52,7 +52,7 @@ const router = createUploadRouter({
     scratchRoot: root,
     timeoutMs: 10000,
     leaseMs: 60000,
-    bindInspection() {
+    async inspectPdf() {
       inspectionCalls++;
       throw new Error('Unexpected worker invocation in negative HTTP fixture');
     },
