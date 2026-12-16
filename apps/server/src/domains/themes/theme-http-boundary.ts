@@ -146,7 +146,8 @@ export function createThemeHttpBoundary(config: Config) {
       const writeTheme =
         request.method === 'PUT' && url.pathname.startsWith(collection + '/') && id.success;
       const create = request.method === 'POST' && url.pathname === collection;
-      const remove = request.method === 'DELETE' && url.pathname.startsWith(collection + '/') && id.success;
+      const remove =
+        request.method === 'DELETE' && url.pathname.startsWith(collection + '/') && id.success;
       if (!read && !writePreference && !writeTheme && !create && !remove) {
         return fail(404, 'RESOURCE_UNAVAILABLE');
       }
@@ -186,7 +187,10 @@ export function createThemeHttpBoundary(config: Config) {
         headers.set('retry-after', String(admission.retryAfterSeconds));
         return fail(429, 'RATE_LIMIT');
       }
-      const respond = (result: { kind: 'denied' } | { kind: 'authorized'; value: unknown }, status = 200) =>
+      const respond = (
+        result: { kind: 'denied' } | { kind: 'authorized'; value: unknown },
+        status = 200,
+      ) =>
         result.kind === 'authorized'
           ? Response.json({ data: result.value }, { headers, status })
           : fail(401, 'AUTHENTICATION_REQUIRED');
@@ -201,12 +205,17 @@ export function createThemeHttpBoundary(config: Config) {
         if (create) {
           const parsed = createThemeRequest.safeParse(body.value);
           if (!parsed.success) return fail(422, 'VALIDATION_FAILED');
-          return respond(await createTheme(config.pool, account, config.fingerprinter, key, parsed.data), 201);
+          return respond(
+            await createTheme(config.pool, account, config.fingerprinter, key, parsed.data),
+            201,
+          );
         }
         const parsed = deleteThemeRequest.safeParse(body.value);
         if (!parsed.success) return fail(422, 'VALIDATION_FAILED');
         if (!id.success) return fail(404, 'RESOURCE_UNAVAILABLE');
-        return respond(await deleteTheme(config.pool, account, config.fingerprinter, key, id.data, parsed.data));
+        return respond(
+          await deleteTheme(config.pool, account, config.fingerprinter, key, id.data, parsed.data),
+        );
       }
       if (writePreference) {
         const parsed = changeThemePreferenceRequest.safeParse(body.value);

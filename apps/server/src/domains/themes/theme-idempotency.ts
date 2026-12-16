@@ -1,11 +1,7 @@
 import { createHmac, createSecretKey, timingSafeEqual } from 'node:crypto';
 import { parseWireThemeTokens } from '@mudra/design-tokens';
 import { z } from 'zod';
-import {
-  createThemeRequest,
-  deleteThemeRequest,
-  themeIdParameter,
-} from './theme-requests.js';
+import { createThemeRequest, deleteThemeRequest, themeIdParameter } from './theme-requests.js';
 import { normalizeThemeName, ThemeRuleError } from './theme-rules.js';
 
 export type CreateThemeInput = z.input<typeof createThemeRequest>;
@@ -38,7 +34,11 @@ export function createThemeFingerprinter(secret: Uint8Array) {
       .update(JSON.stringify(fields))
       .digest('hex');
 
-  function identity(accountId: string, operation: 'theme-create' | 'theme-delete', operationKey: string) {
+  function identity(
+    accountId: string,
+    operation: 'theme-create' | 'theme-delete',
+    operationKey: string,
+  ) {
     if (!accountId || accountId.length > 36 || !validThemeOperationKey(operationKey)) {
       throw new ThemeRuleError('validation', 'Invalid operation key');
     }
@@ -65,9 +65,14 @@ export function createThemeFingerprinter(secret: Uint8Array) {
       return {
         ...scope,
         requestFingerprint: digest('mudra:theme:fingerprint', [
-          'v1', scope.operation, name, body.basePreset, body.schemaVersion,
-          Object.entries(tokens).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0),
-          body.apply, body.expectedPreferenceRevision ?? null,
+          'v1',
+          scope.operation,
+          name,
+          body.basePreset,
+          body.schemaVersion,
+          Object.entries(tokens).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+          body.apply,
+          body.expectedPreferenceRevision ?? null,
         ]),
         input: {
           name,
@@ -75,7 +80,9 @@ export function createThemeFingerprinter(secret: Uint8Array) {
           schemaVersion: body.schemaVersion,
           tokens,
           apply: body.apply,
-          ...(body.expectedPreferenceRevision === undefined ? {} : { expectedPreferenceRevision: body.expectedPreferenceRevision }),
+          ...(body.expectedPreferenceRevision === undefined
+            ? {}
+            : { expectedPreferenceRevision: body.expectedPreferenceRevision }),
         },
       };
     },
@@ -88,8 +95,12 @@ export function createThemeFingerprinter(secret: Uint8Array) {
       return {
         ...scope,
         requestFingerprint: digest('mudra:theme:fingerprint', [
-          'v1', scope.operation, id, parsed.data.expectedRevision,
-          parsed.data.expectedPreferenceRevision, parsed.data.confirmed,
+          'v1',
+          scope.operation,
+          id,
+          parsed.data.expectedRevision,
+          parsed.data.expectedPreferenceRevision,
+          parsed.data.confirmed,
         ]),
         input: parsed.data,
       };

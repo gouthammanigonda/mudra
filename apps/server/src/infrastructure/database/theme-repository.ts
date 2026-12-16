@@ -258,10 +258,17 @@ export function createTheme(
     const inserted = await sql`INSERT INTO custom_theme
       (id,user_id,name,name_normalized,base_preset,schema_version,revision,tokens,created_at,updated_at)
       VALUES (${theme.id},${session.userId},${theme.name},${normalized},${theme.basePreset},
-        1,${theme.revision},${JSON.stringify(theme.tokens)},UTC_TIMESTAMP(3),UTC_TIMESTAMP(3))`.execute(db);
+        1,${theme.revision},${JSON.stringify(theme.tokens)},UTC_TIMESTAMP(3),UTC_TIMESTAMP(3))`.execute(
+      db,
+    );
     if (inserted.numAffectedRows !== 1n) return invalidStoredState();
     await writePreference(db, session.userId, snapshot.preference, next.preference);
-    await insertIdempotencyRecord(db, command, null, themeReplayReference.parse({ themeId: theme.id }));
+    await insertIdempotencyRecord(
+      db,
+      command,
+      null,
+      themeReplayReference.parse({ themeId: theme.id }),
+    );
     return next;
   });
 }
@@ -294,4 +301,3 @@ export function deleteTheme(
     return preference;
   });
 }
-
