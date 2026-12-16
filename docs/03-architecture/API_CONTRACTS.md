@@ -346,6 +346,10 @@ Exact candidate `c990798f20224f10e70005424d9b4618d6751a54` passed [engineering f
 Owner explicitly approved PDF-VAL-01 v0.1 on 2026-12-16 IST (11:40:11 UTC), exactly at `9a4f58266fb488eedf70f24f5e9a2d9f2e1025b2`. QPDF 12.4.3 is the conditional independent structural validation candidate; retain separate encryption/content and geometry gates, immutable original bytes, pinned provenance, security review, isolated non-root/no-network execution, shared admission and measured resource acceptance. No production installation or exact operational budget approval. P0 authority/migration prerequisites unchanged.
 No new wire codes. Verified encryption or invalid structure uses INVALID_PDF; verified unsafe content uses UNSAFE_PDF; ambiguous process/dependency/resource errors use TEMPORARY_UNAVAILABLE where appropriate. Never expose raw diagnostics or paths. Structure success is not upload acceptance. Real HTTP tests and Scalar examples pending.
 
+### Upload retry reconciliation — UP-IDEM v0.1 approved
+
+Owner approved UP-I01–04 at `c812f21e546eef8cd730455c460bccca1967e1f6` on 2026-12-17 IST. The two existing upload operations retain the existing Idempotency-Key and error envelope. [DOC-018](database/CONSISTENCY_CONTRACTS.md#up-idem-v01--exact-owner-approval) governs keyed actual-content fingerprint, atomic safe result, current authorization and 24-hour retry/expiry. The earlier pending multipart replay design is resolved by this direction, not runtime evidence. No wire shape change or endpoint activation.
+
 ### Theme contract reconciliation (proposed, 2026-12-17 IST)
 
 [THEME-HTTP v0.1](../04-planning/THEME_API_PARALLEL_SLICE.md#theme-http-v01--exact-contract-reconciliation-proposed-not-approved) records the font-family wire/internal mapping discrepancy, schema version, preference initialization/revisions, naming, security and replay choices for separate review. Existing five OpenAPI operations and DOC-019 v0.3 remain unchanged pending exact owner approval.

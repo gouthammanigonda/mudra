@@ -165,6 +165,8 @@ Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b
 
 [MIG-SAFE v0.1 approved](03-architecture/RUNTIME_CONFIGURATION.md#mig-safe-v01--approved-controlled-migration-completion-p0-2026-12-16-ist) — exact owner-approved revision `183dbb1fed4f66dcde1fe6946499dfa20be9f1bb`, 2026-12-16 13:52:06 UTC; atomic data completion and controlled DDL recovery. Implementation and permanent registration pending.
 
+[UP-IDEM v0.1 — owner-approved upload retry contract](03-architecture/database/CONSISTENCY_CONTRACTS.md#up-idem-v01--exact-owner-approval) — exact `c812f21e546eef8cd730455c460bccca1967e1f6`, UP-I01–04; coordinated implementation and verification, no hosted activation.
+
 [THEME-PAR v0.1 — approved early theme sequencing; THEME-HTTP v0.1 approved contract decisions](04-planning/THEME_API_PARALLEL_SLICE.md). Owner approved THEME-PAR-01–04 at exact `b9a46a07b65c2d69224ef3e86f31b985e5ec8fe2`, 2026-12-17 IST. No new approved wire or schema revision.
 
 ### THEME-HTTP approval — 2026-12-17 IST
