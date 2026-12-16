@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { sql } from 'kysely';
 import type { Pool } from 'mysql2';
 import {
@@ -19,35 +18,9 @@ import {
 } from '../../domains/identity/session-activity.js';
 import type { ReservedAttempt } from './upload-reservation-service.js';
 import { writeAcceptedUpload } from './upload-acceptance-write.js';
-import type { RuntimeConfigDb } from './runtime-config-repository.js';
+import { insertIdempotencyRecord, lookupIdempotencyRecord } from './idempotency-record.js';
 
 type InspectedUpload = Parameters<typeof writeAcceptedUpload>[4];
-type RecordRow = {
-  id: string;
-  document_id: string | null;
-  fingerprint: string;
-  result_ref: unknown;
-  live: number;
-};
-
-async function lookup(
-  db: RuntimeConfigDb,
-  digests: Pick<UploadDigests, 'scopeDigest' | 'operation' | 'keyDigest'>,
-  lock: boolean,
-) {
-  const suffix = lock ? sql`FOR UPDATE` : sql``;
-  const result = await sql<RecordRow>`SELECT id, document_id,
-    LOWER(HEX(request_fingerprint)) AS fingerprint,
-    CASE WHEN JSON_STORAGE_SIZE(result_ref) <= 1024 THEN result_ref END AS result_ref,
-    expires_at > UTC_TIMESTAMP(3) AS live
-    FROM idempotency_record WHERE scope_digest = UNHEX(${digests.scopeDigest})
-      AND operation = ${digests.operation} AND key_digest = UNHEX(${digests.keyDigest}) ${suffix}`.execute(
-    db,
-  );
-  if (result.rows.length > 1) throw new Error('Invalid upload result state');
-  return result.rows[0];
-}
-
 type UploadRequestIdentity = Parameters<ReturnType<typeof createUploadFingerprinter>>[0];
 
 async function replayWithinAuthority(
@@ -60,7 +33,7 @@ async function replayWithinAuthority(
   const { db, connection } = scope;
   // The shared account lock serializes same-actor writers. A replay first
   // resolves the document then takes its lock before locking the result row.
-  const observed = await lookup(db, digests, false);
+  const observed = await lookupIdempotencyRecord(db, digests, false);
   if (observed) {
     if (
       !observed.document_id ||
@@ -74,7 +47,7 @@ async function replayWithinAuthority(
         AND purge_started_at IS NULL
         AND (purge_at IS NULL OR purge_at > UTC_TIMESTAMP(3)) FOR UPDATE`.execute(db);
     if (doc.rows.length !== 1) return { kind: 'denied' as const };
-    const record = await lookup(db, digests, true);
+    const record = await lookupIdempotencyRecord(db, digests, true);
     if (!record || record.id !== observed.id || record.document_id !== documentId) {
       throw new Error('Upload result requires reconciliation');
     }
@@ -161,7 +134,7 @@ async function replayWithinAuthority(
     const current = await sql<{ revision: string }>`SELECT CAST(revision AS CHAR) AS revision
       FROM document WHERE id = ${documentId} AND purge_started_at IS NULL
         AND (purge_at IS NULL OR purge_at > UTC_TIMESTAMP(3)) FOR UPDATE`.execute(db);
-    const liveRecord = await lookup(db, digests, true);
+    const liveRecord = await lookupIdempotencyRecord(db, digests, true);
     if (current.rows.length !== 1 || liveRecord?.live !== 1 || signal.aborted) {
       return { kind: 'denied' as const };
     }
@@ -192,7 +165,7 @@ export async function probeUploadRetry(
     const verified = await sql`SELECT id FROM \`user\` WHERE id = ${session.userId}
       AND BINARY id = BINARY ${session.userId} AND emailVerified = 1 FOR UPDATE`.execute(db);
     if (verified.rows.length !== 1) return { kind: 'denied' as const };
-    const found = await lookup(db, identity, false);
+    const found = await lookupIdempotencyRecord(db, identity, false);
     return { kind: found ? ('present' as const) : ('absent' as const) };
   });
 }
@@ -260,14 +233,8 @@ export async function commitUploadCommand(
     // Same physical transaction as every document/file/page/object/reservation
     // write. Any insert failure rolls all of them back. Unique constraint is
     // mandatory; never ignore a collision or replace the original result.
-    const saved = await sql`INSERT INTO idempotency_record
-      (id,document_id,scope_digest,operation,key_digest,request_fingerprint,result_ref,created_at,expires_at)
-      VALUES (${randomUUID()},${write.documentId},UNHEX(${digests.scopeDigest}),${digests.operation},
-        UNHEX(${digests.keyDigest}),UNHEX(${digests.requestFingerprint}),${JSON.stringify(ref)},
-        UTC_TIMESTAMP(3),UTC_TIMESTAMP(3) + INTERVAL 24 HOUR)`.execute(db);
-    if (saved.numAffectedRows !== 1n || signal.aborted) {
-      throw new Error('Upload result unavailable');
-    }
+    await insertIdempotencyRecord(db, digests, write.documentId, ref);
+    if (signal.aborted) throw new Error('Upload result unavailable');
     return write;
   });
 }
