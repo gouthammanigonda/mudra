@@ -155,7 +155,8 @@ try {
   assert.equal(seedPriorLedger.length, 8);
   if (upgrade) {
     // Disposable drift fixtures: none may be repaired or acknowledged by the migrator.
-    await sql`ALTER TABLE kysely_migration ENGINE=MyISAM`.execute(db);
+    // MEMORY accepts the existing VARCHAR primary key without MyISAM's 1000-byte limit.
+    await sql`ALTER TABLE kysely_migration ENGINE=MEMORY`.execute(db);
     try {
       await assert.rejects(
         runAtomicConfigDataMigration(config, 'seed-v1'),
