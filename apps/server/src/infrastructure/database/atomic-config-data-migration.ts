@@ -16,6 +16,7 @@ import { backfillLegacyRetentionPins } from './retention-document-backfill.js';
 import { upgradeRetentionConfigData } from './retention-config-upgrade.js';
 import { decodeVersionedHistory } from './runtime-config-history.js';
 import { readActive, readActiveV2 } from './runtime-config-repository.js';
+import { uploadIdempotencyKey } from './upload-idempotency-migration.js';
 
 type Db = ReturnType<typeof createDatabase>;
 type Tx = Transaction<Record<string, never>>;
@@ -242,7 +243,10 @@ export async function runAtomicConfigDataMigration(config: Config, step: AtomicC
         await verifyTarget(connection, config.DB_NAME, step);
         const value = await connection.transaction().execute(async (tx) => {
           const actual = await ledger(tx);
-          if (sameLedger(actual, after)) {
+          if (
+            sameLedger(actual, after) ||
+            (step === 'retention-v2' && sameLedger(actual, [...after, uploadIdempotencyKey]))
+          ) {
             await verifyCompatibleState(tx, step);
             return 'already-complete' as const;
           }
