@@ -71,11 +71,11 @@ export async function stageAndInspectUpload<T>(
     directory = await mkdtemp(join(scratchRoot, 'mudra-upload-'));
     await chmod(directory, 0o700);
     const input = join(directory, 'input.pdf');
-    receipt = await stagePdfBytes(
-      source,
-      createWriteStream(input, { flags: 'wx', mode: 0o600 }),
-      { maxBytes, timeoutMs, signal: abort },
-    );
+    receipt = await stagePdfBytes(source, createWriteStream(input, { flags: 'wx', mode: 0o600 }), {
+      maxBytes,
+      timeoutMs,
+      signal: abort,
+    });
     await chmod(input, 0o400);
     if (abort.aborted) throw new Error('Cancelled staging');
     await recordReceipt(receipt, abort);
