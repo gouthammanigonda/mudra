@@ -15,7 +15,10 @@ export type RenderedPageObservation = Readonly<{
 
 type PageGeometryResult =
   | Readonly<{ kind: 'verified'; pageCount: number }>
-  | Readonly<{ kind: 'rejected'; reason: 'PAGE_COUNT' | 'INVALID_GEOMETRY' | 'PARSER_DISAGREEMENT' }>;
+  | Readonly<{
+      kind: 'rejected';
+      reason: 'PAGE_COUNT' | 'INVALID_GEOMETRY' | 'PARSER_DISAGREEMENT';
+    }>;
 
 // Boxes contain native absolute corner coordinates, not x/y/width/height.
 // Precision, persistence quantization and operational geometry limits remain separate.
