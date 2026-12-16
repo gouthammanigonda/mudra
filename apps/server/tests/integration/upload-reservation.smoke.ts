@@ -21,15 +21,20 @@ const pool = createPool(databasePoolOptions(config));
 const userId = randomUUID();
 const sessionId = randomUUID();
 const session = { userId, sessionId };
+const other = { userId: randomUUID(), sessionId: randomUUID() };
 const lease = 60_000;
 
 try {
-  for (const id of [userId, randomUUID()]) {
+  for (const id of [userId, other.userId]) {
     await sql`INSERT INTO \`user\` (id,name,email,emailVerified)
       VALUES (${id},'Synthetic',${id + '@example.invalid'},1)`.execute(db);
   }
   await sql`INSERT INTO session (id,userId,expiresAt,updatedAt,token)
     VALUES (${sessionId},${userId},UTC_TIMESTAMP(3) + INTERVAL 1 DAY,
+      UTC_TIMESTAMP(3),${randomUUID()})`.execute(db);
+
+  await sql`INSERT INTO session (id,userId,expiresAt,updatedAt,token)
+    VALUES (${other.sessionId},${other.userId},UTC_TIMESTAMP(3) + INTERVAL 1 DAY,
       UTC_TIMESTAMP(3),${randomUUID()})`.execute(db);
 
   const first = await reserveUpload(pool, session, { kind: 'first' }, 128, lease);
@@ -83,6 +88,8 @@ try {
     ).kind,
     'denied',
   );
+
+  assert.deepEqual(await reserveUpload(pool, other, target, 1, lease), { kind: 'denied' });
 
   const bytes = Math.floor(seedLimits.maxPdfBytesPerRequest / 2) + 1;
   const concurrent = await Promise.all([
