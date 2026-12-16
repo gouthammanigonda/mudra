@@ -13,6 +13,9 @@ jobs:
     services:
       mysql:
         image: mysql:8.4
+        credentials:
+          username: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && secrets.DOCKERHUB_USERNAME || '' }}
+          password: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && secrets.DOCKERHUB_TOKEN || '' }}
         env:
           MYSQL_ROOT_PASSWORD: synthetic-root-only
           MYSQL_DATABASE: mudra_test
