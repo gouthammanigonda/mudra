@@ -326,3 +326,7 @@ Pinned [preflight 49636205431](https://github.com/gouthammanigonda/mudra/actions
 Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b12d74273368b61277c5d066` (PR #100), 2026-12-16 IST (2026-12-15 21:18:57 UTC, conversation). Implementation and verification authorized within owning work packages and existing release gates. No change to effective defaults or numeric policy; no production migration, public activation or gate waiver.
 
 Add paired nullable positive retention_config_revision BIGINT UNSIGNED and retention_days SMALLINT UNSIGNED to document in a coordinated forward migration, with existing purge_at and no history FK. Version-2 active policy and one system migration audit row follow RET-04. Preserve v1 seeds/history, nullable owner RESTRICT, existing rehearsal keys and deletion fences. No DDL registered by batch 01; backfill/ledger/DDL verification remains required. [Exact contract](../RUNTIME_CONFIGURATION.md#retention-configuration-amendment--doc-029-v02-proposed-scope-approved).
+
+### UP-IDEM v0.1 — approved upload retry supplement
+
+UP-I01–04 approved exactly at `c812f21e546eef8cd730455c460bccca1967e1f6` on 2026-12-17 IST. Implement the existing idempotency_record dictionary in a coordinated forward disposable migration, with exact constraints and keyed digest/replay/cleanup contract in [DOC-018](CONSISTENCY_CONTRACTS.md#up-idem-v01--upload-retry-and-atomic-result-proposal-proposed). Preserve the 19 existing migration entries, no permanent registration or hosted DDL.
