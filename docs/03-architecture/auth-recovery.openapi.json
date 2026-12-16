@@ -53,6 +53,9 @@
                 "required": [
                   "email"
                 ]
+              },
+              "example": {
+                "email": "user@example.invalid"
               }
             }
           }
@@ -83,6 +86,11 @@
                   "required": [
                     "data"
                   ]
+                },
+                "example": {
+                  "data": {
+                    "accepted": true
+                  }
                 }
               }
             },
@@ -431,6 +439,10 @@
                   "token",
                   "newPassword"
                 ]
+              },
+              "example": {
+                "token": "synthetic-nonfunctional-token",
+                "newPassword": "Synthetic-example-456"
               }
             }
           }
@@ -461,6 +473,11 @@
                   "required": [
                     "data"
                   ]
+                },
+                "example": {
+                  "data": {
+                    "success": true
+                  }
                 }
               }
             },
@@ -834,7 +851,8 @@
                 "additionalProperties": false,
                 "properties": {},
                 "required": []
-              }
+              },
+              "example": {}
             }
           }
         },
@@ -864,6 +882,11 @@
                   "required": [
                     "data"
                   ]
+                },
+                "example": {
+                  "data": {
+                    "accepted": true
+                  }
                 }
               }
             },
@@ -1242,6 +1265,9 @@
                 "required": [
                   "token"
                 ]
+              },
+              "example": {
+                "token": "synthetic-nonfunctional-token"
               }
             }
           }
@@ -1272,6 +1298,11 @@
                   "required": [
                     "data"
                   ]
+                },
+                "example": {
+                  "data": {
+                    "success": true
+                  }
                 }
               }
             },
