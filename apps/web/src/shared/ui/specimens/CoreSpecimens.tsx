@@ -25,10 +25,10 @@ export const typographySpecimens: readonly { role: TypographyRole; text: string 
   { role: 'eyebrow', text: 'DOCUMENT WORKSPACE' },
 ];
 
-export type CoreSpecimenProps = { preset: Preset; density: Density };
+export type CoreSpecimenProps = { preset: Preset; density: Density; family?: string };
 
 /** Synthetic specimens shared with the future developer showcase, not a product route. */
-export function CoreSpecimens({ preset, density }: CoreSpecimenProps) {
+export function CoreSpecimens({ preset, density, family }: CoreSpecimenProps) {
   const [count, setCount] = useState(0);
   return (
     <ThemeScope
@@ -39,11 +39,12 @@ export function CoreSpecimens({ preset, density }: CoreSpecimenProps) {
         editable: { ...getPresetEditableTheme(preset), density },
       }}
     >
-      <main className="mudra-specimens">
-        <Typography as="h1" role="page-title">
+      <div className={family ? "mudra-specimens mudra-specimens--single" : "mudra-specimens"}>
+        {!family && (<Typography as="h1" role="page-title">
           Mudra core components
-        </Typography>
-        <section className="mudra-specimen-panel">
+        </Typography>)}
+        {(!family || family === 'CMP-01') && (
+          <section className="mudra-specimen-panel" data-specimen-family="CMP-01">
           <Typography as="h2" role="section-title">
             CMP-01 Typography
           </Typography>
@@ -53,7 +54,9 @@ export function CoreSpecimens({ preset, density }: CoreSpecimenProps) {
             </Typography>
           ))}
         </section>
-        <section className="mudra-specimen-panel">
+        )}
+        {(!family || family === 'CMP-02') && (
+          <section className="mudra-specimen-panel" data-specimen-family="CMP-02">
           <Typography as="h2" role="section-title">
             CMP-02 Icons
           </Typography>
@@ -76,7 +79,9 @@ export function CoreSpecimens({ preset, density }: CoreSpecimenProps) {
             <DocumentIllustration />
           </div>
         </section>
-        <section className="mudra-specimen-panel">
+        )}
+        {(!family || family === 'CMP-03') && (
+          <section className="mudra-specimen-panel" data-specimen-family="CMP-03">
           <Typography as="h2" role="section-title">
             CMP-03 Buttons
           </Typography>
@@ -96,7 +101,9 @@ export function CoreSpecimens({ preset, density }: CoreSpecimenProps) {
             <Button label="Send" pendingLabel="Sending..." />
           </div>
         </section>
-        <section className="mudra-specimen-panel">
+        )}
+        {(!family || family === 'CMP-04') && (
+          <section className="mudra-specimen-panel" data-specimen-family="CMP-04">
           <Typography as="h2" role="section-title">
             CMP-04 Links
           </Typography>
@@ -109,8 +116,11 @@ export function CoreSpecimens({ preset, density }: CoreSpecimenProps) {
             Synthetic link destination.
           </Typography>
         </section>
-        <Link href="#details" label="Canvas link" background="canvas" />
-      </main>
+        )}
+        {(!family || family === 'CMP-04') && (
+          <Link href="#details" label="Canvas link" background="canvas" />
+        )}
+      </div>
     </ThemeScope>
   );
 }

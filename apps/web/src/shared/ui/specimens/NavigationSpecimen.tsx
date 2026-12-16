@@ -5,7 +5,7 @@ import { Button, NavigationList, SegmentedControl, Stepper, Tabs, Typography } f
 import type { CoreSpecimenProps } from './CoreSpecimens';
 import './specimens.scss';
 
-export function NavigationSpecimens({ preset, density }: CoreSpecimenProps) {
+export function NavigationSpecimens({ preset, density, family }: CoreSpecimenProps) {
   const [tab, setTab] = useState('profile');
   const [filter, setFilter] = useState('all');
   const [collapsed, setCollapsed] = useState(false);
@@ -19,11 +19,12 @@ export function NavigationSpecimens({ preset, density }: CoreSpecimenProps) {
         editable: { ...getPresetEditableTheme(preset), density },
       }}
     >
-      <main className="mudra-specimens">
-        <Typography as="h1" role="page-title">
+      <div className={family ? "mudra-specimens mudra-specimens--single" : "mudra-specimens"}>
+        {!family && (<Typography as="h1" role="page-title">
           Navigation components
-        </Typography>
-        <section className="mudra-specimen-panel">
+        </Typography>)}
+        {(!family || family === 'CMP-13') && (
+          <section className="mudra-specimen-panel" data-specimen-family="CMP-13">
           <Typography as="h2" role="section-title">
             CMP-13 Tabs and segmented control
           </Typography>
@@ -48,7 +49,9 @@ export function NavigationSpecimens({ preset, density }: CoreSpecimenProps) {
             ]}
           />
         </section>
-        <section className="mudra-specimen-panel">
+        )}
+        {(!family || family === 'CMP-14') && (
+          <section className="mudra-specimen-panel" data-specimen-family="CMP-14">
           <Typography as="h2" role="section-title">
             CMP-14 Navigation list
           </Typography>
@@ -69,7 +72,9 @@ export function NavigationSpecimens({ preset, density }: CoreSpecimenProps) {
             ]}
           />
         </section>
-        <section className="mudra-specimen-panel">
+        )}
+        {(!family || family === 'CMP-15') && (
+          <section className="mudra-specimen-panel" data-specimen-family="CMP-15">
           <Typography as="h2" role="section-title">
             CMP-15 Preparation stepper
           </Typography>
@@ -85,7 +90,8 @@ export function NavigationSpecimens({ preset, density }: CoreSpecimenProps) {
           />
           <p role="status">Requested step: {visited}</p>
         </section>
-      </main>
+        )}
+      </div>
     </ThemeScope>
   );
 }

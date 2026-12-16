@@ -5,7 +5,7 @@ import { Button, Card, StatusIndicator, SummaryCard, Typography } from '../index
 import type { CoreSpecimenProps } from './CoreSpecimens';
 import './specimens.scss';
 
-export function DisplaySpecimens({ preset, density }: CoreSpecimenProps) {
+export function DisplaySpecimens({ preset, density, family }: CoreSpecimenProps) {
   const [selection, setSelection] = useState('None');
   return (
     <ThemeScope
@@ -16,11 +16,12 @@ export function DisplaySpecimens({ preset, density }: CoreSpecimenProps) {
         editable: { ...getPresetEditableTheme(preset), density },
       }}
     >
-      <main className="mudra-specimens">
-        <Typography as="h1" role="page-title">
+      <div className={family ? "mudra-specimens mudra-specimens--single" : "mudra-specimens"}>
+        {!family && (<Typography as="h1" role="page-title">
           Cards and status
-        </Typography>
-        <section className="mudra-specimen-panel">
+        </Typography>)}
+        {(!family || family === 'CMP-16') && (
+          <section className="mudra-specimen-panel" data-specimen-family="CMP-16">
           <Typography as="h2" role="section-title">
             CMP-16 Cards
           </Typography>
@@ -54,7 +55,9 @@ export function DisplaySpecimens({ preset, density }: CoreSpecimenProps) {
           />
           <p role="status">Selected: {selection}</p>
         </section>
-        <section className="mudra-specimen-panel">
+        )}
+        {(!family || family === 'CMP-17') && (
+          <section className="mudra-specimen-panel" data-specimen-family="CMP-17">
           <Typography as="h2" role="section-title">
             CMP-17 Status indicators
           </Typography>
@@ -80,7 +83,8 @@ export function DisplaySpecimens({ preset, density }: CoreSpecimenProps) {
           </Typography>
           <StatusIndicator label="Delivery failed" tone="error" />
         </section>
-      </main>
+        )}
+      </div>
     </ThemeScope>
   );
 }

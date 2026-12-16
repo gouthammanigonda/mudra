@@ -61,3 +61,22 @@ test('canonical core specimens remain interactive and isolated from account acti
   await page.getByRole('link', { name: 'Explore all 36 component families' }).click();
   await expect(page.getByRole('region', { name: 'Component catalog' })).toBeVisible();
 });
+
+
+test('catalog displays only the chosen independent family rather than an unrelated group', async ({ page }) => {
+  await page.goto(route);
+  const catalog = page.getByRole('region', { name: 'Component catalog' });
+  const search = catalog.getByRole('searchbox', { name: 'Search components' });
+  for (const id of ['CMP-01', 'CMP-02', 'CMP-04', 'CMP-05', 'CMP-06', 'CMP-07', 'CMP-08', 'CMP-09', 'CMP-10', 'CMP-11', 'CMP-12', 'CMP-13', 'CMP-15', 'CMP-16', 'CMP-17']) {
+    await search.fill(id);
+    const specimen = catalog.locator('[data-family="' + id + '"]');
+    await expect(specimen.locator('[data-specimen-family]')).toHaveCount(1);
+    await expect(specimen.locator('[data-specimen-family]')).toHaveAttribute('data-specimen-family', id);
+  }
+  await search.fill('CMP-05');
+  await catalog.getByRole('textbox', { name: 'Document title' }).fill('Edited synthetic title');
+  await expect(catalog.getByRole('textbox', { name: 'Document title' })).toHaveValue('Edited synthetic title');
+  await search.fill('CMP-06');
+  await catalog.getByRole('textbox', { name: 'Message', exact: true }).fill('Please review.');
+  await expect(catalog.getByRole('textbox', { name: 'Message', exact: true })).toHaveValue('Please review.');
+});

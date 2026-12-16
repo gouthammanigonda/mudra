@@ -11,7 +11,7 @@ const options = [
   { value: 'unavailable', label: 'Unavailable', disabled: true },
 ];
 
-export function ChoiceSpecimens({ preset, density }: CoreSpecimenProps) {
+export function ChoiceSpecimens({ preset, density, family }: CoreSpecimenProps) {
   const [role, setRole] = useState('');
   const [selected, setSelected] = useState(false);
   const [aggregate, setAggregate] = useState(false);
@@ -27,11 +27,12 @@ export function ChoiceSpecimens({ preset, density }: CoreSpecimenProps) {
         editable: { ...getPresetEditableTheme(preset), density },
       }}
     >
-      <main className="mudra-specimens">
-        <Typography as="h1" role="page-title">
+      <div className={family ? "mudra-specimens mudra-specimens--single" : "mudra-specimens"}>
+        {!family && (<Typography as="h1" role="page-title">
           Choice controls
-        </Typography>
-        <section className="mudra-specimen-panel">
+        </Typography>)}
+        {(!family || family === 'CMP-07') && (
+          <section className="mudra-specimen-panel" data-specimen-family="CMP-07">
           <Typography as="h2" role="section-title">
             CMP-07 Select
           </Typography>
@@ -52,7 +53,9 @@ export function ChoiceSpecimens({ preset, density }: CoreSpecimenProps) {
             disabled
           />
         </section>
-        <section className="mudra-specimen-panel">
+        )}
+        {(!family || family === 'CMP-08') && (
+          <section className="mudra-specimen-panel" data-specimen-family="CMP-08">
           <Typography as="h2" role="section-title">
             CMP-08 Checkbox
           </Typography>
@@ -73,7 +76,9 @@ export function ChoiceSpecimens({ preset, density }: CoreSpecimenProps) {
             disabled
           />
         </section>
-        <section className="mudra-specimen-panel">
+        )}
+        {(!family || family === 'CMP-09') && (
+          <section className="mudra-specimen-panel" data-specimen-family="CMP-09">
           <Typography as="h2" role="section-title">
             CMP-09 Radio group
           </Typography>
@@ -85,14 +90,17 @@ export function ChoiceSpecimens({ preset, density }: CoreSpecimenProps) {
             allowClear
           />
         </section>
-        <section className="mudra-specimen-panel">
+        )}
+        {(!family || family === 'CMP-10') && (
+          <section className="mudra-specimen-panel" data-specimen-family="CMP-10">
           <Typography as="h2" role="section-title">
             CMP-10 Switch
           </Typography>
           <Switch label="Show hints" checked={showHints} onCheckedChange={setShowHints} />
           <Switch label="Unavailable setting" checked onCheckedChange={() => undefined} disabled />
         </section>
-      </main>
+        )}
+      </div>
     </ThemeScope>
   );
 }

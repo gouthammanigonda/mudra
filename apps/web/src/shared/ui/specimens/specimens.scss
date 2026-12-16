@@ -99,3 +99,12 @@
     padding: var(--space-16);
   }
 }
+
+/* Catalog renders just the requested family using the original Storybook components. */
+.mudra-specimens--single {
+  padding: 0;
+}
+
+.mudra-specimens--single > .mudra-specimen-panel {
+  padding: var(--space-16);
+}

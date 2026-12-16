@@ -95,13 +95,13 @@ function CardExample({ preset, density }: CoreSpecimenProps) {
 function example(id: string, props: CoreSpecimenProps): ReactNode {
   const n = Number(id.slice(4));
   if (n === 3) return <ButtonSpecimen />;
-  if (n <= 4) return <CoreSpecimens {...props} />;
-  if (n <= 6) return <TextFieldSpecimens {...props} />;
-  if (n <= 10) return <ChoiceSpecimens {...props} />;
-  if (n <= 12) return <DateThemeSpecimens {...props} />;
-  if (n === 13 || n === 15) return <NavigationSpecimens {...props} />;
+  if (n <= 4) return <CoreSpecimens {...props} family={id} />;
+  if (n <= 6) return <TextFieldSpecimens {...props} family={id} />;
+  if (n <= 10) return <ChoiceSpecimens {...props} family={id} />;
+  if (n <= 12) return <DateThemeSpecimens {...props} family={id} />;
+  if (n === 13 || n === 15) return <NavigationSpecimens {...props} family={id} />;
   if (n === 14) return <WorkspaceSpecimens {...props} />;
-  if (n <= 17) return <DisplaySpecimens {...props} />;
+  if (n <= 17) return <DisplaySpecimens {...props} family={id} />;
   if (n <= 19) return <ListSpecimens {...props} />;
   if (n <= 21) return <OverlaySpecimens {...props} />;
   if (n <= 23) return <FeedbackSpecimens {...props} />;

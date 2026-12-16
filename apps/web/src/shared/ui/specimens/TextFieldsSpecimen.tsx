@@ -5,7 +5,7 @@ import { Textarea, TextInput, Typography } from '../index';
 import type { CoreSpecimenProps } from './CoreSpecimens';
 import './specimens.scss';
 
-export function TextFieldSpecimens({ preset, density }: CoreSpecimenProps) {
+export function TextFieldSpecimens({ preset, density, family }: CoreSpecimenProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('not-an-email');
   const [password, setPassword] = useState('');
@@ -22,11 +22,12 @@ export function TextFieldSpecimens({ preset, density }: CoreSpecimenProps) {
         editable: { ...getPresetEditableTheme(preset), density },
       }}
     >
-      <main className="mudra-specimens">
-        <Typography as="h1" role="page-title">
+      <div className={family ? "mudra-specimens mudra-specimens--single" : "mudra-specimens"}>
+        {!family && (<Typography as="h1" role="page-title">
           Text fields
-        </Typography>
-        <section className="mudra-specimen-panel">
+        </Typography>)}
+        {(!family || family === 'CMP-05') && (
+          <section className="mudra-specimen-panel" data-specimen-family="CMP-05">
           <Typography as="h2" role="section-title">
             CMP-05 Text input
           </Typography>
@@ -80,7 +81,9 @@ export function TextFieldSpecimens({ preset, density }: CoreSpecimenProps) {
           />
           <TextInput label="Unavailable input" value="" onValueChange={() => undefined} disabled />
         </section>
-        <section className="mudra-specimen-panel">
+        )}
+        {(!family || family === 'CMP-06') && (
+          <section className="mudra-specimen-panel" data-specimen-family="CMP-06">
           <Typography as="h2" role="section-title">
             CMP-06 Textarea
           </Typography>
@@ -99,7 +102,8 @@ export function TextFieldSpecimens({ preset, density }: CoreSpecimenProps) {
           />
           <Textarea label="Unavailable message" value="" onValueChange={() => undefined} disabled />
         </section>
-      </main>
+        )}
+      </div>
     </ThemeScope>
   );
 }

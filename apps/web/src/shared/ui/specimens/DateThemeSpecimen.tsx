@@ -6,7 +6,7 @@ import { isOpaqueHex } from '../fields/ThemeControls';
 import type { CoreSpecimenProps } from './CoreSpecimens';
 import './specimens.scss';
 
-export function DateThemeSpecimens({ preset, density }: CoreSpecimenProps) {
+export function DateThemeSpecimens({ preset, density, family }: CoreSpecimenProps) {
   const [date, setDate] = useState('2026-12-01');
   const [radius, setRadius] = useState(8);
   const [fontSize, setFontSize] = useState(14);
@@ -25,11 +25,12 @@ export function DateThemeSpecimens({ preset, density }: CoreSpecimenProps) {
         editable: { ...getPresetEditableTheme(preset), density },
       }}
     >
-      <main className="mudra-specimens">
-        <Typography as="h1" role="page-title">
+      <div className={family ? "mudra-specimens mudra-specimens--single" : "mudra-specimens"}>
+        {!family && (<Typography as="h1" role="page-title">
           Date and theme controls
-        </Typography>
-        <section className="mudra-specimen-panel">
+        </Typography>)}
+        {(!family || family === 'CMP-11') && (
+          <section className="mudra-specimen-panel" data-specimen-family="CMP-11">
           <Typography as="h2" role="section-title">
             CMP-11 Date
           </Typography>
@@ -41,7 +42,9 @@ export function DateThemeSpecimens({ preset, density }: CoreSpecimenProps) {
             onValueChange={() => undefined}
           />
         </section>
-        <section className="mudra-specimen-panel">
+        )}
+        {(!family || family === 'CMP-12') && (
+          <section className="mudra-specimen-panel" data-specimen-family="CMP-12">
           <Typography as="h2" role="section-title">
             CMP-12 Slider and color
           </Typography>
@@ -71,7 +74,8 @@ export function DateThemeSpecimens({ preset, density }: CoreSpecimenProps) {
             error={isOpaqueHex(draft) ? undefined : 'Enter a six-digit hex color.'}
           />
         </section>
-      </main>
+        )}
+      </div>
     </ThemeScope>
   );
 }
