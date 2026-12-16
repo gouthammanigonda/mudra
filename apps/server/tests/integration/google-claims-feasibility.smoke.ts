@@ -590,6 +590,72 @@ async function testDeletionGoogleAuthority() {
       );
       assert.equal(remaining.length, 0);
       console.info('DELETION_GOOGLE_CALLBACK_AUTHORITY_PASS');
+
+      // Exercise explicit linking in the deletion-enabled composition, not just
+      // ordinary Google login. A stale proof must not attach a provider or rotate
+      // a session after the fence commits.
+      for (const order of ['before-exchange', 'during-exchange', 'after-link'] as const) {
+        const owner = await linkAccount('deletion-' + order);
+        const started = await pendingLink(owner.cookie);
+        const original = await accountRows(owner.email);
+        const linkToken = idToken('synthetic-deletion-link-' + order, owner.email, {});
+        const fence = async () => {
+          const [active] = await database.execute<RowDataPacket[]>(
+            'SELECT id FROM session WHERE userId = ?',
+            [owner.id],
+          );
+          assert.equal(active.length, 1);
+          const sessionId = active[0]?.id;
+          assert.ok(typeof sessionId === 'string');
+          const intent = await prepareDeletionFence(
+            locks,
+            { userId: owner.id, sessionId },
+            async () => true,
+          );
+          assert.ok(intent);
+        };
+
+        if (order === 'before-exchange') {
+          await fence();
+          const before = exchangeCount;
+          const denied = await callbackRequest(
+            started.params,
+            owner.cookie + '; ' + started.cookies,
+          );
+          assert.equal(denied.headers.get('location'), linkDenied);
+          assert.equal(denied.headers.getSetCookie().length, 0);
+          assert.equal(exchangeCount, before);
+        } else if (order === 'during-exchange') {
+          const denied = await verifyLink(started, owner.cookie, linkToken, fence);
+          assert.equal(denied.headers.get('location'), linkDenied);
+          assert.equal(denied.headers.getSetCookie().length, 0);
+        } else {
+          const linked = await verifyLink(started, owner.cookie, linkToken);
+          assert.equal(linked.headers.get('location'), linkOkay);
+          const replacement = sessionCookie(linked);
+          assert.ok(replacement);
+          assert.equal((await browserSession(cookiePair(replacement))).user.id, owner.id);
+          const linkedRows = await accountRows(owner.email);
+          assert.equal(linkedRows.length, 2);
+          assert.equal(
+            linkedRows.find((row) => row.providerId === 'google')?.accountId,
+            'synthetic-deletion-link-' + order,
+          );
+          await fence();
+          assert.equal(await browserSession(cookiePair(replacement)), null);
+          // Provider detachment is cleanup work, not part of the preparatory fence.
+          assert.deepEqual(await accountRows(owner.email), linkedRows);
+        }
+
+        if (order !== 'after-link') assert.deepEqual(await accountRows(owner.email), original);
+        assert.equal(await browserSession(owner.cookie), null);
+        const [remaining] = await database.execute<RowDataPacket[]>(
+          'SELECT id FROM session WHERE userId = ?',
+          [owner.id],
+        );
+        assert.equal(remaining.length, 0);
+      }
+      console.info('DELETION_GOOGLE_LINK_AUTHORITY_PASS');
     } finally {
       await controlled.stopAndDrain(15000);
       await new Promise<void>((resolve, reject) =>
