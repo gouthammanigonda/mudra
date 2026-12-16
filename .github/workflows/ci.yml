@@ -411,6 +411,7 @@ jobs:
           diff -u "$RUNNER_TEMP/combined-updated-expected.log" "$RUNNER_TEMP/combined-updated-readback.log"
           echo MIG_SAFE_COMBINED_UPDATED_POLICY_PASS
           DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-account-authority.smoke.ts
+          DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-reservation.smoke.ts
       - name: Verify loopback-only API documentation boundary
         run: node --test scripts/api-docs/server.test.mjs
       - name: Render pinned Scalar documentation when reference inputs change
