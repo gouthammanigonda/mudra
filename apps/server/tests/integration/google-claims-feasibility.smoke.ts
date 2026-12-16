@@ -662,30 +662,19 @@ async function testDeletionGoogleAuthority() {
       }
       console.info('DELETION_GOOGLE_LINK_AUTHORITY_PASS');
 
-      // DEL-P03: the provider exchange may outlive physical identity cleanup.
-      // No real provider, recovery store or production domain-readiness claim.
-      const cleanupEmail = 'google-physical-deletion@example.invalid';
-      const cleanupToken = idToken('synthetic-physical-deletion', cleanupEmail, {
-        hd: 'example.invalid',
-      });
-      assert.equal((await complete(cleanupToken)).authenticated, true);
-      const cleanupRows = await accountRows(cleanupEmail);
-      const cleanupId = cleanupRows[0]?.id;
-      assert.ok(typeof cleanupId === 'string');
-      const [cleanupSessions] = await database.execute<RowDataPacket[]>(
-        'SELECT id FROM session WHERE userId = ?',
-        [cleanupId],
-      );
-      assert.equal(cleanupSessions.length, 1);
-      const cleanupSessionId = cleanupSessions[0]?.id;
-      assert.ok(typeof cleanupSessionId === 'string');
-      const stale = await complete(cleanupToken, false, async () => {
-        const intent = await prepareDeletionFence(
-          locks,
-          { userId: cleanupId, sessionId: cleanupSessionId },
-          async () => true,
+      // Owner-approved ordering: ordinary Google authentication can create a
+      // new identity after physical removal. Account-bound proofs stay on the old ID.
+      async function activeSessions(id: string) {
+        const [rows] = await database.execute<RowDataPacket[]>(
+          'SELECT id FROM session WHERE userId = ?',
+          [id],
         );
+        return rows;
+      }
+      async function removeIdentity(id: string, sessionId: string, email: string) {
+        const intent = await prepareDeletionFence(locks, { userId: id, sessionId }, async () => true);
         assert.ok(intent);
+        assert.equal((await activeSessions(id)).length, 0);
         const cleanup = createIdentityCleanup(
           locks,
           {
@@ -696,22 +685,78 @@ async function testDeletionGoogleAuthority() {
           async () => true,
         );
         assert.equal(await cleanup(intent), 'identity-rows-removed');
-        assert.equal((await accountRows(cleanupEmail)).length, 0);
-      });
-      assert.equal(
-        stale.authenticated,
-        false,
-        'A pre-deletion Google authorization must not create a replacement account',
-      );
-      assert.equal(stale.location, failure);
-      assert.equal((await accountRows(cleanupEmail)).length, 0);
-      console.info('DELETION_GOOGLE_PHYSICAL_CLEANUP_AUTHORITY_PASS');
+        assert.equal((await accountRows(email)).length, 0);
+        return { cleanup, intent };
+      }
 
-      // A genuinely fresh start is allowed, but must create a different identity.
-      assert.equal((await complete(cleanupToken)).authenticated, true);
+      // Deletion finishes during an already started provider exchange.
+      const cleanupEmail = 'google-physical-deletion@example.invalid';
+      const cleanupToken = idToken('synthetic-physical-deletion', cleanupEmail, {
+        hd: 'example.invalid',
+      });
+      const originalLogin = await complete(cleanupToken);
+      assert.ok(originalLogin.sessionCookie);
+      const oldAccount = await browserSession(originalLogin.sessionCookie);
+      const cleanupId: string = oldAccount.user.id;
+      const oldSessionId: string = oldAccount.session.id;
+      let retryCleanup: (() => Promise<unknown>) | undefined;
+      const replacement = await complete(cleanupToken, false, async () => {
+        const { cleanup, intent } = await removeIdentity(cleanupId, oldSessionId, cleanupEmail);
+        retryCleanup = () => cleanup(intent);
+      });
+      assert.ok(replacement.sessionCookie);
+      const replacementSession = await browserSession(replacement.sessionCookie);
+      const replacementId: string = replacementSession.user.id;
+      assert.notEqual(replacementId, cleanupId);
+      assert.equal(await browserSession(originalLogin.sessionCookie), null);
+      assert.equal((await activeSessions(cleanupId)).length, 0);
+      assert.equal((await activeSessions(replacementId)).length, 1);
       const freshRows = await accountRows(cleanupEmail);
       assert.equal(freshRows.length, 1);
-      assert.notEqual(freshRows[0]?.id, cleanupId);
+      assert.equal(freshRows[0]?.id, replacementId);
+      assert.ok(retryCleanup);
+      assert.equal(await retryCleanup(), 'identity-rows-removed');
+      assert.equal((await browserSession(replacement.sessionCookie)).user.id, replacementId);
+      assert.equal((await complete(cleanupToken)).authenticated, true);
+      assert.equal((await accountRows(cleanupEmail))[0]?.id, replacementId);
+      console.info('DELETION_GOOGLE_DELETE_FIRST_NEW_ID_PASS');
+
+      // Login wins first: delete the original account and every session.
+      const loginFirstEmail = 'google-login-first@example.invalid';
+      const loginFirstToken = idToken('synthetic-login-first', loginFirstEmail, {
+        hd: 'example.invalid',
+      });
+      const first = await complete(loginFirstToken);
+      const second = await complete(loginFirstToken);
+      assert.ok(first.sessionCookie && second.sessionCookie);
+      const firstSession = await browserSession(first.sessionCookie);
+      const secondSession = await browserSession(second.sessionCookie);
+      assert.equal(firstSession.user.id, secondSession.user.id);
+      const loginFirstId: string = firstSession.user.id;
+      assert.equal((await activeSessions(loginFirstId)).length, 2);
+      await removeIdentity(loginFirstId, firstSession.session.id, loginFirstEmail);
+      assert.equal(await browserSession(first.sessionCookie), null);
+      assert.equal(await browserSession(second.sessionCookie), null);
+      assert.equal((await activeSessions(loginFirstId)).length, 0);
+      console.info('DELETION_GOOGLE_LOGIN_FIRST_REVOKE_ALL_PASS');
+
+      // Another account's deletion cannot interrupt a valid unrelated login.
+      const otherEmail = 'google-unrelated-login@example.invalid';
+      const otherToken = idToken('synthetic-unrelated-login', otherEmail, {
+        hd: 'example.invalid',
+      });
+      const other = await complete(otherToken);
+      assert.ok(other.sessionCookie);
+      const otherSession = await browserSession(other.sessionCookie);
+      const unaffected = await complete(otherToken, false, async () => {
+        await removeIdentity(replacementId, replacementSession.session.id, cleanupEmail);
+      });
+      assert.ok(unaffected.sessionCookie);
+      assert.equal((await browserSession(unaffected.sessionCookie)).user.id, otherSession.user.id);
+      assert.equal((await browserSession(other.sessionCookie)).user.id, otherSession.user.id);
+      assert.equal(await browserSession(replacement.sessionCookie), null);
+      assert.equal((await accountRows(cleanupEmail)).length, 0);
+      console.info('DELETION_GOOGLE_UNRELATED_LOGIN_PASS');
     } finally {
       await controlled.stopAndDrain(15000);
       await new Promise<void>((resolve, reject) =>

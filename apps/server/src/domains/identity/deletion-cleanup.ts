@@ -92,10 +92,7 @@ export function createIdentityCleanup(
           exact,
         );
         // Remaining RESTRICT references abort and roll back the entire slice.
-        await connection.execute(
-          'DELETE FROM `user` WHERE id = ? AND BINARY id = BINARY ?',
-          exact,
-        );
+        await connection.execute('DELETE FROM `user` WHERE id = ? AND BINARY id = BINARY ?', exact);
         return 'identity-rows-removed';
       },
     );
