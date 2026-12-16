@@ -25,6 +25,7 @@
     font-size: 1.875rem;
     letter-spacing: -0.075em;
     font-weight: 900;
+    line-height: 1.57;
     color: var(--text);
 
     span {
@@ -43,13 +44,14 @@
     > .mudra-type--eyebrow {
       max-width: 350px;
       font-size: 1rem;
-      line-height: inherit;
+      line-height: 1.57;
       margin-bottom: 10px;
     }
 
     > p:last-child {
       max-width: 350px;
       font-size: 1rem;
+      line-height: 1.57;
     }
   }
 
@@ -81,6 +83,7 @@
     border-top: 1px solid var(--control-border);
     padding-top: var(--space-16);
     font-size: 0.75rem;
+    line-height: 1.57;
   }
 
   .mudra-auth-main {
@@ -151,6 +154,7 @@
       > a {
         font-size: 0.8125rem;
         font-weight: 500;
+        line-height: 1.57;
       }
     }
 
@@ -208,7 +212,8 @@
     align-items: center;
     gap: var(--space-12);
     color: var(--muted);
-    font-size: var(--type-metadata-size);
+    font-size: 0.75rem;
+    line-height: 1.57;
     margin: 22px 0;
 
     &::before,
@@ -222,7 +227,8 @@
 
   .mudra-auth-bottom {
     color: var(--muted);
-    font-size: var(--type-metadata-size);
+    font-size: 0.75rem;
+    line-height: 1.57;
     text-align: center;
     padding-top: var(--space-16);
   }
@@ -283,6 +289,9 @@
     }
     .mudra-auth-top {
       font-size: var(--type-metadata-size);
+    }
+    .mudra-auth-bottom {
+      font-size: 0.6875rem;
     }
   }
 }

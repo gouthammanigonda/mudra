@@ -74,9 +74,17 @@ const placementSelectors = [
   ['description', '.auth-form > p:visible', '.mudra-auth-subtitle'],
   ['google', '.google', '.mudra-auth-form > .mudra-button'],
   ['divider', '.or', '.mudra-auth-divider'],
-  ['email field', '.auth-form .field:has(input[type=email])', '.mudra-auth-form .mudra-field:has(input[type=email])'],
+  [
+    'email field',
+    '.auth-form .field:has(input[type=email])',
+    '.mudra-auth-form .mudra-field:has(input[type=email])',
+  ],
   ['email input', '.auth-form input[type=email]', '.mudra-auth-form input[type=email]'],
-  ['password field', '.auth-form .field:has(input[type=password])', '.mudra-auth-form .mudra-field:has(input[type=password])'],
+  [
+    'password field',
+    '.auth-form .field:has(input[type=password])',
+    '.mudra-auth-form .mudra-field:has(input[type=password])',
+  ],
   ['password input', '.auth-form input[type=password]', '.mudra-auth-form input[type=password]'],
   ['forgot link', '.password-label a', '.mudra-field-label-row a'],
   ['submit', '.auth-form .submit', '.mudra-auth-form form > .mudra-button'],
@@ -274,12 +282,18 @@ for (const viewport of [
       // These structural regions must match to within 2 CSS pixels (rounding only).
       // Record all remaining element deltas unmasked for the next correction; never infer parity.
       for (const item of positions) {
-        if (!['brand panel', 'main', 'form', 'google', 'email input', 'password input', 'submit'].includes(item.label))
-          continue;
-        expect.soft(Boolean(item.implementation), item.label + ' visibility').toBe(Boolean(item.reference));
+        if (item.label === 'eyebrow') continue;
+        expect
+          .soft(Boolean(item.implementation), item.label + ' visibility')
+          .toBe(Boolean(item.reference));
         if (!item.reference || !item.implementation) continue;
         for (const axis of ['x', 'y', 'width', 'height'] as const) {
-          expect.soft(Math.abs(item.implementation[axis] - item.reference[axis]), item.label + ' ' + axis).toBeLessThanOrEqual(2);
+          expect
+            .soft(
+              Math.abs(item.implementation[axis] - item.reference[axis]),
+              item.label + ' ' + axis,
+            )
+            .toBeLessThanOrEqual(2);
         }
       }
       const password = page.locator('.mudra-field-control-row--reveal input');
