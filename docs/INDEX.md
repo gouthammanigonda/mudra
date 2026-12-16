@@ -136,6 +136,18 @@ Owner directed a permanent `develop` integration branch on 2026-12-15 IST (15:45
 
 See [deployment strategy](03-architecture/DEPLOYMENT_STRATEGY.md#permanent-develop-integration--2026-12-15-ist) and [current project status](04-planning/PROJECT_STATUS.md#permanent-develop-integration--2026-12-15-ist).
 
+### DEL v0.1 — account deletion
+
+Owner-approved direction (2026-12-16 IST; 2026-12-15 19:25:13 UTC); exact contract candidate not yet approved. [Business rules](01-product/BUSINESS_RULES.md#del-v01--approved-account-lifecycle-amendment) · [Identity technical candidate](03-architecture/security/IDENTITY_AND_SESSIONS.md#del-v01--technical-contract-candidate) · [Recipient authorization](03-architecture/security/DOCUMENT_AUTHORIZATION.md#del-v01--recipient-authorization-amendment) · [Status](04-planning/PROJECT_STATUS.md#del-v01--owner-approved-account-deletion-direction-2026-12-16-ist). Historical manual-deletion-only release remains live until a separately approved release.
+
+### DEL v0.2 — contract review
+
+Owner approved prior DEL-C01–06 direction at 902e271; [DEL-P01–06 v0.2 candidate](03-architecture/security/IDENTITY_AND_SESSIONS.md#del-v02--exact-identity-release-candidate-proposed) remains proposed. Google-only confirmation, ordinary guest binding simplification, ledger/cleanup feasibility and exact release acceptance require review.
+
+### DEL v0.2 — approved contract and isolated implementation
+
+Owner explicitly approved DEL v0.2, DEL-P01–06 at `7dd09817f21e615cb82eb7d9b593af81bda2a054` on 2026-12-16 IST (2026-12-15 19:42:03 UTC, conversation). Prior proposal status superseded by exact direction approval; implementation and release acceptance remain separate. [Identity batch 01](03-architecture/security/IDENTITY_AND_SESSIONS.md#del-v02--exact-approval-and-isolated-batch-01) · [Status](04-planning/PROJECT_STATUS.md#del-v02-batch-01--unmounted-implementation-candidate). No public deletion endpoint yet.
+
 ### Approved UPLOAD-SCHEMA v0.2 — 2026-12-16 IST
 
 Owner explicitly approved UPLOAD-SCHEMA v0.2 UP-S01–06 at `4661a1ae401b31749b1e540fac18fc1d543fd98e` on 2026-12-16 IST (2026-12-15 20:06:46 UTC, conversation). Retain approved DEL v0.2; nullable live owner only for activated retained documents, non-null reservation owner, immutable pinned policy, five-table initial slice, explicit RESTRICT and coordinated migration order. No public activation or deletion release waiver. The approved amendment is in DOC-017. [Approved DOC-017 reconciliation](03-architecture/database/PHYSICAL_SCHEMA.md#wp-0403-upload-persistence-reconciliation--upload-schema-v02-approved-2026-12-16-ist). Implementation and verification remain staged; no new graph node or requirement ID introduced by this amendment.
@@ -152,7 +164,6 @@ Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b
 
 [Exact approved revision](https://github.com/gouthammanigonda/mudra/blob/b1e7b22bcaf2a663b12d74273368b61277c5d066/docs/03-architecture/RUNTIME_CONFIGURATION.md#retention-configuration-amendment--doc-029-v02-proposed-scope-approved) · [implementation status](04-planning/PROJECT_STATUS.md#wp-0403-ret-0106-exact-approval-and-staged-implementation).
 
+### Approved account-deletion recovery refinement
 
-[Local Scalar API reference](03-architecture/API_CONTRACTS.md#local-api-reference--scalar) — owner-approved free developer documentation direction, five canonical specifications, candidate local-only tooling and CI; browser verification and integration pending. No production route.
-
-[API execution plan v0.1](04-planning/API_EXECUTION_PLAN.md) — owner-directed parallel API coordination and isolated synthetic mock candidate; review/CI pending.
+[DEL-P03 fence-first amendment](03-architecture/security/IDENTITY_AND_SESSIONS.md#del-v02--approved-fence-first-recovery-amendment) — owner approved 2026-12-16 IST (00:40:58 UTC), based on PR #92 `8400f8d`. Preserve DEL v0.2 product behavior; shared REC-02 ledger, confirmed intent before accepted response/irreversible cleanup, guarded recovery. Exact schema, provider and verification pending. [Consistency](03-architecture/database/CONSISTENCY_CONTRACTS.md#approved-fence-first-deletion-ordering) · [ADR-090 refinement](03-architecture/decisions/ADR-089-093-security-reconciliation.md#adr-090--owner-approved-account-deletion-recovery-refinement).
