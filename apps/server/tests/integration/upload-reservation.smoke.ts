@@ -73,12 +73,16 @@ try {
 
   const receipt = { byteLength: 32, sha256: 'a'.repeat(64) };
   const signal = new AbortController().signal;
+  await assert.rejects(recordUploadReceipt(pool, other, { kind: 'first' }, first, receipt, signal));
   await assert.rejects(
-    recordUploadReceipt(pool, other, { kind: 'first' }, first, receipt, signal),
-  );
-  await assert.rejects(
-    recordUploadReceipt(pool, session, { kind: 'first' }, first,
-      { ...receipt, byteLength: 129 }, signal),
+    recordUploadReceipt(
+      pool,
+      session,
+      { kind: 'first' },
+      first,
+      { ...receipt, byteLength: 129 },
+      signal,
+    ),
   );
   await recordUploadReceipt(pool, session, { kind: 'first' }, first, receipt, signal);
   const stored = await sql<{ state: string; bytes: string; digest: string }>`SELECT state,
@@ -89,8 +93,14 @@ try {
     recordUploadReceipt(pool, session, { kind: 'first' }, first, receipt, signal),
   );
   await assert.rejects(
-    recordUploadReceipt(pool, session, { kind: 'first' }, first,
-      { ...receipt, sha256: 'b'.repeat(64) }, signal),
+    recordUploadReceipt(
+      pool,
+      session,
+      { kind: 'first' },
+      first,
+      { ...receipt, sha256: 'b'.repeat(64) },
+      signal,
+    ),
   );
   const unchanged = await sql<{ digest: string }>`SELECT LOWER(HEX(sha256)) AS digest
     FROM storage_object WHERE id = ${first.identity.id}`.execute(db);
@@ -112,9 +122,7 @@ try {
     { kind: 'revision-conflict', currentRevision: '1' },
   );
   assert.equal(
-    (
-      await reserveUpload(pool, session, { ...target, documentId: randomUUID() }, 1, lease)
-    ).kind,
+    (await reserveUpload(pool, session, { ...target, documentId: randomUUID() }, 1, lease)).kind,
     'denied',
   );
 
@@ -125,10 +133,7 @@ try {
     reserveUpload(pool, session, target, bytes, lease),
     reserveUpload(pool, session, target, bytes, lease),
   ]);
-  assert.deepEqual(
-    concurrent.map((value) => value.kind).sort(),
-    ['quota-exceeded', 'reserved'],
-  );
+  assert.deepEqual(concurrent.map((value) => value.kind).sort(), ['quota-exceeded', 'reserved']);
   const admitted = concurrent.find((value) => value.kind === 'reserved');
   if (!admitted || admitted.kind !== 'reserved') throw new Error('Missing admission');
   assert.deepEqual(await readReservationSnapshot(db, admitted.reservationId), first.snapshot);
@@ -142,9 +147,8 @@ try {
   const replacement = await reserveUpload(pool, session, target, bytes, lease);
   assert.equal(replacement.kind, 'reserved');
   assert.equal(
-    (
-      await sql`SELECT id FROM upload_reservation WHERE document_id = ${draft}`.execute(db)
-    ).rows.length,
+    (await sql`SELECT id FROM upload_reservation WHERE document_id = ${draft}`.execute(db)).rows
+      .length,
     2,
   );
   console.info('UPLOAD_RESERVATION_QUOTA_RACE_EXPIRY_PASS');
