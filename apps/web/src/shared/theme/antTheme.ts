@@ -44,6 +44,22 @@ export function createAntTheme(resolved: ResolvedTheme, scopeKey: string): Theme
       boxShadow: shadow,
     },
     components: {
+      Tag: {
+        defaultBg: colors.accentSoft,
+        defaultColor: colors.text,
+        colorSuccess: colors.success,
+        colorSuccessText: colors.success,
+        colorSuccessBg: colors.successTint,
+        colorWarning: colors.warning,
+        colorWarningText: colors.warning,
+        colorWarningBg: colors.warningTint,
+        colorError: colors.error,
+        colorErrorText: colors.error,
+        colorErrorBg: colors.errorTint,
+        colorInfo: colors.info,
+        colorInfoText: colors.info,
+        colorInfoBg: colors.infoTint,
+      },
       Button: {
         primaryColor: colors.onPrimary,
         defaultColor: colors.secondary,
