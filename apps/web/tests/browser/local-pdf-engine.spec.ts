@@ -131,7 +131,13 @@ test('real PDF journey preserves native coordinates across zoom and page movemen
   await page.getByRole('button', { name: 'Redo', exact: true }).click();
   await expect(field).toHaveAttribute('data-native-rect', moved!);
   await page.getByRole('button', { name: 'Review configuration' }).click();
-  await page.getByRole('button', { name: 'Continue to Send' }).click();
+  const reviewScreen = page.getByRole('region', { name: 'Review configuration' });
+  await expect(reviewScreen.getByRole('heading', { name: 'Review field placement' })).toBeVisible();
+  await expect(reviewScreen.getByRole('img', { name: 'Rendered PDF page 1' })).toBeVisible();
+  await reviewScreen.getByRole('button', { name: 'Next review page' }).click();
+  await expect(reviewScreen.getByRole('img', { name: 'Rendered PDF page 2' })).toBeVisible();
+  await expect(reviewScreen.locator('[data-review-field]')).toHaveCount(1);
+  await reviewScreen.getByRole('button', { name: 'Continue to Send' }).click();
   await page.getByRole('textbox', { name: 'Document title' }).fill('Local agreement');
   await page.getByRole('button', { name: 'Send request', exact: true }).click();
   await page.getByRole('button', { name: 'Confirm preview send' }).click();
@@ -423,7 +429,7 @@ test('self-only review locks configuration and resumes own values without server
   await page.getByRole('combobox', { name: 'Placement page' }).selectOption({ label: 'Page 2' });
   await page.getByRole('button', { name: 'Place field' }).click();
   await page.getByRole('button', { name: 'Review configuration' }).click();
-  const review = page.getByRole('dialog', { name: 'Review configuration' });
+  const review = page.getByRole('region', { name: 'Review configuration' });
   await expect(review.getByText('self-sign.pdf · 2 pages')).toBeVisible();
   await expect(review.getByText('Alex Morgan · Signer')).toBeVisible();
   await expect(review.getByRole('button', { name: 'Continue to Sign' })).toBeDisabled();
@@ -731,7 +737,7 @@ test('typed signature and initials apply separately and cancelled edits preserve
   await page.getByRole('combobox', { name: 'Placement page' }).selectOption({ label: 'Page 2' });
   await page.getByRole('button', { name: 'Place field' }).click();
   await page.getByRole('button', { name: 'Review configuration' }).click();
-  const review = page.getByRole('dialog', { name: 'Review configuration' });
+  const review = page.getByRole('region', { name: 'Review configuration' });
   await review.getByRole('textbox', { name: 'Document title' }).fill('Typed marks example');
   await review.getByRole('button', { name: 'Continue to Sign' }).click();
   const signing = page.getByRole('region', { name: 'Local signing workspace' });
@@ -790,7 +796,7 @@ test('drawn marks require visible strokes and survive cancelled clearing', async
   await page.getByRole('button', { name: 'Prepare PDFs' }).click();
   await page.getByRole('button', { name: 'Place field' }).click();
   await page.getByRole('button', { name: 'Review configuration' }).click();
-  const configuration = page.getByRole('dialog', { name: 'Review configuration' });
+  const configuration = page.getByRole('region', { name: 'Review configuration' });
   await configuration.getByRole('textbox', { name: 'Document title' }).fill('Drawn mark example');
   await configuration.getByRole('button', { name: 'Continue to Sign' }).click();
   const signing = page.getByRole('region', { name: 'Local signing workspace' });
@@ -878,7 +884,7 @@ test('uploaded PNG and JPEG marks require decoded visible content and explicit a
   await page.getByRole('combobox', { name: 'Placement page' }).selectOption({ label: 'Page 2' });
   await page.getByRole('button', { name: 'Place field' }).click();
   await page.getByRole('button', { name: 'Review configuration' }).click();
-  const configuration = page.getByRole('dialog', { name: 'Review configuration' });
+  const configuration = page.getByRole('region', { name: 'Review configuration' });
   await configuration
     .getByRole('textbox', { name: 'Document title' })
     .fill('Uploaded marks example');
@@ -1012,7 +1018,7 @@ test('bulk application confirms empty same-kind targets and preserves existing m
   await placement.selectOption({ label: 'Page 4' });
   await page.getByRole('button', { name: 'Place field' }).click();
   await page.getByRole('button', { name: 'Review configuration' }).click();
-  const configuration = page.getByRole('dialog', { name: 'Review configuration' });
+  const configuration = page.getByRole('region', { name: 'Review configuration' });
   await configuration.getByRole('textbox', { name: 'Document title' }).fill('Bulk mark example');
   await configuration.getByRole('button', { name: 'Continue to Sign' }).click();
   const signing = page.getByRole('region', { name: 'Local signing workspace' });
@@ -1060,7 +1066,7 @@ test('self-only review completes explicitly without real signing submission', as
   await page.getByRole('button', { name: 'Prepare PDFs' }).click();
   await page.getByRole('button', { name: 'Place field' }).click();
   await page.getByRole('button', { name: 'Review configuration' }).click();
-  const configuration = page.getByRole('dialog', { name: 'Review configuration' });
+  const configuration = page.getByRole('region', { name: 'Review configuration' });
   await configuration.getByRole('textbox', { name: 'Document title' }).fill('Local review example');
   await configuration.getByRole('button', { name: 'Continue to Sign' }).click();
   const signing = page.getByRole('region', { name: 'Local signing workspace' });
@@ -1114,7 +1120,7 @@ test('narrow signing supports real touch initials, draft recoloring, resize and 
   await page.getByRole('combobox', { name: 'Placement page' }).selectOption({ label: 'Page 2' });
   await page.getByRole('button', { name: 'Place field' }).click();
   await page.getByRole('button', { name: 'Review configuration' }).click();
-  const configuration = page.getByRole('dialog', { name: 'Review configuration' });
+  const configuration = page.getByRole('region', { name: 'Review configuration' });
   await configuration
     .getByRole('textbox', { name: 'Document title' })
     .fill('Touch signing example');
@@ -1228,7 +1234,7 @@ test('signing upload reflects the injected runtime limit rather than a hardcoded
   await page.getByRole('button', { name: 'Prepare PDFs' }).click();
   await page.getByRole('button', { name: 'Place field' }).click();
   await page.getByRole('button', { name: 'Review configuration' }).click();
-  const configuration = page.getByRole('dialog', { name: 'Review configuration' });
+  const configuration = page.getByRole('region', { name: 'Review configuration' });
   await configuration.getByRole('textbox', { name: 'Document title' }).fill('Small policy fixture');
   await configuration.getByRole('button', { name: 'Continue to Sign' }).click();
   await page

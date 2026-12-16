@@ -15,7 +15,7 @@ test('connected preparation keeps the draft across four steps and completes loca
   await page.getByRole('textbox', { name: 'Email', exact: true }).fill('taylor@example.invalid');
   await page.getByRole('button', { name: 'Prepare PDFs' }).click();
   await page.getByRole('button', { name: 'Review configuration' }).click();
-  const review = page.getByRole('dialog', { name: 'Review configuration' });
+  const review = page.getByRole('region', { name: 'Review configuration' });
   await expect(review.getByRole('button', { name: 'Continue to Send' })).toBeDisabled();
   await review.getByRole('button', { name: 'Back to editor' }).click();
   await page.getByRole('button', { name: 'Place field' }).click();
