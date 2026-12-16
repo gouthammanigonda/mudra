@@ -205,7 +205,9 @@ export async function runAtomicConfigDataMigration(config: Config, step: AtomicC
           RELEASE_LOCK(${migrationLock}) AS released`.execute(connection);
         if (released.rows[0]?.released !== 1) throw new Error('Migration lock release uncertain');
       } catch (error) {
-        if (!outcome.ok) throw new AggregateError([outcome.error, error], 'Migration failed');
+        if (!outcome.ok) {
+          throw new AggregateError([outcome.error, error], 'Migration failed', { cause: error });
+        }
         throw error;
       }
       if (!outcome.ok) throw outcome.error;
