@@ -22,13 +22,21 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       const group = page.getByRole('group', { name: 'Document scope' });
       await group.getByRole('radio', { name: 'All', exact: true }).press('ArrowRight');
       await expect(group.getByRole('radio', { name: 'Owned' })).toBeChecked();
-      await page.getByRole('button', { name: 'Collapse sidebar' }).click();
       const navigation = page.getByRole('navigation', { name: 'Workspace' });
+      const documents = navigation.getByRole('link', { name: 'Documents' });
+      await expect(documents).toHaveAttribute('href', '#documents');
+      await expect(documents).toHaveClass(/ant-btn-variant-filled/);
+      await expect(navigation.getByRole('link', { name: 'Dashboard' })).toHaveClass(
+        /ant-btn-variant-text/,
+      );
+      await page.getByRole('button', { name: 'Collapse sidebar' }).click();
       await expect(navigation).toHaveAttribute('data-collapsed', 'true');
       await expect(navigation.getByRole('link', { name: 'Documents' })).toHaveAttribute(
         'aria-current',
         'page',
       );
+      await documents.press('Enter');
+      await expect(page).toHaveURL(/#documents$/);
       const steps = page.getByRole('navigation', { name: 'Preparation steps' });
       await expect(steps.locator('[aria-current="step"]')).toContainText('Prepare');
       await expect(steps.getByRole('button', { name: /Send/ })).toHaveCount(0);

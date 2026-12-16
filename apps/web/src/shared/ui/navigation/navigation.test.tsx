@@ -55,6 +55,10 @@ test('collapsed navigation retains accessible names and current page', () => {
     />,
   );
   expect(html).toContain('aria-current="page"');
+  expect(html).toContain('<a ');
+  expect(html).toContain('href="#documents"');
+  expect(html).toContain('ant-btn-variant-filled');
+  expect(html).not.toContain('role="menuitem"');
   expect(html).toContain('mudra-visually-hidden');
   expect(html).toContain('Documents');
 });

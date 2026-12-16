@@ -46,24 +46,20 @@
     max-width: 14rem;
     min-width: 0;
 
-    a {
+    a.ant-btn {
       display: flex;
       align-items: center;
+      justify-content: flex-start;
       gap: var(--space-12);
       padding: var(--space-12);
       min-height: max(44px, var(--control));
-      border-radius: var(--radius);
-      color: var(--text);
-      text-decoration: none;
+      height: auto;
+      min-width: 0;
+      white-space: normal;
       overflow-wrap: anywhere;
 
       &[aria-current='page'] {
-        background: var(--accent-soft);
         font-weight: var(--type-label-weight);
-      }
-
-      &:hover {
-        background: var(--secondary-hover);
       }
     }
 
@@ -71,7 +67,7 @@
       width: max-content;
       max-width: 100%;
 
-      a {
+      a.ant-btn {
         justify-content: center;
         min-width: 44px;
       }
