@@ -21,14 +21,14 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await radius.press('ArrowRight');
       await expect(radius).toHaveAttribute('aria-valuenow', '10');
       await radius.press('End');
-      await expect(radius).toHaveValue('16');
-      const picker = page.getByLabel('Primary color', { exact: true });
+      await expect(radius).toHaveAttribute('aria-valuenow', '16');
+      const picker = page.getByRole('button', { name: /^Primary color #/ });
       const hex = page.getByRole('textbox', { name: 'Primary color hex' });
       await hex.fill('#12');
       await expect(hex).toHaveAttribute('aria-invalid', 'true');
       await expect(picker).toHaveText('#a34630');
       await hex.fill('#123456');
-      await expect(picker).toHaveValue('#123456');
+      await expect(picker).toHaveText('#123456');
       await expect(hex).not.toHaveAttribute('aria-invalid');
       const results = await new AxeBuilder({ page })
         .include('.mudra-scope')
@@ -44,10 +44,9 @@ test('date and theme controls reflow at narrow viewport and enlarged text', asyn
   await page.goto('/iframe.html?id=forms-date-and-theme--specimens');
   const date = page.getByLabel('Signing date', { exact: true });
   await expect(date).toBeVisible();
-  await expect(date.locator('xpath=ancestor::*[contains(@class, "mudra-field-control")][1]')).toHaveCSS(
-    'min-height',
-    '44px',
-  );
+  await expect(
+    page.locator('.mudra-field-control').filter({ has: date }),
+  ).toHaveCSS('min-height', '44px');
   const scope = page.locator('.mudra-scope');
   expect(await scope.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
   await page.addStyleTag({ content: 'html { font-size: 200%; }' });

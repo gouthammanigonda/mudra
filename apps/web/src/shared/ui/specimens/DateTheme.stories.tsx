@@ -117,7 +117,9 @@ export function DateThemeSpecimens({ preset, density }: CoreSpecimenProps) {
               disabledAlpha
               onChange={(next) => updateColor(next.toHexString())}
             >
-              <Button aria-label="Primary color">{color.toLowerCase()}</Button>
+              <Button aria-label={'Primary color ' + color.toLowerCase()}>
+                {color.toLowerCase()}
+              </Button>
             </ColorPicker>
             <TextInput
               label="Primary color hex"
