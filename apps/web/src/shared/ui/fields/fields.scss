@@ -36,34 +36,21 @@
     gap: var(--space-8);
     min-width: 0;
 
-    .mudra-field-control-row--reveal {
-      position: relative;
-
-      .mudra-field-control {
-        padding-inline-end: 3.5rem;
-      }
-
-      > .mudra-button {
-        position: absolute;
-        inset-inline-end: 2px;
-        inset-block: 2px;
-        width: 44px;
-        min-height: 0;
-        background: transparent;
-        border-color: transparent;
-      }
-    }
-
     .mudra-field-control {
       flex: 1 1 8rem;
     }
   }
 
+  // Geometry only. AntD owns input appearance and interaction states.
   .mudra-field-control {
     width: 100%;
     min-width: 0;
     max-width: 100%;
     min-height: max(2rem, var(--field-min));
+  }
+
+  // Temporary styles for select, date and color controls awaiting migration.
+  .mudra-field-control:not(.mudra-antd-field) {
     padding: var(--space-8) var(--control-padding);
     border: 1px solid var(--input-border);
     border-radius: var(--radius);
