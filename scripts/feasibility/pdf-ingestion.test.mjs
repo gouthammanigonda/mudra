@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PDFDocument, PDFName, PDFNumber, degrees } from 'pdf-lib';
@@ -91,4 +92,32 @@ test('STOR-03: a valid prefix alone does not supply a readable page tree', async
   }
   console.log('HEADER_ONLY_PDF_LIB_OUTCOME=' + outcome);
   assert.ok(outcome === 'rejected' || outcome === 'loaded:0');
+});
+
+test('STOR-03: actual password-protected PDF is rejected without a password', async () => {
+  const encoded = await readFile(new URL('./fixtures/password-protected.b64', import.meta.url), 'utf8');
+  const bytes = new Uint8Array(Buffer.from(encoded.trim(), 'base64'));
+  await assert.rejects(PDFDocument.load(bytes, { throwOnInvalidObject: true }), /encrypted/i);
+  await assert.rejects(
+    withRenderer(bytes, async () => assert.fail('Encrypted input must not open')),
+    (error) => error.name === 'PasswordException',
+  );
+});
+
+test('STOR-03: benign existing text form is visible to both parsers', async () => {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([300, 400]);
+  const field = doc.getForm().createTextField('syntheticField');
+  field.setText('Example only');
+  field.addToPage(page, { x: 20, y: 30, width: 200, height: 30 });
+  const bytes = await doc.save();
+  const parsed = await PDFDocument.load(bytes, { throwOnInvalidObject: true });
+  assert.equal(parsed.getForm().getTextField('syntheticField').getText(), 'Example only');
+  await withRenderer(bytes, async (renderer) => {
+    const page = await renderer.getPage(1);
+    const annotations = await page.getAnnotations();
+    assert.ok(annotations.some((entry) => entry.fieldName === 'syntheticField'));
+    assert.equal(await renderer.hasJSActions(), false);
+    assert.equal(await renderer.getAttachments(), null);
+  });
 });

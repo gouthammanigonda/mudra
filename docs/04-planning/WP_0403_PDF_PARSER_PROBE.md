@@ -24,5 +24,10 @@ or resource failure to TEMPORARY_UNAVAILABLE as applicable. Never return raw
 parser diagnostics. Exact HTTP mapping, safe remediation text and negative
 HTTP tests belong to real upload integration, not this probe.
 
-Run status: pending. Do not merge the temporary workflow; preserve exact
-evidence and review any production dependency decision separately.
+## Verified first probe run
+
+[49773075589](https://github.com/gouthammanigonda/mudra/actions/runs/49773075589) at `71087c77bf00c8ebf338d6311711a22bb9f94e74`: Node 24.22.3, pdf-lib 1.17.1 and pdfjs-dist 5.4.149, 3 passed / 0 failed. Header-only pdf-lib outcome rejected; PDF.js reported object indexing warning and rejected the test. Standard engineering CI 49773087564 passed. This is not strict structural or complete unsafe-content validation.
+
+## Second probe increment
+
+Added actual blank AES-256 password-protected synthetic PDF (base64 fixture generated locally using PyMuPDF, dummy passwords only, verified needs_pass=1), and ordinary existing text-form fixture. Observe password rejection without attempting decryption, and readable benign form metadata without active-action signals. No automatic form flattening or approval of supported-form policy inferred. New tests pending. Preserve current develop mock cleanup and re-run exact candidate. Do not merge the temporary workflow; review production dependency decision separately.
