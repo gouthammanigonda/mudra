@@ -71,7 +71,10 @@ const server = createApp(async () => {}, undefined, undefined, undefined, router
   '127.0.0.1',
 );
 const cookieFrom = (response: Response) =>
-  response.headers.getSetCookie().map((cookie) => cookie.split(';')[0]).join('; ');
+  response.headers
+    .getSetCookie()
+    .map((cookie) => cookie.split(';')[0])
+    .join('; ');
 
 try {
   await once(server, 'listening');
@@ -84,7 +87,11 @@ try {
     new Request(origin + '/api/auth/sign-up/email', {
       method: 'POST',
       headers: { origin, 'content-type': 'application/json' },
-      body: JSON.stringify({ name: 'Synthetic upload', email, password: 'Synthetic-upload-password-123' }),
+      body: JSON.stringify({
+        name: 'Synthetic upload',
+        email,
+        password: 'Synthetic-upload-password-123',
+      }),
     }),
   );
   assert.equal(signup.status, 200);
@@ -120,15 +127,26 @@ try {
     assert.equal(response.headers.getSetCookie().length, 0);
   }
   await denied(await post(path, form(), { cookie: '' }), 401, 'AUTHENTICATION_REQUIRED');
-  await denied(await post(path, form(), { origin: 'https://other.example.invalid' }), 403, 'INVALID_ORIGIN');
+  await denied(
+    await post(path, form(), { origin: 'https://other.example.invalid' }),
+    403,
+    'INVALID_ORIGIN',
+  );
   await denied(await post(path, form(), { 'x-mudra-csrf': 'invalid' }), 403, 'CSRF_INVALID');
   await denied(await post(path, form()), 403, 'FORBIDDEN');
   await database.execute('UPDATE `user` SET emailVerified=1 WHERE id=?', [userId]);
   await denied(await post(path, form('1')), 400, 'INVALID_REQUEST');
   await denied(await post(base + '/' + randomUUID() + '/uploads', form()), 400, 'INVALID_REQUEST');
-  await denied(await post(base + '/' + randomUUID() + '/uploads', form('1')), 404, 'RESOURCE_UNAVAILABLE');
+  await denied(
+    await post(base + '/' + randomUUID() + '/uploads', form('1')),
+    404,
+    'RESOURCE_UNAVAILABLE',
+  );
   await denied(await post(path, form()), 422, 'INVALID_PDF');
-  const [documents] = await database.execute<RowDataPacket[]>('SELECT id FROM document WHERE owner_id=?', [userId]);
+  const [documents] = await database.execute<RowDataPacket[]>(
+    'SELECT id FROM document WHERE owner_id=?',
+    [userId],
+  );
   assert.equal(documents.length, 0);
   const [reservations] = await database.execute<RowDataPacket[]>(
     'SELECT id FROM upload_reservation WHERE owner_id=? AND expires_at > UTC_TIMESTAMP(3)',
