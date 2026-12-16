@@ -1,7 +1,14 @@
 import { sql, type Transaction } from 'kysely';
 import type { Config } from '../../app/config.js';
-import { limitsSchemaVersion, sameLimits, seedLimits } from '../../domains/runtime-config/limits.js';
-import { samePolicyV2, upgradeQuotaPolicyV1 } from '../../domains/runtime-config/retention-policy.js';
+import {
+  limitsSchemaVersion,
+  sameLimits,
+  seedLimits,
+} from '../../domains/runtime-config/limits.js';
+import {
+  samePolicyV2,
+  upgradeQuotaPolicyV1,
+} from '../../domains/runtime-config/retention-policy.js';
 import { createDatabase } from './database.js';
 import { backfillLegacyRetentionPins } from './retention-document-backfill.js';
 import { upgradeRetentionConfigData } from './retention-config-upgrade.js';
@@ -165,15 +172,19 @@ export async function runAtomicConfigDataMigration(config: Config, step: AtomicC
       const lock = await sql<{ acquired: number | null }>`SELECT
         GET_LOCK(${migrationLock}, 5) AS acquired`.execute(connection);
       if (lock.rows[0]?.acquired !== 1) throw new Error('Migration lock unavailable');
+      let outcome:
+        | { ok: true; value: 'applied' | 'already-complete' }
+        | { ok: false; error: unknown };
       try {
         await verifyTarget(connection, config.DB_NAME, step);
-        return await connection.transaction().execute(async (tx) => {
+        const value = await connection.transaction().execute(async (tx) => {
           const actual = await ledger(tx);
           if (sameLedger(actual, after)) {
             await verifyCompleted(tx, step);
             return 'already-complete' as const;
           }
-          if (!sameLedger(actual, before)) throw new Error('Unexpected migration predecessor ledger');
+          if (!sameLedger(actual, before))
+            throw new Error('Unexpected migration predecessor ledger');
           if (step === 'seed-v1') {
             await seedV1(tx);
           } else {
@@ -185,11 +196,20 @@ export async function runAtomicConfigDataMigration(config: Config, step: AtomicC
             VALUES (${key}, ${new Date().toISOString()})`.execute(tx);
           return 'applied' as const;
         });
-      } finally {
+        outcome = { ok: true, value };
+      } catch (error) {
+        outcome = { ok: false, error };
+      }
+      try {
         const released = await sql<{ released: number | null }>`SELECT
           RELEASE_LOCK(${migrationLock}) AS released`.execute(connection);
         if (released.rows[0]?.released !== 1) throw new Error('Migration lock release uncertain');
+      } catch (error) {
+        if (!outcome.ok) throw new AggregateError([outcome.error, error], 'Migration failed');
+        throw error;
       }
+      if (!outcome.ok) throw outcome.error;
+      return outcome.value;
     });
   } finally {
     await db.destroy();

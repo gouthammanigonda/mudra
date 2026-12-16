@@ -95,7 +95,9 @@ try {
     async getMigrations() {
       const migrations = await runtimeConfigMigrations.getMigrations();
       return Object.fromEntries(
-        Object.entries(migrations).filter(([name]) => name !== '0009_runtime_product_config_v1_seed'),
+        Object.entries(migrations).filter(
+          ([name]) => name !== '0009_runtime_product_config_v1_seed',
+        ),
       );
     },
   };
