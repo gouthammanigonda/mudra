@@ -155,4 +155,14 @@ Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b
 
 [Local Scalar API reference](03-architecture/API_CONTRACTS.md#local-api-reference--scalar) — owner-approved free developer documentation direction, five canonical specifications, candidate local-only tooling and CI; browser verification and integration pending. No production route.
 
-[API execution plan v0.3](04-planning/API_EXECUTION_PLAN.md) — owner-approved real-first API integration, parallel A/B ownership and real API test handoff; mock backlog closed, existing isolated examples optional only.
+[API execution plan v0.4](04-planning/API_EXECUTION_PLAN.md) — owner-approved real-first API integration, parallel A/B ownership and real API test handoff; unused standalone mock tooling retired by coordinated cleanup, pending integration.
+
+[ENG-01–10 owner-approved engineering rules](../AGENTS.md#engineering-execution-discipline--eng-0110-owner-approved-2026-12-16-ist) · [P0 shared backend coordination](04-planning/API_EXECUTION_PLAN.md#p0-shared-backend-foundation--2026-12-16-ist) — critical-path-first execution, existing owners, migration registration and account authority reconciliation; theme implementation held.
+
+[PDF-VAL-01 v0.1 approved conditional PDF validation](03-architecture/decisions/ADR-006-016-technology-stack.md#pdf-val-01-v01--adr-012--tech-07-amendment) — [ingress evidence](04-planning/WP_0403_PDF_INGRESS.md) · [parser/QPDF evidence](04-planning/WP_0403_PDF_PARSER_PROBE.md).
+
+[STOR-SDK-01 v0.1 approved exact storage SDK and evidence](04-planning/WP_0403_PRIVATE_OBJECT_BOUNDARY.md#owner-approval--stor-sdk-01-v01) — implementation and development verification only.
+
+[MIG-SAFE v0.1 approved](03-architecture/RUNTIME_CONFIGURATION.md#mig-safe-v01--approved-controlled-migration-completion-p0-2026-12-16-ist) — exact owner-approved revision `183dbb1fed4f66dcde1fe6946499dfa20be9f1bb`, 2026-12-16 13:52:06 UTC; atomic data completion and controlled DDL recovery. Implementation and permanent registration pending.
+
+[THEME-PAR v0.1 — approved early theme sequencing; THEME-HTTP v0.1 proposed contract review](04-planning/THEME_API_PARALLEL_SLICE.md). Owner approved THEME-PAR-01–04 at exact `b9a46a07b65c2d69224ef3e86f31b985e5ec8fe2`, 2026-12-17 IST. No new approved wire or schema revision.

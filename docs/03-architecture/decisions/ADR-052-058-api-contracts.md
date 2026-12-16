@@ -127,3 +127,7 @@ Revision v0.1; Approved; owner; 2026-12-01 IST. Decision: Concurrency, idempoten
   }
 ]
 -->
+
+### Theme implementation sequencing (ADR-056/058 follow-up, 2026-12-17 IST)
+
+[THEME-PAR v0.1](../../04-planning/THEME_API_PARALLEL_SLICE.md) is owner-approved for isolated early implementation. Existing ADR decisions remain unchanged; THEME-HTTP v0.1 is a separate proposed reconciliation, not an approved contract or schema amendment.

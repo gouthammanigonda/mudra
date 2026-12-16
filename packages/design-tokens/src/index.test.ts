@@ -145,3 +145,38 @@ test('custom typography and density preserve fixed role weights and layout bound
   expect(theme.density.controlMinHeight).toBe(48);
   expect(theme.shadow).toBe('0 8px 24px #00000024');
 });
+
+test('editable theme rejects missing, replaced, and inherited required keys', () => {
+  const base = getPresetEditableTheme('Light');
+  const incomplete = Object.fromEntries(Object.entries(base).filter(([key]) => key !== 'focus'));
+  expect(() => parseEditableTheme(incomplete)).toThrow();
+  expect(() => parseEditableTheme({ ...incomplete, extraColor: base.focus })).toThrow();
+  expect(() =>
+    parseEditableTheme(Object.assign(Object.create({ focus: base.focus }), incomplete)),
+  ).toThrow();
+});
+
+test('readable text does not excuse an inaccessible interactive state', () => {
+  const base = getPresetEditableTheme('Light');
+  const theme = resolveTheme('Light', { ...base, focus: base.canvas });
+  expect(contrastRatio(theme.colors.text, theme.colors.canvas)).toBeGreaterThanOrEqual(4.5);
+  expect(theme.contrastFailures).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        foreground: 'focus',
+        background: 'canvas',
+        minimum: 3,
+        component: 'Focus ring',
+      }),
+    ]),
+  );
+});
+
+test('normalized custom colors do not mutate the input or canonical preset', () => {
+  const base = getPresetEditableTheme('Light');
+  const input = { ...base, primary: base.primary.toLowerCase() };
+  const resolved = resolveTheme('Light', input);
+  expect(resolved.editable.primary).toBe(base.primary);
+  expect(input.primary).toBe(base.primary.toLowerCase());
+  expect(getPresetEditableTheme('Light')).toEqual(base);
+});

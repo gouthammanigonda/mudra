@@ -334,8 +334,83 @@ jobs:
           for name in mudra_doc_fresh_test mudra_doc_upgrade_test; do
             DB_NAME="$name" pnpm --filter @mudra/server exec tsx tests/integration/document-persistence.smoke.ts
           done
-      - name: Verify loopback-only mock API scenarios
-        run: node --test scripts/api-mock/server.test.mjs
+      - name: Combined MIG-SAFE CLI rehearsal (disposable MySQL only)
+        env:
+          MYSQL_PWD: synthetic-root-only
+          DB_HOST: 127.0.0.1
+          DB_PORT: ${{ job.services.mysql.ports[3306] }}
+          DB_USER: mudra_test
+          DB_PASSWORD: synthetic-test-only
+        run: |
+          set -euo pipefail
+          docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root <<'SQL'
+          CREATE DATABASE mudra_combined_fresh_test;
+          CREATE DATABASE mudra_combined_identity_test;
+          CREATE DATABASE mudra_combined_config_test;
+          GRANT ALL ON mudra_combined_fresh_test.* TO 'mudra_test'@'%';
+          GRANT ALL ON mudra_combined_identity_test.* TO 'mudra_test'@'%';
+          GRANT ALL ON mudra_combined_config_test.* TO 'mudra_test'@'%';
+          SQL
+          DB_NAME=mudra_combined_identity_test pnpm --filter @mudra/server migrate
+          DB_NAME=mudra_combined_config_test pnpm --filter @mudra/server migrate --runtime-config
+          for entry in fresh:19 identity:13 config:10; do
+            baseline="${entry%:*}"
+            expected="${entry#*:}"
+            export DB_NAME="mudra_combined_${baseline}_test"
+            pnpm --filter @mudra/server migrate --combined-rehearsal | tee "$RUNNER_TEMP/combined-$baseline.log"
+            grep -q '"applied":'"$expected"',' "$RUNNER_TEMP/combined-$baseline.log"
+            pnpm --filter @mudra/server migrate --combined-rehearsal | tee "$RUNNER_TEMP/combined-repeat-$baseline.log"
+            grep -q '"applied":0,' "$RUNNER_TEMP/combined-repeat-$baseline.log"
+            if pnpm --filter @mudra/server migrate; then
+              echo "Identity provider unexpectedly accepted combined ledger"
+              exit 1
+            fi
+            if pnpm --filter @mudra/server migrate --runtime-config; then
+              echo "Old configuration provider unexpectedly accepted combined ledger"
+              exit 1
+            fi
+            docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root --batch --skip-column-names "$DB_NAME" > "$RUNNER_TEMP/combined-readback.log" <<'SQL'
+            SELECT COUNT(*) FROM kysely_migration;
+            SELECT COUNT(*) FROM runtime_product_config WHERE schema_version=2 AND revision=2;
+            SELECT COUNT(*) FROM runtime_product_config_history WHERE schema_version=1 AND revision=1 AND actor_user_id IS NULL;
+            SELECT COUNT(*) FROM runtime_product_config_history WHERE schema_version=2 AND revision=2 AND actor_user_id IS NULL;
+          SQL
+            printf '19\n1\n1\n1\n' > "$RUNNER_TEMP/combined-expected.log"
+            diff -u "$RUNNER_TEMP/combined-expected.log" "$RUNNER_TEMP/combined-readback.log"
+            echo "MIG_SAFE_COMBINED_CLI_${baseline^^}_PASS"
+            docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysqldump --user=root \
+              --no-data --skip-comments --skip-dump-date --set-gtid-purged=OFF \
+              --no-tablespaces --skip-lock-tables "$DB_NAME" > "$RUNNER_TEMP/combined-schema-$baseline.sql"
+          done
+          diff -u "$RUNNER_TEMP/combined-schema-fresh.sql" "$RUNNER_TEMP/combined-schema-identity.sql"
+          diff -u "$RUNNER_TEMP/combined-schema-fresh.sql" "$RUNNER_TEMP/combined-schema-config.sql"
+          echo MIG_SAFE_COMBINED_SCHEMA_PARITY_PASS
+          export DB_NAME=mudra_combined_config_test
+          docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root "$DB_NAME" <<'SQL'
+          START TRANSACTION;
+          SET @now = UTC_TIMESTAMP(3);
+          INSERT INTO runtime_product_config_history
+            (revision,schema_version,actor_user_id,changed_at,previous_limits_json,new_limits_json)
+            SELECT 3,2,'synthetic-operator',@now,limits_json,
+              JSON_SET(limits_json,'$.inactiveDraftRetentionDays',15)
+            FROM runtime_product_config WHERE id=1 AND revision=2;
+          UPDATE runtime_product_config SET revision=3,updated_at=@now,
+            limits_json=JSON_SET(limits_json,'$.inactiveDraftRetentionDays',15) WHERE id=1 AND revision=2;
+          COMMIT;
+          SQL
+          pnpm --filter @mudra/server migrate --combined-rehearsal | tee "$RUNNER_TEMP/combined-updated.log"
+          grep -q '"applied":0,' "$RUNNER_TEMP/combined-updated.log"
+          docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root --batch --skip-column-names "$DB_NAME" > "$RUNNER_TEMP/combined-updated-readback.log" <<'SQL'
+          SELECT COUNT(*) FROM kysely_migration;
+          SELECT COUNT(*) FROM runtime_product_config WHERE schema_version=2 AND revision=3
+            AND JSON_EXTRACT(limits_json,'$.inactiveDraftRetentionDays')=15;
+          SELECT COUNT(*) FROM runtime_product_config_history WHERE revision=3 AND actor_user_id='synthetic-operator';
+          SELECT COUNT(*) FROM runtime_product_config_history;
+          SQL
+          printf '19\n1\n1\n3\n' > "$RUNNER_TEMP/combined-updated-expected.log"
+          diff -u "$RUNNER_TEMP/combined-updated-expected.log" "$RUNNER_TEMP/combined-updated-readback.log"
+          echo MIG_SAFE_COMBINED_UPDATED_POLICY_PASS
+          DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-account-authority.smoke.ts
       - name: Verify loopback-only API documentation boundary
         run: node --test scripts/api-docs/server.test.mjs
       - name: Render pinned Scalar documentation when reference inputs change
@@ -354,7 +429,6 @@ jobs:
           /tmp/mudra-contracts/bin/openapi-spec-validator docs/03-architecture/auth-core.openapi.json
           /tmp/mudra-contracts/bin/openapi-spec-validator docs/03-architecture/auth-google.openapi.json
           /tmp/mudra-contracts/bin/openapi-spec-validator docs/03-architecture/runtime-configuration.openapi.yaml
-          /tmp/mudra-contracts/bin/python scripts/api-mock/validate_fixtures.py
       - run: python3 scripts/test_markdown_paths.py
       - run: python3 scripts/generate_graph.py --check
       - run: python3 scripts/test_graph.py

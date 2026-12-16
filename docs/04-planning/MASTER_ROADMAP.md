@@ -1311,3 +1311,7 @@ Owner explicitly approved UPLOAD-SCHEMA v0.2 UP-S01–06 at `4661a1ae401b31749b1
 Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b12d74273368b61277c5d066` (PR #100), 2026-12-16 IST (2026-12-15 21:18:57 UTC, conversation). Implementation and verification authorized within owning work packages and existing release gates. No change to effective defaults or numeric policy; no production migration, public activation or gate waiver.
 
 Configuration and draft pin foundation belongs to WP-0403; terminal and cleanup consumers in owning packages before applicable release. No phase, release gate or account-deletion sequencing change. [DOC-029 v0.2](../03-architecture/RUNTIME_CONFIGURATION.md#retention-configuration-amendment--doc-029-v02-proposed-scope-approved).
+
+### Early isolated WP-0407 theme sequencing — 2026-12-17 IST
+
+Owner explicitly approved THEME-PAR v0.1, THEME-PAR-01–04, on 2026-12-17 IST (conversation), at exact `b9a46a07b65c2d69224ef3e86f31b985e5ec8fe2`; [approval record](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7783752295). This authorizes early isolated theme implementation only; exact wire/schema/security changes and guarded integration remain gated. [THEME-PAR](THEME_API_PARALLEL_SLICE.md) permits eligible theme work in parallel with WP-0403. WP-0405/0406 dependencies, WP-0407 acceptance, graph topology and release gates remain unchanged. This is not early acceptance of WP-0407.

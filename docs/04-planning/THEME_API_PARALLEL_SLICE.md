@@ -1,6 +1,8 @@
-# THEME-PAR v0.1 — early theme API slice (PROPOSED)
+# THEME-PAR v0.1 — early theme API slice (APPROVED SEQUENCING)
 
 Review baseline: develop `3c6fdffdcceceed3712ae3b1caf8801fc9c92e99`; main `5526fe0429cf6bda7dd21c65b2c14819b99d2297`; account deletion PR #92 head `f7ac3b2ac4f4d91c067d760faa8e7ba868b4f74f`. 2026-12-16 IST. Owner requested dependency verification and eligible theme work. This proposal is not approval to bypass roadmap gates or modify the live application.
+
+Owner explicitly approved THEME-PAR v0.1, THEME-PAR-01–04, on 2026-12-17 IST (conversation), at exact `b9a46a07b65c2d69224ef3e86f31b985e5ec8fe2`; [approval record](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7783752295). This authorizes early isolated theme implementation only; exact wire/schema/security changes and guarded integration remain gated.
 
 ## Verified dependency review
 
@@ -10,7 +12,7 @@ Review baseline: develop `3c6fdffdcceceed3712ae3b1caf8801fc9c92e99`; main `5526f
 - Existing `@mudra/design-tokens` exports parseEditableTheme, resolveTheme and validateThemeContrast. Reuse this pure implementation; server currently does not declare that workspace dependency. Verify package build order, container packaging and matching canonical validation before wiring it. No new third-party library or duplicate palette/contrast algorithm.
 - Shared migration registration and idempotency storage need coordination with Track A and B. Do not allocate a final migration number, alter auth tables or add an independent fence. No theme API is demonstrated implemented by this review.
 
-## Decisions requested
+## Approved decisions (original proposal wording)
 
 | ID | Proposal | Alternative / trade-off |
 |---|---|---|
@@ -40,4 +42,29 @@ Contract reconciliation before exact implementation approval: resolve supported 
 5. Real FE handoff after eligible integration: UI-022/023 via React Query, account-scoped cache/load/focus/reconnect, failed apply preserves confirmed preference, guest/public Light, cross-account isolation, unchanged PDF/recipient/ink geometry. UI-024 stays existing showcase. Existing Playwright/axe and manual visual checks; no duplicate mock workflow.
 6. Record exact commits and evidence, integrate under existing gates only. WP-0407 and public release stay pending.
 
-No new production implementation, schema migration, gate change, paid provisioning or provider setup has occurred in this proposal. Approval of THEME-PAR-01–04 is requested against this exact revision; later material wire/schema/security decisions require their normal exact review.
+No new production implementation, schema migration, gate change, paid provisioning or provider setup has occurred in this proposal. The original proposal contained no implementation. The owner has since approved THEME-PAR-01–04 as recorded above; later material wire/schema/security decisions require their normal exact review.
+
+## THEME-HTTP v0.1 — exact contract reconciliation (PROPOSED, not approved)
+
+Review baseline: develop `f546a67857ca50c7a820eadaab221f7a683808b8`; main `5526fe0429cf6bda7dd21c65b2c14819b99d2297`; deletion PR #92 head `6be6a05b4bc92865e223c95f97a2c9db06643123`. Governing sources: DOC-008 REQ-022–026, DOC-012 v0.21, DOC-017/018/019 v0.3, ADR-056/058, existing OpenAPI 3.1 and SEC-03/04, SA-01–03. Canonical HTML blobs read back: design system `708fa9055158cba4bea0c53548096f81e33bd19f`, screens `3a8986eb359aae40ceafffb1e596ab53fd91693b`. No visual changes.
+
+### Material choices for review
+
+| ID | Recommendation | Alternative / consequence |
+|---|---|---|
+| THEME-HTTP-01 | Keep existing wire enum `Inter\|system` (the backslash is Markdown table escaping); convert `system` to shared parser value `system sans-serif` at the API boundary and back on output. Export/import uses the same versioned wire shape. Only schemaVersion 1 initially; reject other versions. Strict 20 editable keys and existing normalized hex/contrast validation; no arbitrary CSS. | Change the OpenAPI enum to the internal literal: simpler mapper, but unnecessary contract churn. Accepting both forever makes versioning ambiguous. |
+| THEME-HTTP-02 | Default preference is virtual PRESET Light, revision string `0` if no row exists. GET is passive and performs no insert. Under the existing account guard, first meaningful preference change creates revision `1`; identical selection is a no-op. Custom theme starts at revision `1`. Use unsigned BIGINT bounds, never JS Number. | Create preference during account creation: couples theme migrations to identity and requires a backfill. |
+| THEME-HTTP-03 | POST apply and PUT active/apply require expectedPreferenceRevision; active name-only rename can save without Apply but still checks both revisions. Active token change requires apply=true. Increment each affected revision once per meaningful change; active token change also increments preference revision so cross-device sync sees it. No-op preserves revisions. DELETE always requires confirmed=true and both revisions; active deletion switches to base, or Light if base unavailable, atomically. | Last-write-wins or updating theme and preference separately violates existing concurrency and atomicity rules. |
+| THEME-HTTP-04 | Strict trimmed 1–40 character names, case-insensitive uniqueness under account lock, all five preset names and System reserved; propose NFC plus locale-independent lowercase normalized key, reject if normalized key exceeds existing 40-character column bound; retain display name. Coordinate Unicode length/collation fixtures with migration review. Fourth create/duplicate/import rejected under guard. | DB collation alone does not guarantee chosen normalization or deterministic reserved-name matching. |
+| THEME-HTTP-05 | Retain account-session, same-origin session-bound CSRF for writes and private/no-store for all responses; classify theme reads/writes as passive under SA-01–03 (no idle extension). Use existing account authority for protected reads and mutations, not a second fence. Conceal foreign/missing custom IDs with 404; 422 safe validation issues, 409 stale revision/quota/name/idempotency conflicts. Validate saved custom config on apply, fail closed if invalid. | Active clock touch requires explicit classification and can extend a session via background sync; bypassing the guard races deletion. |
+| THEME-HTTP-06 | POST/DELETE use existing DOC-018 idempotency design: actor+operation+key scoped, normalized request fingerprint, atomically commit safe reference, permission checked before replay. Same key/different payload conflicts; no response caching or raw secrets. Replay of subsequently deleted custom creation returns concealed unavailable rather than recreating it; DELETE replay returns current authorized preference without re-deleting. Use reviewed shared storage, retention and account-deletion cleanup; exact provider/schema/key lifetime remains separate coordination review. | Dedicated theme ledger or in-memory replay would duplicate infrastructure or fail on restart. |
+ 
+The existing five operation IDs, paths, statuses and success DTOs remain proposed in OpenAPI; no extra endpoint. Exact schema amendment, wire example validation, error code naming, Unicode and bounded body checks, shared idempotency provider/retention, migration DDL and recovery cleanup are still required before implementing guarded HTTP/persistence. Import file size limit 100,000 bytes before parsing remains client-side, with all persisted values independently validated by server.
+
+### First eligible code batch
+
+Added focused pure regression candidates to the existing design-token unit suite: reject omitted/replaced keys and inherited values; reject derived interaction contrast failures even when ordinary text remains readable; normalize lowercase colors without changing canonical preset data. No parser behavior changed. Existing tests already cover all five presets and many invalid input shapes, so avoid duplicating those. Source-level test assertions do not establish HTTP acceptance.
+
+The server workspace still has no design-token dependency. The account authority implementation exists on develop; PR #136 is a disposable rehearsal merged into the deletion feature, not a permanent migration registration or a public activation. PR #92 is open, with REC-02 on #145; shared idempotency and preference/theme cleanup/recovery remain unresolved. No final migration number allocated, no server workspace dependency, API, DDL, or route added.
+
+Verification: remote-only draft candidate. Local GitHub DNS resolution failed, available Node is v22.16.0, pnpm is absent, and no checkout is available. Pinned formatter, full preflight, graph validation, Vitest and MySQL not run in this environment. Existing graph declarations unchanged. Require standard exact-head CI and pinned preflight before review-ready integration. No production or permanent branch changes.
