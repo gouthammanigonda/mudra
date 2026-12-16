@@ -8,6 +8,7 @@ import type { createAccountCsrf } from './account-csrf.js';
 import type { createRateLimiter } from './rate-limit.js';
 import { lockSession, readLockedSessionClock, type SessionIdentity } from './session-activity.js';
 import { withPinnedIdentityConnection } from './pinned-identity-connection.js';
+import { lockUnfencedAccount } from './account-authority.js';
 import {
   accountSessionName,
   linkFailurePath,
@@ -33,6 +34,7 @@ interface Config {
   proofKey: Buffer;
   csrf: ReturnType<typeof createAccountCsrf>;
   limiter: ReturnType<typeof createRateLimiter>;
+  deletionFenceEnabled?: boolean;
 }
 
 type StartResult =
@@ -59,6 +61,11 @@ export function createGoogleLink(config: Config) {
     account: SessionIdentity,
   ) {
     if (!(await lockSession(connection, account))) return { kind: 'unauthenticated' } as const;
+    if (
+      config.deletionFenceEnabled &&
+      !(await lockUnfencedAccount(connection, account.userId, account))
+    )
+      return { kind: 'unauthenticated' } as const;
     const scope = [account.userId, account.userId];
     const [users] = await connection.execute<RowDataPacket[]>(
       'SELECT email, emailVerified FROM `user` WHERE id = ? AND BINARY id = BINARY ? FOR UPDATE',
