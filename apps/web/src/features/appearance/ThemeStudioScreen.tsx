@@ -59,18 +59,22 @@ export function ThemeStudioScreen({
   }
   return (
     <section className="mudra-appearance" aria-label="Theme Studio screen">
-      <div className="mudra-appearance-heading">
+      <header className="mudra-studio-heading">
+        <div>
+          <Typography as="h1" role="page-title">
+            Theme Studio
+          </Typography>
+          <p>Customize your theme without changing document content.</p>
+          <span className="mudra-studio-heading-status">
+            {dirty || initial.id === null ? 'Unsaved draft' : 'Saved theme'}
+          </span>
+        </div>
         <Button
           label="Back to Appearance"
           variant="secondary"
           onClick={() => (dirty ? setDiscard(true) : onBack())}
         />
-        <Typography as="h1" role="page-title">
-          Theme Studio
-        </Typography>
-        <span>{dirty || initial.id === null ? 'Unsaved draft' : 'Saved theme'}</span>
-      </div>
-      <p>Customize your theme without changing document content.</p>
+      </header>
       <ThemeStudio
         preset={initial.preset}
         introduction={

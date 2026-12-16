@@ -55,7 +55,11 @@ function Flow({ count }: { count: number }) {
         initials="AM"
         homeHref="#appearance"
         activeId="settings"
-        items={[{ id: 'settings', label: 'Settings', href: '#appearance', icon: 'settings' }]}
+        items={[
+          { id: 'dashboard', label: 'Dashboard', href: '#appearance', icon: 'grid' },
+          { id: 'documents', label: 'Documents', href: '#appearance', icon: 'file' },
+          { id: 'settings', label: 'Settings', href: '#appearance', icon: 'settings' },
+        ]}
         accountActions={[
           {
             id: 'appearance',
@@ -64,9 +68,6 @@ function Flow({ count }: { count: number }) {
           },
         ]}
       >
-        <p style={{ padding: 'var(--space-16)' }}>
-          Local theme-management preview only — no account settings are persisted.
-        </p>
         {draft ? (
           <ThemeStudioScreen
             initial={draft}
@@ -163,6 +164,9 @@ function Flow({ count }: { count: number }) {
             </div>
           </Dialog>
         )}
+        <p style={{ padding: 'var(--space-16)' }}>
+          Local theme-management preview only — no account settings are persisted.
+        </p>
         <p role="status">{feedback}</p>
       </WorkspaceShell>
     </ThemeScope>

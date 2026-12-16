@@ -60,6 +60,18 @@ export function AppearanceContent({
           <span aria-current="page">Appearance</span>
         </nav>
       </header>
+      <div className="mudra-appearance-built-in-heading">
+        <div className="mudra-appearance-heading">
+          <Typography as="h2" role="section-title">
+            Built-in themes
+          </Typography>
+          <Button
+            label="Follow system"
+            variant="secondary"
+            disabled={busy || confirmed.kind === 'system'}
+            onClick={() => onApply({ kind: 'system' })}
+          />
+        </div>
       <section
         className="mudra-appearance-current mudra-appearance-confirmed"
         aria-label="Current appearance"
@@ -72,16 +84,6 @@ export function AppearanceContent({
         )}
         {error && <Notice title="Appearance could not be saved" tone="warning" message={error} />}
       </section>
-      <div className="mudra-appearance-heading">
-        <Typography as="h2" role="section-title">
-          Built-in themes
-        </Typography>
-        <Button
-          label="Follow system"
-          variant="secondary"
-          disabled={busy || confirmed.kind === 'system'}
-          onClick={() => onApply({ kind: 'system' })}
-        />
       </div>
       <div className="mudra-theme-grid">
         {presetNames.map((preset) => {

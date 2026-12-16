@@ -137,3 +137,9 @@
     }
   }
 }
+
+@media (max-width: 767px) {
+  .mudra-scope .mudra-showcase {
+    gap: var(--space-16);
+  }
+}

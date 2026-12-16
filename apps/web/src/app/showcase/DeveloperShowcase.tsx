@@ -200,7 +200,7 @@ export function DeveloperShowcase() {
                 <p>One design language. Five expressive themes.</p>
               </div>
               <div className="mudra-showcase-art">
-                <DocumentIllustration />
+                <DocumentIllustration variant="workspace" />
               </div>
             </div>
             <div className="mudra-theme-actions">
