@@ -11144,7 +11144,26 @@
                   "tokens",
                   "apply"
                 ],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "apply": {
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "apply"
+                      ]
+                    },
+                    "then": {
+                      "required": [
+                        "expectedPreferenceRevision"
+                      ]
+                    }
+                  }
+                ]
               }
             }
           }
