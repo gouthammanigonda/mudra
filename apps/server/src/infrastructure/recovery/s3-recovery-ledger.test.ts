@@ -116,6 +116,8 @@ describe('REC-02 development S3 ledger', () => {
       'Recovery snapshot completeness unverified',
     );
     expect(send).not.toHaveBeenCalled();
-    expect(() => createS3RecoveryLedger({ ...settings, endpoint: 'http://example.invalid' })).toThrow();
+    expect(() =>
+      createS3RecoveryLedger({ ...settings, endpoint: 'http://example.invalid' }),
+    ).toThrow();
   });
 });
