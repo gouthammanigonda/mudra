@@ -14,6 +14,8 @@ import {
   readDeletionEligibility,
 } from '../../src/domains/identity/deletion-eligibility.js';
 import { createIdentity } from '../../src/domains/identity/identity.js';
+import { createIdentityCleanup } from '../../src/domains/identity/deletion-cleanup.js';
+import { createRecoveryBridge } from '../../src/domains/identity/recovery-bridge.js';
 import {
   databasePoolOptions,
   type createDatabase,
@@ -303,6 +305,114 @@ export async function verifyDeletionFence(db: Db, config: Config) {
       'account-deletion',
     );
     console.info('DELETION_PASSWORD_PROOF_REHEARSAL_PASS');
+
+    // Unmounted identity-row slice. The fixture readiness flag is not evidence
+    // of real cross-domain cleanup or independently durable storage.
+    const cleanupEmail = randomUUID() + '@example.invalid';
+    const cleanupSignup = await auth.handler(
+      request('sign-up/email', { name: 'Cleanup fixture', email: cleanupEmail, password }),
+    );
+    assert.equal(cleanupSignup.status, 200);
+    const cleanupUser: { user: { id: string } } = await cleanupSignup.json();
+    const cleanupId = cleanupUser.user.id;
+    const cleanupCookie = cleanupSignup.headers
+      .getSetCookie()
+      .find((value) => value.includes('session_token='))
+      ?.split(';')[0];
+    assert.ok(cleanupCookie);
+    const cleanupSessions = await sql<{
+      id: string;
+    }>`SELECT id FROM session WHERE userId = ${cleanupId}`.execute(db);
+    const cleanupSession = { userId: cleanupId, sessionId: cleanupSessions.rows[0]!.id };
+    const bridge = createRecoveryBridge({
+      ...identityConfig,
+      locks: pool,
+      gateKey: randomBytes(32),
+      deletionFenceEnabled: true,
+    });
+    const reset = await bridge.issue(cleanupId, 'RESET_PASSWORD');
+    const verify = await bridge.issue(cleanupId, 'VERIFY_EMAIL', cleanupCookie);
+    assert.ok(reset);
+    assert.ok(verify);
+    const cleanupChallenge = await withAccountAuthority(
+      pool,
+      { userId: cleanupId, session: cleanupSession },
+      (scope) => store.issue(scope, cleanupSession),
+    );
+    assert.equal(cleanupChallenge.kind, 'authorized');
+    const cleanupIntent = await prepareDeletionFence(pool, cleanupSession, async () => true);
+    assert.ok(cleanupIntent);
+    let durable: unknown;
+    let domainReady = false;
+    const cleanup = createIdentityCleanup(
+      pool,
+      {
+        async readDurableAccountIntent() {
+          return durable;
+        },
+      },
+      async () => domainReady,
+    );
+    assert.equal(await cleanup(cleanupIntent), 'pending');
+    durable = { ...cleanupIntent, accountId: randomUUID() };
+    assert.equal(await cleanup(cleanupIntent), 'pending');
+    durable = cleanupIntent;
+    assert.equal(await cleanup(cleanupIntent), 'pending');
+
+    const cleanupDraft = randomUUID();
+    await sql`INSERT INTO document
+      (id,owner_id,status,revision,resume_step,purge_generation,finalization_generation,last_meaningful_at,created_at,updated_at)
+      VALUES (${cleanupDraft},${cleanupId},'DRAFT',0,1,0,0,UTC_TIMESTAMP(3),UTC_TIMESTAMP(3),UTC_TIMESTAMP(3))`.execute(
+      db,
+    );
+    // Deliberately bypass fixture readiness to exercise the FK rollback backstop.
+    domainReady = true;
+    await assert.rejects(cleanup(cleanupIntent));
+    const heldFence = await sql`SELECT user_id FROM identity_delete_fence
+      WHERE user_id = ${cleanupId}`.execute(db);
+    const heldCredential = await sql`SELECT id FROM account WHERE userId = ${cleanupId}`.execute(
+      db,
+    );
+    assert.equal(heldFence.rows.length, 1);
+    assert.equal(heldCredential.rows.length, 1);
+    await sql`DELETE FROM document WHERE id = ${cleanupDraft}`.execute(db);
+    assert.equal(await cleanup(cleanupIntent), 'identity-rows-removed');
+    assert.equal(await cleanup(cleanupIntent), 'identity-rows-removed');
+    const removedUser = await sql`SELECT id FROM \`user\` WHERE id = ${cleanupId}`.execute(db);
+    const removedAccounts = await sql`SELECT id FROM account WHERE userId = ${cleanupId}`.execute(
+      db,
+    );
+    const removedGate = await sql`SELECT user_id FROM identity_token_gate
+      WHERE user_id = ${cleanupId}`.execute(db);
+    const removedChallenge = await sql`SELECT user_id FROM identity_delete_challenge
+      WHERE user_id = ${cleanupId}`.execute(db);
+    const removedFence = await sql`SELECT user_id FROM identity_delete_fence
+      WHERE user_id = ${cleanupId}`.execute(db);
+    const removedReset = await sql`SELECT id FROM verification
+      WHERE identifier = ${'reset-password:' + reset}`.execute(db);
+    for (const result of [
+      removedUser,
+      removedAccounts,
+      removedGate,
+      removedChallenge,
+      removedFence,
+      removedReset,
+    ])
+      assert.equal(result.rows.length, 0);
+    const oldLogin = await auth.handler(request('sign-in/email', { email: cleanupEmail, password }));
+    assert.equal(oldLogin.status, 401);
+    const registered = await auth.handler(
+      request('sign-up/email', { name: 'Fresh fixture', email: cleanupEmail, password }),
+    );
+    assert.equal(registered.status, 200);
+    const fresh: { user: { id: string } } = await registered.json();
+    assert.notEqual(fresh.user.id, cleanupId);
+    assert.equal(await bridge.reset(cleanupId, reset, password + '-new'), false);
+    assert.equal(await bridge.verify(cleanupId, verify), false);
+    assert.equal(await cleanup(cleanupIntent), 'identity-rows-removed');
+    const freshUser = await sql`SELECT id FROM \`user\` WHERE id = ${fresh.user.id}`.execute(db);
+    assert.equal(freshUser.rows.length, 1);
+    console.info('DELETION_IDENTITY_ROWS_CLEANUP_REHEARSAL_PASS');
     console.info('DELETION_FENCE_AUTHORITY_REHEARSAL_PASS');
   } finally {
     await new Promise<void>((resolve, reject) =>
