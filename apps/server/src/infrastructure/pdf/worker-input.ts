@@ -74,9 +74,7 @@ export async function withVerifiedPdfInput<T>(
     outcome = {
       ok: false,
       error:
-        error instanceof PdfWorkerInputError
-          ? error
-          : new PdfWorkerInputError('INPUT_UNAVAILABLE'),
+        error instanceof PdfWorkerInputError ? error : new PdfWorkerInputError('INPUT_UNAVAILABLE'),
     };
   }
   source.destroy();

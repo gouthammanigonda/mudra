@@ -111,10 +111,15 @@ describe.skipIf(process.platform === 'win32')('private worker input lifecycle', 
   test('does not return success if inspection is cancelled during the callback', async () => {
     const controller = new AbortController();
     await expect(
-      withVerifiedPdfInput(Readable.from([bytes]), expected, options(controller.signal), async () => {
-        controller.abort();
-        return 'unexpected';
-      }),
+      withVerifiedPdfInput(
+        Readable.from([bytes]),
+        expected,
+        options(controller.signal),
+        async () => {
+          controller.abort();
+          return 'unexpected';
+        },
+      ),
     ).rejects.toMatchObject({ code: 'INPUT_UNAVAILABLE' });
     expect(await readdir(scratchRoot)).toEqual([]);
   });
