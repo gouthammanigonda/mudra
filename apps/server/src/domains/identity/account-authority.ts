@@ -5,7 +5,7 @@ import { lockSession, readLockedSessionClock, type SessionIdentity } from './ses
 export type AccountAuthorityScope = Parameters<
   Parameters<typeof withPinnedIdentityConnection>[1]
 >[0];
-type Connection = ReturnType<PoolConnection['promise']>;
+type Connection = Pick<ReturnType<PoolConnection['promise']>, 'execute'>;
 
 export async function lockAccountRow(connection: Connection, userId: string): Promise<boolean> {
   const [users] = await connection.execute<RowDataPacket[]>(
