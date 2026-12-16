@@ -27,9 +27,7 @@ const pageSchema = z.strictObject({
   boundary: label,
   cursor: label.nullable(),
   nextCursor: label.nullable(),
-  objects: z
-    .array(z.strictObject({ key, bytes: z.instanceof(Buffer) }))
-    .max(maxRecords),
+  objects: z.array(z.strictObject({ key, bytes: z.instanceof(Buffer) })).max(maxRecords),
 });
 
 function recordKey(record: RecoveryRecord): string {
