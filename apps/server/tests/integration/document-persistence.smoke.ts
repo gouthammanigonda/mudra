@@ -153,6 +153,51 @@ try {
     ).rows.map(({ name }) => name);
   const seedPriorLedger = await readLedgerNames();
   assert.equal(seedPriorLedger.length, 8);
+  if (upgrade) {
+    // Disposable drift fixtures: none may be repaired or acknowledged by the migrator.
+    await sql`ALTER TABLE kysely_migration ENGINE=MyISAM`.execute(db);
+    try {
+      await assert.rejects(
+        runAtomicConfigDataMigration(config, 'seed-v1'),
+        /Unexpected migration storage engine/,
+      );
+      assert.deepEqual(await readLedgerNames(), seedPriorLedger);
+    } finally {
+      await sql`ALTER TABLE kysely_migration ENGINE=InnoDB`.execute(db);
+    }
+    await sql`ALTER TABLE runtime_product_config
+      ALTER CHECK chk_runtime_config_object NOT ENFORCED`.execute(db);
+    try {
+      await assert.rejects(
+        runAtomicConfigDataMigration(config, 'seed-v1'),
+        /Missing migration constraint/,
+      );
+      assert.deepEqual(await readLedgerNames(), seedPriorLedger);
+    } finally {
+      await sql`ALTER TABLE runtime_product_config
+        ALTER CHECK chk_runtime_config_object ENFORCED`.execute(db);
+    }
+    await sql`UPDATE kysely_migration SET name = '0008_synthetic_drift'
+      WHERE name = '0008_runtime_product_config_history'`.execute(db);
+    try {
+      const drifted = await readLedgerNames();
+      await assert.rejects(
+        runAtomicConfigDataMigration(config, 'seed-v1'),
+        /Unexpected migration predecessor ledger/,
+      );
+      assert.deepEqual(await readLedgerNames(), drifted);
+    } finally {
+      await sql`UPDATE kysely_migration SET name = '0008_runtime_product_config_history'
+        WHERE name = '0008_synthetic_drift'`.execute(db);
+    }
+    assert.deepEqual(await readLedgerNames(), seedPriorLedger);
+    for (const table of ['runtime_product_config', 'runtime_product_config_history']) {
+      const count = await sql<{ total: number }>`SELECT COUNT(*) AS total
+        FROM ${sql.table(table)}`.execute(db);
+      assert.equal(Number(count.rows[0]?.total), 0);
+    }
+    console.info('MIG_SAFE_TARGET_DRIFT_REJECTION_PASS');
+  }
   // Reject the final ledger INSERT after the actual seed DML. All rows must roll back.
   await sql`ALTER TABLE kysely_migration ADD CONSTRAINT synthetic_seed_failure
     CHECK (name <> '0009_runtime_product_config_v1_seed')`.execute(db);
@@ -183,11 +228,20 @@ try {
     assert.equal(Number(count.rows[0]?.total), 0);
   }
   console.info('MIG_SAFE_SEED_CONNECTION_LOSS_PASS');
-  const seedResults = await Promise.all([
-    runAtomicConfigDataMigration(config, 'seed-v1'),
-    runAtomicConfigDataMigration(config, 'seed-v1'),
-  ]);
-  assert.deepEqual(seedResults.sort(), ['already-complete', 'applied']);
+  if (upgrade) {
+    await assert.rejects(async () => {
+      assert.equal(await runAtomicConfigDataMigration(config, 'seed-v1'), 'applied');
+      throw new Error('Synthetic lost seed acknowledgement');
+    }, /Synthetic lost seed acknowledgement/);
+    assert.equal(await runAtomicConfigDataMigration(config, 'seed-v1'), 'already-complete');
+    console.info('MIG_SAFE_SEED_LOST_ACK_PASS');
+  } else {
+    const seedResults = await Promise.all([
+      runAtomicConfigDataMigration(config, 'seed-v1'),
+      runAtomicConfigDataMigration(config, 'seed-v1'),
+    ]);
+    assert.deepEqual(seedResults.sort(), ['already-complete', 'applied']);
+  }
   assert.equal((await migrateDatabase(db, runtimeConfigMigrations)).length, 0);
   assert.deepEqual(await readActive(db, 'advisory'), { revision: '1', limits: seedLimits });
   assert.equal((await readHistory(db)).data.length, 1);
@@ -615,6 +669,38 @@ try {
   }
   assert.equal(await runAtomicConfigDataMigration(config, 'retention-v2'), 'already-complete');
   console.info('MIG_SAFE_UPDATED_POLICY_NOOP_PASS');
+  if (upgrade) {
+    await sql`UPDATE document SET purge_at = DATE_ADD(purge_at, INTERVAL 1 SECOND)
+      WHERE id = ${draft}`.execute(db);
+    try {
+      await assert.rejects(
+        runAtomicConfigDataMigration(config, 'retention-v2'),
+        /Retention pins require reconciliation/,
+      );
+    } finally {
+      await sql`UPDATE document SET purge_at = DATE_SUB(purge_at, INTERVAL 1 SECOND)
+        WHERE id = ${draft}`.execute(db);
+    }
+    // Drive the real service beyond the retained audit window using synthetic policy.
+    await db.transaction().execute(async (tx) => {
+      for (let revision = 3; revision < 1003; revision += 1) {
+        const result = await syntheticService.writeLocked(tx, owner, String(revision), {
+          inactiveDraftRetentionDays: revision % 2 === 1 ? 16 : 15,
+        });
+        assert.equal(result.kind, 'changed');
+      }
+    });
+    const pruned = await readHistoryV2(db);
+    assert.equal(pruned.meta.oldestRetainedRevision, '4');
+    const prunedActive = await readActiveV2(db, 'advisory');
+    assert.equal(prunedActive.revision, '1003');
+    assert.equal(await runAtomicConfigDataMigration(config, 'retention-v2'), 'already-complete');
+    assert.deepEqual(await readHistoryV2(db), pruned);
+    assert.deepEqual(await readActiveV2(db, 'advisory'), prunedActive);
+    assert.deepEqual(await readPins(), beforePins);
+    assert.deepEqual(await readLedgerNames(), [...priorLedger, retentionDataKey]);
+    console.info('MIG_SAFE_PRUNED_HISTORY_NOOP_PASS');
+  }
   console.info('RETENTION_CONFIG_V2_REHEARSAL_PASS');
 
   // SQL-level reference safety only; this is not the account-deletion service.

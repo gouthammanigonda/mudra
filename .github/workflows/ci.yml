@@ -385,6 +385,31 @@ jobs:
           diff -u "$RUNNER_TEMP/combined-schema-fresh.sql" "$RUNNER_TEMP/combined-schema-identity.sql"
           diff -u "$RUNNER_TEMP/combined-schema-fresh.sql" "$RUNNER_TEMP/combined-schema-config.sql"
           echo MIG_SAFE_COMBINED_SCHEMA_PARITY_PASS
+          export DB_NAME=mudra_combined_config_test
+          docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root "$DB_NAME" <<'SQL'
+          START TRANSACTION;
+          SET @now = UTC_TIMESTAMP(3);
+          INSERT INTO runtime_product_config_history
+            (revision,schema_version,actor_user_id,changed_at,previous_limits_json,new_limits_json)
+            SELECT 3,2,'synthetic-operator',@now,limits_json,
+              JSON_SET(limits_json,'$.inactiveDraftRetentionDays',15)
+            FROM runtime_product_config WHERE id=1 AND revision=2;
+          UPDATE runtime_product_config SET revision=3,updated_at=@now,
+            limits_json=JSON_SET(limits_json,'$.inactiveDraftRetentionDays',15) WHERE id=1 AND revision=2;
+          COMMIT;
+          SQL
+          pnpm --filter @mudra/server migrate --combined-rehearsal | tee "$RUNNER_TEMP/combined-updated.log"
+          grep -q '"applied":0,' "$RUNNER_TEMP/combined-updated.log"
+          docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root --batch --skip-column-names "$DB_NAME" > "$RUNNER_TEMP/combined-updated-readback.log" <<'SQL'
+          SELECT COUNT(*) FROM kysely_migration;
+          SELECT COUNT(*) FROM runtime_product_config WHERE schema_version=2 AND revision=3
+            AND JSON_EXTRACT(limits_json,'$.inactiveDraftRetentionDays')=15;
+          SELECT COUNT(*) FROM runtime_product_config_history WHERE revision=3 AND actor_user_id='synthetic-operator';
+          SELECT COUNT(*) FROM runtime_product_config_history;
+          SQL
+          printf '19\n1\n1\n3\n' > "$RUNNER_TEMP/combined-updated-expected.log"
+          diff -u "$RUNNER_TEMP/combined-updated-expected.log" "$RUNNER_TEMP/combined-updated-readback.log"
+          echo MIG_SAFE_COMBINED_UPDATED_POLICY_PASS
       - name: Verify loopback-only API documentation boundary
         run: node --test scripts/api-docs/server.test.mjs
       - name: Render pinned Scalar documentation when reference inputs change
