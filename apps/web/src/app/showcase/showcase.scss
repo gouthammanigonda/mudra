@@ -1,51 +1,139 @@
 .mudra-scope {
   .mudra-showcase {
     display: grid;
-    gap: var(--space-16);
-    padding: var(--space-16);
+    gap: var(--space-24);
     min-width: 0;
   }
+
+  .mudra-showcase-heading {
+    margin-bottom: var(--space-4);
+
+    h1 {
+      margin: 0 0 var(--space-8);
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+    }
+  }
+
   .mudra-showcase-panel {
     display: grid;
-    gap: var(--space-12);
+    gap: var(--space-16);
     min-width: 0;
-    padding: var(--space-16);
+    padding: var(--space-24);
     background: var(--surface);
     border: 1px solid var(--separator);
     border-radius: var(--card-radius);
+    box-shadow: var(--shadow);
     overflow-wrap: anywhere;
+
+    > h2,
+    > p {
+      margin: 0;
+    }
   }
+
+  .mudra-showcase .mudra-preview {
+    display: grid;
+    gap: var(--space-24);
+    min-width: 0;
+  }
+
   .mudra-showcase-hero {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-12);
+    gap: var(--space-20);
+    padding: 32px 40px;
+    border-radius: var(--major-radius);
+    background: var(--accent-soft);
+    overflow: hidden;
+
+    h2 {
+      margin: var(--space-20) 0;
+      font: 400 64px/0.98 var(--display);
+      letter-spacing: -0.055em;
+
+      span {
+        color: var(--primary);
+      }
+    }
+
+    p {
+      margin: var(--space-8) 0;
+    }
   }
+
   .mudra-showcase-art {
-    width: min(100%, 10rem);
+    width: 100%;
+    min-width: 0;
   }
+
+  .mudra-showcase-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-16);
+  }
+
   .mudra-showcase-example {
     min-width: 0;
     overflow-wrap: anywhere;
   }
+
   .mudra-showcase-swatches {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
-    gap: var(--space-12);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr));
+    gap: var(--space-8);
   }
+
   .mudra-showcase-swatches > div {
     display: grid;
     gap: var(--space-4);
     min-width: 0;
+    padding: var(--space-8);
+    border: 1px solid var(--separator);
+    border-radius: var(--small-radius);
+    background: var(--surface);
+    font-size: 12px;
   }
+
   .mudra-showcase-swatches span {
     display: block;
-    height: 2.5rem;
+    height: 34px;
     border: 1px solid var(--control-border);
-    border-radius: var(--radius);
+    border-radius: 4px;
   }
+
   .mudra-showcase-swatches p {
     margin: 0;
+  }
+}
+
+@media (max-width: 1024px) {
+  .mudra-scope .mudra-showcase-hero {
+    padding: var(--space-24);
+
+    h2 {
+      font-size: 48px;
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .mudra-scope {
+    .mudra-showcase-panel {
+      padding: var(--space-16);
+    }
+
+    .mudra-showcase-hero,
+    .mudra-showcase-fields {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mudra-showcase-hero h2 {
+      font-size: 42px;
+    }
   }
 }

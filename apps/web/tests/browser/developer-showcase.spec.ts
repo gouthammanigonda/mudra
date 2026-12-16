@@ -43,3 +43,17 @@ test('showcase filters categories at narrow width and retains token documentatio
   await expect(page.getByRole('region', { name: 'Theme tokens' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('canonical core specimens remain interactive and isolated from account actions', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto(route);
+  const core = page.getByRole('region', { name: 'Core specimens' });
+  await expect(page.getByRole('heading', { name: 'Mudra / Imprint' })).toBeVisible();
+  await core.getByLabel('Text input').fill('Example title');
+  await core.getByRole('combobox', { name: 'Select', exact: true }).selectOption('Option 2');
+  await core.getByRole('button', { name: 'Destructive' }).click();
+  await expect(core.getByRole('status')).toHaveText('Destructive example activated; nothing was deleted');
+  await expect(core.getByLabel('Text input')).toHaveValue('Example title');
+  await page.getByRole('link', { name: 'Explore all 36 component families' }).click();
+  await expect(page.getByRole('region', { name: 'Component catalog' })).toBeVisible();
+});
