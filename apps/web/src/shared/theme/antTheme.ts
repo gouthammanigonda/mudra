@@ -49,6 +49,8 @@ export function createAntTheme(resolved: ResolvedTheme, scopeKey: string): Theme
       },
       // Enabled password-reveal text must meet the approved contrast threshold.
       Input: { colorIcon: colors.muted },
+      // A selected and active option must retain the validated accent/text contrast.
+      Select: { controlItemBgActiveHover: colors.accentSoft },
       // Tooltip text must contrast with its inverted surface in every preset.
       Tooltip: { colorBgSpotlight: colors.text, colorTextLightSolid: colors.surface },
       Tag: {

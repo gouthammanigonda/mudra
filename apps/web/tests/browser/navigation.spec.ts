@@ -32,7 +32,8 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       const steps = page.getByRole('navigation', { name: 'Preparation steps' });
       await expect(steps.locator('[aria-current="step"]')).toContainText('Prepare');
       await expect(steps.getByRole('button', { name: /Send/ })).toHaveCount(0);
-      await steps.getByRole('button', { name: /Upload/ }).click();
+      await expect(steps.locator('.ant-steps')).toBeVisible();
+      await steps.getByRole('button', { name: /Upload/ }).press('Enter');
       await expect(page.getByRole('status')).toHaveText('Requested step: upload');
       const results = await new AxeBuilder({ page })
         .include('.mudra-scope')

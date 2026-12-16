@@ -72,6 +72,7 @@ test('only explicitly visitable steps are interactive', () => {
     />,
   );
   expect(html).toContain('aria-current="step"');
-  expect(html.match(/<button/g)).toHaveLength(1);
+  expect(html).toContain('ant-steps');
+  expect(html.match(/role="button"/g)).toHaveLength(1);
   expect(html).toContain('Upcoming');
 });

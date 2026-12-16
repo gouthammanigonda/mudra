@@ -18,6 +18,7 @@ test('vendor theme maps canonical values for all five presets', () => {
     expect(config.token?.colorError).toBe(resolved.colors.error);
     expect(config.token?.colorInfo).toBe(resolved.colors.info);
     expect(config.token?.colorBgContainer).toBe(resolved.colors.surface);
+    expect(config.components?.Select?.controlItemBgActiveHover).toBe(resolved.colors.accentSoft);
     expect(config.components?.Tag?.defaultBg).toBe(resolved.colors.accentSoft);
     expect(config.components?.Tag?.colorSuccessBg).toBe(resolved.colors.successTint);
     expect(config.components?.Tag?.colorWarningBg).toBe(resolved.colors.warningTint);

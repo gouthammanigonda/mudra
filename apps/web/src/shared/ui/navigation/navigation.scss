@@ -78,67 +78,9 @@
     }
   }
 
-  .mudra-stepper ol {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-8);
-    margin: 0;
-    padding: 0;
-  }
-
-  .mudra-stepper li {
+  .mudra-stepper {
     min-width: 0;
-    max-width: 100%;
-
-    button,
-    .mudra-step-label {
-      display: flex;
-      align-items: center;
-      gap: var(--space-8);
-      min-height: max(2rem, var(--control));
-      padding: var(--space-4) var(--space-8);
-      border: 0;
-      background: transparent;
-      color: var(--text);
-      border-radius: var(--radius);
-      overflow-wrap: anywhere;
-    }
-
-    button {
-      cursor: pointer;
-
-      &:hover {
-        background: var(--secondary-hover);
-      }
-    }
-  }
-
-  .mudra-step-number {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 1.875rem;
-    height: 1.875rem;
-    border: 1px solid var(--control-border);
-    border-radius: 50%;
-  }
-
-  .mudra-stepper li[data-state='active'] .mudra-step-number {
-    background: var(--primary);
-    color: var(--on-primary);
-    border-color: var(--primary);
-  }
-
-  .mudra-stepper li[data-state='error'] .mudra-step-number {
-    border-color: var(--error);
-    color: var(--error);
-  }
-
-  .mudra-step-error {
-    color: var(--error);
-    font-size: var(--type-metadata-size);
+    overflow-wrap: anywhere;
   }
 }
 
@@ -146,8 +88,7 @@
   .mudra-scope {
     .ant-tabs-tab-btn,
     .mudra-segment-group .ant-segmented-item-label,
-    .mudra-stepper li button,
-    .mudra-stepper li .mudra-step-label {
+    .mudra-stepper [role='button'] {
       min-height: max(44px, var(--control));
     }
   }
