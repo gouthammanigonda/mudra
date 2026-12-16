@@ -101,6 +101,8 @@ export function ResetPasswordPage({
           />
           <Button
             type="submit"
+          icon="arrow"
+          iconPosition="end"
             label="Reset password"
             {...(pending ? { pendingLabel: 'Resetting…' } : {})}
           />

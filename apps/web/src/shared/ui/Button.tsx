@@ -19,6 +19,7 @@ type Props = NativeProps & {
   label: string;
   size?: ButtonSize;
   pendingLabel?: string;
+  iconPosition?: 'start' | 'end';
 } & ({ variant?: TextVariant; icon?: IconName } | { variant: 'icon'; icon: IconName });
 
 /** Native semantics, approved Mudra states and no arbitrary styling overrides. */
@@ -27,6 +28,7 @@ export function Button({
   size = 'medium',
   label,
   icon,
+  iconPosition = 'start',
   pendingLabel,
   disabled = false,
   type = 'button',
@@ -48,8 +50,9 @@ export function Button({
       data-pending={pending || undefined}
     >
       <span className="mudra-button-content" aria-hidden={true}>
-        {icon && <Icon name={icon} size={16} />}
+        {icon && (iconPosition === 'start' || variant === 'icon') && <Icon name={icon} size={16} />}
         {variant !== 'icon' && <span>{label}</span>}
+        {icon && iconPosition === 'end' && variant !== 'icon' && <Icon name={icon} size={16} />}
       </span>
       {pending && (
         <span className="mudra-button-pending" aria-hidden={true}>

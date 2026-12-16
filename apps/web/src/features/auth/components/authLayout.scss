@@ -17,6 +17,7 @@
     flex-direction: column;
     justify-content: space-between;
     overflow: hidden;
+    position: relative;
   }
 
   .mudra-auth-brand {
@@ -38,6 +39,8 @@
   .mudra-auth-art-head {
     margin-top: 36px;
 
+    > .mudra-type--eyebrow { font-size: 1rem; line-height: inherit; margin-bottom: 10px; }
+
     > p:last-child {
       max-width: 350px;
       font-size: 1rem;
@@ -55,7 +58,9 @@
   }
 
   .mudra-auth-illustration {
+    display: block;
     width: min(100%, 440px);
+    max-height: 340px;
     align-self: center;
     margin: 0 auto;
   }
@@ -64,6 +69,7 @@
     display: flex;
     justify-content: space-between;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-16);
     color: var(--muted);
     border-top: 1px solid var(--control-border);
@@ -104,6 +110,7 @@
     padding: var(--space-32) 0;
 
     > .mudra-type--eyebrow {
+      display: inline-block;
       color: var(--muted);
     }
 
@@ -132,9 +139,15 @@
       min-height: 48px;
     }
 
-    .mudra-field-label-row > a {
-      font-size: var(--type-metadata-size);
+    .mudra-field-label-row {
+      gap: var(--space-8);
+      > a { font-size: 0.8125rem; font-weight: 500; }
     }
+
+    .mudra-field-label { line-height: var(--type-body-line-height); }
+    .mudra-field-label > span[aria-hidden='true'] { display: none; }
+    form > .mudra-button { margin-top: var(--space-4); }
+    form > .mudra-button .mudra-icon { width: 20px; height: 20px; }
 
     .mudra-notice {
       margin: 14px 0;
@@ -207,10 +220,14 @@
     .mudra-auth-top {
       justify-content: space-between;
 
+      > span:last-child { margin-inline-start: auto; }
       .mudra-auth-brand {
         display: inline-block;
+        font-size: 1.75rem;
       }
     }
+
+    .mudra-auth-bottom { padding-bottom: var(--space-12); }
 
     .mudra-auth-form {
       padding: 36px 0;
@@ -219,6 +236,16 @@
         font-size: 2rem;
       }
     }
+  }
+}
+
+@media (max-width: 767px) {
+  .mudra-scope {
+    .mudra-auth-main { padding: var(--space-20) var(--space-16); }
+    .mudra-auth-form { padding: var(--space-24) 0; }
+    .mudra-auth-form > h1 { font-size: 1.75rem; }
+    .mudra-auth-top { font-size: var(--type-metadata-size); }
+    .mudra-auth-bottom { font-size: 0.6875rem; }
   }
 }
 

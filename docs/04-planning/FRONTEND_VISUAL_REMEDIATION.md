@@ -28,3 +28,7 @@ UI-006 and workspace shell: source discrepancies include header 24 vs 32px horiz
 | V-06 | All-screen responsive/theme matrix, visual and accessibility owner review | Open |
 
 This is a remediation sequence within existing work packages, not a new product gate or roadmap change. No merge or public deployment.
+
+## Restart review from UI-001 — owner direction, 2026-12-16 IST
+
+Re-review all 36 component families and all 26 screens for both functionality and visual fidelity, starting with shared primitives and auth. Preserve existing accepted identity release and functional code; repair defects rather than discard it. Prior 16 Dashboard measurements match at 1440/390, but unmasked noticeable pixel differences remain 138096/1660320 and 90357/590460; no visual acceptance. UI-001 source audit found misplaced password reveal CSS nesting, missing submit arrow, label/field spacing and mobile breakpoint differences. Candidate fixes shared password positioning, auth layout and trailing action icons, retains required semantics and safe API handling, adds six-width UI-001 reference comparison and pending duplicate-submit regression. No live provider changes or repeated hosted acceptance in this batch. Develop advanced to 8c95b93f1241148cbb5b104143dd3c6926810d4a; document domain still contains upload quota only, no verified upload endpoints. Existing API-before-merge remains. Continue review UI-002–005, then remaining screens in sequence while integrating actual available backend operations.

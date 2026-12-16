@@ -125,7 +125,12 @@ for (const viewport of [
         fullPage: true,
         path: testInfo.outputPath('implementation.png'),
       });
-      const measurements: { label: string; property: string; reference: string; implementation: string }[] = await Promise.all(
+      const measurements: {
+        label: string;
+        property: string;
+        reference: string;
+        implementation: string;
+      }[] = await Promise.all(
         comparisons.map(async ([label, refSelector, implSelector, property]) => ({
           label,
           property,

@@ -1,4 +1,4 @@
-name: Isolated FE visual remediation preflight
+name: Isolated FE restart review preflight
 on:
   push:
     branches: [frontend/wp0403-local-pdf-engine]
@@ -19,10 +19,10 @@ jobs:
       - run: pnpm install --frozen-lockfile --strict-peer-dependencies
       - name: Format changed source and report exact bytes
         run: |
-          pnpm exec prettier --write apps/web/src/shared/ui/navigation/workspace.scss apps/web/src/features/documents/components/dashboard.scss apps/web/src/features/documents/components/document-patterns.scss apps/web/src/features/documents/components/DocumentPatterns.tsx apps/web/src/features/documents/components/DocumentRows.tsx apps/web/src/features/documents/components/DashboardContent.stories.tsx apps/web/src/shared/ui/display/display.scss apps/web/tests/browser/dashboard-visual-parity.spec.ts
-          pnpm exec prettier --write apps/web/src/shared/ui/navigation/workspace.scss apps/web/src/features/documents/components/dashboard.scss apps/web/src/features/documents/components/document-patterns.scss apps/web/src/features/documents/components/DocumentPatterns.tsx apps/web/src/features/documents/components/DocumentRows.tsx apps/web/src/features/documents/components/DashboardContent.stories.tsx apps/web/src/shared/ui/display/display.scss apps/web/tests/browser/dashboard-visual-parity.spec.ts
+          pnpm exec prettier --write apps/web/src/shared/ui/fields/fields.scss apps/web/src/shared/ui/Button.tsx apps/web/src/features/auth/components/authLayout.scss apps/web/src/features/auth/pages/SignInPage.tsx apps/web/src/features/auth/pages/RegisterPage.tsx apps/web/src/features/auth/pages/ForgotPasswordPage.tsx apps/web/src/features/auth/pages/ResetPasswordPage.tsx apps/web/src/features/auth/pages/SignIn.stories.tsx apps/web/tests/browser/sign-in.spec.ts apps/web/tests/browser/sign-in-visual-parity.spec.ts apps/web/tests/browser/dashboard-visual-parity.spec.ts
+          pnpm exec prettier --write apps/web/src/shared/ui/fields/fields.scss apps/web/src/shared/ui/Button.tsx apps/web/src/features/auth/components/authLayout.scss apps/web/src/features/auth/pages/SignInPage.tsx apps/web/src/features/auth/pages/RegisterPage.tsx apps/web/src/features/auth/pages/ForgotPasswordPage.tsx apps/web/src/features/auth/pages/ResetPasswordPage.tsx apps/web/src/features/auth/pages/SignIn.stories.tsx apps/web/tests/browser/sign-in.spec.ts apps/web/tests/browser/sign-in-visual-parity.spec.ts apps/web/tests/browser/dashboard-visual-parity.spec.ts
           git diff --check
-          for file in apps/web/src/shared/ui/navigation/workspace.scss apps/web/src/features/documents/components/dashboard.scss apps/web/src/features/documents/components/document-patterns.scss apps/web/src/features/documents/components/DocumentPatterns.tsx apps/web/src/features/documents/components/DocumentRows.tsx apps/web/src/features/documents/components/DashboardContent.stories.tsx apps/web/src/shared/ui/display/display.scss apps/web/tests/browser/dashboard-visual-parity.spec.ts; do
+          for file in apps/web/src/shared/ui/fields/fields.scss apps/web/src/shared/ui/Button.tsx apps/web/src/features/auth/components/authLayout.scss apps/web/src/features/auth/pages/SignInPage.tsx apps/web/src/features/auth/pages/RegisterPage.tsx apps/web/src/features/auth/pages/ForgotPasswordPage.tsx apps/web/src/features/auth/pages/ResetPasswordPage.tsx apps/web/src/features/auth/pages/SignIn.stories.tsx apps/web/tests/browser/sign-in.spec.ts apps/web/tests/browser/sign-in-visual-parity.spec.ts apps/web/tests/browser/dashboard-visual-parity.spec.ts; do
             if ! git diff --quiet -- "$file"; then
               printf 'FORMATTED %s ' "$file"
               base64 -w0 "$file"
@@ -32,12 +32,12 @@ jobs:
       - run: pnpm preflight:full
       - run: pnpm --filter @mudra/web build:storybook
       - run: pnpm --filter @mudra/web exec playwright install --with-deps chromium
-      - run: pnpm --filter @mudra/web exec playwright test dashboard-visual-parity.spec.ts dashboard.spec.ts theme-patterns.spec.ts appearance.spec.ts
+      - run: pnpm --filter @mudra/web exec playwright test sign-in-visual-parity.spec.ts sign-in.spec.ts dashboard-visual-parity.spec.ts dashboard.spec.ts
       - name: Preserve synthetic visual comparison evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: mudra-ui006-visual-comparison
+          name: mudra-restart-visual-comparison
           path: |
             apps/web/test-results/**/reference.png
             apps/web/test-results/**/implementation.png

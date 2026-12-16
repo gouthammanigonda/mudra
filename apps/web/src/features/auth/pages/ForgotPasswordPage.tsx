@@ -73,6 +73,8 @@ export function ForgotPasswordPage() {
         />
         <Button
           type="submit"
+          icon="arrow"
+          iconPosition="end"
           label={accepted ? 'Request another reset link' : 'Send reset link'}
           {...(pending ? { pendingLabel: 'Requesting…' } : {})}
         />
