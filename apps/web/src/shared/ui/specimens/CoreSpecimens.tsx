@@ -113,7 +113,7 @@ export function CoreSpecimens({ preset, density, family }: CoreSpecimenProps) {
                 </div>
               ))}
             </div>
-            <div className="mudra-specimen-row" aria-label="Icon sizes">
+            <div className="mudra-specimen-row" role="group" aria-label="Icon sizes">
               <Icon name="file" size={16} />
               <Icon name="file" size={20} />
               <Icon name="file" size={24} />

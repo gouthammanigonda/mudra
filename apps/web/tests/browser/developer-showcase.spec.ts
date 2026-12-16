@@ -134,3 +134,74 @@ test('canonical mark typography, icon grid and resolved token inspection follow 
   await expect(page.locator('.mudra-app-scope').first()).toHaveAttribute('data-theme', 'Light');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('keyboard activation, choice controls and tab navigation work inside the catalog', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(route);
+  const core = page.getByRole('region', { name: 'Core specimens' });
+  const primary = core.getByRole('button', { name: 'Primary', exact: true });
+  await primary.focus();
+  await page.keyboard.press('Enter');
+  await expect(core.getByRole('status')).toHaveText('Primary example activated');
+  const catalog = page.getByRole('region', { name: 'Component catalog' });
+  const search = catalog.getByRole('searchbox', { name: 'Search components' });
+  await search.fill('CMP-08');
+  const checkbox = catalog.getByRole('checkbox', { name: 'Required field' });
+  await checkbox.focus();
+  await page.keyboard.press('Space');
+  await expect(checkbox).toBeChecked();
+  await search.fill('CMP-10');
+  const toggle = catalog.getByRole('switch', { name: 'Show hints' });
+  await toggle.focus();
+  await page.keyboard.press('Space');
+  await expect(toggle).toBeChecked();
+  await search.fill('CMP-13');
+  await catalog.getByRole('tab', { name: 'Profile', exact: true }).focus();
+  await page.keyboard.press('ArrowRight');
+  const tab = catalog.getByRole('tab', { name: 'Appearance', exact: true });
+  await expect(tab).toBeFocused();
+  await expect(tab).toHaveAttribute('aria-selected', 'true');
+  await expect(catalog.getByText('Appearance settings', { exact: true })).toBeVisible();
+});
+
+for (const width of [390, 1440]) {
+  test('representative component families reflow at 200% root text size at ' + width, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(route);
+    const base = await page.evaluate(() =>
+      parseFloat(getComputedStyle(document.documentElement).fontSize),
+    );
+    await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+    const scaled = await page.evaluate(() =>
+      parseFloat(getComputedStyle(document.documentElement).fontSize),
+    );
+    expect(scaled).toBeGreaterThanOrEqual(base * 2);
+    const catalog = page.getByRole('region', { name: 'Component catalog' });
+    const search = catalog.getByRole('searchbox', { name: 'Search components' });
+    for (const id of ['CMP-01', 'CMP-03', 'CMP-05', 'CMP-08', 'CMP-13', 'CMP-17', 'CMP-36']) {
+      await search.fill(id);
+      const specimen = catalog.locator('[data-family="' + id + '"]');
+      await expect(specimen).toBeVisible();
+      const dimensions = await specimen.evaluate((node) => ({
+        viewport: document.documentElement.clientWidth,
+        root: document.documentElement.scrollWidth,
+        width: node.clientWidth,
+        content: node.scrollWidth,
+      }));
+      expect
+        .soft(dimensions.root, id + ' document reflow')
+        .toBeLessThanOrEqual(dimensions.viewport + 1);
+      expect
+        .soft(dimensions.content, id + ' specimen reflow')
+        .toBeLessThanOrEqual(dimensions.width + 1);
+    }
+    await search.fill('CMP-05');
+    const title = catalog.getByRole('textbox', { name: 'Document title' });
+    await title.fill('Accessible resized title');
+    await expect(title).toHaveValue('Accessible resized title');
+  });
+}
