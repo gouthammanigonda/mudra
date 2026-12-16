@@ -47,6 +47,18 @@
                     "data"
                   ],
                   "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "fixture-user",
+                    "name": "Example User",
+                    "email": "user@example.invalid",
+                    "emailVerified": true,
+                    "signInMethods": [
+                      "emailPassword"
+                    ],
+                    "canChangePassword": true
+                  }
                 }
               }
             },
@@ -377,6 +389,18 @@
                     "data"
                   ],
                   "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "fixture-user",
+                    "name": "Updated Example",
+                    "email": "user@example.invalid",
+                    "emailVerified": true,
+                    "signInMethods": [
+                      "emailPassword"
+                    ],
+                    "canChangePassword": true
+                  }
                 }
               }
             },
@@ -731,6 +755,9 @@
                   "name"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "name": "Updated Example"
               }
             }
           }
@@ -11859,6 +11886,9 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Health"
+                },
+                "example": {
+                  "status": "OK"
                 }
               }
             }
@@ -11992,6 +12022,9 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Health"
+                },
+                "example": {
+                  "status": "OK"
                 }
               }
             }

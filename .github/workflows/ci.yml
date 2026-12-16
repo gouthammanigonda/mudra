@@ -334,6 +334,15 @@ jobs:
           for name in mudra_doc_fresh_test mudra_doc_upgrade_test; do
             DB_NAME="$name" pnpm --filter @mudra/server exec tsx tests/integration/document-persistence.smoke.ts
           done
+      - name: Verify loopback-only API documentation boundary
+        run: node --test scripts/api-docs/server.test.mjs
+      - name: Render pinned Scalar documentation when reference inputs change
+        if: github.event_name == 'pull_request'
+        run: |
+          if ! git diff --quiet HEAD^1 HEAD -- scripts/api-docs docs/03-architecture/openapi.json docs/03-architecture/auth-core.openapi.json docs/03-architecture/auth-recovery.openapi.json docs/03-architecture/auth-google.openapi.json docs/03-architecture/runtime-configuration.openapi.yaml; then
+            bash scripts/api-docs/start.sh --smoke
+          fi
+
       - name: Independently validate API specifications
         run: |
           python3 -m venv /tmp/mudra-contracts
