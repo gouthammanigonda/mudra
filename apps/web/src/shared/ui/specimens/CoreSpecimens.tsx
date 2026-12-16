@@ -7,6 +7,7 @@ import {
   Icon,
   Link,
   Typography,
+  type IconName,
   type TypographyRole,
 } from '../index';
 import './specimens.scss';
@@ -23,6 +24,28 @@ export const typographySpecimens: readonly { role: TypographyRole; text: string 
   { role: 'supporting', text: 'Choose a document to continue.' },
   { role: 'metadata', text: 'Updated today · 2 recipients' },
   { role: 'eyebrow', text: 'DOCUMENT WORKSPACE' },
+];
+
+const iconSpecimens: readonly { name: IconName; label: string }[] = [
+  { name: 'mail', label: 'mail' },
+  { name: 'file', label: 'file' },
+  { name: 'check', label: 'check' },
+  { name: 'plus', label: 'plus' },
+  { name: 'minus', label: 'minus' },
+  { name: 'search', label: 'search' },
+  { name: 'arrow', label: 'arrow' },
+  { name: 'chevron', label: 'chevron' },
+  { name: 'warning', label: 'warning' },
+  { name: 'upload', label: 'upload' },
+  { name: 'pen', label: 'pen' },
+  { name: 'close', label: 'close' },
+  { name: 'more', label: 'more' },
+  { name: 'clock', label: 'clock' },
+  { name: 'grid', label: 'grid' },
+  { name: 'settings', label: 'settings' },
+  { name: 'menu', label: 'menu' },
+  { name: 'external', label: 'external' },
+  { name: 'eye', label: 'eye' },
 ];
 
 export type CoreSpecimenProps = { preset: Preset; density: Density; family?: string };
@@ -52,10 +75,27 @@ export function CoreSpecimens({ preset, density, family }: CoreSpecimenProps) {
               CMP-01 Typography
             </Typography>
             {typographySpecimens.map(({ role, text }) => (
-              <Typography key={role} as="p" role={role}>
-                {text}
-              </Typography>
+              <div className="mudra-type-specimen" key={role}>
+                <Typography as="span" role="metadata">
+                  {role}
+                </Typography>
+                <Typography as="p" role={role}>
+                  {text}
+                </Typography>
+              </div>
             ))}
+            <div className="mudra-mark-specimens">
+              {['Allura', 'Dancing Script', 'Caveat'].map((family) => (
+                <div className="mudra-mark-specimen" key={family}>
+                  <Typography as="p" role="label">
+                    {family}
+                  </Typography>
+                  <p className="mudra-mark-specimen-text" data-mark-font={family}>
+                    Alex Morgan
+                  </p>
+                </div>
+              ))}
+            </div>
           </section>
         )}
         {(!family || family === 'CMP-02') && (
@@ -63,23 +103,39 @@ export function CoreSpecimens({ preset, density, family }: CoreSpecimenProps) {
             <Typography as="h2" role="section-title">
               CMP-02 Icons
             </Typography>
-            <div className="mudra-specimen-row">
+            <div className="mudra-icon-specimens">
+              {iconSpecimens.map(({ name, label }) => (
+                <div key={name}>
+                  <Icon name={name} {...(name === 'check' ? { label: 'Complete' } : {})} />
+                  <Typography as="span" role="metadata">
+                    {label}
+                  </Typography>
+                </div>
+              ))}
+            </div>
+            <div className="mudra-specimen-row" aria-label="Icon sizes">
               <Icon name="file" size={16} />
               <Icon name="file" size={20} />
               <Icon name="file" size={24} />
-              <Icon name="check" label="Complete" />
-              <Icon name="plus" />
-              <Icon name="search" />
-              <Icon name="upload" />
-              <Icon name="pen" />
-              <Icon name="close" />
-              <Icon name="more" />
-              <Icon name="clock" />
-              <Icon name="arrow" />
-              <Icon name="external" />
             </div>
-            <div className="mudra-specimen-art">
-              <DocumentIllustration />
+            <div className="mudra-brand-specimens">
+              <div className="mudra-mark-specimen">
+                <Typography as="p" role="label">
+                  Original illustration
+                </Typography>
+                <div className="mudra-specimen-art">
+                  <DocumentIllustration />
+                </div>
+              </div>
+              <div className="mudra-mark-specimen">
+                <Typography as="p" role="label">
+                  Wordmark
+                </Typography>
+                <p className="mudra-specimen-wordmark">
+                  mudra<span>.</span>
+                </p>
+                <p>Make your mark.</p>
+              </div>
             </div>
           </section>
         )}

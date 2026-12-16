@@ -104,3 +104,33 @@ test('catalog displays only the chosen independent family rather than an unrelat
     'Please review.',
   );
 });
+
+test('canonical mark typography, icon grid and resolved token inspection follow the selected theme', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(route);
+  const catalog = page.getByRole('region', { name: 'Component catalog' });
+  const search = catalog.getByRole('searchbox', { name: 'Search components' });
+  await search.fill('CMP-01');
+  for (const font of ['Allura', 'Dancing Script', 'Caveat']) {
+    const mark = catalog.locator('[data-mark-font="' + font + '"]');
+    await expect(mark).toHaveText('Alex Morgan');
+    await expect(mark).toHaveCSS('font-family', new RegExp(font));
+  }
+  await search.fill('CMP-02');
+  await expect(catalog.locator('.mudra-icon-specimens > div')).toHaveCount(19);
+  await expect(catalog.getByText('Wordmark', { exact: true })).toBeVisible();
+  await search.fill('CMP-36');
+  const inspector = catalog.getByRole('region', { name: 'Token inspection' });
+  await expect(inspector).toBeVisible();
+  const primary = async () =>
+    JSON.parse((await inspector.locator('[data-token-colors]').textContent())!).primary;
+  const original = await primary();
+  await page.locator('#showcase-intro').getByRole('button', { name: 'Dark', exact: true }).click();
+  await expect.poll(primary).not.toBe(original);
+  await page.getByRole('combobox', { name: 'Preview density' }).selectOption('Compact');
+  await expect(inspector.locator('[data-token-variables]')).toContainText('"--control": "2rem"');
+  await expect(page.locator('.mudra-app-scope').first()).toHaveAttribute('data-theme', 'Light');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

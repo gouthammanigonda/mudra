@@ -10,6 +10,7 @@ import { DocumentPatterns } from '../../features/documents/index';
 import { PdfPatterns } from '../../shared/pdf/PdfPatternsSpecimen';
 import { SigningPatterns } from '../../shared/pdf/SigningPatternsSpecimen';
 import { ThemeScope } from '../../shared/theme/ThemeScope';
+import { getThemeVariables } from '../../shared/styles/themeVariables';
 import {
   Button,
   DocumentIllustration,
@@ -111,11 +112,24 @@ function example(id: string, props: CoreSpecimenProps): ReactNode {
   if (n <= 33) return <SigningPatterns {...props} />;
   if (n === 34) return <CardExample {...props} />;
   if (n === 35) return <StudioSpecimen {...props} />;
+  const theme = resolveTheme(props.preset, {
+    ...getPresetEditableTheme(props.preset),
+    density: props.density,
+  });
+  const variables = getThemeVariables(theme);
   return (
-    <p>
-      You are using the interactive catalog itself. Search or select a category to explore another
-      component family.
-    </p>
+    <section className="mudra-showcase-token-inspector" aria-label="Token inspection">
+      <p>Reference contract: primitive → semantic → component → UI.</p>
+      <pre>{'--primary → --button-bg → Button'}</pre>
+      <Typography as="h3" role="card-title">
+        Token inspection
+      </Typography>
+      <pre data-token-colors>{JSON.stringify(theme.colors, null, 2)}</pre>
+      <Typography as="h3" role="card-title">
+        Resolved component variables
+      </Typography>
+      <pre data-token-variables>{JSON.stringify(variables, null, 2)}</pre>
+    </section>
   );
 }
 

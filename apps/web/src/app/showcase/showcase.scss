@@ -143,3 +143,21 @@
     gap: var(--space-16);
   }
 }
+
+.mudra-scope .mudra-showcase-token-inspector {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-12);
+
+  > pre {
+    min-width: 0;
+    margin: 0;
+    padding: var(--space-12);
+    background: var(--canvas);
+    color: var(--text);
+    border: 1px solid var(--separator);
+    border-radius: var(--small-radius);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
