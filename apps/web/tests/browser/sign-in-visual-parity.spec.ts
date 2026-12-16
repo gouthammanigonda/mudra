@@ -256,7 +256,22 @@ for (const viewport of [
       await writeFile(testInfo.outputPath('difference.png'), Buffer.from(diff.png, 'base64'));
       const positions = await placement(reference, page);
       for (const item of positions) {
-        if (['shell', 'main', 'form', 'heading', 'description', 'google', 'divider', 'email input', 'password input', 'forgot link', 'submit', 'footer'].includes(item.label)) {
+        if (
+          [
+            'shell',
+            'main',
+            'form',
+            'heading',
+            'description',
+            'google',
+            'divider',
+            'email input',
+            'password input',
+            'forgot link',
+            'submit',
+            'footer',
+          ].includes(item.label)
+        ) {
           expect(item.reference, item.label + ' reference present').not.toBeNull();
           expect(item.implementation, item.label + ' implementation present').not.toBeNull();
         }

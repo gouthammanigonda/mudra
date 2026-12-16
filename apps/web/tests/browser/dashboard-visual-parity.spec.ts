@@ -57,18 +57,28 @@ async function workspacePlacement(reference: Page, page: Page) {
     ['page title', '.page-title', '.mudra-workspace-main h1'],
     ['summary', '.summary-grid', '.mudra-dashboard-metrics'],
     ['action tile', '.summary-tile.action', '.mudra-dashboard-metric--action'],
-    ['summary small tiles', '.summary-tile:not(.action)', '.mudra-dashboard-small-metrics .mudra-dashboard-metric'],
-    ['first panel', '.page .panel', '.mudra-workspace-main :is(.mudra-dashboard-recent,.mudra-documents-panel,.mudra-detail-panel)'],
+    [
+      'summary small tiles',
+      '.summary-tile:not(.action)',
+      '.mudra-dashboard-small-metrics .mudra-dashboard-metric',
+    ],
+    [
+      'first panel',
+      '.page .panel',
+      '.mudra-workspace-main :is(.mudra-dashboard-recent,.mudra-documents-panel,.mudra-detail-panel)',
+    ],
   ] as const;
   async function box(target: Page, selector: string) {
     const locator = target.locator(selector).first();
     return (await locator.count()) === 0 ? null : locator.boundingBox();
   }
-  return Promise.all(selectors.map(async ([label, refSelector, implSelector]) => ({
-    label,
-    reference: await box(reference, refSelector),
-    implementation: await box(page, implSelector),
-  })));
+  return Promise.all(
+    selectors.map(async ([label, refSelector, implSelector]) => ({
+      label,
+      reference: await box(reference, refSelector),
+      implementation: await box(page, implSelector),
+    })),
+  );
 }
 
 const comparisons = [

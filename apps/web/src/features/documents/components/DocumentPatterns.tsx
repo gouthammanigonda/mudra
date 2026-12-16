@@ -176,7 +176,7 @@ export function DashboardSummary({
           Review documents <Icon name="arrow" size={20} />
         </strong>
         <span className="mudra-dashboard-art">
-          <DocumentIllustration />
+          <DocumentIllustration variant="workspace" />
         </span>
       </button>
       <div className="mudra-dashboard-small-metrics">
@@ -194,7 +194,7 @@ export function DashboardSummary({
               {countText(counts[key])}
             </Typography>
             <span className="mudra-dashboard-metric-note">
-              View documents <Icon name="arrow" size={16} />
+              View documents <Icon name="chevron" size={16} />
             </span>
           </button>
         ))}

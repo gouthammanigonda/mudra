@@ -4,7 +4,7 @@
     grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
     gap: var(--space-24);
     min-width: 0;
-    align-items: start;
+    align-items: stretch;
   }
 
   .mudra-detail-panel,
@@ -21,6 +21,16 @@
     border: 1px solid var(--separator);
     border-radius: var(--card-radius);
     box-shadow: var(--shadow);
+    align-content: start;
+
+    .mudra-read-preview-stage {
+      padding: var(--space-20);
+      background: var(--secondary-hover);
+    }
+
+    .mudra-read-preview-tools {
+      justify-content: center;
+    }
   }
 
   .mudra-detail-stack h2,
@@ -65,5 +75,9 @@
 @media (max-width: 767px) {
   .mudra-scope .mudra-detail-panel {
     padding: var(--space-16);
+
+    .mudra-read-preview-stage {
+      padding: var(--space-12);
+    }
   }
 }
