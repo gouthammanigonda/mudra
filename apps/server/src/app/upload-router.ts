@@ -205,6 +205,12 @@ export function createUploadRouter(options: Options) {
           signal,
         },
       );
+      // Finish private HTTP-spool cleanup before emitting success. If cleanup
+      // fails after a committed write, return unavailable; the operation key
+      // reconciles the result. Never attempt another document write here.
+      decoded.source.destroy();
+      await decoded.dispose();
+      decoded = undefined;
       if (result.kind === 'command') {
         const outcome = result.outcome;
         if (outcome.kind === 'denied') return denied();
@@ -266,6 +272,9 @@ export function createUploadRouter(options: Options) {
           decoded.source.destroy();
           await decoded.dispose();
         }
+      } catch {
+        // The decoder owns durable scratch reconciliation for failed disposal.
+        // Never expose filesystem paths or an exception after response headers.
       } finally {
         release?.();
       }
