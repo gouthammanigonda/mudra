@@ -78,7 +78,11 @@ export async function validatePdfInspection(
         userUnit: page.userUnit,
       }),
     );
-    return { kind: 'inspection-verified', pageCount: result.pageCount, pages: Object.freeze(pages) };
+    return {
+      kind: 'inspection-verified',
+      pageCount: result.pageCount,
+      pages: Object.freeze(pages),
+    };
   } catch {
     // Do not disclose parser exceptions or diagnostics.
     return { kind: 'unavailable' };
