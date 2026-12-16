@@ -71,3 +71,14 @@ Use the existing OpenAPI validator CI venv for scripts/api-mock/validate_fixture
 ## Shared handoff
 
 For each operation, record path/method/operationId, screen IDs, owning workstream, exact spec ref, request/response/error schemas, scope/permission/state rules, transaction/idempotency, migration owner, mock scenario and test evidence, real BE and FE acceptance, release status. Use the canonical specs for shape, not duplicated definitions in this register. Update on each material batch; no unverified completion label. This coordination register does not change the approved roadmap, graph topology, business rules or production contract.
+
+## Batch 02 — synthetic first-upload and PDF preview candidate
+
+Stacked on the corrected batch 01 head 7489c068008ea51874d0dd5dbdf34e7d0af13ea3 while its CI is running. No changes to real APIs, contracts, production or dependencies. Generate only the deterministic synthetic fixture:
+
+```sh
+node scripts/api-mock/synthetic-pdf.mjs > /tmp/synthetic.pdf
+MUDRA_MOCK_SCENARIO=preparation node scripts/api-mock/server.mjs
+```
+
+Start FE with the existing mock proxy command above in a separate terminal. Select /tmp/synthetic.pdf in UI-010; never select a real document. The preparation scenario initially has no draft. POST /api/v1/documents/uploads accepts only the exact generated PDF under filename synthetic.pdf, with local Origin, synthetic CSRF and an idempotency key. The successful 201 response matches UploadResult; same accepted key/flag replays, conflicting or additional upload rejects. In-memory acceptance enables dashboard/list/detail/draft and GET /api/v1/documents/:id/files/:fileId/content (application/pdf) for the fixture. Restart resets the scenario. The success scenario also serves the fixture PDF. Actual upload limits, reservation, file validation, persistence, concurrent database work, multiple uploads and draft mutations are not simulated or verified. Mock transport bounds input to 16 KiB, not the production product limit. All other mutation methods remain unavailable. This is a narrowly scoped fixture for early FE preview, not a production PDF engine. Batch 01 and batch 02 CI, binary render and FE integration are separate acceptance items.
