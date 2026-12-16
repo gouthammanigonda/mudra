@@ -1,0 +1,9 @@
+# WP-0403 private object transport boundary
+
+STOR-01/02/03/06, ADR-077/078, CON-07; conditional G3. Existing DOC-023 v0.1 and DOC-013 TECH-08 govern. This is a provider-neutral internal contract, not a public API, storage implementation or provider approval.
+
+- Reserve the database object/attempt with an opaque UUID key before external I/O. Reconstruct key from trusted metadata, never accept it from browser input.
+- Create once with conditional PutObject If-None-Match: *; current [R2 conditional operations](https://developers.cloudflare.com/r2/api/s3/conditional-operations/) and [AWS conditional writes](https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes.html) describe create-once behavior. A collision or uncertain commit does not permit overwrite, blind retry, acceptance, or deletion; reconcile the recorded attempt and verified bytes. Do not infer that deleting an object prevents a delayed writer from recreating it.
+- Read back length and SHA-256 from actual streamed bytes; ETag is not SHA-256. Preserve original source, bounded streaming, separate provider role/configuration, cancellation and deadline; no direct URLs. Physical deletion belongs to fenced durable cleanup, not this admission port.
+- Provider review: exact AWS SDK v3 version/lockfile, Node 24 support, dependency audit, signing/checksum/streaming compatibility, TLS and secret/region/cost controls, real conditional write and ambiguous completion rehearsal, quota/recovery and permissions. No provider or bucket provisioned. R2 remains a conditional candidate; no exact new production dependency approved here.
+- This increment does not establish authority, database locks, immutable provider bytes, delivery, or complete storage integration. P0 DEL-P03/UP-S05/RET-02 and cleanup/recovery remain mandatory. Five unit tests pending. Geometry and worker-input PRs are separate.
