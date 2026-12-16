@@ -22,8 +22,8 @@ jobs:
       - name: Pinned formatter output
         run: |
           set -euo pipefail
-          pnpm exec prettier --write apps/server/src/infrastructure/database/idempotency-record.ts apps/server/src/infrastructure/database/upload-idempotency-command.ts
-          for file in apps/server/src/infrastructure/database/idempotency-record.ts apps/server/src/infrastructure/database/upload-idempotency-command.ts; do
+          pnpm exec prettier --write apps/server/src/infrastructure/database/idempotency-record.ts apps/server/src/infrastructure/database/upload-idempotency-command.ts apps/server/src/infrastructure/pdf/submit-upload.ts
+          for file in apps/server/src/infrastructure/database/idempotency-record.ts apps/server/src/infrastructure/database/upload-idempotency-command.ts apps/server/src/infrastructure/pdf/submit-upload.ts; do
             printf 'IDEMPOTENCY_FORMATTED_FILE:%s:' "$file"
             base64 -w0 "$file"
             printf '\n'

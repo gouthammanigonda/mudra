@@ -108,8 +108,7 @@ export async function submitUpload(
       return admission;
     }
     reservationId = admission.reservationId;
-    const releaseRejected = () =>
-      expireRejectedUpload(pool, session, input.target, admission);
+    const releaseRejected = () => expireRejectedUpload(pool, session, input.target, admission);
     const staged = await stageAndInspectUpload(
       source,
       storage,

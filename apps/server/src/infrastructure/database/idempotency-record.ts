@@ -8,8 +8,7 @@ export type IdempotencyIdentity = Readonly<{
   scopeDigest: string;
   keyDigest: string;
 }>;
-export type IdempotencyDigests = IdempotencyIdentity &
-  Readonly<{ requestFingerprint: string }>;
+export type IdempotencyDigests = IdempotencyIdentity & Readonly<{ requestFingerprint: string }>;
 
 const digest = /^[0-9a-f]{64}$/;
 function validateIdentity(identity: IdempotencyIdentity) {
@@ -35,11 +34,7 @@ export type IdempotencyRecordRow = {
   live: number;
 };
 
-export async function lookupIdempotencyRecord(
-  db: Db,
-  digests: IdempotencyIdentity,
-  lock: boolean,
-) {
+export async function lookupIdempotencyRecord(db: Db, digests: IdempotencyIdentity, lock: boolean) {
   validateIdentity(digests);
   const suffix = lock ? sql`FOR UPDATE` : sql``;
   const result = await sql<IdempotencyRecordRow>`SELECT id, document_id,
