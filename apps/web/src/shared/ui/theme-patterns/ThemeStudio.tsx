@@ -86,6 +86,7 @@ type Props = {
   colorDrafts: ColorDrafts;
   hasUnsavedChanges: boolean;
   editingActive?: boolean;
+  saveBlocked?: boolean;
   onChange: (values: EditableTheme) => void;
   onColorChange: (key: ColorKey, value: string) => void;
   onReset: () => void;
@@ -100,6 +101,7 @@ export function ThemeStudio({
   colorDrafts,
   hasUnsavedChanges,
   editingActive = false,
+  saveBlocked = false,
   onChange,
   onColorChange,
   onReset,
@@ -336,10 +338,10 @@ export function ThemeStudio({
           <Button
             label="Save"
             variant="secondary"
-            disabled={!canSave || editingActive}
+            disabled={!canSave || editingActive || saveBlocked}
             onClick={onSave}
           />
-          <Button label="Save & Apply" disabled={!canSave} onClick={onSaveApply} />
+          <Button label="Save & Apply" disabled={!canSave || saveBlocked} onClick={onSaveApply} />
         </div>
       </div>
       <Dialog
