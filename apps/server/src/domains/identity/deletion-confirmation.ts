@@ -5,7 +5,7 @@ import { currentPasswordSchema } from './password-policy.js';
 // DEL-P01/02: pure, unmounted primitives. The caller must obtain the account
 // and session from the trusted account boundary and the time from the DB,
 // hold the challenge/account locks, persist attempts, and consume the proof
-// with the irrevocable deletion intent. This module grants no authority.
+// with the preparatory fence. This module grants no authority.
 export const deletionCodeLifetimeMs = 10 * 60 * 1000;
 export const deletionCodeMaxFailures = 5;
 export const deletionIssueLimits = {

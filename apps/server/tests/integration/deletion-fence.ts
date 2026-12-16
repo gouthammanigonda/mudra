@@ -1,0 +1,145 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { sql } from 'kysely';
+import { createPool } from 'mysql2';
+import type { Config } from '../../src/app/config.js';
+import { withAccountAuthority } from '../../src/domains/identity/account-authority.js';
+import {
+  prepareDeletionFence,
+  reapplyConfirmedDeletionFence,
+} from '../../src/domains/identity/deletion-fence.js';
+import {
+  databasePoolOptions,
+  type createDatabase,
+} from '../../src/infrastructure/database/database.js';
+import { identityDeletionFenceMigration } from '../../src/infrastructure/database/identity-deletion-fence-migration.js';
+
+type Db = ReturnType<typeof createDatabase>;
+
+async function insertSession(db: Db, userId: string, sessionId: string) {
+  await sql`INSERT INTO session (id,userId,expiresAt,updatedAt,token)
+    VALUES (${sessionId},${userId},CURRENT_TIMESTAMP(3) + INTERVAL 1 DAY,CURRENT_TIMESTAMP(3),${randomUUID()})`.execute(
+    db,
+  );
+}
+
+export async function verifyDeletionFence(db: Db, config: Config) {
+  await identityDeletionFenceMigration.up(db);
+  const pool = createPool(databasePoolOptions(config));
+  try {
+    for (const firstOperation of ['fence', 'session', 'draft'] as const) {
+      const userId = randomUUID();
+      const sessionId = randomUUID();
+      const newSession = randomUUID();
+      const draft = randomUUID();
+      const session = { userId, sessionId };
+      await sql`INSERT INTO \`user\` (id,name,email,emailVerified)
+        VALUES (${userId}, 'Fence fixture', ${userId + '@example.invalid'}, 1)`.execute(db);
+      await insertSession(db, userId, sessionId);
+      await sql`INSERT INTO document
+        (id,owner_id,status,revision,resume_step,purge_generation,finalization_generation,last_meaningful_at,created_at,updated_at)
+        VALUES (${draft},${userId},'DRAFT',0,1,0,0,UTC_TIMESTAMP(3),UTC_TIMESTAMP(3),UTC_TIMESTAMP(3))`.execute(
+        db,
+      );
+
+      // Paused work holds the real MySQL account authority lock on its pinned connection.
+      const entered = Promise.withResolvers<void>();
+      const release = Promise.withResolvers<void>();
+      async function hold() {
+        entered.resolve();
+        await release.promise;
+      }
+      const prepare = () =>
+        prepareDeletionFence(pool, session, async () => {
+          if (firstOperation === 'fence') await hold();
+          return true;
+        });
+      const issue = () =>
+        withAccountAuthority(pool, { userId }, async ({ db: pinned }) => {
+          if (firstOperation === 'session') await hold();
+          await insertSession(pinned, userId, newSession);
+        });
+      const mutate = (pause = false) =>
+        withAccountAuthority(pool, { userId, session }, async ({ db: pinned }) => {
+          if (pause) await hold();
+          await sql`UPDATE document SET revision = revision + 1 WHERE id = ${draft} AND owner_id = ${userId}`.execute(
+            pinned,
+          );
+        });
+
+      assert.equal(await prepareDeletionFence(pool, session, async () => false), null);
+      function expectAuthorityLock(first: Promise<unknown>) {
+        return Promise.race([
+          entered.promise,
+          first.then(() => assert.fail('Expected authority lock')),
+        ]);
+      }
+      let restoreIntent;
+      if (firstOperation === 'fence') {
+        const deletion = prepare();
+        await expectAuthorityLock(deletion);
+        const sessionCreation = issue();
+        const draftMutation = mutate();
+        release.resolve();
+        const [intent, issued, mutated] = await Promise.all([
+          deletion,
+          sessionCreation,
+          draftMutation,
+        ]);
+        assert.equal(intent?.kind, 'account-deletion');
+        restoreIntent = intent;
+        assert.deepEqual(issued, { kind: 'denied' });
+        assert.deepEqual(mutated, { kind: 'denied' });
+      } else {
+        const operation = firstOperation === 'session' ? issue() : mutate(true);
+        await expectAuthorityLock(operation);
+        const deletion = prepare();
+        release.resolve();
+        const [completed, intent] = await Promise.all([operation, deletion]);
+        assert.deepEqual(completed, { kind: 'authorized', value: undefined });
+        assert.equal(intent?.kind, 'account-deletion');
+      }
+
+      const sessions = await sql`SELECT id FROM session WHERE userId = ${userId}`.execute(db);
+      assert.equal(sessions.rows.length, 0);
+      const fences =
+        await sql`SELECT intent_id FROM identity_delete_fence WHERE user_id = ${userId}`.execute(
+          db,
+        );
+      assert.equal(fences.rows.length, 1);
+      assert.deepEqual(await mutate(), { kind: 'denied' });
+      assert.equal(await prepareDeletionFence(pool, session, async () => true), null);
+      const revisions = await sql<{
+        revision: number;
+      }>`SELECT revision FROM document WHERE id = ${draft}`.execute(db);
+      assert.equal(Number(revisions.rows[0]?.revision), firstOperation === 'draft' ? 1 : 0);
+
+      if (restoreIntent) {
+        // Recreate the pre-fence rows in this disposable DB to simulate an older snapshot.
+        await sql`DELETE FROM identity_delete_fence WHERE user_id = ${userId}`.execute(db);
+        await insertSession(db, userId, sessionId);
+        await reapplyConfirmedDeletionFence(pool, restoreIntent);
+        await reapplyConfirmedDeletionFence(pool, restoreIntent);
+        await assert.rejects(
+          reapplyConfirmedDeletionFence(pool, { ...restoreIntent, intentId: randomUUID() }),
+          /Conflicting/,
+        );
+        const restored = await sql<{
+          intent_id: string;
+        }>`SELECT intent_id FROM identity_delete_fence WHERE user_id = ${userId}`.execute(db);
+        assert.deepEqual(restored.rows, [{ intent_id: restoreIntent.intentId }]);
+        const restoredSessions = await sql`SELECT id FROM session WHERE userId = ${userId}`.execute(
+          db,
+        );
+        assert.equal(restoredSessions.rows.length, 0);
+        assert.deepEqual(await mutate(), { kind: 'denied' });
+        console.info('DELETION_FENCE_RESTORE_REHEARSAL_PASS');
+      }
+    }
+    console.info('DELETION_FENCE_AUTHORITY_REHEARSAL_PASS');
+  } finally {
+    await new Promise<void>((resolve, reject) =>
+      pool.end((error) => (error ? reject(error) : resolve())),
+    );
+  }
+}
