@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { sql, type Migration, type MigrationProvider } from 'kysely';
+import { sql, type Migration, type MigrationProvider, type Transaction } from 'kysely';
 import { loadConfig } from '../../src/app/config.js';
 import { createDatabase } from '../../src/infrastructure/database/database.js';
 import { migrateDatabase } from '../../src/infrastructure/database/migrations.js';
@@ -15,7 +15,10 @@ import {
   readHistory,
   readHistoryV2,
 } from '../../src/infrastructure/database/runtime-config-repository.js';
-import { runAtomicConfigDataMigration } from '../../src/infrastructure/database/atomic-config-data-migration.js';
+import {
+  runAtomicConfigDataMigration,
+  type AtomicConfigStep,
+} from '../../src/infrastructure/database/atomic-config-data-migration.js';
 import { backfillLegacyRetentionPins } from '../../src/infrastructure/database/retention-document-backfill.js';
 import {
   addRetentionPinColumns,
@@ -80,6 +83,48 @@ function withRetentionDataMigration(up: Migration['up']): MigrationProvider {
   };
 }
 
+const migrationLock = 'ea586330-2c93-47c8-908d-981d9d270f9d';
+
+// Interrupt the actual migrator at a blocked SQL statement, not a simulated lost reply.
+async function interruptMigration(
+  step: AtomicConfigStep,
+  block: (tx: Transaction<Record<string, never>>) => Promise<unknown>,
+  statement: string,
+) {
+  let operation: Promise<boolean> | undefined;
+  try {
+    await db
+      .transaction()
+      .setIsolationLevel('repeatable read')
+      .execute(async (tx) => {
+        await block(tx);
+        operation = runAtomicConfigDataMigration(config, step).then(
+          () => false,
+          () => true,
+        );
+        for (let i = 0; i < 100; i++) {
+          const result = await sql<{ id: number; info: string | null }>`SELECT
+            ID AS id, INFO AS info FROM information_schema.PROCESSLIST
+            WHERE ID = IS_USED_LOCK(${migrationLock})`.execute(db);
+          const holder = result.rows[0];
+          if (holder?.info?.includes(statement)) {
+            const id = Number(holder.id);
+            assert.ok(Number.isSafeInteger(id) && id > 0);
+            await sql.raw('KILL CONNECTION ' + id).execute(db);
+            return;
+          }
+          await new Promise((resolve) => setTimeout(resolve, 50));
+        }
+        assert.fail('Must interrupt the migration at the blocked statement');
+      });
+  } finally {
+    if (operation) assert.equal(await operation, true, 'Interrupted migration must fail');
+  }
+  const lock = await sql<{ holder: number | null }>`SELECT
+    IS_USED_LOCK(${migrationLock}) AS holder`.execute(db);
+  assert.equal(lock.rows[0]?.holder, null);
+}
+
 async function insertOwner() {
   await sql`INSERT INTO \`user\` (id,name,email,emailVerified)
     VALUES (${owner},'Synthetic', 'document-fixture@example.invalid',1)`.execute(db);
@@ -122,6 +167,22 @@ try {
   } finally {
     await sql`ALTER TABLE kysely_migration DROP CHECK synthetic_seed_failure`.execute(db);
   }
+  // Lock the empty history key range so the second seed INSERT cannot complete.
+  await interruptMigration(
+    'seed-v1',
+    (tx) =>
+      sql`SELECT revision FROM runtime_product_config_history WHERE revision = 1 FOR UPDATE`.execute(
+        tx,
+      ),
+    'INSERT INTO runtime_product_config_history',
+  );
+  assert.deepEqual(await readLedgerNames(), seedPriorLedger);
+  for (const table of ['runtime_product_config', 'runtime_product_config_history']) {
+    const count = await sql<{ total: number }>`SELECT COUNT(*) AS total
+      FROM ${sql.table(table)}`.execute(db);
+    assert.equal(Number(count.rows[0]?.total), 0);
+  }
+  console.info('MIG_SAFE_SEED_CONNECTION_LOSS_PASS');
   const seedResults = await Promise.all([
     runAtomicConfigDataMigration(config, 'seed-v1'),
     runAtomicConfigDataMigration(config, 'seed-v1'),
@@ -371,7 +432,6 @@ try {
   );
   await sql`UPDATE document SET purge_at = NULL WHERE id = ${draft}`.execute(db);
   // Exercise the actual candidate module instead of the earlier inline fixture.
-  const migrationLock = 'ea586330-2c93-47c8-908d-981d9d270f9d';
   const priorLedger = [...expected, ...remainingDdl];
   const dataProvider = withRetentionDataMigration(async () => {
     throw new Error('Use the reviewed atomic data migration path');
@@ -418,6 +478,20 @@ try {
     }
   });
   console.info('MIG_SAFE_LOCK_TIMEOUT_PASS');
+  // Block the history read after the retention pin writes; killing must undo the pins.
+  await interruptMigration(
+    'retention-v2',
+    (tx) =>
+      sql`SELECT revision FROM runtime_product_config_history WHERE revision = 1 FOR UPDATE`.execute(
+        tx,
+      ),
+    'FROM runtime_product_config_history ORDER BY revision DESC LIMIT 1001 FOR UPDATE',
+  );
+  assert.deepEqual(await readLedgerNames(), priorLedger);
+  assert.deepEqual(await readHistory(db), beforeHistory);
+  assert.deepEqual(await readActive(db, 'advisory'), { revision: '1', limits: seedLimits });
+  assert.deepEqual(await readPinRows(), beforePinRows);
+  console.info('MIG_SAFE_RETENTION_CONNECTION_LOSS_PASS');
   if (upgrade) {
     await assert.rejects(async () => {
       assert.equal(await runAtomicConfigDataMigration(config, 'retention-v2'), 'applied');

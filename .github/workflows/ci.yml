@@ -378,7 +378,13 @@ jobs:
             printf '19\n1\n1\n1\n' > "$RUNNER_TEMP/combined-expected.log"
             diff -u "$RUNNER_TEMP/combined-expected.log" "$RUNNER_TEMP/combined-readback.log"
             echo "MIG_SAFE_COMBINED_CLI_${baseline^^}_PASS"
+            docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysqldump --user=root \
+              --no-data --skip-comments --skip-dump-date --set-gtid-purged=OFF \
+              --no-tablespaces --skip-lock-tables "$DB_NAME" > "$RUNNER_TEMP/combined-schema-$baseline.sql"
           done
+          diff -u "$RUNNER_TEMP/combined-schema-fresh.sql" "$RUNNER_TEMP/combined-schema-identity.sql"
+          diff -u "$RUNNER_TEMP/combined-schema-fresh.sql" "$RUNNER_TEMP/combined-schema-config.sql"
+          echo MIG_SAFE_COMBINED_SCHEMA_PARITY_PASS
       - name: Verify loopback-only API documentation boundary
         run: node --test scripts/api-docs/server.test.mjs
       - name: Render pinned Scalar documentation when reference inputs change
