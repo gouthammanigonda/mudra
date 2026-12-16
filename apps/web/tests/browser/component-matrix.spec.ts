@@ -102,7 +102,7 @@ for (const [presetIndex, preset] of presets.entries()) {
               rootScrollWidth: document.documentElement.scrollWidth,
             }));
             expect.soft(geometry.rootScrollWidth, id + ' viewport overflow').toBeLessThanOrEqual(geometry.rootWidth + 1);
-            let violations: { id: string; impact?: string | null; targets: unknown[] }[] = [];
+            let violations: { id: string; impact: string | null; targets: unknown[] }[] = [];
             if (reference) {
               await page.evaluate(() => document.fonts.ready);
               const canonical = reference.locator('#' + id.toLowerCase());
@@ -112,7 +112,7 @@ for (const [presetIndex, preset] of presets.entries()) {
                 .include('[data-family="' + id + '"]')
                 .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
                 .analyze();
-              violations = audit.violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map((node) => node.target) }));
+              violations = audit.violations.map(({ id, impact, nodes }) => ({ id, impact: impact ?? null, targets: nodes.map((node) => node.target) }));
               expect.soft(violations, id + ' baseline accessibility').toEqual([]);
             }
             evidence.push({ id, preset, density: density.name, viewport, tokens, geometry, violations, baseline });
