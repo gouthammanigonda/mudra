@@ -7,6 +7,7 @@ import { migrateDatabase } from '../../src/infrastructure/database/migrations.js
 import { runtimeConfigMigrations } from '../../src/infrastructure/database/runtime-config-migrations.js';
 import { documentRehearsalMigrations } from '../../src/infrastructure/database/document-migrations.js';
 import { identityDeletionChallengeMigration } from '../../src/infrastructure/database/identity-deletion-migration.js';
+import { identityDeletionFenceMigration } from '../../src/infrastructure/database/identity-deletion-fence-migration.js';
 import { readReservationSnapshot } from '../../src/infrastructure/database/document-reservation-snapshot.js';
 import {
   readActive,
@@ -49,6 +50,18 @@ const coordinatedMigrations: MigrationProvider = {
     return {
       '0010_identity_delete_challenge': identityDeletionChallengeMigration,
       ...(await documentRehearsalMigrations.getMigrations()),
+    };
+  },
+};
+
+// Append only in the disposable ledger. These names are not permanent allocations.
+const completeDdlRehearsalMigrations: MigrationProvider = {
+  async getMigrations() {
+    return {
+      ...(await coordinatedMigrations.getMigrations()),
+      '0016_identity_delete_fence': identityDeletionFenceMigration,
+      '0017_retention_history_check': { up: extendRetentionHistoryCheck },
+      '0018_document_retention_pins': { up: addRetentionPinColumns },
     };
   },
 };
@@ -194,8 +207,28 @@ try {
 
   // Rehearse retention DDL and data upgrade only on this disposable document database.
   const beforeHistory = await readHistory(db);
-  await extendRetentionHistoryCheck(db);
-  await addRetentionPinColumns(db);
+  // Register the remaining reviewed DDL candidates in one disposable ledger.
+  // Retain the legacy fixtures above so this also rehearses forward upgrade.
+  const remainingDdl = [
+    '0016_identity_delete_fence',
+    '0017_retention_history_check',
+    '0018_document_retention_pins',
+  ];
+  const extended = await migrateDatabase(db, completeDdlRehearsalMigrations);
+  assert.deepEqual(
+    extended.map(({ migrationName }) => migrationName),
+    remainingDdl,
+  );
+  assert.equal((await migrateDatabase(db, completeDdlRehearsalMigrations)).length, 0);
+  await assert.rejects(migrateDatabase(db, coordinatedMigrations));
+  const extendedLedger = await sql<{
+    name: string;
+  }>`SELECT name FROM kysely_migration ORDER BY name`.execute(db);
+  assert.deepEqual(
+    extendedLedger.rows.map(({ name }) => name),
+    [...expected, ...remainingDdl],
+  );
+  console.info(upgrade ? 'COORDINATED_DDL_UPGRADE_PASS' : 'COORDINATED_DDL_FRESH_PASS');
   await assert.rejects(
     sql`UPDATE document SET retention_days = 30 WHERE id = ${draft}`.execute(db),
   );
