@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { RuntimeConfigDb } from '../../infrastructure/database/runtime-config-repository.js';
 import { createIdentity, type IdentityConfig } from './identity.js';
 import { withPinnedIdentityConnection } from './pinned-identity-connection.js';
+import { lockUnfencedAccount } from './account-authority.js';
 import { lockSession, readLockedSessionClock, type SessionIdentity } from './session-activity.js';
 
 const badPassword = z.object({ code: z.literal('INVALID_PASSWORD') });
@@ -13,6 +14,7 @@ export function createConfigurationOperator(
   locks: Pool,
   identity: IdentityConfig,
   ownerId?: string,
+  deletionFenceEnabled = false,
 ) {
   return async function withVerifiedOperator<T>(
     account: SessionIdentity,
@@ -28,7 +30,10 @@ export function createConfigurationOperator(
       await connection.beginTransaction();
       let committed = false;
       try {
-        if (!(await lockSession(connection, account))) return { kind: 'unauthenticated' };
+        const authorized = deletionFenceEnabled
+          ? await lockUnfencedAccount(connection, account.userId, account)
+          : await lockSession(connection, account);
+        if (!authorized) return { kind: 'unauthenticated' };
         const scope = [account.userId, account.userId];
         const [users] = await connection.execute<RowDataPacket[]>(
           'SELECT emailVerified FROM `user` WHERE id = ? AND BINARY id = BINARY ? FOR UPDATE',

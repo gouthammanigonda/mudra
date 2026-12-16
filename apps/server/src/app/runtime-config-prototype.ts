@@ -25,19 +25,30 @@ interface Options {
   rateKey: Buffer;
   syntheticPolicy?: LimitsPolicy;
   accountCsrf?: ReturnType<typeof createAccountCsrf>;
+  deletionFenceEnabled?: boolean;
 }
 
 function boundaryOptions(options: Omit<Options, 'syntheticPolicy'>) {
   const { identity, locks, ownerId, csrfKey, rateKey } = options;
   const csrf =
     options.accountCsrf ??
-    createAccountCsrf({ ...identity, key: csrfKey, auth: createIdentity(identity) });
+    createAccountCsrf({
+      ...identity,
+      key: csrfKey,
+      auth: createIdentity(identity),
+      ...(options.deletionFenceEnabled ? { authorityPool: locks } : {}),
+    });
   return {
     origin: identity.origin,
     ...(ownerId === undefined ? {} : { ownerId }),
     csrf,
     admitProof: createPasswordChangeAdmission(createRateLimiter(identity.database, rateKey)),
-    withVerifiedOperator: createConfigurationOperator(locks, identity, ownerId),
+    withVerifiedOperator: createConfigurationOperator(
+      locks,
+      identity,
+      ownerId,
+      options.deletionFenceEnabled,
+    ),
   };
 }
 
@@ -81,6 +92,7 @@ export async function createRuntimeConfigReadComposition(options: ReadCompositio
     csrfKey: options.csrfKey,
     rateKey: options.rateKey,
     accountCsrf: options.accountCsrf,
+    ...(options.deletionFenceEnabled ? { deletionFenceEnabled: true } : {}),
     ...(options.ownerId === undefined ? {} : { ownerId: options.ownerId }),
   });
   // A new service must read a valid installed snapshot before it can be mounted.
