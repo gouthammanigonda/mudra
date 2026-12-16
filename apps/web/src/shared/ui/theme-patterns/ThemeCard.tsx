@@ -56,8 +56,21 @@ export function ThemeCard({
           {...(pending ? { pendingLabel: 'Applying…' } : {})}
           onClick={onApply}
         />
-        <Button label={custom ? 'Edit' : 'Customize'} variant="secondary" disabled={disabled || pending} onClick={onCustomize} />
-        {custom && actions && <OverflowMenu label={'More actions for ' + name} actions={actions.map((action) => ({ ...action, disabled: disabled || pending || Boolean(action.disabled) }))} />}
+        <Button
+          label={custom ? 'Edit' : 'Customize'}
+          variant="secondary"
+          disabled={disabled || pending}
+          onClick={onCustomize}
+        />
+        {custom && actions && (
+          <OverflowMenu
+            label={'More actions for ' + name}
+            actions={actions.map((action) => ({
+              ...action,
+              disabled: disabled || pending || Boolean(action.disabled),
+            }))}
+          />
+        )}
       </div>
     </article>
   );

@@ -102,14 +102,22 @@ export function LocalPdfCanvas({
     if (!near || status !== 'ready' || !onDisplayed || !canvas.current) return;
     let active = true;
     const observer = new IntersectionObserver(([entry]) => {
-      if (active && entry?.isIntersecting && entry.intersectionRect.width > 0 && entry.intersectionRect.height > 0) {
+      if (
+        active &&
+        entry?.isIntersecting &&
+        entry.intersectionRect.width > 0 &&
+        entry.intersectionRect.height > 0
+      ) {
         active = false;
         observer.disconnect();
         onDisplayed();
       }
     });
     observer.observe(canvas.current);
-    return () => { active = false; observer.disconnect(); };
+    return () => {
+      active = false;
+      observer.disconnect();
+    };
   }, [near, status, onDisplayed]);
   return (
     <div
@@ -139,7 +147,13 @@ export function LocalPdfCanvas({
       {near && status === 'error' && (
         <div className="mudra-render-status">
           <p role="alert">Page could not be rendered.</p>
-          {allowRetry && <Button label="Retry page rendering" variant="secondary" onClick={() => setAttempt((value) => value + 1)} />}
+          {allowRetry && (
+            <Button
+              label="Retry page rendering"
+              variant="secondary"
+              onClick={() => setAttempt((value) => value + 1)}
+            />
+          )}
         </div>
       )}
       {overlay}

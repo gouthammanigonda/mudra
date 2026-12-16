@@ -1,7 +1,8 @@
 /** Two local synthetic pages, with a different second-page color for the final specimen.
  * Neither file is a real signed document or output of finalization. */
 export function viewerFixture(final: boolean): File {
-  const stream = (drawing: string) => `<< /Length ${drawing.length} >>\nstream\n${drawing}endstream`;
+  const stream = (drawing: string) =>
+    `<< /Length ${drawing.length} >>\nstream\n${drawing}endstream`;
   const objects = [
     '<< /Type /Catalog /Pages 2 0 R >>',
     '<< /Type /Pages /Count 2 /Kids [3 0 R 4 0 R] >>',
@@ -18,7 +19,12 @@ export function viewerFixture(final: boolean): File {
   });
   const xref = body.length;
   body += `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
-  body += offsets.slice(1).map((offset) => String(offset).padStart(10, '0') + ' 00000 n \n').join('');
+  body += offsets
+    .slice(1)
+    .map((offset) => String(offset).padStart(10, '0') + ' 00000 n \n')
+    .join('');
   body += `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
-  return new File([body], final ? 'synthetic-final.pdf' : 'synthetic-original.pdf', { type: 'application/pdf' });
+  return new File([body], final ? 'synthetic-final.pdf' : 'synthetic-original.pdf', {
+    type: 'application/pdf',
+  });
 }

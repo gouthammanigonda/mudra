@@ -13,8 +13,16 @@
     gap: var(--space-12);
     min-width: 0;
   }
-  .mudra-viewer-tools { display: flex; flex-wrap: wrap; gap: var(--space-8); }
-  .mudra-viewer-status p, .mudra-viewer-status h2 { margin: 0; overflow-wrap: anywhere; }
+  .mudra-viewer-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+  }
+  .mudra-viewer-status p,
+  .mudra-viewer-status h2 {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
   .mudra-viewer-thumbnails {
     display: flex;
     gap: var(--space-8);
@@ -32,8 +40,14 @@
       color: var(--text);
       border: 1px solid var(--control-border);
       border-radius: var(--card-radius);
-      &[aria-current='page'] { outline: 2px solid var(--primary); outline-offset: -2px; }
-      &:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+      &[aria-current='page'] {
+        outline: 2px solid var(--primary);
+        outline-offset: -2px;
+      }
+      &:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+      }
     }
   }
   .mudra-viewer-page-frame {
@@ -48,14 +62,29 @@
 }
 @media (min-width: 1024px) {
   .mudra-scope {
-    .mudra-viewer-layout { grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem); }
-    .mudra-viewer-canvas-layout--expanded { grid-template-columns: minmax(0, 132px) minmax(0, 1fr); }
-    .mudra-viewer-thumbnails { flex-direction: column; max-height: 36rem; > button { flex: 0 0 auto; width: 100%; } }
+    .mudra-viewer-layout {
+      grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+    }
+    .mudra-viewer-canvas-layout--expanded {
+      grid-template-columns: minmax(0, 132px) minmax(0, 1fr);
+    }
+    .mudra-viewer-thumbnails {
+      flex-direction: column;
+      max-height: 36rem;
+      > button {
+        flex: 0 0 auto;
+        width: 100%;
+      }
+    }
   }
 }
 @media (max-width: 767px) {
   .mudra-scope {
-    .mudra-viewer-layout { padding: var(--space-16); }
-    .mudra-viewer-layout .mudra-button { min-height: 44px; }
+    .mudra-viewer-layout {
+      padding: var(--space-16);
+    }
+    .mudra-viewer-layout .mudra-button {
+      min-height: 44px;
+    }
   }
 }

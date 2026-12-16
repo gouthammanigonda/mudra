@@ -5,7 +5,9 @@
     gap: var(--space-16);
     min-width: 0;
   }
-  .mudra-appearance { padding: var(--space-16); }
+  .mudra-appearance {
+    padding: var(--space-16);
+  }
   .mudra-appearance-current {
     padding: var(--space-16);
     background: var(--surface);
@@ -20,11 +22,25 @@
     gap: var(--space-12);
     min-width: 0;
   }
-  .mudra-appearance-heading { justify-content: space-between; }
-  .mudra-appearance-header { display: grid; gap: var(--space-8); }
-  .mudra-appearance h1, .mudra-appearance h2, .mudra-appearance p { margin: 0; }
-  .mudra-appearance [aria-current='page'] { font-weight: var(--emphasis-weight); color: var(--primary); }
+  .mudra-appearance-heading {
+    justify-content: space-between;
+  }
+  .mudra-appearance-header {
+    display: grid;
+    gap: var(--space-8);
+  }
+  .mudra-appearance h1,
+  .mudra-appearance h2,
+  .mudra-appearance p {
+    margin: 0;
+  }
+  .mudra-appearance [aria-current='page'] {
+    font-weight: var(--emphasis-weight);
+    color: var(--primary);
+  }
 }
 @media (max-width: 767px) {
-  .mudra-scope .mudra-appearance .mudra-button { min-height: 44px; }
+  .mudra-scope .mudra-appearance .mudra-button {
+    min-height: 44px;
+  }
 }
