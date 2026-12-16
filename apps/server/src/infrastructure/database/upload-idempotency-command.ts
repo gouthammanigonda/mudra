@@ -8,7 +8,10 @@ import {
   type UploadOperationTarget,
   type createUploadFingerprinter,
 } from '../../domains/documents/upload-idempotency.js';
-import { withAccountAuthority, type AccountAuthorityScope } from '../../domains/identity/account-authority.js';
+import {
+  withAccountAuthority,
+  type AccountAuthorityScope,
+} from '../../domains/identity/account-authority.js';
 import type { PrivateObjectReceipt } from '../../domains/documents/private-object.js';
 import {
   readLockedSessionClock,
@@ -27,7 +30,11 @@ type RecordRow = {
   live: number;
 };
 
-async function lookup(db: RuntimeConfigDb, digests: Pick<UploadDigests, 'scopeDigest' | 'operation' | 'keyDigest'>, lock: boolean) {
+async function lookup(
+  db: RuntimeConfigDb,
+  digests: Pick<UploadDigests, 'scopeDigest' | 'operation' | 'keyDigest'>,
+  lock: boolean,
+) {
   const suffix = lock ? sql`FOR UPDATE` : sql``;
   const result = await sql<RecordRow>`SELECT id, document_id,
     LOWER(HEX(request_fingerprint)) AS fingerprint,
@@ -79,12 +86,78 @@ async function replayWithinAuthority(
     const ref = uploadResultRefSchema.parse(
       typeof record.result_ref === 'string' ? JSON.parse(record.result_ref) : record.result_ref,
     );
-    const file = await sql`SELECT f.id FROM document_file f JOIN storage_object o
+    const file = await sql<{
+      id: string;
+      filename: string;
+      position: number;
+      page_count: number;
+      byte_size: string;
+    }>`SELECT f.id, f.filename, f.position, f.page_count, CAST(o.byte_size AS CHAR) AS byte_size
+      FROM document_file f JOIN storage_object o
       ON o.id = f.object_id WHERE f.id = ${ref.fileId} AND f.document_id = ${documentId}
         AND o.kind = 'ORIGINAL' AND o.state = 'VERIFIED' FOR UPDATE`.execute(db);
     if (file.rows.length !== 1 || !(await readLockedSessionClock(connection, session))) {
       return { kind: 'denied' as const };
     }
+    const row = file.rows[0]!;
+    const pages = await sql<{
+      id: string;
+      source_page_index: number;
+      media_x: string;
+      media_y: string;
+      media_width: string;
+      media_height: string;
+      crop_x: string;
+      crop_y: string;
+      crop_width: string;
+      crop_height: string;
+      rotation: number;
+      user_unit: string;
+    }>`SELECT id, source_page_index, CAST(media_x AS CHAR) AS media_x,
+      CAST(media_y AS CHAR) AS media_y, CAST(media_width AS CHAR) AS media_width,
+      CAST(media_height AS CHAR) AS media_height, CAST(crop_x AS CHAR) AS crop_x,
+      CAST(crop_y AS CHAR) AS crop_y, CAST(crop_width AS CHAR) AS crop_width,
+      CAST(crop_height AS CHAR) AS crop_height, rotation, CAST(user_unit AS CHAR) AS user_unit
+      FROM document_page WHERE document_id = ${documentId} AND file_id = ${ref.fileId}
+      ORDER BY source_page_index LIMIT 51 FOR UPDATE`.execute(db);
+    const byteSize = Number(row.byte_size);
+    if (
+      !Number.isSafeInteger(byteSize) ||
+      byteSize < 1 ||
+      byteSize > 25_000_000 ||
+      pages.rows.length < 1 ||
+      pages.rows.length > 50 ||
+      pages.rows.length !== row.page_count ||
+      pages.rows.some((page, i) => page.source_page_index !== i)
+    ) {
+      throw new Error('Upload result requires reconciliation');
+    }
+    const projection = {
+      id: row.id,
+      filename: row.filename,
+      position: row.position,
+      byteSize,
+      pages: pages.rows.map((page) => ({
+        id: page.id,
+        fileId: row.id,
+        sourcePageIndex: page.source_page_index,
+        mediaBox: {
+          x: page.media_x,
+          y: page.media_y,
+          width: page.media_width,
+          height: page.media_height,
+        },
+        cropBox: {
+          x: page.crop_x,
+          y: page.crop_y,
+          width: page.crop_width,
+          height: page.crop_height,
+        },
+        rotation: page.rotation,
+        userUnit: page.user_unit,
+      })),
+    };
+    if (!(await readLockedSessionClock(connection, session))) return { kind: 'denied' as const };
     const current = await sql<{ revision: string }>`SELECT CAST(revision AS CHAR) AS revision
       FROM document WHERE id = ${documentId} AND purge_started_at IS NULL
         AND (purge_at IS NULL OR purge_at > UTC_TIMESTAMP(3)) FOR UPDATE`.execute(db);
@@ -92,13 +165,13 @@ async function replayWithinAuthority(
     if (current.rows.length !== 1 || liveRecord?.live !== 1 || signal.aborted) {
       return { kind: 'denied' as const };
     }
-    // A safe reference, not a cached HTTP response. Current authorized DTO
-    // projection and staged retry cleanup belong to the endpoint composition.
+    // Return a freshly read, currently authorized projection, not cached private data.
     return {
       kind: 'replay-reference' as const,
       documentId,
       currentRevision: current.rows[0]!.revision,
       result: ref,
+      file: projection,
     };
   }
 
