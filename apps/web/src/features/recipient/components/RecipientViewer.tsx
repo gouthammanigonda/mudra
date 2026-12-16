@@ -67,6 +67,9 @@ function ViewerDocument({
     setAvailableWidth(element.clientWidth);
     return () => observer.disconnect();
   }, []);
+  useEffect(() => {
+    frame.current?.scrollTo({ top: 0, left: 0 });
+  }, [page]);
   const reportDisplayed = useCallback(() => {
     if (!displayed.current) {
       displayed.current = true;
@@ -85,20 +88,24 @@ function ViewerDocument({
     state.pages.length > 0 && state.pages.length === state.document.numPages && Boolean(geometry);
   return (
     <div className="mudra-recipient-access">
-      <header className="mudra-recipient-head">
+      <header className="mudra-recipient-head mudra-viewer-head">
         <div className="mudra-recipient-brand">
           <span className="mudra-recipient-wordmark">
             mudra<span>.</span>
           </span>
-          <Typography as="span" role="body">
-            {state.title}
-          </Typography>
+          <span className="mudra-viewer-head-title">
+            <Typography as="span" role="body">
+              {state.title}
+            </Typography>
+          </span>
         </div>
-        <StatusIndicator
-          label={final ? 'Final document' : 'Read-only viewer'}
-          tone={final ? 'success' : 'info'}
-        />
-        <Button label="Exit" variant="secondary" onClick={onExit} />
+        <div className="mudra-viewer-head-actions">
+          <StatusIndicator
+            label={final ? 'Final document' : 'Read-only viewer'}
+            tone={final ? 'success' : 'info'}
+          />
+          <Button label="Exit" variant="secondary" onClick={onExit} />
+        </div>
       </header>
       <main className="mudra-viewer-layout">
         <section className="mudra-viewer-document" aria-label="Read-only PDF">
@@ -150,7 +157,13 @@ function ViewerDocument({
                   onFit: () => setZoom(100),
                 }}
               >
-                <div className="mudra-viewer-page-frame" ref={frame}>
+                <div
+                  className="mudra-viewer-page-frame"
+                  ref={frame}
+                  role="region"
+                  aria-label="Scrollable PDF page"
+                  tabIndex={0}
+                >
                   {geometry && (
                     <LocalPdfCanvas
                       key={page}

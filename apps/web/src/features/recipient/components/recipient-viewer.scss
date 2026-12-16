@@ -132,3 +132,69 @@
     }
   }
 }
+
+.mudra-scope {
+  .mudra-viewer-head-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    min-width: 0;
+  }
+
+  .mudra-viewer-head-title {
+    font-weight: var(--emphasis-weight);
+    overflow-wrap: anywhere;
+  }
+
+  .mudra-viewer-status {
+    justify-items: start;
+
+    > .mudra-notice {
+      width: 100%;
+    }
+
+    > p {
+      color: var(--muted);
+    }
+  }
+
+  .mudra-viewer-page-frame {
+    padding-block: 2px;
+
+    &:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+    }
+
+    > .mudra-local-pdf-canvas--geometry {
+      box-shadow: 0 2px 12px #0002;
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .mudra-scope {
+    .mudra-recipient-head.mudra-viewer-head {
+      min-height: 56px;
+      padding: var(--space-8) var(--space-16);
+      gap: var(--space-8);
+    }
+
+    .mudra-viewer-head-title {
+      display: none;
+    }
+
+    .mudra-viewer-head .mudra-button {
+      min-height: 44px;
+    }
+
+    .mudra-viewer-document .mudra-read-preview-stage {
+      min-height: 0;
+    }
+
+    .mudra-viewer-page-frame {
+      max-height: clamp(12rem, 42svh, 22rem);
+    }
+  }
+}
