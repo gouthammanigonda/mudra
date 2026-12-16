@@ -62,13 +62,14 @@ export function Button({
       aria-label={pendingLabel ?? label}
       ref={(instance) => {
         // Consumers still receive the native button for focus management.
-        const element = instance && 'nativeElement' in instance ? instance.nativeElement : instance;
+        const element =
+          instance && 'nativeElement' in instance ? instance.nativeElement : instance;
         const node = element instanceof HTMLButtonElement ? element : null;
         if (typeof ref === 'function') return ref(node);
         if (ref) ref.current = node;
       }}
     >
-      {variant !== 'icon' || pending ? pendingLabel ?? label : undefined}
+      {variant !== 'icon' || pending ? (pendingLabel ?? label) : undefined}
     </AntButton>
   );
 }

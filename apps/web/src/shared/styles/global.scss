@@ -14,14 +14,6 @@ body {
   font-weight: var(--type-body-weight);
   line-height: var(--type-body-line-height);
 
-  button,
-  input,
-  textarea,
-  select {
-    color: inherit;
-    font: inherit;
-  }
-
   a {
     color: var(--link-canvas);
     text-underline-offset: 3px;
@@ -31,6 +23,12 @@ body {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
   }
+}
+
+// Temporary zero-specificity inheritance for remaining native controls.
+:where(.mudra-scope button, .mudra-scope input, .mudra-scope textarea, .mudra-scope select) {
+  color: inherit;
+  font: inherit;
 }
 
 .mudra-app-scope {

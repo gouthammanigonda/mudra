@@ -28,10 +28,10 @@ export function Checkbox({
   id,
   name,
   hint,
-  disabled,
+  disabled = false,
   checked,
   indeterminate = false,
-  required,
+  required = false,
   onCheckedChange,
 }: CheckboxProps) {
   const generatedId = useId();
@@ -42,13 +42,13 @@ export function Checkbox({
       <AntCheckbox
         className="mudra-choice"
         id={fieldId}
-        name={name}
+        {...(name === undefined ? {} : { name })}
         checked={checked}
         indeterminate={indeterminate}
         disabled={disabled}
         required={required}
-        aria-checked={indeterminate ? 'mixed' : undefined}
-        aria-describedby={hint ? `${fieldId}-hint` : undefined}
+        aria-checked={indeterminate ? 'mixed' : checked}
+        {...(hint ? { 'aria-describedby': `${fieldId}-hint` } : {})}
         onChange={(event) => onCheckedChange(event.target.checked)}
       >
         {label}
@@ -63,7 +63,15 @@ export function Checkbox({
 }
 
 /** A boolean setting; the parent owns any explicit Apply/Save action. */
-export function Switch({ label, id, name, hint, disabled, checked, onCheckedChange }: SwitchProps) {
+export function Switch({
+  label,
+  id,
+  name,
+  hint,
+  disabled = false,
+  checked,
+  onCheckedChange,
+}: SwitchProps) {
   const generatedId = useId();
   const fieldId = id ?? generatedId;
   if (!label.trim()) throw new Error('Choice requires a visible label');
@@ -151,7 +159,7 @@ export function RadioGroup({
             id={`${id}-${index}`}
             value={option.value}
             required={required}
-            disabled={disabled || option.disabled}
+            disabled={disabled || Boolean(option.disabled)}
           >
             {option.label}
           </AntRadio>
