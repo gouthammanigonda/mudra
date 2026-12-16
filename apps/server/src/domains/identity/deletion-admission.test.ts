@@ -4,9 +4,9 @@ import type { RateDecision } from './rate-limit.js';
 
 function setup() {
   const refund = vi.fn(async () => {});
-  const reserveFailure = vi.fn<
-    Parameters<typeof createDeletionAdmission>[0]['reserveFailure']
-  >(async () => ({ allowed: true, retryAfterSeconds: 0, releaseOnSuccess: refund }));
+  const reserveFailure = vi.fn<Parameters<typeof createDeletionAdmission>[0]['reserveFailure']>(
+    async () => ({ allowed: true, retryAfterSeconds: 0, releaseOnSuccess: refund }),
+  );
   return { ...createDeletionAdmission({ reserveFailure }), reserveFailure, refund };
 }
 
