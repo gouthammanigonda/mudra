@@ -424,12 +424,14 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
                 </div>
                 <section className="mudra-local-panel" aria-label="Recipients">
                   <div className="mudra-local-recipient-heading">
-                    <Typography as="h2" role="section-title">Recipients</Typography>
+                    <Typography as="h2" role="section-title">
+                      Recipients
+                    </Typography>
                     <Checkbox
-                    label="I am the signer"
-                    checked={draft.recipients.some((row) => row.owner)}
-                    disabled={!limits}
-                    onCheckedChange={toggleOwner}
+                      label="I am the signer"
+                      checked={draft.recipients.some((row) => row.owner)}
+                      disabled={!limits}
+                      onCheckedChange={toggleOwner}
                     />
                   </div>
                   {draft.recipients.map((row, index) => (

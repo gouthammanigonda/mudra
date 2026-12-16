@@ -41,9 +41,58 @@ async function openReference(page: Page, screen = '001', title = 'Welcome back.'
   );
   await page.goto('/canonical-ui-001.html#' + screen);
   await expect(page.locator('#app .auth-form h2')).toHaveText(title);
-  await page.addStyleTag({ content: '#review,.preview-notice{display:none!important}' });
+  // The approved review HTML reserves 50px for its own toolbar even when it is hidden.
+  // Compare application viewports, not the review container. Keep the canonical file unchanged.
+  await page.addStyleTag({
+    content:
+      '#review,.preview-notice{display:none!important}' +
+      '.auth-shell{min-height:100svh!important}' +
+      '@media(max-width:1023px){.auth-main{min-height:100svh!important}}',
+  });
   await page.evaluate(() => document.fonts.ready);
 }
+
+// Whole-screen placement, not just declarations such as min-height or padding.
+// Capture every visible region with its absolute bounding rectangle, including the brand panel.
+const placementSelectors = [
+  ['shell', '.auth-shell', '.mudra-auth-shell'],
+  ['brand panel', '.auth-art', '.mudra-auth-art'],
+  ['brand wordmark', '.auth-art .brand', '.mudra-auth-art .mudra-auth-brand'],
+  ['art copy', '.art-head', '.mudra-auth-art-head'],
+  ['art eyebrow', '.art-head .eyebrow', '.mudra-auth-art-head .mudra-type--eyebrow'],
+  ['art headline', '.art-head h1', '.mudra-auth-art-title'],
+  ['art description', '.art-head p:last-child', '.mudra-auth-art-head p:last-child'],
+  ['art illustration', '.auth-art .art svg', '.mudra-auth-illustration'],
+  ['art footer', '.art-footer', '.mudra-auth-art-footer'],
+  ['main', '.auth-main', '.mudra-auth-main'],
+  ['top navigation', '.auth-top', '.mudra-auth-top'],
+  ['mobile brand', '.auth-top .brand', '.mudra-auth-top .mudra-auth-brand'],
+  ['top account', '.auth-top .account', '.mudra-auth-top > span:last-child'],
+  ['form', '.auth-form', '.mudra-auth-form'],
+  ['eyebrow', '.auth-form > .eyebrow', '.mudra-auth-form > .mudra-type--eyebrow'],
+  ['heading', '.auth-form h2', '.mudra-auth-form h1'],
+  ['description', '.auth-form > p:visible', '.mudra-auth-subtitle'],
+  ['google', '.google', '.mudra-auth-form > .mudra-button'],
+  ['divider', '.or', '.mudra-auth-divider'],
+  ['email field', '.auth-form .field:has(input[type=email])', '.mudra-auth-form .mudra-field:has(input[type=email])'],
+  ['email input', '.auth-form input[type=email]', '.mudra-auth-form input[type=email]'],
+  ['password field', '.auth-form .field:has(input[type=password])', '.mudra-auth-form .mudra-field:has(input[type=password])'],
+  ['password input', '.auth-form input[type=password]', '.mudra-auth-form input[type=password]'],
+  ['forgot link', '.password-label a', '.mudra-field-label-row a'],
+  ['submit', '.auth-form .submit', '.mudra-auth-form form > .mudra-button'],
+  ['footer', '.auth-bottom', '.mudra-auth-bottom'],
+] as const;
+
+async function placement(reference: Page, page: Page) {
+  return Promise.all(
+    placementSelectors.map(async ([label, refSelector, implSelector]) => ({
+      label,
+      reference: await reference.locator(refSelector).first().boundingBox(),
+      implementation: await page.locator(implSelector).first().boundingBox(),
+    })),
+  );
+}
+
 const comparisons = [
   ['form width', '.auth-form', '.mudra-auth-form', 'width'],
   ['form padding', '.auth-form', '.mudra-auth-form', 'paddingTop'],
@@ -191,9 +240,11 @@ for (const viewport of [
         { a: expected.toString('base64'), b: actual.toString('base64') },
       );
       await writeFile(testInfo.outputPath('difference.png'), Buffer.from(diff.png, 'base64'));
+      const positions = await placement(reference, page);
       const report = {
         viewport,
         measurements,
+        positions,
         pixelComparison: {
           width: diff.width,
           height: diff.height,
@@ -204,7 +255,7 @@ for (const viewport of [
           pixels: diff.pixels,
         },
         limitations:
-          'Reference review toolbar and preview-only notice hidden; fonts pinned. Real footer omits design-reference metadata; native accessibility retained. Reference eye width is recorded unmodified; the declared 44px target and non-overlapping input hit area are checked separately. No pixel-difference acceptance threshold; all differences remain visible.',
+          'Reference review toolbar and preview-only notice hidden; removed its reserved 50px from the reference viewport only; fonts pinned. Real footer omits design-reference metadata; native accessibility retained. Reference eye width is recorded unmodified; the declared 44px target and non-overlapping input hit area are checked separately. No pixel-difference acceptance threshold; all differences remain visible.',
       };
       await writeFile(
         testInfo.outputPath('measurements.json'),
@@ -218,6 +269,17 @@ for (const viewport of [
           expect.soft(item.implementation, 'declared 44px password toggle').toBe('44px');
         } else {
           expect.soft(item.implementation, item.label).toBe(item.reference);
+        }
+      }
+      // These structural regions must match to within 2 CSS pixels (rounding only).
+      // Record all remaining element deltas unmasked for the next correction; never infer parity.
+      for (const item of positions) {
+        if (!['brand panel', 'main', 'form', 'google', 'email input', 'password input', 'submit'].includes(item.label))
+          continue;
+        expect.soft(Boolean(item.implementation), item.label + ' visibility').toBe(Boolean(item.reference));
+        if (!item.reference || !item.implementation) continue;
+        for (const axis of ['x', 'y', 'width', 'height'] as const) {
+          expect.soft(Math.abs(item.implementation[axis] - item.reference[axis]), item.label + ' ' + axis).toBeLessThanOrEqual(2);
         }
       }
       const password = page.locator('.mudra-field-control-row--reveal input');
