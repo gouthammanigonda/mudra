@@ -19,7 +19,7 @@ export function PreparationHeader({
     id: String(index + 1),
     label,
     state: index + 1 === step ? 'active' : index + 1 < step ? 'completed' : 'upcoming',
-    canVisit: !locked && index + 1 < step,
+    canVisit: !locked && Boolean(onBackToStep) && index + 1 < step,
   }));
   return (
     <header className="mudra-preparation-header">

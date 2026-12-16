@@ -7,10 +7,11 @@
     display: grid;
     gap: var(--space-16);
     min-width: 0;
-    padding: var(--space-16);
+    padding: var(--space-24);
     background: var(--surface);
     border: 1px solid var(--separator);
     border-radius: var(--card-radius);
+    box-shadow: var(--shadow);
     overflow-wrap: anywhere;
   }
 
@@ -100,7 +101,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-12);
     min-width: 0;
-    padding: var(--space-12);
+    padding: var(--space-16);
     border: 1px solid var(--separator);
     border-radius: var(--card-radius);
   }
@@ -224,5 +225,46 @@
   .mudra-scope .mudra-local-sign-layout {
     grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
     align-items: start;
+  }
+}
+
+.mudra-scope .mudra-local-editor {
+  .mudra-pdf-toolbar {
+    padding: var(--space-8) 10px;
+    border-bottom: 1px solid var(--separator);
+    background: var(--surface);
+  }
+
+  .mudra-pdf-toolbar > .mudra-pdf-tools {
+    gap: var(--space-4);
+  }
+
+  .mudra-pdf-toolbar > .mudra-pdf-tools + .mudra-pdf-tools {
+    border-inline-start: 1px solid var(--separator);
+    padding-inline-start: var(--space-8);
+  }
+
+  .mudra-pdf-toolbar > .mudra-pdf-tools[aria-label='Document zoom'] > span {
+    min-width: 42px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (max-width: 767px) {
+  .mudra-scope .mudra-local-panel {
+    padding: var(--space-16);
+  }
+}
+
+.mudra-scope .mudra-local-recipient-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+
+  h2 {
+    margin: 0;
   }
 }

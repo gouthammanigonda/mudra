@@ -267,29 +267,6 @@ export function LocalFieldEditor({
         saved.
       </p>
       {geometryError && <p role="alert">{geometryError}</p>}
-      <div className="mudra-local-tools" role="group" aria-label="Field editing">
-        <span role="status">{chosen.length} fields selected</span>
-        <Button label="Copy" variant="secondary" disabled={!chosen.length} onClick={copy} />
-        <Button
-          label="Paste"
-          variant="secondary"
-          disabled={!clipboard.length}
-          onClick={() => duplicate(clipboard)}
-        />
-        <Button
-          label="Duplicate"
-          variant="secondary"
-          disabled={!chosen.length}
-          onClick={() => duplicate(chosen)}
-        />
-        <Button label="Delete" variant="secondary" disabled={!chosen.length} onClick={remove} />
-        <Button
-          label="Clear selection"
-          variant="tertiary"
-          disabled={!chosen.length}
-          onClick={() => setSelection([])}
-        />
-      </div>
       <PdfWorkspaceFrame
         paletteOpen={paletteOpen}
         inspectorOpen={inspectorOpen}
@@ -301,6 +278,31 @@ export function LocalFieldEditor({
         onFit={() => setZoom(100)}
         history={{ canUndo, canRedo, onUndo, onRedo }}
         saveLabel="Local changes only"
+        fieldActions={
+          <>
+            <span role="status">{chosen.length} fields selected</span>
+            <Button label="Copy" variant="secondary" disabled={!chosen.length} onClick={copy} />
+            <Button
+              label="Paste"
+              variant="secondary"
+              disabled={!clipboard.length}
+              onClick={() => duplicate(clipboard)}
+            />
+            <Button
+              label="Duplicate"
+              variant="secondary"
+              disabled={!chosen.length}
+              onClick={() => duplicate(chosen)}
+            />
+            <Button label="Delete" variant="secondary" disabled={!chosen.length} onClick={remove} />
+            <Button
+              label="Clear selection"
+              variant="tertiary"
+              disabled={!chosen.length}
+              onClick={() => setSelection([])}
+            />
+          </>
+        }
         palette={
           <>
             <div className="mudra-local-tools">

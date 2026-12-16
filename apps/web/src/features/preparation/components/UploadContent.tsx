@@ -4,11 +4,11 @@ import {
   Button,
   Dropzone,
   Notice,
-  Stepper,
   Typography,
   UploadRow,
   type UploadItem,
 } from '../../../shared/ui';
+import { PreparationHeader } from './PreparationHeader';
 import './upload-screen.scss';
 
 type UploadLimits = {
@@ -60,24 +60,7 @@ export function UploadContent({
 
   return (
     <div className="mudra-upload-screen">
-      <header className="mudra-preparation-header">
-        <div className="mudra-preparation-brand">
-          <span className="mudra-preparation-wordmark">
-            mudra<span>.</span>
-          </span>
-          <span>New document</span>
-        </div>
-        <Stepper
-          label="Preparation steps"
-          steps={[
-            { id: 'upload', label: 'Upload', state: 'active' },
-            { id: 'recipients', label: 'Recipients', state: 'upcoming' },
-            { id: 'prepare', label: 'Prepare', state: 'upcoming' },
-            { id: 'send', label: 'Send', state: 'upcoming' },
-          ]}
-        />
-        <Button label="Save & exit" variant="secondary" onClick={onSaveExit} />
-      </header>
+      <PreparationHeader step={1} onSaveExit={onSaveExit} />
       <main className="mudra-upload-screen-main">
         <div>
           <Typography as="h1" role="page-title">
@@ -146,6 +129,7 @@ export function UploadContent({
           <Button
             label="Add recipients"
             icon="arrow"
+            iconPosition="end"
             disabled={busy || !hasLimits || !ready || !canContinue}
             onClick={onContinue}
           />

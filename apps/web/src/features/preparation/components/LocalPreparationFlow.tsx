@@ -414,16 +414,24 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
           <main className="mudra-upload-screen-main">
             {step === 2 && (
               <>
-                <Typography as="h1" role="page-title">
-                  Add recipients
-                </Typography>
+                <div>
+                  <Typography as="h1" role="page-title">
+                    Who needs to sign?
+                  </Typography>
+                  <Typography as="p" role="supporting">
+                    Add signers and viewers. Signers can complete their fields in parallel.
+                  </Typography>
+                </div>
                 <section className="mudra-local-panel" aria-label="Recipients">
-                  <Checkbox
+                  <div className="mudra-local-recipient-heading">
+                    <Typography as="h2" role="section-title">Recipients</Typography>
+                    <Checkbox
                     label="I am the signer"
                     checked={draft.recipients.some((row) => row.owner)}
                     disabled={!limits}
                     onCheckedChange={toggleOwner}
-                  />
+                    />
+                  </div>
                   {draft.recipients.map((row, index) => (
                     <fieldset className="mudra-local-recipient" key={row.id}>
                       <legend>Recipient {index + 1}</legend>
@@ -482,6 +490,8 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
                   <Button label="Back" variant="secondary" onClick={() => go(1)} />
                   <Button
                     label="Prepare PDFs"
+                    icon="arrow"
+                    iconPosition="end"
                     disabled={Boolean(fileIssue || recipientErrors.length)}
                     onClick={() => go(3)}
                   />
