@@ -10,7 +10,12 @@ import { VerifyEmailPage } from './VerifyEmailPage';
 const session: SessionState = {
   kind: 'unverified',
   account: {
-    user: { id: 'synthetic', name: 'Alex Morgan', email: 'alex@example.invalid', emailVerified: false },
+    user: {
+      id: 'synthetic',
+      name: 'Alex Morgan',
+      email: 'alex@example.invalid',
+      emailVerified: false,
+    },
     session: { expiresAt: '2099-01-01T00:00:00Z' },
     csrfToken: 'synthetic-story-only',
   },
@@ -31,7 +36,11 @@ function RecoverySpecimen({
     token: unavailable ? null : 'synthetic-story-only',
   }));
   const action = async () => {
-    if (failure) throw new ApiError(screen === 'forgot' ? 'RATE_LIMITED' : 'LINK_UNAVAILABLE', screen === 'forgot' ? 429 : 400);
+    if (failure)
+      throw new ApiError(
+        screen === 'forgot' ? 'RATE_LIMITED' : 'LINK_UNAVAILABLE',
+        screen === 'forgot' ? 429 : 400,
+      );
   };
   return (
     <ThemeScope mode="public">

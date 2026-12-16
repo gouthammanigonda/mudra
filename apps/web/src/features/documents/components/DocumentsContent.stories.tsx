@@ -112,8 +112,7 @@ function fixturePage(filters: DocumentFilters, source: readonly Fixture[]): Docu
     .filter(
       (row) =>
         (filters.scope === 'All' || row.scope === filters.scope) &&
-        row.archived === filters.archived &&
-        (!filters.archived || row.scope === 'Owned') &&
+        (row.scope === 'Received' || row.archived === filters.archived) &&
         (filters.status === 'All' || row.status === filters.status) &&
         row.title.toLowerCase().includes(filters.search.trim().toLowerCase()) &&
         (!from || row.created >= from) &&

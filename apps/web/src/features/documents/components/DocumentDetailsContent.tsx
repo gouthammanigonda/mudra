@@ -108,7 +108,7 @@ export function DocumentDetailsContent({
             Document details · Owned
           </Typography>
         </div>
-        <Button label="Back to Documents" variant="secondary" onClick={onBack} />
+        <Button label="← Documents" variant="secondary" onClick={onBack} />
       </header>
       <div className="mudra-detail-columns">
         <section className="mudra-detail-panel" aria-label="Document preview">

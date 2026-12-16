@@ -13,11 +13,17 @@ test('UI-007 filters synthetic rows and preserves owner-only archive scope', asy
   await expect(page.getByRole('checkbox', { name: 'Archived' })).toBeDisabled();
   const expired = table.getByRole('row').filter({ hasText: 'Vendor contract' });
   await expect(expired.getByRole('button')).toHaveCount(0);
+  await expect(expired.locator('time')).toHaveCount(0);
+  await expect(expired).not.toContainText('Received · PDF');
+  await expect(expired).not.toContainText('Nov 22, 2026');
   await page.getByRole('radio', { name: 'Owned' }).check();
   await expect(table.locator('tbody tr')).toHaveCount(4);
   await page.getByRole('checkbox', { name: 'Archived' }).check();
   await expect(table.locator('tbody tr')).toHaveCount(1);
   await expect(table).toContainText('Archived agreement');
+  await page.getByRole('radio', { name: 'All' }).check();
+  await expect(table.locator('tbody tr')).toHaveCount(3);
+  await expect(table).toContainText('Vendor contract');
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await page.getByRole('searchbox', { name: 'Search document title' }).fill('Offer');
   await expect(table.locator('tbody tr')).toHaveCount(1);

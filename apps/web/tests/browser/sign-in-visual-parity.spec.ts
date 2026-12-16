@@ -256,14 +256,43 @@ for (const item of [
         await page.goto('/iframe.html?id=' + item.story);
         await expect(page.getByRole('heading', { name: item.title, exact: true })).toBeVisible();
         await page.evaluate(() => document.fonts.ready);
-        await reference.screenshot({ fullPage: true, animations: 'disabled', path: testInfo.outputPath('reference.png') });
-        await page.screenshot({ fullPage: true, animations: 'disabled', path: testInfo.outputPath('implementation.png') });
-        const measurements = await Promise.all(comparisons.slice(0, 7).map(async ([label, refSelector, implSelector, property]) => ({
-          label, property, reference: await style(reference, refSelector, property), implementation: await style(page, implSelector, property),
-        })));
-        await writeFile(testInfo.outputPath('measurements.json'), JSON.stringify({ viewport, screen: item.id, measurements, limitations: 'Full unmasked screenshot pair; security states and required password guidance retained; no visual acceptance inferred.' }, null, 2) + '\n');
-        for (const measurement of measurements) expect.soft(measurement.implementation, measurement.label).toBe(measurement.reference);
-      } finally { await reference.close(); }
+        await reference.screenshot({
+          fullPage: true,
+          animations: 'disabled',
+          path: testInfo.outputPath('reference.png'),
+        });
+        await page.screenshot({
+          fullPage: true,
+          animations: 'disabled',
+          path: testInfo.outputPath('implementation.png'),
+        });
+        const measurements = await Promise.all(
+          comparisons.slice(0, 7).map(async ([label, refSelector, implSelector, property]) => ({
+            label,
+            property,
+            reference: await style(reference, refSelector, property),
+            implementation: await style(page, implSelector, property),
+          })),
+        );
+        await writeFile(
+          testInfo.outputPath('measurements.json'),
+          JSON.stringify(
+            {
+              viewport,
+              screen: item.id,
+              measurements,
+              limitations:
+                'Full unmasked screenshot pair; security states and required password guidance retained; no visual acceptance inferred.',
+            },
+            null,
+            2,
+          ) + '\n',
+        );
+        for (const measurement of measurements)
+          expect.soft(measurement.implementation, measurement.label).toBe(measurement.reference);
+      } finally {
+        await reference.close();
+      }
     });
   }
 }
