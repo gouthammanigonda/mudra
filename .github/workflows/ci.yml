@@ -58,6 +58,12 @@ jobs:
           if git grep -n -E 'createIdentityBoundary|identity/http-boundary\.js|\./http-boundary\.js' -- apps packages; then
             exit 1
           fi
+      - name: REC-02 temporary pinned formatter diagnostic (never merge)
+        run: |
+          set -euo pipefail
+          file=apps/server/src/infrastructure/recovery/synthetic-restore-replay.test.ts
+          pnpm exec prettier "$file" > "$RUNNER_TEMP/rec02-formatted.ts"
+          diff -u "$file" "$RUNNER_TEMP/rec02-formatted.ts" || test "$?" -eq 1
       - name: Preflight and build (same locked checks)
         run: pnpm preflight:full
       - name: Real MySQL 8.4 TLS fixture (synthetic only)
