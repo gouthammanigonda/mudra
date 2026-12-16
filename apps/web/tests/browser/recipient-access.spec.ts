@@ -1,0 +1,38 @@
+import { expect, test } from '@playwright/test';
+
+const root = '/iframe.html?id=screens-ui-016-recipient-access--';
+
+test('recipient entry never renders private data before resolution or after access loss', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(root + 'resolving');
+  await expect(page.getByRole('heading', { name: 'Checking document access' })).toBeVisible();
+  await expect(page.getByText('Service agreement · synthetic fixture')).toHaveCount(0);
+  await page.goto(root + 'signing');
+  await expect(page.getByRole('heading', { name: 'Signing workspace' })).toBeVisible();
+  await expect(page.getByText('Service agreement · synthetic fixture')).toBeVisible();
+  await page.getByRole('button', { name: 'Simulate access loss' }).click();
+  await expect(page.getByRole('heading', { name: 'This document is unavailable.' })).toBeVisible();
+  await expect(page.getByText('Service agreement · synthetic fixture')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Back to received documents' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Back to sign in' })).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('recipient retry and safe account actions stay separate from authorization', async ({ page }) => {
+  await page.goto(root + 'retryable');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByRole('heading', { name: 'Checking document access' })).toBeVisible();
+  await page.goto(root + 'wrong-account');
+  await page.getByRole('button', { name: 'Back to sign in' }).click();
+  await expect(page.getByText('Safe sign-in requested')).toBeVisible();
+  await expect(page.getByText('Service agreement · synthetic fixture')).toHaveCount(0);
+  await page.goto(root + 'received-return');
+  await page.getByRole('button', { name: 'Back to received documents' }).click();
+  await expect(page.getByText('Received documents requested')).toBeVisible();
+  for (const [story, heading] of [['viewer', 'Read-only viewer'], ['submitted', 'Submitted fields'], ['final', 'Final document']]) {
+    await page.goto(root + story);
+    await expect(page.getByRole('heading', { name: heading! })).toBeVisible();
+  }
+  await page.goto(root + 'viewer&args=preset:Dark');
+  await expect(page.locator('.mudra-scope')).toHaveAttribute('data-theme', 'Light');
+});

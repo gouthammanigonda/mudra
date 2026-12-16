@@ -1,0 +1,84 @@
+.mudra-scope {
+  .mudra-recipient-access {
+    min-width: 0;
+    min-height: 100svh;
+    background: var(--canvas);
+    color: var(--text);
+  }
+
+  .mudra-recipient-head,
+  .mudra-recipient-brand {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-12);
+    min-width: 0;
+  }
+
+  .mudra-recipient-head {
+    justify-content: space-between;
+    min-height: 64px;
+    padding: var(--space-8) var(--space-24);
+    background: var(--surface);
+    border-bottom: 1px solid var(--separator);
+  }
+
+  .mudra-recipient-wordmark {
+    font-family: var(--display);
+    font-size: 1.875rem;
+    letter-spacing: -0.075em;
+    span { color: var(--primary); }
+  }
+
+  .mudra-recipient-main {
+    min-width: 0;
+    padding: var(--space-32);
+  }
+
+  .mudra-recipient-card {
+    display: grid;
+    gap: var(--space-16);
+    max-width: 580px;
+    min-width: 0;
+    margin: var(--space-32) auto;
+    padding: var(--space-24);
+    border: 1px solid var(--separator);
+    border-radius: var(--card-radius);
+    background: var(--surface);
+    text-align: center;
+    overflow-wrap: anywhere;
+
+    p, h1 { margin: 0; }
+    .mudra-notice { text-align: start; }
+  }
+
+  .mudra-recipient-stamp {
+    width: 88px;
+    height: 88px;
+    margin-inline: auto;
+    display: grid;
+    place-items: center;
+    border-radius: 24px;
+    background: var(--accent-soft);
+    color: var(--error);
+    transform: rotate(-7deg);
+    svg { width: 44px; height: 44px; }
+  }
+
+  .mudra-recipient-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--space-12);
+    &:empty { display: none; }
+  }
+}
+
+@media (max-width: 767px) {
+  .mudra-scope {
+    .mudra-recipient-head,
+    .mudra-recipient-main,
+    .mudra-recipient-card { padding: var(--space-16); }
+    .mudra-recipient-actions .mudra-button { min-height: 44px; }
+  }
+}
