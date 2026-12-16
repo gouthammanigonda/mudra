@@ -48,6 +48,7 @@ export function googleProvider(
   credentials: GoogleCredentials,
   lockAccounts?: () => Promise<void>,
   checkLink?: (identity: { subject: string; email: string; ownerId?: string }) => Promise<boolean>,
+  checkAccountAuthority?: (userId: string) => Promise<boolean>,
 ): GoogleOptions {
   const { clientId, clientSecret } = credentials;
   if (
@@ -88,6 +89,10 @@ export function googleProvider(
           (owners[0]?.accountId !== sub || owners[0]?.email !== normalizedEmail))
       )
         return null;
+      if (checkAccountAuthority && owners.length === 1) {
+        const ownerId = owners[0]?.id;
+        if (typeof ownerId !== 'string' || !(await checkAccountAuthority(ownerId))) return null;
+      }
       if (
         checkLink &&
         !(await checkLink({
