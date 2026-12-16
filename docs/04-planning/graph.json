@@ -1789,6 +1789,16 @@
       "type": "relates_to"
     },
     {
+      "from": "ADR-012",
+      "to": "DOC-023",
+      "type": "relates_to"
+    },
+    {
+      "from": "ADR-012",
+      "to": "REQ-004",
+      "type": "relates_to"
+    },
+    {
       "from": "ADR-013",
       "to": "DOC-013",
       "type": "relates_to"
