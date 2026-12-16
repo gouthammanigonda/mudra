@@ -2,7 +2,7 @@ import { getPresetEditableTheme, presetNames } from '@mudra/design-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { ThemeScope } from '../../../shared/theme/ThemeScope';
-import { Button, Icon, Notice, StatusIndicator, Typography } from '../../../shared/ui';
+import { Button, Notice, StatusIndicator, Typography } from '../../../shared/ui';
 import type { CoreSpecimenProps } from '../../../shared/ui/specimens/CoreSpecimens';
 import {
   RecipientAccess,
@@ -104,7 +104,17 @@ function InvitationFixture() {
       <main className="mudra-recipient-main">
         <section className="mudra-recipient-card mudra-recipient-invitation" aria-label="Invitation preview">
           <div className="mudra-recipient-stamp mudra-recipient-stamp--submitted" aria-hidden="true">
-            <Icon name="lock" size={24} />
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect x="5" y="10" width="14" height="11" rx="2" />
+              <path d="M8 10V7a4 4 0 0 1 8 0v3 M12 14v3" />
+            </svg>
           </div>
           <Typography as="p" role="eyebrow">
             DOCUMENT INVITATION
