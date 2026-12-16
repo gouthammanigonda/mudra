@@ -34,7 +34,9 @@ const inspected = {
   receipt: { byteLength: 32, sha256: 'a'.repeat(64) },
   filename: 'synthetic.pdf',
   allowDuplicate: false,
-  pages: [{ media: [0, 0, 200, 300] as const, crop: [0, 0, 200, 300] as const, rotation: 0, userUnit: 1 }],
+  pages: [
+    { media: [0, 0, 200, 300] as const, crop: [0, 0, 200, 300] as const, rotation: 0, userUnit: 1 },
+  ],
 };
 const input = {
   accountId: session.userId,
@@ -61,11 +63,12 @@ try {
       UTC_TIMESTAMP(3),${randomUUID()})`.execute(db);
 
   assert.deepEqual(await probeUploadRetry(pool, fingerprint, session, input), {
-    kind: 'authorized', value: { kind: 'absent' },
+    kind: 'authorized',
+    value: { kind: 'absent' },
   });
-  const [a,b] = await Promise.all([reserve(first), reserve(first)]);
+  const [a, b] = await Promise.all([reserve(first), reserve(first)]);
   const outcomes = await Promise.all(
-    [a,b].map((attempt) =>
+    [a, b].map((attempt) =>
       commitUploadCommand(pool, fingerprint, session, first, key, attempt, inspected, signal),
     ),
   );
@@ -73,44 +76,92 @@ try {
     if (result.kind !== 'authorized') throw new Error('Synthetic command denied');
     return result.value;
   });
-  assert.deepEqual(values.map((value) => value.kind).sort(), ['replay-reference','written']);
+  assert.deepEqual(values.map((value) => value.kind).sort(), ['replay-reference', 'written']);
   const written = values.find((value) => value.kind === 'written');
   if (!written || written.kind !== 'written') throw new Error('Missing committed upload');
   const documentId = written.documentId;
-  assert.equal((await sql`SELECT id FROM document WHERE owner_id = ${session.userId}`.execute(db)).rows.length,1);
-  assert.equal((await sql`SELECT id FROM idempotency_record WHERE document_id = ${documentId}`.execute(db)).rows.length,1);
+  assert.equal(
+    (await sql`SELECT id FROM document WHERE owner_id = ${session.userId}`.execute(db)).rows.length,
+    1,
+  );
+  assert.equal(
+    (await sql`SELECT id FROM idempotency_record WHERE document_id = ${documentId}`.execute(db))
+      .rows.length,
+    1,
+  );
 
-  const replay = await replayUploadCommand(pool, fingerprint, session, input, inspected.receipt, signal);
+  const replay = await replayUploadCommand(
+    pool,
+    fingerprint,
+    session,
+    input,
+    inspected.receipt,
+    signal,
+  );
   if (replay.kind !== 'authorized' || replay.value.kind !== 'replay-reference') {
     throw new Error('Lost-response replay unavailable');
   }
   assert.equal(replay.value.documentId, documentId);
   assert.deepEqual(replay.value.file, written.file);
   assert.deepEqual(
-    await replayUploadCommand(pool, fingerprint, session, input, { ...inspected.receipt, sha256: 'b'.repeat(64) }, signal),
+    await replayUploadCommand(
+      pool,
+      fingerprint,
+      session,
+      input,
+      { ...inspected.receipt, sha256: 'b'.repeat(64) },
+      signal,
+    ),
     { kind: 'authorized', value: { kind: 'idempotency-conflict' } },
   );
   const additional = { kind: 'additional' as const, documentId, expectedRevision: '1' };
   const additionalKey = randomUUID();
   const attempt = await reserve(additional);
-  const accepted = await commitUploadCommand(pool, fingerprint, session, additional, additionalKey, attempt, { ...inspected, allowDuplicate: true }, signal);
-  if (accepted.kind !== 'authorized' || accepted.value.kind !== 'written') throw new Error('Additional write unavailable');
+  const accepted = await commitUploadCommand(
+    pool,
+    fingerprint,
+    session,
+    additional,
+    additionalKey,
+    attempt,
+    { ...inspected, allowDuplicate: true },
+    signal,
+  );
+  if (accepted.kind !== 'authorized' || accepted.value.kind !== 'written')
+    throw new Error('Additional write unavailable');
   assert.equal(accepted.value.revision, '2');
-  const additionalReplay = await replayUploadCommand(pool, fingerprint, session, { ...input, target: additional, key: additionalKey, allowDuplicate: true }, inspected.receipt, signal);
-  if (additionalReplay.kind !== 'authorized' || additionalReplay.value.kind !== 'replay-reference') throw new Error('Stale-revision replay unavailable');
+  const additionalReplay = await replayUploadCommand(
+    pool,
+    fingerprint,
+    session,
+    { ...input, target: additional, key: additionalKey, allowDuplicate: true },
+    inspected.receipt,
+    signal,
+  );
+  if (additionalReplay.kind !== 'authorized' || additionalReplay.value.kind !== 'replay-reference')
+    throw new Error('Stale-revision replay unavailable');
   assert.equal(additionalReplay.value.currentRevision, '2');
   assert.equal(additionalReplay.value.file.id, accepted.value.file.id);
 
   // Expired records are never silently treated as a new operation.
   const digest = fingerprint(input, inspected.receipt);
   await sql`UPDATE idempotency_record SET expires_at = UTC_TIMESTAMP(3)
-    WHERE scope_digest = UNHEX(${digest.scopeDigest}) AND key_digest = UNHEX(${digest.keyDigest})`.execute(db);
-  assert.deepEqual(await replayUploadCommand(pool, fingerprint, session, input, inspected.receipt, signal), {
-    kind: 'authorized', value: { kind: 'expired-key' },
-  });
+    WHERE scope_digest = UNHEX(${digest.scopeDigest}) AND key_digest = UNHEX(${digest.keyDigest})`.execute(
+    db,
+  );
+  assert.deepEqual(
+    await replayUploadCommand(pool, fingerprint, session, input, inspected.receipt, signal),
+    {
+      kind: 'authorized',
+      value: { kind: 'expired-key' },
+    },
+  );
   const fenced = await prepareDeletionFence(pool, session, async () => true);
   assert.equal(fenced.kind, 'account-deletion');
-  assert.deepEqual(await replayUploadCommand(pool, fingerprint, session, input, inspected.receipt, signal), { kind: 'denied' });
+  assert.deepEqual(
+    await replayUploadCommand(pool, fingerprint, session, input, inspected.receipt, signal),
+    { kind: 'denied' },
+  );
   console.info('UPLOAD_DURABLE_IDEMPOTENCY_PASS');
 } finally {
   await pool.promise().end();
