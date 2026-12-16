@@ -1433,3 +1433,8 @@ Owner directed removal of unused mock tooling (09:41:41 UTC, conversation) again
 ### Engineering execution discipline and P0 correction — 2026-12-16 IST
 
 Owner approved ENG-01–10 at 10:40:19 UTC. [Rules](../../AGENTS.md#engineering-execution-discipline--eng-0110-owner-approved-2026-12-16-ist) and [P0 migration/authority coordination](API_EXECUTION_PLAN.md#p0-shared-backend-foundation--2026-12-16-ist). PR #109 passed candidate CI 49766990420 and merged at `48cf91bb9b67984df4f26493b0b1a9f530fbf974`; post-merge CI 49777567784 pending at review. PR #92 exact 7b24baaf has formatting failure, independent ledger/cleanup and guarded composition still pending. Track A isolated PDF work continues; theme #111 held. No new API/schema/phase/deployment change, no future migration allocation. Rules/coordination docs candidate pending integration.
+
+### WP-0403 BE-A — PDF-VAL-01 approved
+
+Owner explicitly approved PDF-VAL-01 v0.1 on 2026-12-16 IST (11:40:11 UTC), exactly at `9a4f58266fb488eedf70f24f5e9a2d9f2e1025b2`. QPDF 12.4.3 is the conditional independent structural validation candidate; retain separate encryption/content and geometry gates, immutable original bytes, pinned provenance, security review, isolated non-root/no-network execution, shared admission and measured resource acceptance. No production installation or exact operational budget approval. P0 authority/migration prerequisites unchanged.
+PR #110 merged develop `ef5e2ac5bd63284237245bae02f61edf3fd98a36`; verified ingress source, eight tests and three green candidate workflows. PR #113 synthetic parser and QPDF evidence verified; implementation and F-03 acceptance pending. [Evidence](WP_0403_PDF_PARSER_PROBE.md). PR #119 merged into deletion feature only, not develop.
