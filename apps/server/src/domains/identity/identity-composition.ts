@@ -70,7 +70,11 @@ export function createIdentityComposition(config: Config) {
     key: config.csrfKey,
     ...(config.deletionRecovery ? { authorityPool: config.locks } : {}),
   });
-  const gate = createIdentityTokenGate(config.database, config.gateKey);
+  const gate = createIdentityTokenGate(
+    config.database,
+    config.gateKey,
+    Boolean(config.deletionRecovery),
+  );
   const bridge = createRecoveryBridge({
     database: config.database,
     locks: config.locks,
