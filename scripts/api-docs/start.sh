@@ -12,6 +12,8 @@ fixture=$(mktemp -d)
 trap 'rm -rf "$fixture"' EXIT
 npm pack --ignore-scripts --registry=https://registry.npmjs.org --pack-destination "$fixture" "@scalar/api-reference@$version" >/dev/null
 archive="$fixture/scalar-api-reference-$version.tgz"
+# Pin the exact archive observed in successful CI #707, independent of registry metadata.
+node --input-type=module -e 'import {createHash} from "node:crypto"; import {readFileSync} from "node:fs"; const actual="sha512-"+createHash("sha512").update(readFileSync(process.argv[1])).digest("base64"); if(actual!=="sha512-YCsuG/t1H2oHbbngjCa+cv1bXCMc4EHewQOEhrTSLnu7G4bZ3ZCaSCwbbwh0leqK2aE6NbNyF1fU8H3vwouPCg==") throw Error("Scalar pinned archive integrity mismatch");' "$archive"
 # Independent advisory check on the published package and resolved dependency tree.
 # No install or lifecycle scripts; this is a registry snapshot, not an SBOM of the bundled bytes.
 if [[ "$mode" == --smoke ]]; then
