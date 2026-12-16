@@ -1,9 +1,9 @@
 import { getPresetEditableTheme, presetNames } from '@mudra/design-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Flex, Switch } from 'antd';
+import { Checkbox, Flex, Radio, Switch } from 'antd';
 import { useState } from 'react';
 import { ThemeScope } from '../../theme/ThemeScope';
-import { Checkbox, RadioGroup, Select, Typography } from '../index';
+import { Button, Select, Typography } from '../index';
 import type { CoreSpecimenProps } from './CoreSpecimens';
 import './specimens.scss';
 
@@ -58,34 +58,50 @@ export function ChoiceSpecimens({ preset, density }: CoreSpecimenProps) {
           <Typography as="h2" role="section-title">
             CMP-08 Checkbox
           </Typography>
-          <Checkbox label="Required field" checked={selected} onCheckedChange={setSelected} />
           <Checkbox
-            label="Select all recipients"
+            className="mudra-choice"
+            checked={selected}
+            onChange={(event) => setSelected(event.target.checked)}
+          >
+            Required field
+          </Checkbox>
+          <Checkbox
+            className="mudra-choice"
             checked={aggregate}
             indeterminate={mixed}
-            onCheckedChange={(checked) => {
-              setAggregate(checked);
+            aria-checked={mixed ? 'mixed' : aggregate}
+            onChange={(event) => {
+              setAggregate(event.target.checked);
               setMixed(false);
             }}
-          />
-          <Checkbox
-            label="Unavailable checkbox"
-            checked={false}
-            onCheckedChange={() => undefined}
-            disabled
-          />
+          >
+            Select all recipients
+          </Checkbox>
+          <Checkbox className="mudra-choice" checked={false} disabled>
+            Unavailable checkbox
+          </Checkbox>
         </section>
         <section className="mudra-specimen-panel">
           <Typography as="h2" role="section-title">
             CMP-09 Radio group
           </Typography>
-          <RadioGroup
-            label="Role preference"
-            options={options}
-            value={radio}
-            onValueChange={setRadio}
-            allowClear
-          />
+          <fieldset className="mudra-radio-group">
+            <legend className="mudra-field-label">Role preference</legend>
+            <Radio.Group
+              aria-label="Role preference"
+              name="role-preference"
+              orientation="vertical"
+              options={options}
+              value={radio}
+              onChange={(event) => setRadio(event.target.value as string)}
+            />
+            <Button
+              variant="tertiary"
+              label="Clear selection"
+              disabled={radio === ''}
+              onClick={() => setRadio('')}
+            />
+          </fieldset>
         </section>
         <section className="mudra-specimen-panel">
           <Typography as="h2" role="section-title">

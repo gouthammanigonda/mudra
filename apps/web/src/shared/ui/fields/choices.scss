@@ -1,32 +1,26 @@
-// Composition only. Checkbox, radio and switch visuals are supplied by AntD.
+// Shared geometry only; AntD owns choice-control styling.
 .mudra-scope {
-  .mudra-choice-field,
-  .mudra-radio-group,
-  .mudra-radio-options {
+  .mudra-radio-group {
     display: grid;
     gap: var(--space-4);
     min-width: 0;
-  }
-
-  .mudra-radio-group {
     margin: 0;
     padding: 0;
     border: 0;
   }
 
   .mudra-choice {
-    display: flex;
-    align-items: center;
-    gap: var(--space-8);
-    min-width: 0;
     min-height: var(--control);
+    min-width: 0;
+    align-items: center;
     overflow-wrap: anywhere;
-    margin-inline-end: 0;
   }
 }
 
 @media (max-width: 767px), (pointer: coarse) {
-  .mudra-scope .mudra-choice {
+  .mudra-scope .mudra-choice,
+  .mudra-scope .mudra-radio-group .ant-radio-wrapper {
     min-height: max(44px, var(--control));
+    align-items: center;
   }
 }

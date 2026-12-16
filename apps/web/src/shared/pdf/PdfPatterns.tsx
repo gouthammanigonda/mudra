@@ -1,5 +1,6 @@
+import { Checkbox } from 'antd';
 import { useId, type ReactNode } from 'react';
-import { Button, Checkbox, Icon, Notice, Select, TextInput, Typography } from '../ui';
+import { Button, Icon, Notice, Select, TextInput, Typography } from '../ui';
 import './pdf-patterns.scss';
 
 export const fieldTypes = [
@@ -256,11 +257,13 @@ export function FieldProperties({
         disabled={disabled}
       />
       <Checkbox
-        label="Required"
+        className="mudra-choice"
         checked={value.required}
-        onCheckedChange={(required) => onChange({ ...value, required })}
-        disabled={disabled}
-      />
+        onChange={(event) => onChange({ ...value, required: event.target.checked })}
+        disabled={Boolean(disabled)}
+      >
+        Required
+      </Checkbox>
       {value.type === 'Text' && (
         <TextInput
           label="Placeholder"

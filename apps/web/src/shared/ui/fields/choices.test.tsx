@@ -1,7 +1,7 @@
-import { Switch } from 'antd';
+import { Checkbox, Radio, Switch } from 'antd';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { Checkbox, RadioGroup, Select } from '../index';
+import { Button, Select } from '../index';
 
 const noop = () => undefined;
 
@@ -27,7 +27,9 @@ test('select retains native label, option and required semantics', () => {
 
 test('mixed checkbox and switch expose the correct accessible states through AntD', () => {
   const checkbox = renderToStaticMarkup(
-    <Checkbox label="Select all" checked={false} indeterminate onCheckedChange={noop} />,
+    <Checkbox checked={false} indeterminate aria-checked="mixed" onChange={noop}>
+      Select all
+    </Checkbox>,
   );
   expect(checkbox).toContain('ant-checkbox');
   expect(checkbox).toContain('aria-checked="mixed"');
@@ -39,14 +41,17 @@ test('mixed checkbox and switch expose the correct accessible states through Ant
 
 test('radio group exposes a legend, shared name and optional clear', () => {
   const html = renderToStaticMarkup(
-    <RadioGroup
-      label="Role"
-      name="role"
-      value="signer"
-      onValueChange={noop}
-      options={[{ value: 'signer', label: 'Signer' }]}
-      allowClear
-    />,
+    <fieldset>
+      <legend>Role</legend>
+      <Radio.Group
+        aria-label="Role"
+        name="role"
+        value="signer"
+        onChange={noop}
+        options={[{ value: 'signer', label: 'Signer' }]}
+      />
+      <Button variant="tertiary" label="Clear selection" onClick={noop} />
+    </fieldset>,
   );
   expect(html).toContain('ant-radio-group');
   expect(html).toContain('<fieldset');

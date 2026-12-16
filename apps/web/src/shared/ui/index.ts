@@ -6,7 +6,6 @@ export { TextInput, type InputKind } from './fields/TextInput';
 export { Textarea } from './fields/Textarea';
 export { type FieldSize } from './fields/Field';
 export { Select, type SelectOption } from './fields/Select';
-export { Checkbox, RadioGroup } from './fields/Choice';
 export { DateControl } from './fields/DateControl';
 export { Slider, ColorPicker } from './fields/ThemeControls';
 export { Tabs, SegmentedControl, type TabItem } from './navigation/Tabs';

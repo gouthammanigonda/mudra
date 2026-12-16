@@ -1,5 +1,6 @@
+import { Radio } from 'antd';
 import type { ReactNode } from 'react';
-import { Button, Dropzone, RadioGroup, Tabs, TextInput, Typography } from '../ui';
+import { Button, Dropzone, Tabs, TextInput, Typography } from '../ui';
 import './signing-patterns.scss';
 
 export type MarkMode = 'type' | 'draw' | 'upload';
@@ -78,12 +79,16 @@ export function MarkCreation({
             panel: (
               <div className="mudra-signing-panel">
                 <TextInput label="Mark text" value={text} onValueChange={onTextChange} />
-                <RadioGroup
-                  label="Signature style"
-                  value={style}
-                  options={markStyles.map((name) => ({ label: name, value: name }))}
-                  onValueChange={(value) => onStyleChange(value as MarkStyle)}
-                />
+                <fieldset className="mudra-radio-group">
+                  <legend className="mudra-field-label">Signature style</legend>
+                  <Radio.Group
+                    aria-label="Signature style"
+                    orientation="vertical"
+                    value={style}
+                    options={markStyles.map((name) => ({ label: name, value: name }))}
+                    onChange={(event) => onStyleChange(event.target.value as MarkStyle)}
+                  />
+                </fieldset>
               </div>
             ),
           },
@@ -109,15 +114,19 @@ export function MarkCreation({
       />
       {/* Uploaded marks keep their original colors. */}
       {mode !== 'upload' && (
-        <RadioGroup
-          label="Ink"
-          value={ink}
-          options={[
-            { label: 'Black', value: 'black' },
-            { label: 'Blue', value: 'blue' },
-          ]}
-          onValueChange={(value) => onInkChange(value as MarkInk)}
-        />
+        <fieldset className="mudra-radio-group">
+          <legend className="mudra-field-label">Ink</legend>
+          <Radio.Group
+            aria-label="Ink"
+            orientation="vertical"
+            value={ink}
+            options={[
+              { label: 'Black', value: 'black' },
+              { label: 'Blue', value: 'blue' },
+            ]}
+            onChange={(event) => onInkChange(event.target.value as MarkInk)}
+          />
+        </fieldset>
       )}
       <div className="mudra-mark-preview" aria-label="Mark preview" role="group">
         {preview}

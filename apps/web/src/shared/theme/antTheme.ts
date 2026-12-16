@@ -42,6 +42,8 @@ export function createAntTheme(resolved: ResolvedTheme, scopeKey: string): Theme
       boxShadow: shadow,
     },
     components: {
+      // Enabled password-reveal text must meet the approved contrast threshold.
+      Input: { colorIcon: colors.muted },
       Tag: {
         defaultBg: colors.accentSoft,
         defaultColor: colors.text,
