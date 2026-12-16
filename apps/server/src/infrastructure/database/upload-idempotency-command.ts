@@ -8,7 +8,8 @@ import {
   type UploadOperationTarget,
   type createUploadFingerprinter,
 } from '../../domains/documents/upload-idempotency.js';
-import { withAccountAuthority } from '../../domains/identity/account-authority.js';
+import { withAccountAuthority, type AccountAuthorityScope } from '../../domains/identity/account-authority.js';
+import type { PrivateObjectReceipt } from '../../domains/documents/private-object.js';
 import {
   readLockedSessionClock,
   type SessionIdentity,
@@ -26,7 +27,7 @@ type RecordRow = {
   live: number;
 };
 
-async function lookup(db: RuntimeConfigDb, digests: UploadDigests, lock: boolean) {
+async function lookup(db: RuntimeConfigDb, digests: Pick<UploadDigests, 'scopeDigest' | 'operation' | 'keyDigest'>, lock: boolean) {
   const suffix = lock ? sql`FOR UPDATE` : sql``;
   const result = await sql<RecordRow>`SELECT id, document_id,
     LOWER(HEX(request_fingerprint)) AS fingerprint,
@@ -38,6 +39,108 @@ async function lookup(db: RuntimeConfigDb, digests: UploadDigests, lock: boolean
   );
   if (result.rows.length > 1) throw new Error('Invalid upload result state');
   return result.rows[0];
+}
+
+type UploadRequestIdentity = Parameters<ReturnType<typeof createUploadFingerprinter>>[0];
+
+async function replayWithinAuthority(
+  scope: AccountAuthorityScope,
+  session: SessionIdentity,
+  target: UploadOperationTarget,
+  digests: UploadDigests,
+  signal: AbortSignal,
+) {
+  const { db, connection } = scope;
+  // The shared account lock serializes same-actor writers. A replay first
+  // resolves the document then takes its lock before locking the result row.
+  const observed = await lookup(db, digests, false);
+  if (observed) {
+    if (
+      !observed.document_id ||
+      (target.kind === 'additional' && target.documentId !== observed.document_id)
+    ) {
+      throw new Error('Invalid upload result scope');
+    }
+    const documentId = observed.document_id;
+    const doc = await sql<{ revision: string }>`SELECT CAST(revision AS CHAR) AS revision
+      FROM document WHERE id = ${documentId} AND BINARY owner_id = BINARY ${session.userId}
+        AND purge_started_at IS NULL
+        AND (purge_at IS NULL OR purge_at > UTC_TIMESTAMP(3)) FOR UPDATE`.execute(db);
+    if (doc.rows.length !== 1) return { kind: 'denied' as const };
+    const record = await lookup(db, digests, true);
+    if (!record || record.id !== observed.id || record.document_id !== documentId) {
+      throw new Error('Upload result requires reconciliation');
+    }
+    // Never treat a still-present expired record as a new command.
+    if (record.live !== 1) return { kind: 'expired-key' as const };
+    if (!sameUploadFingerprint(record.fingerprint, digests.requestFingerprint)) {
+      return { kind: 'idempotency-conflict' as const };
+    }
+    const ref = uploadResultRefSchema.parse(
+      typeof record.result_ref === 'string' ? JSON.parse(record.result_ref) : record.result_ref,
+    );
+    const file = await sql`SELECT f.id FROM document_file f JOIN storage_object o
+      ON o.id = f.object_id WHERE f.id = ${ref.fileId} AND f.document_id = ${documentId}
+        AND o.kind = 'ORIGINAL' AND o.state = 'VERIFIED' FOR UPDATE`.execute(db);
+    if (file.rows.length !== 1 || !(await readLockedSessionClock(connection, session))) {
+      return { kind: 'denied' as const };
+    }
+    const current = await sql<{ revision: string }>`SELECT CAST(revision AS CHAR) AS revision
+      FROM document WHERE id = ${documentId} AND purge_started_at IS NULL
+        AND (purge_at IS NULL OR purge_at > UTC_TIMESTAMP(3)) FOR UPDATE`.execute(db);
+    const liveRecord = await lookup(db, digests, true);
+    if (current.rows.length !== 1 || liveRecord?.live !== 1 || signal.aborted) {
+      return { kind: 'denied' as const };
+    }
+    // A safe reference, not a cached HTTP response. Current authorized DTO
+    // projection and staged retry cleanup belong to the endpoint composition.
+    return {
+      kind: 'replay-reference' as const,
+      documentId,
+      currentRevision: current.rows[0]!.revision,
+      result: ref,
+    };
+  }
+
+  return { kind: 'absent' as const };
+}
+
+// Probe only selects the existing retry path; it never establishes replay
+// permission or fingerprint equality. Actual bounded byte ingress is required.
+export async function probeUploadRetry(
+  pool: Pool,
+  fingerprinter: ReturnType<typeof createUploadFingerprinter>,
+  session: SessionIdentity,
+  input: UploadRequestIdentity,
+) {
+  if (input.accountId !== session.userId) return { kind: 'denied' as const };
+  const identity = fingerprinter.identify(input);
+  return withAccountAuthority(pool, { userId: session.userId, session }, async ({ db }) => {
+    const verified = await sql`SELECT id FROM \`user\` WHERE id = ${session.userId}
+      AND BINARY id = BINARY ${session.userId} AND emailVerified = 1 FOR UPDATE`.execute(db);
+    if (verified.rows.length !== 1) return { kind: 'denied' as const };
+    const found = await lookup(db, identity, false);
+    return { kind: found ? ('present' as const) : ('absent' as const) };
+  });
+}
+
+// A replay does not need a new reservation or a second private object.
+export async function replayUploadCommand(
+  pool: Pool,
+  fingerprinter: ReturnType<typeof createUploadFingerprinter>,
+  session: SessionIdentity,
+  input: UploadRequestIdentity,
+  receipt: PrivateObjectReceipt,
+  signal: AbortSignal,
+) {
+  if (input.accountId !== session.userId || signal.aborted) return { kind: 'denied' as const };
+  const digests = fingerprinter(input, receipt);
+  return withAccountAuthority(pool, { userId: session.userId, session }, async (scope) => {
+    const verified = await sql`SELECT id FROM \`user\` WHERE id = ${session.userId}
+      AND BINARY id = BINARY ${session.userId} AND emailVerified = 1 FOR UPDATE`.execute(scope.db);
+    if (verified.rows.length !== 1) return { kind: 'denied' as const };
+    return replayWithinAuthority(scope, session, input.target, digests, signal);
+  });
 }
 
 // This internal command is not mounted. The schema is provided by the shared
@@ -65,62 +168,14 @@ export async function commitUploadCommand(
     inspected.receipt,
   );
   return withAccountAuthority(pool, { userId: session.userId, session }, async (scope) => {
-    const { db, connection } = scope;
+    const { db } = scope;
     if (signal.aborted) throw new Error('Upload command unavailable');
     const verified = await sql`SELECT id FROM \`user\` WHERE id = ${session.userId}
       AND BINARY id = BINARY ${session.userId} AND emailVerified = 1 FOR UPDATE`.execute(db);
     if (verified.rows.length !== 1) return { kind: 'denied' as const };
 
-    // The shared account lock serializes same-actor writers. A replay first
-    // resolves the document then takes its lock before locking the result row.
-    const observed = await lookup(db, digests, false);
-    if (observed) {
-      if (
-        !observed.document_id ||
-        (target.kind === 'additional' && target.documentId !== observed.document_id)
-      ) {
-        throw new Error('Invalid upload result scope');
-      }
-      const documentId = observed.document_id;
-      const doc = await sql<{ revision: string }>`SELECT CAST(revision AS CHAR) AS revision
-        FROM document WHERE id = ${documentId} AND BINARY owner_id = BINARY ${session.userId}
-          AND purge_started_at IS NULL
-          AND (purge_at IS NULL OR purge_at > UTC_TIMESTAMP(3)) FOR UPDATE`.execute(db);
-      if (doc.rows.length !== 1) return { kind: 'denied' as const };
-      const record = await lookup(db, digests, true);
-      if (!record || record.id !== observed.id || record.document_id !== documentId) {
-        throw new Error('Upload result requires reconciliation');
-      }
-      // Never treat a still-present expired record as a new command.
-      if (record.live !== 1) return { kind: 'expired-key' as const };
-      if (!sameUploadFingerprint(record.fingerprint, digests.requestFingerprint)) {
-        return { kind: 'idempotency-conflict' as const };
-      }
-      const ref = uploadResultRefSchema.parse(
-        typeof record.result_ref === 'string' ? JSON.parse(record.result_ref) : record.result_ref,
-      );
-      const file = await sql`SELECT f.id FROM document_file f JOIN storage_object o
-        ON o.id = f.object_id WHERE f.id = ${ref.fileId} AND f.document_id = ${documentId}
-          AND o.kind = 'ORIGINAL' AND o.state = 'VERIFIED' FOR UPDATE`.execute(db);
-      if (file.rows.length !== 1 || !(await readLockedSessionClock(connection, session))) {
-        return { kind: 'denied' as const };
-      }
-      const current = await sql<{ revision: string }>`SELECT CAST(revision AS CHAR) AS revision
-        FROM document WHERE id = ${documentId} AND purge_started_at IS NULL
-          AND (purge_at IS NULL OR purge_at > UTC_TIMESTAMP(3)) FOR UPDATE`.execute(db);
-      const liveRecord = await lookup(db, digests, true);
-      if (current.rows.length !== 1 || liveRecord?.live !== 1 || signal.aborted) {
-        return { kind: 'denied' as const };
-      }
-      // A safe reference, not a cached HTTP response. Current authorized DTO
-      // projection and staged retry cleanup belong to the endpoint composition.
-      return {
-        kind: 'replay-reference' as const,
-        documentId,
-        currentRevision: current.rows[0]!.revision,
-        result: ref,
-      };
-    }
+    const replay = await replayWithinAuthority(scope, session, target, digests, signal);
+    if (replay.kind !== 'absent') return replay;
 
     const write = await writeAcceptedUpload(scope, session, target, attempt, inspected, signal);
     if (write.kind !== 'written') return write;

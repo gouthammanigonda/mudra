@@ -28,6 +28,11 @@ describe('UP-IDEM v0.1 upload fingerprint', () => {
     const result = fingerprint(first, receipt);
     expect(result).toEqual(fingerprint({ ...first }, { ...receipt }));
     expect(result.operation).toBe('upload-first');
+    expect(fingerprint.identify(first)).toEqual({
+      operation: result.operation,
+      scopeDigest: result.scopeDigest,
+      keyDigest: result.keyDigest,
+    });
     expect(new Set([result.scopeDigest, result.keyDigest, result.requestFingerprint]).size).toBe(3);
     expect(JSON.stringify(result)).not.toContain(first.filename);
     expect(JSON.stringify(result)).not.toContain(key);
@@ -58,7 +63,9 @@ describe('UP-IDEM v0.1 upload fingerprint', () => {
       fingerprint(first, { ...receipt, sha256: 'b'.repeat(64) }),
       fingerprint(additional, receipt),
     ]) {
-      expect(sameUploadFingerprint(result.requestFingerprint, changed.requestFingerprint)).toBe(false);
+      expect(sameUploadFingerprint(result.requestFingerprint, changed.requestFingerprint)).toBe(
+        false,
+      );
     }
     expect(fingerprint({ ...first, key: 'different-operation-key' }, receipt).keyDigest).not.toBe(
       result.keyDigest,

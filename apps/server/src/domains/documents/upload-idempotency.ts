@@ -4,9 +4,12 @@ import { maximumRevision, seedLimits } from '../runtime-config/limits.js';
 import { verifyObjectReceipt, type PrivateObjectReceipt } from './private-object.js';
 
 const uuid = z.uuidv4();
-const revision = z.string().regex(/^(0|[1-9][0-9]{0,19})$/).refine((value) => {
-  return /^(0|[1-9][0-9]{0,19})$/.test(value) && BigInt(value) <= BigInt(maximumRevision);
-});
+const revision = z
+  .string()
+  .regex(/^(0|[1-9][0-9]{0,19})$/)
+  .refine((value) => {
+    return /^(0|[1-9][0-9]{0,19})$/.test(value) && BigInt(value) <= BigInt(maximumRevision);
+  });
 const targetSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('first') }),
   z.strictObject({
@@ -47,11 +50,8 @@ export function createUploadFingerprinter(secret: Uint8Array) {
   const digest = (domain: string, fields: readonly unknown[]) =>
     createHmac('sha256', key).update(domain + '\0').update(JSON.stringify(fields)).digest('hex');
 
-  return (
-    input: z.input<typeof inputSchema>,
-    actualReceipt: PrivateObjectReceipt,
-  ): UploadDigests => {
-    const { accountId, target, key, filename, allowDuplicate } = inputSchema.parse(input);
+  function identify(input: z.input<typeof inputSchema>) {
+    const { accountId, target, key, filename } = inputSchema.parse(input);
     // Reject controls and ill-formed Unicode without normalization or lossy replacement.
     for (const value of [accountId, key, filename]) {
       if (
@@ -63,18 +63,30 @@ export function createUploadFingerprinter(secret: Uint8Array) {
         throw new Error('Invalid upload fingerprint input');
       }
     }
-    const receipt = verifyObjectReceipt(actualReceipt, seedLimits.maxPdfBytesPerRequest);
-    if (receipt.byteLength < 5) throw new Error('Invalid upload receipt');
     const documentId = target.kind === 'additional' ? target.documentId : null;
-    const expectedRevision = target.kind === 'additional' ? target.expectedRevision : null;
-    const operation = target.kind === 'first' ? 'upload-first' : 'upload-additional';
+    const operation = target.kind === 'first' ? ('upload-first' as const) : ('upload-additional' as const);
     return Object.freeze({
       operation,
       scopeDigest: digest('mudra:upload:scope', ['v1', accountId, documentId]),
       keyDigest: digest('mudra:upload:key', ['v1', key]),
+    });
+  }
+
+  function fingerprint(
+    input: z.input<typeof inputSchema>,
+    actualReceipt: PrivateObjectReceipt,
+  ): UploadDigests {
+    const identity = identify(input);
+    const { target, filename, allowDuplicate } = inputSchema.parse(input);
+    const receipt = verifyObjectReceipt(actualReceipt, seedLimits.maxPdfBytesPerRequest);
+    if (receipt.byteLength < 5) throw new Error('Invalid upload receipt');
+    const documentId = target.kind === 'additional' ? target.documentId : null;
+    const expectedRevision = target.kind === 'additional' ? target.expectedRevision : null;
+    return Object.freeze({
+      ...identity,
       requestFingerprint: digest('mudra:upload:fingerprint', [
         'v1',
-        operation,
+        identity.operation,
         documentId,
         expectedRevision,
         filename,
@@ -83,7 +95,8 @@ export function createUploadFingerprinter(secret: Uint8Array) {
         allowDuplicate,
       ]),
     });
-  };
+  }
+  return Object.assign(fingerprint, { identify });
 }
 
 export function sameUploadFingerprint(left: string, right: string): boolean {
