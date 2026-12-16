@@ -47,8 +47,10 @@ function ambiguousTransport(headers: Headers): boolean {
   return (
     singletonHeaders.some((name) => headers.get(name)?.includes(',')) ||
     cookie.includes(',') ||
-    cookie.split(';').filter((part) => part.trimStart().startsWith('__Secure-better-auth.session_token='))
-      .length > 1 ||
+    cookie
+      .split(';')
+      .filter((part) => part.trimStart().startsWith('__Secure-better-auth.session_token=')).length >
+      1 ||
     (length !== null && (!/^\d+$/.test(length) || transfer !== null)) ||
     (transfer !== null && transfer.toLowerCase() !== 'chunked')
   );
@@ -150,9 +152,7 @@ export function createThemeHttpBoundary(config: Config) {
       ) {
         return fail(403, 'INVALID_ORIGIN');
       }
-      const auth = read
-        ? await config.csrf.resolve(request)
-        : await config.csrf.authorize(request);
+      const auth = read ? await config.csrf.resolve(request) : await config.csrf.authorize(request);
       let account: { userId: string; sessionId: string };
       if (!auth) return fail(401, 'AUTHENTICATION_REQUIRED');
       if ('kind' in auth) {
