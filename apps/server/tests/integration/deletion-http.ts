@@ -13,7 +13,11 @@ import { createIdentityCleanup } from '../../src/domains/identity/deletion-clean
 import { reapplyConfirmedDeletionFence } from '../../src/domains/identity/deletion-fence.js';
 import { createDeletionReconciler } from '../../src/domains/identity/deletion-reconciler.js';
 import { createRecoveryBridge } from '../../src/domains/identity/recovery-bridge.js';
-import type { RecoveryMail } from '../../src/domains/identity/recovery-delivery.js';
+import {
+  createRecoveryDelivery,
+  type RecoveryMail,
+} from '../../src/domains/identity/recovery-delivery.js';
+import { createIdentityTokenGate } from '../../src/domains/identity/token-gate.js';
 import {
   databasePoolOptions,
   type createDatabase,
@@ -147,6 +151,15 @@ export async function verifyDeletionHttp(db: Db, config: Config) {
     const verificationToken = await bridge.issue(credential.id, 'VERIFY_EMAIL', credential.cookie);
     assert.ok(resetToken);
     assert.ok(verificationToken);
+    const deliveryGate = createIdentityTokenGate(pool.promise(), gateKey, true);
+    assert.equal(
+      await deliveryGate.deliveryTarget(credential.id, 'RESET_PASSWORD', resetToken),
+      credential.email,
+    );
+    assert.equal(
+      await deliveryGate.deliveryTarget(credential.id, 'VERIFY_EMAIL', verificationToken),
+      credential.email,
+    );
     const signedIn = await login(credential.email);
     assert.equal(signedIn.status, 200);
     assert.ok(signedIn.headers.getSetCookie().some((cookie) => cookie.includes('session_token=')));
@@ -264,6 +277,22 @@ export async function verifyDeletionHttp(db: Db, config: Config) {
     assert.equal(await bridge.reset(credential.id, resetToken, password + '-new'), false);
     assert.equal(await bridge.verify(credential.id, verificationToken), false);
     console.info('DELETION_GUARDED_RECOVERY_PASS');
+
+    // A deferred dispatch holding a real pre-fence token cannot start mail
+    // delivery after the deletion fence has committed.
+    let deliveries = 0;
+    const deliver = createRecoveryDelivery({
+      origin,
+      gate: deliveryGate,
+      transport: async () => {
+        deliveries++;
+        return 'accepted';
+      },
+    });
+    assert.equal(await deliver(credential.id, 'RESET_PASSWORD', resetToken), 'stale');
+    assert.equal(await deliver(credential.id, 'VERIFY_EMAIL', verificationToken), 'stale');
+    assert.equal(deliveries, 0);
+    console.info('DELETION_DEFERRED_RECOVERY_DELIVERY_PASS');
 
     const google = await signup(true);
     const issued = await action(google, 'POST', {});
