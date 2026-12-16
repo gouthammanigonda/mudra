@@ -35,12 +35,16 @@ export function createQpdfExecutor(options: ExecutorOptions): QpdfExecutor {
     if (signal.aborted) return Promise.resolve(unavailable());
 
     return new Promise<QpdfProcessResult>((resolve) => {
-      const child = spawn(binary, [...qpdfInspectionArgs(operation), join(privateDirectory, 'input.pdf')], {
-        cwd: privateDirectory,
-        env: { LANG: 'C', LC_ALL: 'C', HOME: privateDirectory },
-        shell: false,
-        stdio: ['ignore', 'pipe', 'pipe'],
-      });
+      const child = spawn(
+        binary,
+        [...qpdfInspectionArgs(operation), join(privateDirectory, 'input.pdf')],
+        {
+          cwd: privateDirectory,
+          env: { LANG: 'C', LC_ALL: 'C', HOME: privateDirectory },
+          shell: false,
+          stdio: ['ignore', 'pipe', 'pipe'],
+        },
+      );
 
       let failed = false;
       let diagnostic = false;
