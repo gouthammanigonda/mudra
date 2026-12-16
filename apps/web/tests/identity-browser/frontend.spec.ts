@@ -154,7 +154,8 @@ test('React identity routes verify email, edit profile, rotate credentials, sign
   await page.getByRole('button', { name: 'Send reset link' }).click();
   await expect(page.getByRole('status')).toHaveText(acknowledgement);
   await page.getByLabel('Email address').fill(email);
-  await page.getByRole('button', { name: 'Request another reset link' }).click();
+  await expect(page.getByRole('status')).toHaveText('');
+  await page.getByRole('button', { name: 'Send reset link' }).click();
   await expect(page.getByRole('status')).toHaveText(acknowledgement);
   const resetLink = await readInbox(request, 'reset');
 

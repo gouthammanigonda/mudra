@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '../Button';
 import { OverflowMenu, type OverflowAction } from '../overlays/Disclosure';
 import { Sheet } from '../overlays/ScopedOverlay';
@@ -59,9 +59,24 @@ export function WorkspaceShell({
   const viewport = useWorkspaceViewport();
   const [override, setOverride] = useState<boolean | null>(null);
   const collapsed = override ?? viewport === 'tablet';
+  const workspace = useRef<HTMLDivElement>(null);
+  const header = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const root = workspace.current;
+    const element = header.current;
+    if (!root || !element) return;
+    const measure = () => {
+      root.style.setProperty('--workspace-header-height', element.getBoundingClientRect().height + 'px');
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   return (
-    <div className="mudra-workspace">
-      <header className="mudra-workspace-header">
+    <div className="mudra-workspace" ref={workspace}>
+      <header className="mudra-workspace-header" ref={header}>
         <div className="mudra-workspace-cluster">
           {viewport === 'mobile' && <MobileNavigation items={items} activeId={activeId} />}
           <a className="mudra-wordmark" href={homeHref} aria-label="Mudra">

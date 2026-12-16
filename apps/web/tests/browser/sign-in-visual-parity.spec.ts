@@ -342,6 +342,7 @@ for (const item of [
           animations: 'disabled',
           path: testInfo.outputPath('implementation.png'),
         });
+        const positions = await placement(reference, page);
         const measurements = await Promise.all(
           comparisons.slice(0, 7).map(async ([label, refSelector, implSelector, property]) => ({
             label,
@@ -357,6 +358,7 @@ for (const item of [
               viewport,
               screen: item.id,
               measurements,
+              positions,
               limitations:
                 'Full unmasked screenshot pair; security states and required password guidance retained; no visual acceptance inferred.',
             },
@@ -366,6 +368,15 @@ for (const item of [
         );
         for (const measurement of measurements)
           expect.soft(measurement.implementation, measurement.label).toBe(measurement.reference);
+        // Different approved recovery states can change vertical form height. Report all
+        // absolute rectangles; assert shared horizontal structure and panel visibility.
+        for (const position of positions) {
+          if (!['brand panel', 'main', 'form', 'heading', 'description'].includes(position.label)) continue;
+          expect.soft(Boolean(position.implementation), position.label + ' visibility').toBe(Boolean(position.reference));
+          if (!position.reference || !position.implementation) continue;
+          for (const axis of ['x', 'width'] as const)
+            expect.soft(Math.abs(position.implementation[axis] - position.reference[axis]), position.label + ' ' + axis).toBeLessThanOrEqual(2);
+        }
       } finally {
         await reference.close();
       }
