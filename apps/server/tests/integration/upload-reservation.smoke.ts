@@ -10,6 +10,7 @@ import { createDatabase, databasePoolOptions } from '../../src/infrastructure/da
 import { readReservationSnapshot } from '../../src/infrastructure/database/document-reservation-snapshot.js';
 import { writeAcceptedUpload } from '../../src/infrastructure/database/upload-acceptance-write.js';
 import {
+  expireRejectedUpload,
   recordUploadReceipt,
   reserveUpload,
 } from '../../src/infrastructure/database/upload-reservation-service.js';
@@ -244,8 +245,16 @@ try {
     FROM document WHERE id = ${draft}`.execute(db);
   assert.deepEqual(after.rows, before.rows);
 
-  await sql`UPDATE upload_reservation SET expires_at = UTC_TIMESTAMP(3)
-    WHERE id = ${admitted.reservationId}`.execute(db);
+  assert.equal(await expireRejectedUpload(pool, other, target, admitted), false);
+  assert.equal(await expireRejectedUpload(pool, session, target, admitted), true);
+  assert.equal(await expireRejectedUpload(pool, session, target, admitted), true);
+  const retained = await sql`SELECT r.id FROM upload_reservation r
+    JOIN storage_object o ON o.id = r.object_id
+    WHERE r.id = ${admitted.reservationId} AND r.expires_at <= UTC_TIMESTAMP(3)
+      AND o.state = 'STAGED' AND o.object_key = ${admitted.identity.key}`.execute(db);
+  assert.equal(retained.rows.length, 1);
+  assert.equal(await expireRejectedUpload(pool, session, firstTarget, first), false);
+  console.info('UPLOAD_REJECTED_QUOTA_RELEASE_PASS');
   await assert.rejects(recordUploadReceipt(pool, session, target, admitted, receipt, signal));
   const replacement = await reserveUpload(pool, session, target, bytes, lease);
   assert.equal(replacement.kind, 'reserved');
