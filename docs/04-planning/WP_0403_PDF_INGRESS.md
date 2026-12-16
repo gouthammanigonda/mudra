@@ -1,0 +1,39 @@
+# WP-0403 — PDF byte ingress candidate
+
+2026-12-16 IST · BE-A · STOR-03, STOR-07, CON-07, MICRO-02/03/07 and F-03.
+
+Owner authorized the independent PDF validation batch in conversation (09:57:47 UTC).
+Base develop `3c6fdffdcceceed3712ae3b1caf8801fc9c92e99` includes API execution plan v0.3. The independent
+mock cleanup PR #109 and account-deletion PR #92 remain separate.
+
+## Scope of this first increment
+
+- Stream bytes to a caller-supplied private staging sink through Node pipeline.
+- Screen the leading PDF signature even across chunk boundaries, enforce the
+  caller-provided byte ceiling, count actual bytes, and compute SHA-256.
+- Preserve backpressure; reject text-decoded inputs, incomplete signature,
+  excess bytes, transport failure, cancellation and expired stream deadline.
+- Return metadata only after the pipeline finishes. This is not a parser,
+  storage durability acknowledgement, reservation, document acceptance,
+  sanitization, API operation or authorization decision.
+- A future authorized caller must derive the cap from the live reservation
+  and pinned snapshot, apply approved operational deadlines and concurrency,
+  close admission on deletion, use immutable private attempt keys and clean
+  up partial staging objects with the approved reference-safe protocol.
+  Never treat a valid prefix or checksum as proof that the PDF is safe.
+
+The synthetic tests deliberately use a PDF-like byte sequence, not a
+structurally valid PDF. A pinned independent parser and isolated hostile-input
+and geometry fixtures remain required before document acceptance. The
+historical feasibility pins are not production dependencies. No new dependency,
+product limit, migration, API route, Scalar contract, production deployment,
+or gate change in this increment.
+
+Verification: eight Vitest cases authored; exact pinned Node 24/pnpm 10.11.0
+environment unavailable in this session (direct Git DNS failed, Node 22 only).
+Draft candidate requires pinned formatter/full preflight and normal CI.
+No new test results claimed. See DOC-023 STOR-03/07, DOC-028 F-03 and DOC-027
+MICRO-02/03/07. Next: select/review parser compatibility and resource
+isolation, validate representative and hostile synthetic PDFs, then connect
+the private storage/staging adapter. DEL-P03/UP-S05/RET-02 remain binding
+before conflicting writes.
