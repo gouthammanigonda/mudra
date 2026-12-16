@@ -145,23 +145,34 @@ export async function reserveUpload(
       if (!(await readLockedSessionClock(connection, session))) return { kind: 'denied' };
       const clock = await sql<{ now: string }>`SELECT
         LEFT(DATE_FORMAT(UTC_TIMESTAMP(3), '%Y-%m-%d %H:%i:%s.%f'),23) AS now`.execute(db);
-      const now = clock.rows[0]?.now;
-      if (!now) throw new Error('Database clock unavailable');
+      const observedAt = clock.rows[0]?.now;
+      if (!observedAt) throw new Error('Database clock unavailable');
 
       let usage = emptyUsage;
       if (target.kind === 'additional') {
         const eligible = await sql`SELECT id FROM document WHERE id = ${target.documentId}
           AND status = 'DRAFT' AND activated_at IS NULL AND purge_started_at IS NULL
           AND retention_config_revision IS NOT NULL AND retention_days IS NOT NULL
-          AND purge_at > CAST(${now} AS DATETIME(3)) FOR UPDATE`.execute(db);
+          AND purge_at > CAST(${observedAt} AS DATETIME(3)) FOR UPDATE`.execute(db);
         if (eligible.rows.length !== 1) return { kind: 'invalid-state' };
-        usage = await readUsage(db, target.documentId, session.userId, now);
+        usage = await readUsage(db, target.documentId, session.userId, observedAt);
       }
       const quota = checkUploadReservation(snapshot, usage, requestedBytes);
       if (!quota.allowed) return { kind: 'quota-exceeded', violations: quota.violations };
 
       // Recheck the locked session after quota reads, before any write.
       if (!(await readLockedSessionClock(connection, session))) return { kind: 'denied' };
+      // A draft may become due during aggregate reads. Use a fresh database instant
+      // for the reservation and reject a due draft before any write.
+      const finalClock = await sql<{ now: string }>`SELECT
+        LEFT(DATE_FORMAT(UTC_TIMESTAMP(3), '%Y-%m-%d %H:%i:%s.%f'),23) AS now`.execute(db);
+      const now = finalClock.rows[0]?.now;
+      if (!now) throw new Error('Database clock unavailable');
+      if (target.kind === 'additional') {
+        const current = await sql`SELECT id FROM document WHERE id = ${target.documentId}
+          AND purge_at > CAST(${now} AS DATETIME(3)) FOR UPDATE`.execute(db);
+        if (current.rows.length !== 1) return { kind: 'invalid-state' };
+      }
       const identity = newObjectIdentity('ORIGINAL');
       const reservationId = randomUUID();
       const documentId = target.kind === 'additional' ? target.documentId : null;
