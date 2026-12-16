@@ -95,10 +95,12 @@ export function ProfilePage({
       activeId="settings"
       accountActions={[{ id: 'logout', label: 'Sign out', onSelect: logout }]}
     >
-      <Typography as="h1" role="page-title">
-        Settings
-      </Typography>
-      <p>Manage your account and personal preferences.</p>
+      <header className="mudra-profile-heading">
+        <Typography as="h1" role="page-title">
+          Settings
+        </Typography>
+        <p>Manage your account and personal preferences.</p>
+      </header>
       <nav className="mudra-profile-tabs" aria-label="Settings">
         <Link href="/settings/profile" label="Profile" aria-current="page" background="canvas" />
         <Link disabled href="/settings/appearance" label="Appearance" background="canvas" />
@@ -207,6 +209,7 @@ export function ProfilePage({
           </section>
           <section className="mudra-profile-panel" aria-labelledby="security-heading">
             <h2 id="security-heading">Password</h2>
+            {profile.canChangePassword && <p>Update your password to keep your account secure.</p>}
             <p>
               Sign-in methods:{' '}
               {profile.signInMethods

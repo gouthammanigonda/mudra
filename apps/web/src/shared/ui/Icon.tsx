@@ -4,8 +4,12 @@ const paths = {
   file: 'M6 3h8l4 4v14H6z M14 3v5h5 M9 12h6 M9 16h6',
   check: 'M4 12l5 5L20 6',
   plus: 'M12 4v16M4 12h16',
+  minus: 'M4 12h16',
   search: 'M15 15l5 5 M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0',
   arrow: 'M4 12h16m-6-6 6 6-6 6',
+  chevron: 'M9 6l6 6-6 6',
+  chevronLeft: 'M15 6l-6 6 6 6',
+  warning: 'M12 3 2 21h20L12 3z M12 9v5 M12 17h.01',
   upload: 'M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6',
   pen: 'M4 20l4-1L20 7l-4-4L4 15z M13 6l5 5',
   close: 'M5 5l14 14M19 5L5 19',
@@ -81,7 +85,63 @@ export function Icon({ name, size = 20, label }: Props) {
   );
 }
 
-export function DocumentIllustration() {
+export function DocumentIllustration({
+  variant = 'system',
+}: {
+  variant?: 'system' | 'workspace';
+} = {}) {
+  if (variant === 'workspace') {
+    return (
+      <svg
+        viewBox="0 0 160 150"
+        aria-hidden="true"
+        focusable="false"
+        className="mudra-document-art"
+      >
+        <circle cx="90" cy="75" r="62" fill="var(--primary)" opacity=".14" />
+        <rect
+          x="47"
+          y="20"
+          width="83"
+          height="113"
+          rx="8"
+          fill="var(--primary)"
+          transform="rotate(13 90 75)"
+        />
+        <g transform="rotate(-11 66 75)">
+          <rect
+            x="19"
+            y="12"
+            width="89"
+            height="119"
+            rx="8"
+            fill="var(--surface)"
+            stroke="var(--text)"
+          />
+          <path
+            d="M32 37h62M32 47h54M32 57h37M32 76h62"
+            stroke="var(--muted)"
+            opacity=".65"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+          <path
+            d="M27 107q13-38 20-7t17-6q8-17 13 4t22-9"
+            fill="none"
+            stroke="var(--primary)"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+        </g>
+        <path
+          d="M137 12v18m-9-9h18"
+          stroke="var(--primary)"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 120 110" aria-hidden="true" focusable="false" className="mudra-document-art">
       <rect

@@ -1,0 +1,89 @@
+.mudra-scope {
+  .mudra-detail-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: var(--space-24);
+    min-width: 0;
+    align-items: stretch;
+  }
+
+  .mudra-detail-panel,
+  .mudra-detail-stack {
+    display: grid;
+    gap: var(--space-12);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .mudra-detail-panel {
+    padding: var(--space-24);
+    background: var(--surface);
+    border: 1px solid var(--separator);
+    border-radius: var(--card-radius);
+    box-shadow: var(--shadow);
+    align-content: start;
+
+    .mudra-read-preview-stage {
+      padding: var(--space-20);
+      background: var(--secondary-hover);
+    }
+
+    .mudra-read-preview-tools {
+      justify-content: center;
+      padding: var(--space-12);
+      border-top: 1px solid var(--separator);
+
+      .mudra-button--secondary {
+        padding-inline: 10px;
+      }
+    }
+  }
+
+  .mudra-detail-stack h2,
+  .mudra-detail-stack h3,
+  .mudra-detail-stack p {
+    margin: 0;
+  }
+
+  .mudra-detail-progress {
+    display: grid;
+    gap: var(--space-8);
+    padding: var(--space-12);
+    background: var(--canvas);
+    border-radius: var(--radius);
+
+    progress {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+  }
+
+  .mudra-detail-files {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+  }
+
+  .mudra-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+  }
+}
+
+@media (max-width: 1023px) {
+  .mudra-scope .mudra-detail-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .mudra-scope .mudra-detail-panel {
+    padding: var(--space-16);
+
+    .mudra-read-preview-stage {
+      padding: var(--space-12);
+    }
+  }
+}

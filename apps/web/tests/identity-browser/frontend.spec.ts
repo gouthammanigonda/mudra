@@ -56,7 +56,7 @@ async function checkAccessibility(page: Page) {
 test('React identity routes verify email, edit profile, rotate credentials, sign out and recover', async ({
   page,
   request,
-}) => {
+}, testInfo) => {
   await page.goto(origin + '/register');
   await page.getByLabel('Full name').fill('Frontend Fixture');
   await page.getByLabel('Email address').fill(email);
@@ -100,10 +100,20 @@ test('React identity routes verify email, edit profile, rotate credentials, sign
   await expect(name).toHaveValue('Frontend Fixture');
   await expect(page.getByLabel('Email address')).toHaveAttribute('readonly', '');
   await checkAccessibility(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.locator('.mudra-workspace-body')).toHaveAttribute('data-layout', 'expanded');
+  await testInfo.attach('UI-009-real-profile-1440', {
+    body: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+    contentType: 'image/png',
+  });
   await page.setViewportSize({ width: 320, height: 900 });
   // The viewport resize event must reach the React workspace before measuring the mobile layout.
   await expect(page.locator('.mudra-workspace-body')).toHaveAttribute('data-layout', 'mobile');
   await checkAccessibility(page);
+  await testInfo.attach('UI-009-real-profile-320', {
+    body: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+    contentType: 'image/png',
+  });
   await page.setViewportSize({ width: 1440, height: 900 });
   await name.fill('Updated Frontend Fixture');
   await page.getByRole('button', { name: 'Save changes' }).click();
@@ -154,7 +164,8 @@ test('React identity routes verify email, edit profile, rotate credentials, sign
   await page.getByRole('button', { name: 'Send reset link' }).click();
   await expect(page.getByRole('status')).toHaveText(acknowledgement);
   await page.getByLabel('Email address').fill(email);
-  await page.getByRole('button', { name: 'Request another reset link' }).click();
+  await expect(page.getByRole('status')).toHaveText('');
+  await page.getByRole('button', { name: 'Send reset link' }).click();
   await expect(page.getByRole('status')).toHaveText(acknowledgement);
   const resetLink = await readInbox(request, 'reset');
 

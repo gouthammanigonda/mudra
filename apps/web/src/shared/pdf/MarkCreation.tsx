@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Button, Dropzone, RadioGroup, Tabs, TextInput, Typography } from '../ui';
 import './signing-patterns.scss';
 
@@ -14,6 +14,8 @@ type Props = {
   style: MarkStyle;
   ink: MarkInk;
   drawSurface: ReactNode;
+  uploadDescription?: string;
+  uploadDisabled?: boolean;
   preview: ReactNode;
   savedPreview?: ReactNode;
   error?: string;
@@ -38,6 +40,8 @@ export function MarkCreation({
   style,
   ink,
   drawSurface,
+  uploadDescription = 'PNG or JPEG · maximum 2 MB',
+  uploadDisabled = false,
   preview,
   savedPreview,
   error,
@@ -55,11 +59,12 @@ export function MarkCreation({
   onApplyAllRequest,
 }: Props) {
   const applyEnabled = canApply && !error;
+  const styleGroup = useId();
 
   return (
-    <section className="mudra-signing-panel" aria-label={'Create ' + kind}>
-      <Typography as="h3" role="card-title">
-        Create {kind}
+    <section className="mudra-signing-panel mudra-mark-creation" aria-label={'Create ' + kind}>
+      <Typography as="p" role="supporting">
+        Make it yours. Choose how to create your {kind}.
       </Typography>
       {savedPreview && onUseExisting && (
         <div className="mudra-mark-preview">
@@ -78,12 +83,34 @@ export function MarkCreation({
             panel: (
               <div className="mudra-signing-panel">
                 <TextInput label="Mark text" value={text} onValueChange={onTextChange} />
-                <RadioGroup
-                  label="Signature style"
-                  value={style}
-                  options={markStyles.map((name) => ({ label: name, value: name }))}
-                  onValueChange={(value) => onStyleChange(value as MarkStyle)}
-                />
+                <fieldset className="mudra-mark-styles">
+                  <legend className="mudra-field-label">Signature style</legend>
+                  {markStyles.map((name) => (
+                    <label className="mudra-mark-style" key={name}>
+                      <span className="mudra-choice">
+                        <input
+                          type="radio"
+                          name={styleGroup}
+                          value={name}
+                          checked={style === name}
+                          onChange={() => onStyleChange(name)}
+                        />
+                        <span>{name}</span>
+                      </span>
+                      <span
+                        className="mudra-mark-style-sample"
+                        aria-hidden="true"
+                        style={{
+                          fontFamily: name + ', cursive',
+                          fontWeight: name === 'Allura' ? 400 : 600,
+                          color: ink === 'black' ? '#202020' : '#174A99',
+                        }}
+                      >
+                        {text || 'Your mark'}
+                      </span>
+                    </label>
+                  ))}
+                </fieldset>
               </div>
             ),
           },
@@ -98,7 +125,8 @@ export function MarkCreation({
             panel: (
               <Dropzone
                 title="Upload mark"
-                description="PNG or JPEG · maximum 2 MB"
+                description={uploadDescription}
+                disabled={uploadDisabled}
                 chooseLabel="Choose mark image"
                 accept="image/png,image/jpeg"
                 onFiles={onFiles}

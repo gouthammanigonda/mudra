@@ -165,6 +165,8 @@ export function RegisterPage({
         ))}
         <Button
           type="submit"
+          icon="arrow"
+          iconPosition="end"
           size="large"
           label="Create account"
           disabled={pending !== null}

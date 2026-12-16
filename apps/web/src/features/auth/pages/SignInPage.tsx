@@ -135,6 +135,8 @@ export function SignInPage({
         />
         <Button
           type="submit"
+          icon="arrow"
+          iconPosition="end"
           size="large"
           label="Sign in"
           disabled={pending !== null}

@@ -7,6 +7,7 @@ import {
   Icon,
   Link,
   Typography,
+  type IconName,
   type TypographyRole,
 } from '../index';
 import './specimens.scss';
@@ -25,10 +26,33 @@ export const typographySpecimens: readonly { role: TypographyRole; text: string 
   { role: 'eyebrow', text: 'DOCUMENT WORKSPACE' },
 ];
 
-export type CoreSpecimenProps = { preset: Preset; density: Density };
+const iconSpecimens: readonly { name: IconName; label: string }[] = [
+  { name: 'mail', label: 'mail' },
+  { name: 'file', label: 'file' },
+  { name: 'check', label: 'check' },
+  { name: 'plus', label: 'plus' },
+  { name: 'minus', label: 'minus' },
+  { name: 'search', label: 'search' },
+  { name: 'arrow', label: 'arrow' },
+  { name: 'chevron', label: 'chevron' },
+  { name: 'warning', label: 'warning' },
+  { name: 'upload', label: 'upload' },
+  { name: 'pen', label: 'pen' },
+  { name: 'close', label: 'close' },
+  { name: 'more', label: 'more' },
+  { name: 'clock', label: 'clock' },
+  { name: 'grid', label: 'grid' },
+  { name: 'settings', label: 'settings' },
+  { name: 'menu', label: 'menu' },
+  { name: 'external', label: 'external' },
+  { name: 'eye', label: 'eye' },
+];
+
+export type CoreSpecimenProps = { preset: Preset; density: Density; family?: string };
 
 /** Synthetic specimens shared with the future developer showcase, not a product route. */
-export function CoreSpecimens({ preset, density }: CoreSpecimenProps) {
+export function CoreSpecimens({ preset, density, family }: CoreSpecimenProps) {
+  const Container = family ? 'div' : 'main';
   const [count, setCount] = useState(0);
   return (
     <ThemeScope
@@ -39,78 +63,123 @@ export function CoreSpecimens({ preset, density }: CoreSpecimenProps) {
         editable: { ...getPresetEditableTheme(preset), density },
       }}
     >
-      <main className="mudra-specimens">
-        <Typography as="h1" role="page-title">
-          Mudra core components
-        </Typography>
-        <section className="mudra-specimen-panel">
-          <Typography as="h2" role="section-title">
-            CMP-01 Typography
+      <Container className={family ? 'mudra-specimens mudra-specimens--single' : 'mudra-specimens'}>
+        {!family && (
+          <Typography as="h1" role="page-title">
+            Mudra core components
           </Typography>
-          {typographySpecimens.map(({ role, text }) => (
-            <Typography key={role} as="p" role={role}>
-              {text}
+        )}
+        {(!family || family === 'CMP-01') && (
+          <section className="mudra-specimen-panel" data-specimen-family="CMP-01">
+            <Typography as="h2" role="section-title">
+              CMP-01 Typography
             </Typography>
-          ))}
-        </section>
-        <section className="mudra-specimen-panel">
-          <Typography as="h2" role="section-title">
-            CMP-02 Icons
-          </Typography>
-          <div className="mudra-specimen-row">
-            <Icon name="file" size={16} />
-            <Icon name="file" size={20} />
-            <Icon name="file" size={24} />
-            <Icon name="check" label="Complete" />
-            <Icon name="plus" />
-            <Icon name="search" />
-            <Icon name="upload" />
-            <Icon name="pen" />
-            <Icon name="close" />
-            <Icon name="more" />
-            <Icon name="clock" />
-            <Icon name="arrow" />
-            <Icon name="external" />
-          </div>
-          <div className="mudra-specimen-art">
-            <DocumentIllustration />
-          </div>
-        </section>
-        <section className="mudra-specimen-panel">
-          <Typography as="h2" role="section-title">
-            CMP-03 Buttons
-          </Typography>
-          <div className="mudra-specimen-row">
-            <Button label="Continue" onClick={() => setCount((value) => value + 1)} />
-            <Button label="Cancel" variant="secondary" />
-            <Button label="Learn more" variant="tertiary" />
-            <Button label="Delete document" variant="destructive" />
-            <Button label="Document actions" variant="icon" icon="more" />
-          </div>
-          <p role="status">Activations: {count}</p>
-          <div className="mudra-specimen-row">
-            <Button label="Small" size="small" />
-            <Button label="Medium" />
-            <Button label="Large" size="large" />
-            <Button label="Unavailable" disabled />
-            <Button label="Send" pendingLabel="Sending..." />
-          </div>
-        </section>
-        <section className="mudra-specimen-panel">
-          <Typography as="h2" role="section-title">
-            CMP-04 Links
-          </Typography>
-          <div className="mudra-specimen-row">
-            <Link href="#details" label="View details" background="surface" />
-            <Link href="#details" label="External indicator" background="surface" external />
-            <Link href="#details" label="Unavailable link" background="surface" disabled />
-          </div>
-          <Typography as="p" role="body" id="details">
-            Synthetic link destination.
-          </Typography>
-        </section>
-        <Link href="#details" label="Canvas link" background="canvas" />
-      </main>
+            {typographySpecimens.map(({ role, text }) => (
+              <div className="mudra-type-specimen" key={role}>
+                <Typography as="span" role="metadata">
+                  {role}
+                </Typography>
+                <Typography as="p" role={role}>
+                  {text}
+                </Typography>
+              </div>
+            ))}
+            <div className="mudra-mark-specimens">
+              {['Allura', 'Dancing Script', 'Caveat'].map((family) => (
+                <div className="mudra-mark-specimen" key={family}>
+                  <Typography as="p" role="label">
+                    {family}
+                  </Typography>
+                  <p className="mudra-mark-specimen-text" data-mark-font={family}>
+                    Alex Morgan
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+        {(!family || family === 'CMP-02') && (
+          <section className="mudra-specimen-panel" data-specimen-family="CMP-02">
+            <Typography as="h2" role="section-title">
+              CMP-02 Icons
+            </Typography>
+            <div className="mudra-icon-specimens">
+              {iconSpecimens.map(({ name, label }) => (
+                <div key={name}>
+                  <Icon name={name} {...(name === 'check' ? { label: 'Complete' } : {})} />
+                  <Typography as="span" role="metadata">
+                    {label}
+                  </Typography>
+                </div>
+              ))}
+            </div>
+            <div className="mudra-specimen-row" role="group" aria-label="Icon sizes">
+              <Icon name="file" size={16} />
+              <Icon name="file" size={20} />
+              <Icon name="file" size={24} />
+            </div>
+            <div className="mudra-brand-specimens">
+              <div className="mudra-mark-specimen">
+                <Typography as="p" role="label">
+                  Original illustration
+                </Typography>
+                <div className="mudra-specimen-art">
+                  <DocumentIllustration />
+                </div>
+              </div>
+              <div className="mudra-mark-specimen">
+                <Typography as="p" role="label">
+                  Wordmark
+                </Typography>
+                <p className="mudra-specimen-wordmark">
+                  mudra<span>.</span>
+                </p>
+                <p>Make your mark.</p>
+              </div>
+            </div>
+          </section>
+        )}
+        {(!family || family === 'CMP-03') && (
+          <section className="mudra-specimen-panel" data-specimen-family="CMP-03">
+            <Typography as="h2" role="section-title">
+              CMP-03 Buttons
+            </Typography>
+            <div className="mudra-specimen-row">
+              <Button label="Continue" onClick={() => setCount((value) => value + 1)} />
+              <Button label="Cancel" variant="secondary" />
+              <Button label="Learn more" variant="tertiary" />
+              <Button label="Delete document" variant="destructive" />
+              <Button label="Document actions" variant="icon" icon="more" />
+            </div>
+            <p role="status">Activations: {count}</p>
+            <div className="mudra-specimen-row">
+              <Button label="Small" size="small" />
+              <Button label="Medium" />
+              <Button label="Large" size="large" />
+              <Button label="Unavailable" disabled />
+              <Button label="Send" pendingLabel="Sending..." />
+            </div>
+          </section>
+        )}
+        {(!family || family === 'CMP-04') && (
+          <section className="mudra-specimen-panel" data-specimen-family="CMP-04">
+            <Typography as="h2" role="section-title">
+              CMP-04 Links
+            </Typography>
+            <div className="mudra-specimen-row">
+              <Link href="#details" label="View details" background="surface" />
+              <Link href="#details" label="External indicator" background="surface" external />
+              <Link href="#details" label="Unavailable link" background="surface" disabled />
+            </div>
+            <Typography as="p" role="body" id="details">
+              Synthetic link destination.
+            </Typography>
+          </section>
+        )}
+        {(!family || family === 'CMP-04') && (
+          <Link href="#details" label="Canvas link" background="canvas" />
+        )}
+      </Container>
     </ThemeScope>
   );
 }

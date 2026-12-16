@@ -36,11 +36,11 @@
     gap: var(--space-8);
     min-width: 0;
 
-    .mudra-field-control-row--reveal {
+    &.mudra-field-control-row--reveal {
       position: relative;
 
       .mudra-field-control {
-        padding-inline-end: 3.5rem;
+        padding-inline-end: 3.25rem;
       }
 
       > .mudra-button {
@@ -51,6 +51,12 @@
         min-height: 0;
         background: transparent;
         border-color: transparent;
+        padding: 0;
+
+        .mudra-icon {
+          width: 20px;
+          height: 20px;
+        }
       }
     }
 

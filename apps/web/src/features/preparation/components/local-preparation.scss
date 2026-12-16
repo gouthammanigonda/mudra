@@ -1,0 +1,830 @@
+.mudra-scope {
+  .mudra-local-flow {
+    min-width: 0;
+  }
+
+  .mudra-local-panel {
+    display: grid;
+    gap: var(--space-16);
+    min-width: 0;
+    padding: var(--space-24);
+    background: var(--surface);
+    border: 1px solid var(--separator);
+    border-radius: var(--card-radius);
+    box-shadow: var(--shadow);
+    overflow-wrap: anywhere;
+  }
+
+  .mudra-local-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    align-items: center;
+  }
+
+  .mudra-local-editor {
+    display: grid;
+    gap: var(--space-12);
+    min-width: 0;
+  }
+
+  .mudra-local-paper {
+    position: relative;
+    min-height: 24rem;
+    max-width: 100%;
+    padding: var(--space-12);
+    background: #fff;
+    color: #28211f;
+    border: 1px solid #aaa;
+    overflow-wrap: anywhere;
+  }
+
+  .mudra-local-field {
+    box-sizing: border-box;
+    position: absolute;
+    min-width: 0;
+    touch-action: none;
+    user-select: none;
+
+    &[data-gesturing] {
+      z-index: 10;
+    }
+
+    .mudra-overlay-handles {
+      display: none;
+    }
+
+    .mudra-gesture-handle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #fff;
+      border: 1px solid #171717;
+      touch-action: none;
+      z-index: 2;
+    }
+
+    .mudra-gesture-nw {
+      top: -5px;
+      left: -5px;
+      cursor: nwse-resize;
+    }
+    .mudra-gesture-ne {
+      top: -5px;
+      right: -5px;
+      cursor: nesw-resize;
+    }
+    .mudra-gesture-sw {
+      bottom: -5px;
+      left: -5px;
+      cursor: nesw-resize;
+    }
+    .mudra-gesture-se {
+      bottom: -5px;
+      right: -5px;
+      cursor: nwse-resize;
+    }
+
+    > button.mudra-field-overlay {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+      padding: 2px;
+      cursor: move;
+      touch-action: none;
+    }
+  }
+
+  .mudra-local-recipient {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-12);
+    min-width: 0;
+    padding: var(--space-16);
+    border: 1px solid var(--separator);
+    border-radius: var(--card-radius);
+  }
+
+  .mudra-local-banner {
+    padding: var(--space-12);
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 767px) {
+  .mudra-scope .mudra-local-recipient {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.mudra-scope .mudra-local-editor {
+  .mudra-field-palette [data-palette-type] {
+    touch-action: none;
+    user-select: none;
+    min-width: 0;
+
+    > button {
+      width: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+  }
+
+  .mudra-local-page-list {
+    display: grid;
+    gap: var(--space-8);
+  }
+}
+
+.mudra-palette-ghost {
+  position: fixed;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 2px solid #2456a6;
+  border-radius: 4px;
+  background: #eaf0ff;
+  color: #2456a6;
+  pointer-events: none;
+  font:
+    12px system-ui,
+    sans-serif;
+}
+
+.mudra-scope .mudra-editor-mobile {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .mudra-scope .mudra-editor-desktop {
+    display: none;
+  }
+  .mudra-scope .mudra-editor-mobile {
+    display: grid;
+  }
+}
+
+.mudra-scope {
+  .mudra-local-sign-layout {
+    display: grid;
+    min-width: 0;
+    gap: var(--space-16);
+
+    .mudra-read-preview-stage {
+      max-height: 32rem;
+      gap: var(--space-16);
+    }
+  }
+
+  .mudra-sign-page {
+    display: grid;
+    gap: var(--space-8);
+    width: 100%;
+    min-width: 0;
+    justify-items: center;
+  }
+
+  .mudra-sign-overlay {
+    position: absolute;
+    box-sizing: border-box;
+    min-width: 0;
+
+    > button,
+    > span {
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      display: block;
+      border: 1px solid #2456a6;
+      border-radius: 4px;
+      background: #eaf0ff;
+      color: #2456a6;
+      font: inherit;
+      overflow: auto;
+      overflow-wrap: anywhere;
+      padding: 2px;
+    }
+
+    > button > img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      margin-inline: auto;
+    }
+
+    > button[aria-pressed='true'] {
+      outline: 2px solid #171717;
+      outline-offset: 2px;
+    }
+  }
+}
+
+@media (min-width: 1024px) {
+  .mudra-scope .mudra-local-sign-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+    align-items: start;
+  }
+}
+
+.mudra-scope .mudra-local-editor {
+  .mudra-pdf-toolbar {
+    padding: var(--space-8) 10px;
+    border-bottom: 1px solid var(--separator);
+    background: var(--surface);
+  }
+
+  .mudra-pdf-toolbar > .mudra-pdf-tools {
+    gap: var(--space-4);
+  }
+
+  .mudra-pdf-toolbar > .mudra-pdf-tools + .mudra-pdf-tools {
+    border-inline-start: 1px solid var(--separator);
+    padding-inline-start: var(--space-8);
+  }
+
+  .mudra-pdf-toolbar > .mudra-pdf-tools[aria-label='Document zoom'] > span {
+    min-width: 42px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (max-width: 767px) {
+  .mudra-scope .mudra-local-panel {
+    padding: var(--space-16);
+  }
+}
+
+.mudra-scope .mudra-local-recipient-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+
+  h2 {
+    margin: 0;
+  }
+}
+
+// UI-012: the focused editor uses the viewport rather than the preparation form width.
+// Keep the reference's three independently scrolling regions, with controls above the canvas.
+@media (min-width: 1024px) {
+  .mudra-scope .mudra-local-flow[data-editor='true'] {
+    display: flex;
+    flex-direction: column;
+    height: max(560px, 100dvh);
+    min-width: 0;
+
+    > .mudra-local-banner,
+    > .mudra-preparation-header {
+      flex: none;
+    }
+
+    > .mudra-upload-screen-main {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      width: 100%;
+      max-width: none;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+    }
+
+    .mudra-editor-desktop,
+    .mudra-local-editor {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+      gap: 0;
+    }
+
+    .mudra-editor-desktop > .mudra-upload-screen-footer {
+      flex: none;
+      padding: var(--space-8) var(--space-16);
+      background: var(--surface);
+      border-top: 1px solid var(--separator);
+    }
+
+    .mudra-pdf-frame {
+      --editor-palette-width: 216px;
+      --editor-inspector-width: 280px;
+      display: grid;
+      flex: 1;
+      grid-template-columns: var(--editor-palette-width) minmax(0, 1fr) var(
+          --editor-inspector-width
+        );
+      grid-template-rows: auto minmax(0, 1fr);
+      grid-template-areas:
+        'palette toolbar inspector'
+        'palette pages inspector';
+      min-height: 0;
+      gap: 0;
+      padding: 0;
+      border-radius: 0;
+
+      &:has(.mudra-pdf-columns[data-palette='false']) {
+        --editor-palette-width: 0px;
+      }
+
+      &:has(.mudra-pdf-columns[data-inspector='false']) {
+        --editor-inspector-width: 0px;
+      }
+    }
+
+    .mudra-pdf-columns {
+      display: contents;
+    }
+
+    .mudra-pdf-toolbar {
+      grid-area: toolbar;
+      align-content: start;
+      min-width: 0;
+
+      .mudra-button {
+        min-height: 36px;
+        padding-inline: 9px;
+        font-size: 13px;
+      }
+    }
+
+    .mudra-pdf-panel {
+      align-content: start;
+      min-height: 0;
+      max-height: none;
+      padding: var(--space-16);
+      border-radius: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+
+      &[aria-label='Field palette and pages'] {
+        grid-area: palette;
+        border-inline-end: 1px solid var(--separator);
+      }
+
+      &[aria-label='Selected field properties'] {
+        grid-area: inspector;
+        border-inline-start: 1px solid var(--separator);
+      }
+    }
+
+    .mudra-pdf-pages {
+      grid-area: pages;
+      display: grid;
+      align-content: start;
+      justify-items: center;
+      min-height: 0;
+      max-height: none;
+      gap: var(--space-24);
+      padding: var(--space-20);
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-gutter: stable;
+    }
+
+    .mudra-local-page-sheet {
+      justify-self: safe center;
+      min-width: 0;
+    }
+
+    .mudra-local-page-caption {
+      margin: 0 0 var(--space-8);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      overflow-wrap: anywhere;
+    }
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .mudra-scope .mudra-local-flow[data-editor='true'] {
+    .mudra-pdf-frame {
+      --editor-palette-width: 176px;
+      --editor-inspector-width: 240px;
+    }
+
+    .mudra-pdf-panel {
+      padding: var(--space-12);
+    }
+  }
+}
+
+.mudra-scope .mudra-local-editor {
+  .mudra-local-palette-heading {
+    justify-content: space-between;
+
+    h3 {
+      margin: 0;
+    }
+  }
+
+  .mudra-field-palette {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+
+    .mudra-button {
+      justify-content: flex-start;
+      min-height: 40px;
+      padding: 10px;
+      border-radius: 8px;
+      text-align: start;
+    }
+
+    .mudra-button-content {
+      justify-content: flex-start;
+      width: 100%;
+    }
+  }
+
+  .mudra-field-properties {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+
+    > legend {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    h3 {
+      margin: 0;
+    }
+  }
+
+  .mudra-local-dimensions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-12);
+    margin: 0;
+
+    dt {
+      font-weight: var(--type-label-weight);
+    }
+
+    dd {
+      margin: var(--space-4) 0 0;
+      padding: var(--space-8);
+      border: 1px solid var(--separator);
+      border-radius: var(--radius);
+      background: var(--canvas);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .mudra-local-coordinate-note {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .mudra-local-review-action {
+    margin-top: var(--space-8);
+
+    .mudra-button {
+      width: 100%;
+    }
+  }
+}
+
+.mudra-scope {
+  .mudra-local-review {
+    display: grid;
+    gap: var(--space-24);
+    min-width: 0;
+
+    > header h1 {
+      margin: 0 0 var(--space-8);
+    }
+
+    > header p {
+      margin: 0;
+    }
+  }
+
+  .mudra-local-review-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: var(--space-24);
+    align-items: start;
+  }
+
+  .mudra-local-review-stage {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-8);
+    min-width: 0;
+    padding: var(--space-20);
+    background: var(--secondary-hover);
+    border: 1px solid var(--separator);
+    border-radius: var(--card-radius);
+    overflow: auto;
+
+    > p {
+      margin: 0;
+    }
+
+    .mudra-local-paper {
+      min-height: 0;
+    }
+  }
+
+  .mudra-local-review-overlay {
+    position: absolute;
+    min-width: 0;
+    overflow: hidden;
+
+    > .mudra-field-overlay {
+      box-sizing: border-box;
+      width: 100%;
+      height: 100%;
+      padding: 2px;
+      overflow: hidden;
+    }
+  }
+
+  .mudra-local-review-files,
+  .mudra-local-review-recipients {
+    display: grid;
+    gap: var(--space-12);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 767px) {
+  .mudra-scope .mudra-local-review-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.mudra-scope {
+  .mudra-local-send-form,
+  .mudra-local-send-recipients {
+    display: grid;
+    gap: var(--space-16);
+    min-width: 0;
+  }
+
+  .mudra-local-send-recipient,
+  .mudra-local-send-file {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    min-width: 0;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--separator);
+    overflow-wrap: anywhere;
+
+    > div {
+      flex: 1;
+      min-width: 0;
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .mudra-local-send-avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    font-weight: 700;
+  }
+
+  .mudra-local-completion-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-12);
+    min-height: 64px;
+    padding: var(--space-8) var(--space-24);
+    background: var(--surface);
+    border-bottom: 1px solid var(--separator);
+  }
+
+  .mudra-local-completion-card {
+    width: 100%;
+    max-width: 580px;
+    margin: 48px auto;
+    text-align: center;
+
+    h1 {
+      font: 400 36px/1.15 var(--display);
+      letter-spacing: -0.025em;
+      margin: 0;
+    }
+
+    > p {
+      margin: 0;
+    }
+  }
+
+  .mudra-local-completion-stamp {
+    display: grid;
+    place-items: center;
+    width: 88px;
+    height: 88px;
+    margin: 0 auto var(--space-20);
+    border-radius: 24px;
+    background: var(--accent-soft);
+    color: var(--primary);
+    transform: rotate(-7deg);
+
+    svg {
+      width: 44px;
+      height: 44px;
+    }
+  }
+
+  .mudra-local-completion-receipt {
+    padding: var(--space-12);
+    border-radius: var(--radius);
+    background: var(--canvas);
+    text-align: start;
+
+    p {
+      margin: var(--space-8) 0;
+    }
+  }
+
+  .mudra-local-completion-actions {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 767px) {
+  .mudra-scope {
+    .mudra-local-completion-card {
+      margin: 24px auto;
+
+      h1 {
+        font-size: 28px;
+      }
+    }
+
+    .mudra-local-send-recipient {
+      flex-wrap: wrap;
+    }
+  }
+}
+
+.mudra-scope {
+  .mudra-local-flow[data-signing='true'] > .mudra-upload-screen-main {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+
+  .mudra-local-sign-workspace,
+  .mudra-local-sign-shell {
+    display: grid;
+    min-width: 0;
+  }
+
+  .mudra-local-sign-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-12);
+    padding: var(--space-12) var(--space-24);
+    border-bottom: 1px solid var(--separator);
+    background: var(--surface);
+
+    h1,
+    p {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    > div {
+      min-width: 0;
+    }
+  }
+
+  .mudra-local-sign-layout {
+    gap: 0;
+
+    .mudra-read-preview {
+      gap: 0;
+    }
+
+    .mudra-read-preview-stage {
+      min-height: 360px;
+      max-height: min(720px, 72dvh);
+      padding: var(--space-20);
+      background: var(--secondary-hover);
+      border: 0;
+      border-radius: 0;
+      scrollbar-gutter: stable;
+    }
+
+    .mudra-read-preview-tools {
+      justify-content: center;
+      padding: var(--space-12);
+      background: var(--surface);
+      border-top: 1px solid var(--separator);
+    }
+
+    .mudra-local-sign-inspector {
+      align-content: start;
+      border-radius: 0;
+      box-shadow: none;
+
+      > h2 {
+        margin: 0;
+      }
+    }
+  }
+
+  .mudra-local-sign-recipient {
+    justify-self: start;
+    padding: 5px 10px;
+    background: #eaf0ff;
+    color: #2456a6;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .mudra-local-sign-selected {
+    display: grid;
+    gap: var(--space-12);
+    padding: var(--space-12);
+    min-width: 0;
+    border: 1px solid var(--separator);
+    border-radius: var(--radius);
+    background: var(--canvas);
+  }
+}
+
+@media (min-width: 1024px) {
+  .mudra-scope .mudra-local-sign-layout {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    align-items: stretch;
+
+    .mudra-read-preview-stage {
+      min-height: 540px;
+    }
+
+    .mudra-local-sign-inspector {
+      border-top: 0;
+      border-inline-end: 0;
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .mudra-scope .mudra-local-sign-heading,
+  .mudra-scope .mudra-local-sign-layout .mudra-read-preview-stage {
+    padding: var(--space-12);
+  }
+}
+
+.mudra-scope .mudra-local-sign-workspace[data-review='true'] {
+  .mudra-local-sign-layout {
+    gap: var(--space-24);
+    padding: var(--space-24);
+    max-width: 1100px;
+    width: 100%;
+    margin-inline: auto;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+
+    .mudra-local-sign-inspector,
+    .mudra-read-preview-stage {
+      border: 1px solid var(--separator);
+      border-radius: var(--card-radius);
+    }
+
+    .mudra-review-row {
+      border: 0;
+      border-bottom: 1px solid var(--separator);
+      border-radius: 0;
+    }
+  }
+}
+
+@media (min-width: 768px) {
+  .mudra-scope .mudra-local-sign-workspace[data-review='true'] .mudra-local-sign-layout {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  }
+}

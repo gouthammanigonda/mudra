@@ -67,3 +67,24 @@ for (const width of [320, 1440]) {
     expect(results.violations).toEqual([]);
   });
 }
+
+test('UI-001 rejects competing requests while a sign-in is pending', async ({ page }) => {
+  await page.goto('/iframe.html?id=identity-sign-in--pending');
+  const email = page.getByLabel('Email address');
+  const password = page.getByLabel(/^Password\b/);
+  await email.fill('synthetic@example.invalid');
+  await password.fill('synthetic only');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Signing in…' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeDisabled();
+  await expect(email).toBeDisabled();
+  await expect(password).toHaveValue('');
+  // Also exercise the synchronous guard, not only the disabled buttons.
+  await page.locator('form').evaluate((form) => {
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  });
+  await expect(page.getByText('Requests: 1', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Resolve synthetic request' }).click();
+  await expect(page.getByText('Synthetic session refresh')).toBeAttached();
+  await expect(email).toBeEnabled();
+});

@@ -4,7 +4,7 @@ import {
   type EditableTheme,
   type Preset,
 } from '@mudra/design-tokens';
-import { type FocusEvent, useId, useRef, useState } from 'react';
+import { type FocusEvent, type ReactNode, useId, useRef, useState } from 'react';
 import { ThemeScope } from '../../theme/ThemeScope';
 import { useWorkspaceViewport } from '../navigation/viewport';
 import {
@@ -82,10 +82,12 @@ function options(values: readonly (string | number)[]) {
 
 type Props = {
   preset: Preset;
+  introduction?: ReactNode;
   values: EditableTheme;
   colorDrafts: ColorDrafts;
   hasUnsavedChanges: boolean;
   editingActive?: boolean;
+  saveBlocked?: boolean;
   onChange: (values: EditableTheme) => void;
   onColorChange: (key: ColorKey, value: string) => void;
   onReset: () => void;
@@ -96,10 +98,12 @@ type Props = {
 
 export function ThemeStudio({
   preset,
+  introduction,
   values,
   colorDrafts,
   hasUnsavedChanges,
   editingActive = false,
+  saveBlocked = false,
   onChange,
   onColorChange,
   onReset,
@@ -156,8 +160,9 @@ export function ThemeStudio({
   const controls = (
     <div className="mudra-theme-panel">
       <Typography as="h3" role="card-title">
-        Editable values
+        {introduction ? 'Customize' : 'Editable values'}
       </Typography>
+      {introduction}
       <fieldset className="mudra-theme-group">
         <legend>Colors</legend>
         {editableColorKeys.map((key) => (
@@ -276,7 +281,7 @@ export function ThemeStudio({
   const preview = (
     <div className="mudra-theme-panel">
       <Typography as="h3" role="card-title">
-        Isolated preview
+        {introduction ? 'Live preview' : 'Isolated preview'}
       </Typography>
       <p>Synthetic content only. Changes do not affect the application theme.</p>
       {!canSave && <p>Preview only — invalid input or contrast issues must be corrected.</p>}
@@ -302,7 +307,11 @@ export function ThemeStudio({
   );
 
   return (
-    <section className="mudra-studio" aria-label="Theme Studio">
+    <section
+      className="mudra-studio"
+      data-workspace={Boolean(introduction)}
+      aria-label="Theme Studio"
+    >
       {mobile ? (
         <Tabs
           label="Theme Studio panels"
@@ -336,10 +345,10 @@ export function ThemeStudio({
           <Button
             label="Save"
             variant="secondary"
-            disabled={!canSave || editingActive}
+            disabled={!canSave || editingActive || saveBlocked}
             onClick={onSave}
           />
-          <Button label="Save & Apply" disabled={!canSave} onClick={onSaveApply} />
+          <Button label="Save & Apply" disabled={!canSave || saveBlocked} onClick={onSaveApply} />
         </div>
       </div>
       <Dialog

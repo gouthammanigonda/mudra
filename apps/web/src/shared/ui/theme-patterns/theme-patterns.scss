@@ -145,3 +145,107 @@
     position: static;
   }
 }
+
+.mudra-scope {
+  .mudra-theme-card--workspace {
+    padding: var(--space-16);
+  }
+
+  .mudra-theme-snapshot {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    gap: 8px;
+    min-height: 132px;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--canvas);
+    color: var(--text);
+  }
+
+  .mudra-theme-mini-side {
+    padding: 6px;
+    background: var(--surface);
+    border-radius: 6px;
+
+    i {
+      display: block;
+      height: 7px;
+      margin: 8px 0;
+      border-radius: 2px;
+      background: var(--primary);
+
+      &:nth-of-type(2) {
+        background: var(--accent-soft);
+      }
+
+      &:nth-of-type(3) {
+        background: var(--muted);
+      }
+    }
+  }
+
+  .mudra-theme-mini-content {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .mudra-theme-mini-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+
+    > div {
+      min-height: 40px;
+      padding: 7px;
+      border-radius: 5px;
+      background: var(--accent-soft);
+      font-size: 18px;
+      font-weight: 700;
+
+      &:last-child {
+        background: var(--surface);
+      }
+    }
+  }
+
+  .mudra-theme-mini-line {
+    height: 18px;
+    border-radius: 4px;
+    background: var(--surface);
+
+    &:last-child {
+      background: var(--primary);
+    }
+  }
+}
+
+.mudra-scope .mudra-studio[data-workspace='true'] {
+  .mudra-theme-panel {
+    padding: var(--space-24);
+    box-shadow: var(--shadow);
+  }
+
+  .mudra-theme-group {
+    border: 0;
+    padding: 0;
+  }
+
+  .mudra-theme-preview-content {
+    padding: var(--space-24);
+    border-radius: var(--major-radius);
+  }
+}
+
+@media (min-width: 1024px) {
+  .mudra-scope .mudra-studio[data-workspace='true'] .mudra-studio-columns {
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: var(--space-24);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .mudra-scope .mudra-studio[data-workspace='true'] .mudra-studio-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -163,18 +163,20 @@ export function DashboardSummary({
         className="mudra-dashboard-metric mudra-dashboard-metric--action"
         onClick={() => onSelect('actionRequired')}
       >
-        <Typography as="span" role="eyebrow">
-          ACTION REQUIRED
-        </Typography>
-        <Typography as="span" role="metric">
-          {countText(counts.actionRequired)}
-        </Typography>
-        <span>Documents to sign</span>
-        <span className="mudra-dashboard-review">
-          Review documents <Icon name="arrow" size={16} />
+        <span className="mudra-dashboard-action-copy">
+          <Typography as="span" role="eyebrow">
+            ACTION REQUIRED
+          </Typography>
+          <Typography as="span" role="metric">
+            {countText(counts.actionRequired)}
+          </Typography>
+          <span className="mudra-dashboard-description">Documents waiting for your signature.</span>
         </span>
+        <strong className="mudra-dashboard-review">
+          Review documents <Icon name="arrow" size={20} />
+        </strong>
         <span className="mudra-dashboard-art">
-          <DocumentIllustration />
+          <DocumentIllustration variant="workspace" />
         </span>
       </button>
       <div className="mudra-dashboard-small-metrics">
@@ -185,10 +187,15 @@ export function DashboardSummary({
             className="mudra-dashboard-metric"
             onClick={() => onSelect(key)}
           >
-            <span>{summaryLabels[key]}</span>
+            <Typography as="span" role="eyebrow">
+              {summaryLabels[key]}
+            </Typography>
             <Typography as="span" role="metric">
               {countText(counts[key])}
             </Typography>
+            <span className="mudra-dashboard-metric-note">
+              View documents <Icon name="chevron" size={16} />
+            </span>
           </button>
         ))}
       </div>

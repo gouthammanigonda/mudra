@@ -1,0 +1,190 @@
+.mudra-scope {
+  // UI-006: page-head, summary-grid and panel in the canonical screen.
+  .mudra-dashboard-content {
+    display: grid;
+    gap: var(--space-24);
+    min-width: 0;
+  }
+
+  .mudra-dashboard-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-12);
+    min-width: 0;
+
+    h1,
+    h2,
+    p {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .mudra-dashboard-content > .mudra-dashboard-heading {
+    align-items: flex-start;
+    gap: var(--space-16);
+    margin-bottom: var(--space-4);
+
+    h1 {
+      margin-bottom: var(--space-8);
+    }
+    p {
+      font-size: var(--type-body-size);
+      line-height: var(--type-body-line-height);
+    }
+    .mudra-button .mudra-icon {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  .mudra-dashboard-recent {
+    min-width: 0;
+    padding: var(--space-24);
+    border: 1px solid var(--separator);
+    border-radius: var(--card-radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+
+    > .mudra-dashboard-heading {
+      margin-bottom: var(--space-16);
+    }
+
+    .mudra-dashboard-heading .mudra-button--tertiary {
+      padding: 0;
+      min-height: 24px;
+      font-weight: var(--type-body-weight);
+      color: var(--link-surface);
+      .mudra-icon {
+        width: 14px;
+        height: 14px;
+      }
+    }
+  }
+
+  .mudra-dashboard-document {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .mudra-dashboard-file-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 42px;
+    height: 46px;
+    border-radius: var(--radius);
+    background: var(--accent-soft);
+  }
+
+  .mudra-document-rows {
+    .mudra-desktop-list table,
+    .mudra-desktop-list thead,
+    .mudra-desktop-list tbody {
+      display: grid;
+      min-width: 0;
+    }
+
+    .mudra-desktop-list tr {
+      display: grid;
+      grid-template-columns: minmax(160px, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--space-16);
+      padding: var(--space-16) 0;
+      border-bottom: 1px solid var(--separator);
+    }
+
+    .mudra-desktop-list thead tr {
+      padding: 0 0 var(--space-8);
+    }
+    .mudra-desktop-list tbody tr:last-child {
+      border-bottom: 0;
+    }
+    .mudra-desktop-list th,
+    .mudra-desktop-list td {
+      padding: 0;
+      border: 0;
+      height: auto;
+      min-width: 0;
+    }
+    .mudra-status {
+      font-size: 0.75rem;
+      line-height: 1.57;
+      gap: 6px;
+
+      .mudra-icon {
+        width: 13px;
+        height: 13px;
+      }
+    }
+
+    .mudra-desktop-list th:last-child,
+    .mudra-desktop-list td:last-child {
+      justify-self: end;
+    }
+
+    .mudra-desktop-list th,
+    time {
+      color: var(--muted);
+      font-size: 0.75rem;
+      line-height: 1.57;
+      font-weight: var(--type-body-weight);
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .mudra-scope {
+    .mudra-dashboard-content > .mudra-dashboard-heading {
+      margin-bottom: 0;
+    }
+    .mudra-dashboard-content {
+      row-gap: var(--space-24);
+    }
+    .mudra-dashboard-content > .mudra-dashboard-heading + .mudra-dashboard-metrics {
+      margin-top: calc(-1 * var(--space-4));
+    }
+    .mudra-dashboard-recent {
+      padding: var(--space-16);
+    }
+    .mudra-dashboard-recent .mudra-dashboard-heading .mudra-button--tertiary {
+      min-height: 44px;
+    }
+
+    .mudra-document-rows .mudra-mobile-list {
+      gap: 0;
+      li {
+        padding: var(--space-12) 0;
+        border: 0;
+        border-bottom: 1px solid var(--separator);
+        border-radius: 0;
+      }
+      li:last-child {
+        border-bottom: 0;
+      }
+      dl {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+      }
+      dl > div:first-child {
+        grid-column: 1 / -1;
+      }
+      dt,
+      dl > div:nth-child(3) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+    }
+  }
+}

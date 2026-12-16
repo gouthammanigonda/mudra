@@ -75,14 +75,14 @@
   .mudra-status {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-4);
+    gap: 6px;
     max-width: 100%;
-    padding: 0.1875rem 0.5625rem;
+    padding: 0.25rem 0.5625rem;
     border-radius: 999px;
     font-size: var(--type-metadata-size);
     line-height: var(--type-metadata-line-height);
     font-weight: var(--type-label-weight);
-    background: var(--accent-soft);
+    background: var(--secondary-hover);
     color: var(--text);
     overflow-wrap: anywhere;
   }
