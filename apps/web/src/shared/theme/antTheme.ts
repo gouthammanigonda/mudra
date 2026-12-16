@@ -51,6 +51,8 @@ export function createAntTheme(resolved: ResolvedTheme, scopeKey: string): Theme
       Input: { colorIcon: colors.muted },
       // A selected and active option must retain the validated accent/text contrast.
       Select: { controlItemBgActiveHover: colors.accentSoft },
+      // Upcoming step labels remain readable even when they cannot be visited.
+      Steps: { colorTextDescription: colors.muted },
       // Tooltip text must contrast with its inverted surface in every preset.
       Tooltip: { colorBgSpotlight: colors.text, colorTextLightSolid: colors.surface },
       Tag: {
