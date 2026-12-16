@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 import type { PageGeometry } from './pageGeometry';
+import { Button } from '../ui';
 import './local-pdf-canvas.scss';
 
 type Props = {
@@ -10,6 +11,8 @@ type Props = {
   geometry?: PageGeometry;
   overlay?: ReactNode;
   preparationPageId?: string;
+  allowRetry?: boolean;
+  onDisplayed?: () => void;
 };
 
 /** Render only mounted, near-visible pages; no links, forms, scripting or annotation UI. */
@@ -20,11 +23,14 @@ export function LocalPdfCanvas({
   geometry,
   overlay,
   preparationPageId,
+  allowRetry = false,
+  onDisplayed,
 }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const renderTail = useRef<Promise<void>>(Promise.resolve());
   const [near, setNear] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   useEffect(() => {
     const element = container.current;
@@ -89,7 +95,22 @@ export function LocalPdfCanvas({
         }
       });
     };
-  }, [document, pageNumber, zoom, near, geometry]);
+  }, [document, pageNumber, zoom, near, geometry, attempt]);
+
+  // A near-visible pre-render is not yet a successfully displayed page.
+  useEffect(() => {
+    if (!near || status !== 'ready' || !onDisplayed || !canvas.current) return;
+    let active = true;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (active && entry?.isIntersecting && entry.intersectionRect.width > 0 && entry.intersectionRect.height > 0) {
+        active = false;
+        observer.disconnect();
+        onDisplayed();
+      }
+    });
+    observer.observe(canvas.current);
+    return () => { active = false; observer.disconnect(); };
+  }, [near, status, onDisplayed]);
   return (
     <div
       ref={container}
@@ -116,9 +137,10 @@ export function LocalPdfCanvas({
         </p>
       )}
       {near && status === 'error' && (
-        <p className="mudra-render-status" role="alert">
-          Page could not be rendered.
-        </p>
+        <div className="mudra-render-status">
+          <p role="alert">Page could not be rendered.</p>
+          {allowRetry && <Button label="Retry page rendering" variant="secondary" onClick={() => setAttempt((value) => value + 1)} />}
+        </div>
       )}
       {overlay}
     </div>
