@@ -1,0 +1,168 @@
+{
+  "session": {
+    "data": {
+      "user": {
+        "id": "mock-user",
+        "name": "Synthetic User",
+        "email": "user@example.invalid",
+        "emailVerified": true
+      },
+      "session": {
+        "expiresAt": "2099-01-01T00:00:00.000Z"
+      },
+      "csrfToken": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    }
+  },
+  "profile": {
+    "data": {
+      "id": "mock-user",
+      "name": "Synthetic User",
+      "email": "user@example.invalid",
+      "emailVerified": true,
+      "signInMethods": [
+        "emailPassword"
+      ],
+      "canChangePassword": true
+    }
+  },
+  "limits": {
+    "data": {
+      "revision": "2",
+      "limits": {
+        "maxPdfBytesPerRequest": 25000000,
+        "maxPdfFilesPerRequest": 10,
+        "maxPdfPagesPerRequest": 50,
+        "maxRecipientsPerRequest": 10,
+        "maxUploadedMarkBytes": 2000000
+      }
+    }
+  },
+  "dashboard": {
+    "data": {
+      "drafts": 1,
+      "active": 0,
+      "completed": 0,
+      "actionRequired": 0,
+      "recent": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "title": "Synthetic agreement",
+          "status": "DRAFT",
+          "createdAt": "2026-12-16T00:00:00.000Z",
+          "updatedAt": "2026-12-16T00:00:00.000Z",
+          "owned": true,
+          "received": false,
+          "archived": false,
+          "lastMeaningfulAt": "2026-12-16T00:00:00.000Z"
+        }
+      ]
+    }
+  },
+  "list": {
+    "data": [
+      {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "title": "Synthetic agreement",
+        "status": "DRAFT",
+        "createdAt": "2026-12-16T00:00:00.000Z",
+        "updatedAt": "2026-12-16T00:00:00.000Z",
+        "owned": true,
+        "received": false,
+        "archived": false,
+        "lastMeaningfulAt": "2026-12-16T00:00:00.000Z"
+      }
+    ],
+    "meta": {
+      "page": 1,
+      "pageSize": 10,
+      "total": 1
+    }
+  },
+  "detail": {
+    "data": {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "title": "Synthetic agreement",
+      "status": "DRAFT",
+      "revision": "1",
+      "files": [
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "filename": "synthetic.pdf",
+          "position": 0,
+          "byteSize": 1024,
+          "pages": [
+            {
+              "id": "33333333-3333-4333-8333-333333333333",
+              "fileId": "22222222-2222-4222-8222-222222222222",
+              "sourcePageIndex": 0,
+              "mediaBox": {
+                "x": "0.000000",
+                "y": "0.000000",
+                "width": "612.000000",
+                "height": "792.000000"
+              },
+              "cropBox": {
+                "x": "0.000000",
+                "y": "0.000000",
+                "width": "612.000000",
+                "height": "792.000000"
+              },
+              "rotation": 0,
+              "userUnit": "1.000000"
+            }
+          ]
+        }
+      ],
+      "recipients": [],
+      "signedCount": 0,
+      "signerCount": 0,
+      "expiresAt": null,
+      "purgeAt": "2027-01-15T00:00:00.000Z",
+      "archived": false,
+      "permittedActions": [],
+      "cancellationReason": null
+    }
+  },
+  "draft": {
+    "data": {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "revision": "1",
+      "title": "Synthetic agreement",
+      "message": null,
+      "resumeStep": 1,
+      "files": [
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "filename": "synthetic.pdf",
+          "position": 0,
+          "byteSize": 1024,
+          "pages": [
+            {
+              "id": "33333333-3333-4333-8333-333333333333",
+              "fileId": "22222222-2222-4222-8222-222222222222",
+              "sourcePageIndex": 0,
+              "mediaBox": {
+                "x": "0.000000",
+                "y": "0.000000",
+                "width": "612.000000",
+                "height": "792.000000"
+              },
+              "cropBox": {
+                "x": "0.000000",
+                "y": "0.000000",
+                "width": "612.000000",
+                "height": "792.000000"
+              },
+              "rotation": 0,
+              "userUnit": "1.000000"
+            }
+          ]
+        }
+      ],
+      "recipients": [],
+      "radioGroups": [],
+      "fields": [],
+      "updatedAt": "2026-12-16T00:00:00.000Z"
+    }
+  }
+}
