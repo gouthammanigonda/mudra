@@ -12,6 +12,7 @@ const options = [
 ];
 
 export function ChoiceSpecimens({ preset, density, family }: CoreSpecimenProps) {
+  const Container = family ? 'div' : 'main';
   const [role, setRole] = useState('');
   const [selected, setSelected] = useState(false);
   const [aggregate, setAggregate] = useState(false);
@@ -27,7 +28,7 @@ export function ChoiceSpecimens({ preset, density, family }: CoreSpecimenProps) 
         editable: { ...getPresetEditableTheme(preset), density },
       }}
     >
-      <div className={family ? "mudra-specimens mudra-specimens--single" : "mudra-specimens"}>
+      <Container className={family ? "mudra-specimens mudra-specimens--single" : "mudra-specimens"}>
         {!family && (<Typography as="h1" role="page-title">
           Choice controls
         </Typography>)}
@@ -100,7 +101,7 @@ export function ChoiceSpecimens({ preset, density, family }: CoreSpecimenProps) 
           <Switch label="Unavailable setting" checked onCheckedChange={() => undefined} disabled />
         </section>
         )}
-      </div>
+      </Container>
     </ThemeScope>
   );
 }

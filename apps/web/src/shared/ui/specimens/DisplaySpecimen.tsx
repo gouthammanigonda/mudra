@@ -6,6 +6,7 @@ import type { CoreSpecimenProps } from './CoreSpecimens';
 import './specimens.scss';
 
 export function DisplaySpecimens({ preset, density, family }: CoreSpecimenProps) {
+  const Container = family ? 'div' : 'main';
   const [selection, setSelection] = useState('None');
   return (
     <ThemeScope
@@ -16,7 +17,7 @@ export function DisplaySpecimens({ preset, density, family }: CoreSpecimenProps)
         editable: { ...getPresetEditableTheme(preset), density },
       }}
     >
-      <div className={family ? "mudra-specimens mudra-specimens--single" : "mudra-specimens"}>
+      <Container className={family ? "mudra-specimens mudra-specimens--single" : "mudra-specimens"}>
         {!family && (<Typography as="h1" role="page-title">
           Cards and status
         </Typography>)}
@@ -84,7 +85,7 @@ export function DisplaySpecimens({ preset, density, family }: CoreSpecimenProps)
           <StatusIndicator label="Delivery failed" tone="error" />
         </section>
         )}
-      </div>
+      </Container>
     </ThemeScope>
   );
 }

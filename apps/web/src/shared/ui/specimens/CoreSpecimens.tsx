@@ -29,6 +29,7 @@ export type CoreSpecimenProps = { preset: Preset; density: Density; family?: str
 
 /** Synthetic specimens shared with the future developer showcase, not a product route. */
 export function CoreSpecimens({ preset, density, family }: CoreSpecimenProps) {
+  const Container = family ? 'div' : 'main';
   const [count, setCount] = useState(0);
   return (
     <ThemeScope
@@ -39,7 +40,7 @@ export function CoreSpecimens({ preset, density, family }: CoreSpecimenProps) {
         editable: { ...getPresetEditableTheme(preset), density },
       }}
     >
-      <div className={family ? "mudra-specimens mudra-specimens--single" : "mudra-specimens"}>
+      <Container className={family ? "mudra-specimens mudra-specimens--single" : "mudra-specimens"}>
         {!family && (<Typography as="h1" role="page-title">
           Mudra core components
         </Typography>)}
@@ -120,7 +121,7 @@ export function CoreSpecimens({ preset, density, family }: CoreSpecimenProps) {
         {(!family || family === 'CMP-04') && (
           <Link href="#details" label="Canvas link" background="canvas" />
         )}
-      </div>
+      </Container>
     </ThemeScope>
   );
 }

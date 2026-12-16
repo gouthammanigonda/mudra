@@ -7,6 +7,7 @@ import type { CoreSpecimenProps } from './CoreSpecimens';
 import './specimens.scss';
 
 export function DateThemeSpecimens({ preset, density, family }: CoreSpecimenProps) {
+  const Container = family ? 'div' : 'main';
   const [date, setDate] = useState('2026-12-01');
   const [radius, setRadius] = useState(8);
   const [fontSize, setFontSize] = useState(14);
@@ -25,7 +26,7 @@ export function DateThemeSpecimens({ preset, density, family }: CoreSpecimenProp
         editable: { ...getPresetEditableTheme(preset), density },
       }}
     >
-      <div className={family ? "mudra-specimens mudra-specimens--single" : "mudra-specimens"}>
+      <Container className={family ? "mudra-specimens mudra-specimens--single" : "mudra-specimens"}>
         {!family && (<Typography as="h1" role="page-title">
           Date and theme controls
         </Typography>)}
@@ -75,7 +76,7 @@ export function DateThemeSpecimens({ preset, density, family }: CoreSpecimenProp
           />
         </section>
         )}
-      </div>
+      </Container>
     </ThemeScope>
   );
 }

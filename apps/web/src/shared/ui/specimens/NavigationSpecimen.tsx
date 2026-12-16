@@ -6,6 +6,7 @@ import type { CoreSpecimenProps } from './CoreSpecimens';
 import './specimens.scss';
 
 export function NavigationSpecimens({ preset, density, family }: CoreSpecimenProps) {
+  const Container = family ? 'div' : 'main';
   const [tab, setTab] = useState('profile');
   const [filter, setFilter] = useState('all');
   const [collapsed, setCollapsed] = useState(false);
@@ -19,7 +20,7 @@ export function NavigationSpecimens({ preset, density, family }: CoreSpecimenPro
         editable: { ...getPresetEditableTheme(preset), density },
       }}
     >
-      <div className={family ? "mudra-specimens mudra-specimens--single" : "mudra-specimens"}>
+      <Container className={family ? "mudra-specimens mudra-specimens--single" : "mudra-specimens"}>
         {!family && (<Typography as="h1" role="page-title">
           Navigation components
         </Typography>)}
@@ -91,7 +92,7 @@ export function NavigationSpecimens({ preset, density, family }: CoreSpecimenPro
           <p role="status">Requested step: {visited}</p>
         </section>
         )}
-      </div>
+      </Container>
     </ThemeScope>
   );
 }

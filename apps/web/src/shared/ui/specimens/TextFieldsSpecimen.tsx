@@ -6,6 +6,7 @@ import type { CoreSpecimenProps } from './CoreSpecimens';
 import './specimens.scss';
 
 export function TextFieldSpecimens({ preset, density, family }: CoreSpecimenProps) {
+  const Container = family ? 'div' : 'main';
   const [name, setName] = useState('');
   const [email, setEmail] = useState('not-an-email');
   const [password, setPassword] = useState('');
@@ -22,7 +23,7 @@ export function TextFieldSpecimens({ preset, density, family }: CoreSpecimenProp
         editable: { ...getPresetEditableTheme(preset), density },
       }}
     >
-      <div className={family ? "mudra-specimens mudra-specimens--single" : "mudra-specimens"}>
+      <Container className={family ? "mudra-specimens mudra-specimens--single" : "mudra-specimens"}>
         {!family && (<Typography as="h1" role="page-title">
           Text fields
         </Typography>)}
@@ -103,7 +104,7 @@ export function TextFieldSpecimens({ preset, density, family }: CoreSpecimenProp
           <Textarea label="Unavailable message" value="" onValueChange={() => undefined} disabled />
         </section>
         )}
-      </div>
+      </Container>
     </ThemeScope>
   );
 }
