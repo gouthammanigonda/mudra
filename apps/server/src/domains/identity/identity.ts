@@ -19,6 +19,7 @@ export interface GoogleCallbackScope {
   db: Kysely<Record<string, never>>;
   connection: Pick<Pool, 'execute'>;
   lockAccounts?: () => Promise<void>;
+  checkAccountAuthority?: (userId: string) => Promise<boolean>;
   linking?: {
     checkProvider?: (identity: {
       subject: string;
@@ -62,6 +63,7 @@ export function createIdentity(config: IdentityConfig, callbackScope?: GoogleCal
               config.google,
               callbackScope?.lockAccounts,
               linking?.checkProvider,
+              callbackScope?.checkAccountAuthority,
             ),
           },
           account: {
