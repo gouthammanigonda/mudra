@@ -34,7 +34,9 @@ const maxScaled = 999_999_999_999_999_999n;
 // once, half away from zero; never let MySQL silently clamp or round a value.
 function scaledDecimal(value: number): bigint {
   if (!Number.isFinite(value)) throw new Error('Invalid page geometry');
-  const parts = Math.abs(value).toString().match(/^(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/);
+  const parts = Math.abs(value)
+    .toString()
+    .match(/^(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/);
   if (!parts?.[1]) throw new Error('Invalid page geometry');
   const fraction = parts[2] ?? '';
   const digits = BigInt(parts[1] + fraction);
@@ -184,12 +186,11 @@ export async function writeAcceptedUpload(
     AND delete_after IS NULL FOR UPDATE`.execute(db);
   if (object.rows.length !== 1) throw new Error('Stored receipt unavailable');
   const pinned = await readReservationSnapshot(db, attempt.reservationId);
-  if (pinned.revision !== attempt.snapshot.revision) throw new Error('Reservation snapshot mismatch');
+  if (pinned.revision !== attempt.snapshot.revision)
+    throw new Error('Reservation snapshot mismatch');
 
   const clock = await sql<{ now: string }>`SELECT
-    CONCAT(LEFT(DATE_FORMAT(UTC_TIMESTAMP(3), '%Y-%m-%dT%H:%i:%s.%f'),23),'Z') AS now`.execute(
-    db,
-  );
+    CONCAT(LEFT(DATE_FORMAT(UTC_TIMESTAMP(3), '%Y-%m-%dT%H:%i:%s.%f'),23),'Z') AS now`.execute(db);
   const now = clock.rows[0]?.now;
   if (!now) throw new Error('Database clock unavailable');
   const usage = prior
@@ -278,9 +279,8 @@ export async function writeAcceptedUpload(
       WHERE id = ${documentId} AND revision = CAST(${prior.revision} AS UNSIGNED)`.execute(db);
     if (updated.numAffectedRows !== 1n) throw new Error('Document revision unavailable');
   }
-  const removed = await sql`DELETE FROM upload_reservation WHERE id = ${attempt.reservationId}`.execute(
-    db,
-  );
+  const removed =
+    await sql`DELETE FROM upload_reservation WHERE id = ${attempt.reservationId}`.execute(db);
   if (removed.numAffectedRows !== 1n || signal.aborted) {
     throw new Error('Upload acceptance unavailable');
   }
@@ -289,6 +289,12 @@ export async function writeAcceptedUpload(
     documentId,
     revision,
     duplicateWarning: duplicate,
-    file: { id: fileId, filename: inspected.filename, position, byteSize: receipt.byteLength, pages },
+    file: {
+      id: fileId,
+      filename: inspected.filename,
+      position,
+      byteSize: receipt.byteLength,
+      pages,
+    },
   };
 }

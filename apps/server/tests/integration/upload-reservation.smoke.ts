@@ -128,7 +128,14 @@ try {
   const rollback = new Error('Synthetic downstream result failure');
   await assert.rejects(
     withAccountAuthority(pool, { userId, session }, async (scope) => {
-      const write = await writeAcceptedUpload(scope, session, firstTarget, first, inspected, signal);
+      const write = await writeAcceptedUpload(
+        scope,
+        session,
+        firstTarget,
+        first,
+        inspected,
+        signal,
+      );
       assert.equal(write.kind, 'written');
       throw rollback;
     }),
@@ -181,7 +188,14 @@ try {
   );
   assert.deepEqual(duplicate, { kind: 'authorized', value: { kind: 'duplicate-confirmation' } });
   const added = await withAccountAuthority(pool, { userId, session }, (scope) =>
-    writeAcceptedUpload(scope, session, nextTarget, next, { ...inspected, allowDuplicate: true }, signal),
+    writeAcceptedUpload(
+      scope,
+      session,
+      nextTarget,
+      next,
+      { ...inspected, allowDuplicate: true },
+      signal,
+    ),
   );
   if (added.kind !== 'authorized' || added.value.kind !== 'written') {
     throw new Error('Additional acceptance unavailable');

@@ -77,7 +77,9 @@ export async function readUsage(
         OR state <> 'RESERVED' THEN 1 ELSE 0 END),0) AS CHAR) AS invalid
     FROM upload_reservation WHERE document_id = ${documentId}
       AND expires_at > CAST(${now} AS DATETIME(3))
-      AND (${excludeReservationId ?? null} IS NULL OR id <> ${excludeReservationId ?? null})`.execute(db);
+      AND (${excludeReservationId ?? null} IS NULL OR id <> ${excludeReservationId ?? null})`.execute(
+    db,
+  );
   const a = accepted.rows[0];
   const p = pending.rows[0];
   if (!a || !p || unsigned(a.invalid) !== 0 || unsigned(p.invalid) !== 0) {
