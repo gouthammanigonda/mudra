@@ -47,7 +47,9 @@ export function LocalReviewPreview({
           >
             <FieldOverlay
               type={field.type}
-              {...(signer ? { recipient: { slot: slot as RecipientSlot, label: signer.name } } : {})}
+              {...(signer
+                ? { recipient: { slot: slot as RecipientSlot, label: signer.name } }
+                : {})}
               required={field.required}
               locked
             />
@@ -91,7 +93,9 @@ export function LocalReviewPreview({
           disabled={index <= 0}
           onClick={() => setIndex((old) => Math.max(0, old - 1))}
         />
-        <span>Page {index + 1} / {pages.length}</span>
+        <span>
+          Page {index + 1} / {pages.length}
+        </span>
         <Button
           label="Next review page"
           variant="icon"

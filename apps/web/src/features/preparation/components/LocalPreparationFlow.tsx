@@ -8,7 +8,6 @@ import {
   Dialog,
   Notice,
   Select,
-  Textarea,
   TextInput,
   Typography,
   type UploadItem,
@@ -33,6 +32,7 @@ import {
 } from '../model/localDraft';
 import { LocalFieldEditor } from './LocalFieldEditor';
 import { LocalReviewPreview } from './LocalReviewPreview';
+import { LocalSendRequest, LocalSendCompletion } from './LocalSendRequest';
 import { LocalSelfSigning } from './LocalSelfSigning';
 import {
   initializeSigningValues,
@@ -277,6 +277,10 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
         {notice && <p role="status">{notice}</p>}
       </main>
     );
+  }
+
+  if (finished && !selfOnly) {
+    return <LocalSendCompletion draft={draft} onExit={() => setEntry(true)} />;
   }
 
   if (finished) {
@@ -555,7 +559,10 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
                       Document with placeholders
                     </Typography>
                     <LocalReviewPreview draft={draft} documentForFile={engine.document} />
-                    <section className="mudra-local-review-files" aria-label="Review original files">
+                    <section
+                      className="mudra-local-review-files"
+                      aria-label="Review original files"
+                    >
                       <Typography as="h3" role="card-title">
                         {draft.files.length} files · {sum.pages} pages
                       </Typography>
@@ -571,7 +578,11 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
                   </section>
                   <section className="mudra-local-panel" aria-label="Review checks">
                     <Typography as="h2" role="section-title">
-                      {validateReview() ? (selfOnly ? 'Ready to sign' : 'Ready to send') : 'Review required'}
+                      {validateReview()
+                        ? selfOnly
+                          ? 'Ready to sign'
+                          : 'Ready to send'
+                        : 'Review required'}
                     </Typography>
                     {validateReview() && (
                       <Notice
@@ -588,7 +599,9 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
                         {draft.recipients.length} recipients · {draft.fields.length} fields
                       </Typography>
                       {draft.recipients.map((recipient) => {
-                        const fields = draft.fields.filter((field) => field.recipientId === recipient.id);
+                        const fields = draft.fields.filter(
+                          (field) => field.recipientId === recipient.id,
+                        );
                         return (
                           <div key={recipient.id}>
                             <strong>
@@ -679,7 +692,11 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
                           if (!validateReview()) return;
                           if (selfOnly) {
                             const recipient = draft.recipients[0];
-                            if (!recipient?.owner || !draft.title.trim() || draft.title.trim().length > 120)
+                            if (
+                              !recipient?.owner ||
+                              !draft.title.trim() ||
+                              draft.title.trim().length > 120
+                            )
                               return;
                             setSigningValues(
                               initializeSigningValues(draft, recipient.id, localCalendarDate()),
@@ -696,11 +713,11 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
               </section>
             )}
             {step === 4 && (
-              <section className="mudra-local-panel" aria-label="Send request">
-                <Typography as="h1" role="page-title">
-                  {selfOnly ? 'Sign document' : 'Send request'}
-                </Typography>
-                {selfOnly && signingLocked ? (
+              selfOnly && signingLocked ? (
+                <section className="mudra-local-panel" aria-label="Sign document">
+                  <Typography as="h1" role="page-title">
+                    Sign document
+                  </Typography>
                   <LocalSelfSigning
                     draft={draft}
                     maxUploadedMarkBytes={limits?.maxUploadedMarkBytes ?? null}
@@ -721,42 +738,20 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
                     }}
                     documentForFile={engine.document}
                   />
-                ) : (
-                  <>
-                    <TextInput
-                      label="Document title"
-                      value={draft.title}
-                      maxLength={120}
-                      onValueChange={(title) => change({ title })}
-                    />
-                    <Textarea
-                      label="Message"
-                      value={draft.message}
-                      maxLength={1000}
-                      onValueChange={(message) => change({ message })}
-                    />
-                    <p>
-                      {draft.files.length} files · {draft.recipients.length} recipients ·{' '}
-                      {draft.fields.length} fields
-                    </p>
-                    {errors.length > 0 && (
-                      <ul>
-                        {errors.map((error) => (
-                          <li key={error}>{error}</li>
-                        ))}
-                      </ul>
-                    )}
-                    <Button
-                      label="Send request"
-                      disabled={errors.length > 0}
-                      onClick={() => setConfirmSend(true)}
-                    />
-                  </>
-                )}
-                {!signingLocked && (
-                  <Button label="Back to preparation" variant="secondary" onClick={() => go(3)} />
-                )}
-              </section>
+                </section>
+              ) : (
+                <LocalSendRequest
+                  draft={draft}
+                  errors={errors}
+                  onTitle={(title) => change({ title })}
+                  onMessage={(message) => change({ message })}
+                  onEditRecipients={() => go(2)}
+                  onBack={() => go(3)}
+                  onSend={() => {
+                    if (!errors.length && !selfOnly) setConfirmSend(true);
+                  }}
+                />
+              )
             )}
           </main>
         </>

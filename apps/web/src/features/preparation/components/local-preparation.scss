@@ -415,7 +415,6 @@
   }
 }
 
-
 .mudra-scope .mudra-local-editor {
   .mudra-local-palette-heading {
     justify-content: space-between;
@@ -499,7 +498,6 @@
   }
 }
 
-
 .mudra-scope {
   .mudra-local-review {
     display: grid;
@@ -568,5 +566,123 @@
 @media (max-width: 767px) {
   .mudra-scope .mudra-local-review-columns {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+.mudra-scope {
+  .mudra-local-send-form,
+  .mudra-local-send-recipients {
+    display: grid;
+    gap: var(--space-16);
+    min-width: 0;
+  }
+
+  .mudra-local-send-recipient,
+  .mudra-local-send-file {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    min-width: 0;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--separator);
+    overflow-wrap: anywhere;
+
+    > div {
+      flex: 1;
+      min-width: 0;
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .mudra-local-send-avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    font-weight: 700;
+  }
+
+  .mudra-local-completion-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-12);
+    min-height: 64px;
+    padding: var(--space-8) var(--space-24);
+    background: var(--surface);
+    border-bottom: 1px solid var(--separator);
+  }
+
+  .mudra-local-completion-card {
+    width: 100%;
+    max-width: 580px;
+    margin: 48px auto;
+    text-align: center;
+
+    h1 {
+      font: 400 36px/1.15 var(--display);
+      letter-spacing: -0.025em;
+      margin: 0;
+    }
+
+    > p {
+      margin: 0;
+    }
+  }
+
+  .mudra-local-completion-stamp {
+    display: grid;
+    place-items: center;
+    width: 88px;
+    height: 88px;
+    margin: 0 auto var(--space-20);
+    border-radius: 24px;
+    background: var(--accent-soft);
+    color: var(--primary);
+    transform: rotate(-7deg);
+
+    svg {
+      width: 44px;
+      height: 44px;
+    }
+  }
+
+  .mudra-local-completion-receipt {
+    padding: var(--space-12);
+    border-radius: var(--radius);
+    background: var(--canvas);
+    text-align: start;
+
+    p {
+      margin: var(--space-8) 0;
+    }
+  }
+
+  .mudra-local-completion-actions {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 767px) {
+  .mudra-scope {
+    .mudra-local-completion-card {
+      margin: 24px auto;
+
+      h1 {
+        font-size: 28px;
+      }
+    }
+
+    .mudra-local-send-recipient {
+      flex-wrap: wrap;
+    }
   }
 }

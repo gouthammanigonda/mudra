@@ -471,38 +471,62 @@ export function LocalFieldEditor({
               FIELD PROPERTIES
             </Typography>
             {active ? (
-            <>
-              <FieldProperties
-                value={active}
-                recipients={signers.map((row) => ({ value: row.id, label: row.name }))}
-                radioGroups={[
-                  { value: 'Group 1', label: 'Group 1' },
-                  {
-                    value: 'Group 2',
-                    label: 'Group 2',
-                  },
-                ]}
-                onChange={update}
-                onDuplicate={() => duplicate([active])}
-                onDelete={remove}
-              />
-              <dl className="mudra-local-dimensions">
-                <div>
-                  <dt>Width (pt)</dt>
-                  <dd>{Number(active.width.toFixed(2))}</dd>
+              <>
+                <FieldProperties
+                  value={active}
+                  recipients={signers.map((row) => ({ value: row.id, label: row.name }))}
+                  radioGroups={[
+                    { value: 'Group 1', label: 'Group 1' },
+                    {
+                      value: 'Group 2',
+                      label: 'Group 2',
+                    },
+                  ]}
+                  onChange={update}
+                  onDuplicate={() => duplicate([active])}
+                  onDelete={remove}
+                />
+                <dl className="mudra-local-dimensions">
+                  <div>
+                    <dt>Width (pt)</dt>
+                    <dd>{Number(active.width.toFixed(2))}</dd>
+                  </div>
+                  <div>
+                    <dt>Height (pt)</dt>
+                    <dd>{Number(active.height.toFixed(2))}</dd>
+                  </div>
+                </dl>
+                <Select
+                  label="Move to page"
+                  value={active.pageId}
+                  options={pages.map((id, index) => ({ value: id, label: 'Page ' + (index + 1) }))}
+                  onValueChange={(pageId) => updateView({}, pageId)}
+                />
+                <div className="mudra-local-tools" role="group" aria-label="Position and size">
+                  <Button label="Move left" variant="secondary" onClick={() => shiftView(-2)} />
+                  <Button label="Move right" variant="secondary" onClick={() => shiftView(2)} />
+                  <Button label="Move up" variant="secondary" onClick={() => shiftView(0, -2)} />
+                  <Button label="Move down" variant="secondary" onClick={() => shiftView(0, 2)} />
+                  <Button label="Wider" variant="secondary" onClick={() => shiftView(0, 0, 2)} />
+                  <Button
+                    label="Narrower"
+                    variant="secondary"
+                    onClick={() => shiftView(0, 0, -2)}
+                  />
+                  <Button
+                    label="Taller"
+                    variant="secondary"
+                    onClick={() => shiftView(0, 0, 0, 2)}
+                  />
+                  <Button
+                    label="Shorter"
+                    variant="secondary"
+                    onClick={() => shiftView(0, 0, 0, -2)}
+                  />
                 </div>
-                <div>
-                  <dt>Height (pt)</dt>
-                  <dd>{Number(active.height.toFixed(2))}</dd>
-                </div>
-              </dl>
-              <Select
-                label="Move to page"
-                value={active.pageId}
-                options={pages.map((id, index) => ({ value: id, label: 'Page ' + (index + 1) }))}
-                onValueChange={(pageId) => updateView({}, pageId)}
-              />
-              <div className="mudra-local-tools" role="group" aria-label="Position and size">
+              </>
+            ) : chosen.length > 1 ? (
+              <div className="mudra-local-tools" role="group" aria-label="Batch position and size">
                 <Button label="Move left" variant="secondary" onClick={() => shiftView(-2)} />
                 <Button label="Move right" variant="secondary" onClick={() => shiftView(2)} />
                 <Button label="Move up" variant="secondary" onClick={() => shiftView(0, -2)} />
@@ -516,21 +540,9 @@ export function LocalFieldEditor({
                   onClick={() => shiftView(0, 0, 0, -2)}
                 />
               </div>
-            </>
-          ) : chosen.length > 1 ? (
-            <div className="mudra-local-tools" role="group" aria-label="Batch position and size">
-              <Button label="Move left" variant="secondary" onClick={() => shiftView(-2)} />
-              <Button label="Move right" variant="secondary" onClick={() => shiftView(2)} />
-              <Button label="Move up" variant="secondary" onClick={() => shiftView(0, -2)} />
-              <Button label="Move down" variant="secondary" onClick={() => shiftView(0, 2)} />
-              <Button label="Wider" variant="secondary" onClick={() => shiftView(0, 0, 2)} />
-              <Button label="Narrower" variant="secondary" onClick={() => shiftView(0, 0, -2)} />
-              <Button label="Taller" variant="secondary" onClick={() => shiftView(0, 0, 0, 2)} />
-              <Button label="Shorter" variant="secondary" onClick={() => shiftView(0, 0, 0, -2)} />
-            </div>
-          ) : (
-            <p>Select a field to change its properties.</p>
-          )}
+            ) : (
+              <p>Select a field to change its properties.</p>
+            )}
             <p className="mudra-local-coordinate-note">
               Coordinates are independent of theme and zoom.
             </p>
