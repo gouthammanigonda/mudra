@@ -127,3 +127,7 @@ Require negative tests, recovery fixtures and provider checks. Record actual res
   }
 ]
 -->
+
+## STOR-SDK-01 v0.1 — approved conditional implementation
+
+Owner explicitly approved STOR-SDK-01 v0.1 on 2026-12-16 IST (14:43:22 UTC, conversation), exactly at `35e13e4076975452726bb91a65a73d089220b12f`. Authorizes pinned `@aws-sdk/client-s3` 3.1191.0 in the server workspace and development adapter verification only. Conditional create-once, known-length streams, independent stored-byte SHA-256, safe uncertainty/cancellation and all existing provider, security, shared authority and release conditions remain binding. No R2 provisioning, production activation, exact operational budget, public API/schema change or paid resource approved.
