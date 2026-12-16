@@ -23,6 +23,7 @@ test('icons and illustrations distinguish decorative from informative artwork', 
 
 test('buttons default to non-submit, icon-only actions have names, pending prevents activation', () => {
   const normal = renderToStaticMarkup(<Button label="Continue" />);
+  expect(normal).toContain('ant-btn');
   expect(normal).toContain('type="button"');
   expect(normal).toContain('aria-label="Continue"');
   const icon = renderToStaticMarkup(<Button variant="icon" icon="more" label="Document actions" />);
@@ -31,8 +32,8 @@ test('buttons default to non-submit, icon-only actions have names, pending preve
   expect(pending).toContain('disabled=""');
   expect(pending).toContain('aria-busy="true"');
   expect(pending).toContain('aria-label="Sending..."');
-  expect(pending).toContain('mudra-button-content');
-  expect(pending).toContain('mudra-button-pending');
+  expect(pending).toContain('ant-btn-loading');
+  expect(pending).toContain('Sending...');
   expect(() => renderToStaticMarkup(<Button label=" " />)).toThrow();
 });
 
