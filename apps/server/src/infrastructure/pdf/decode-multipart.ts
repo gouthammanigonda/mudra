@@ -26,7 +26,7 @@ type DecodedUpload =
 // Only accept the browser-generated boundary shape. The library, not our
 // application, parses multipart delimiters and part headers.
 const contentTypePattern =
-  /^multipart\/form-data\s*;\s*boundary=(?:"([A-Za-z0-9'()+_,.\/:=?-]{1,70})"|([A-Za-z0-9'()+_,.\/:=?-]{1,70}))$/i;
+  /^multipart\/form-data\s*;\s*boundary=(?:"([A-Za-z0-9'()+_,./:=?-]{1,70})"|([A-Za-z0-9'()+_,./:=?-]{1,70}))$/i;
 
 class BodyLimitError extends Error {}
 

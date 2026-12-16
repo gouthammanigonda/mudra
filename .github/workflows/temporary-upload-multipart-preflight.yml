@@ -30,8 +30,8 @@ jobs:
           cat apps/server/node_modules/@fastify/busboy/types/index.d.ts
       - name: Format only changed upload implementation files
         run: |
-          pnpm exec prettier --write apps/server/src/domains/documents/upload-idempotency.ts apps/server/src/domains/documents/upload-idempotency.test.ts apps/server/src/infrastructure/database/upload-idempotency-command.ts apps/server/src/infrastructure/pdf/submit-upload.ts apps/server/src/app/upload-router.ts apps/server/src/infrastructure/pdf/decode-multipart.ts apps/server/src/infrastructure/pdf/decode-multipart.test.ts
-          git diff -- apps/server/src
-          git hash-object apps/server/src/domains/documents/upload-idempotency.ts apps/server/src/domains/documents/upload-idempotency.test.ts apps/server/src/infrastructure/database/upload-idempotency-command.ts apps/server/src/infrastructure/pdf/submit-upload.ts apps/server/src/app/upload-router.ts apps/server/src/infrastructure/pdf/decode-multipart.ts apps/server/src/infrastructure/pdf/decode-multipart.test.ts
+          pnpm exec prettier --write apps/server/src/domains/documents/upload-idempotency.ts apps/server/src/domains/documents/upload-idempotency.test.ts apps/server/src/infrastructure/database/upload-idempotency-command.ts apps/server/src/infrastructure/pdf/submit-upload.ts apps/server/src/app/upload-router.ts apps/server/src/infrastructure/pdf/decode-multipart.ts apps/server/src/infrastructure/pdf/decode-multipart.test.ts apps/server/tests/integration/upload-idempotency.smoke.ts
+          git diff -- apps/server/src apps/server/tests/integration/upload-idempotency.smoke.ts
+          git hash-object apps/server/src/domains/documents/upload-idempotency.ts apps/server/src/domains/documents/upload-idempotency.test.ts apps/server/src/infrastructure/database/upload-idempotency-command.ts apps/server/src/infrastructure/pdf/submit-upload.ts apps/server/src/app/upload-router.ts apps/server/src/infrastructure/pdf/decode-multipart.ts apps/server/src/infrastructure/pdf/decode-multipart.test.ts apps/server/tests/integration/upload-idempotency.smoke.ts
       - run: pnpm preflight:full
       - run: pnpm audit --audit-level high
