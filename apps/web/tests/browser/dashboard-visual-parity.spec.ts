@@ -349,10 +349,10 @@ for (const item of [
   {
     id: '021',
     title: 'Service agreement',
-    story: 'screens-ui-021-read-only-viewer--original',
+    story: 'screens-ui-021-read-only-viewer--agreement',
     ready: '.mudra-viewer-layout',
     refPanel: '.sign-layout > .panel',
-    actualPanel: '.mudra-viewer-status',
+    actualPanel: '.mudra-viewer-layout > .mudra-card',
   },
   {
     id: '022',
@@ -414,8 +414,10 @@ for (const item of [
             await dialog.getByRole('button', { name: 'Open Theme Studio' }).click();
           }
           await expect(page.locator(item.ready).first()).toBeVisible();
-          if (item.id === '021')
+          if (item.id === '021') {
             await expect(page.getByRole('img', { name: 'Rendered PDF page 1' })).toBeVisible();
+            await expect(page.getByText('Successful local display events: 1')).toBeVisible();
+          }
           await page.evaluate(() => document.fonts.ready);
           await reference.screenshot({
             fullPage: true,

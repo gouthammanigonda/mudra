@@ -5,14 +5,14 @@ import { ThemeScope } from '../../../shared/theme/ThemeScope';
 import { Button } from '../../../shared/ui';
 import { RecipientAccess, type RecipientAccessState } from './RecipientAccess';
 import { RecipientViewer, type RecipientViewerState } from './RecipientViewer';
-import { viewerFixture } from './viewerFixture';
+import { agreementViewerFixture, viewerFixture } from './viewerFixture';
 
-type Scenario = 'original' | 'final' | 'final-no-download' | 'load-error';
+type Scenario = 'agreement' | 'original' | 'final' | 'final-no-download' | 'load-error';
 function Fixture({ scenario }: { scenario: Scenario }) {
   const [access, setAccess] = useState<RecipientAccessState>({
     kind: 'ready',
     scopeKey: 'synthetic-viewer',
-    destination: scenario === 'original' ? 'viewer' : 'final',
+    destination: scenario === 'original' || scenario === 'agreement' ? 'viewer' : 'final',
   });
   const [action, setAction] = useState('');
   const [displayCount, setDisplayCount] = useState(0);
@@ -69,7 +69,7 @@ function Resource({
     }
     void import('../../../shared/pdf/localPdfEngine')
       .then(async ({ openLocalPdf }) => {
-        const opened = await openLocalPdf(viewerFixture(final), 2, controller.signal);
+        const opened = await openLocalPdf(scenario === 'agreement' ? agreementViewerFixture() : viewerFixture(final), 2, controller.signal);
         if (controller.signal.aborted) {
           await opened.close();
           return;
@@ -78,7 +78,7 @@ function Resource({
         setState({
           kind: 'ready',
           versionKey: 'fixture-' + String(final) + '-' + attempt,
-          title: 'Service agreement — synthetic fixture',
+          title: scenario === 'agreement' ? 'Service agreement' : 'Service agreement — synthetic fixture',
           document: opened.document,
           pages: opened.pages,
           content: final
@@ -117,13 +117,14 @@ const meta = {
   argTypes: {
     scenario: {
       control: 'select',
-      options: ['original', 'final', 'final-no-download', 'load-error'],
+      options: ['agreement', 'original', 'final', 'final-no-download', 'load-error'],
     },
   },
 } satisfies Meta<typeof Preview>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Original: Story = {};
+export const Agreement: Story = { args: { scenario: 'agreement' } };
 export const Final: Story = { args: { scenario: 'final' } };
 export const FinalNoDownload: Story = { args: { scenario: 'final-no-download' } };
 export const LoadError: Story = { args: { scenario: 'load-error' } };
