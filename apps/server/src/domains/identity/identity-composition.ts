@@ -68,6 +68,7 @@ export function createIdentityComposition(config: Config) {
     origin: config.origin,
     auth,
     key: config.csrfKey,
+    ...(config.deletionRecovery ? { authorityPool: config.locks } : {}),
   });
   const gate = createIdentityTokenGate(config.database, config.gateKey);
   const bridge = createRecoveryBridge({
@@ -195,7 +196,10 @@ export function createIdentityComposition(config: Config) {
     });
   const profile = createProfileHttpBoundary({
     csrf,
-    profile: createAccountProfile(config.database),
+    profile: createAccountProfile(
+      config.database,
+      config.deletionRecovery ? config.locks : undefined,
+    ),
     limiter,
   });
   const deletion = config.deletionRecovery

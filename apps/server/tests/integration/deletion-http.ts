@@ -6,6 +6,7 @@ import { createPool } from 'mysql2';
 import type { Config } from '../../src/app/config.js';
 import { createApp } from '../../src/app/createApp.js';
 import { createIdentity } from '../../src/domains/identity/identity.js';
+import { createAccountProfile } from '../../src/domains/identity/account-profile.js';
 import { createIdentityComposition } from '../../src/domains/identity/identity-composition.js';
 import { createDeletionRecovery } from '../../src/domains/identity/deletion-recovery.js';
 import { createDeletionReconciler } from '../../src/domains/identity/deletion-reconciler.js';
@@ -220,6 +221,40 @@ export async function verifyDeletionHttp(db: Db, config: Config) {
     assert.equal(sessionsAfterSignup.rows.length, 0);
     assert.equal(mail.length, 0);
     console.info('DELETION_FENCED_DUPLICATE_SIGNUP_PASS');
+
+    // Simulate a reintroduced session in this disposable DB through the internal
+    // unguarded fixture only. Revocation alone must not be the authority boundary.
+    const reintroduced = await auth.handler(
+      new Request(origin + '/api/auth/sign-in/email', {
+        method: 'POST',
+        headers: { origin, 'content-type': 'application/json' },
+        body: JSON.stringify({ email: credential.email, password }),
+      }),
+    );
+    assert.equal(reintroduced.status, 200);
+    const reintroducedCookie = reintroduced.headers
+      .getSetCookie()
+      .map((value) => value.split(';')[0])
+      .join('; ');
+    assert.ok(reintroducedCookie);
+    const reintroducedSessions =
+      await sql<{ id: string }>`SELECT id FROM session WHERE userId = ${credential.id}`.execute(db);
+    assert.equal(reintroducedSessions.rows.length, 1);
+    const reintroducedSession = reintroducedSessions.rows[0]!;
+    try {
+      const headers = { ...staleHeaders, cookie: reintroducedCookie };
+      const denied = await fetch(base + '/api/auth/get-session', { headers });
+      assert.equal(denied.status, 200);
+      assert.deepEqual(await denied.json(), { data: null });
+      assert.equal((await fetch(base + '/api/v1/me', { headers })).status, 401);
+      const directProfile = createAccountProfile(pool.promise(), pool);
+      const identity = { userId: credential.id, sessionId: reintroducedSession.id };
+      assert.equal(await directProfile(identity), null);
+      assert.equal(await directProfile(identity, 'Must not be saved'), null);
+      console.info('DELETION_REINTRODUCED_SESSION_AUTHORITY_PASS');
+    } finally {
+      await sql`DELETE FROM session WHERE id = ${reintroducedSession.id}`.execute(db);
+    }
     // Real library-issued proofs from before the fence cannot mutate the account.
     assert.equal(await bridge.issue(credential.id, 'RESET_PASSWORD'), null);
     assert.equal(await bridge.issue(credential.id, 'VERIFY_EMAIL', credential.cookie), null);
