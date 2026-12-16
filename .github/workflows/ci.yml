@@ -334,6 +334,9 @@ jobs:
           for name in mudra_doc_fresh_test mudra_doc_upgrade_test; do
             DB_NAME="$name" pnpm --filter @mudra/server exec tsx tests/integration/document-persistence.smoke.ts
           done
+      - name: Verify loopback-only API documentation boundary
+        run: node --test scripts/api-docs/server.test.mjs
+
       - name: Independently validate API specifications
         run: |
           python3 -m venv /tmp/mudra-contracts
