@@ -14,11 +14,14 @@ const options = [
 export function ChoiceSpecimens({ preset, density, family }: CoreSpecimenProps) {
   const Container = family ? 'div' : 'main';
   const [role, setRole] = useState('');
+  const [defaultRole, setDefaultRole] = useState('signer');
   const [selected, setSelected] = useState(false);
+  const [checkedExample, setCheckedExample] = useState(true);
   const [aggregate, setAggregate] = useState(false);
   const [mixed, setMixed] = useState(true);
   const [radio, setRadio] = useState('signer');
   const [showHints, setShowHints] = useState(false);
+  const [enabledExample, setEnabledExample] = useState(true);
   return (
     <ThemeScope
       mode="preview"
@@ -39,6 +42,12 @@ export function ChoiceSpecimens({ preset, density, family }: CoreSpecimenProps) 
             <Typography as="h2" role="section-title">
               CMP-07 Select
             </Typography>
+            <Select
+              label="Default recipient role"
+              value={defaultRole}
+              onValueChange={setDefaultRole}
+              options={options}
+            />
             <Select
               label="Recipient role"
               value={role}
@@ -63,6 +72,11 @@ export function ChoiceSpecimens({ preset, density, family }: CoreSpecimenProps) 
               CMP-08 Checkbox
             </Typography>
             <Checkbox label="Required field" checked={selected} onCheckedChange={setSelected} />
+            <Checkbox
+              label="Checked example"
+              checked={checkedExample}
+              onCheckedChange={setCheckedExample}
+            />
             <Checkbox
               label="Select all recipients"
               checked={aggregate}
@@ -100,6 +114,11 @@ export function ChoiceSpecimens({ preset, density, family }: CoreSpecimenProps) 
               CMP-10 Switch
             </Typography>
             <Switch label="Show hints" checked={showHints} onCheckedChange={setShowHints} />
+            <Switch
+              label="Enabled example"
+              checked={enabledExample}
+              onCheckedChange={setEnabledExample}
+            />
             <Switch
               label="Unavailable setting"
               checked

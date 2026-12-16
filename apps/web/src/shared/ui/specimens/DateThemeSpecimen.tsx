@@ -37,7 +37,12 @@ export function DateThemeSpecimens({ preset, density, family }: CoreSpecimenProp
             <Typography as="h2" role="section-title">
               CMP-11 Date
             </Typography>
-            <DateControl label="Signing date" value={date} onValueChange={setDate} />
+            <DateControl
+              label="Signing date"
+              value={date}
+              onValueChange={setDate}
+              hint="Select a calendar date. Display follows your browser locale."
+            />
             <DateControl
               label="Unavailable date"
               value="2026-12-01"

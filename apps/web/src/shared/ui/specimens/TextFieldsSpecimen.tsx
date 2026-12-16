@@ -14,6 +14,7 @@ export function TextFieldSpecimens({ preset, density, family }: CoreSpecimenProp
   const [number, setNumber] = useState('14');
   const [hex, setHex] = useState('#123456');
   const [message, setMessage] = useState('');
+  const [invalidMessage, setInvalidMessage] = useState('');
   return (
     <ThemeScope
       mode="preview"
@@ -88,6 +89,16 @@ export function TextFieldSpecimens({ preset, density, family }: CoreSpecimenProp
               onValueChange={() => undefined}
               disabled
             />
+            <TextInput
+              label="Loading input (example)"
+              value="Service agreement"
+              onValueChange={() => undefined}
+              disabled
+              hint="Checking… (synthetic loading state)"
+            />
+            <Typography as="p" role="supporting">
+              Hover or focus the enabled fields to inspect their interactive states.
+            </Typography>
           </section>
         )}
         {(!family || family === 'CMP-06') && (
@@ -101,6 +112,14 @@ export function TextFieldSpecimens({ preset, density, family }: CoreSpecimenProp
               onValueChange={setMessage}
               maxLength={1000}
               hint="Optional message for a recipient."
+            />
+            <Textarea
+              label="Required message"
+              value={invalidMessage}
+              onValueChange={setInvalidMessage}
+              required
+              maxLength={1000}
+              error={invalidMessage.trim() ? undefined : 'Enter a message.'}
             />
             <Textarea
               label="Read-only message"

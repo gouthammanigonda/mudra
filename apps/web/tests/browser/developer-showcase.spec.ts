@@ -206,3 +206,41 @@ for (const width of [390, 1440]) {
     },
   );
 }
+
+test('input and choice variants retain actual native state and validation behavior', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(route);
+  const catalog = page.getByRole('region', { name: 'Component catalog' });
+  const search = catalog.getByRole('searchbox', { name: 'Search components' });
+  await search.fill('CMP-05');
+  await expect(catalog.getByRole('textbox', { name: 'Loading input (example)' })).toBeDisabled();
+  const title = catalog.getByRole('textbox', { name: 'Document title' });
+  await title.focus();
+  await expect(title).toBeFocused();
+  await title.fill('Example agreement');
+  await expect(title).toHaveValue('Example agreement');
+  await search.fill('CMP-06');
+  const message = catalog.getByRole('textbox', { name: 'Required message' });
+  await expect(message).toHaveAttribute('aria-invalid', 'true');
+  await message.fill('Please review.');
+  await expect(message).not.toHaveAttribute('aria-invalid', 'true');
+  await search.fill('CMP-07');
+  const defaultRole = catalog.getByRole('combobox', { name: 'Default recipient role' });
+  await expect(defaultRole).toHaveValue('signer');
+  await defaultRole.selectOption('viewer');
+  await expect(defaultRole).toHaveValue('viewer');
+  const requiredRole = catalog.getByRole('combobox', { name: 'Recipient role', exact: true });
+  await expect(requiredRole).toHaveAttribute('aria-invalid', 'true');
+  await requiredRole.selectOption('signer');
+  await expect(requiredRole).not.toHaveAttribute('aria-invalid', 'true');
+  await search.fill('CMP-08');
+  const checked = catalog.getByRole('checkbox', { name: 'Checked example' });
+  await expect(checked).toBeChecked();
+  await checked.uncheck();
+  await expect(checked).not.toBeChecked();
+  await search.fill('CMP-10');
+  const enabled = catalog.getByRole('switch', { name: 'Enabled example' });
+  await expect(enabled).toBeChecked();
+  await enabled.click();
+  await expect(enabled).not.toBeChecked();
+});
