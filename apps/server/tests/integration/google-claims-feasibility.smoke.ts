@@ -3,6 +3,10 @@ import { createHash, createHmac, generateKeyPairSync, randomBytes, sign } from '
 import { once } from 'node:events';
 import { createIdentity } from '../../src/domains/identity/identity.js';
 import { createRecoveryBridge } from '../../src/domains/identity/recovery-bridge.js';
+import { prepareDeletionFence } from '../../src/domains/identity/deletion-fence.js';
+import { loadConfig } from '../../src/app/config.js';
+import { createDatabase } from '../../src/infrastructure/database/database.js';
+import { identityDeletionFenceMigration } from '../../src/infrastructure/database/identity-deletion-fence-migration.js';
 import { createPool as createLockPool } from 'mysql2';
 import { createPool, type RowDataPacket } from 'mysql2/promise';
 import { createApp } from '../../src/app/createApp.js';
@@ -46,7 +50,7 @@ const server = createApp(async () => {}, identity.router).listen(0, '127.0.0.1')
 await once(server, 'listening');
 const address = server.address();
 assert.ok(address && typeof address !== 'string');
-const local = 'http://127.0.0.1:' + address.port;
+let local = 'http://127.0.0.1:' + address.port;
 
 const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const wrongKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey;
@@ -167,11 +171,15 @@ function callbackRequest(params: URLSearchParams, cookie?: string) {
   });
 }
 
-async function complete(token: string, repeatConcurrently = false) {
+async function complete(
+  token: string,
+  repeatConcurrently = false,
+  beforeReply?: () => Promise<void>,
+) {
   const { state, challenge, cookies } = await begin();
   const code = randomBytes(24).toString('hex');
   const params = new URLSearchParams({ code, state, authuser: '0', scope: 'openid email profile' });
-  exchange = { code, challenge, token };
+  exchange = { code, challenge, token, ...(beforeReply ? { beforeReply } : {}) };
   const before = exchangeCount;
   const attempts = await Promise.all([
     callbackRequest(params, cookies),
@@ -515,6 +523,86 @@ async function testExplicitLink() {
   );
 }
 
+// The existing hosted acceptance remains unchanged. This extra candidate
+// schema rehearsal is strictly confined to the disposable local CI database.
+async function testDeletionGoogleAuthority() {
+  const config = loadConfig();
+  assert.equal(process.env.CI, 'true');
+  assert.equal(config.DB_HOST, '127.0.0.1');
+  assert.equal(config.DB_NAME, 'mudra_test');
+  assert.equal(config.DB_USER, 'mudra_test');
+  assert.equal(config.DB_PASSWORD, 'synthetic-test-only');
+  const db = createDatabase(config);
+  const previousLocal = local;
+  let created = false;
+  try {
+    await identityDeletionFenceMigration.up(db);
+    created = true;
+    const controlled = createIdentityComposition({
+      database,
+      locks,
+      origin,
+      secret,
+      gateKey,
+      rateKey: randomBytes(32),
+      csrfKey: randomBytes(32),
+      transport: async () => 'accepted',
+      google: { clientId, clientSecret: 'synthetic-claims-only' },
+      deletionRecovery: {
+        async settleFence() {
+          return 'pending';
+        },
+      },
+    });
+    const candidate = createApp(async () => {}, controlled.router).listen(0, '127.0.0.1');
+    try {
+      await once(candidate, 'listening');
+      const bound = candidate.address();
+      assert.ok(bound && typeof bound !== 'string');
+      local = 'http://127.0.0.1:' + bound.port;
+      const email = 'google-deletion-race@example.invalid';
+      const token = idToken('synthetic-deletion-race', email, { hd: 'example.invalid' });
+      const initial = await complete(token);
+      assert.equal(initial.authenticated, true);
+      const rows = await accountRows(email);
+      const userId = rows[0]?.id;
+      assert.ok(typeof userId === 'string');
+      const [sessions] = await database.execute<RowDataPacket[]>(
+        'SELECT id FROM session WHERE userId = ?',
+        [userId],
+      );
+      assert.equal(sessions.length, 1);
+      const sessionId = sessions[0]?.id;
+      assert.ok(typeof sessionId === 'string');
+      // The provider exchange occurs before acquiring the global account lock.
+      // Deletion can win during the exchange and must deny the returning callback.
+      const raced = await complete(token, false, async () => {
+        const intent = await prepareDeletionFence(locks, { userId, sessionId }, async () => true);
+        assert.ok(intent);
+      });
+      assert.equal(raced.authenticated, false);
+      assert.equal(raced.location, failure);
+      assert.equal((await complete(token)).authenticated, false);
+      assert.deepEqual(await accountRows(email), rows);
+      const [remaining] = await database.execute<RowDataPacket[]>(
+        'SELECT id FROM session WHERE userId = ?',
+        [userId],
+      );
+      assert.equal(remaining.length, 0);
+      console.info('DELETION_GOOGLE_CALLBACK_AUTHORITY_PASS');
+    } finally {
+      await controlled.stopAndDrain(15000);
+      await new Promise<void>((resolve, reject) =>
+        candidate.close((error) => (error ? reject(error) : resolve())),
+      );
+    }
+  } finally {
+    local = previousLocal;
+    if (created) await db.schema.dropTable('identity_delete_fence').execute();
+    await db.destroy();
+  }
+}
+
 try {
   const rawSignIn = await originalFetch(local + '/api/auth/sign-in/social', { method: 'POST' });
   assert.equal(rawSignIn.status, 404);
@@ -714,6 +802,9 @@ try {
     assert.equal(response.status, 200);
   }
   assert.equal(rateLimited, true);
+  if (process.env.CI === 'true' && process.env.MUDRA_HOSTED_IDENTITY_FIXTURE !== '1') {
+    await testDeletionGoogleAuthority();
+  }
 } finally {
   globalThis.fetch = originalFetch;
   // Initial mail keeps its full production reservation even after the synthetic send finishes.
