@@ -1187,7 +1187,9 @@ test('narrow signing supports real touch initials, draft recoloring, resize and 
   await cdp.detach();
 });
 
-test('signing upload reflects the injected runtime limit rather than a hardcoded default', async ({ page }) => {
+test('signing upload reflects the injected runtime limit rather than a hardcoded default', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/iframe.html?id=screens-connected-preparation--tight-limits');
   await page.getByRole('button', { name: 'New document' }).click();
@@ -1200,11 +1202,16 @@ test('signing upload reflects the injected runtime limit rather than a hardcoded
   const configuration = page.getByRole('dialog', { name: 'Review configuration' });
   await configuration.getByRole('textbox', { name: 'Document title' }).fill('Small policy fixture');
   await configuration.getByRole('button', { name: 'Continue to Sign' }).click();
-  await page.getByRole('region', { name: 'Local signing workspace' }).getByRole('button', { name: 'Create signature', exact: true }).click();
+  await page
+    .getByRole('region', { name: 'Local signing workspace' })
+    .getByRole('button', { name: 'Create signature', exact: true })
+    .click();
   const dialog = page.getByRole('dialog', { name: 'Create signature' });
   await dialog.getByRole('tab', { name: 'Upload' }).click();
   await expect(dialog.getByText('PNG or JPEG · maximum 128 bytes')).toBeVisible();
-  await dialog.locator('input[type=file]').setInputFiles({ name: 'oversize.png', mimeType: 'image/png', buffer: Buffer.alloc(129) });
+  await dialog
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'oversize.png', mimeType: 'image/png', buffer: Buffer.alloc(129) });
   await expect(dialog.getByText('Choose an image no larger than 128 bytes.')).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Apply to this field' })).toBeDisabled();
 });

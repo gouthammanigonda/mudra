@@ -137,7 +137,11 @@ export function LocalTypedMarkEditor({
         : mode === 'upload'
           ? uploaded
           : null;
-  const canApply = Boolean(mark) && !drawing && !checking && (mode !== 'upload' || (!uploadError && Boolean(uploadLimitLabel)));
+  const canApply =
+    Boolean(mark) &&
+    !drawing &&
+    !checking &&
+    (mode !== 'upload' || (!uploadError && Boolean(uploadLimitLabel)));
   if (confirmation) {
     return (
       <section className="mudra-signing-panel" aria-label="Confirm bulk application">
@@ -176,7 +180,11 @@ export function LocalTypedMarkEditor({
   return (
     <MarkCreation
       kind={kind}
-      uploadDescription={uploadLimitLabel ? 'PNG or JPEG · maximum ' + uploadLimitLabel : 'Mark upload configuration unavailable.'}
+      uploadDescription={
+        uploadLimitLabel
+          ? 'PNG or JPEG · maximum ' + uploadLimitLabel
+          : 'Mark upload configuration unavailable.'
+      }
       uploadDisabled={!uploadLimitLabel}
       mode={mode}
       text={text}

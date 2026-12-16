@@ -3,8 +3,16 @@
 export const MARK_UPLOAD_MAX_BYTES = 2_000_000;
 
 export function markUploadLimitLabel(maxBytes: number | null): string | null {
-  if (maxBytes === null || !Number.isSafeInteger(maxBytes) || maxBytes < 1 || maxBytes > MARK_UPLOAD_MAX_BYTES) return null;
-  return maxBytes % 1_000_000 === 0 ? `${maxBytes / 1_000_000} MB` : `${maxBytes.toLocaleString('en-US')} bytes`;
+  if (
+    maxBytes === null ||
+    !Number.isSafeInteger(maxBytes) ||
+    maxBytes < 1 ||
+    maxBytes > MARK_UPLOAD_MAX_BYTES
+  )
+    return null;
+  return maxBytes % 1_000_000 === 0
+    ? `${maxBytes / 1_000_000} MB`
+    : `${maxBytes.toLocaleString('en-US')} bytes`;
 }
 
 function checkMarkUploadSize(size: number, maxBytes: number | null) {
@@ -97,7 +105,10 @@ export function hasVisibleMark(pixels: Uint8ClampedArray): boolean {
 }
 
 /** Validate real decoding and visible pixels. Never retain image bytes, pixels or a bitmap here. */
-export async function validateLocalMarkUpload(file: File, maxBytes: number | null): Promise<MarkImageHeader> {
+export async function validateLocalMarkUpload(
+  file: File,
+  maxBytes: number | null,
+): Promise<MarkImageHeader> {
   checkMarkUploadSize(file.size, maxBytes);
   const header = inspectMarkImage(new Uint8Array(await file.arrayBuffer()), maxBytes);
   if (file.type && file.type !== header.mime) {

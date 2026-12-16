@@ -1,5 +1,10 @@
 import { expect, test } from 'vitest';
-import { hasVisibleMark, inspectMarkImage as inspectWithPolicy, MARK_UPLOAD_MAX_BYTES, markUploadLimitLabel } from './localMarkUpload';
+import {
+  hasVisibleMark,
+  inspectMarkImage as inspectWithPolicy,
+  MARK_UPLOAD_MAX_BYTES,
+  markUploadLimitLabel,
+} from './localMarkUpload';
 
 const inspectMarkImage = (bytes: Uint8Array) => inspectWithPolicy(bytes, MARK_UPLOAD_MAX_BYTES);
 
@@ -48,7 +53,9 @@ test('mark upload uses the injected inclusive effective limit and fails closed w
   expect(inspectWithPolicy(pngHeader(20, 20, 128), 128).width).toBe(20);
   expect(() => inspectWithPolicy(pngHeader(20, 20, 129), 128)).toThrow('128 bytes');
   for (const invalid of [null, 0, NaN, MARK_UPLOAD_MAX_BYTES + 1]) {
-    expect(() => inspectWithPolicy(pngHeader(20, 20), invalid)).toThrow('configuration unavailable');
+    expect(() => inspectWithPolicy(pngHeader(20, 20), invalid)).toThrow(
+      'configuration unavailable',
+    );
   }
   expect(markUploadLimitLabel(2_000_000)).toBe('2 MB');
 });
