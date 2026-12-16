@@ -1358,6 +1358,78 @@ PR #87 passed all three workflows and CFG_ADMIN_HTTP_AUTH_PASS at `6f380db194189
 
 PR #88 merged into develop at `e19b2b2288773662416a15ab3ac538465cb24329` after three green workflows; engineering CI 49615614977 contains CFG_OPERATOR_REBIND_LIFECYCLE_PASS. Next candidate adds explicit configured-preview entrypoint, single-deadline listener/drain/pool shutdown helper, unit coverage and disposable MySQL two-pool smoke. Pinned preflight 49621838817 passed 215 unit tests, formatting, typecheck, lint, boundaries and build; standard integration CI required. PR #89 remains separate (engineering CI 49615985224 failed during pinned Chromium installation); reconcile latest develop before merging. No deployment invocation changes, hosted migration, public activation, operator assignment or main promotion. See [DOC-029](../03-architecture/RUNTIME_CONFIGURATION.md#controlled-configured-process-candidate--2026-12-16-ist).
 
+### DEL v0.1 — owner-approved account deletion direction (2026-12-16 IST)
+
+Owner approved the account-deletion and account-bound recipient authorization direction in conversation, 2026-12-16 IST (2026-12-15 19:25:13 UTC). This approves product direction, not an exact technical contract revision, implementation acceptance or deployment. P0 identity follow-up to accepted WP-0402, not reopening its historical acceptance. WP-0403 continues in parallel; document-specific binding/ownership/cleanup contracts mandatory before document activation. Approved: unrestricted permanent deletion; fresh proof; persistent verified account-ID authorization; preserve sent requests, signatures and valid independent guest access; fresh re-registration without historical permissions; defer historical reassociation; no new origin or infrastructure. Exact technical candidate DEL-C01–06 in [DOC-021](../03-architecture/security/IDENTITY_AND_SESSIONS.md#del-v01--technical-contract-candidate) remains proposed. Current live manual support route unchanged. Next: review actual identity migrations and Better Auth reauth support, exact schema/API/proof/ledger contracts, minimal UI-009 amendment, then implementation, targeted verification, develop integration and separately approved release. Main checkpoint 63418e2; feature base e19b2b2. No code, migration, public route, deployment or test pass claimed. Existing graph declarations unchanged in this direction checkpoint; formal task/contract graph additions and generated validation remain required with exact contract batch.
+
+### DEL v0.2 — contract review checkpoint (2026-12-16 IST)
+
+Owner approved the DEL-C01–06 direction as presented at PR #92 commit 902e27128ec7a08a8910bc7fe2b8d0f14a153cd1 on 2026-12-16 IST (2026-12-15 19:31:20 UTC, conversation). This is not approval of the newly specified v0.2 contract or the Google confirmation adjustment below. Reviewed develop 70be7ff0a5a71c8c6f9f37c46d3adbb69e986799, pinned identity schema, password proof, token gate, Google link locks and runtime configuration operator. Google forced reauth unsupported per official documentation; recommend existing Resend session-bound email challenge for Google-only, current password for credential accounts. Exact candidate [DEL-P01–06](../03-architecture/security/IDENTITY_AND_SESSIONS.md#del-v02--exact-identity-release-candidate-proposed) is proposed, including ordinary NEVER_LINKED guest-only simplification. Restore ledger location/durability and exact concurrency/cleanup validation are mandatory blockers; no bypass. Current feature branch is behind develop; synchronize before executable changes. Local git ls-remote failed DNS resolution; graph generation, exact declarations, OpenAPI and preflight pending. No source, schema migration, canonical HTML, host or deployment changed. Next: exact approval then feasibility and isolated identity implementation, with document gates retained.
+
+
+### DEL v0.2 — exact approval (2026-12-16 IST)
+
+Owner explicitly approved DEL v0.2, DEL-P01–06, exact commit `7dd09817f21e615cb82eb7d9b593af81bda2a054`, 2026-12-16 IST (2026-12-15 19:42:03 UTC, conversation), including current password or Google-only session-bound email confirmation, NEVER_LINKED guest-only behavior and independent restore ledger. Feasibility and implementation authorized; no public release or gate waiver. Reconciled develop `70be7ff0a5a71c8c6f9f37c46d3adbb69e986799`. No executable deletion route authorized until mandatory ledger and concurrency checks pass.
+
+### DEL v0.2 batch 01 — unmounted implementation candidate
+
+Owner explicitly approved DEL v0.2, DEL-P01–06 at `7dd09817f21e615cb82eb7d9b593af81bda2a054` on 2026-12-16 IST (2026-12-15 19:42:03 UTC, conversation). Prior proposal status superseded by exact direction approval; implementation and release acceptance remain separate. Reconciled develop without overwriting WP-0403 code. Added pure confirmation-code primitives, strict input schemas, unit-test cases and unregistered DDL. No runtime endpoint, migration, provider send, deletion, ledger, restore or host test executed. Source inspection confirms existing password proof, identity locks, token gate and bounded Resend transport are reusable. Actual backup/export inventory and independent ledger location, crash/replay semantics, stale login/signup/Google callback fencing and exact cleanup remain blocking. Local checkout unavailable (GitHub DNS resolution failed; pnpm absent); remote CI required. Continue with durable ledger/fence feasibility and disposable MySQL integration, not public activation.
+
+<a id="del-identity"></a>
+#### DEL-IDENTITY — identity deletion follow-up
+
+Approved DEL v0.2. Isolated confirmation primitives and unregistered DDL implemented; ledger, transactional service, UI and acceptance remain pending.
+
+<a id="del-document"></a>
+#### DEL-DOCUMENT — document lifecycle gate
+
+Approved DEL-P04/05. Complete association, ownership, evidence and cleanup changes before public document activation.
+
+<!-- mudra-graph
+[
+  {
+    "id": "DEL-IDENTITY",
+    "type": "task",
+    "title": "Self-service identity deletion",
+    "anchor": "del-identity",
+    "edges": [
+      {
+        "to": "REQ-001",
+        "type": "implements"
+      },
+      {
+        "to": "DOC-021",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-009",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "DEL-DOCUMENT",
+    "type": "task",
+    "title": "Deletion-safe document ownership and recipient authorization",
+    "anchor": "del-document",
+    "edges": [
+      {
+        "to": "REQ-003",
+        "type": "implements"
+      },
+      {
+        "to": "DOC-022",
+        "type": "relates_to"
+      },
+      {
+        "to": "DEL-IDENTITY",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->
+
 ### DEP-AUTO signature verifier integration and develop synchronization — 2026-12-16 IST
 
 PR #93 passed [engineering CI](https://github.com/gouthammanigonda/mudra/actions/runs/49627651489) and [authentication rehearsal](https://github.com/gouthammanigonda/mudra/actions/runs/49627651492); merged into main at `587d13dea23bfde7455df5d65ad7f30d18dd05f2`. The owner approved the separate owner-controlled signing-key approach at 01:05 IST, [recorded in PR #93](https://github.com/gouthammanigonda/mudra/pull/93#issuecomment-7747353745). Actual signer enrollment, trust-anchor and revocation review, one-time consumption and current host/COST-01 evidence remain pending. No public release authorized. Reconciliation preserves all independent WP-0403 changes on develop `70be7ff0a5a71c8c6f9f37c46d3adbb69e986799` and main deployment code byte-for-byte. Both status histories retained. Fresh combined CI required.
@@ -1404,18 +1476,24 @@ Added guarded legacy backfill in the same quiesced transaction as v1-to-v2 data 
 
 Added explicit v2 controlled composition using the existing identity/password/CSRF boundary and a disposable real-MySQL authenticated HTTP fixture for the unchanged quota GET, full policy no-op, denied unapproved change, invalid input, conflict and version-aware history. Existing entrypoints continue selecting v1; no new environment flag or hosted switch. Standard CI has not yet passed the new source. Next: exact formatting and full preflight, run existing document rehearsal with the new fixture, reconcile provider registration and retain downstream lifecycle/purge gates.
 
-
 ### WP-0403 upload quota calculation — 2026-12-16 IST
 
 PR #100 merged at `450d2f8a87a53978cc12027dace5be8407e5e927` following exact-head `cfa43946f5bb39163e7e9ded009f1b899493d364` engineering CI 49654465434, staging 49654465496 and authentication rehearsal 49654465470. Disposable fresh/upgrade fixtures emitted RETENTION_CONFIG_V2_REHEARSAL_PASS and RETENTION_CONFIG_V2_HTTP_PASS. This supersedes historical preflight-pending statements above; no permanent migration or hosted activation. Post-merge check not independently verified.
 
-Next isolated batch: CON-07 / CFG-T05 pure upload quota arithmetic and unit fixtures. Count accepted bytes/files plus active reservations during admission; acceptance replaces its own reservation with actual verified bytes/pages under the pinned five-key snapshot, not the latest effective policy. Reject invalid inputs, oversize reservation and aggregate limits. No permission, expiry, transaction, object-write or storage admission claim is made by these pure helpers. A future transaction must obtain authoritative scoped counts and enforce the complete lock/authority/state protocol. UP-S05 and RET-02 explicitly block conflicting service writes until DEL-P03/account guard and configuration/document ordering reconcile; PR #92 remains open/conflicting. No public API, migration ID, provider, dependency or numeric policy change. Pinned formatter/full preflight and exact-head standard CI pending. Next: reconcile DEL-P03 with current develop, then guarded reservation/acceptance, first-draft creation and idempotency, real concurrent MySQL and failure recovery.
+[PR #103](https://github.com/gouthammanigonda/mudra/pull/103) merged into `develop` at `9bcf6bfd43d7c8e698640f83dbf931cb50311eaa`. Exact head `0b7ee8739bb94f0aadf3dd095fbb7180fc694308` passed pinned local full preflight, [engineering foundation CI](https://github.com/gouthammanigonda/mudra/actions/runs/49682217167), [private staging image](https://github.com/gouthammanigonda/mudra/actions/runs/49682217132) and [authentication preview rehearsal](https://github.com/gouthammanigonda/mudra/actions/runs/49682217200). The candidate removed its temporary formatter workflow. The seven unit cases verify CON-07 / CFG-T05 quota arithmetic, including reservation counts, pinned limits and replacing the attempt's reservation with verified usage. Transactional admission and acceptance still require authoritative scoped counts, a shared deletion fence and the full lock order.
 
+### WP-0403 deletion and document ledger rehearsal — 2026-12-16 IST
 
-### Local API documentation — 2026-12-16 IST
+PR #92 reconciles `develop` and records the transaction order across DEL-P03, UP-S05 and RET-02 in [DOC-018](../03-architecture/database/CONSISTENCY_CONTRACTS.md#del-p03--up-s05--ret-02-reconciliation). Disposable MySQL 8.4.13 fresh and nine-entry upgrade runs passed `COORDINATED_LEDGER_FRESH_PASS`, `COORDINATED_LEDGER_UPGRADE_PASS`, both document-schema checks and both retention configuration checks. The test verifies the exact ledger, repeat no-op, incompatible-provider denial, challenge uniqueness and foreign-key restrictions. Local pinned full preflight passed 228 tests at the preceding deletion reconciliation before the quota merge. The CLI providers are unchanged. The external restore ledger, shared authority fence across login/session creation and both deletion/upload commit orders remain unverified. Those gates block permanent migration registration and conflicting document writes. No hosted migration, public route, storage provider or parser is enabled.
 
-Owner directed developer API documentation and approved the simpler free renderer selection; Scalar selected. Candidate on develop baseline `9bcf6bfd43d7c8e698640f83dbf931cb50311eaa` serves the five canonical specifications (61 documented operations, not 61 implemented routes) through a separate loopback-only read-only server. Added version-pinned standalone renderer launcher, boundary fixtures and browser rehearsal in existing CI. No production mount, API contract change, application dependency or cost change. See [DOC-019 local reference](../03-architecture/API_CONTRACTS.md#local-api-reference--scalar). Local npm registry resolution unavailable; actual renderer retrieval/browser smoke, fresh CI and semantic route/payload drift reconciliation remain pending. Parallel WP-0403 and DEL work unchanged.
+### WP-0403 account deletion recovery direction — owner approved
 
-## Parallel API coordination and mock foundation — 2026-12-16 IST
+Owner explicitly approved the fence-first execution and shared recovery-ledger direction in conversation on 2026-12-16 IST (00:40:58 UTC), against the review of DEL v0.2 and DOC-018 at PR #92 head `8400f8dcfeb4a010134bc81c2dc8609ed5c6ccd3`. This amendment supersedes the prior DEL-P03 ordering only; DEL-P01/02/04/05/06, UP-S05, RET-02 and existing gates remain binding.
 
-Owner authorized the initial development-only mock foundation and parallel coordination (08:39:58 UTC, conversation). See [API execution plan v0.1](API_EXECUTION_PLAN.md). PHASE-004 / conditional G3 / WP-0403; track A document foundation, track B account deletion and supporting API planning; preserve DEL-P03/UP-S05/RET-02 shared write blocker and independent recovery-ledger checks. Base develop 8c95b93f1241148cbb5b104143dd3c6926810d4a. Candidate seven read endpoints, static synthetic fixtures, loopback-only server and CI checks; full FE browser integration and real APIs unverified. No production deployment, mutation routes, schema/contract changes, dependencies or paid resources. Later work-package scope and release gates unchanged.
+Record approved direction, not implementation or acceptance. Next on PR #92: review the exact fence schema and shared authority integration with current identity entrypoints; implement an isolated idempotent ledger/restore candidate with distinct record types, then verify fence/login/session and deletion/upload concurrency and crash/recovery tests. Independent zero-cost durable storage and operational recovery remain unverified. Do not claim accepted deletion before independent durable intent; a crash before ledger confirmation is an unresolved preparatory request, not accepted deletion. Preserve coordinated ledger rehearsal evidence and existing migration/route gates. No provider, schema, API, production change or gate closure in this checkpoint. [Contract](../03-architecture/security/IDENTITY_AND_SESSIONS.md#del-v02--approved-fence-first-recovery-amendment).
+
+### DEL-P03 fence and recovery rehearsal — 2026-12-16 IST
+
+PR #92 adds an isolated [fence schema candidate](../03-architecture/database/PHYSICAL_SCHEMA.md#del-p03-fence-schema-candidate), the pinned MySQL account guard, atomic preparatory fence/session revocation, and the restore fence application. The recovery coordinator uses separate account-deletion and document-purge record kinds and requires matching independent readback before returning accepted cleanup status. The test ledger simulates unavailable or lost replies, conflicting records, cleanup interruption and independently confirmed replay. External persistence and restore completeness remain obligations of the provider adapter.
+
+Fresh and upgrade MySQL 8.4.13 rehearsals passed `DELETION_FENCE_AUTHORITY_REHEARSAL_PASS` and `DELETION_FENCE_RESTORE_REHEARSAL_PASS` alongside the existing document and retention checks. The tests exercise both commit orders in real transactions with pinned Better Auth password sign-in and a guarded draft mutation, and reapply the fence to simulated pre-fence rows. Pinned full preflight passed 241 tests for the fence implementation. After replacing direct session creation in the fixture with Better Auth sign-in, preflight and both disposable MySQL runs passed again. The normal identity and OAuth entrypoints, private upload service and hosted backup restores remain outside this evidence. This candidate has no production provider, applied migration key, mounted deletion route, or personal-data cleanup. The next integration gate is exact fence schema review and durable ledger provider feasibility under REC-02, followed by session-hook, cleanup, backup restore and upload acceptance verification.
