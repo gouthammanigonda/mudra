@@ -21,7 +21,9 @@ interface Config {
 
 type Limited = { kind: 'limited'; retryAfterSeconds: number };
 type IssueOutcome = Limited | { kind: 'denied' | 'accepted' | 'unavailable' };
-type DeleteOutcome = Limited | { kind: 'denied' | 'complete' | 'pending' | 'unconfirmed' };
+type DeleteOutcome =
+  | Limited
+  | { kind: 'denied' | 'conflict' | 'complete' | 'pending' | 'unconfirmed' };
 
 export function createDeletionService(config: Config) {
   const provePassword = createDeletionPasswordProof(config.identity);
@@ -73,14 +75,20 @@ export function createDeletionService(config: Config) {
     const admission = await config.admission.reserveProof(ip, account.userId);
     if (!admission.allowed)
       return { kind: 'limited', retryAfterSeconds: admission.retryAfterSeconds };
+    let proofAttempted = false;
+    let matched = false;
     const intent = await prepareDeletionFence(config.pool, account, async (scope) => {
-      if (input.method === 'password')
-        return provePassword(scope, account, cookie, input.currentPassword);
+      proofAttempted = true;
+      if (input.method === 'password') {
+        matched = await provePassword(scope, account, cookie, input.currentPassword);
+        return matched;
+      }
       const eligible = await readDeletionEligibility(scope, account);
       if (eligible?.method !== 'emailCode') return false;
-      return config.challenges.verifyAndConsume(scope, account, input.code);
+      matched = await config.challenges.verifyAndConsume(scope, account, input.code);
+      return matched;
     });
-    if (!intent) return { kind: 'denied' };
+    if (!intent) return { kind: !proofAttempted || matched ? 'conflict' : 'denied' };
     // A failed counter refund must never prevent settling a committed fence.
     try {
       await admission.releaseOnSuccess?.();
