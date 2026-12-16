@@ -7,6 +7,7 @@ import {
 import { Button as AntButton, ColorPicker, Slider, Select } from 'antd';
 import { type FocusEvent, useId, useRef, useState } from 'react';
 import { Field } from '../fields/Field';
+import { labelSelectPopup } from '../fields/labelSelectPopup';
 import { ThemeScope } from '../../theme/ThemeScope';
 import { assertSliderValue, isOpaqueHex } from '../fields/themeControlValues';
 import { useWorkspaceViewport } from '../navigation/viewport';
@@ -193,6 +194,7 @@ export function ThemeStudio({
             <Select<string>
               id={attributes.id}
               aria-label="UI font"
+              popupRender={labelSelectPopup('UI font')}
               aria-required={attributes.required}
               aria-invalid={attributes['aria-invalid']}
               aria-describedby={attributes['aria-describedby']}
@@ -210,6 +212,7 @@ export function ThemeStudio({
             <Select<string>
               id={attributes.id}
               aria-label="Body weight"
+              popupRender={labelSelectPopup('Body weight')}
               aria-required={attributes.required}
               aria-invalid={attributes['aria-invalid']}
               aria-describedby={attributes['aria-describedby']}
@@ -227,6 +230,7 @@ export function ThemeStudio({
             <Select<string>
               id={attributes.id}
               aria-label="Emphasis weight"
+              popupRender={labelSelectPopup('Emphasis weight')}
               aria-required={attributes.required}
               aria-invalid={attributes['aria-invalid']}
               aria-describedby={attributes['aria-describedby']}
@@ -271,6 +275,7 @@ export function ThemeStudio({
             <Select<string>
               id={attributes.id}
               aria-label="Density"
+              popupRender={labelSelectPopup('Density')}
               aria-required={attributes.required}
               aria-invalid={attributes['aria-invalid']}
               aria-describedby={attributes['aria-describedby']}
@@ -288,6 +293,7 @@ export function ThemeStudio({
             <Select<string>
               id={attributes.id}
               aria-label="Shadow"
+              popupRender={labelSelectPopup('Shadow')}
               aria-required={attributes.required}
               aria-invalid={attributes['aria-invalid']}
               aria-describedby={attributes['aria-describedby']}
@@ -358,6 +364,7 @@ export function ThemeStudio({
           <Select<string>
             id={attributes.id}
             aria-label="Preview width"
+            popupRender={labelSelectPopup('Preview width')}
             aria-required={attributes.required}
             aria-invalid={attributes['aria-invalid']}
             aria-describedby={attributes['aria-describedby']}

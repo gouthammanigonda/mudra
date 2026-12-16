@@ -12,7 +12,9 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await expect(select).toHaveAttribute('aria-invalid', 'true');
       await expect(select).toHaveAccessibleDescription('Choose a recipient role.');
       await select.click();
-      await expect(page.getByRole('option', { name: 'Unavailable', exact: true })).toBeDisabled();
+      const listbox = page.getByRole('listbox', { name: 'Recipient role' });
+      await expect(listbox).toBeVisible();
+      await expect(listbox.getByRole('option', { name: 'Unavailable', exact: true })).toBeDisabled();
       await page.getByRole('option', { name: 'Viewer', exact: true }).click();
       await select.click();
       await expect(page.getByRole('option', { name: 'Viewer', exact: true })).toHaveAttribute(
@@ -20,6 +22,7 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
         'true',
       );
       await select.press('Escape');
+      await expect(listbox).toBeHidden();
       await expect(select).not.toHaveAttribute('aria-invalid');
       const checkbox = page.getByRole('checkbox', { name: 'Required field', exact: true });
       await checkbox.press('Space');

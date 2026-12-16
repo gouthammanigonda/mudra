@@ -4,6 +4,7 @@ import { getPresetEditableTheme, presetNames } from '@mudra/design-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { Field } from '../fields/Field';
+import { labelSelectPopup } from '../fields/labelSelectPopup';
 import { isDateOnly } from '../fields/dateOnly';
 import { ThemeScope } from '../../theme/ThemeScope';
 import { ResponsiveFilters, Typography, WorkspaceShell } from '../index';
@@ -51,6 +52,7 @@ function WorkspaceExamples() {
             <Select<string>
               id={attributes.id}
               aria-label="Status"
+              popupRender={labelSelectPopup('Status')}
               aria-required={attributes.required}
               aria-invalid={attributes['aria-invalid']}
               aria-describedby={attributes['aria-describedby']}

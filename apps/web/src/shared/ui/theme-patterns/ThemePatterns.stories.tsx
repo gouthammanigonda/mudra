@@ -8,6 +8,7 @@ import {
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState, type ReactNode } from 'react';
 import { Field } from '../fields/Field';
+import { labelSelectPopup } from '../fields/labelSelectPopup';
 import { ThemeScope } from '../../theme/ThemeScope';
 import { Button, StatusIndicator, TextInput, Typography } from '../index';
 import type { CoreSpecimenProps } from '../specimens/CoreSpecimens';
@@ -51,6 +52,7 @@ function ButtonSpecimen() {
             <Select<string>
               id={attributes.id}
               aria-label="Button variant"
+              popupRender={labelSelectPopup('Button variant')}
               aria-required={attributes.required}
               aria-invalid={attributes['aria-invalid']}
               aria-describedby={attributes['aria-describedby']}
@@ -68,6 +70,7 @@ function ButtonSpecimen() {
             <Select<string>
               id={attributes.id}
               aria-label="Button size"
+              popupRender={labelSelectPopup('Button size')}
               aria-required={attributes.required}
               aria-invalid={attributes['aria-invalid']}
               aria-describedby={attributes['aria-describedby']}
@@ -85,6 +88,7 @@ function ButtonSpecimen() {
             <Select<string>
               id={attributes.id}
               aria-label="Button state"
+              popupRender={labelSelectPopup('Button state')}
               aria-required={attributes.required}
               aria-invalid={attributes['aria-invalid']}
               aria-describedby={attributes['aria-describedby']}

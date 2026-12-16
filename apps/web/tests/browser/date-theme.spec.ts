@@ -44,9 +44,8 @@ test('date and theme controls reflow at narrow viewport and enlarged text', asyn
   await page.goto('/iframe.html?id=forms-date-and-theme--specimens');
   const date = page.getByLabel('Signing date', { exact: true });
   await expect(date).toBeVisible();
-  await expect(
-    page.locator('.mudra-field-control').filter({ has: date }),
-  ).toHaveCSS('min-height', '44px');
+  const dateControl = page.locator('.mudra-field-control').filter({ has: date });
+  await expect(dateControl).toHaveCSS('min-height', '44px');
   const scope = page.locator('.mudra-scope');
   expect(await scope.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
   await page.addStyleTag({ content: 'html { font-size: 200%; }' });

@@ -1,6 +1,7 @@
 import { Select } from 'antd';
 import { useId } from 'react';
 import { Field } from '../../../shared/ui/fields/Field';
+import { labelSelectPopup } from '../../../shared/ui/fields/labelSelectPopup';
 import {
   Button,
   DocumentIllustration,
@@ -70,6 +71,7 @@ export function RecipientEditor({
             <Select<string>
               id={attributes.id}
               aria-label="Role"
+              popupRender={labelSelectPopup('Role')}
               aria-required={attributes.required}
               aria-invalid={attributes['aria-invalid']}
               aria-describedby={attributes['aria-describedby']}

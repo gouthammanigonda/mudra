@@ -31,7 +31,9 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await page.getByRole('button', { name: 'Clear filters' }).click();
       await expect(table.getByRole('row')).toHaveCount(3);
       await page.getByRole('combobox', { name: 'Status', exact: true }).click();
-      await page.getByRole('option', { name: 'Completed', exact: true }).click();
+      const statusOptions = page.getByRole('listbox', { name: 'Status', exact: true });
+      await statusOptions.getByRole('option', { name: 'Completed', exact: true }).click();
+      await expect(statusOptions).toBeHidden();
       await expect(table.getByRole('row')).toHaveCount(2);
       const results = await new AxeBuilder({ page })
         .include('.mudra-scope')

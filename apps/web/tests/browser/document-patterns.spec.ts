@@ -22,6 +22,7 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
         'true',
       );
       await role.press('Escape');
+      await expect(page.getByRole('listbox', { name: 'Role', exact: true })).toBeHidden();
       await editor.getByRole('button', { name: 'Remove' }).press('Enter');
       await expect(page.getByRole('status')).toContainText('Removal requested');
       await page.getByRole('button', { name: 'Resend invitation' }).click();

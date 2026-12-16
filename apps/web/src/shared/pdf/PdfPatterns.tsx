@@ -1,6 +1,7 @@
 import { Checkbox, Select } from 'antd';
 import { useId, type ReactNode } from 'react';
 import { Field } from '../ui/fields/Field';
+import { labelSelectPopup } from '../ui/fields/labelSelectPopup';
 import { Button, Icon, Notice, TextInput, Typography } from '../ui';
 import './pdf-patterns.scss';
 
@@ -255,6 +256,7 @@ export function FieldProperties({
           <Select<string>
             id={attributes.id}
             aria-label="Recipient"
+            popupRender={labelSelectPopup('Recipient')}
             aria-required={attributes.required}
             aria-invalid={attributes['aria-invalid']}
             aria-describedby={attributes['aria-describedby']}
@@ -297,6 +299,7 @@ export function FieldProperties({
             <Select<string>
               id={attributes.id}
               aria-label="Radio group"
+              popupRender={labelSelectPopup('Radio group')}
               aria-required={attributes.required}
               aria-invalid={attributes['aria-invalid']}
               aria-describedby={attributes['aria-describedby']}

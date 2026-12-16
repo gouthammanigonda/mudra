@@ -44,6 +44,8 @@ export function createAntTheme(resolved: ResolvedTheme, scopeKey: string): Theme
     components: {
       // Enabled password-reveal text must meet the approved contrast threshold.
       Input: { colorIcon: colors.muted },
+      // Tooltip text must contrast with its inverted surface in every preset.
+      Tooltip: { colorBgSpotlight: colors.text, colorTextLightSolid: colors.surface },
       Tag: {
         defaultBg: colors.accentSoft,
         defaultColor: colors.text,

@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Checkbox, Flex, Radio, Switch, Select } from 'antd';
 import { useState } from 'react';
 import { Field } from '../fields/Field';
+import { labelSelectPopup } from '../fields/labelSelectPopup';
 import { ThemeScope } from '../../theme/ThemeScope';
 import { Button, Typography } from '../index';
 import type { CoreSpecimenProps } from './CoreSpecimens';
@@ -47,6 +48,7 @@ export function ChoiceSpecimens({ preset, density }: CoreSpecimenProps) {
               <Select<string>
                 id={attributes.id}
                 aria-label="Recipient role"
+                popupRender={labelSelectPopup('Recipient role')}
                 aria-required={attributes.required}
                 aria-invalid={attributes['aria-invalid']}
                 aria-describedby={attributes['aria-describedby']}
@@ -66,6 +68,7 @@ export function ChoiceSpecimens({ preset, density }: CoreSpecimenProps) {
               <Select<string>
                 id={attributes.id}
                 aria-label="Unavailable select"
+                popupRender={labelSelectPopup('Unavailable select')}
                 aria-required={attributes.required}
                 aria-invalid={attributes['aria-invalid']}
                 aria-describedby={attributes['aria-describedby']}

@@ -1,6 +1,7 @@
 import { Select } from 'antd';
 import { useState, type ReactNode } from 'react';
 import { Field } from '../fields/Field';
+import { labelSelectPopup } from '../fields/labelSelectPopup';
 import { Button, Link, TextInput, Typography } from '../index';
 import './theme-patterns.scss';
 
@@ -39,6 +40,7 @@ export function ComponentCatalog({ entries }: { entries: readonly CatalogEntry[]
           <Select<string>
             id={attributes.id}
             aria-label="Category"
+            popupRender={labelSelectPopup('Category')}
             aria-required={attributes.required}
             aria-invalid={attributes['aria-invalid']}
             aria-describedby={attributes['aria-describedby']}
