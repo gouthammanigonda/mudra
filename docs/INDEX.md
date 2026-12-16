@@ -160,3 +160,5 @@ Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b
 [ENG-01–10 owner-approved engineering rules](../AGENTS.md#engineering-execution-discipline--eng-0110-owner-approved-2026-12-16-ist) · [P0 shared backend coordination](04-planning/API_EXECUTION_PLAN.md#p0-shared-backend-foundation--2026-12-16-ist) — critical-path-first execution, existing owners, migration registration and account authority reconciliation; theme implementation held.
 
 [PDF-VAL-01 v0.1 approved conditional PDF validation](03-architecture/decisions/ADR-006-016-technology-stack.md#pdf-val-01-v01--adr-012--tech-07-amendment) — [ingress evidence](04-planning/WP_0403_PDF_INGRESS.md) · [parser/QPDF evidence](04-planning/WP_0403_PDF_PARSER_PROBE.md).
+
+[STOR-SDK-01 v0.1 approved exact storage SDK and evidence](04-planning/WP_0403_PRIVATE_OBJECT_BOUNDARY.md#owner-approval--stor-sdk-01-v01) — implementation and development verification only.
