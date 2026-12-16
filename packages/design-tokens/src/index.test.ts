@@ -9,6 +9,7 @@ import {
   getPresetSemanticColors,
   getRadiusTokens,
   parseEditableTheme,
+  parseWireThemeTokens,
   presetNames,
   resolveTheme,
   spacingScale,
@@ -179,4 +180,22 @@ test('normalized custom colors do not mutate the input or canonical preset', () 
   expect(resolved.editable.primary).toBe(base.primary);
   expect(input.primary).toBe(base.primary.toLowerCase());
   expect(getPresetEditableTheme('Light')).toEqual(base);
+});
+
+test('version-one wire tokens map the font enum and reject invalid versions and contrast', () => {
+  const base = getPresetEditableTheme('Light');
+  const tokens = { ...base, uiFamily: 'system', primary: base.primary.toLowerCase() };
+  expect(parseWireThemeTokens('Light', 1, tokens)).toEqual({
+    ...base,
+    uiFamily: 'system',
+  });
+  expect(parseWireThemeTokens('Light', 1, base)).toEqual(base);
+  for (const input of [
+    { ...tokens, uiFamily: 'system sans-serif' },
+    { ...tokens, extra: true },
+    { ...tokens, focus: base.canvas },
+  ]) {
+    expect(() => parseWireThemeTokens('Light', 1, input)).toThrow();
+  }
+  expect(() => parseWireThemeTokens('Light', 2, tokens)).toThrow();
 });

@@ -73,3 +73,7 @@ Verification: remote-only draft candidate. Local GitHub DNS resolution failed, a
 ### THEME-HTTP approval — 2026-12-17 IST
 
 Owner explicitly approved THEME-HTTP v0.1, THEME-HTTP-01–06, on 2026-12-17 IST at exact `3c8dab522ce05754ba9a66e4ecd5c173a80f2196` ([approval](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7783848092)). The approved choices authorize eligible implementation; exact migration registration, shared idempotency provider/retention, deletion cleanup, integration and public release remain gated.
+
+### Isolated theme rules candidate — 2026-12-17 IST
+
+Added isolated pure theme transition rules, shared version-one wire token validation, and regression candidates for defaults, name normalization, capacity, revision conflicts, active rename/apply and delete fallback. Server declares only the existing workspace design-tokens dependency; its build/typecheck/test scripts build tokens first, and token package files include dist for deploy packaging. No new third-party dependency. The OpenAPI theme schemaVersion fields require 1, and POST apply=true requires expectedPreferenceRevision. Remaining exact runtime error mapping, HTTP envelope checks, durable replay, schema/migration review, account cleanup and both real MySQL commit orders remain pending. No repository, HTTP handler, DDL, route mount or production change. Pinned formatter/preflight and CI pending; frozen install and container package readback required. Existing graph declarations unchanged.

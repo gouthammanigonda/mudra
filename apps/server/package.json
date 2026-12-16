@@ -5,14 +5,15 @@
   "scripts": {
     "dev": "tsx --env-file-if-exists=.env src/entrypoints/api.ts",
     "worker": "tsx --env-file-if-exists=.env src/entrypoints/worker.ts",
-    "build": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "build": "pnpm --filter @mudra/design-tokens build && tsc -p tsconfig.build.json",
+    "typecheck": "pnpm --filter @mudra/design-tokens build && tsc --noEmit",
+    "test": "pnpm --filter @mudra/design-tokens build && vitest run",
     "start": "node dist/entrypoints/api.js",
     "migrate": "node --env-file-if-exists=.env dist/entrypoints/migrate.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1191.0",
+    "@mudra/design-tokens": "workspace:*",
     "better-auth": "1.7.29",
     "express": "5.1.0",
     "kysely": "0.28.17",
