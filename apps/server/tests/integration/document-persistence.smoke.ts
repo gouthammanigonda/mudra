@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { sql, type MigrationProvider } from 'kysely';
+import { sql, type Migration, type MigrationProvider } from 'kysely';
 import { loadConfig } from '../../src/app/config.js';
 import { createDatabase } from '../../src/infrastructure/database/database.js';
 import { migrateDatabase } from '../../src/infrastructure/database/migrations.js';
@@ -65,6 +65,20 @@ const completeDdlRehearsalMigrations: MigrationProvider = {
     };
   },
 };
+
+const retentionDataKey = '0019_retention_config_v2_data';
+
+// Disposable provider only. Preserve the separate, explicitly selected runtime providers.
+function withRetentionDataMigration(up: Migration['up']): MigrationProvider {
+  return {
+    async getMigrations() {
+      return {
+        ...(await completeDdlRehearsalMigrations.getMigrations()),
+        [retentionDataKey]: { up },
+      };
+    },
+  };
+}
 
 async function insertOwner() {
   await sql`INSERT INTO \`user\` (id,name,email,emailVerified)
@@ -238,8 +252,8 @@ try {
     /Legacy retention deadline/,
   );
   await sql`UPDATE document SET purge_at = NULL WHERE id = ${draft}`.execute(db);
-  const applyUpgrade = async () =>
-    db.transaction().execute(async (tx) => {
+  const applyUpgrade = async (database = db) =>
+    database.transaction().execute(async (tx) => {
       assert.equal(await backfillLegacyRetentionPins(tx), 1);
       return upgradeRetentionConfigData(tx);
     });
@@ -254,7 +268,37 @@ try {
   assert.deepEqual(await readHistory(db), beforeHistory);
   assert.deepEqual(await readActive(db, 'advisory'), { revision: '1', limits: seedLimits });
 
-  const migrated = await applyUpgrade();
+  const dataProvider = withRetentionDataMigration(async (database) => {
+    await applyUpgrade(database);
+  });
+  const readLedgerNames = async () =>
+    (
+      await sql<{ name: string }>`SELECT name FROM kysely_migration ORDER BY name`.execute(db)
+    ).rows.map(({ name }) => name);
+
+  if (upgrade) {
+    // Simulate a process interruption after the data transaction commits but
+    // before Kysely records the migration. Never replay committed v2 data blindly.
+    const interruptedProvider = withRetentionDataMigration(async (database) => {
+      await applyUpgrade(database);
+      throw new Error('Synthetic interruption after retention commit');
+    });
+    await assert.rejects(migrateDatabase(db, interruptedProvider));
+    assert.deepEqual(await readLedgerNames(), [...expected, ...remainingDdl]);
+    const committed = await readActiveV2(db, 'advisory');
+    const committedHistory = await readHistoryV2(db);
+    await assert.rejects(migrateDatabase(db, dataProvider));
+    assert.deepEqual(await readLedgerNames(), [...expected, ...remainingDdl]);
+    assert.deepEqual(await readActiveV2(db, 'advisory'), committed);
+    assert.deepEqual(await readHistoryV2(db), committedHistory);
+    console.info('RETENTION_DATA_LEDGER_GAP_FAIL_CLOSED_PASS');
+  } else {
+    assert.deepEqual(
+      (await migrateDatabase(db, dataProvider)).map(({ migrationName }) => migrationName),
+      [retentionDataKey],
+    );
+  }
+  const migrated = await readActiveV2(db, 'advisory');
   assert.deepEqual(migrated, { revision: '2', limits: seedPolicyV2 });
   await assert.rejects(readActive(db, 'advisory'));
   await assert.rejects(applyUpgrade());
@@ -267,7 +311,7 @@ try {
   assert.deepEqual(historyV2.data[1]?.newLimits, beforeHistory.data[0]?.newLimits);
   assert.equal(historyV2.data[1]?.changedAt, beforeHistory.data[0]?.changedAt);
 
-  const readPins = async () =>
+  const readPins = async (database = db) =>
     (
       await sql<{
         id: string;
@@ -277,7 +321,7 @@ try {
         no_deadline: number;
       }>`SELECT id, retention_days, CAST(retention_config_revision AS CHAR) AS revision,
       purge_at = DATE_ADD(last_meaningful_at, INTERVAL 30 DAY) AS matches_anchor,
-      purge_at IS NULL AS no_deadline FROM document ORDER BY id`.execute(db)
+      purge_at IS NULL AS no_deadline FROM document ORDER BY id`.execute(database)
     ).rows;
   const beforePins = await readPins();
   assert.equal(beforePins.length, 2);
@@ -301,6 +345,29 @@ try {
       no_deadline: 1,
     },
   );
+  if (upgrade) {
+    // This is a controlled, fixture-specific repair rehearsal, not a runtime
+    // repair mechanism. Verify the known expected committed revision, audit and
+    // pins above, then re-read that exact state before allowing ledger completion.
+    const verifiedRepairProvider = withRetentionDataMigration(async (database) => {
+      assert.deepEqual(await readActiveV2(database, 'advisory'), migrated);
+      assert.deepEqual(await readHistoryV2(database), historyV2);
+      assert.deepEqual(await readPins(database), beforePins);
+    });
+    assert.deepEqual(
+      (await migrateDatabase(db, verifiedRepairProvider)).map(({ migrationName }) => migrationName),
+      [retentionDataKey],
+    );
+    assert.deepEqual(await readActiveV2(db, 'advisory'), migrated);
+    assert.deepEqual(await readHistoryV2(db), historyV2);
+    assert.deepEqual(await readPins(), beforePins);
+    console.info('RETENTION_DATA_VERIFIED_FIXTURE_REPAIR_PASS');
+  }
+  assert.deepEqual(await readLedgerNames(), [...expected, ...remainingDdl, retentionDataKey]);
+  assert.equal((await migrateDatabase(db, dataProvider)).length, 0);
+  await assert.rejects(migrateDatabase(db, completeDdlRehearsalMigrations));
+  console.info(upgrade ? 'COORDINATED_DATA_UPGRADE_PASS' : 'COORDINATED_DATA_FRESH_PASS');
+
   const service = createConfigurationServiceV2(db);
   assert.deepEqual(await service.readAdvisory(), { revision: '2', limits: seedLimits });
   await db.transaction().execute(async (tx) => {
