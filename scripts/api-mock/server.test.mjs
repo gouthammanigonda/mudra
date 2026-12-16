@@ -56,25 +56,21 @@ test('empty, unauthenticated and unavailable are explicit scenarios', async () =
   });
 });
 
-test('list filters, pagination and unsupported filters are explicit', async () => {
+test('list returns a fixed example even when query parameters change', async () => {
   await withServer('success', async (origin) => {
-    const path = origin + '/api/v1/documents';
-    assert.equal((await (await fetch(path + '?scope=received')).json()).meta.total, 0);
-    assert.equal((await (await fetch(path + '?scope=owned&search=synthetic')).json()).meta.total, 1);
-    assert.deepEqual(await (await fetch(path + '?page=2&pageSize=25')).json(), { data: [], meta: { page: 2, pageSize: 25, total: 1 } });
-    for (const query of ['?page=0', '?page=1&page=2', '?from=2026-01-01', '?unknown=1']) {
-      assert.equal((await fetch(path + query)).status, 400);
+    for (const query of ['?scope=received', '?page=2&pageSize=25', '?search=other']) {
+      assert.deepEqual(await (await fetch(origin + '/api/v1/documents' + query)).json(), fixtures.list);
     }
   });
 });
 
-test('no writes, unknown routes, real credentials or external origins', async () => {
+test('unsupported writes, unknown routes, real credentials or external origins', async () => {
   await withServer('success', async (origin) => {
     for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
       const response = await fetch(origin + '/api/v1/me', { method });
       assert.equal(response.status, 405);
     }
-    assert.equal((await fetch(origin + '/api/v1/documents/uploads')).status, 404);
+    assert.equal((await fetch(origin + '/api/v1/documents/uploads')).status, 405);
     assert.equal((await fetch(origin + '/api/auth/get-session')).status, 403);
     assert.equal((await fetch(origin + '/api/v1/dashboard', { headers: { Origin: 'https://example.invalid' } })).status, 403);
     assert.equal((await fetch(origin + '/api/v1/dashboard', { headers: { Cookie: 'synthetic=refused' } })).status, 403);
@@ -94,4 +90,76 @@ test('no writes, unknown routes, real credentials or external origins', async ()
     assert.equal(status, 403);
   });
   assert.throws(() => createMockServer('unknown'), /Unknown mock scenario/);
+});
+
+test('generated PDF bytes match draft metadata and read endpoint', async () => {
+  const { syntheticPdf } = await import('./synthetic-pdf.mjs');
+  const pdf = syntheticPdf();
+  assert.equal(pdf.length, fixtures.draft.data.files[0].byteSize);
+  assert.equal(pdf.toString('ascii', 0, 8), '%PDF-1.4');
+  const content = documentPath + '/files/' + fixtures.upload.data.file.id + '/content';
+  await withServer('success', async (origin) => {
+    const response = await fetch(origin + content);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('content-type'), 'application/pdf');
+    assert.equal(response.headers.get('x-mudra-mock'), 'true');
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), pdf);
+  });
+  await withServer('empty', async (origin) => {
+    assert.equal((await fetch(origin + content)).status, 404);
+  });
+});
+
+const mutationExamples = [
+  ['POST', '/api/v1/documents/uploads', 201, 'upload'],
+  ['POST', documentPath + '/uploads', 201, 'appendUpload'],
+  ['PUT', documentPath + '/draft', 200, 'draftUpdate'],
+  ['PUT', documentPath + '/files/order', 200, 'revisionResult'],
+  ['DELETE', documentPath + '/files/' + fixtures.upload.data.file.id, 200, 'revisionResult'],
+  ['DELETE', documentPath, 202, 'deleteDraft'],
+];
+const mutationHeaders = (origin) => ({
+  Origin: origin,
+  'X-Mudra-CSRF': fixtures.session.data.csrfToken,
+  'Idempotency-Key': 'synthetic-request-001',
+});
+test('all six mutation responses are static and never alter read fixtures', async () => {
+  await withServer('success', async (origin) => {
+    for (const [method, path, status, fixture] of mutationExamples) {
+      const response = await fetch(origin + path, { method, headers: mutationHeaders(origin) });
+      assert.equal(response.status, status);
+      assert.deepEqual(await response.json(), fixtures[fixture]);
+    }
+    const form = new FormData();
+    form.append('file', new Blob(['synthetic only'], { type: 'application/pdf' }), 'synthetic.pdf');
+    const response = await fetch(origin + '/api/v1/documents/uploads', {
+      method: 'POST', headers: mutationHeaders(origin), body: form,
+    });
+    assert.deepEqual(await response.json(), fixtures.upload);
+    assert.deepEqual(await (await fetch(origin + documentPath + '/draft')).json(), fixtures.draft);
+    assert.deepEqual(await (await fetch(origin + '/api/v1/documents')).json(), fixtures.list);
+    assert.equal((await fetch(origin + '/api/v1/documents/uploads', { method: 'POST' })).status, 403);
+  });
+  await withServer('empty', async (origin) => {
+    const response = await fetch(origin + '/api/v1/documents/uploads', {
+      method: 'POST', headers: mutationHeaders(origin),
+    });
+    assert.equal(response.status, 201);
+    assert.equal((await fetch(origin + documentPath)).status, 404);
+    assert.deepEqual(await (await fetch(origin + '/api/v1/documents')).json(), fixtures.emptyList);
+  });
+});
+test('mutation error scenarios are predetermined, not calculated', async () => {
+  for (const [scenario, status] of [['conflict', 409], ['validation', 422], ['unauthorized', 401], ['unavailable', 503]]) {
+    await withServer(scenario, async (origin) => {
+      for (const [method, path] of mutationExamples) {
+        const response = await fetch(origin + path, { method, headers: mutationHeaders(origin) });
+        assert.equal(response.status, status);
+        const body = await response.json();
+        assert.equal(body.error.requestId, response.headers.get('x-request-id'));
+        if (scenario === 'conflict') assert.equal(body.error.code, method === 'POST' ? 'IDEMPOTENCY_CONFLICT' : 'REVISION_CONFLICT');
+        if (scenario === 'validation') assert.equal(body.error.code, 'VALIDATION_FAILED');
+      }
+    });
+  }
 });
