@@ -11,45 +11,12 @@
     border: 0;
   }
 
-  .mudra-tabs {
+  // Layout and semantic fieldset only; AntD owns tabs and segmented appearance.
+  .ant-tabs {
     min-width: 0;
   }
 
-  .mudra-tab-list {
-    display: flex;
-    gap: var(--space-16);
-    flex-wrap: wrap;
-    border-bottom: 1px solid var(--separator);
-
-    button {
-      min-height: max(2rem, var(--control));
-      padding: var(--space-8) 0;
-      background: transparent;
-      color: var(--muted);
-      border: 0;
-      border-bottom: 3px solid transparent;
-      cursor: pointer;
-      overflow-wrap: anywhere;
-
-      &[aria-selected='true'] {
-        border-bottom-color: var(--primary);
-        color: var(--text);
-        font-weight: var(--type-label-weight);
-      }
-
-      &:disabled {
-        cursor: default;
-        color: var(--muted);
-      }
-
-      &:not(:disabled):hover {
-        background: var(--secondary-hover);
-      }
-    }
-  }
-
-  .mudra-tab-panel {
-    padding-block: var(--space-16);
+  .ant-tabs-tabpane {
     overflow-wrap: anywhere;
   }
 
@@ -65,56 +32,12 @@
     padding: 0;
   }
 
-  .mudra-segments {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-4);
-    padding: var(--space-4);
-    border: 1px solid var(--control-border);
-    border-radius: var(--radius);
-    background: var(--canvas);
+  .mudra-segment-group .ant-segmented {
+    max-width: 100%;
   }
 
-  .mudra-segment {
-    position: relative;
-    display: flex;
-    min-width: 0;
-    cursor: pointer;
-
-    input {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      opacity: 0;
-    }
-
-    span {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: max(2rem, var(--control));
-      padding: var(--space-4) var(--space-12);
-      border-radius: var(--radius);
-      border: 1px solid transparent;
-      overflow-wrap: anywhere;
-      color: var(--text);
-    }
-
-    input:checked + span {
-      background: var(--surface);
-      border-color: var(--control-border);
-      font-weight: var(--type-label-weight);
-    }
-
-    input:focus-visible + span {
-      outline: 2px solid var(--focus);
-      outline-offset: 2px;
-    }
-
-    input:disabled + span {
-      color: var(--muted);
-      cursor: default;
-    }
+  .mudra-segment-group .ant-segmented-group {
+    flex-wrap: wrap;
   }
 
   .mudra-navigation {
@@ -221,8 +144,8 @@
 
 @media (max-width: 767px), (pointer: coarse) {
   .mudra-scope {
-    .mudra-tab-list button,
-    .mudra-segment span,
+    .ant-tabs-tab-btn,
+    .mudra-segment-group .ant-segmented-item-label,
     .mudra-stepper li button,
     .mudra-stepper li .mudra-step-label {
       min-height: max(44px, var(--control));

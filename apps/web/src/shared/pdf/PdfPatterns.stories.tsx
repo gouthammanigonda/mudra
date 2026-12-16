@@ -1,8 +1,10 @@
 import { getPresetEditableTheme, presetNames } from '@mudra/design-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Tabs } from 'antd';
 import { useState } from 'react';
 import { ThemeScope } from '../theme/ThemeScope';
-import { Button, Tabs, Typography } from '../ui';
+import { Button, Typography } from '../ui';
+import { namedTabBar } from '../ui/navigation/namedTabBar';
 import type { CoreSpecimenProps } from '../ui/specimens/CoreSpecimens';
 import '../ui/specimens/specimens.scss';
 import {
@@ -69,14 +71,15 @@ export function PdfPatterns({ preset, density }: CoreSpecimenProps) {
             saveLabel="Sample save state"
             palette={
               <Tabs
-                label="Workspace sidebar"
-                value={tab}
-                onValueChange={setTab}
+                renderTabBar={namedTabBar('Workspace sidebar')}
+                destroyOnHidden
+                activeKey={tab}
+                onChange={setTab}
                 items={[
                   {
-                    value: 'fields',
+                    key: 'fields',
                     label: 'Fields',
-                    panel: (
+                    children: (
                       <FieldPalette
                         selected={value.type}
                         onSelect={(type) => setValue((old) => ({ ...old, type }))}
@@ -84,9 +87,9 @@ export function PdfPatterns({ preset, density }: CoreSpecimenProps) {
                     ),
                   },
                   {
-                    value: 'pages',
+                    key: 'pages',
                     label: 'Pages',
-                    panel: (
+                    children: (
                       <div className="mudra-pdf-tools">
                         {[1, 2].map((page) => (
                           <Button

@@ -72,6 +72,7 @@ export function RecipientEditor({
               id={attributes.id}
               aria-label="Role"
               popupRender={labelSelectPopup('Role')}
+              transitionName=""
               aria-required={attributes.required}
               aria-invalid={attributes['aria-invalid']}
               aria-describedby={attributes['aria-describedby']}

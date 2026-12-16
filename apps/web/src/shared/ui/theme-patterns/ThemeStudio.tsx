@@ -4,12 +4,13 @@ import {
   type EditableTheme,
   type Preset,
 } from '@mudra/design-tokens';
-import { Button as AntButton, ColorPicker, Slider, Select } from 'antd';
+import { Button as AntButton, ColorPicker, Slider, Select, Tabs } from 'antd';
 import { type FocusEvent, useId, useRef, useState } from 'react';
 import { Field } from '../fields/Field';
 import { labelSelectPopup } from '../fields/labelSelectPopup';
 import { ThemeScope } from '../../theme/ThemeScope';
 import { assertSliderValue, isOpaqueHex } from '../fields/themeControlValues';
+import { namedTabBar } from '../navigation/namedTabBar';
 import { useWorkspaceViewport } from '../navigation/viewport';
 import {
   Button,
@@ -17,7 +18,6 @@ import {
   Notice,
   StatusIndicator,
   SummaryCard,
-  Tabs,
   TextInput,
   Typography,
 } from '../index';
@@ -381,12 +381,13 @@ export function ThemeStudio({
         )}
       </Field>
       <Tabs
-        label="Preview content"
-        value={previewTab}
-        onValueChange={setPreviewTab}
+        renderTabBar={namedTabBar('Preview content')}
+        destroyOnHidden
+        activeKey={previewTab}
+        onChange={setPreviewTab}
         items={[
-          { value: 'dashboard', label: 'Dashboard', panel: previewForm(false) },
-          { value: 'form', label: 'Form', panel: previewForm(true) },
+          { key: 'dashboard', label: 'Dashboard', children: previewForm(false) },
+          { key: 'form', label: 'Form', children: previewForm(true) },
         ]}
       />
     </div>
@@ -396,12 +397,13 @@ export function ThemeStudio({
     <section className="mudra-studio" aria-label="Theme Studio">
       {mobile ? (
         <Tabs
-          label="Theme Studio panels"
-          value={studioTab}
-          onValueChange={setStudioTab}
+          renderTabBar={namedTabBar('Theme Studio panels')}
+          destroyOnHidden
+          activeKey={studioTab}
+          onChange={setStudioTab}
           items={[
-            { value: 'controls', label: 'Controls', panel: controls },
-            { value: 'preview', label: 'Preview', panel: preview },
+            { key: 'controls', label: 'Controls', children: controls },
+            { key: 'preview', label: 'Preview', children: preview },
           ]}
         />
       ) : (

@@ -17,6 +17,7 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await appearance.press('ArrowRight');
       await expect(profile).toBeFocused();
       await expect(profile).toHaveAttribute('aria-selected', 'true');
+      await expect(profile).toHaveClass(/ant-tabs-tab-btn/);
       await expect(page.getByRole('tab', { name: 'Unavailable tab' })).toBeDisabled();
       const group = page.getByRole('group', { name: 'Document scope' });
       await group.getByRole('radio', { name: 'All', exact: true }).press('ArrowRight');
