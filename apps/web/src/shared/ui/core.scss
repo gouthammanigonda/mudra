@@ -1,3 +1,4 @@
+@use './typography';
 @use './fields/fields';
 @use './fields/choices';
 @use './fields/theme-controls';
@@ -10,54 +11,6 @@
 @use './upload/upload';
 
 .mudra-scope {
-  .mudra-type {
-    margin: 0;
-    font-family: var(--ui);
-    font-synthesis: none;
-    overflow-wrap: anywhere;
-  }
-
-  @each $role in hero, page-title, metric, section-title, card-title, body, long-reading, label,
-    supporting, metadata, eyebrow
-  {
-    .mudra-type--#{$role} {
-      font-size: var(--type-#{$role}-size);
-      line-height: var(--type-#{$role}-line-height);
-      font-weight: var(--type-#{$role}-weight);
-    }
-  }
-
-  .mudra-type--hero,
-  .mudra-type--page-title,
-  .mudra-type--metric {
-    font-family: var(--display);
-  }
-
-  .mudra-type--hero {
-    letter-spacing: -0.035em;
-  }
-
-  .mudra-type--page-title {
-    letter-spacing: -0.025em;
-  }
-
-  .mudra-type--metric {
-    letter-spacing: -0.04em;
-  }
-
-  .mudra-type--section-title {
-    letter-spacing: -0.015em;
-  }
-
-  .mudra-type--eyebrow {
-    letter-spacing: 0.08em;
-  }
-
-  .mudra-type--supporting,
-  .mudra-type--metadata {
-    color: var(--muted);
-  }
-
   .mudra-icon {
     flex: none;
     vertical-align: middle;
@@ -104,17 +57,6 @@
     color: var(--muted);
     text-decoration: none;
     cursor: default;
-  }
-}
-
-@media (max-width: 767px) {
-  .mudra-scope {
-    @each $role in hero, page-title, metric {
-      .mudra-type--#{$role} {
-        font-size: var(--type-#{$role}-mobile-size);
-        line-height: var(--type-#{$role}-mobile-line-height);
-      }
-    }
   }
 }
 

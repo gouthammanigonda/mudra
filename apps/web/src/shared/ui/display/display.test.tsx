@@ -10,6 +10,7 @@ test('card exposes a named section with a semantic heading', () => {
     </Card>,
   );
   expect(html).toContain('<section');
+  expect(html).toContain('ant-card');
   expect(html).toContain('aria-labelledby=');
   expect(html).toContain('<h3');
   expect(html).toContain('Document details');
@@ -20,6 +21,7 @@ test('summary card has one named native action and decorative art', () => {
     <SummaryCard label="Action required" value={2} emphasis onSelect={() => undefined} />,
   );
   expect(html.match(/<button/g)).toHaveLength(1);
+  expect(html).toContain('ant-btn');
   expect(html).toContain('Action required');
   expect(html).toContain('>2</span>');
   expect(html).toContain('View documents');

@@ -42,6 +42,11 @@ export function createAntTheme(resolved: ResolvedTheme, scopeKey: string): Theme
       boxShadow: shadow,
     },
     components: {
+      Card: {
+        borderRadiusLG: radius.card,
+        bodyPadding: 16,
+        colorBorderSecondary: colors.separator,
+      },
       // Enabled password-reveal text must meet the approved contrast threshold.
       Input: { colorIcon: colors.muted },
       // Tooltip text must contrast with its inverted surface in every preset.

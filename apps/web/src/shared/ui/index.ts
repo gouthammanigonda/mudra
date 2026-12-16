@@ -1,4 +1,4 @@
-export { Typography, type TypographyRole } from './Typography';
+export { Typography, typographyRoles, type TypographyRole } from './Typography';
 export { Icon, DocumentIllustration, type IconName, type IconSize } from './Icon';
 export { Button, type ButtonSize } from './Button';
 export { Link } from './Link';
@@ -8,7 +8,7 @@ export { type FieldSize } from './fields/Field';
 export { Tabs, SegmentedControl, type TabItem } from './navigation/Tabs';
 export { NavigationList, type NavigationItem } from './navigation/Navigation';
 export { Stepper, type StepItem, type StepState } from './navigation/Stepper';
-export { Card, SummaryCard } from './display/Card';
+export { Card, SummaryCard, cardVariants, type CardVariant } from './display/Card';
 export { StatusIndicator, type StatusTone } from './display/StatusIndicator';
 export { DataList, Pagination, type Column, type SortDirection } from './display/DataList';
 export { FilterToolbar } from './display/FilterToolbar';

@@ -12,7 +12,9 @@ for (const preset of presets) {
       );
       const scope = page.locator('.mudra-scope');
       await expect(scope).toHaveAttribute('data-theme', preset);
-      await expect(page.getByRole('heading', { name: 'Mudra core components' })).toBeVisible();
+      const heading = page.getByRole('heading', { name: 'Mudra core components', level: 1 });
+      await expect(heading).toBeVisible();
+      await expect(heading).toHaveClass(/ant-typography/);
       const button = page.getByRole('button', { name: 'Continue', exact: true });
       const expectedHeight = density === 'Compact' ? 32 : density === 'Default' ? 40 : 48;
       await expect(button).toHaveClass(/ant-btn/);

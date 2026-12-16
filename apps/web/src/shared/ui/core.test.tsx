@@ -9,7 +9,8 @@ test('typography separates visual role from semantic heading level', () => {
       Documents
     </Typography>,
   );
-  expect(html).toContain('<h3 class="mudra-type mudra-type--page-title">Documents</h3>');
+  expect(html).toMatch(/<h3[^>]*mudra-type--page-title[^>]*>Documents<\/h3>/);
+  expect(html).toContain('ant-typography');
 });
 
 test('icons and illustrations distinguish decorative from informative artwork', () => {
