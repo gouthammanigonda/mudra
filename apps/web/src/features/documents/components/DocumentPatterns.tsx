@@ -187,11 +187,15 @@ export function DashboardSummary({
             className="mudra-dashboard-metric"
             onClick={() => onSelect(key)}
           >
-            <Typography as="span" role="eyebrow">{summaryLabels[key]}</Typography>
+            <Typography as="span" role="eyebrow">
+              {summaryLabels[key]}
+            </Typography>
             <Typography as="span" role="metric">
               {countText(counts[key])}
             </Typography>
-            <span className="mudra-dashboard-metric-note">View documents <Icon name="arrow" size={16} /></span>
+            <span className="mudra-dashboard-metric-note">
+              View documents <Icon name="arrow" size={16} />
+            </span>
           </button>
         ))}
       </div>

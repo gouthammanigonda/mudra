@@ -2,7 +2,7 @@
 
 2026-12-16 IST · Draft review evidence, not a new gate or approved design revision.
 
-The owner rejected visual fidelity after comparing the implementation to the canonical HTML. Functional test passes and initial 26-screen coverage do not prove visual acceptance. Pause further independent feature expansion and merge readiness until visual discrepancies are resolved. Preserve existing behavior, tokens, approved references, main/release and API-before-merge policy.
+The owner rejected visual fidelity after comparing the implementation to the canonical HTML. Functional test passes and initial 26-screen coverage do not prove visual acceptance. Owner clarified 2026-12-16 13:24 IST: visual fidelity and functional implementation are parallel priorities; do not suspend either track. Continue functional integration as approved backend endpoints become available while correcting visual discrepancies. Both tracks must pass their respective acceptance criteria before merge/release. Preserve existing behavior, tokens, approved references, main/release and API-before-merge policy.
 
 Authority: design-reference/design-system.html (CMP-01–36), design-reference/index.html (UI-001–026), DOC-011 v0.12, DOC-012 v0.21, DOC-014 v0.2. Reference baseline main 5526fe0429cf6bda7dd21c65b2c14819b99d2297. No design amendment.
 
@@ -16,7 +16,7 @@ Authority: design-reference/design-system.html (CMP-01–36), design-reference/i
 
 ## First correction
 
-UI-006 and workspace shell: source discrepancies include header 24 vs 32px horizontal padding, centered vs top-aligned heading action, missing 8px title/description gap, 24 vs 28px heading spacing, 12 vs 16px summary gap, 20 vs 24px card padding, canvas vs surface small tiles, missing action emphasis/radius/min-height and absolute illustration, missing secondary tile action, recent panel 20 vs 24px, row/grid and file icon differences. Correction candidate adjusts these and adds an actual screenshot/geometry comparison at 1440 and 390px. Results not yet verified; preparation stepper 30 vs 26px identified but not fixed.
+UI-006 and workspace shell: source discrepancies include header 24 vs 32px horizontal padding, centered vs top-aligned heading action, missing 8px title/description gap, 24 vs 28px heading spacing, 12 vs 16px summary gap, 20 vs 24px card padding, canvas vs surface small tiles, missing action emphasis/radius/min-height and absolute illustration, missing secondary tile action, recent panel 20 vs 24px, row/grid and file icon differences. Correction candidate adjusts these and adds an actual screenshot/geometry comparison at 1440 and 390px. First CI failed at TypeScript typecheck in the new measurement test (overly narrow inferred string-literal types); browser screenshots and geometry comparisons did not execute. Repair candidate widens the measurement record type without changing assertions and adopts the five exact CI formatter outputs. Preparation stepper 30 vs 26px identified but not fixed.
 
 | Batch | Scope | Status |
 |---|---|---|
