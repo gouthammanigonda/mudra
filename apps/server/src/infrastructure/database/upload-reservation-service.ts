@@ -1,7 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { sql } from 'kysely';
 import type { Pool } from 'mysql2';
-import { newObjectIdentity, type ObjectIdentity } from '../../domains/documents/private-object.js';
+import {
+  newObjectIdentity,
+  verifyObjectIdentity,
+  verifyObjectReceipt,
+  type ObjectIdentity,
+  type PrivateObjectReceipt,
+} from '../../domains/documents/private-object.js';
 import { checkUploadReservation, type UploadUsage } from '../../domains/documents/upload-quota.js';
 import { withAccountAuthority } from '../../domains/identity/account-authority.js';
 import {
@@ -190,4 +196,74 @@ export async function reserveUpload(
     },
   );
   return result.kind === 'denied' ? result : result.value;
+}
+
+type ReservedAttempt = Extract<ReservationOutcome, { kind: 'reserved' }>;
+
+// Only the staging callback may supply this internal receipt. Returning without a
+// committed receipt must abort the PUT. A repeated callback is not a replay grant.
+export async function recordUploadReceipt(
+  pool: Pool,
+  session: SessionIdentity,
+  target: Target,
+  attempt: ReservedAttempt,
+  receipt: PrivateObjectReceipt,
+  signal: AbortSignal,
+): Promise<void> {
+  const identity = verifyObjectIdentity(attempt.identity);
+  const expected = verifyObjectReceipt(receipt, attempt.reservedBytes);
+  if (identity.kind !== 'ORIGINAL' || expected.byteLength < 5 || signal.aborted) {
+    throw new Error('Upload receipt unavailable');
+  }
+  const result = await withAccountAuthority(pool, { userId: session.userId, session }, async (scope) => {
+    const { db, connection } = scope;
+    const verified = await sql`SELECT id FROM \`user\` WHERE id = ${session.userId}
+      AND BINARY id = BINARY ${session.userId} AND emailVerified = 1 FOR UPDATE`.execute(db);
+    if (verified.rows.length !== 1) throw new Error('Upload receipt unavailable');
+    const documentId = target.kind === 'additional' ? target.documentId : null;
+    if (target.kind === 'additional') {
+      const doc = await sql`SELECT id FROM document WHERE id = ${target.documentId}
+        AND BINARY owner_id = BINARY ${session.userId} AND status = 'DRAFT'
+        AND revision = CAST(${target.expectedRevision} AS UNSIGNED)
+        AND activated_at IS NULL AND purge_started_at IS NULL
+        AND retention_config_revision IS NOT NULL AND retention_days IS NOT NULL
+        AND purge_at > UTC_TIMESTAMP(3) FOR UPDATE`.execute(db);
+      if (doc.rows.length !== 1) throw new Error('Upload receipt unavailable');
+    }
+    const reservation = await sql`SELECT id FROM upload_reservation
+      WHERE id = ${attempt.reservationId} AND BINARY owner_id = BINARY ${session.userId}
+      AND document_id <=> ${documentId} AND object_id = ${identity.id}
+      AND state = 'RESERVED' AND reserved_bytes = ${attempt.reservedBytes}
+      AND config_revision = CAST(${attempt.snapshot.revision} AS UNSIGNED)
+      AND expires_at > UTC_TIMESTAMP(3) FOR UPDATE`.execute(db);
+    if (reservation.rows.length !== 1) throw new Error('Upload receipt unavailable');
+    const object = await sql`SELECT id FROM storage_object WHERE id = ${identity.id}
+      AND object_key = ${identity.key} AND kind = 'ORIGINAL' AND state = 'STAGED'
+      AND byte_size IS NULL AND sha256 IS NULL AND verified_at IS NULL
+      AND delete_after IS NULL FOR UPDATE`.execute(db);
+    if (object.rows.length !== 1) throw new Error('Upload receipt requires reconciliation');
+
+    // All authority, object and reservation locks are now held; check time again.
+    if (signal.aborted || !(await readLockedSessionClock(connection, session))) {
+      throw new Error('Upload receipt unavailable');
+    }
+    const current = await sql`SELECT id FROM upload_reservation WHERE id = ${attempt.reservationId}
+      AND expires_at > UTC_TIMESTAMP(3) FOR UPDATE`.execute(db);
+    if (current.rows.length !== 1) throw new Error('Upload receipt unavailable');
+    if (documentId !== null) {
+      const doc = await sql`SELECT id FROM document WHERE id = ${documentId}
+        AND purge_at > UTC_TIMESTAMP(3) FOR UPDATE`.execute(db);
+      if (doc.rows.length !== 1) throw new Error('Upload receipt unavailable');
+    }
+    if (signal.aborted) throw new Error('Upload receipt unavailable');
+    const updated = await sql`UPDATE storage_object
+      SET byte_size = ${expected.byteLength}, sha256 = UNHEX(${expected.sha256}),
+        content_type = 'application/pdf'
+      WHERE id = ${identity.id} AND state = 'STAGED'
+        AND byte_size IS NULL AND sha256 IS NULL`.execute(db);
+    if (updated.numAffectedRows !== 1n || signal.aborted) {
+      throw new Error('Upload receipt unavailable');
+    }
+  });
+  if (result.kind !== 'authorized') throw new Error('Upload receipt unavailable');
 }
