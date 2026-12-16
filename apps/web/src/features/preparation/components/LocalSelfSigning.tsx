@@ -63,6 +63,10 @@ export function LocalSelfSigning({
   const assessment = assessSigningReview(draft, recipient?.id ?? '', values);
   const [markOpen, setMarkOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const reviewHeading = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (review) reviewHeading.current?.focus();
+  }, [review]);
   const active = entries.find((entry) => entry.field.id === current);
   const field = active?.field;
   const value = active ? entryValue(active, values) : '';
@@ -81,7 +85,8 @@ export function LocalSelfSigning({
     const stage = root.current?.querySelector<HTMLElement>('.mudra-read-preview-stage');
     if (!stage) return;
     const style = getComputedStyle(stage);
-    const available = stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const available =
+      stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
     const widest = Math.max(
       1,
       ...pages.map((id) => Math.min(640, geometryForPage(draft.files, id)?.width ?? 0)),
@@ -146,13 +151,17 @@ export function LocalSelfSigning({
   }
 
   return (
-    <section className="mudra-local-sign-workspace" aria-label="Local signing workspace">
+    <section className="mudra-local-sign-workspace" aria-label="Local signing workspace" data-review={review}>
       <header className="mudra-local-sign-heading">
         <div>
           <Typography as="h1" role="page-title">
-            {draft.title}
+            {review ? 'Review before finishing' : draft.title}
           </Typography>
-          <p>Your role: Signer · {recipient?.name} · Local changes only</p>
+          {review ? (
+            <p>Confirm your entered values. Nothing is submitted in this preview.</p>
+          ) : (
+            <p>Your role: Signer · {recipient?.name} · Local changes only</p>
+          )}
         </div>
         <Typography as="p" role="metadata">
           Configuration locked in this preview. No server activation or submission.
@@ -192,7 +201,9 @@ export function LocalSelfSigning({
                       height: position.height + '%',
                     }}
                   >
-                    {own ? (
+                    {own && review ? (
+                      <span>{displayed || item.label || item.type}</span>
+                    ) : own ? (
                       <button
                         type="button"
                         aria-label={'Edit ' + (item.label || item.type)}
@@ -236,89 +247,152 @@ export function LocalSelfSigning({
             );
           })}
         </ReadOnlyPreview>
-        <section className="mudra-local-panel mudra-local-sign-inspector" aria-label="Your fields">
-          <div className="mudra-local-sign-recipient">1 · {recipient?.name}</div>
-          <Typography as="h2" role="section-title">
-            Your fields
-          </Typography>
-          <SigningNavigator
-            fields={entries.map((entry) => ({
-              id: entry.field.id,
-              label: entry.label,
-              pageLabel: 'Page ' + (pages.indexOf(entry.field.pageId) + 1),
-              required: entry.required,
-              state: entryState(entry, values),
-            }))}
-            currentId={current}
-            onSelect={select}
-            onReview={() => setReview(true)}
-          />
-          {active && field && (
-            <section className="mudra-local-sign-selected" aria-label="Selected signing field">
-              <Typography as="h3" role="card-title">
-                {label}
-              </Typography>
-              {field.type === 'Signature' || field.type === 'Initials' ? (
-                <>
-                  {appliedMark && <TypedMarkPreview mark={appliedMark} />}
-                  <Button
-                    label={(appliedMark ? 'Edit ' : 'Create ') + markKind}
-                    onClick={() => setMarkOpen(true)}
+        {review ? (
+          <section
+            ref={reviewHeading}
+            tabIndex={-1}
+            className="mudra-local-panel mudra-local-sign-inspector"
+            aria-label="Review signing"
+          >
+            <Typography as="h2" role="section-title">
+              Your information
+            </Typography>
+            <SigningReview
+              mode="sign"
+              items={entries.map((entry) => {
+                const raw = entryValue(entry, values);
+                const displayed = entry.options.length
+                  ? (entry.options.find((option) => option.id === raw)?.label ?? '')
+                  : visibleValue(entry.field.id);
+                const issue = signingEntryIssue(entry, values);
+                return {
+                  id: entry.field.id,
+                  label: entry.label,
+                  value: displayed || 'Empty',
+                  ...(issue ? { issue } : {}),
+                };
+              })}
+              canFinish={false}
+              onEdit={(id) => {
+                setReview(false);
+                select(id);
+              }}
+              onBack={() => setReview(false)}
+              onFinish={() => undefined}
+            />
+            <Notice
+              title={assessment.ready ? 'Local field checks passed' : 'Local review incomplete'}
+              tone={assessment.ready ? 'success' : 'warning'}
+              message={
+                assessment.ready
+                  ? 'You may complete this local review. Real submission remains unavailable.'
+                  : 'Complete required fields and correct invalid values before completing the local review.'
+              }
+            />
+            {!assessment.scopeValid && <p role="alert">The local signing context is invalid.</p>}
+            {reviewError && <p role="alert">{reviewError}</p>}
+            <Button
+              label="Complete local review"
+              disabled={!assessment.ready}
+              onClick={() => {
+                if (!assessment.ready || !onCompleteLocalReview()) {
+                  setReviewError(
+                    'Local validation failed. Review the current configuration and values.',
+                  );
+                }
+              }}
+            />
+            <p>Nothing is submitted in this preview. Finish signing requires the server.</p>
+            <Typography as="p" role="metadata">
+              Other signers’ values remain private until finalization.
+            </Typography>
+          </section>
+        ) : (
+          <section className="mudra-local-panel mudra-local-sign-inspector" aria-label="Your fields">
+            <div className="mudra-local-sign-recipient">1 · {recipient?.name}</div>
+            <Typography as="h2" role="section-title">
+              Your fields
+            </Typography>
+            <SigningNavigator
+              fields={entries.map((entry) => ({
+                id: entry.field.id,
+                label: entry.label,
+                pageLabel: 'Page ' + (pages.indexOf(entry.field.pageId) + 1),
+                required: entry.required,
+                state: entryState(entry, values),
+              }))}
+              currentId={current}
+              onSelect={select}
+              onReview={() => setReview(true)}
+            />
+            {active && field && (
+              <section className="mudra-local-sign-selected" aria-label="Selected signing field">
+                <Typography as="h3" role="card-title">
+                  {label}
+                </Typography>
+                {field.type === 'Signature' || field.type === 'Initials' ? (
+                  <>
+                    {appliedMark && <TypedMarkPreview mark={appliedMark} />}
+                    <Button
+                      label={(appliedMark ? 'Edit ' : 'Create ') + markKind}
+                      onClick={() => setMarkOpen(true)}
+                    />
+                  </>
+                ) : field.type === 'Date' ? (
+                  <DateControl
+                    label={label}
+                    required={active.required}
+                    value={value}
+                    onValueChange={update}
                   />
-                </>
-              ) : field.type === 'Date' ? (
-                <DateControl
-                  label={label}
-                  required={active.required}
-                  value={value}
-                  onValueChange={update}
-                />
-              ) : field.type === 'Checkbox' ? (
-                <Checkbox
-                  label={label}
-                  required={active.required}
-                  checked={value === 'true'}
-                  onCheckedChange={(checked) => update(checked ? 'true' : '')}
-                />
-              ) : field.type === 'Radio' ? (
-                <RadioGroup
-                  label={label}
-                  required={active.required}
-                  allowClear={!active.required}
-                  value={value}
-                  options={active.options.map((option) => ({
-                    label: option.label || 'Option',
-                    value: option.id,
-                  }))}
-                  onValueChange={update}
-                />
-              ) : field.type === 'Text' ? (
-                <Textarea
-                  label={label}
-                  value={value}
-                  required={active.required}
-                  placeholder={field.placeholder}
-                  onValueChange={update}
-                />
-              ) : (
-                <TextInput
-                  label={label}
-                  value={value}
-                  required={active.required}
-                  kind={field.type === 'Email' ? 'email' : 'text'}
-                  onValueChange={update}
-                />
-              )}
-              {entryState(active, values) === 'invalid' && (
-                <p role="alert">This value is invalid. Correct it before signing.</p>
-              )}
-            </section>
-          )}
-          <Button label="Review signing" onClick={() => setReview(true)} />
-        </section>
+                ) : field.type === 'Checkbox' ? (
+                  <Checkbox
+                    label={label}
+                    required={active.required}
+                    checked={value === 'true'}
+                    onCheckedChange={(checked) => update(checked ? 'true' : '')}
+                  />
+                ) : field.type === 'Radio' ? (
+                  <RadioGroup
+                    label={label}
+                    required={active.required}
+                    allowClear={!active.required}
+                    value={value}
+                    options={active.options.map((option) => ({
+                      label: option.label || 'Option',
+                      value: option.id,
+                    }))}
+                    onValueChange={update}
+                  />
+                ) : field.type === 'Text' ? (
+                  <Textarea
+                    label={label}
+                    value={value}
+                    required={active.required}
+                    placeholder={field.placeholder}
+                    onValueChange={update}
+                  />
+                ) : (
+                  <TextInput
+                    label={label}
+                    value={value}
+                    required={active.required}
+                    kind={field.type === 'Email' ? 'email' : 'text'}
+                    onValueChange={update}
+                  />
+                )}
+                {entryState(active, values) === 'invalid' && (
+                  <p role="alert">This value is invalid. Correct it before signing.</p>
+                )}
+              </section>
+            )}
+            <Button label="Review signing" onClick={() => setReview(true)} />
+          </section>
+        )}
       </div>
       <Dialog
         title={'Create ' + (markKind ?? 'mark')}
+        mark
         open={markOpen && markKind !== null}
         onClose={() => setMarkOpen(false)}
       >
@@ -352,54 +426,6 @@ export function LocalSelfSigning({
             }}
           />
         )}
-      </Dialog>
-      <Dialog title="Review signing" open={review} wide onClose={() => setReview(false)}>
-        <SigningReview
-          mode="sign"
-          items={entries.map((entry) => {
-            const raw = entryValue(entry, values);
-            const displayed = entry.options.length
-              ? (entry.options.find((option) => option.id === raw)?.label ?? '')
-              : visibleValue(entry.field.id);
-            const issue = signingEntryIssue(entry, values);
-            return {
-              id: entry.field.id,
-              label: entry.label,
-              value: displayed || 'Empty',
-              ...(issue ? { issue } : {}),
-            };
-          })}
-          canFinish={false}
-          onEdit={(id) => {
-            setReview(false);
-            select(id);
-          }}
-          onBack={() => setReview(false)}
-          onFinish={() => undefined}
-        />
-        <Notice
-          title={assessment.ready ? 'Local field checks passed' : 'Local review incomplete'}
-          tone={assessment.ready ? 'success' : 'warning'}
-          message={
-            assessment.ready
-              ? 'You may complete this local review. Real submission remains unavailable.'
-              : 'Complete required fields and correct invalid values before completing the local review.'
-          }
-        />
-        {!assessment.scopeValid && <p role="alert">The local signing context is invalid.</p>}
-        {reviewError && <p role="alert">{reviewError}</p>}
-        <Button
-          label="Complete local review"
-          disabled={!assessment.ready}
-          onClick={() => {
-            if (!assessment.ready || !onCompleteLocalReview()) {
-              setReviewError(
-                'Local validation failed. Review the current configuration and values.',
-              );
-            }
-          }}
-        />
-        <p>Nothing is submitted in this preview. Finish signing requires the server.</p>
       </Dialog>
     </section>
   );

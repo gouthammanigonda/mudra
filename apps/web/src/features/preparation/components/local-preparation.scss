@@ -798,3 +798,33 @@
     padding: var(--space-12);
   }
 }
+
+.mudra-scope .mudra-local-sign-workspace[data-review='true'] {
+  .mudra-local-sign-layout {
+    gap: var(--space-24);
+    padding: var(--space-24);
+    max-width: 1100px;
+    width: 100%;
+    margin-inline: auto;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+
+    .mudra-local-sign-inspector,
+    .mudra-read-preview-stage {
+      border: 1px solid var(--separator);
+      border-radius: var(--card-radius);
+    }
+
+    .mudra-review-row {
+      border: 0;
+      border-bottom: 1px solid var(--separator);
+      border-radius: 0;
+    }
+  }
+}
+
+@media (min-width: 768px) {
+  .mudra-scope .mudra-local-sign-workspace[data-review='true'] .mudra-local-sign-layout {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  }
+}

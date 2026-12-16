@@ -102,8 +102,14 @@ function InvitationFixture() {
         <StatusIndicator label="Invitation preview" />
       </header>
       <main className="mudra-recipient-main">
-        <section className="mudra-recipient-card mudra-recipient-invitation" aria-label="Invitation preview">
-          <div className="mudra-recipient-stamp mudra-recipient-stamp--submitted" aria-hidden="true">
+        <section
+          className="mudra-recipient-card mudra-recipient-invitation"
+          aria-label="Invitation preview"
+        >
+          <div
+            className="mudra-recipient-stamp mudra-recipient-stamp--submitted"
+            aria-hidden="true"
+          >
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -136,8 +142,16 @@ function InvitationFixture() {
           </div>
           <div className="mudra-recipient-invitation-actions">
             <Button label="Review and sign" onClick={() => setDestination('signing')} />
-            <Button label="Read-only viewer preview" variant="secondary" onClick={() => setDestination('viewer')} />
-            <Button label="Invalid link example" variant="tertiary" onClick={() => setDestination('unavailable')} />
+            <Button
+              label="Read-only viewer preview"
+              variant="secondary"
+              onClick={() => setDestination('viewer')}
+            />
+            <Button
+              label="Invalid link example"
+              variant="tertiary"
+              onClick={() => setDestination('unavailable')}
+            />
           </div>
           <Typography as="p" role="metadata">
             Synthetic invitation · No actual access token

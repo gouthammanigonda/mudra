@@ -6,6 +6,7 @@ import {
   Button,
   Checkbox,
   Dialog,
+  Icon,
   Notice,
   Select,
   TextInput,
@@ -285,10 +286,14 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
 
   if (finished) {
     return (
-      <main className="mudra-local-panel">
-        <Typography as="h1" role="page-title">
-          {selfOnly ? 'Local signing review complete' : 'Request sent — preview'}
-        </Typography>
+      <main className="mudra-upload-screen-main">
+        <section className="mudra-local-panel mudra-local-completion-card" aria-label="Local signing receipt">
+          <div className="mudra-local-completion-stamp" aria-hidden="true">
+            <Icon name="check" size={24} />
+          </div>
+          <Typography as="h1" role="page-title">
+            Local signing review complete
+          </Typography>
         <Notice
           tone="success"
           title="Local flow completed"
@@ -301,7 +306,8 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
         <p>
           {draft.title} · {draft.recipients.length} recipients
         </p>
-        <Button label="Back to documents" onClick={() => setEntry(true)} />
+          <Button label="Back to documents" onClick={() => setEntry(true)} />
+        </section>
       </main>
     );
   }
@@ -320,8 +326,11 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
   const reviewIssues = [fileIssue, ...recipientErrors, ...fieldErrors].filter(Boolean);
 
   return (
-    <div className="mudra-local-flow" data-editor={step === 3 && !review}
-      data-signing={step === 4 && signingLocked}>
+    <div
+      className="mudra-local-flow"
+      data-editor={step === 3 && !review}
+      data-signing={step === 4 && signingLocked}
+    >
       <div className="mudra-local-banner">
         Local preview · no server save or activation · Configuration revision{' '}
         {configuration?.revision ?? 'unavailable'}

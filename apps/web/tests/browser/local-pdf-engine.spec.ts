@@ -439,7 +439,9 @@ test('self-only review locks configuration and resumes own values without server
   await expect(signing).toBeVisible();
   await expect(signing.getByRole('heading', { name: 'Your fields' })).toBeVisible();
   await expect(signing.getByText('1 of 2 completed')).toBeVisible();
-  await expect(signing.getByText('Configuration locked in this preview. No server activation or submission.')).toBeVisible();
+  await expect(
+    signing.getByText('Configuration locked in this preview. No server activation or submission.'),
+  ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Back to preparation' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Send request', exact: true })).toHaveCount(0);
   await expect(
@@ -454,7 +456,7 @@ test('self-only review locks configuration and resumes own values without server
   await signing.getByRole('button', { name: /Name · Page 2/ }).click();
   await expect(name).toHaveValue('Taylor Example');
   await signing.getByRole('button', { name: 'Review signing', exact: true }).click();
-  const signingReview = page.getByRole('dialog', { name: 'Review signing' });
+  const signingReview = page.getByRole('region', { name: 'Review signing' });
   await expect(signingReview.getByRole('button', { name: 'Finish signing' })).toBeDisabled();
   await expect(signingReview.getByText('Required field is incomplete')).toBeVisible();
   await expect(signingReview.getByText('Taylor Example', { exact: true })).toBeVisible();
@@ -747,6 +749,7 @@ test('typed signature and initials apply separately and cancelled edits preserve
   const signature = page.getByRole('dialog', { name: 'Create signature' });
   await expect(signature.getByRole('button', { name: 'Apply to this field' })).toBeDisabled();
   await signature.getByRole('textbox', { name: 'Mark text' }).fill('Taylor Example');
+  await expect(signature.locator('.mudra-mark-style')).toHaveCount(3);
   await signature.getByRole('radio', { name: 'Dancing Script' }).check();
   await signature.getByRole('radio', { name: 'Blue' }).check();
   const preview = signature
@@ -777,7 +780,7 @@ test('typed signature and initials apply separately and cancelled edits preserve
   await page.getByRole('button', { name: 'Resume signing' }).click();
   await expect(signing.getByText('2 of 2 completed')).toBeVisible();
   await signing.getByRole('button', { name: 'Review signing', exact: true }).click();
-  const finalReview = page.getByRole('dialog', { name: 'Review signing' });
+  const finalReview = page.getByRole('region', { name: 'Review signing' });
   await expect(finalReview.getByText('Taylor Example', { exact: true })).toBeVisible();
   await expect(finalReview.getByText('TE', { exact: true })).toBeVisible();
   await expect(finalReview.getByRole('button', { name: 'Finish signing' })).toBeDisabled();
@@ -858,7 +861,7 @@ test('drawn marks require visible strokes and survive cancelled clearing', async
   await page.getByRole('button', { name: 'Exit local signing' }).click();
   await page.getByRole('button', { name: 'Resume signing' }).click();
   await signing.getByRole('button', { name: 'Review signing', exact: true }).click();
-  const review = page.getByRole('dialog', { name: 'Review signing' });
+  const review = page.getByRole('region', { name: 'Review signing' });
   await expect(review.getByRole('img', { name: 'Drawn signature' })).toHaveAttribute('src', image!);
   await expect(review.getByRole('button', { name: 'Finish signing' })).toBeDisabled();
 });
@@ -987,7 +990,7 @@ test('uploaded PNG and JPEG marks require decoded visible content and explicit a
   await page.getByRole('button', { name: 'Exit local signing' }).click();
   await page.getByRole('button', { name: 'Resume signing' }).click();
   await signing.getByRole('button', { name: 'Review signing', exact: true }).click();
-  const review = page.getByRole('dialog', { name: 'Review signing' });
+  const review = page.getByRole('region', { name: 'Review signing' });
   await expect(review.getByRole('img', { name: 'Uploaded signature' })).toBeVisible();
   await expect(review.getByRole('img', { name: 'Uploaded initials' })).toBeVisible();
   await expect(review.getByRole('button', { name: 'Finish signing' })).toBeDisabled();
@@ -1046,7 +1049,7 @@ test('bulk application confirms empty same-kind targets and preserves existing m
   await dialog.getByRole('button', { name: 'Confirm bulk apply' }).click();
   await expect(signing.getByText('3 of 4 completed')).toBeVisible();
   await signing.getByRole('button', { name: 'Review signing', exact: true }).click();
-  const review = page.getByRole('dialog', { name: 'Review signing' });
+  const review = page.getByRole('region', { name: 'Review signing' });
   await expect(review.getByText('Original mark', { exact: true })).toHaveCount(1);
   await expect(review.getByText('Bulk mark', { exact: true })).toHaveCount(2);
   await expect(review.getByText('Required field is incomplete')).toHaveCount(1);
@@ -1073,7 +1076,10 @@ test('self-only review completes explicitly without real signing submission', as
   await configuration.getByRole('button', { name: 'Continue to Sign' }).click();
   const signing = page.getByRole('region', { name: 'Local signing workspace' });
   await signing.getByRole('button', { name: 'Review signing', exact: true }).click();
-  const review = page.getByRole('dialog', { name: 'Review signing' });
+  const review = page.getByRole('region', { name: 'Review signing' });
+  await expect(page.getByRole('heading', { name: 'Review before finishing' })).toBeVisible();
+  await expect(signing.getByRole('img', { name: 'Rendered PDF page 1' })).toBeVisible();
+  await expect(signing.locator('.mudra-sign-overlay button')).toHaveCount(0);
   await expect(review.getByRole('button', { name: 'Complete local review' })).toBeDisabled();
   await expect(review.getByRole('button', { name: 'Finish signing' })).toBeDisabled();
   await review.getByRole('button', { name: 'Edit Signature' }).click();
@@ -1216,7 +1222,7 @@ test('narrow signing supports real touch initials, draft recoloring, resize and 
   await signature.getByRole('button', { name: 'Apply to this field' }).press('Enter');
   await expect(signing.getByText('2 of 2 completed')).toBeVisible();
   await signing.getByRole('button', { name: 'Review signing', exact: true }).click();
-  const review = page.getByRole('dialog', { name: 'Review signing' });
+  const review = page.getByRole('region', { name: 'Review signing' });
   await expect(review.getByRole('img', { name: 'Drawn initials' })).toBeVisible();
   await expect(review.getByText('Touch example', { exact: true })).toBeVisible();
   await expect(review.getByRole('button', { name: 'Finish signing' })).toBeDisabled();

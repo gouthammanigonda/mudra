@@ -53,7 +53,7 @@ export function RecipientSubmission({
         <StatusIndicator label="Submitted" tone="success" />
       </header>
       <main className="mudra-recipient-main">
-        <section className="mudra-recipient-card" aria-label="Signing submitted">
+        <section className="mudra-recipient-card mudra-recipient-confirmation" aria-label="Signing submitted">
           <div className="mudra-recipient-stamp mudra-recipient-stamp--submitted">
             <Icon name="check" size={24} />
           </div>

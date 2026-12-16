@@ -45,7 +45,6 @@ test('recipient retry and safe account actions stay separate from authorization'
   await expect(page.locator('.mudra-scope')).toHaveAttribute('data-theme', 'Light');
 });
 
-
 test('canonical invitation specimen stays synthetic and denies access without private details', async ({
   page,
 }, testInfo) => {
