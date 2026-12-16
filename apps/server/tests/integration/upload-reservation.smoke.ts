@@ -3,10 +3,12 @@ import { randomUUID } from 'node:crypto';
 import { sql } from 'kysely';
 import { createPool } from 'mysql2';
 import { loadConfig } from '../../src/app/config.js';
+import { withAccountAuthority } from '../../src/domains/identity/account-authority.js';
 import { prepareDeletionFence } from '../../src/domains/identity/deletion-fence.js';
 import { seedLimits } from '../../src/domains/runtime-config/limits.js';
 import { createDatabase, databasePoolOptions } from '../../src/infrastructure/database/database.js';
 import { readReservationSnapshot } from '../../src/infrastructure/database/document-reservation-snapshot.js';
+import { writeAcceptedUpload } from '../../src/infrastructure/database/upload-acceptance-write.js';
 import {
   recordUploadReceipt,
   reserveUpload,
@@ -106,6 +108,93 @@ try {
     FROM storage_object WHERE id = ${first.identity.id}`.execute(db);
   assert.equal(unchanged.rows[0]?.digest, receipt.sha256);
   console.info('UPLOAD_DURABLE_RECEIPT_PASS');
+
+  // Synthetic persistence-only fixture. The actual parser and durable operation-key
+  // result are not mounted here. Real provider acceptance is a separate gate.
+  const firstTarget = { kind: 'first' as const };
+  const inspected = {
+    receipt,
+    filename: 'synthetic.pdf',
+    allowDuplicate: false,
+    pages: [
+      {
+        media: [-10.25, -20, 300, 400] as const,
+        crop: [-5, 0, 280, 380] as const,
+        rotation: 90,
+        userUnit: 1,
+      },
+    ],
+  };
+  const rollback = new Error('Synthetic downstream result failure');
+  await assert.rejects(
+    withAccountAuthority(pool, { userId, session }, async (scope) => {
+      const write = await writeAcceptedUpload(scope, session, firstTarget, first, inspected, signal);
+      assert.equal(write.kind, 'written');
+      throw rollback;
+    }),
+    (error) => error === rollback,
+  );
+  assert.equal(
+    (await sql`SELECT id FROM document WHERE owner_id = ${userId}`.execute(db)).rows.length,
+    0,
+  );
+  const rolledBack = await sql<{ state: string }>`SELECT state FROM storage_object
+    WHERE id = ${first.identity.id}`.execute(db);
+  assert.deepEqual(rolledBack.rows, [{ state: 'STAGED' }]);
+  assert.deepEqual(await readReservationSnapshot(db, first.reservationId), first.snapshot);
+
+  const committed = await withAccountAuthority(pool, { userId, session }, (scope) =>
+    writeAcceptedUpload(scope, session, firstTarget, first, inspected, signal),
+  );
+  if (committed.kind !== 'authorized' || committed.value.kind !== 'written') {
+    throw new Error('Synthetic first acceptance unavailable');
+  }
+  const accepted = committed.value;
+  assert.equal(accepted.revision, '1');
+  assert.equal(accepted.file.position, 0);
+  assert.equal(accepted.file.pages[0]?.mediaBox.x, '-10.250000');
+  const pageRows = await sql`SELECT id FROM document_page
+    WHERE document_id = ${accepted.documentId} AND file_id = ${accepted.file.id}
+      AND source_page_index = 0 AND media_x = -10.25 AND rotation = 90`.execute(db);
+  assert.equal(pageRows.rows.length, 1);
+  assert.equal(
+    (await sql`SELECT id FROM upload_reservation WHERE id = ${first.reservationId}`.execute(db))
+      .rows.length,
+    0,
+  );
+  const pin = await sql<{ valid: number }>`SELECT
+    retention_config_revision = 2 AND retention_days = 30
+    AND purge_at = DATE_ADD(last_meaningful_at, INTERVAL 30 DAY) AS valid
+    FROM document WHERE id = ${accepted.documentId}`.execute(db);
+  assert.equal(pin.rows[0]?.valid, 1);
+
+  const nextTarget = {
+    kind: 'additional' as const,
+    documentId: accepted.documentId,
+    expectedRevision: '1',
+  };
+  const next = await reserveUpload(pool, session, nextTarget, 128, lease);
+  if (next.kind !== 'reserved') throw new Error('Additional reservation unavailable');
+  await recordUploadReceipt(pool, session, nextTarget, next, receipt, signal);
+  const duplicate = await withAccountAuthority(pool, { userId, session }, (scope) =>
+    writeAcceptedUpload(scope, session, nextTarget, next, inspected, signal),
+  );
+  assert.deepEqual(duplicate, { kind: 'authorized', value: { kind: 'duplicate-confirmation' } });
+  const added = await withAccountAuthority(pool, { userId, session }, (scope) =>
+    writeAcceptedUpload(scope, session, nextTarget, next, { ...inspected, allowDuplicate: true }, signal),
+  );
+  if (added.kind !== 'authorized' || added.value.kind !== 'written') {
+    throw new Error('Additional acceptance unavailable');
+  }
+  assert.equal(added.value.revision, '2');
+  assert.equal(added.value.file.position, 1);
+  assert.equal(added.value.duplicateWarning, true);
+  const pinAfter = await sql<{ valid: number }>`SELECT
+    retention_config_revision = 2 AND retention_days = 30
+    AND purge_at = DATE_ADD(last_meaningful_at, INTERVAL 30 DAY) AS valid
+    FROM document WHERE id = ${accepted.documentId}`.execute(db);
+  assert.equal(pinAfter.rows[0]?.valid, 1);
+  console.info('UPLOAD_ATOMIC_FIRST_ADDITIONAL_WRITE_PASS');
 
   const draft = randomUUID();
   await sql`INSERT INTO document
