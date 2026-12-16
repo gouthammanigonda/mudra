@@ -15,6 +15,7 @@ for (const preset of presets) {
       await expect(page.getByRole('heading', { name: 'Mudra core components' })).toBeVisible();
       const button = page.getByRole('button', { name: 'Continue', exact: true });
       const expectedHeight = density === 'Compact' ? 32 : density === 'Default' ? 40 : 48;
+      await expect(button).toHaveClass(/ant-btn/);
       await expect(button).toHaveCSS('min-height', `${expectedHeight}px`);
       await button.focus();
       await expect(button).toBeFocused();
@@ -56,7 +57,10 @@ test('320px reflow, larger root text, touch targets, reduced motion and actual f
   expect(loaded).toEqual([true, true, true, true, true]);
   const small = page.getByRole('button', { name: 'Small', exact: true });
   await expect(small).toHaveCSS('min-height', '44px');
-  await expect(page.locator('.mudra-spinner')).toHaveCSS('animation-name', 'none');
+  const loading = page.getByRole('button', { name: 'Sending...' });
+  await expect(loading).toHaveClass(/ant-btn-loading/);
+  await expect(loading).toBeDisabled();
+  await expect(loading.locator('.ant-btn-loading-icon svg')).toHaveCSS('animation-name', 'none');
   const noOverflow = () =>
     page.locator('.mudra-scope').evaluate((node) => node.scrollWidth <= node.clientWidth);
   expect(await noOverflow()).toBe(true);
