@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { request } from 'node:http';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createMockServer, listenMock } from './server.mjs';
@@ -78,7 +79,19 @@ test('no writes, unknown routes, real credentials or external origins', async ()
     assert.equal((await fetch(origin + '/api/v1/dashboard', { headers: { Origin: 'https://example.invalid' } })).status, 403);
     assert.equal((await fetch(origin + '/api/v1/dashboard', { headers: { Cookie: 'synthetic=refused' } })).status, 403);
     assert.equal((await fetch(origin + '/api/v1/dashboard', { headers: { Authorization: 'Bearer refused' } })).status, 403);
-    assert.equal((await fetch(origin + '/api/v1/dashboard', { headers: { Host: 'example.invalid' } })).status, 403);
+    // Fetch can replace the Host header; send it explicitly over HTTP.
+    const status = await new Promise((resolve, reject) => {
+      const req = request(origin + '/api/v1/dashboard', {
+        headers: { Host: 'example.invalid' },
+      }, (response) => {
+        response.resume();
+        response.once('end', () => resolve(response.statusCode));
+        response.once('error', reject);
+      });
+      req.once('error', reject);
+      req.end();
+    });
+    assert.equal(status, 403);
   });
   assert.throws(() => createMockServer('unknown'), /Unknown mock scenario/);
 });
