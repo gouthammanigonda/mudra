@@ -75,22 +75,22 @@ export function ThemeStudioScreen({
         preset={initial.preset}
         introduction={
           <div className="mudra-studio-introduction">
-                  <TextInput
-                    label="Theme name"
-                    value={name}
-                    onValueChange={setName}
-                    {...(nameIssue ? { error: nameIssue } : {})}
-                  />
-                  <p>Base preset: {initial.preset}</p>
-                  {full && (
-                    <Notice
-                      title="All three saved theme slots are in use"
-                      tone="warning"
-                      message="You can continue previewing. Free a slot before saving a new theme."
-                    />
-                  )}
-                  {error && <Notice title="Theme could not be saved" tone="warning" message={error} />}
-                </div>
+            <TextInput
+              label="Theme name"
+              value={name}
+              onValueChange={setName}
+              {...(nameIssue ? { error: nameIssue } : {})}
+            />
+            <p>Base preset: {initial.preset}</p>
+            {full && (
+              <Notice
+                title="All three saved theme slots are in use"
+                tone="warning"
+                message="You can continue previewing. Free a slot before saving a new theme."
+              />
+            )}
+            {error && <Notice title="Theme could not be saved" tone="warning" message={error} />}
+          </div>
         }
         values={values}
         colorDrafts={colors}
