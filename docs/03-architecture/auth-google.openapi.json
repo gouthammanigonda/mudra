@@ -42,7 +42,8 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false
-              }
+              },
+              "example": {}
             }
           }
         },
@@ -103,6 +104,11 @@
                         }
                       }
                     }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "authorizationUrl": "https://accounts.google.com/o/oauth2/v2/auth?state=synthetic-nonfunctional"
                   }
                 }
               }
@@ -501,6 +507,9 @@
                     "maxLength": 128
                   }
                 }
+              },
+              "example": {
+                "currentPassword": "Synthetic-example-123"
               }
             }
           }
@@ -563,6 +572,11 @@
                         }
                       }
                     }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "authorizationUrl": "https://accounts.google.com/o/oauth2/v2/auth?state=synthetic-nonfunctional"
                   }
                 }
               }
