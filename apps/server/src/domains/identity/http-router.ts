@@ -221,7 +221,10 @@ export function createIdentityRouter(
         }
       }
       let handler: ((request: Request, ip: string) => Promise<Response>) | undefined = boundary;
-      if (rawPath === deletionConfirmationPath || (rawPath === profilePath && req.method === 'DELETE'))
+      if (
+        rawPath === deletionConfirmationPath ||
+        (rawPath === profilePath && req.method === 'DELETE')
+      )
         handler = deletion;
       else if (rawPath === profilePath) handler = profile;
       else if (googlePaths.has(rawPath)) handler = google;
