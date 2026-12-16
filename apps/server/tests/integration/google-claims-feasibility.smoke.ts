@@ -676,7 +676,8 @@ async function testDeletionGoogleAuthority() {
         const sessions = await activeSessions(id);
         const sessionId = sessions[0]?.id;
         assert.ok(typeof sessionId === 'string');
-        const intent = await prepareDeletionFence(locks, { userId: id, sessionId }, async () => true);
+        const identity = { userId: id, sessionId };
+        const intent = await prepareDeletionFence(locks, identity, async () => true);
         assert.ok(intent);
         assert.equal((await activeSessions(id)).length, 0);
         const cleanup = createIdentityCleanup(
@@ -760,6 +761,48 @@ async function testDeletionGoogleAuthority() {
       assert.equal(await browserSession(replacement.sessionCookie), null);
       assert.equal((await accountRows(cleanupEmail)).length, 0);
       console.info('DELETION_GOOGLE_UNRELATED_LOGIN_PASS');
+
+      // Remove only the deleted account's pending explicit-link proof. Keep
+      // the consumed state marker, so a link never falls through to sign-in.
+      const linkOwner = await linkAccount('physical-cleanup');
+      const linkOther = await linkAccount('physical-cleanup-other');
+      const oldLink = await pendingLink(linkOwner.cookie);
+      const otherLink = await pendingLink(linkOther.cookie);
+      async function linkProof(state: string) {
+        const key = createHmac('sha256', gateKey)
+          .update(JSON.stringify(['state', state]))
+          .digest('hex');
+        const [rows] = await database.execute<RowDataPacket[]>(
+          'SELECT value FROM verification WHERE identifier = ?',
+          ['mudra:google-link:' + key],
+        );
+        assert.equal(rows.length, 1);
+        return rows[0]?.value;
+      }
+      const untouchedProof = await linkProof(otherLink.state);
+      assert.equal(JSON.parse(untouchedProof).userId, linkOther.id);
+      await removeIdentity(linkOwner.id, linkOwner.email);
+      assert.equal(await linkProof(oldLink.state), 'null');
+      assert.equal(await linkProof(otherLink.state), untouchedProof);
+      const newLogin = await complete(
+        idToken('synthetic-link-cleanup-new', linkOwner.email, { hd: 'example.invalid' }),
+      );
+      assert.ok(newLogin.sessionCookie);
+      assert.notEqual((await browserSession(newLogin.sessionCookie)).user.id, linkOwner.id);
+      const priorExchange = exchangeCount;
+      const deniedLink = await callbackRequest(
+        oldLink.params,
+        newLogin.sessionCookie + '; ' + oldLink.cookies,
+      );
+      assert.equal(deniedLink.headers.get('location'), linkDenied);
+      assert.equal(exchangeCount, priorExchange);
+      const validLink = await verifyLink(
+        otherLink,
+        linkOther.cookie,
+        idToken('synthetic-link-cleanup-other', linkOther.email, {}),
+      );
+      assert.equal(validLink.headers.get('location'), linkOkay);
+      console.info('DELETION_GOOGLE_LINK_PROOF_CLEANUP_PASS');
     } finally {
       await controlled.stopAndDrain(15000);
       await new Promise<void>((resolve, reject) =>
