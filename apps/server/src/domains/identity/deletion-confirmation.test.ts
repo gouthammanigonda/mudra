@@ -14,11 +14,14 @@ const key = Buffer.alloc(32, 19);
 describe('DEL-P01/02 unmounted confirmation primitives', () => {
   it('accepts only strict, explicit confirmation requests', () => {
     expect(deletionConfirmationRequestSchema.safeParse({}).success).toBe(true);
-    expect(deletionConfirmationRequestSchema.safeParse({ email: 'fixture@example.invalid' }).success).toBe(false);
+    expect(
+      deletionConfirmationRequestSchema.safeParse({ email: 'fixture@example.invalid' }).success,
+    ).toBe(false);
     for (const body of [
       { method: 'password', currentPassword: 'existing', confirmation: 'DELETE' },
       { method: 'emailCode', code: '00001234', confirmation: 'DELETE' },
-    ]) expect(accountDeletionRequestSchema.safeParse(body).success).toBe(true);
+    ])
+      expect(accountDeletionRequestSchema.safeParse(body).success).toBe(true);
     for (const body of [
       { method: 'password', currentPassword: '', confirmation: 'DELETE' },
       { method: 'password', currentPassword: 'x'.repeat(129), confirmation: 'DELETE' },
@@ -28,7 +31,8 @@ describe('DEL-P01/02 unmounted confirmation primitives', () => {
       { method: 'emailCode', code: '00001234', confirmation: 'delete' },
       { method: 'emailCode', code: '00001234', confirmation: 'DELETE', userId: 'other' },
       { method: 'google', confirmation: 'DELETE' },
-    ]) expect(accountDeletionRequestSchema.safeParse(body).success).toBe(false);
+    ])
+      expect(accountDeletionRequestSchema.safeParse(body).success).toBe(false);
   });
 
   it('issues eight digits and retains only a keyed digest in the challenge', () => {
@@ -47,11 +51,31 @@ describe('DEL-P01/02 unmounted confirmation primitives', () => {
     const proof = createDeletionCodeProof(key);
     const first = proof.issue(scope, now);
     const second = proof.issue(scope, now);
-    expect(proof.check({ ...scope, userId: 'other' }, first.challenge, first.code, now)).toBe('unavailable');
-    expect(proof.check({ ...scope, userId: scope.userId.toUpperCase() }, first.challenge, first.code, now)).toBe('unavailable');
-    expect(proof.check({ ...scope, sessionId: 'other' }, first.challenge, first.code, now)).toBe('unavailable');
-    expect(proof.check(scope, { ...first.challenge, challengeId: second.challenge.challengeId }, first.code, now)).toBe('incorrect');
-    expect(createDeletionCodeProof(Buffer.alloc(32, 20)).check(scope, first.challenge, first.code, now)).toBe('incorrect');
+    expect(proof.check({ ...scope, userId: 'other' }, first.challenge, first.code, now)).toBe(
+      'unavailable',
+    );
+    expect(
+      proof.check(
+        { ...scope, userId: scope.userId.toUpperCase() },
+        first.challenge,
+        first.code,
+        now,
+      ),
+    ).toBe('unavailable');
+    expect(proof.check({ ...scope, sessionId: 'other' }, first.challenge, first.code, now)).toBe(
+      'unavailable',
+    );
+    expect(
+      proof.check(
+        scope,
+        { ...first.challenge, challengeId: second.challenge.challengeId },
+        first.code,
+        now,
+      ),
+    ).toBe('incorrect');
+    expect(
+      createDeletionCodeProof(Buffer.alloc(32, 20)).check(scope, first.challenge, first.code, now),
+    ).toBe('incorrect');
   });
 
   it('rejects at the exact deadline, before issuance, and at five failures', () => {
@@ -60,8 +84,12 @@ describe('DEL-P01/02 unmounted confirmation primitives', () => {
     expect(proof.check(scope, challenge, code, challenge.expiresAtMs - 1)).toBe('matched');
     expect(proof.check(scope, challenge, code, challenge.expiresAtMs)).toBe('unavailable');
     expect(proof.check(scope, challenge, code, now - 1)).toBe('unavailable');
-    expect(proof.check(scope, { ...challenge, failedAttempts: deletionCodeMaxFailures }, code, now)).toBe('unavailable');
-    expect(proof.check(scope, { ...challenge, failedAttempts: deletionCodeMaxFailures - 1 }, code, now)).toBe('matched');
+    expect(
+      proof.check(scope, { ...challenge, failedAttempts: deletionCodeMaxFailures }, code, now),
+    ).toBe('unavailable');
+    expect(
+      proof.check(scope, { ...challenge, failedAttempts: deletionCodeMaxFailures - 1 }, code, now),
+    ).toBe('matched');
   });
 
   it('fails closed for malformed state, clocks and short keys', () => {
@@ -70,8 +98,12 @@ describe('DEL-P01/02 unmounted confirmation primitives', () => {
     expect(() => proof.issue({ ...scope, userId: '' }, now)).toThrow();
     expect(() => proof.issue(scope, NaN)).toThrow();
     const { challenge, code } = proof.issue(scope, now);
-    expect(proof.check(scope, { ...challenge, codeDigest: Buffer.alloc(31) }, code, now)).toBe('unavailable');
-    expect(proof.check(scope, { ...challenge, expiresAtMs: challenge.expiresAtMs + 1 }, code, now)).toBe('unavailable');
+    expect(proof.check(scope, { ...challenge, codeDigest: Buffer.alloc(31) }, code, now)).toBe(
+      'unavailable',
+    );
+    expect(
+      proof.check(scope, { ...challenge, expiresAtMs: challenge.expiresAtMs + 1 }, code, now),
+    ).toBe('unavailable');
     expect(proof.check(scope, { ...challenge, failedAttempts: -1 }, code, now)).toBe('unavailable');
     expect(proof.check(scope, challenge, 'bad', now)).toBe('unavailable');
   });

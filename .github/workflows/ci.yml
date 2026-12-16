@@ -46,6 +46,12 @@ jobs:
         run: python3 -m unittest discover -s scripts/deployment -p 'test_*.py'
       - name: Rehearse systemd service restart and interrupted recovery
         run: python3 scripts/deployment/rehearse_systemd.py
+      - name: Rehearse Oracle combined adapter on disposable systemd and Docker
+        if: github.event_name == 'pull_request'
+        run: |
+          if ! git diff --quiet HEAD^1 HEAD -- scripts/deployment/oracle_service.py scripts/deployment/rehearse_oracle_systemd.py; then
+            python3 scripts/deployment/rehearse_oracle_systemd.py
+          fi
       - name: Verify one core auth boundary
         run: |
           test ! -f apps/server/src/domains/identity/http-boundary.ts
@@ -87,6 +93,7 @@ jobs:
           export DB_HOST=mudra-db.test DB_PORT="$(docker port mudra-tls-ci 3306/tcp | sed 's/.*://')" DB_NAME=mudra_tls_test DB_USER=mudra_tls DB_PASSWORD=synthetic-tls-only
           export DB_TLS_CA_FILE="$fixture/ca.pem" MUDRA_TEST_WRONG_CA_FILE="$fixture/wrong-ca.pem"
           pnpm --filter @mudra/server exec tsx tests/integration/database-tls.smoke.ts
+          pnpm --filter @mudra/server exec tsx tests/integration/configured-preview-process.smoke.ts
       - name: MySQL worker connectivity smoke
         env:
           DB_HOST: 127.0.0.1
@@ -309,6 +316,24 @@ jobs:
           printf '1\n1\n1\n' > "$RUNNER_TEMP/cfg-expected.log"
           diff -u "$RUNNER_TEMP/cfg-expected.log" "$RUNNER_TEMP/cfg-readback.log"
           echo CONFIG_MIGRATION_UPGRADE_READBACK_PASS
+      - name: Isolated deletion-safe document persistence rehearsal
+        env:
+          MYSQL_PWD: synthetic-root-only
+          DB_HOST: 127.0.0.1
+          DB_PORT: ${{ job.services.mysql.ports[3306] }}
+          DB_USER: mudra_test
+          DB_PASSWORD: synthetic-test-only
+        run: |
+          set -euo pipefail
+          docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root <<'SQL'
+          CREATE DATABASE mudra_doc_fresh_test;
+          CREATE DATABASE mudra_doc_upgrade_test;
+          GRANT ALL ON mudra_doc_fresh_test.* TO 'mudra_test'@'%';
+          GRANT ALL ON mudra_doc_upgrade_test.* TO 'mudra_test'@'%';
+          SQL
+          for name in mudra_doc_fresh_test mudra_doc_upgrade_test; do
+            DB_NAME="$name" pnpm --filter @mudra/server exec tsx tests/integration/document-persistence.smoke.ts
+          done
       - name: Independently validate API specifications
         run: |
           python3 -m venv /tmp/mudra-contracts

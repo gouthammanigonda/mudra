@@ -313,3 +313,9 @@ See [DEL-P01–06](security/IDENTITY_AND_SESSIONS.md#del-v02--exact-identity-rel
 ## DEL v0.2 — exact approval
 
 Owner explicitly approved DEL v0.2, DEL-P01–06 at `7dd09817f21e615cb82eb7d9b593af81bda2a054` on 2026-12-16 IST (2026-12-15 19:42:03 UTC, conversation). Prior proposal status superseded by exact direction approval; implementation and release acceptance remain separate. DEL-P02 strict request schemas added as isolated primitives; no endpoint or OpenAPI operation activated. Response contracts, admission and rate limits require integration tests.
+
+## Approved retention configuration wire supplement — RET-05
+
+Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b12d74273368b61277c5d066` (PR #100), 2026-12-16 IST (2026-12-15 21:18:57 UTC, conversation). Implementation and verification authorized within owning work packages and existing release gates. No change to effective defaults or numeric policy; no production migration, public activation or gate waiver.
+
+Public GET limits remains five-key projection; restricted PATCH and history extend to the ten-key policy and version-aware history. Existing auth/CSRF/proof and durable admission controls remain. The current executable v1 OpenAPI is unchanged in isolated batch 01; update it with compatible route/service implementation. [Exact contract](RUNTIME_CONFIGURATION.md#retention-configuration-amendment--doc-029-v02-proposed-scope-approved).

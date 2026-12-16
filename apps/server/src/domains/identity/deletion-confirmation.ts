@@ -68,13 +68,22 @@ export function createDeletionCodeProof(key: Buffer) {
 
   function digest(scope: DeletionScope, challengeId: string, code: string) {
     return createHmac('sha256', secret)
-      .update(JSON.stringify(['mudra:identity-delete-code:v1', scope.userId, scope.sessionId, challengeId, code]))
+      .update(
+        JSON.stringify([
+          'mudra:identity-delete-code:v1',
+          scope.userId,
+          scope.sessionId,
+          challengeId,
+          code,
+        ]),
+      )
       .digest();
   }
 
   return {
     issue(scope: DeletionScope, nowMs: number): { code: string; challenge: DeletionChallenge } {
-      if (!validScope(scope) || !validClock(nowMs)) throw new Error('Invalid deletion challenge context');
+      if (!validScope(scope) || !validClock(nowMs))
+        throw new Error('Invalid deletion challenge context');
       const challengeId = randomUUID();
       // randomInt is unbiased; padding keeps the full eight-digit code space.
       const code = randomInt(100_000_000).toString().padStart(8, '0');
@@ -116,7 +125,8 @@ export function createDeletionCodeProof(key: Buffer) {
         !Buffer.isBuffer(challenge.codeDigest) ||
         challenge.codeDigest.length !== 32 ||
         !codeSchema.safeParse(code).success
-      ) return 'unavailable';
+      )
+        return 'unavailable';
       return timingSafeEqual(challenge.codeDigest, digest(scope, challenge.challengeId, code))
         ? 'matched'
         : 'incorrect';

@@ -2228,6 +2228,11 @@
       "type": "relates_to"
     },
     {
+      "from": "ADR-097",
+      "to": "WP-0601",
+      "type": "relates_to"
+    },
+    {
       "from": "ADR-098",
       "to": "DOC-027",
       "type": "relates_to"
