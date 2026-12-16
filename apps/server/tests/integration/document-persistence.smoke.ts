@@ -296,7 +296,9 @@ try {
       },
     };
     assert.deepEqual(
-      (await migrateDatabase(db, verifiedFixtureProvider)).map(({ migrationName }) => migrationName),
+      (await migrateDatabase(db, verifiedFixtureProvider)).map(
+        ({ migrationName }) => migrationName,
+      ),
       [remainingDdl[2]],
     );
     assert.deepEqual(await readDdl(), appliedDdl);
