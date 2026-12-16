@@ -167,3 +167,8 @@ Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b
 ### Approved account-deletion recovery refinement
 
 [DEL-P03 fence-first amendment](03-architecture/security/IDENTITY_AND_SESSIONS.md#del-v02--approved-fence-first-recovery-amendment) — owner approved 2026-12-16 IST (00:40:58 UTC), based on PR #92 `8400f8d`. Preserve DEL v0.2 product behavior; shared REC-02 ledger, confirmed intent before accepted response/irreversible cleanup, guarded recovery. Exact schema, provider and verification pending. [Consistency](03-architecture/database/CONSISTENCY_CONTRACTS.md#approved-fence-first-deletion-ordering) · [ADR-090 refinement](03-architecture/decisions/ADR-089-093-security-reconciliation.md#adr-090--owner-approved-account-deletion-recovery-refinement).
+
+
+[Local Scalar API reference](03-architecture/API_CONTRACTS.md#local-api-reference--scalar) — owner-approved free developer documentation direction, five canonical specifications, candidate local-only tooling and CI; browser verification and integration pending. No production route.
+
+[API execution plan v0.1](04-planning/API_EXECUTION_PLAN.md) — owner-directed parallel API coordination and isolated synthetic mock candidate; review/CI pending.
