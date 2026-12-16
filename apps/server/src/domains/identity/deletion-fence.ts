@@ -34,28 +34,35 @@ export async function prepareDeletionFence(
   session: SessionIdentity,
   verifyAndConsumeProof: (scope: AccountAuthorityScope) => Promise<boolean>,
 ): Promise<AccountDeletionIntent | null> {
-  const prepared = await withAccountAuthority(
-    pool,
-    { userId: session.userId, session, googleAccountLock: true },
-    async (scope) => {
-      const { connection } = scope;
-      if (!(await verifyAndConsumeProof(scope))) return null;
-      if (!(await readLockedSessionClock(connection, session))) return null;
-      const [clock] = await connection.execute<RowDataPacket[]>(
-        "SELECT CONCAT(LEFT(DATE_FORMAT(UTC_TIMESTAMP(3), '%Y-%m-%dT%H:%i:%s.%f'), 23), 'Z') AS now",
-      );
-      const intent = accountDeletionIntentSchema.parse({
-        kind: 'account-deletion',
-        accountId: session.userId,
-        intentId: randomUUID(),
-        preparedAt: clock[0]?.now,
-      });
-      await insertFence(connection, intent);
-      await revokeAccountSessions(connection, intent.accountId);
-      return intent;
-    },
-  );
-  return prepared.kind === 'authorized' ? prepared.value : null;
+  // Roll back a matched proof if its session expires before the fence commits.
+  const expiredAfterProof = new Error('Session expired during deletion proof');
+  try {
+    const prepared = await withAccountAuthority(
+      pool,
+      { userId: session.userId, session, googleAccountLock: true },
+      async (scope) => {
+        const { connection } = scope;
+        if (!(await verifyAndConsumeProof(scope))) return null;
+        if (!(await readLockedSessionClock(connection, session))) throw expiredAfterProof;
+        const [clock] = await connection.execute<RowDataPacket[]>(
+          "SELECT CONCAT(LEFT(DATE_FORMAT(UTC_TIMESTAMP(3), '%Y-%m-%dT%H:%i:%s.%f'), 23), 'Z') AS now",
+        );
+        const intent = accountDeletionIntentSchema.parse({
+          kind: 'account-deletion',
+          accountId: session.userId,
+          intentId: randomUUID(),
+          preparedAt: clock[0]?.now,
+        });
+        await insertFence(connection, intent);
+        await revokeAccountSessions(connection, intent.accountId);
+        return intent;
+      },
+    );
+    return prepared.kind === 'authorized' ? prepared.value : null;
+  } catch (error) {
+    if (error === expiredAfterProof) return null;
+    throw error;
+  }
 }
 
 // Use only during isolated restore after independently confirming the intent.
