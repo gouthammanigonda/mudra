@@ -13,6 +13,9 @@ jobs:
     services:
       mysql:
         image: mysql:8.4
+        credentials:
+          username: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && secrets.DOCKERHUB_USERNAME || '' }}
+          password: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && secrets.DOCKERHUB_TOKEN || '' }}
         env:
           MYSQL_ROOT_PASSWORD: synthetic-root-only
           MYSQL_DATABASE: mudra_test
@@ -411,6 +414,7 @@ jobs:
           diff -u "$RUNNER_TEMP/combined-updated-expected.log" "$RUNNER_TEMP/combined-updated-readback.log"
           echo MIG_SAFE_COMBINED_UPDATED_POLICY_PASS
           DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-account-authority.smoke.ts
+          DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-reservation.smoke.ts
       - name: Verify loopback-only API documentation boundary
         run: node --test scripts/api-docs/server.test.mjs
       - name: Render pinned Scalar documentation when reference inputs change

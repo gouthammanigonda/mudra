@@ -180,39 +180,42 @@ export function ContextPopover({ label, children }: { label: string; children: R
 /** Supplemental text only; essential instructions remain visible outside tooltips. */
 export function HelpTooltip({ label, text }: { label: string; text: string }) {
   const id = useId();
-  const [open, setOpen] = useState(false);
-  const dismissed = useRef(false);
+  const [focused, setFocused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const open = (focused || hovered) && !dismissed;
   return (
     <div
       className="mudra-disclosure"
+      onFocusCapture={(event) => {
+        if (event.target instanceof HTMLButtonElement) {
+          setFocused(true);
+          setDismissed(false);
+        }
+      }}
+      onBlurCapture={() => setFocused(false)}
       onKeyDownCapture={(event) => {
         if (open && event.key === 'Escape') {
           event.preventDefault();
           event.stopPropagation();
-          dismissed.current = true;
-          setOpen(false);
+          setDismissed(true);
         }
       }}
     >
       <Tooltip
         title={text}
-        trigger={['hover', 'focus']}
+        trigger={['hover']}
         open={open}
-        onOpenChange={(visible) => {
-          // Ignore delayed vendor hover/focus requests after Escape until a fresh entry.
-          if (!visible || !dismissed.current) setOpen(visible);
-        }}
+        onOpenChange={setHovered}
         destroyOnHidden
       >
         <Button
           label={label}
           variant="secondary"
           aria-describedby={open ? undefined : id}
-          onFocus={() => {
-            dismissed.current = false;
-          }}
           onPointerEnter={() => {
-            dismissed.current = false;
+            setHovered(true);
+            setDismissed(false);
           }}
         />
       </Tooltip>
