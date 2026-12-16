@@ -163,3 +163,7 @@ Owner explicitly approved UPLOAD-SCHEMA v0.2 UP-S01–06 at `4661a1ae401b31749b1
 Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b12d74273368b61277c5d066` (PR #100), 2026-12-16 IST (2026-12-15 21:18:57 UTC, conversation). Implementation and verification authorized within owning work packages and existing release gates. No change to effective defaults or numeric policy; no production migration, public activation or gate waiver.
 
 [Exact approved revision](https://github.com/gouthammanigonda/mudra/blob/b1e7b22bcaf2a663b12d74273368b61277c5d066/docs/03-architecture/RUNTIME_CONFIGURATION.md#retention-configuration-amendment--doc-029-v02-proposed-scope-approved) · [implementation status](04-planning/PROJECT_STATUS.md#wp-0403-ret-0106-exact-approval-and-staged-implementation).
+
+### Approved account-deletion recovery refinement
+
+[DEL-P03 fence-first amendment](03-architecture/security/IDENTITY_AND_SESSIONS.md#del-v02--approved-fence-first-recovery-amendment) — owner approved 2026-12-16 IST (00:40:58 UTC), based on PR #92 `8400f8d`. Preserve DEL v0.2 product behavior; shared REC-02 ledger, confirmed intent before accepted response/irreversible cleanup, guarded recovery. Exact schema, provider and verification pending. [Consistency](03-architecture/database/CONSISTENCY_CONTRACTS.md#approved-fence-first-deletion-ordering) · [ADR-090 refinement](03-architecture/decisions/ADR-089-093-security-reconciliation.md#adr-090--owner-approved-account-deletion-recovery-refinement).

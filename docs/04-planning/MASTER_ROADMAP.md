@@ -1327,3 +1327,9 @@ Owner explicitly approved UPLOAD-SCHEMA v0.2 UP-S01–06 at `4661a1ae401b31749b1
 Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b12d74273368b61277c5d066` (PR #100), 2026-12-16 IST (2026-12-15 21:18:57 UTC, conversation). Implementation and verification authorized within owning work packages and existing release gates. No change to effective defaults or numeric policy; no production migration, public activation or gate waiver.
 
 Configuration and draft pin foundation belongs to WP-0403; terminal and cleanup consumers in owning packages before applicable release. No phase, release gate or account-deletion sequencing change. [DOC-029 v0.2](../03-architecture/RUNTIME_CONFIGURATION.md#retention-configuration-amendment--doc-029-v02-proposed-scope-approved).
+
+### WP-0403 deletion recovery refinement — approved
+
+Owner explicitly approved the fence-first execution and shared recovery-ledger direction in conversation on 2026-12-16 IST (00:40:58 UTC), against the review of DEL v0.2 and DOC-018 at PR #92 head `8400f8dcfeb4a010134bc81c2dc8609ed5c6ccd3`. This amendment supersedes the prior DEL-P03 ordering only; DEL-P01/02/04/05/06, UP-S05, RET-02 and existing gates remain binding.
+
+Fence-first account blocking and shared independent recovery-ledger infrastructure are approved; exact schema/provider and operational verification remain open. DEL-P03/UP-S05/RET-02 shared authority and recovery verification remain prerequisites for conflicting upload writes and permanent migration registration. No change to work-package graph, retention values, release gates or public scope. [Contract](../03-architecture/security/IDENTITY_AND_SESSIONS.md#del-v02--approved-fence-first-recovery-amendment).
