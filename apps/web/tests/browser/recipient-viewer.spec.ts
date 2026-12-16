@@ -6,6 +6,7 @@ test('original viewer renders actual pixels, navigates thumbnails and fits narro
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(root + 'original');
+  await expect(page.getByRole('region', { name: 'Document status' })).toBeVisible();
   const main = page.getByRole('region', { name: 'Read-only PDF' });
   const stage = main.getByLabel('Document preview', { exact: true });
   const first = stage.getByRole('img', { name: 'Rendered PDF page 1' });

@@ -5,6 +5,7 @@ test('appearance previews instantly but confirms only on acknowledgement and rol
   page,
 }) => {
   await page.goto(root + 'populated');
+  await expect(page.locator('.mudra-theme-snapshot')).toHaveCount(7);
   const scope = page.locator('.mudra-scope').first();
   await expect(scope).toHaveAttribute('data-theme', 'Light');
   await page

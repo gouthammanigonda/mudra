@@ -90,3 +90,9 @@
     gap: var(--space-16);
   }
 }
+
+.mudra-scope .mudra-studio-introduction {
+  display: grid;
+  gap: var(--space-12);
+  min-width: 0;
+}
