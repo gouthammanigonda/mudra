@@ -2,7 +2,9 @@ import { expect, test } from '@playwright/test';
 
 const root = '/iframe.html?id=screens-ui-020-submission-status--';
 
-test('submission status keeps final actions gated by confirmed access and refresh', async ({ page }) => {
+test('submission status keeps final actions gated by confirmed access and refresh', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(root + 'waiting');
   await expect(page.getByRole('heading', { name: 'You’ve made your mark.' })).toBeVisible();
@@ -32,7 +34,9 @@ test('submission status keeps final actions gated by confirmed access and refres
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test('failed finalization retains submission without recipient retry or edit controls', async ({ page }) => {
+test('failed finalization retains submission without recipient retry or edit controls', async ({
+  page,
+}) => {
   await page.goto(root + 'failed');
   await expect(page.getByText('Recovery is handled by the document owner')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Retry finalization' })).toHaveCount(0);

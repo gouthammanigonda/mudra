@@ -4,8 +4,18 @@ import { RecipientSubmission, type SubmittedDocumentState } from './RecipientSub
 
 const noop = () => undefined;
 function render(state: SubmittedDocumentState, refresh: 'idle' | 'checking' | 'failed' = 'idle') {
-  return renderToStaticMarkup(<RecipientSubmission state={state} refresh={refresh}
-    onRefresh={noop} onReviewSubmitted={noop} onViewFinal={noop} onDownloadFinal={noop} onExit={noop} exitLabel="Exit" />);
+  return renderToStaticMarkup(
+    <RecipientSubmission
+      state={state}
+      refresh={refresh}
+      onRefresh={noop}
+      onReviewSubmitted={noop}
+      onViewFinal={noop}
+      onDownloadFinal={noop}
+      onExit={noop}
+      exitLabel="Exit"
+    />,
+  );
 }
 test('only confirmed completion and explicit final access expose final actions', () => {
   for (const kind of ['waiting', 'finalizing', 'unavailable'] as const) {
@@ -24,7 +34,9 @@ test('only confirmed completion and explicit final access expose final actions',
 });
 test('refresh uncertainty removes private actions and never invents completion', () => {
   for (const refresh of ['checking', 'failed'] as const) {
-    expect(render({ kind: 'completed', finalAccess: 'authorized' }, refresh)).not.toContain('Download final PDF');
+    expect(render({ kind: 'completed', finalAccess: 'authorized' }, refresh)).not.toContain(
+      'Download final PDF',
+    );
     const html = render({ kind: 'waiting', canReview: true }, refresh);
     expect(html).not.toContain('Review my submitted fields');
     expect(html).not.toContain('Completed');
