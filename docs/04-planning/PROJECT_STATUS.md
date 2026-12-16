@@ -1552,3 +1552,7 @@ Track B P0, conditional G3 / WP-0403. Owner rejected global OAuth invalidation a
 ### DEL-P03 operator and restore integration — 2026-12-16 IST
 
 PR #133 (foundation 49833574401) and PR #134 (foundation 49834803701) passed all three exact-head workflows and merged into feature/account-deletion at `4e881a92b8995f1fa59a880a8a9d6d8d818b3df0`; exact changed-file readback matched and #130 preserved. Verified configuration operator isolation and identity replay on fresh/upgrade disposable MySQL; no live backup or external ledger verified. Combined-head CI pending. Next scoped deferred recovery mail guard candidate, then coordinated REC-02 and DEL-P04/05 document/storage cleanup. No new production activation or migration registration.
+
+### DEL-P03 deferred mail verification and HTTP completion candidate — 2026-12-16 IST
+
+PR #140 passed all three exact-head workflows (foundation 49856463619) and merged at `0c710a893913e6033f780c70018172d68bba6612` with identical tested tree; combined operator, restore, deferred-mail and atomic migration rehearsals passed. Next test-only candidate covers real HTTP 204 identity-only fixture completion and 202 when a draft reference blocks cleanup. Independent REC-02 provider, actual backup restore, BE-A document cleanup and permanent migrations remain pending. No production activation.

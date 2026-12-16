@@ -60,9 +60,31 @@ export async function verifyDeletionHttp(db: Db, config: Config) {
       return [...intents.values()];
     },
   };
+  // Only explicitly selected fixture accounts can reach the identity cleanup
+  // completion path. This is NOT a production cross-domain readiness check.
+  const completionFixtures = new Set<string>();
+  const cleanFixtureIdentity = createIdentityCleanup(pool, ledger, async (scope, intent) => {
+    if (!completionFixtures.has(intent.accountId)) return false;
+    const [documents] = await scope.connection.execute(
+      'SELECT id FROM document WHERE owner_id = ? LIMIT 1 FOR UPDATE',
+      [intent.accountId],
+    );
+    const [reservations] = await scope.connection.execute(
+      'SELECT id FROM upload_reservation WHERE owner_id = ? LIMIT 1 FOR UPDATE',
+      [intent.accountId],
+    );
+    return (
+      Array.isArray(documents) &&
+      documents.length === 0 &&
+      Array.isArray(reservations) &&
+      reservations.length === 0
+    );
+  });
   const recovery = createDeletionRecovery(ledger, {
-    async cleanConfirmedIntent() {
-      return 'pending';
+    async cleanConfirmedIntent(intent) {
+      if (!completionFixtures.has(intent.accountId)) return 'pending';
+      const outcome = await cleanFixtureIdentity(intent);
+      return outcome === 'identity-rows-removed' ? 'complete' : 'pending';
     },
   });
   const gateKey = randomBytes(32);
@@ -426,6 +448,59 @@ export async function verifyDeletionHttp(db: Db, config: Config) {
       WHERE userId = ${fresh.user.id}`.execute(db);
     assert.equal(freshSessions.rows.length, 1);
     console.info('DELETION_RESTORE_IDENTITY_REPLAY_PASS');
+
+    // Full HTTP completion for an identity-only fixture with no document or
+    // reservation references. Do not mistake the synthetic ledger for REC-02.
+    const completeOwner = await signup();
+    completionFixtures.add(completeOwner.id);
+    const completeResponse = await action(completeOwner, 'DELETE', passwordInput);
+    assert.equal(completeResponse.status, 204);
+    assert.equal(await completeResponse.text(), '');
+    const cleared = completeResponse.headers.getSetCookie();
+    assert.equal(cleared.length, 1);
+    assert.match(cleared[0]!, /session_token=;/);
+    assert.doesNotMatch(cleared[0]!, /fixture_guest/);
+    const completedUser = await sql`SELECT id FROM \`user\` WHERE id = ${completeOwner.id}`.execute(
+      db,
+    );
+    assert.equal(completedUser.rows.length, 0);
+    assert.ok([...intents.values()].some((record) => record.accountId === completeOwner.id));
+    assert.equal((await login(completeOwner.email)).status, 401);
+    assert.equal((await action(completeOwner, 'DELETE', passwordInput)).status, 401);
+
+    // A retained reference prevents HTTP 204, even with a confirmed intent.
+    // No production document cleanup is simulated here.
+    const blockedOwner = await signup();
+    completionFixtures.add(blockedOwner.id);
+    const blockedDraft = randomUUID();
+    await sql`INSERT INTO document
+      (id,owner_id,status,revision,resume_step,purge_generation,finalization_generation,last_meaningful_at,created_at,updated_at)
+      VALUES (${blockedDraft},${blockedOwner.id},'DRAFT',0,1,0,0,UTC_TIMESTAMP(3),UTC_TIMESTAMP(3),UTC_TIMESTAMP(3))`.execute(
+      db,
+    );
+    const blockedResponse = await action(blockedOwner, 'DELETE', passwordInput);
+    assert.equal(blockedResponse.status, 202);
+    assert.deepEqual(await blockedResponse.json(), { data: { status: 'pending' } });
+    const blockedIntent = [...intents.values()].find(
+      (record) => record.accountId === blockedOwner.id,
+    );
+    assert.ok(blockedIntent);
+    assert.equal(await recovery.settleFence(blockedIntent), 'pending');
+    const blockedRows = await sql`SELECT id FROM document WHERE id = ${blockedDraft}`.execute(db);
+    assert.equal(blockedRows.rows.length, 1);
+    const blockedFence = await sql`SELECT user_id FROM identity_delete_fence
+      WHERE user_id = ${blockedOwner.id}`.execute(db);
+    assert.equal(blockedFence.rows.length, 1);
+    assert.equal((await login(blockedOwner.email)).status, 401);
+    // Test-only removal of the synthetic reference models completion of the
+    // external domain step; this is not a document deletion implementation.
+    await sql`DELETE FROM document WHERE id = ${blockedDraft}`.execute(db);
+    assert.equal(await recovery.settleFence(blockedIntent), 'complete');
+    const removedBlocked = await sql`SELECT id FROM \`user\` WHERE id = ${blockedOwner.id}`.execute(
+      db,
+    );
+    assert.equal(removedBlocked.rows.length, 0);
+    console.info('DELETION_HTTP_COMPLETION_BOUNDARY_PASS');
   } finally {
     await composition.stopAndDrain(10000);
     await new Promise<void>((resolve, reject) =>
