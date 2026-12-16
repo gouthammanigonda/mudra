@@ -20,7 +20,11 @@ function stagingSink() {
 describe('private PDF byte ingress (STOR-03 / MICRO-02)', () => {
   test('preserves bytes and hashes across a fragmented signature at the exact cap', async () => {
     const sink = stagingSink();
-    const source = Readable.from([sample.subarray(0, 2), sample.subarray(2, 4), sample.subarray(4)]);
+    const source = Readable.from([
+      sample.subarray(0, 2),
+      sample.subarray(2, 4),
+      sample.subarray(4),
+    ]);
     const result = await stagePdfBytes(source, sink.stream, options);
     expect(sink.bytes()).toEqual(sample);
     expect(result).toEqual({

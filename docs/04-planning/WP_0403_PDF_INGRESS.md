@@ -37,3 +37,9 @@ MICRO-02/03/07. Next: select/review parser compatibility and resource
 isolation, validate representative and hostile synthetic PDFs, then connect
 the private storage/staging adapter. DEL-P03/UP-S05/RET-02 remain binding
 before conflicting writes.
+
+## Pinned preflight — 2026-12-16 IST
+
+[Run 49771793755](https://github.com/gouthammanigonda/mudra/actions/runs/49771793755) at `9d251ae23ca8dba7d6d6100c240dbd30f9d88bd7` passed locked install, Prettier, types, lint, boundaries, tests and build after runner-local formatting. All eight ingress cases passed, 238 total unit tests across workspaces (98 server). Exact formatted source blob 7c32a2dd125a345d41e9803b97832ff4202439ae unchanged; formatted test blob 3036274e0834e5f6f2b529b78d4aba8a4ea26231. Commit exact formatter output and remove temporary workflow; normal CI required on resulting head. No parser or HTTP acceptance inferred.
+
+Owner reiterated actionable errors on 2026-12-16 IST (10:12:45 UTC); see [PR comment](https://github.com/gouthammanigonda/mudra/pull/110#issuecomment-7766982789). Existing DOC-019 error envelope and codes govern HTTP mapping; safe messages derived from verified causes and policy, never raw parser or provider exceptions. Negative HTTP tests and Scalar examples remain required.
