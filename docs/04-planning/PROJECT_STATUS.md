@@ -1506,3 +1506,7 @@ Owner directed developer API documentation and approved the simpler free rendere
 ## Parallel API coordination and mock foundation — 2026-12-16 IST
 
 Owner authorized the initial development-only mock foundation and parallel coordination (08:39:58 UTC, conversation). See [API execution plan v0.1](API_EXECUTION_PLAN.md). PHASE-004 / conditional G3 / WP-0403; track A document foundation, track B account deletion and supporting API planning; preserve DEL-P03/UP-S05/RET-02 shared write blocker and independent recovery-ledger checks. Base develop 8c95b93f1241148cbb5b104143dd3c6926810d4a. Candidate seven read endpoints, static synthetic fixtures, loopback-only server and CI checks; full FE browser integration and real APIs unverified. No production deployment, mutation routes, schema/contract changes, dependencies or paid resources. Later work-package scope and release gates unchanged.
+
+### DEL-P02 persistent challenge candidate — 2026-12-16 IST
+
+Track B P0 only: real MySQL-backed deletion challenge store, transactional proof consumption, rollback on session expiry, and authored disposable MySQL regression cases. See [identity contract evidence](../03-architecture/security/IDENTITY_AND_SESSIONS.md#del-p02-persistent-confirmation-candidate--2026-12-16-ist). No new public endpoint, migration registration, mock tooling or production change. Exact-head CI pending. Next: credential eligibility, durable admission, delivery and guarded HTTP integration; independent ledger and cleanup gates remain binding.
