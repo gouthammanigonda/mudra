@@ -9,6 +9,10 @@ import {
   reapplyConfirmedDeletionFence,
 } from '../../src/domains/identity/deletion-fence.js';
 import { createDeletionChallengeStore } from '../../src/domains/identity/deletion-challenge-store.js';
+import {
+  createDeletionPasswordProof,
+  readDeletionEligibility,
+} from '../../src/domains/identity/deletion-eligibility.js';
 import { createIdentity } from '../../src/domains/identity/identity.js';
 import {
   databasePoolOptions,
@@ -254,6 +258,53 @@ export async function verifyDeletionFence(db: Db, config: Config) {
       null,
     );
     console.info('DELETION_CHALLENGE_PERSISTENCE_REHEARSAL_PASS');
+    const proofEmail = randomUUID() + '@example.invalid';
+    const proofSignup = await auth.handler(
+      request('sign-up/email', { name: 'Password proof fixture', email: proofEmail, password }),
+    );
+    assert.equal(proofSignup.status, 200);
+    const proofUser: { user: { id: string } } = await proofSignup.json();
+    const proofUserId = proofUser.user.id;
+    const proofSessions = await sql<{
+      id: string;
+    }>`SELECT id FROM session WHERE userId = ${proofUserId}`.execute(db);
+    const proofSession = { userId: proofUserId, sessionId: proofSessions.rows[0]!.id };
+    const cookie = proofSignup.headers
+      .getSetCookie()
+      .find((value) => value.includes('session_token='))
+      ?.split(';')[0];
+    assert.ok(cookie);
+    const eligibility = await withAccountAuthority(
+      pool,
+      { userId: proofUserId, session: proofSession },
+      (scope) => readDeletionEligibility(scope, proofSession),
+    );
+    assert.deepEqual(eligibility, {
+      kind: 'authorized',
+      value: { method: 'password', email: proofEmail },
+    });
+    const provePassword = createDeletionPasswordProof(identityConfig);
+    assert.equal(
+      await prepareDeletionFence(pool, proofSession, (scope) =>
+        provePassword(scope, proofSession, cookie, 'Wrong-password-fixture'),
+      ),
+      null,
+    );
+    assert.equal(
+      await prepareDeletionFence(pool, proofSession, (scope) =>
+        provePassword(scope, proofSession, '', password),
+      ),
+      null,
+    );
+    assert.equal(
+      (
+        await prepareDeletionFence(pool, proofSession, (scope) =>
+          provePassword(scope, proofSession, cookie, password),
+        )
+      )?.kind,
+      'account-deletion',
+    );
+    console.info('DELETION_PASSWORD_PROOF_REHEARSAL_PASS');
     console.info('DELETION_FENCE_AUTHORITY_REHEARSAL_PASS');
   } finally {
     await new Promise<void>((resolve, reject) =>
