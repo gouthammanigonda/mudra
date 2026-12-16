@@ -164,3 +164,7 @@ Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b
 [STOR-SDK-01 v0.1 approved exact storage SDK and evidence](04-planning/WP_0403_PRIVATE_OBJECT_BOUNDARY.md#owner-approval--stor-sdk-01-v01) — implementation and development verification only.
 
 [MIG-SAFE v0.1 approved](03-architecture/RUNTIME_CONFIGURATION.md#mig-safe-v01--approved-controlled-migration-completion-p0-2026-12-16-ist) — exact owner-approved revision `183dbb1fed4f66dcde1fe6946499dfa20be9f1bb`, 2026-12-16 13:52:06 UTC; atomic data completion and controlled DDL recovery. Implementation and permanent registration pending.
+
+[UP-IDEM v0.1 — owner-approved upload retry contract](03-architecture/database/CONSISTENCY_CONTRACTS.md#up-idem-v01--exact-owner-approval) — exact `c812f21e546eef8cd730455c460bccca1967e1f6`, UP-I01–04; coordinated implementation and verification, no hosted activation.
+
+[MULTIPART-01 v0.1 approved](04-planning/WP_0403_PDF_INGRESS.md#multipart-01-v01--exact-owner-approval) — exact `621c7011c23ee987fc40f3ab90845d00428e6185`; conditional streaming decoder dependency and verification.
