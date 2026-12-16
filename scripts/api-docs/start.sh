@@ -12,6 +12,14 @@ fixture=$(mktemp -d)
 trap 'rm -rf "$fixture"' EXIT
 npm pack --ignore-scripts --registry=https://registry.npmjs.org --pack-destination "$fixture" "@scalar/api-reference@$version" >/dev/null
 archive="$fixture/scalar-api-reference-$version.tgz"
+# Independent advisory check on the published package and resolved dependency tree.
+# No install or lifecycle scripts; this is a registry snapshot, not an SBOM of the bundled bytes.
+if [[ "$mode" == --smoke ]]; then
+  mkdir "$fixture/audit"
+  printf '{"name":"mudra-scalar-audit","version":"0.0.0","private":true,"dependencies":{"@scalar/api-reference":"%s"}}\n' "$version" > "$fixture/audit/package.json"
+  (cd "$fixture/audit"; npm install --package-lock-only --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org; npm audit --audit-level=high --registry=https://registry.npmjs.org)
+  node --input-type=module -e 'import {createHash} from "node:crypto"; import {readFileSync} from "node:fs"; const lock=JSON.parse(readFileSync(process.argv[1])); const expected=lock.packages["node_modules/@scalar/api-reference"].integrity; const actual="sha512-"+createHash("sha512").update(readFileSync(process.argv[2])).digest("base64"); if(expected!==actual) throw Error("Scalar integrity mismatch"); console.log("SCALAR_TARBALL_INTEGRITY="+actual);' "$fixture/audit/package-lock.json" "$archive"
+fi
 # Extract only the published standalone browser entry, not package files or lifecycle scripts.
 tar -xOf "$archive" package/package.json > "$fixture/package.json"
 entry=$(node --input-type=commonjs -e '
