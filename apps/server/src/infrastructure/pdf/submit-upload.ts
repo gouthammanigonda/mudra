@@ -15,6 +15,7 @@ import {
   replayUploadCommand,
 } from '../database/upload-idempotency-command.js';
 import {
+  expireRejectedUpload,
   recordUploadReceipt,
   reserveUpload,
   type Target,
@@ -107,6 +108,8 @@ export async function submitUpload(
       return admission;
     }
     reservationId = admission.reservationId;
+    const releaseRejected = () =>
+      expireRejectedUpload(pool, session, input.target, admission);
     const staged = await stageAndInspectUpload(
       source,
       storage,
@@ -126,8 +129,12 @@ export async function submitUpload(
           workerSignal,
         ),
     );
-    if (staged.kind !== 'inspected') return { ...staged, reservationId };
+    if (staged.kind !== 'inspected') {
+      if (staged.kind === 'ingress-rejected') await releaseRejected();
+      return { ...staged, reservationId };
+    }
     if (staged.inspection.kind !== 'inspection-verified') {
+      await releaseRejected();
       return { ...staged.inspection, reservationId };
     }
     if (staged.inspection.pageCount !== staged.inspection.pages.length || signal.aborted) {
@@ -153,6 +160,7 @@ export async function submitUpload(
     if (outcome.kind === 'authorized' && outcome.value.kind === 'written') {
       return { kind: 'command' as const, outcome };
     }
+    await releaseRejected();
     return { kind: 'command' as const, outcome, reservationId };
   } catch (error) {
     if (error instanceof PdfIngressError) {
