@@ -1510,3 +1510,7 @@ Owner authorized the initial development-only mock foundation and parallel coord
 ### DEL-P02 persistent challenge candidate — 2026-12-16 IST
 
 Track B P0 only: real MySQL-backed deletion challenge store, transactional proof consumption, rollback on session expiry, and authored disposable MySQL regression cases. See [identity contract evidence](../03-architecture/security/IDENTITY_AND_SESSIONS.md#del-p02-persistent-confirmation-candidate--2026-12-16-ist). No new public endpoint, migration registration, mock tooling or production change. Exact-head CI pending. Next: credential eligibility, durable admission, delivery and guarded HTTP integration; independent ledger and cleanup gates remain binding.
+
+### DEL-P01/02 guarded deletion service candidate — 2026-12-16 IST
+
+Track B P0: exact credential eligibility, pinned password proof, durable account/IP issue and proof quotas, and actual domain-service orchestration committed. [Identity evidence](../03-architecture/security/IDENTITY_AND_SESSIONS.md#del-p0102-guarded-deletion-service-candidate--2026-12-16-ist). Fresh CI and newly authored unit/MySQL regression execution pending; concurrent develop documentation changes require reconciliation before merge. Next: existing email provider adapter and controlled HTTP boundary, then independent recovery provider and cleanup acceptance. No mock changes or production activation.
