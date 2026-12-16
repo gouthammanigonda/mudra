@@ -26,19 +26,35 @@ describe('upload quota arithmetic (CON-07 / CFG-T05)', () => {
   });
 
   test('counts pending file slots and refuses drafts with no page capacity', () => {
-    expect(checkUploadReservation(snapshot, { ...empty, acceptedFiles: 9, reservedFiles: 1 }, 1).violations).toEqual(['FILES']);
-    expect(checkUploadReservation(snapshot, { ...empty, acceptedPages: 50 }, 1).violations).toEqual(['PAGES']);
+    expect(
+      checkUploadReservation(snapshot, { ...empty, acceptedFiles: 9, reservedFiles: 1 }, 1)
+        .violations,
+    ).toEqual(['FILES']);
+    expect(checkUploadReservation(snapshot, { ...empty, acceptedPages: 50 }, 1).violations).toEqual(
+      ['PAGES'],
+    );
   });
 
   test('acceptance substitutes actual usage and does not count its own reservation twice', () => {
-    const used = { ...empty, acceptedBytes: 15_000_000, reservedBytes: 2_000_000, acceptedFiles: 1, reservedFiles: 1, acceptedPages: 40 };
+    const used = {
+      ...empty,
+      acceptedBytes: 15_000_000,
+      reservedBytes: 2_000_000,
+      acceptedFiles: 1,
+      reservedFiles: 1,
+      acceptedPages: 40,
+    };
     expect(checkUploadAcceptance(snapshot, used, 8_000_000, 8_000_000, 10).allowed).toBe(true);
-    expect(checkUploadAcceptance(snapshot, used, 8_000_000, 8_000_000, 11).violations).toEqual(['PAGES']);
+    expect(checkUploadAcceptance(snapshot, used, 8_000_000, 8_000_000, 11).violations).toEqual([
+      'PAGES',
+    ]);
     expect(checkUploadAcceptance(snapshot, used, 8_000_000, 7_000_000, 10).allowed).toBe(true);
   });
 
   test('rejects bytes beyond the reserved amount even if aggregate capacity is available', () => {
-    expect(checkUploadAcceptance(snapshot, empty, 100, 101, 1).violations).toEqual(['RESERVATION_BYTES']);
+    expect(checkUploadAcceptance(snapshot, empty, 100, 101, 1).violations).toEqual([
+      'RESERVATION_BYTES',
+    ]);
   });
 
   test('accepts a pinned policy independently of a later synthetic lower admission policy', () => {
@@ -53,6 +69,12 @@ describe('upload quota arithmetic (CON-07 / CFG-T05)', () => {
     expect(() => checkUploadReservation(snapshot, empty, 1.5)).toThrow();
     expect(() => checkUploadAcceptance(snapshot, empty, 100, 100, 0)).toThrow();
     expect(() => checkUploadReservation({ revision: '0', limits: seedLimits }, empty, 1)).toThrow();
-    expect(() => checkUploadReservation({ revision: '1', limits: { ...seedLimits, maxPdfBytesPerRequest: 25_000_001 } }, empty, 1)).toThrow();
+    expect(() =>
+      checkUploadReservation(
+        { revision: '1', limits: { ...seedLimits, maxPdfBytesPerRequest: 25_000_001 } },
+        empty,
+        1,
+      ),
+    ).toThrow();
   });
 });
