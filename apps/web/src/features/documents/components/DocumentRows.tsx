@@ -64,15 +64,13 @@ export function DocumentRows({
         <StatusIndicator
           label={row.status}
           tone={row.tone}
-          icon={
-            row.tone === 'success'
-              ? 'check'
-              : row.tone === 'warning'
-                ? 'clock'
-                : row.tone === 'error'
-                  ? 'warning'
-                  : undefined
-          }
+          {...(row.tone === 'success'
+            ? { icon: 'check' }
+            : row.tone === 'warning'
+              ? { icon: 'clock' }
+              : row.tone === 'error'
+                ? { icon: 'warning' }
+                : {})}
         />
       ),
     },

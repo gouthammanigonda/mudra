@@ -118,9 +118,22 @@ export function LocalFieldEditor({
       scroller?.querySelectorAll<HTMLElement>('[data-preparation-page]') ?? [],
     ).find((item) => item.dataset.preparationPage === id);
     if (!scroller || !target) return;
-    const bounds = target.getBoundingClientRect();
+    const bounds = (target.closest('.mudra-local-page-sheet') ?? target).getBoundingClientRect();
     const visible = scroller.getBoundingClientRect();
     scroller.scrollTop += bounds.top - visible.top;
+  }
+
+  function fitPageWidth() {
+    const scroller = root.current?.querySelector<HTMLElement>('.mudra-pdf-pages');
+    if (!scroller) return;
+    const style = getComputedStyle(scroller);
+    const available = scroller.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const widest = Math.max(
+      1,
+      ...pages.map((id) => Math.min(640, geometryForPage(draft.files, id)?.width ?? 0)),
+    );
+    // Common display scale for every page; native geometry and edit history are untouched.
+    setZoom(Math.max(50, Math.min(150, Math.floor((available / widest) * 100))));
   }
 
   function add(
@@ -259,13 +272,15 @@ export function LocalFieldEditor({
       tabIndex={0}
       onKeyDown={shortcuts}
     >
-      <Typography as="h2" role="section-title">
-        Prepare your documents
-      </Typography>
-      <p>
-        Local document preview. Field positions use native page coordinates; no signing values are
-        saved.
-      </p>
+      <div className="mudra-visually-hidden">
+        <Typography as="h2" role="section-title">
+          Prepare your documents
+        </Typography>
+        <p>
+          Local document preview. Field positions use native page coordinates; no signing values are
+          saved.
+        </p>
+      </div>
       {geometryError && <p role="alert">{geometryError}</p>}
       <PdfWorkspaceFrame
         paletteOpen={paletteOpen}
@@ -275,7 +290,7 @@ export function LocalFieldEditor({
         zoomLabel={zoom + '%'}
         onZoomOut={() => setZoom((old) => Math.max(50, old - 25))}
         onZoomIn={() => setZoom((old) => Math.min(150, old + 25))}
-        onFit={() => setZoom(100)}
+        onFit={fitPageWidth}
         history={{ canUndo, canRedo, onUndo, onRedo }}
         saveLabel="Local changes only"
         fieldActions={
@@ -408,27 +423,37 @@ export function LocalFieldEditor({
                     </FieldGesture>
                   );
                 });
-              return document ? (
-                <LocalPdfCanvas
-                  key={id}
-                  document={document}
-                  pageNumber={number}
-                  zoom={zoom}
-                  geometry={geometry}
-                  preparationPageId={id}
-                  overlay={overlays}
-                />
-              ) : (
+              const fileName = draft.files.find((file) => file.id === id.slice(0, separator))?.name;
+              return (
                 <div
                   key={id}
-                  className="mudra-local-paper"
-                  data-preparation-page={id}
-                  style={{ width: Math.min(100, zoom) + '%' }}
-                  aria-label={'Sample page ' + (index + 1)}
+                  className="mudra-local-page-sheet"
+                  style={{ width: (Math.min(640, geometry.width) * zoom) / 100 }}
                 >
-                  <strong>Sample page {index + 1}</strong>
-                  <p>Synthetic agreement</p>
-                  {overlays}
+                  <p className="mudra-local-page-caption">
+                    {fileName} · Page {index + 1}
+                  </p>
+                  {document ? (
+                    <LocalPdfCanvas
+                      document={document}
+                      pageNumber={number}
+                      zoom={zoom}
+                      geometry={geometry}
+                      preparationPageId={id}
+                      overlay={overlays}
+                    />
+                  ) : (
+                    <div
+                      className="mudra-local-paper"
+                      data-preparation-page={id}
+                      style={{ width: '100%' }}
+                      aria-label={'Sample page ' + (index + 1)}
+                    >
+                      <strong>Sample page {index + 1}</strong>
+                      <p>Synthetic agreement</p>
+                      {overlays}
+                    </div>
+                  )}
                 </div>
               );
             })}

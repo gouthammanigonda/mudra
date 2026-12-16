@@ -311,7 +311,7 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
   const reviewIssues = [fileIssue, ...recipientErrors, ...fieldErrors].filter(Boolean);
 
   return (
-    <div className="mudra-local-flow">
+    <div className="mudra-local-flow" data-editor={step === 3}>
       <div className="mudra-local-banner">
         Local preview · no server save or activation · Configuration revision{' '}
         {configuration?.revision ?? 'unavailable'}

@@ -90,6 +90,17 @@ test('real PDF journey preserves native coordinates across zoom and page movemen
   await page.getByRole('button', { name: 'Prepare PDFs' }).click();
   await expect(page.getByRole('img', { name: 'Rendered PDF page 1' })).toBeVisible();
   const toolbar = page.getByRole('group', { name: 'PDF workspace controls' });
+  const frame = page.locator('.mudra-pdf-frame');
+  const canvas = page.getByRole('region', { name: 'Document pages', exact: true });
+  const palette = page.getByRole('region', { name: 'Field palette and pages' });
+  const inspector = page.getByRole('region', { name: 'Selected field properties' });
+  await expect(frame).toHaveCSS('grid-template-columns', /216px .* 280px/);
+  expect((await frame.boundingBox())!.width).toBeGreaterThan(1400);
+  expect((await canvas.boundingBox())!.height).toBeGreaterThan(400);
+  expect((await palette.boundingBox())!.x).toBeLessThan((await canvas.boundingBox())!.x);
+  expect((await inspector.boundingBox())!.x).toBeGreaterThan((await canvas.boundingBox())!.x);
+  await expect(page.getByText('mixed-pages.pdf · Page 1', { exact: true })).toBeVisible();
+  await expect(page.getByText('mixed-pages.pdf · Page 2', { exact: true })).toBeAttached();
   await expect(toolbar.getByRole('group', { name: 'History' })).toBeVisible();
   await expect(toolbar.getByRole('group', { name: 'Document zoom' })).toBeVisible();
   await expect(toolbar.getByRole('group', { name: 'Field editing' })).toBeVisible();
@@ -105,6 +116,8 @@ test('real PDF journey preserves native coordinates across zoom and page movemen
   await expect(field).toHaveAttribute('data-native-rect', original!);
   await toolbar.getByRole('button', { name: 'Fit page width' }).click();
   await expect(field).toHaveAttribute('data-native-rect', original!);
+  // These two real fixture pages are 300 and 400pt wide; the wider page fits at the existing 150% cap.
+  await expect(toolbar.getByRole('group', { name: 'Document zoom' })).toContainText('150%');
   await page.getByRole('combobox', { name: 'Move to page' }).selectOption({ label: 'Page 2' });
   const moved = await field.getAttribute('data-native-rect');
   expect(moved).not.toBe(original);
