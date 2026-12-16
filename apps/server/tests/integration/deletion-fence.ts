@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { sql } from 'kysely';
 import { createPool } from 'mysql2';
 import type { Config } from '../../src/app/config.js';
@@ -8,6 +8,7 @@ import {
   prepareDeletionFence,
   reapplyConfirmedDeletionFence,
 } from '../../src/domains/identity/deletion-fence.js';
+import { createIdentity } from '../../src/domains/identity/identity.js';
 import {
   databasePoolOptions,
   type createDatabase,
@@ -26,16 +27,39 @@ async function insertSession(db: Db, userId: string, sessionId: string) {
 export async function verifyDeletionFence(db: Db, config: Config) {
   await identityDeletionFenceMigration.up(db);
   const pool = createPool(databasePoolOptions(config));
+  const origin = 'https://mudra.example.invalid';
+  const password = 'Synthetic-only-fence-test-123';
+  const identityConfig = {
+    database: pool.promise(),
+    origin,
+    secret: randomBytes(32).toString('hex'),
+  };
+  const auth = createIdentity(identityConfig);
+
+  function request(path: string, body: object) {
+    return new Request(origin + '/api/auth/' + path, {
+      method: 'POST',
+      headers: { origin, 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  }
+
   try {
     for (const firstOperation of ['fence', 'session', 'draft'] as const) {
-      const userId = randomUUID();
-      const sessionId = randomUUID();
-      const newSession = randomUUID();
+      const email = randomUUID() + '@example.invalid';
+      const signup = await auth.handler(
+        request('sign-up/email', { name: 'Fence fixture', email, password }),
+      );
+      assert.equal(signup.status, 200);
+      const created: { user: { id: string } } = await signup.json();
+      const userId = created.user.id;
+      const initial = await sql<{
+        id: string;
+      }>`SELECT id FROM session WHERE userId = ${userId}`.execute(db);
+      assert.equal(initial.rows.length, 1);
+      const sessionId = initial.rows[0]!.id;
       const draft = randomUUID();
       const session = { userId, sessionId };
-      await sql`INSERT INTO \`user\` (id,name,email,emailVerified)
-        VALUES (${userId}, 'Fence fixture', ${userId + '@example.invalid'}, 1)`.execute(db);
-      await insertSession(db, userId, sessionId);
       await sql`INSERT INTO document
         (id,owner_id,status,revision,resume_step,purge_generation,finalization_generation,last_meaningful_at,created_at,updated_at)
         VALUES (${draft},${userId},'DRAFT',0,1,0,0,UTC_TIMESTAMP(3),UTC_TIMESTAMP(3),UTC_TIMESTAMP(3))`.execute(
@@ -55,9 +79,16 @@ export async function verifyDeletionFence(db: Db, config: Config) {
           return true;
         });
       const issue = () =>
-        withAccountAuthority(pool, { userId }, async ({ db: pinned }) => {
+        withAccountAuthority(pool, { userId }, async (scope) => {
           if (firstOperation === 'session') await hold();
-          await insertSession(pinned, userId, newSession);
+          const guardedAuth = createIdentity(identityConfig, scope);
+          const response = await guardedAuth.handler(request('sign-in/email', { email, password }));
+          assert.equal(response.status, 200);
+          const login: { user: { id: string } } = await response.json();
+          assert.equal(login.user.id, userId);
+          assert.ok(
+            response.headers.getSetCookie().some((cookie) => cookie.includes('session_token=')),
+          );
         });
       const mutate = (pause = false) =>
         withAccountAuthority(pool, { userId, session }, async ({ db: pinned }) => {
