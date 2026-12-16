@@ -10,6 +10,7 @@ type Props = {
   editable?: EditableTheme;
   active: boolean;
   pending?: boolean;
+  disabled?: boolean;
   onApply: () => void;
   onCustomize: () => void;
   actions?: readonly OverflowAction[];
@@ -21,6 +22,7 @@ export function ThemeCard({
   editable,
   active,
   pending = false,
+  disabled = false,
   onApply,
   onCustomize,
   actions,
@@ -50,12 +52,12 @@ export function ThemeCard({
       <div className="mudra-theme-actions">
         <Button
           label="Apply"
-          disabled={active || pending || theme.contrastFailures.length > 0}
+          disabled={active || pending || disabled || theme.contrastFailures.length > 0}
           {...(pending ? { pendingLabel: 'Applying…' } : {})}
           onClick={onApply}
         />
-        <Button label={custom ? 'Edit' : 'Customize'} variant="secondary" onClick={onCustomize} />
-        {custom && actions && <OverflowMenu label={'More actions for ' + name} actions={actions} />}
+        <Button label={custom ? 'Edit' : 'Customize'} variant="secondary" disabled={disabled || pending} onClick={onCustomize} />
+        {custom && actions && <OverflowMenu label={'More actions for ' + name} actions={actions.map((action) => ({ ...action, disabled: disabled || pending || Boolean(action.disabled) }))} />}
       </div>
     </article>
   );
