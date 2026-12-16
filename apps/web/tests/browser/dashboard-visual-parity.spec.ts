@@ -232,8 +232,18 @@ for (const viewport of [
 }
 
 for (const item of [
-  { id: '007', title: 'Documents', story: 'screens-ui-007-documents--populated', panel: '.mudra-documents-panel' },
-  { id: '008', title: 'Service agreement', story: 'screens-ui-008-document-details--active', panel: '.mudra-detail-panel' },
+  {
+    id: '007',
+    title: 'Documents',
+    story: 'screens-ui-007-documents--populated',
+    panel: '.mudra-documents-panel',
+  },
+  {
+    id: '008',
+    title: 'Service agreement',
+    story: 'screens-ui-008-document-details--active',
+    panel: '.mudra-detail-panel',
+  },
 ]) {
   for (const width of [320, 390, 768, 1024, 1280, 1440]) {
     test('UI-' + item.id + ' canonical layout review at ' + width, async ({ page }, testInfo) => {
@@ -246,19 +256,46 @@ for (const item of [
         await page.goto('/iframe.html?id=' + item.story);
         await expect(page.getByRole('heading', { name: item.title, exact: true })).toBeVisible();
         await page.evaluate(() => document.fonts.ready);
-        await reference.screenshot({ fullPage: true, animations: 'disabled', path: testInfo.outputPath('reference.png') });
-        await page.screenshot({ fullPage: true, animations: 'disabled', path: testInfo.outputPath('implementation.png') });
+        await reference.screenshot({
+          fullPage: true,
+          animations: 'disabled',
+          path: testInfo.outputPath('reference.png'),
+        });
+        await page.screenshot({
+          fullPage: true,
+          animations: 'disabled',
+          path: testInfo.outputPath('implementation.png'),
+        });
         const selected = [
           ...comparisons.slice(0, 4),
           ['panel padding', '.page .panel', item.panel, 'paddingTop'],
           ['panel radius', '.page .panel', item.panel, 'borderTopLeftRadius'],
           ['panel shadow', '.page .panel', item.panel, 'boxShadow'],
         ] as const;
-        const measurements = await Promise.all(selected.map(async ([label, refSelector, implSelector, property]) => ({
-          label, property, reference: await style(reference, refSelector, property), implementation: await style(page, implSelector, property),
-        })));
-        await writeFile(testInfo.outputPath('measurements.json'), JSON.stringify({ viewport, screen: item.id, measurements, limitations: 'Synthetic fixture content differs. Approved restricted recipient metadata and mobile filter usability take precedence. UI-008 retains the single-column tablet layout until real PDF preview reflow is verified. Full screenshot pairs retained.' }, null, 2) + '\n');
-        for (const measurement of measurements) expect.soft(measurement.implementation, measurement.label).toBe(measurement.reference);
+        const measurements = await Promise.all(
+          selected.map(async ([label, refSelector, implSelector, property]) => ({
+            label,
+            property,
+            reference: await style(reference, refSelector, property),
+            implementation: await style(page, implSelector, property),
+          })),
+        );
+        await writeFile(
+          testInfo.outputPath('measurements.json'),
+          JSON.stringify(
+            {
+              viewport,
+              screen: item.id,
+              measurements,
+              limitations:
+                'Synthetic fixture content differs. Approved restricted recipient metadata and mobile filter usability take precedence. UI-008 retains the single-column tablet layout until real PDF preview reflow is verified. Full screenshot pairs retained.',
+            },
+            null,
+            2,
+          ) + '\n',
+        );
+        for (const measurement of measurements)
+          expect.soft(measurement.implementation, measurement.label).toBe(measurement.reference);
       } finally {
         await reference.close();
       }

@@ -209,9 +209,7 @@ export function ProfilePage({
           </section>
           <section className="mudra-profile-panel" aria-labelledby="security-heading">
             <h2 id="security-heading">Password</h2>
-            {profile.canChangePassword && (
-              <p>Update your password to keep your account secure.</p>
-            )}
+            {profile.canChangePassword && <p>Update your password to keep your account secure.</p>}
             <p>
               Sign-in methods:{' '}
               {profile.signInMethods

@@ -66,7 +66,9 @@ export function DocumentRows({
       key: 'updated',
       label: 'Updated',
       render: (row) =>
-        isRestrictedRecipientRow(row) ? null : <time dateTime={row.updatedAt}>{row.updatedLabel}</time>,
+        isRestrictedRecipientRow(row) ? null : (
+          <time dateTime={row.updatedAt}>{row.updatedLabel}</time>
+        ),
     },
     {
       key: 'action',
