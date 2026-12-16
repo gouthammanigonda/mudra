@@ -35,7 +35,9 @@ try {
   await sql.raw(themeTableDdl.preference).execute(db);
   for (const identity of [session, other]) {
     await sql`INSERT INTO \`user\` (id,name,email,emailVerified)
-      VALUES (${identity.userId},'Synthetic',${identity.userId + '@example.invalid'},1)`.execute(db);
+      VALUES (${identity.userId},'Synthetic',${identity.userId + '@example.invalid'},1)`.execute(
+      db,
+    );
     await sql`INSERT INTO session (id,userId,expiresAt,updatedAt,token)
       VALUES (${identity.sessionId},${identity.userId},UTC_TIMESTAMP(3) + INTERVAL 1 DAY,
       UTC_TIMESTAMP(3),${randomUUID()})`.execute(db);
