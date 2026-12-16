@@ -75,6 +75,7 @@ export function createIdentityComposition(config: Config) {
     origin: config.origin,
     secret: config.secret,
     gateKey: config.gateKey,
+    deletionFenceEnabled: Boolean(config.deletionRecovery),
   });
   const limiter = createRateLimiter(config.database, config.rateKey);
   const admission = createCoreAdmission(limiter);
