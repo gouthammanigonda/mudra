@@ -349,3 +349,7 @@ No new wire codes. Verified encryption or invalid structure uses INVALID_PDF; ve
 ### Theme contract reconciliation (proposed, 2026-12-17 IST)
 
 [THEME-HTTP v0.1](../04-planning/THEME_API_PARALLEL_SLICE.md#theme-http-v01--exact-contract-reconciliation-proposed-not-approved) records the font-family wire/internal mapping discrepancy, schema version, preference initialization/revisions, naming, security and replay choices for separate review. Existing five OpenAPI operations and DOC-019 v0.3 remain unchanged pending exact owner approval.
+
+### THEME-HTTP approval — 2026-12-17 IST
+
+Owner explicitly approved THEME-HTTP v0.1, THEME-HTTP-01–06, on 2026-12-17 IST at exact `3c8dab522ce05754ba9a66e4ecd5c173a80f2196` ([approval](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7783848092)). The approved choices authorize eligible implementation; exact migration registration, shared idempotency provider/retention, deletion cleanup, integration and public release remain gated.

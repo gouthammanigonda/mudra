@@ -1464,3 +1464,7 @@ Actual geometry observation PR #142 candidate `4d8222bc1fe5f5057aac47facecced5c0
 ## THEME-PAR early theme slice — 2026-12-17 IST
 
 Owner explicitly approved THEME-PAR v0.1, THEME-PAR-01–04, on 2026-12-17 IST (conversation), at exact `b9a46a07b65c2d69224ef3e86f31b985e5ec8fe2`; [approval record](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7783752295). This authorizes early isolated theme implementation only; exact wire/schema/security changes and guarded integration remain gated. [Approved sequencing and proposed THEME-HTTP v0.1](THEME_API_PARALLEL_SLICE.md). PHASE-004 / conditional G3 / WP-0403 remains active; Track B owns theme work in isolated PR #111. Pure token regression candidate and exact contract review only. DOC-019/OpenAPI wire shape and schema unchanged. Account deletion guard/cleanup, shared idempotency, migration coordination and concurrency tests gate integration. No WP-0407 acceptance or public deployment. Pinned preflight/CI pending.
+
+### THEME-HTTP approval — 2026-12-17 IST
+
+Owner explicitly approved THEME-HTTP v0.1, THEME-HTTP-01–06, on 2026-12-17 IST at exact `3c8dab522ce05754ba9a66e4ecd5c173a80f2196` ([approval](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7783848092)). The approved choices authorize eligible implementation; exact migration registration, shared idempotency provider/retention, deletion cleanup, integration and public release remain gated.

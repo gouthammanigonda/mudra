@@ -105,3 +105,7 @@ BE-A should call `withAccountAuthority(pool, { userId: session.userId, session }
 ### Owner-approved early theme slice — 2026-12-17 IST
 
 Owner explicitly approved THEME-PAR v0.1, THEME-PAR-01–04, on 2026-12-17 IST (conversation), at exact `b9a46a07b65c2d69224ef3e86f31b985e5ec8fe2`; [approval record](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7783752295). This authorizes early isolated theme implementation only; exact wire/schema/security changes and guarded integration remain gated. See [THEME-PAR v0.1 and proposed THEME-HTTP v0.1](THEME_API_PARALLEL_SLICE.md). Supersedes only the planning-only hold for eligible isolated work in PR #111. Track B ownership unchanged; use current develop and existing account guard. Do not reserve permanent migration IDs or merge theme mutations until shared deletion, idempotency, recovery and concurrency safeguards reconcile. BE-A and final WP-0407 gates unchanged.
+
+### THEME-HTTP approval — 2026-12-17 IST
+
+Owner explicitly approved THEME-HTTP v0.1, THEME-HTTP-01–06, on 2026-12-17 IST at exact `3c8dab522ce05754ba9a66e4ecd5c173a80f2196` ([approval](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7783848092)). The approved choices authorize eligible implementation; exact migration registration, shared idempotency provider/retention, deletion cleanup, integration and public release remain gated.

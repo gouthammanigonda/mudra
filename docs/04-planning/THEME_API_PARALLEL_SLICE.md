@@ -44,11 +44,12 @@ Contract reconciliation before exact implementation approval: resolve supported 
 
 No new production implementation, schema migration, gate change, paid provisioning or provider setup has occurred in this proposal. The original proposal contained no implementation. The owner has since approved THEME-PAR-01–04 as recorded above; later material wire/schema/security decisions require their normal exact review.
 
-## THEME-HTTP v0.1 — exact contract reconciliation (PROPOSED, not approved)
+<a id="theme-http-v01--exact-contract-reconciliation-proposed-not-approved"></a>
+## THEME-HTTP v0.1 — exact contract reconciliation (APPROVED DECISIONS)
 
 Review baseline: develop `f546a67857ca50c7a820eadaab221f7a683808b8`; main `5526fe0429cf6bda7dd21c65b2c14819b99d2297`; deletion PR #92 head `6be6a05b4bc92865e223c95f97a2c9db06643123`. Governing sources: DOC-008 REQ-022–026, DOC-012 v0.21, DOC-017/018/019 v0.3, ADR-056/058, existing OpenAPI 3.1 and SEC-03/04, SA-01–03. Canonical HTML blobs read back: design system `708fa9055158cba4bea0c53548096f81e33bd19f`, screens `3a8986eb359aae40ceafffb1e596ab53fd91693b`. No visual changes.
 
-### Material choices for review
+### Approved material choices (original proposal wording)
 
 | ID | Recommendation | Alternative / consequence |
 |---|---|---|
@@ -68,3 +69,7 @@ Added focused pure regression candidates to the existing design-token unit suite
 The server workspace still has no design-token dependency. The account authority implementation exists on develop; PR #136 is a disposable rehearsal merged into the deletion feature, not a permanent migration registration or a public activation. PR #92 is open, with REC-02 on #145; shared idempotency and preference/theme cleanup/recovery remain unresolved. No final migration number allocated, no server workspace dependency, API, DDL, or route added.
 
 Verification: remote-only draft candidate. Local GitHub DNS resolution failed, available Node is v22.16.0, pnpm is absent, and no checkout is available. Pinned formatter, full preflight, graph validation, Vitest and MySQL not run in this environment. Existing graph declarations unchanged. Require standard exact-head CI and pinned preflight before review-ready integration. No production or permanent branch changes.
+
+### THEME-HTTP approval — 2026-12-17 IST
+
+Owner explicitly approved THEME-HTTP v0.1, THEME-HTTP-01–06, on 2026-12-17 IST at exact `3c8dab522ce05754ba9a66e4ecd5c173a80f2196` ([approval](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7783848092)). The approved choices authorize eligible implementation; exact migration registration, shared idempotency provider/retention, deletion cleanup, integration and public release remain gated.

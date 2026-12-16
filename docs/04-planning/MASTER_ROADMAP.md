@@ -1315,3 +1315,7 @@ Configuration and draft pin foundation belongs to WP-0403; terminal and cleanup 
 ### Early isolated WP-0407 theme sequencing — 2026-12-17 IST
 
 Owner explicitly approved THEME-PAR v0.1, THEME-PAR-01–04, on 2026-12-17 IST (conversation), at exact `b9a46a07b65c2d69224ef3e86f31b985e5ec8fe2`; [approval record](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7783752295). This authorizes early isolated theme implementation only; exact wire/schema/security changes and guarded integration remain gated. [THEME-PAR](THEME_API_PARALLEL_SLICE.md) permits eligible theme work in parallel with WP-0403. WP-0405/0406 dependencies, WP-0407 acceptance, graph topology and release gates remain unchanged. This is not early acceptance of WP-0407.
+
+### THEME-HTTP approval — 2026-12-17 IST
+
+Owner explicitly approved THEME-HTTP v0.1, THEME-HTTP-01–06, on 2026-12-17 IST at exact `3c8dab522ce05754ba9a66e4ecd5c173a80f2196` ([approval](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7783848092)). The approved choices authorize eligible implementation; exact migration registration, shared idempotency provider/retention, deletion cleanup, integration and public release remain gated.
