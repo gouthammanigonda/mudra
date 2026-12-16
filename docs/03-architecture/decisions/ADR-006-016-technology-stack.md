@@ -206,6 +206,14 @@ WP-0301 Batch 02; owner approved TECH-01–11 with no requested changes, exact [
     "anchor": "adr-012",
     "edges": [
       {
+        "to": "DOC-023",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-004",
+        "type": "relates_to"
+      },
+      {
         "to": "DOC-013",
         "type": "relates_to"
       }

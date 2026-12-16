@@ -291,3 +291,7 @@ DOC-015 v0.1 BE-01–07 approved without changes at `f584daa27de92746f58dcabc88f
   }
 ]
 -->
+
+### PDF-VAL-01 v0.1 — TECH-07 approved conditional validation
+
+Owner-approved PDF-VAL-01 v0.1 at `9a4f58266fb488eedf70f24f5e9a2d9f2e1025b2` (2026-12-16 IST, 11:40:11 UTC). QPDF 12.4.3 is the conditional independent structure candidate, not a sanitizer or production approval. F-03, STOR-03/07 and MICRO-03/07 remain binding. [ADR-012](decisions/ADR-006-016-technology-stack.md#adr-012).
