@@ -10,9 +10,9 @@
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: var(--space-8);
+    gap: var(--space-24);
     min-height: 64px;
-    padding: var(--space-8) var(--space-24);
+    padding: 0 var(--space-32);
     background: var(--surface);
     border-bottom: 1px solid var(--separator);
   }
@@ -29,16 +29,18 @@
     text-decoration: none;
     font-family: var(--display);
     font-size: 1.875rem;
+    font-weight: 400;
     letter-spacing: -0.075em;
     line-height: 1.2;
 
     span {
-      color: var(--link-surface);
+      color: var(--primary);
     }
   }
 
   .mudra-account-name {
     color: var(--muted);
+    font-size: var(--type-metadata-size);
     overflow-wrap: anywhere;
   }
 
@@ -48,11 +50,11 @@
     min-width: 38px;
     min-height: 38px;
     padding: var(--space-4);
-    border: 1px solid var(--control-border);
+    border: 0;
     border-radius: 50%;
     background: var(--accent-soft);
     color: var(--text);
-    font-weight: var(--type-label-weight);
+    font-weight: 700;
     cursor: pointer;
   }
 
@@ -67,13 +69,15 @@
     display: grid;
     grid-template-columns: 224px minmax(0, 1fr);
     min-width: 0;
-    min-height: 20rem;
+    min-height: calc(100svh - 64px);
+    max-width: 1800px;
+    margin-inline: auto;
 
     &[data-layout='collapsed'] {
       grid-template-columns: 64px minmax(0, 1fr);
 
       .mudra-workspace-sidebar {
-        padding-inline: 8px;
+        padding: var(--space-12) 6px;
       }
     }
 
@@ -84,7 +88,8 @@
 
   .mudra-workspace-sidebar {
     background: var(--surface);
-    padding: var(--space-24) 12px;
+    padding: var(--space-24) var(--space-12);
+    border-inline-end: 1px solid var(--separator);
     min-width: 0;
 
     > .mudra-workspace-cluster {
@@ -97,13 +102,15 @@
     font-size: var(--type-eyebrow-size);
     letter-spacing: 0.08em;
     text-transform: uppercase;
+    font-weight: 600;
+    color: var(--muted);
     overflow-wrap: anywhere;
     min-width: 0;
   }
 
   .mudra-workspace-foot {
     display: grid;
-    gap: var(--space-4);
+    gap: 0;
     margin-top: var(--space-32);
     padding: var(--space-16) var(--space-8);
     border-top: 1px solid var(--separator);
@@ -132,11 +139,18 @@
   }
 }
 
+@media (min-width: 768px) and (max-width: 1279px) {
+  .mudra-scope .mudra-workspace-main {
+    padding: var(--space-24);
+  }
+}
+
 @media (max-width: 767px) {
   .mudra-scope {
     .mudra-workspace-header {
       min-height: 56px;
-      padding-inline: var(--space-12);
+      gap: var(--space-8);
+      padding: var(--space-8) var(--space-16);
     }
 
     .mudra-workspace-header .mudra-workspace-cluster {
@@ -145,6 +159,7 @@
     }
 
     .mudra-workspace-header .mudra-wordmark {
+      font-size: 1.625rem;
       min-width: 0;
       max-width: 100%;
       overflow-wrap: anywhere;

@@ -72,12 +72,14 @@ export function DocumentRows({
   ];
 
   return (
-    <DataList
-      label={label}
-      rows={rows}
-      rowKey={(row) => row.id}
-      columns={columns}
-      emptyMessage={emptyMessage}
-    />
+    <div className="mudra-document-rows">
+      <DataList
+        label={label}
+        rows={rows}
+        rowKey={(row) => row.id}
+        columns={columns}
+        emptyMessage={emptyMessage}
+      />
+    </div>
   );
 }

@@ -107,7 +107,7 @@ function DashboardPreview({ preset, density, scenario }: Props) {
           onDocumentAction={(row) => setAction(row.action + ': ' + row.title)}
           onRetry={() => setAction('Retry')}
         />
-        <p role="status">Preview action: {action}</p>
+        <p role="status" className="mudra-visually-hidden">Preview action: {action}</p>
       </WorkspaceShell>
     </ThemeScope>
   );
