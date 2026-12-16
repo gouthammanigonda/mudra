@@ -8,7 +8,10 @@ import {
 type Failure = 'validation' | 'conflict' | 'unavailable';
 
 export class ThemeRuleError extends Error {
-  constructor(readonly kind: Failure, message: string) {
+  constructor(
+    readonly kind: Failure,
+    message: string,
+  ) {
     super(message);
   }
 }
@@ -150,12 +153,10 @@ export function planThemeCreation(
     tokens,
   };
   const nextPreference = input.apply
-    ? planPreferenceChange(
-        [...themes, theme],
-        preference,
-        input.expectedPreferenceRevision ?? '',
-        { mode: 'CUSTOM', customThemeId: theme.id },
-      )
+    ? planPreferenceChange([...themes, theme], preference, input.expectedPreferenceRevision ?? '', {
+        mode: 'CUSTOM',
+        customThemeId: theme.id,
+      })
     : preference;
   return { theme, preference: nextPreference };
 }

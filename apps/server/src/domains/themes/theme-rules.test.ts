@@ -54,14 +54,20 @@ test('creation validates names, token format and capacity; applying checks prefe
   expect(() => planThemeCreation([result.theme], current, { ...draft, name: 'MY THEME' })).toThrow(
     'Theme name already exists',
   );
-  const themes = [result.theme, { ...result.theme, name: 'Two' }, { ...result.theme, name: 'Three' }];
+  const themes = [
+    result.theme,
+    { ...result.theme, name: 'Two' },
+    { ...result.theme, name: 'Three' },
+  ];
   expect(() => planThemeCreation(themes, current, { ...draft, name: 'Four' })).toThrow(
     'Theme limit reached',
   );
   expect(() => planThemeCreation([], current, { ...draft, schemaVersion: 2 })).toThrow(
     'Invalid theme tokens or contrast',
   );
-  expect(() => planThemeCreation([], current, { ...draft, apply: true })).toThrow('Invalid revision');
+  expect(() => planThemeCreation([], current, { ...draft, apply: true })).toThrow(
+    'Invalid revision',
+  );
   const applied = planThemeCreation([], current, {
     ...draft,
     apply: true,
