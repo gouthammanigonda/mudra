@@ -228,11 +228,87 @@ try {
     '0017_retention_history_check',
     '0018_document_retention_pins',
   ];
-  const extended = await migrateDatabase(db, completeDdlRehearsalMigrations);
-  assert.deepEqual(
-    extended.map(({ migrationName }) => migrationName),
-    remainingDdl,
-  );
+  if (upgrade) {
+    // MySQL commits this ALTER independently. Inject a failure before the
+    // stock migrator records the last DDL entry.
+    const interruptedDdl: MigrationProvider = {
+      async getMigrations() {
+        return {
+          ...(await completeDdlRehearsalMigrations.getMigrations()),
+          '0018_document_retention_pins': {
+            async up(database) {
+              await addRetentionPinColumns(database);
+              throw new Error('Synthetic DDL ledger interruption');
+            },
+          },
+        };
+      },
+    };
+    const readDdlLedger = async () =>
+      (
+        await sql<{ name: string }>`SELECT name FROM kysely_migration ORDER BY name`.execute(db)
+      ).rows.map(({ name }) => name);
+    await assert.rejects(migrateDatabase(db, interruptedDdl));
+    const incompleteLedger = [...expected, ...remainingDdl.slice(0, 2)];
+    assert.deepEqual(await readDdlLedger(), incompleteLedger);
+    const readDdl = async () => (await sql`SHOW CREATE TABLE document`.execute(db)).rows;
+    const appliedDdl = await readDdl();
+    const columns = await sql<{
+      name: string;
+      column_type: string;
+      nullable: string;
+    }>`SELECT COLUMN_NAME AS name, COLUMN_TYPE AS column_type, IS_NULLABLE AS nullable
+      FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'document'
+      AND COLUMN_NAME IN ('retention_config_revision', 'retention_days')
+      ORDER BY COLUMN_NAME`.execute(db);
+    assert.deepEqual(columns.rows, [
+      { name: 'retention_config_revision', column_type: 'bigint unsigned', nullable: 'YES' },
+      { name: 'retention_days', column_type: 'smallint unsigned', nullable: 'YES' },
+    ]);
+    // Ordinary retry must not acknowledge the duplicate ALTER.
+    await assert.rejects(migrateDatabase(db, completeDdlRehearsalMigrations));
+    assert.deepEqual(await readDdlLedger(), incompleteLedger);
+    assert.deepEqual(await readDdl(), appliedDdl);
+    await assert.rejects(
+      sql`UPDATE document SET retention_days = 30 WHERE id = ${draft}`.execute(db),
+    );
+    await assert.rejects(
+      sql`UPDATE document SET retention_config_revision = 1, retention_days = 0
+        WHERE id = ${draft}`.execute(db),
+    );
+    console.info('RETENTION_DDL_LEDGER_GAP_FAIL_CLOSED_PASS');
+
+    // Only this known disposable fixture is eligible for completion. This is
+    // not a general repair routine or permission to repair a production ledger.
+    const verifiedFixtureProvider: MigrationProvider = {
+      async getMigrations() {
+        return {
+          ...(await completeDdlRehearsalMigrations.getMigrations()),
+          '0018_document_retention_pins': {
+            async up(database) {
+              assert.deepEqual(
+                (await sql`SHOW CREATE TABLE document`.execute(database)).rows,
+                appliedDdl,
+              );
+            },
+          },
+        };
+      },
+    };
+    assert.deepEqual(
+      (await migrateDatabase(db, verifiedFixtureProvider)).map(({ migrationName }) => migrationName),
+      [remainingDdl[2]],
+    );
+    assert.deepEqual(await readDdl(), appliedDdl);
+    assert.deepEqual(await readHistory(db), beforeHistory);
+    console.info('RETENTION_DDL_VERIFIED_FIXTURE_REPAIR_PASS');
+  } else {
+    const extended = await migrateDatabase(db, completeDdlRehearsalMigrations);
+    assert.deepEqual(
+      extended.map(({ migrationName }) => migrationName),
+      remainingDdl,
+    );
+  }
   assert.equal((await migrateDatabase(db, completeDdlRehearsalMigrations)).length, 0);
   await assert.rejects(migrateDatabase(db, coordinatedMigrations));
   const extendedLedger = await sql<{
