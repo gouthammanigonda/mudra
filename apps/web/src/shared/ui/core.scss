@@ -120,13 +120,22 @@
 
 @media (max-width: 767px), (pointer: coarse) {
   .mudra-scope .mudra-button {
-    min-height: 44px;
+    min-height: max(44px, var(--control));
     min-width: 44px;
+  }
+
+  .mudra-scope .mudra-button--small {
+    min-height: max(44px, calc(var(--control) - 0.5rem));
+  }
+
+  .mudra-scope .mudra-button--large {
+    min-height: max(44px, calc(var(--control) + 0.5rem));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mudra-scope .mudra-button .ant-btn-loading-icon svg {
+  .mudra-scope .mudra-button .ant-btn-loading-icon,
+  .mudra-scope .mudra-button .ant-btn-loading-icon * {
     animation: none;
   }
 }

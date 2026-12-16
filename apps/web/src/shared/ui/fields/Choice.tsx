@@ -1,4 +1,5 @@
-import { useId, type ReactNode } from 'react';
+import { Checkbox as AntCheckbox, Radio as AntRadio, Switch as AntSwitch } from 'antd';
+import { useId } from 'react';
 import { Button } from '../Button';
 
 type ChoiceProps = {
@@ -21,33 +22,6 @@ type SwitchProps = ChoiceProps & {
   onCheckedChange: (checked: boolean) => void;
 };
 
-function ChoiceLabel({
-  label,
-  id,
-  hint,
-  children,
-}: {
-  label: string;
-  id: string;
-  hint: string | undefined;
-  children: ReactNode;
-}) {
-  if (!label.trim()) throw new Error('Choice requires a visible label');
-  return (
-    <div className="mudra-choice-field">
-      <label className="mudra-choice" htmlFor={id}>
-        {children}
-        <span>{label}</span>
-      </label>
-      {hint && (
-        <p className="mudra-field-hint" id={`${id}-hint`}>
-          {hint}
-        </p>
-      )}
-    </div>
-  );
-}
-
 /** Mixed state is for aggregate selection, not a third submitted value. */
 export function Checkbox({
   label,
@@ -62,23 +36,29 @@ export function Checkbox({
 }: CheckboxProps) {
   const generatedId = useId();
   const fieldId = id ?? generatedId;
+  if (!label.trim()) throw new Error('Choice requires a visible label');
   return (
-    <ChoiceLabel label={label} id={fieldId} hint={hint}>
-      <input
-        ref={(node) => {
-          if (node) node.indeterminate = indeterminate;
-        }}
+    <div className="mudra-choice-field">
+      <AntCheckbox
+        className="mudra-choice"
         id={fieldId}
         name={name}
-        type="checkbox"
         checked={checked}
+        indeterminate={indeterminate}
         disabled={disabled}
         required={required}
         aria-checked={indeterminate ? 'mixed' : undefined}
         aria-describedby={hint ? `${fieldId}-hint` : undefined}
-        onChange={(event) => onCheckedChange(event.currentTarget.checked)}
-      />
-    </ChoiceLabel>
+        onChange={(event) => onCheckedChange(event.target.checked)}
+      >
+        {label}
+      </AntCheckbox>
+      {hint && (
+        <p className="mudra-field-hint" id={`${fieldId}-hint`}>
+          {hint}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -86,20 +66,27 @@ export function Checkbox({
 export function Switch({ label, id, name, hint, disabled, checked, onCheckedChange }: SwitchProps) {
   const generatedId = useId();
   const fieldId = id ?? generatedId;
+  if (!label.trim()) throw new Error('Choice requires a visible label');
   return (
-    <ChoiceLabel label={label} id={fieldId} hint={hint}>
-      <input
-        id={fieldId}
-        name={name}
-        type="checkbox"
-        role="switch"
-        className="mudra-switch"
-        checked={checked}
-        disabled={disabled}
-        aria-describedby={hint ? `${fieldId}-hint` : undefined}
-        onChange={(event) => onCheckedChange(event.currentTarget.checked)}
-      />
-    </ChoiceLabel>
+    <div className="mudra-choice-field">
+      <label className="mudra-choice" htmlFor={fieldId}>
+        <AntSwitch
+          id={fieldId}
+          checked={checked}
+          disabled={disabled}
+          aria-label={label}
+          aria-describedby={hint ? `${fieldId}-hint` : undefined}
+          onChange={onCheckedChange}
+        />
+        <span>{label}</span>
+      </label>
+      {name && checked && !disabled && <input type="hidden" name={name} value="on" />}
+      {hint && (
+        <p className="mudra-field-hint" id={`${fieldId}-hint`}>
+          {hint}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -150,24 +137,26 @@ export function RadioGroup({
         {label}
         {required && <span> (required)</span>}
       </legend>
-      {options.map((option, index) => {
-        const optionId = `${id}-${index}`;
-        return (
-          <label key={option.value} className="mudra-choice" htmlFor={optionId}>
-            <input
-              id={optionId}
-              type="radio"
-              name={groupName}
-              value={option.value}
-              checked={value === option.value}
-              required={required}
-              disabled={option.disabled}
-              onChange={() => onValueChange(option.value)}
-            />
-            <span>{option.label}</span>
-          </label>
-        );
-      })}
+      <AntRadio.Group
+        className="mudra-radio-options"
+        name={groupName}
+        value={value}
+        disabled={disabled}
+        onChange={(event) => onValueChange(event.target.value as string)}
+      >
+        {options.map((option, index) => (
+          <AntRadio
+            key={option.value}
+            className="mudra-choice"
+            id={`${id}-${index}`}
+            value={option.value}
+            required={required}
+            disabled={disabled || option.disabled}
+          >
+            {option.label}
+          </AntRadio>
+        ))}
+      </AntRadio.Group>
       {hint && (
         <p className="mudra-field-hint" id={`${id}-hint`}>
           {hint}

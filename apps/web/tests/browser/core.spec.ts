@@ -60,7 +60,15 @@ test('320px reflow, larger root text, touch targets, reduced motion and actual f
   const loading = page.getByRole('button', { name: 'Sending...' });
   await expect(loading).toHaveClass(/ant-btn-loading/);
   await expect(loading).toBeDisabled();
-  await expect(loading.locator('.ant-btn-loading-icon svg')).toHaveCSS('animation-name', 'none');
+  const loadingIcon = loading.locator('.ant-btn-loading-icon');
+  await expect(loadingIcon).toBeVisible();
+  expect(
+    await loadingIcon.evaluate((node) =>
+      [node, ...node.querySelectorAll('*')].every(
+        (element) => getComputedStyle(element).animationName === 'none',
+      ),
+    ),
+  ).toBe(true);
   const noOverflow = () =>
     page.locator('.mudra-scope').evaluate((node) => node.scrollWidth <= node.clientWidth);
   expect(await noOverflow()).toBe(true);
