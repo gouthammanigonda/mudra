@@ -23,6 +23,8 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       );
       await role.press('Escape');
       await expect(page.getByRole('listbox', { name: 'Role', exact: true })).toBeHidden();
+      // Wait for the visible popup to finish closing, not just its ARIA state.
+      await expect(page.locator('.ant-select-dropdown:visible')).toHaveCount(0);
       await editor.getByRole('button', { name: 'Remove' }).press('Enter');
       await expect(page.getByRole('status')).toContainText('Removal requested');
       await page.getByRole('button', { name: 'Resend invitation' }).click();
