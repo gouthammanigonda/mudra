@@ -39,8 +39,11 @@ describe('DEL-P02 deletion email delivery', () => {
   it('aborts timed-out requests and bounds active provider work', async () => {
     vi.useFakeTimers();
     try {
-      const finish = Promise.withResolvers<'accepted'>();
-      const transport = vi.fn<RecoveryMailTransport>(() => finish.promise);
+      let finish!: (value: 'accepted') => void;
+      const delivery = new Promise<'accepted'>((resolve) => {
+        finish = resolve;
+      });
+      const transport = vi.fn<RecoveryMailTransport>(() => delivery);
       const send = createDeletionDelivery(transport, 10);
       const pending = Array.from({ length: 4 }, () =>
         send('fixture@example.invalid', '12345678').catch((error: unknown) => error),
@@ -57,7 +60,7 @@ describe('DEL-P02 deletion email delivery', () => {
       await expect(send('fixture@example.invalid', '12345678')).rejects.toThrow(
         'Deletion delivery unavailable',
       );
-      finish.resolve('accepted');
+      finish('accepted');
       await vi.advanceTimersByTimeAsync(0);
       await expect(send('fixture@example.invalid', '12345678')).resolves.toBeUndefined();
     } finally {
