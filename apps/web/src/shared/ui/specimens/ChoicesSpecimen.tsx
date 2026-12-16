@@ -28,78 +28,85 @@ export function ChoiceSpecimens({ preset, density, family }: CoreSpecimenProps) 
         editable: { ...getPresetEditableTheme(preset), density },
       }}
     >
-      <Container className={family ? "mudra-specimens mudra-specimens--single" : "mudra-specimens"}>
-        {!family && (<Typography as="h1" role="page-title">
-          Choice controls
-        </Typography>)}
+      <Container className={family ? 'mudra-specimens mudra-specimens--single' : 'mudra-specimens'}>
+        {!family && (
+          <Typography as="h1" role="page-title">
+            Choice controls
+          </Typography>
+        )}
         {(!family || family === 'CMP-07') && (
           <section className="mudra-specimen-panel" data-specimen-family="CMP-07">
-          <Typography as="h2" role="section-title">
-            CMP-07 Select
-          </Typography>
-          <Select
-            label="Recipient role"
-            value={role}
-            onValueChange={setRole}
-            options={options}
-            placeholder="Choose a role"
-            required
-            error={role === '' ? 'Choose a recipient role.' : undefined}
-          />
-          <Select
-            label="Unavailable select"
-            value="signer"
-            onValueChange={() => undefined}
-            options={options}
-            disabled
-          />
-        </section>
+            <Typography as="h2" role="section-title">
+              CMP-07 Select
+            </Typography>
+            <Select
+              label="Recipient role"
+              value={role}
+              onValueChange={setRole}
+              options={options}
+              placeholder="Choose a role"
+              required
+              error={role === '' ? 'Choose a recipient role.' : undefined}
+            />
+            <Select
+              label="Unavailable select"
+              value="signer"
+              onValueChange={() => undefined}
+              options={options}
+              disabled
+            />
+          </section>
         )}
         {(!family || family === 'CMP-08') && (
           <section className="mudra-specimen-panel" data-specimen-family="CMP-08">
-          <Typography as="h2" role="section-title">
-            CMP-08 Checkbox
-          </Typography>
-          <Checkbox label="Required field" checked={selected} onCheckedChange={setSelected} />
-          <Checkbox
-            label="Select all recipients"
-            checked={aggregate}
-            indeterminate={mixed}
-            onCheckedChange={(checked) => {
-              setAggregate(checked);
-              setMixed(false);
-            }}
-          />
-          <Checkbox
-            label="Unavailable checkbox"
-            checked={false}
-            onCheckedChange={() => undefined}
-            disabled
-          />
-        </section>
+            <Typography as="h2" role="section-title">
+              CMP-08 Checkbox
+            </Typography>
+            <Checkbox label="Required field" checked={selected} onCheckedChange={setSelected} />
+            <Checkbox
+              label="Select all recipients"
+              checked={aggregate}
+              indeterminate={mixed}
+              onCheckedChange={(checked) => {
+                setAggregate(checked);
+                setMixed(false);
+              }}
+            />
+            <Checkbox
+              label="Unavailable checkbox"
+              checked={false}
+              onCheckedChange={() => undefined}
+              disabled
+            />
+          </section>
         )}
         {(!family || family === 'CMP-09') && (
           <section className="mudra-specimen-panel" data-specimen-family="CMP-09">
-          <Typography as="h2" role="section-title">
-            CMP-09 Radio group
-          </Typography>
-          <RadioGroup
-            label="Role preference"
-            options={options}
-            value={radio}
-            onValueChange={setRadio}
-            allowClear
-          />
-        </section>
+            <Typography as="h2" role="section-title">
+              CMP-09 Radio group
+            </Typography>
+            <RadioGroup
+              label="Role preference"
+              options={options}
+              value={radio}
+              onValueChange={setRadio}
+              allowClear
+            />
+          </section>
         )}
         {(!family || family === 'CMP-10') && (
           <section className="mudra-specimen-panel" data-specimen-family="CMP-10">
-          <Typography as="h2" role="section-title">
-            CMP-10 Switch
-          </Typography>
-          <Switch label="Show hints" checked={showHints} onCheckedChange={setShowHints} />
-          <Switch label="Unavailable setting" checked onCheckedChange={() => undefined} disabled />
-        </section>
+            <Typography as="h2" role="section-title">
+              CMP-10 Switch
+            </Typography>
+            <Switch label="Show hints" checked={showHints} onCheckedChange={setShowHints} />
+            <Switch
+              label="Unavailable setting"
+              checked
+              onCheckedChange={() => undefined}
+              disabled
+            />
+          </section>
         )}
       </Container>
     </ThemeScope>
