@@ -27,6 +27,7 @@ import { createDeletionDelivery } from './deletion-delivery.js';
 import { createDeletionHttpBoundary } from './deletion-http-boundary.js';
 import type { createDeletionRecovery } from './deletion-recovery.js';
 import { createDeletionService } from './deletion-service.js';
+import { createGuardedCredentialLogin } from './guarded-credential-login.js';
 
 interface Config {
   database: Pool;
@@ -97,6 +98,9 @@ export function createIdentityComposition(config: Config) {
   });
   const core = createCoreHttpBoundary({
     auth,
+    ...(config.deletionRecovery
+      ? { guardedLogin: createGuardedCredentialLogin(config.locks, identityConfig) }
+      : {}),
     origin: config.origin,
     csrf,
     signupVerification,
