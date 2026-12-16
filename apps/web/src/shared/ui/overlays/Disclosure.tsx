@@ -1,14 +1,14 @@
+import { Avatar, Button as AntButton, Dropdown } from 'antd';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Button } from '../Button';
 
 type DisclosureProps = {
   label: string;
   children: (close: () => void) => ReactNode;
-  avatarInitials?: string | undefined;
 };
 
 /** Disclosure with normal button/tab semantics, not an ARIA application menu. */
-function Disclosure({ label, children, avatarInitials }: DisclosureProps) {
+function Disclosure({ label, children }: DisclosureProps) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -47,28 +47,14 @@ function Disclosure({ label, children, avatarInitials }: DisclosureProps) {
         }
       }}
     >
-      {avatarInitials ? (
-        <button
-          ref={trigger}
-          type="button"
-          className="mudra-avatar"
-          aria-label={label + ' ' + avatarInitials}
-          aria-expanded={open}
-          aria-controls={id}
-          onClick={() => setOpen((value) => !value)}
-        >
-          {avatarInitials}
-        </button>
-      ) : (
-        <Button
-          ref={trigger}
-          label={label}
-          variant="secondary"
-          aria-expanded={open}
-          aria-controls={id}
-          onClick={() => setOpen((value) => !value)}
-        />
-      )}
+      <Button
+        ref={trigger}
+        label={label}
+        variant="secondary"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((value) => !value)}
+      />
       <div id={id} className="mudra-disclosure-panel" hidden={!open}>
         {open && children(close)}
       </div>
@@ -83,7 +69,7 @@ export type OverflowAction = {
   onSelect: () => void;
 };
 
-/** Explicitly labelled actions with native keyboard navigation and no hover dependency. */
+/** Command actions use the vendor menu; route links stay in NavigationList. */
 export function OverflowMenu({
   label = 'More actions',
   actions,
@@ -93,26 +79,89 @@ export function OverflowMenu({
   actions: readonly OverflowAction[];
   avatarInitials?: string;
 }) {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const id = useId();
   if (new Set(actions.map((action) => action.id)).size !== actions.length) {
     throw new Error('Overflow actions require unique identifiers');
   }
+
+  function closeAndRestoreFocus() {
+    setOpen(false);
+    trigger.current?.focus();
+  }
+
   return (
-    <Disclosure label={label} avatarInitials={avatarInitials}>
-      {(close) =>
-        actions.map((action) => (
-          <Button
-            key={action.id}
-            label={action.label}
-            variant="tertiary"
-            disabled={action.disabled}
-            onClick={() => {
-              close();
-              action.onSelect();
-            }}
-          />
-        ))
-      }
-    </Disclosure>
+    <div
+      className="mudra-disclosure"
+      onKeyDownCapture={(event) => {
+        if (open && event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          closeAndRestoreFocus();
+        }
+      }}
+    >
+      <Dropdown
+        trigger={['click']}
+        placement={avatarInitials ? 'bottomRight' : 'bottomLeft'}
+        open={open}
+        onOpenChange={(visible) => setOpen(visible)}
+        autoFocus
+        destroyOnHidden
+        menu={{
+          id,
+          items: actions.map((action) => ({
+            key: action.id,
+            label: action.label,
+            disabled: action.disabled ?? false,
+          })),
+          onClick: ({ key }) => {
+            const action = actions.find((item) => item.id === key);
+            if (!action || action.disabled) return;
+            closeAndRestoreFocus();
+            action.onSelect();
+          },
+        }}
+      >
+        <AntButton
+          ref={(instance) => {
+            let element: unknown = instance;
+            if (instance && 'nativeElement' in instance) element = instance.nativeElement;
+            trigger.current = element instanceof HTMLButtonElement ? element : null;
+          }}
+          htmlType="button"
+          color="default"
+          variant={avatarInitials ? 'text' : 'outlined'}
+          shape={avatarInitials ? 'circle' : 'default'}
+          className={
+            avatarInitials
+              ? 'mudra-account-trigger'
+              : 'mudra-button mudra-button--secondary mudra-button--medium'
+          }
+          aria-label={avatarInitials ? label + ' ' + avatarInitials : label}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-controls={open ? id : undefined}
+        >
+          {avatarInitials ? (
+            <Avatar
+              size={38}
+              aria-hidden="true"
+              style={{
+                backgroundColor: 'var(--accent-soft)',
+                color: 'var(--text)',
+                fontWeight: 'var(--type-label-weight)',
+              }}
+            >
+              {avatarInitials}
+            </Avatar>
+          ) : (
+            label
+          )}
+        </AntButton>
+      </Dropdown>
+    </div>
   );
 }
 

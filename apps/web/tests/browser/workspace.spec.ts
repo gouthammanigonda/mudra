@@ -18,7 +18,8 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       );
       const account = page.getByRole('button', { name: 'Account menu AM' });
       await account.press('Enter');
-      await page.getByRole('button', { name: 'Appearance', exact: true }).press('Enter');
+      await expect(account.locator('.ant-avatar')).toBeVisible();
+      await page.getByRole('menuitem', { name: 'Appearance', exact: true }).press('Enter');
       await expect(page.getByRole('status')).toHaveText('Account action: Appearance');
       await expect(account).toBeFocused();
       await page.getByRole('combobox', { name: 'Status' }).click();

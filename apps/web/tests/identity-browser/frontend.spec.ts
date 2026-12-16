@@ -142,7 +142,7 @@ test('React identity routes verify email, edit profile, rotate credentials, sign
   await expect(name).toHaveValue('Updated Frontend Fixture');
 
   await page.getByRole('button', { name: /^Account menu/ }).click();
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByRole('menuitem', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(origin + '/sign-in');
   await signIn(page, changed);
   await expect(page).toHaveURL(origin + '/dashboard');

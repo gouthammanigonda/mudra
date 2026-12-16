@@ -12,8 +12,11 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       const menu = preview.getByRole('button', { name: 'More actions' });
       await menu.press('Enter');
       await expect(menu).toHaveAttribute('aria-expanded', 'true');
-      await expect(preview.getByRole('button', { name: 'Archive', exact: true })).toBeDisabled();
-      await preview.getByRole('button', { name: 'Rename', exact: true }).press('Enter');
+      const popup = preview.getByRole('menu');
+      await expect(popup).toBeVisible();
+      await expect(menu).toHaveAttribute('aria-haspopup', 'menu');
+      await expect(popup.getByRole('menuitem', { name: 'Archive', exact: true })).toBeDisabled();
+      await popup.getByRole('menuitem', { name: 'Rename', exact: true }).press('Enter');
       await expect(preview.getByRole('status')).toHaveText('Selected: Rename');
       await expect(menu).toBeFocused();
       await menu.press('Enter');

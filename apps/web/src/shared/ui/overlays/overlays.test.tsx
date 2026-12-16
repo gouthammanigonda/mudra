@@ -7,7 +7,8 @@ test('overflow and context disclosure start closed with native button semantics'
     <OverflowMenu actions={[{ id: 'rename', label: 'Rename', onSelect: () => undefined }]} />,
   );
   expect(html).toContain('aria-expanded="false"');
-  expect(html).toContain('aria-controls=');
+  expect(html).toContain('aria-haspopup="menu"');
+  expect(html).toContain('ant-btn');
   expect(html).not.toContain('>Rename<');
   const popover = renderToStaticMarkup(
     <ContextPopover label="Details">Additional information</ContextPopover>,
