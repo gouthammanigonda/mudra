@@ -69,7 +69,11 @@ function Resource({
     }
     void import('../../../shared/pdf/localPdfEngine')
       .then(async ({ openLocalPdf }) => {
-        const opened = await openLocalPdf(scenario === 'agreement' ? agreementViewerFixture() : viewerFixture(final), 2, controller.signal);
+        const opened = await openLocalPdf(
+          scenario === 'agreement' ? agreementViewerFixture() : viewerFixture(final),
+          2,
+          controller.signal,
+        );
         if (controller.signal.aborted) {
           await opened.close();
           return;
@@ -78,7 +82,10 @@ function Resource({
         setState({
           kind: 'ready',
           versionKey: 'fixture-' + String(final) + '-' + attempt,
-          title: scenario === 'agreement' ? 'Service agreement' : 'Service agreement — synthetic fixture',
+          title:
+            scenario === 'agreement'
+              ? 'Service agreement'
+              : 'Service agreement — synthetic fixture',
           document: opened.document,
           pages: opened.pages,
           content: final

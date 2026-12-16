@@ -38,8 +38,7 @@ function writeViewerPdf(objects: readonly string[], filename: string): File {
 export function agreementViewerFixture(): File {
   const text = (font: 'F1' | 'F2', size: number, x: number, y: number, value: string) =>
     `BT /${font} ${size} Tf ${x} ${y} Td (${value}) Tj ET\n`;
-  const line = (x: number, y: number, end: number) =>
-    `${x} ${y} m ${end} ${y} l S\n`;
+  const line = (x: number, y: number, end: number) => `${x} ${y} m ${end} ${y} l S\n`;
   const stream = (drawing: string) =>
     `<< /Length ${drawing.length} >>\nstream\n${drawing}endstream`;
   const body = [

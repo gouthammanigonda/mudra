@@ -72,18 +72,18 @@ export function AppearanceContent({
             onClick={() => onApply({ kind: 'system' })}
           />
         </div>
-      <section
-        className="mudra-appearance-current mudra-appearance-confirmed"
-        aria-label="Current appearance"
-      >
-        <p>Confirmed: {preferenceName(confirmed, saved)}</p>
-        {pending ? (
-          <p role="status">Applying {preferenceName(pending, saved)} — confirmation pending.</p>
-        ) : (
-          <StatusIndicator label="Confirmed" tone="success" />
-        )}
-        {error && <Notice title="Appearance could not be saved" tone="warning" message={error} />}
-      </section>
+        <section
+          className="mudra-appearance-current mudra-appearance-confirmed"
+          aria-label="Current appearance"
+        >
+          <p>Confirmed: {preferenceName(confirmed, saved)}</p>
+          {pending ? (
+            <p role="status">Applying {preferenceName(pending, saved)} — confirmation pending.</p>
+          ) : (
+            <StatusIndicator label="Confirmed" tone="success" />
+          )}
+          {error && <Notice title="Appearance could not be saved" tone="warning" message={error} />}
+        </section>
       </div>
       <div className="mudra-theme-grid">
         {presetNames.map((preset) => {

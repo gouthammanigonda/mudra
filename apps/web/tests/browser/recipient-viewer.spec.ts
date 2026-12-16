@@ -107,15 +107,19 @@ test('agreement preview renders real synthetic text pages without final download
   const first = preview.getByRole('img', { name: 'Rendered PDF page 1' });
   await expect(page.getByText('Successful local display events: 1')).toBeVisible();
   await expect(first).toBeVisible();
-  await expect.poll(() => first.evaluate((element: HTMLCanvasElement) => {
-    const ctx = element.getContext('2d')!;
-    const pixels = ctx.getImageData(0, 0, element.width, element.height).data;
-    let dark = 0;
-    for (let i = 0; i < pixels.length; i += 4) {
-      if (pixels[i]! < 100 && pixels[i + 1]! < 100 && pixels[i + 2]! < 100) dark++;
-    }
-    return dark;
-  })).toBeGreaterThan(1000);
+  await expect
+    .poll(() =>
+      first.evaluate((element: HTMLCanvasElement) => {
+        const ctx = element.getContext('2d')!;
+        const pixels = ctx.getImageData(0, 0, element.width, element.height).data;
+        let dark = 0;
+        for (let i = 0; i < pixels.length; i += 4) {
+          if (pixels[i]! < 100 && pixels[i + 1]! < 100 && pixels[i + 2]! < 100) dark++;
+        }
+        return dark;
+      }),
+    )
+    .toBeGreaterThan(1000);
   await expect(page.getByRole('button', { name: 'Download finalized PDF' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Finish signing' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Next page' }).click();
