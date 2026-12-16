@@ -1,8 +1,9 @@
-import { DatePicker, Select } from 'antd';
+import { DatePicker, Pagination, Select } from 'antd';
 import dayjs from 'dayjs';
 import { getPresetEditableTheme, presetNames } from '@mudra/design-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { getPageRange } from '../display/paginationValues';
 import { Field } from '../fields/Field';
 import { labelSelectPopup } from '../fields/labelSelectPopup';
 import { isDateOnly } from '../fields/dateOnly';
@@ -11,7 +12,6 @@ import {
   Button,
   DataList,
   FilterToolbar,
-  Pagination,
   StatusIndicator,
   Typography,
   type SortDirection,
@@ -45,6 +45,8 @@ export function ListSpecimens({ preset, density }: CoreSpecimenProps) {
         ? a.updated.localeCompare(b.updated)
         : b.updated.localeCompare(a.updated),
     );
+
+  const range = getPageRange(page, pageSize, filtered.length);
 
   function reset() {
     setQuery('');
@@ -190,12 +192,18 @@ export function ListSpecimens({ preset, density }: CoreSpecimenProps) {
               },
             ]}
           />
-          <Pagination
-            page={page}
-            pageSize={pageSize}
-            total={filtered.length}
-            onPageChange={setPage}
-          />
+          <nav aria-label="Pagination">
+            <Pagination
+              current={page}
+              pageSize={pageSize}
+              total={filtered.length}
+              showSizeChanger={false}
+              simple={{ readOnly: true }}
+              locale={{ prev_page: 'Previous page', next_page: 'Next page' }}
+              showTotal={(total) => range.start + '–' + range.end + ' of ' + total}
+              onChange={setPage}
+            />
+          </nav>
           <p role="status">Selected: {selected}</p>
         </section>
       </main>
