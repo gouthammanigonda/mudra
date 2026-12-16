@@ -30,6 +30,12 @@
 
     .mudra-read-preview-tools {
       justify-content: center;
+      padding: var(--space-12);
+      border-top: 1px solid var(--separator);
+
+      .mudra-button--secondary {
+        padding-inline: 10px;
+      }
     }
   }
 

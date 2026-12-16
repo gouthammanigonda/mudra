@@ -58,7 +58,13 @@ export function DashboardContent({
               <Typography as="h2" role="section-title" id="dashboard-recent-heading">
                 Recent documents
               </Typography>
-              <Button label="View all" variant="tertiary" icon="arrow" onClick={onViewAll} />
+              <Button
+                label="View all"
+                variant="tertiary"
+                icon="arrow"
+                iconPosition="end"
+                onClick={onViewAll}
+              />
             </div>
             <DocumentRows
               label="Recent documents"

@@ -60,7 +60,21 @@ export function DocumentRows({
     {
       key: 'status',
       label: 'Status',
-      render: (row) => <StatusIndicator label={row.status} tone={row.tone} />,
+      render: (row) => (
+        <StatusIndicator
+          label={row.status}
+          tone={row.tone}
+          icon={
+            row.tone === 'success'
+              ? 'check'
+              : row.tone === 'warning'
+                ? 'clock'
+                : row.tone === 'error'
+                  ? 'warning'
+                  : undefined
+          }
+        />
+      ),
     },
     {
       key: 'updated',

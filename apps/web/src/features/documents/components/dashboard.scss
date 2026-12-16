@@ -112,10 +112,27 @@
       height: auto;
       min-width: 0;
     }
+    .mudra-status {
+      font-size: 0.75rem;
+      line-height: 1.57;
+      gap: 6px;
+
+      .mudra-icon {
+        width: 13px;
+        height: 13px;
+      }
+    }
+
+    .mudra-desktop-list th:last-child,
+    .mudra-desktop-list td:last-child {
+      justify-self: end;
+    }
+
     .mudra-desktop-list th,
     time {
       color: var(--muted);
-      font-size: var(--type-metadata-size);
+      font-size: 0.75rem;
+      line-height: 1.57;
       font-weight: var(--type-body-weight);
     }
   }

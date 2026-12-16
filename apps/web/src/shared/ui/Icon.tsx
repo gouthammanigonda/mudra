@@ -4,9 +4,12 @@ const paths = {
   file: 'M6 3h8l4 4v14H6z M14 3v5h5 M9 12h6 M9 16h6',
   check: 'M4 12l5 5L20 6',
   plus: 'M12 4v16M4 12h16',
+  minus: 'M4 12h16',
   search: 'M15 15l5 5 M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0',
   arrow: 'M4 12h16m-6-6 6 6-6 6',
   chevron: 'M9 6l6 6-6 6',
+  chevronLeft: 'M15 6l-6 6 6 6',
+  warning: 'M12 3 2 21h20L12 3z M12 9v5 M12 17h.01',
   upload: 'M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6',
   pen: 'M4 20l4-1L20 7l-4-4L4 15z M13 6l5 5',
   close: 'M5 5l14 14M19 5L5 19',
@@ -89,7 +92,12 @@ export function DocumentIllustration({
 } = {}) {
   if (variant === 'workspace') {
     return (
-      <svg viewBox="0 0 160 150" aria-hidden="true" focusable="false" className="mudra-document-art">
+      <svg
+        viewBox="0 0 160 150"
+        aria-hidden="true"
+        focusable="false"
+        className="mudra-document-art"
+      >
         <circle cx="90" cy="75" r="62" fill="var(--primary)" opacity=".14" />
         <rect
           x="47"

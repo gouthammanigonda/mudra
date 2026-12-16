@@ -33,9 +33,9 @@
     text-decoration: none;
     font-family: var(--display);
     font-size: 1.875rem;
-    font-weight: 400;
+    font-weight: 900;
     letter-spacing: -0.075em;
-    line-height: 1.2;
+    line-height: 1.57;
 
     span {
       color: var(--primary);
@@ -44,7 +44,8 @@
 
   .mudra-account-name {
     color: var(--muted);
-    font-size: var(--type-metadata-size);
+    font-size: 0.75rem;
+    line-height: 1.57;
     overflow-wrap: anywhere;
   }
 
@@ -169,6 +170,10 @@
     .mudra-workspace-header .mudra-workspace-cluster {
       flex-wrap: wrap;
       max-width: 100%;
+    }
+
+    .mudra-workspace-header .mudra-workspace-cluster:first-child {
+      gap: var(--space-20);
     }
 
     .mudra-workspace-header .mudra-wordmark {

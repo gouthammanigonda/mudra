@@ -121,7 +121,9 @@ export function DocumentDetailsContent({
           {detail.previewKind === 'final' && !completed ? (
             <p>Document preview unavailable.</p>
           ) : (
-            <ReadOnlyPreview controls={controls}>{preview}</ReadOnlyPreview>
+            <ReadOnlyPreview controls={controls} compact>
+              {preview}
+            </ReadOnlyPreview>
           )}
         </section>
         <section className="mudra-detail-panel" aria-label="Request information">
