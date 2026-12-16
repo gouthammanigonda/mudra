@@ -183,7 +183,8 @@ function sameSnapshot(version: number, left: unknown, right: unknown) {
 // Recorded migrations are read-only checks of the retained audit chain, not the old defaults.
 // A pruned transition is valid only when the entire retained window follows that transition.
 async function verifyCompatibleState(tx: Tx, step: AtomicConfigStep) {
-  const active = step === 'seed-v1' ? await readActive(tx, 'update') : await readActiveV2(tx, 'update');
+  const active =
+    step === 'seed-v1' ? await readActive(tx, 'update') : await readActiveV2(tx, 'update');
   const { rows } = await sql<Parameters<typeof decodeVersionedHistory>[0]>`SELECT
     CAST(revision AS CHAR) AS revision, schema_version, actor_user_id,
     CONCAT(LEFT(DATE_FORMAT(changed_at, '%Y-%m-%dT%H:%i:%s.%f'), 23), 'Z') AS changed_at,
@@ -212,8 +213,7 @@ async function verifyCompatibleState(tx: Tx, step: AtomicConfigStep) {
       next = entry.previousLimits;
     }
   }
-  if (expected === 0n && version !== 1)
-    throw new Error('Missing configuration migration history');
+  if (expected === 0n && version !== 1) throw new Error('Missing configuration migration history');
   if (step === 'retention-v2') await verifyRetentionPins(tx, active.revision);
 }
 
