@@ -32,6 +32,9 @@ importers:
       '@aws-sdk/client-s3':
         specifier: 3.1191.0
         version: 3.1191.0
+      '@fastify/busboy':
+        specifier: 3.2.7
+        version: 3.2.7
       '@mudra/design-tokens':
         specifier: workspace:*
         version: link:../../packages/design-tokens
@@ -646,6 +649,9 @@ packages:
   '@eslint/plugin-kit@0.7.3':
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
+  '@fastify/busboy@3.2.7':
+    resolution: {integrity: sha512-IVR+ecpSAJX1VOn0VsDccT8dIqgekrpzxgDrZxdZoz+DCYh3OyYyaBS52zsz+qu6ruPeMrFo2fjZoMvp8SLYnQ==}
 
   '@fontsource/archivo-black@5.3.1':
     resolution: {integrity: sha512-SdfQ0o8JjtIANNWe9IO360wqAGlCBvNuEiQaUhL+N/34YqmEeh1jOdCkdS/Q5JGOVo7uyeRzj2Qc3j2jh6X5aA==}
@@ -3313,6 +3319,8 @@ snapshots:
     dependencies:
       '@eslint/core': 1.2.1
       levn: 0.4.1
+
+  '@fastify/busboy@3.2.7': {}
 
   '@fontsource/archivo-black@5.3.1': {}
 

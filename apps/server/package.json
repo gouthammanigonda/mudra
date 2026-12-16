@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1191.0",
+    "@fastify/busboy": "3.2.7",
     "@mudra/design-tokens": "workspace:*",
     "better-auth": "1.7.29",
     "express": "5.1.0",

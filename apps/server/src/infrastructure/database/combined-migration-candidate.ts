@@ -11,6 +11,10 @@ import {
   extendRetentionHistoryCheck,
 } from './retention-migration-candidate.js';
 import { runtimeConfigMigrations } from './runtime-config-migrations.js';
+import {
+  uploadIdempotencyKey,
+  uploadIdempotencyMigration,
+} from './upload-idempotency-migration.js';
 
 type Db = ReturnType<typeof createDatabase>;
 const migrationLock = 'ea586330-2c93-47c8-908d-981d9d270f9d';
@@ -33,6 +37,7 @@ const candidate: MigrationProvider = {
       '0018_document_retention_pins': { up: addRetentionPinColumns },
       [seedKey]: { up: refuseDataStep },
       [retentionKey]: { up: refuseDataStep },
+      [uploadIdempotencyKey]: uploadIdempotencyMigration,
     };
   },
 };
@@ -76,7 +81,7 @@ async function applyDdl(db: Db, config: Config, keys: string[], end: number) {
     try {
       const before = await readLedger(connection, config.DB_NAME);
       requirePrefix(before, keys.slice(0, end));
-      if (![0, 6, 8, 9, 18].includes(before.length)) {
+      if (![0, 6, 8, 9, 18, 19, 20].includes(before.length)) {
         throw new Error('Partial DDL requires reconciliation');
       }
       const results = await migrateDatabase(connection, provider);
@@ -116,10 +121,11 @@ export async function runCombinedMigrationRehearsal(config: Config) {
   const keys = Object.keys(await candidate.getMigrations()).sort();
   const seedKeys = Object.keys(await runtimeConfigMigrations.getMigrations()).sort();
   if (
-    keys.length !== 19 ||
+    keys.length !== 20 ||
     seedKeys.length !== 9 ||
     keys[8] !== seedKey ||
-    keys[18] !== retentionKey
+    keys[18] !== retentionKey ||
+    keys[19] !== uploadIdempotencyKey
   ) {
     throw new Error('Unexpected candidate migration keys');
   }
@@ -128,7 +134,7 @@ export async function runCombinedMigrationRehearsal(config: Config) {
   try {
     const initial = await readLedger(db, config.DB_NAME);
     requirePrefix(initial, keys);
-    if (![0, 6, 8, 9, 18, 19].includes(initial.length)) {
+    if (![0, 6, 8, 9, 18, 19, 20].includes(initial.length)) {
       throw new Error('Partial DDL requires reconciliation');
     }
     let applied = 0;
@@ -138,9 +144,12 @@ export async function runCombinedMigrationRehearsal(config: Config) {
     }
     if (initial.length < 18) applied += await applyDdl(db, config, keys, 18);
     if ((await runAtomicConfigDataMigration(config, 'retention-v2')) === 'applied') applied += 1;
+    if (initial.length < 20) applied += await applyDdl(db, config, keys, 20);
     const final = await readLedger(db, config.DB_NAME);
     requirePrefix(final, keys);
     if (final.length !== keys.length) throw new Error('Incomplete combined migration ledger');
+    await sql`SELECT id, document_id, scope_digest, operation, key_digest, request_fingerprint,
+      result_ref, created_at, expires_at FROM idempotency_record LIMIT 0`.execute(db);
     return applied;
   } finally {
     await db.destroy();
