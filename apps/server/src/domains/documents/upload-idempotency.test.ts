@@ -81,7 +81,10 @@ describe('UP-IDEM v0.1 upload fingerprint', () => {
     expect(() => fingerprint(first, { ...receipt, sha256: 'bad' })).toThrow();
     expect(() =>
       fingerprint(
-        { ...additional, target: { ...additional.target, expectedRevision: '18446744073709551616' } },
+        {
+          ...additional,
+          target: { ...additional.target, expectedRevision: '18446744073709551616' },
+        },
         receipt,
       ),
     ).toThrow();
@@ -90,7 +93,9 @@ describe('UP-IDEM v0.1 upload fingerprint', () => {
   test('safe result reference excludes whole response or private content', () => {
     const result = { fileId, revision: '2', duplicateWarning: false };
     expect(uploadResultRefSchema.parse(result)).toEqual(result);
-    expect(uploadResultRefSchema.safeParse({ ...result, filename: 'private.pdf' }).success).toBe(false);
+    expect(uploadResultRefSchema.safeParse({ ...result, filename: 'private.pdf' }).success).toBe(
+      false,
+    );
     expect(uploadResultRefSchema.safeParse({ ...result, revision: '0' }).success).toBe(false);
     expect(() => sameUploadFingerprint('invalid', 'invalid')).toThrow();
   });

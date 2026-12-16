@@ -23,10 +23,16 @@ const singletonHeaders = new Set([
   'idempotency-key',
 ]);
 const fields = z.strictObject({
-  filename: z.string().min(1).refine((value) => [...value].length <= 255),
+  filename: z
+    .string()
+    .min(1)
+    .refine((value) => [...value].length <= 255),
   allowDuplicate: z.boolean(),
   byteLength: z.number().int().positive().max(seedLimits.maxPdfBytesPerRequest),
-  expectedRevision: z.string().regex(/^(0|[1-9][0-9]{0,19})$/).optional(),
+  expectedRevision: z
+    .string()
+    .regex(/^(0|[1-9][0-9]{0,19})$/)
+    .optional(),
 });
 
 type DecodedUpload =
@@ -77,10 +83,12 @@ export function createUploadRouter(options: Options) {
           ...(currentRevision === undefined ? {} : { currentRevision }),
         },
       });
-    const unavailable = () => reject(503, 'TEMPORARY_UNAVAILABLE', 'Upload temporarily unavailable');
+    const unavailable = () =>
+      reject(503, 'TEMPORARY_UNAVAILABLE', 'Upload temporarily unavailable');
     const denied = () => reject(404, 'RESOURCE_UNAVAILABLE', 'Resource unavailable');
     const invalid = () => reject(400, 'INVALID_REQUEST', 'Invalid upload request');
-    const tooLarge = () => reject(413, 'UPLOAD_TOO_LARGE', 'Upload exceeds the permitted byte limit');
+    const tooLarge = () =>
+      reject(413, 'UPLOAD_TOO_LARGE', 'Upload exceeds the permitted byte limit');
     const invalidState = () => reject(409, 'INVALID_STATE', 'Document cannot accept this upload');
     const invalidPdf = () => reject(422, 'INVALID_PDF', 'PDF could not be accepted');
     const conflict = (currentRevision: string) =>
@@ -140,7 +148,11 @@ export function createUploadRouter(options: Options) {
       if (req.aborted || res.destroyed) return;
       let peer: string;
       try {
-        peer = resolveIdentityPeer(req.socket.remoteAddress ?? '', req.rawHeaders, options.peerMode);
+        peer = resolveIdentityPeer(
+          req.socket.remoteAddress ?? '',
+          req.rawHeaders,
+          options.peerMode,
+        );
       } catch {
         return reject(403, 'INVALID_ORIGIN', 'Upload ingress is not permitted');
       }

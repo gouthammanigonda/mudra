@@ -24,7 +24,10 @@ const inputSchema = z.strictObject({
   accountId: z.string().min(1).max(36),
   target: targetSchema,
   key: z.string().min(16).max(128),
-  filename: z.string().min(1).refine((value) => [...value].length <= 255),
+  filename: z
+    .string()
+    .min(1)
+    .refine((value) => [...value].length <= 255),
   allowDuplicate: z.boolean(),
 });
 
@@ -48,7 +51,10 @@ export function createUploadFingerprinter(secret: Uint8Array) {
   if (secret.byteLength !== 32) throw new Error('Invalid upload fingerprint secret');
   const key = createSecretKey(Buffer.from(secret));
   const digest = (domain: string, fields: readonly unknown[]) =>
-    createHmac('sha256', key).update(domain + '\0').update(JSON.stringify(fields)).digest('hex');
+    createHmac('sha256', key)
+      .update(domain + '\0')
+      .update(JSON.stringify(fields))
+      .digest('hex');
 
   function identify(input: z.input<typeof inputSchema>) {
     const { accountId, target, key, filename } = inputSchema.parse(input);
@@ -64,7 +70,8 @@ export function createUploadFingerprinter(secret: Uint8Array) {
       }
     }
     const documentId = target.kind === 'additional' ? target.documentId : null;
-    const operation = target.kind === 'first' ? ('upload-first' as const) : ('upload-additional' as const);
+    const operation =
+      target.kind === 'first' ? ('upload-first' as const) : ('upload-additional' as const);
     return Object.freeze({
       operation,
       scopeDigest: digest('mudra:upload:scope', ['v1', accountId, documentId]),
