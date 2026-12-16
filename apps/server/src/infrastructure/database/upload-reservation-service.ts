@@ -25,7 +25,7 @@ import {
 } from '../../domains/runtime-config/retention-policy.js';
 import { readActiveV2, type RuntimeConfigDb } from './runtime-config-repository.js';
 
-type Target =
+export type Target =
   | Readonly<{ kind: 'first' }>
   | Readonly<{ kind: 'additional'; documentId: string; expectedRevision: string }>;
 
@@ -50,7 +50,13 @@ function unsigned(value: string): number {
 
 // Caller holds the parent document lock. All writers of its quota-bearing rows
 // must participate in the same lock protocol.
-async function readUsage(db: RuntimeConfigDb, documentId: string, userId: string, now: string) {
+export async function readUsage(
+  db: RuntimeConfigDb,
+  documentId: string,
+  userId: string,
+  now: string,
+  excludeReservationId?: string,
+) {
   const accepted = await sql<{
     bytes: string;
     files: string;
@@ -70,7 +76,8 @@ async function readUsage(db: RuntimeConfigDb, documentId: string, userId: string
       CAST(COALESCE(SUM(CASE WHEN BINARY owner_id <> BINARY ${userId}
         OR state <> 'RESERVED' THEN 1 ELSE 0 END),0) AS CHAR) AS invalid
     FROM upload_reservation WHERE document_id = ${documentId}
-      AND expires_at > CAST(${now} AS DATETIME(3))`.execute(db);
+      AND expires_at > CAST(${now} AS DATETIME(3))
+      AND (${excludeReservationId ?? null} IS NULL OR id <> ${excludeReservationId ?? null})`.execute(db);
   const a = accepted.rows[0];
   const p = pending.rows[0];
   if (!a || !p || unsigned(a.invalid) !== 0 || unsigned(p.invalid) !== 0) {
@@ -85,7 +92,7 @@ async function readUsage(db: RuntimeConfigDb, documentId: string, userId: string
   };
 }
 
-const emptyUsage: UploadUsage = Object.freeze({
+export const emptyUsage: UploadUsage = Object.freeze({
   acceptedBytes: 0,
   acceptedFiles: 0,
   acceptedPages: 0,
@@ -196,7 +203,7 @@ export async function reserveUpload(
   return result.kind === 'denied' ? result : result.value;
 }
 
-type ReservedAttempt = Extract<ReservationOutcome, { kind: 'reserved' }>;
+export type ReservedAttempt = Extract<ReservationOutcome, { kind: 'reserved' }>;
 
 // Only the staging callback may supply this internal receipt. Returning without a
 // committed receipt must abort the PUT. A repeated callback is not a replay grant.
