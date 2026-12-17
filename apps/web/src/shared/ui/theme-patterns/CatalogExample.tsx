@@ -11,7 +11,9 @@ export function CatalogExample({ preset, density }: CoreSpecimenProps) {
       ...entry,
       specimen:
         entry.id === 'CMP-01' ? (
-          <Typography as="p" role="body">Example text</Typography>
+          <Typography as="p" role="body">
+            Example text
+          </Typography>
         ) : entry.id === 'CMP-03' ? (
           <Button label="Example action" />
         ) : (
