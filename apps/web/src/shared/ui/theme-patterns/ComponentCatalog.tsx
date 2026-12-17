@@ -72,7 +72,7 @@ export function ComponentCatalog({ entries }: { entries: readonly CatalogEntry[]
         ))}
       </div>
       {/* Keep the status mounted so filtering updates an existing live region. */}
-      <p role="status" className={selected ? 'mudra-visually-hidden' : undefined}>
+      <p role="status" aria-label="Search feedback" className={selected ? 'mudra-visually-hidden' : undefined}>
         {selected ? '' : 'No matching components.'}
       </p>
       {selected && (

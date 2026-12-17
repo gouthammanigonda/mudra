@@ -38,3 +38,11 @@ export function StatusIndicator({ label, tone = 'neutral', icon }: Props) {
     </Tag>
   );
 }
+
+export const statusExamples = (Object.keys(vendorColors) as StatusTone[]).flatMap((tone) =>
+  ([undefined, 'check'] as const).map((icon) => ({
+    id: tone + (icon ? '-icon' : ''),
+    label: tone + (icon ? ' · icon' : ''),
+    props: { label: tone, tone, ...(icon ? { icon } : {}) } satisfies Props,
+  })),
+);

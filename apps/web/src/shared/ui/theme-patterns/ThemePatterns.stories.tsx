@@ -1,4 +1,3 @@
-import { Select } from 'antd';
 import {
   getPresetEditableTheme,
   presetNames,
@@ -6,118 +5,19 @@ import {
   type Preset,
 } from '@mudra/design-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState, type ReactNode } from 'react';
-import { Field } from '../fields/Field';
-import { labelSelectPopup } from '../fields/labelSelectPopup';
+import { useState } from 'react';
 import { ThemeScope } from '../../theme/ThemeScope';
-import { Button, StatusIndicator, TextInput, Typography } from '../index';
+import { Typography } from '../index';
 import type { CoreSpecimenProps } from '../specimens/CoreSpecimens';
 import '../specimens/specimens.scss';
 import { ComponentCatalog } from './ComponentCatalog';
+import { getSourceSpecimens } from './SourceSpecimens';
 import { getCatalogEntries } from './catalogEntries';
 import { ThemeCard } from './ThemeCard';
 import { ThemeStudio, getColorDrafts, isThemeHex, type ColorDrafts } from './ThemeStudio';
 
-const buttonVariants = ['Primary', 'Secondary', 'Tertiary', 'Destructive', 'Icon-only'] as const;
-const buttonSizes = ['Small', 'Medium', 'Large'] as const;
-const buttonStates = ['Default', 'Disabled', 'Pending'] as const;
-
-function catalogOptions(values: readonly string[]) {
-  return values.map((value) => ({ label: value, value }));
-}
-
-function ButtonSpecimen() {
-  const [variant, setVariant] = useState<(typeof buttonVariants)[number]>('Primary');
-  const [size, setSize] = useState<(typeof buttonSizes)[number]>('Medium');
-  const [state, setState] = useState('Default');
-  const buttonAppearance =
-    variant === 'Icon-only'
-      ? ({ variant: 'icon', icon: 'more' } as const)
-      : { variant: variant.toLowerCase() as Lowercase<Exclude<typeof variant, 'Icon-only'>> };
-
-  return (
-    <div className="mudra-catalog-playground">
-      <div className="mudra-catalog-preview">
-        <Button
-          label="Example action"
-          size={size.toLowerCase() as Lowercase<typeof size>}
-          {...buttonAppearance}
-          disabled={state === 'Disabled'}
-          {...(state === 'Pending' ? { pendingLabel: 'Working…' } : {})}
-        />
-      </div>
-      <div className="mudra-catalog-controls">
-        <Field label="Button variant">
-          {(attributes) => (
-            <Select<string>
-              id={attributes.id}
-              aria-label="Button variant"
-              popupRender={labelSelectPopup('Button variant')}
-              aria-required={attributes.required}
-              aria-invalid={attributes['aria-invalid']}
-              aria-describedby={attributes['aria-describedby']}
-              disabled={attributes.disabled}
-              className="mudra-field-control mudra-antd-field"
-              virtual={false}
-              value={variant}
-              options={catalogOptions(buttonVariants)}
-              onChange={(value) => setVariant(value as typeof variant)}
-            />
-          )}
-        </Field>
-        <Field label="Button size">
-          {(attributes) => (
-            <Select<string>
-              id={attributes.id}
-              aria-label="Button size"
-              popupRender={labelSelectPopup('Button size')}
-              aria-required={attributes.required}
-              aria-invalid={attributes['aria-invalid']}
-              aria-describedby={attributes['aria-describedby']}
-              disabled={attributes.disabled}
-              className="mudra-field-control mudra-antd-field"
-              virtual={false}
-              value={size}
-              options={catalogOptions(buttonSizes)}
-              onChange={(value) => setSize(value as typeof size)}
-            />
-          )}
-        </Field>
-        <Field label="Button state">
-          {(attributes) => (
-            <Select<string>
-              id={attributes.id}
-              aria-label="Button state"
-              popupRender={labelSelectPopup('Button state')}
-              aria-required={attributes.required}
-              aria-invalid={attributes['aria-invalid']}
-              aria-describedby={attributes['aria-describedby']}
-              disabled={attributes.disabled}
-              className="mudra-field-control mudra-antd-field"
-              virtual={false}
-              value={state}
-              options={catalogOptions(buttonStates)}
-              onChange={setState}
-            />
-          )}
-        </Field>
-      </div>
-    </div>
-  );
-}
-
 function CatalogSpecimen({ preset, density }: CoreSpecimenProps) {
-  const [title, setTitle] = useState('Example agreement');
-  const specimens: Record<string, ReactNode> = {
-    'CMP-03': <ButtonSpecimen />,
-    'CMP-05': <TextInput label="Example title" value={title} onValueChange={setTitle} />,
-    'CMP-17': (
-      <div className="mudra-theme-actions">
-        <StatusIndicator label="Complete" tone="success" />
-        <StatusIndicator label="Required" tone="warning" />
-      </div>
-    ),
-  };
+  const specimens = getSourceSpecimens();
   const entries = getCatalogEntries(preset, density).map((entry) => ({
     ...entry,
     specimen: specimens[entry.id],

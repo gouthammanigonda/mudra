@@ -99,3 +99,13 @@ export function SummaryCard({
     </ConfigProvider>
   );
 }
+
+export const cardExamples = cardVariants.map((variant) => ({
+  id: variant,
+  label: variant,
+  props: {
+    title: 'Example document',
+    variant,
+    children: 'Synthetic document details.',
+  } satisfies CardProps,
+}));

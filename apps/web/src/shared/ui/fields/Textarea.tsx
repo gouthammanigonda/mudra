@@ -1,6 +1,6 @@
 import { Input } from 'antd';
 import type { ComponentPropsWithRef } from 'react';
-import { Field, type FieldProps } from './Field';
+import { Field, fieldExampleStates, fieldSizes, type FieldProps } from './Field';
 
 type Props = FieldProps &
   Pick<
@@ -55,3 +55,20 @@ export function Textarea({
     </Field>
   );
 }
+
+export const textareaExamples = fieldSizes.flatMap((size) =>
+  fieldExampleStates.map((state) => ({
+    id: [size, state].join('-'),
+    label: [size, state].join(' · '),
+    props: {
+      label: 'Example message',
+      size,
+      value: 'A synthetic document message.',
+      rows: 3,
+      maxLength: 120,
+      ...(state === 'error' ? { error: 'Check this example message.' } : {}),
+      ...(state === 'read-only' ? { readOnly: true } : {}),
+      ...(state === 'disabled' ? { disabled: true } : {}),
+    } satisfies Omit<Props, 'onValueChange'>,
+  })),
+);

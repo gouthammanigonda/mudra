@@ -83,3 +83,27 @@ export function Typography({ role, size, as, children, id, htmlFor }: Props) {
   // AntD Title supports h1–h5 and Paragraph renders a div, not a p or label.
   return createElement(as, { ...props, htmlFor }, children);
 }
+
+export const typographySpecimens: readonly { role: TypographyRole; text: string }[] = [
+  { role: 'hero', text: 'Make your mark.' },
+  { role: 'page-title', text: 'Documents' },
+  { role: 'metric', text: '24' },
+  { role: 'section-title', text: 'Recent documents' },
+  { role: 'card-title', text: 'Service agreement' },
+  { role: 'body', text: 'Manage documents and signatures.' },
+  { role: 'long-reading', text: 'Sample document content for component review.' },
+  { role: 'label', text: 'Document title' },
+  { role: 'supporting', text: 'Choose a document to continue.' },
+  { role: 'metadata', text: 'Updated today · 2 recipients' },
+  { role: 'eyebrow', text: 'DOCUMENT WORKSPACE' },
+];
+export const typographyExamples = typographySpecimens.map(({ role, text }) => {
+  const size = typographyRoleSizes[role];
+  const props = {
+    as: 'p',
+    size,
+    ...(typographySizes[size] === role ? {} : { role }),
+    children: text,
+  } as const satisfies Props;
+  return { id: role, label: size + ' · ' + role, props };
+});

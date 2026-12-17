@@ -1,7 +1,7 @@
 import { ConfigProvider, Input, type InputProps, type InputRef } from 'antd';
 import enUS from 'antd/locale/en_US';
 import type { ComponentPropsWithRef } from 'react';
-import { Field, type FieldProps } from './Field';
+import { Field, fieldExampleStates, fieldSizes, type FieldProps } from './Field';
 
 export const inputKinds = ['text', 'email', 'password', 'search', 'number', 'hex'] as const;
 export type InputKind = (typeof inputKinds)[number];
@@ -100,3 +100,31 @@ export function TextInput({
     </Field>
   );
 }
+
+const inputExampleValues = {
+  text: 'Example agreement',
+  email: 'example@example.invalid',
+  password: 'Synthetic-password',
+  search: 'Agreement',
+  number: '12',
+  hex: '#AABBCC',
+} satisfies Record<InputKind, string>;
+
+export const textInputExamples = inputKinds.flatMap((kind) =>
+  fieldSizes.flatMap((size) =>
+    fieldExampleStates.map((state) => ({
+      id: [kind, size, state].join('-'),
+      label: [kind, size, state].join(' · '),
+      props: {
+        label: kind + ' example',
+        kind,
+        size,
+        value: inputExampleValues[kind],
+        ...(kind === 'password' ? { allowPasswordReveal: true } : {}),
+        ...(state === 'error' ? { error: 'Check this example value.' } : {}),
+        ...(state === 'read-only' ? { readOnly: true } : {}),
+        ...(state === 'disabled' ? { disabled: true } : {}),
+      } satisfies Omit<Props, 'onValueChange'>,
+    })),
+  ),
+);

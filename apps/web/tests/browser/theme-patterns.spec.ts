@@ -18,9 +18,9 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await expect(studio.locator('.mudra-theme-preview')).toHaveAttribute('data-width', 'mobile');
       const catalog = page.getByRole('region', { name: 'Component catalog' });
       await catalog.getByRole('searchbox', { name: 'Search components' }).fill('Button');
-      await catalog.getByRole('combobox', { name: 'Button state' }).click();
-      await page.getByRole('option', { name: 'Disabled', exact: true }).click();
-      await expect(catalog.getByRole('button', { name: 'Example action' })).toBeDisabled();
+      const disabled = catalog.getByRole('group', { name: 'primary · medium · disabled', exact: true });
+      await expect(disabled.getByRole('button', { name: 'Example action', exact: true })).toBeDisabled();
+      await expect(disabled.getByRole('button', { name: /^Copy JSX:/ })).toBeEnabled();
       const lightCard = page.getByRole('article', { name: 'Light theme' });
       await lightCard.getByRole('button', { name: 'Customize' }).click();
       await expect(page.getByRole('status', { name: 'Card action feedback' })).toHaveText(
@@ -160,18 +160,16 @@ test('catalog indexes all 36 families and opens the existing interactive stories
   );
   const categories = catalog.getByRole('combobox', { name: 'Category' });
   const search = catalog.getByRole('searchbox', { name: 'Search components' });
-  const searchStatus = catalog.getByRole('status');
+  const searchStatus = catalog.getByRole('status', { name: 'Search feedback' });
   await expect(searchStatus).toBeEmpty();
   await search.fill('CMP-03');
-  await catalog.getByRole('combobox', { name: 'Button variant' }).click();
-  await page.getByRole('option', { name: 'Icon-only', exact: true }).click();
-  await catalog.getByRole('combobox', { name: 'Button size' }).click();
-  await page.getByRole('option', { name: 'Large', exact: true }).click();
-  await catalog.getByRole('combobox', { name: 'Button state' }).click();
-  await page.getByRole('option', { name: 'Pending', exact: true }).click();
-  const button = catalog.getByRole('button', { name: 'Working…' });
+  const examples = catalog.getByRole('group', { name: 'Button examples' });
+  await expect(examples.locator('.mudra-source-example')).toHaveCount(81);
+  const pending = examples.getByRole('group', { name: 'icon · large · pending · more', exact: true });
+  const button = pending.getByRole('button', { name: 'Working…', exact: true });
   await expect(button).toHaveAttribute('aria-busy', 'true');
   await expect(button).toHaveClass(/mudra-button--icon mudra-button--large/);
+  await expect(button).toBeDisabled();
   await search.clear();
   await categories.click();
   await page.getByRole('option', { name: 'PDF and signing', exact: true }).click();
@@ -184,4 +182,36 @@ test('catalog indexes all 36 families and opens the existing interactive stories
   await catalog.getByRole('link', { name: 'Open Mark creation specimens' }).click();
   await expect(page.getByRole('heading', { name: 'CMP-32 Mark creation' })).toBeVisible();
   await expect(page.locator('.mudra-preview').first()).toHaveAttribute('data-theme', 'Dark');
+});
+
+test('source-owned examples copy exact JSX and keep controlled inputs interactive', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (text: string) => {
+          document.documentElement.dataset.copiedJsx = text;
+        },
+      },
+    });
+  });
+  await page.goto(route);
+  const catalog = page.getByRole('region', { name: 'Component catalog' });
+  const search = catalog.getByRole('searchbox', { name: 'Search components' });
+  await search.fill('CMP-03');
+  const specimen = catalog.getByRole('group', { name: 'primary · small · default', exact: true });
+  await specimen.getByRole('button', { name: 'Example action', exact: true }).press('Enter');
+  await expect(catalog.getByRole('status', { name: 'Copy feedback' })).toHaveText(
+    'Copied primary · small · default',
+  );
+  await expect(page.locator('html')).toHaveAttribute('data-copied-jsx', /size="small".*variant="primary"/);
+  const pending = catalog.getByRole('group', { name: 'icon · large · pending · more', exact: true });
+  await pending.getByRole('button', { name: /^Copy JSX:/ }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-copied-jsx', /variant="icon".*icon="more".*pendingLabel=/);
+  await search.fill('CMP-05');
+  const input = catalog.getByRole('group', { name: 'text · small · default', exact: true });
+  await input.getByRole('textbox').fill('Changed sample');
+  await expect(input.getByRole('textbox')).toHaveValue('Changed sample');
+  await input.getByRole('button', { name: /^Copy JSX:/ }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-copied-jsx', /useState\("Example agreement"\)/);
 });
