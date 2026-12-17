@@ -1509,3 +1509,7 @@ Merged current develop 2da12ce0b5838aaafd666c4020270c36969eedbc into the fronten
 ### FE-ANTD-02 showcase Batch 05 — document components (candidate)
 
 CMP-24–27; DOC-012 v0.21 / DOC-014 v0.2 and ENG-11–14. Extract existing upload/document interactive Storybook specimens into shared source modules; expand upload states, recipient error/disabled, zero counts and empty timeline. Existing story IDs and production components remain. Compose catalog at the app-level story through the feature public entry to preserve the shared-to-feature import boundary; no production route or dependency. Generalize source snippet relative import resolution. Exact verification pending. DatePicker popup naming correction in 755cd696 also awaits exact CI. No merge or deployment.
+
+### FE-ANTD-02 showcase Batch 06 — PDF and signing presentation (candidate)
+
+CMP-28–33; DOC-012 v0.21, DOC-014 v0.2 and applicable ADR-021/023. Share actual existing synthetic PDF/signing specimen source and add collapsed panels, all eight field types, disabled palette, ten recipient slots, text/radio/locked properties, required/optional/complete signing navigation, type/draw/upload/initials, sign/send review, pending and confirmed status examples. No real PDF parsing, signature processing, geometry persistence or request submission. Existing story IDs and production APIs preserved; exact pinned checks and visual review pending.
