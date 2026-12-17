@@ -1,4 +1,6 @@
-// Approved THEME-DB v0.1 DDL. No registered migration keys or startup DDL.
+// Approved THEME-DB v0.1 DDL; keys below are disposable rehearsal allocations only.
+export const themeMigrationKeys = ['0021_custom_theme', '0022_theme_preference'] as const;
+
 export const themeTableDdl = {
   customTheme: `CREATE TABLE custom_theme (
     id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY,

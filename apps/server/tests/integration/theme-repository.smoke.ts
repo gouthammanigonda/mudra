@@ -10,7 +10,7 @@ import { withAccountTransaction } from '../../src/domains/identity/account-autho
 import { prepareDeletionFence } from '../../src/domains/identity/deletion-fence.js';
 import { createThemeCleanup } from '../../src/infrastructure/database/theme-cleanup.js';
 import { createDatabase, databasePoolOptions } from '../../src/infrastructure/database/database.js';
-import { themeTableDdl } from '../../src/infrastructure/database/theme-table-ddl.js';
+import { themeMigrationKeys } from '../../src/infrastructure/database/theme-table-ddl.js';
 import {
   changeThemePreference,
   createTheme,
@@ -36,9 +36,11 @@ const themeId = randomUUID();
 const tokens = { ...getPresetEditableTheme('Light'), uiFamily: 'system' };
 
 try {
-  // DDL only in disposable CI, without migration key allocation.
-  await sql.raw(themeTableDdl.customTheme).execute(db);
-  await sql.raw(themeTableDdl.preference).execute(db);
+  // Use the coordinated provider, not alternate fixture-only DDL.
+  const migrations = await sql<{ name: string }>`SELECT name FROM kysely_migration
+    ORDER BY name`.execute(db);
+  assert.equal(migrations.rows.length, 22);
+  assert.deepEqual(migrations.rows.slice(-2).map(({ name }) => name), [...themeMigrationKeys]);
   for (const identity of [session, other]) {
     await sql`INSERT INTO \`user\` (id,name,email,emailVerified)
       VALUES (${identity.userId},'Synthetic',${identity.userId + '@example.invalid'},1)`.execute(

@@ -17,6 +17,7 @@ import { upgradeRetentionConfigData } from './retention-config-upgrade.js';
 import { decodeVersionedHistory } from './runtime-config-history.js';
 import { readActive, readActiveV2 } from './runtime-config-repository.js';
 import { uploadIdempotencyKey } from './upload-idempotency-migration.js';
+import { themeMigrationKeys } from './theme-table-ddl.js';
 
 type Db = ReturnType<typeof createDatabase>;
 type Tx = Transaction<Record<string, never>>;
@@ -245,7 +246,10 @@ export async function runAtomicConfigDataMigration(config: Config, step: AtomicC
           const actual = await ledger(tx);
           if (
             sameLedger(actual, after) ||
-            (step === 'retention-v2' && sameLedger(actual, [...after, uploadIdempotencyKey]))
+            (step === 'retention-v2' &&
+              [0, 1, 2].some((count) =>
+                sameLedger(actual, [...after, uploadIdempotencyKey, ...themeMigrationKeys.slice(0, count)]),
+              ))
           ) {
             await verifyCompatibleState(tx, step);
             return 'already-complete' as const;
