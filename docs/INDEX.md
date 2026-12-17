@@ -186,3 +186,6 @@ Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b
 [UP-IDEM v0.1 — owner-approved upload retry contract](03-architecture/database/CONSISTENCY_CONTRACTS.md#up-idem-v01--exact-owner-approval) — exact `c812f21e546eef8cd730455c460bccca1967e1f6`, UP-I01–04; coordinated implementation and verification, no hosted activation.
 
 [MULTIPART-01 v0.1 approved](04-planning/WP_0403_PDF_INGRESS.md#multipart-01-v01--exact-owner-approval) — exact `621c7011c23ee987fc40f3ab90845d00428e6185`; conditional streaming decoder dependency and verification.
+
+
+[REC-02 development recovery acceptance checkpoint](03-architecture/security/SECURITY_CONSOLIDATION.md#rec-02-development-acceptance-checkpoint--verified-2026-12-17-ist) — 2026-12-17 IST, verified disposable logical backup/import identity replay; operational completeness, real cross-domain cleanup and release remain gated.

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { sql } from 'kysely';
 import { createPool } from 'mysql2';
@@ -25,7 +25,9 @@ import {
 import type {
   AccountDeletionIntent,
   IndependentRecoveryLedger,
+  RecoveryRecord,
 } from '../../src/infrastructure/recovery/recovery-ledger.js';
+import { rehearseSyntheticRestore } from '../../src/infrastructure/recovery/synthetic-restore-replay.js';
 
 type Db = ReturnType<typeof createDatabase>;
 
@@ -424,7 +426,73 @@ export async function verifyDeletionHttp(db: Db, config: Config) {
       WHERE user_id = ${restoredOwner.id}`.execute(db);
     assert.deepEqual(fence.rows, [{ intent_id: restoreIntent.intentId }]);
     domainReady = true;
-    await restore.replayAccountDeletions([]);
+    // Exercise the combined verifier against the existing real MySQL identity
+    // fixture. The backup, writer isolation and purge port are synthetic; this
+    // is not a physical or logical backup import or document cleanup proof.
+    const backup = { id: 'fixture-older-snapshot', capturedAt: restoreIntent.preparedAt };
+    const cutover = restoreIntent.preparedAt;
+    const boundary = 'fixture-isolated';
+    const purge = {
+      kind: 'document-purge' as const,
+      documentId: randomUUID(),
+      generation: '1',
+      preparedAt: cutover,
+    };
+    const objects = [
+      {
+        key: `v1/account-deletion/${restoreIntent.intentId}.json`,
+        bytes: Buffer.from(JSON.stringify(restoreIntent)),
+      },
+      {
+        key: `v1/document-purge/${purge.documentId}/1.json`,
+        bytes: Buffer.from(JSON.stringify(purge)),
+      },
+    ];
+    const input = {
+      backup,
+      cutover,
+      coverage: {
+        backup: { ...backup },
+        cutover,
+        boundary,
+        intervals: [{ from: backup.capturedAt, through: cutover }],
+        expected: objects.map(({ key, bytes }) => ({
+          key,
+          sha256: createHash('sha256').update(bytes).digest('hex'),
+        })),
+      },
+      pages: [{ boundary, cursor: null, nextCursor: null, objects }],
+      survivingFences: [restoreIntent],
+    };
+    let purgeReady = false;
+    let readinessChecks = 0;
+    const ports = {
+      async readWriterBoundary() {
+        return boundary;
+      },
+      async replayAccounts(
+        records: readonly RecoveryRecord[],
+        fences: readonly AccountDeletionIntent[],
+      ) {
+        assert.deepEqual(records, [restoreIntent, purge]);
+        await restore.replayAccountDeletions(fences);
+      },
+      async replayDocumentPurge(record: Extract<RecoveryRecord, { kind: 'document-purge' }>) {
+        assert.deepEqual(record, purge);
+        return purgeReady ? ('complete' as const) : ('pending' as const);
+      },
+      async verifyReadiness() {
+        readinessChecks++;
+        const rows = await sql`SELECT id FROM \`user\` WHERE id = ${restoredOwner.id}`.execute(db);
+        return rows.rows.length === 0 ? ('verified' as const) : ('pending' as const);
+      },
+    };
+    await assert.rejects(rehearseSyntheticRestore(input, ports), /blocked/);
+    assert.equal(readinessChecks, 0);
+    purgeReady = true;
+    assert.equal(await rehearseSyntheticRestore(input, ports), 'synthetic-replay-complete');
+    assert.equal(readinessChecks, 1);
+    console.info('REC_C03_MYSQL_IDENTITY_SYNTHETIC_PURGE_REPLAY_PASS');
     const removed = await sql`SELECT id FROM \`user\` WHERE id = ${restoredOwner.id}`.execute(db);
     assert.equal(removed.rows.length, 0);
     const replacement = await auth.handler(
