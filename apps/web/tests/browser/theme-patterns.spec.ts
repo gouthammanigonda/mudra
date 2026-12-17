@@ -288,3 +288,73 @@ test('selection catalog uses actual interactive AntD controls and copies initial
   await color.getByRole('textbox', { name: 'Primary color hex' }).fill('#123456');
   await expect(color.getByRole('button', { name: 'Primary color #123456' })).toBeVisible();
 });
+
+test('navigation and table catalog examples preserve controlled behavior and copy actual source', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (text: string) => {
+          document.documentElement.dataset.copiedJsx = text;
+        },
+      },
+    });
+  });
+  await page.goto(route);
+  const catalog = page.getByRole('region', { name: 'Component catalog' });
+  const search = catalog.getByRole('searchbox', { name: 'Search components' });
+  await search.fill('CMP-13');
+  const tabs = catalog.getByRole('group', { name: 'Settings tabs', exact: true });
+  await tabs.getByRole('tab', { name: 'Profile' }).press('ArrowRight');
+  await expect(tabs.getByRole('tab', { name: 'Appearance' })).toHaveAttribute('aria-selected', 'true');
+  await tabs.getByRole('button', { name: /^Copy JSX:/ }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-copied-jsx', /<TabExamples mode="tabs" \/>/);
+  await search.fill('CMP-14');
+  const drawer = catalog.getByRole('group', { name: 'drawer navigation', exact: true });
+  await drawer.getByRole('button', { name: 'Open navigation' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Workspace navigation' });
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole('link', { name: 'Documents' }).click();
+  await expect(sheet).toBeHidden();
+  await search.fill('CMP-15');
+  const steps = catalog.getByRole('group', { name: 'interactive steps', exact: true });
+  await steps.getByRole('button', { name: /Upload/ }).press('Enter');
+  await expect(steps.getByRole('status')).toHaveText('Requested step: upload');
+  await search.fill('CMP-18');
+  const table = catalog.getByRole('group', { name: 'Sortable and paginated', exact: true });
+  await table.getByRole('button', { name: 'Next page' }).click();
+  await expect(table.getByRole('table', { name: 'Document results' }).getByRole('row')).toHaveCount(2);
+  await search.fill('CMP-19');
+  const filters = catalog.getByRole('group', { name: 'Search, status, sort and date', exact: true });
+  await filters.getByRole('searchbox', { name: 'Search documents' }).fill('rental');
+  await expect(filters.getByRole('table', { name: 'Document results' }).getByRole('row')).toHaveCount(2);
+});
+
+test('feedback catalog shows actual scoped overlays and recovery actions', async ({ page }) => {
+  await page.goto(route);
+  const catalog = page.getByRole('region', { name: 'Component catalog' });
+  const search = catalog.getByRole('searchbox', { name: 'Search components' });
+  await search.fill('CMP-20');
+  const menu = catalog.getByRole('group', { name: 'menu', exact: true });
+  await menu.getByRole('button', { name: 'More actions' }).press('Enter');
+  await page.getByRole('menuitem', { name: 'Rename' }).press('Enter');
+  await expect(menu.getByRole('status')).toHaveText('Selected: Rename');
+  await search.fill('CMP-21');
+  const pending = catalog.getByRole('group', { name: 'pending', exact: true });
+  await pending.getByRole('button', { name: 'Open confirmation' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Confirm action' });
+  await expect(dialog.getByRole('button', { name: 'Cancel action' })).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Confirm action' }).click();
+  await expect(dialog).toBeHidden();
+  await search.fill('CMP-22');
+  const toast = catalog.getByRole('group', { name: 'toast', exact: true });
+  await toast.getByRole('button', { name: 'Show error toast' }).click();
+  await expect(toast.getByRole('alert')).toHaveText('Error toast. Could not save.');
+  await toast.getByRole('button', { name: 'Dismiss Error toast' }).click();
+  await search.fill('CMP-23');
+  const error = catalog.getByRole('group', { name: 'error', exact: true });
+  await error.getByRole('button', { name: 'Retry' }).click();
+  await expect(error.getByText('Retry requested.')).toBeVisible();
+});

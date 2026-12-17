@@ -11,6 +11,7 @@ import { PreviewGrid, type PreviewExample } from './PreviewGrid';
 import { controlledSnippet, exampleSnippet } from './exampleJsx';
 import { getSelectionSpecimens } from '../specimens/SelectionExamples';
 import { getNavigationSpecimens } from '../specimens/NavigationCatalog';
+import { getFeedbackSpecimens } from '../specimens/FeedbackCatalog';
 
 function InputExample({ example }: { example: (typeof textInputExamples)[number] }) {
   const [value, setValue] = useState(example.props.value);
@@ -30,6 +31,7 @@ export function getSourceSpecimens(): Record<string, ReactNode> {
   return {
     ...getSelectionSpecimens(),
     ...getNavigationSpecimens(),
+    ...getFeedbackSpecimens(),
     'CMP-01': grid(
       'Typography',
       typographyExamples.map((example) => ({
