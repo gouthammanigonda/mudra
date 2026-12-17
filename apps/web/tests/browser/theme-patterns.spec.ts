@@ -374,3 +374,65 @@ test('feedback catalog shows actual scoped overlays and recovery actions', async
   await error.getByRole('button', { name: 'Retry' }).click();
   await expect(error.getByText('Retry requested.')).toBeVisible();
 });
+
+
+test('document and PDF catalog examples expose actual controlled interactions', async ({ page }) => {
+  await page.goto(route);
+  const catalog = page.getByRole('region', { name: 'Component catalog', exact: true });
+  const search = catalog.getByRole('searchbox', { name: 'Search components' });
+  await search.fill('CMP-24');
+  const rows = catalog.getByRole('group', { name: 'Transfer and reorder', exact: true });
+  const contract = rows.getByRole('group', { name: 'Contract.pdf' });
+  await contract.getByRole('button', { name: 'Cancel' }).click();
+  await expect(contract.getByText('Cancelled', { exact: true })).toBeVisible();
+  await search.fill('CMP-25');
+  const recipients = catalog.getByRole('group', { name: 'Recipient editor and delivery', exact: true });
+  const editor = recipients.getByRole('group', { name: 'Recipient 1' });
+  await editor.getByRole('textbox', { name: 'Recipient name' }).fill('Example');
+  await expect(editor.getByRole('textbox', { name: 'Recipient name' })).toHaveValue('Example');
+  await search.fill('CMP-26');
+  const metrics = catalog.getByRole('group', { name: 'Dashboard counts', exact: true });
+  await metrics.getByRole('button', { name: /Drafts/ }).click();
+  await expect(metrics.getByRole('status')).toHaveText('Filter requested: drafts');
+  await search.fill('CMP-27');
+  await expect(catalog.getByRole('group', { name: 'Empty activity', exact: true }).getByText('No activity yet.')).toBeVisible();
+  await search.fill('CMP-28');
+  const frame = catalog.getByRole('group', { name: 'Workspace controls', exact: true });
+  await frame.getByRole('button', { name: 'Zoom in' }).click();
+  await expect(frame.getByText('125%', { exact: true })).toBeVisible();
+  await search.fill('CMP-29');
+  const palette = catalog.getByRole('group', { name: 'Field types', exact: true }).first();
+  await expect(palette.getByRole('button', { name: 'Signature', exact: true })).toBeVisible();
+  await search.fill('CMP-30');
+  const properties = catalog.getByRole('group', { name: 'Text properties', exact: true });
+  await properties.getByRole('textbox', { name: 'Placeholder' }).fill('Example');
+  await expect(properties.getByRole('textbox', { name: 'Placeholder' })).toHaveValue('Example');
+  await search.fill('CMP-31');
+  const navigator = catalog.getByRole('group', { name: 'Required and optional fields', exact: true });
+  await navigator.getByRole('button', { name: 'Next required' }).click();
+  await expect(navigator.getByRole('status')).toHaveText('Field requested: sign');
+  await search.fill('CMP-32');
+  const mark = catalog.getByRole('group', { name: 'Type signature', exact: true });
+  await mark.getByRole('textbox', { name: 'Mark text' }).fill('Example');
+  await expect(mark.getByRole('button', { name: 'Apply to this field' })).toBeEnabled();
+  await search.fill('CMP-33');
+  const review = catalog.getByRole('group', { name: 'Pending submission', exact: true });
+  await expect(review.getByRole('button', { name: 'Submitting…' })).toBeDisabled();
+});
+
+test('theme catalog examples include pending, invalid and finite nested catalog states', async ({ page }) => {
+  await page.goto(route);
+  const catalog = page.getByRole('region', { name: 'Component catalog', exact: true });
+  const search = catalog.getByRole('searchbox', { name: 'Search components' });
+  await search.fill('CMP-34');
+  const applying = catalog.getByRole('group', { name: 'Applying theme', exact: true });
+  await expect(applying.getByRole('button', { name: 'Applying…' })).toBeDisabled();
+  await search.fill('CMP-35');
+  const invalid = catalog.getByRole('group', { name: 'Invalid color draft', exact: true });
+  await expect(invalid.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
+  await search.fill('CMP-36');
+  const nested = catalog.getByRole('group', { name: 'Search and filter catalog', exact: true });
+  await expect(nested.getByRole('group', { name: 'Matching components' }).getByRole('button')).toHaveCount(3);
+  await nested.getByRole('searchbox', { name: 'Search components' }).fill('Button');
+  await expect(nested.getByRole('group', { name: 'Matching components' }).getByRole('button')).toHaveCount(1);
+});

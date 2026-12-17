@@ -1513,3 +1513,7 @@ CMP-24–27; DOC-012 v0.21 / DOC-014 v0.2 and ENG-11–14. Extract existing uplo
 ### FE-ANTD-02 showcase Batch 06 — PDF and signing presentation (candidate)
 
 CMP-28–33; DOC-012 v0.21, DOC-014 v0.2 and applicable ADR-021/023. Share actual existing synthetic PDF/signing specimen source and add collapsed panels, all eight field types, disabled palette, ten recipient slots, text/radio/locked properties, required/optional/complete signing navigation, type/draw/upload/initials, sign/send review, pending and confirmed status examples. No real PDF parsing, signature processing, geometry persistence or request submission. Existing story IDs and production APIs preserved; exact pinned checks and visual review pending.
+
+### FE-ANTD-02 showcase Batch 07 — themes and catalog (candidate)
+
+CMP-34–36 / DOC-012 v0.21 / DOC-014 v0.2. Extract actual card and studio specimens, add applying/custom/preset states, invalid and active theme editing, and a finite nested catalog example. Source generation retains actual component modules and paths. Added 36-family inventory regression and browser tests for Batches 05–07. All seven batches now represented in the draft catalog; exact CI, full theme/density coverage of new variants, actual clipboard, visual/VoiceOver review and any remaining gaps stay open. No new product route, dependency, approved design value, real document operations, merge or deployment. Owner consolidated review precedes FE-ANTD-03 screen reconciliation.
