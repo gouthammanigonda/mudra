@@ -1,3 +1,5 @@
+import type { SelectProps } from 'antd';
+
 /** Source-owned configuration shared by existing control stories and the catalog. */
 export const choiceOptions = [
   { value: 'signer', label: 'Signer' },
@@ -18,7 +20,7 @@ export const selectionSizes = [
   { label: 'large', value: 'large' },
 ] as const;
 
-export const selectStates = [
+export const selectStates: readonly { id: string; props: SelectProps<string> }[] = [
   { id: 'selected', props: { defaultValue: 'signer' } },
   { id: 'empty', props: { placeholder: 'Choose a role' } },
   { id: 'searchable', props: { showSearch: true, placeholder: 'Search roles' } },

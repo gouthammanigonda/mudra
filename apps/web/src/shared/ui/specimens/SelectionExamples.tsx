@@ -143,7 +143,7 @@ export function getSelectionExamples(): Record<string, readonly PreviewExample[]
       '<Checkbox className="mudra-choice" disabled={' + state.disabled + '} checked={checked} indeterminate={mixed} aria-checked={mixed ? "mixed" : checked} onChange={(event) => { setChecked(event.target.checked); setMixed(false); }}>Required field</Checkbox>',
     ),
     render: () => <CheckboxExample state={state} />,
-  ));
+  }));
   const radios = radioStates.map((state) => ({
     id: state.id,
     label: state.id,
@@ -161,7 +161,7 @@ export function getSelectionExamples(): Record<string, readonly PreviewExample[]
         '</fieldset>',
     ),
     render: () => <RadioExample state={state} />,
-  ));
+  }));
   const switches = switchSizes.flatMap((size) =>
     switchStates.map(({ id, ...state }) => {
       const props = { ...state, 'aria-label': 'Show hints', size: size.value };
@@ -221,7 +221,7 @@ export function getSelectionExamples(): Record<string, readonly PreviewExample[]
       '<div className="mudra-color-pair"><ColorPicker value={color} format="hex" disabledAlpha disabled={' + state.disabled + '} onChange={(next) => updateColor(next.toHexString())}><Button disabled={' + state.disabled + '} aria-label={"Primary color " + color.toLowerCase()}>{color.toLowerCase()}</Button></ColorPicker><TextInput label="Primary color hex" kind="hex" value={draft} disabled={' + state.disabled + '} onValueChange={updateColor} error={isOpaqueHex(draft) ? undefined : "Enter a six-digit hex color."} hint="Use #RRGGBB." /></div>',
     ),
     render: () => <ColorExample state={state} />,
-  ));
+  }));
   return {
     'CMP-07': selects,
     'CMP-08': checks,
