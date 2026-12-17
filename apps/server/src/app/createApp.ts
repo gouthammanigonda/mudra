@@ -6,6 +6,7 @@ export function createApp(
   identityRouter?: Router,
   runtimeConfigReadRouter?: Router,
   runtimeConfigAdminRouter?: Router,
+  documentUploadRouter?: Router,
 ) {
   const app = express();
   app.disable('x-powered-by');
@@ -41,6 +42,8 @@ export function createApp(
       ['/api/v1/admin/config/limits', '/api/v1/admin/config/history'],
       runtimeConfigAdminRouter,
     );
+  // Explicit controlled injection only; no startup path enables document uploads.
+  if (documentUploadRouter) app.use(documentUploadRouter);
   app.use((_req, res) => {
     res.status(404).json({
       error: {

@@ -1475,6 +1475,14 @@ The disposable provider appends `0020_upload_idempotency_record` after the origi
 
 Docker recovery #155 merged into develop `b0857ea6541ab803b1e92f334b809e7d7d9a280e`; exact candidate be20b04d2e1cbf8b3a9ec2bf0b5382bebd4b6de0 passed engineering 49909616121, staging 49909616263, auth 49909616148. Actual MySQL 19-entry foundation and registry audit passed; no gate waiver. Reverify the 20-entry candidate on this synchronized base.
 
+### WP-0403 BE-A upload integration verified — 2026-12-17 IST
+
+#154 merged ac78f89306380632f182ee36e85bb4e492334267 after engineering 49914072928, staging 49914073230 and auth 49914076116. #152 merged 40f18d02b4b9179cb658fe4d219ac025158aecaa after exact head 6edfc96010ec161e4532139effab4222e765bf4e passed engineering 49914448292 (real MySQL durable idempotency, rejected quota release and all prior checks; 12 multipart/5 fingerprint unit tests; zero known workspace audit advisories), staging 49914448248, auth 49914448272 and frontend 49914448255. Docker blocker #153 closed. Explicit controlled createApp injection and real HTTP negative fixture against combined disposable MySQL/Better Auth/CSRF/multipart are next; no successful PDF parser verdict, provider operation, production mount or API handoff. Shared expensive-operation admission, full content/geometry worker and positive HTTP acceptance remain pending.
+
+### WP-0403 BE-A controlled HTTP acceptance — 2026-12-18 IST
+
+PR #156 exact candidate `d54525c0ac242003ef7df38802d358f37a23d8c5` passed engineering and isolated ARM [50128776771](https://github.com/gouthammanigonda/mudra/actions/runs/50128776771), private staging 50128776765 and auth 50128776710. Actual first/additional HTTP upload, rejection and replay passed using known synthetic PDFs, real Better Auth/MySQL, QPDF/geometry/content probes and synthetic S3 TLS peer. [Detailed evidence](WP_0403_PDF_INGRESS.md#controlled-firstadditional-upload-and-replay--verified-2026-12-18-ist). Temporary job removed; final normal CI and develop integration pending. Next BE-A increment: shared expensive-operation admission and reference-safe cleanup, production content-policy worker and patched QPDF verification; actual provider, permanent migration registration and F-03/release gates remain open. Controlled test lease is not production admission. No public activation or new approval inferred.
+
 
 ### FE-ANTD-01 verified cleanup / FE-ANTD-02 source preview candidate — 2026-12-17 IST
 
@@ -1493,3 +1501,7 @@ Owner authorized two showcase batches per increment, with independent verificati
 ### FE-ANTD-02 showcase Batch 04 — overlays, dialogs, feedback and content states (candidate)
 
 CMP-20–23 / DOC-012 v0.21 / DOC-014 v0.2. Share actual existing scoped overlay and feedback presentation with catalog and Storybook. Menu/account/popover/tooltip, confirmation/wide/pending/right and left sheet, notices/toasts/loading and five content states are independently selectable source examples. Actual state and focus/portal behavior remain in existing approved components; copy uses exact authored source and selected props. Added catalog unit checks and browser regression for Batch 03/04 actual interactions. Batch 03/04 remain draft, exact pinned formatting, typecheck, unit/browser and other standard workflows pending; manual visual and actual clipboard acceptance remain open. No new product route, dependencies, canonical design or deployment.
+
+### FE showcase reconciliation — 2026-12-18 IST
+
+Merged current develop 2da12ce0b5838aaafd666c4020270c36969eedbc into the frontend candidate. Both PROJECT_STATUS changes were append-only from 40f18d02b4b9179cb658fe4d219ac025158aecaa; retained all backend and frontend records. Batch 03/04 latest browser run 50138747740: 259/260 passed, one DatePicker popup accessible-name failure (visible month/year omitted); staging and auth rehearsals passed. Preserve the open-popup check and correct labels without suppressing axe. No backend scope or release decisions.
