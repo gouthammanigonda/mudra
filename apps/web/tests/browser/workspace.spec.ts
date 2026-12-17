@@ -10,6 +10,11 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       );
       const shell = page.locator('.mudra-workspace-body');
       await expect(shell).toHaveAttribute('data-layout', 'expanded');
+      const expandedResults = await new AxeBuilder({ page })
+        .include('.mudra-workspace-sidebar')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze();
+      expect(expandedResults.violations).toEqual([]);
       await page.getByRole('button', { name: 'Collapse sidebar' }).click();
       await expect(shell).toHaveAttribute('data-layout', 'collapsed');
       await expect(page.getByRole('link', { name: 'Documents' })).toHaveAttribute(
