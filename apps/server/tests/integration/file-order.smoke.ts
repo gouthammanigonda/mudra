@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { once } from 'node:events';
+import { createApp } from '../../src/app/createApp.js';
+import { createFileOrderRouter } from '../../src/app/file-order-router.js';
+import { createIdentity } from '../../src/domains/identity/identity.js';
+import { createAccountCsrf } from '../../src/domains/identity/account-csrf.js';
 import { sql } from 'kysely';
 import { createPool } from 'mysql2';
 import { loadConfig } from '../../src/app/config.js';
@@ -201,6 +206,97 @@ try {
   );
   assert.deepEqual(await snapshot(fencedDraft.documentId), fencedBefore);
   console.info('BE_A1_FILE_ORDER_TRANSACTION_PASS');
+  const origin = 'https://mudra.example.invalid';
+  const database = pool.promise();
+  const auth = createIdentity({ database, origin, secret: randomBytes(32).toString('hex') });
+  const csrf = createAccountCsrf({ database, auth, origin, key: randomBytes(32) });
+  let admitted = true;
+  const router = createFileOrderRouter({
+    origin,
+    csrf,
+    pool,
+    peerMode: 'direct',
+    // Synthetic controlled admission only; no production quota is inferred.
+    async admit() {
+      return admitted ? { allowed: true } : { allowed: false, retryAfterSeconds: 30 };
+    },
+  });
+  const server = createApp(async () => {}, undefined, undefined, undefined, router).listen(0, '127.0.0.1');
+  try {
+    await once(server, 'listening');
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const email = randomUUID() + '@reorder.example.invalid';
+    const signup = await auth.handler(new Request(origin + '/api/auth/sign-up/email', {
+      method: 'POST',
+      headers: { origin, 'content-type': 'application/json' },
+      body: JSON.stringify({ name: 'Synthetic reorder', email, password: 'Synthetic-reorder-password-123' }),
+    }));
+    assert.equal(signup.status, 200);
+    const cookie = signup.headers.getSetCookie().map((value) => value.split(';')[0]).join('; ');
+    const token = await csrf.bootstrap(new Request(origin + '/api/auth/get-session', {
+      headers: { cookie, 'x-mudra-csrf': 'bootstrap' },
+    }));
+    assert.ok(token);
+    const users = await sql<{ id: string }>`SELECT id FROM \`user\` WHERE email = ${email}`.execute(db);
+    const userId = users.rows[0]?.id;
+    assert.ok(userId);
+    const draft = await fixture(userId);
+    const url = 'http://127.0.0.1:' + address.port + '/api/v1/documents/' + draft.documentId + '/files/order';
+    const input = { expectedRevision: '5', fileIds: [...draft.ids].reverse() };
+    const headers = { cookie, origin, 'content-type': 'application/json', 'x-mudra-csrf': token };
+    const put = (body: string, overrides: Record<string, string> = {}, target = url) =>
+      fetch(target, { method: 'PUT', headers: { ...headers, ...overrides }, body });
+    async function expectError(response: Response, status: number, code: string) {
+      assert.equal(response.status, status);
+      const value = await response.json();
+      assert.equal(value.error.code, code);
+      assert.equal(value.error.requestId, response.headers.get('x-request-id'));
+      assert.equal(response.headers.get('cache-control'), 'private, no-store');
+      assert.equal(response.headers.getSetCookie().length, 0);
+      return value.error;
+    }
+    const body = JSON.stringify(input);
+    await expectError(await put(body, { cookie: '' }), 401, 'AUTHENTICATION_REQUIRED');
+    await expectError(await put(body, { origin: 'https://other.example.invalid' }), 403, 'INVALID_ORIGIN');
+    await expectError(await put(body, { 'x-mudra-csrf': 'invalid' }), 403, 'CSRF_INVALID');
+    await expectError(await put(body), 403, 'FORBIDDEN');
+    await sql`UPDATE \`user\` SET emailVerified = 1 WHERE id = ${userId}`.execute(db);
+    await expectError(await put('{'), 400, 'INVALID_REQUEST');
+    await expectError(await put(body, { 'content-type': 'text/plain' }), 415, 'UNSUPPORTED_MEDIA');
+    await expectError(await put(' '.repeat(4097)), 413, 'REQUEST_TOO_LARGE');
+    await expectError(await put(JSON.stringify({ ...input, extra: true })), 400, 'INVALID_REQUEST');
+    await expectError(await put(body, {}, url.replace(draft.documentId, documentId)), 404, 'RESOURCE_UNAVAILABLE');
+    await expectError(await put(JSON.stringify({ ...input, fileIds: [draft.ids[0], draft.ids[0], draft.ids[2]] })), 422, 'VALIDATION_FAILED');
+    admitted = false;
+    const limited = await put(body);
+    assert.equal(limited.headers.get('retry-after'), '30');
+    await expectError(limited, 429, 'RATE_LIMIT');
+    admitted = true;
+    const beforeHttp = await snapshot(draft.documentId);
+    const response = await put(body);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('cache-control'), 'private, no-store');
+    assert.equal(response.headers.getSetCookie().length, 0);
+    const payload = await response.json();
+    assert.deepEqual(Object.keys(payload.data).sort(), ['fileIds', 'revision', 'updatedAt']);
+    assert.equal(payload.data.revision, '6');
+    assert.deepEqual(payload.data.fileIds, input.fileIds);
+    assert.equal(new Date(payload.data.updatedAt).toISOString(), payload.data.updatedAt);
+    const afterHttp = await snapshot(draft.documentId);
+    assert.deepEqual(afterHttp.pages, beforeHttp.pages);
+    assert.deepEqual(afterHttp.files.map((file) => file.id), input.fileIds);
+    const stale = await expectError(await put(body), 409, 'REVISION_CONFLICT');
+    assert.equal(stale.currentRevision, '6');
+    const noop = await put(JSON.stringify({ ...input, expectedRevision: '6' }));
+    assert.equal(noop.status, 200);
+    assert.deepEqual(await noop.json(), payload);
+    assert.deepEqual(await snapshot(draft.documentId), afterHttp);
+    console.info('BE_A1_FILE_ORDER_HTTP_PASS');
+  } finally {
+    await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  }
+
 } finally {
   await pool.promise().end();
   await db.destroy();
