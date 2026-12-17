@@ -1517,3 +1517,5 @@ CMP-28–33; DOC-012 v0.21, DOC-014 v0.2 and applicable ADR-021/023. Share actua
 ### FE-ANTD-02 showcase Batch 07 — themes and catalog (candidate)
 
 CMP-34–36 / DOC-012 v0.21 / DOC-014 v0.2. Extract actual card and studio specimens, add applying/custom/preset states, invalid and active theme editing, and a finite nested catalog example. Source generation retains actual component modules and paths. Added 36-family inventory regression and browser tests for Batches 05–07. All seven batches now represented in the draft catalog; exact CI, full theme/density coverage of new variants, actual clipboard, visual/VoiceOver review and any remaining gaps stay open. No new product route, dependency, approved design value, real document operations, merge or deployment. Owner consolidated review precedes FE-ANTD-03 screen reconciliation.
+
+Added actual Chromium clipboard grant/read verification and explicit denied-write fallback regression to the existing source catalog suite. Results not yet executed. Human clipboard behavior on other supported browsers and consolidated visual acceptance remain open.

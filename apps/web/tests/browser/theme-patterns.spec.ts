@@ -378,7 +378,7 @@ test('feedback catalog shows actual scoped overlays and recovery actions', async
 
 test('document and PDF catalog examples expose actual controlled interactions', async ({ page }) => {
   await page.goto(route);
-  const catalog = page.getByRole('region', { name: 'Component catalog', exact: true });
+  const catalog = page.getByRole('region', { name: 'Component catalog', exact: true }).first();
   const search = catalog.getByRole('searchbox', { name: 'Search components' });
   await search.fill('CMP-24');
   const rows = catalog.getByRole('group', { name: 'Transfer and reorder', exact: true });
@@ -422,7 +422,7 @@ test('document and PDF catalog examples expose actual controlled interactions', 
 
 test('theme catalog examples include pending, invalid and finite nested catalog states', async ({ page }) => {
   await page.goto(route);
-  const catalog = page.getByRole('region', { name: 'Component catalog', exact: true });
+  const catalog = page.getByRole('region', { name: 'Component catalog', exact: true }).first();
   const search = catalog.getByRole('searchbox', { name: 'Search components' });
   await search.fill('CMP-34');
   const applying = catalog.getByRole('group', { name: 'Applying theme', exact: true });
@@ -435,4 +435,26 @@ test('theme catalog examples include pending, invalid and finite nested catalog 
   await expect(nested.getByRole('group', { name: 'Matching components' }).getByRole('button')).toHaveCount(3);
   await nested.getByRole('searchbox', { name: 'Search components' }).fill('Button');
   await expect(nested.getByRole('group', { name: 'Matching components' }).getByRole('button')).toHaveCount(1);
+});
+
+test('real clipboard permission copies source and denied clipboard exposes fallback', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto(route);
+  const catalog = page.getByRole('region', { name: 'Component catalog', exact: true }).first();
+  await catalog.getByRole('searchbox', { name: 'Search components' }).fill('CMP-03');
+  const primary = catalog.getByRole('group', { name: 'primary · small · default', exact: true });
+  await primary.getByRole('button', { name: 'Example action', exact: true }).click();
+  await expect(catalog.getByRole('status', { name: 'Copy feedback' })).toHaveText('Copied primary · small · default');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('<Button');
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async () => { throw new DOMException('Denied', 'NotAllowedError'); },
+      },
+    });
+  });
+  await primary.getByRole('button', { name: /^Copy JSX:/ }).click();
+  await expect(catalog.getByRole('status', { name: 'Copy feedback' })).toContainText('Clipboard unavailable');
+  await expect(catalog.locator('.mudra-source-code')).toContainText('<Button');
 });
