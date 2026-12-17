@@ -84,6 +84,9 @@ importers:
       antd:
         specifier: 6.7.2
         version: 6.7.2(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+      dayjs:
+        specifier: 1.11.23
+        version: 1.11.23
       react:
         specifier: 19.1.0
         version: 19.1.0

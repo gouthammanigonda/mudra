@@ -1,45 +1,12 @@
+// Responsive list composition only. AntD owns table, card and pagination appearance.
 .mudra-scope {
-  .mudra-data-list {
+  .mudra-data-list,
+  .mudra-mobile-list li {
     min-width: 0;
   }
 
-  .mudra-desktop-list table {
-    width: 100%;
-    table-layout: fixed;
-    border-collapse: collapse;
-    text-align: start;
-  }
-
-  .mudra-desktop-list th,
-  .mudra-desktop-list td {
-    padding: var(--space-12) var(--space-8);
-    border-bottom: 1px solid var(--separator);
-    text-align: start;
+  .mudra-desktop-list .ant-table-cell {
     overflow-wrap: anywhere;
-  }
-
-  .mudra-desktop-list th {
-    color: var(--text);
-    font-weight: var(--type-label-weight);
-  }
-
-  .mudra-desktop-list th button {
-    background: transparent;
-    border: 0;
-    padding: var(--space-4);
-    text-align: start;
-    font-weight: var(--type-label-weight);
-    min-height: max(2rem, var(--control));
-    overflow-wrap: anywhere;
-    cursor: pointer;
-  }
-
-  .mudra-desktop-list th button:hover {
-    background: var(--secondary-hover);
-  }
-
-  .mudra-desktop-list td {
-    height: var(--row);
   }
 
   .mudra-mobile-list {
@@ -47,14 +14,6 @@
     list-style: none;
     padding: 0;
     margin: 0;
-  }
-
-  .mudra-mobile-list li {
-    padding: var(--space-16);
-    border: 1px solid var(--separator);
-    border-radius: var(--card-radius);
-    background: var(--surface);
-    min-width: 0;
   }
 
   .mudra-mobile-list dl {
@@ -71,23 +30,6 @@
 
   .mudra-mobile-list dd {
     margin: 0;
-  }
-
-  .mudra-pagination,
-  .mudra-pagination-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-8);
-    overflow-wrap: anywhere;
-  }
-
-  .mudra-list-empty {
-    padding: var(--space-16);
-    margin: 0;
-    text-align: center;
-    color: var(--text);
   }
 
   .mudra-filter-toolbar {

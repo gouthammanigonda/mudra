@@ -300,7 +300,7 @@ try {
   await expect(page.getByRole('dialog')).not.toBeVisible();
   assert.deepEqual(await page.evaluate(() => window.__previewViolations), []);
   await page.getByRole('button', { name: /^Account menu/ }).click();
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByRole('menuitem', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(origin + '/sign-in');
   assert.equal((await session()).data, null);
   assert.deepEqual(errors, []);

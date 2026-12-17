@@ -1,24 +1,39 @@
+import { Button as AntButton, Card as AntCard, ConfigProvider } from 'antd';
 import { useId, type ReactNode } from 'react';
 import { DocumentIllustration, Icon } from '../Icon';
 import { Typography } from '../Typography';
 
+export const cardVariants = ['neutral', 'emphasis'] as const;
+export type CardVariant = (typeof cardVariants)[number];
+
 type CardProps = {
   title: string;
   headingAs?: 'h2' | 'h3' | 'h4';
-  variant?: 'neutral' | 'emphasis';
+  variant?: CardVariant;
   children: ReactNode;
 };
 
-/** Content card; actions inside retain their own semantics. */
+/** AntD supplies the surface; the section preserves the named content region. */
 export function Card({ title, headingAs = 'h2', variant = 'neutral', children }: CardProps) {
   const id = useId();
   if (!title.trim()) throw new Error('Card requires a visible title');
   return (
-    <section className={`mudra-card mudra-card--${variant}`} aria-labelledby={id}>
-      <Typography role="card-title" as={headingAs} id={id}>
-        {title}
-      </Typography>
-      {children}
+    <section aria-labelledby={id}>
+      <AntCard
+        className={`mudra-card mudra-card--${variant}`}
+        classNames={{ body: 'mudra-card-content' }}
+        style={{
+          boxShadow: 'var(--shadow)',
+          ...(variant === 'emphasis'
+            ? { backgroundColor: 'var(--accent-soft)', borderRadius: 'var(--major-radius)' }
+            : {}),
+        }}
+      >
+        <Typography role="card-title" as={headingAs} id={id}>
+          {title}
+        </Typography>
+        {children}
+      </AntCard>
     </section>
   );
 }
@@ -31,7 +46,7 @@ type SummaryCardProps = {
   disabled?: boolean;
 };
 
-/** One action per card. The caller owns filtering and navigation. */
+/** The entire summary is one AntD button, without nested interactive controls. */
 export function SummaryCard({
   label,
   value,
@@ -39,28 +54,58 @@ export function SummaryCard({
   onSelect,
   disabled = false,
 }: SummaryCardProps) {
+  const id = useId();
   if (!label.trim() || !Number.isSafeInteger(value) || value < 0) {
     throw new Error('Summary requires a label and nonnegative integer count');
   }
   return (
-    <button
-      type="button"
-      className={`mudra-summary-card${emphasis ? ' mudra-summary-card--emphasis' : ''}`}
-      disabled={disabled}
-      onClick={onSelect}
+    <ConfigProvider
+      theme={{
+        cssVar: { key: `mudra-summary-${id.replace(/[^a-zA-Z0-9_-]/g, '')}` },
+        components: {
+          Button: {
+            defaultBg: emphasis ? 'var(--accent-soft)' : 'var(--canvas)',
+            defaultColor: 'var(--text)',
+          },
+        },
+      }}
     >
-      <span className="mudra-summary-label">{label}</span>
-      <Typography role="metric" as="span">
-        {value}
-      </Typography>
-      {emphasis && (
-        <span className="mudra-summary-art">
-          <DocumentIllustration />
+      <AntButton
+        htmlType="button"
+        color="default"
+        variant="outlined"
+        className="mudra-summary-card"
+        style={{ borderRadius: emphasis ? 'var(--major-radius)' : 'var(--card-radius)' }}
+        disabled={disabled}
+        onClick={onSelect}
+      >
+        <span className="mudra-summary-content">
+          <Typography as="span" role="label">
+            {label}
+          </Typography>
+          <Typography role="metric" as="span">
+            {value}
+          </Typography>
+          {emphasis && (
+            <span className="mudra-summary-art">
+              <DocumentIllustration />
+            </span>
+          )}
+          <span className="mudra-summary-action">
+            View documents <Icon name="arrow" size={16} />
+          </span>
         </span>
-      )}
-      <span className="mudra-summary-action">
-        View documents <Icon name="arrow" size={16} />
-      </span>
-    </button>
+      </AntButton>
+    </ConfigProvider>
   );
 }
+
+export const cardExamples = cardVariants.map((variant) => ({
+  id: variant,
+  label: variant,
+  props: {
+    title: 'Example document',
+    variant,
+    children: 'Synthetic document details.',
+  } satisfies CardProps,
+}));
