@@ -12,6 +12,7 @@ import { controlledSnippet, exampleSnippet } from './exampleJsx';
 import { getSelectionSpecimens } from '../specimens/SelectionExamples';
 import { getNavigationSpecimens } from '../specimens/NavigationCatalog';
 import { getFeedbackSpecimens } from '../specimens/FeedbackCatalog';
+import { getUploadSpecimens } from '../specimens/UploadCatalog';
 
 function InputExample({ example }: { example: (typeof textInputExamples)[number] }) {
   const [value, setValue] = useState(example.props.value);
@@ -32,6 +33,7 @@ export function getSourceSpecimens(): Record<string, ReactNode> {
     ...getSelectionSpecimens(),
     ...getNavigationSpecimens(),
     ...getFeedbackSpecimens(),
+    ...getUploadSpecimens(),
     'CMP-01': grid(
       'Typography',
       typographyExamples.map((example) => ({

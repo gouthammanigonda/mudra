@@ -6,18 +6,20 @@ import {
 } from '@mudra/design-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { ThemeScope } from '../../theme/ThemeScope';
-import { Typography } from '../index';
-import type { CoreSpecimenProps } from '../specimens/CoreSpecimens';
-import '../specimens/specimens.scss';
-import { ComponentCatalog } from './ComponentCatalog';
-import { getSourceSpecimens } from './SourceSpecimens';
-import { getCatalogEntries } from './catalogEntries';
-import { ThemeCard } from './ThemeCard';
-import { ThemeStudio, getColorDrafts, isThemeHex, type ColorDrafts } from './ThemeStudio';
+import { ThemeScope } from '../shared/theme/ThemeScope';
+import { Typography } from '../shared/ui';
+import type { CoreSpecimenProps } from '../shared/ui/specimens/CoreSpecimens';
+import '../shared/ui/specimens/specimens.scss';
+import { ComponentCatalog } from '../shared/ui/theme-patterns/ComponentCatalog';
+import { getSourceSpecimens } from '../shared/ui/theme-patterns/SourceSpecimens';
+import { getCatalogEntries } from '../shared/ui/theme-patterns/catalogEntries';
+import { ThemeCard } from '../shared/ui/theme-patterns/ThemeCard';
+import { ThemeStudio, getColorDrafts, isThemeHex, type ColorDrafts } from '../shared/ui/theme-patterns/ThemeStudio';
+
+import { getDocumentSpecimens } from '../features/documents';
 
 function CatalogSpecimen({ preset, density }: CoreSpecimenProps) {
-  const specimens = getSourceSpecimens();
+  const specimens = { ...getSourceSpecimens(), ...getDocumentSpecimens() };
   const entries = getCatalogEntries(preset, density).map((entry) => ({
     ...entry,
     specimen: specimens[entry.id],

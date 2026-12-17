@@ -1505,3 +1505,7 @@ CMP-20–23 / DOC-012 v0.21 / DOC-014 v0.2. Share actual existing scoped overlay
 ### FE showcase reconciliation — 2026-12-18 IST
 
 Merged current develop 2da12ce0b5838aaafd666c4020270c36969eedbc into the frontend candidate. Both PROJECT_STATUS changes were append-only from 40f18d02b4b9179cb658fe4d219ac025158aecaa; retained all backend and frontend records. Batch 03/04 latest browser run 50138747740: 259/260 passed, one DatePicker popup accessible-name failure (visible month/year omitted); staging and auth rehearsals passed. Preserve the open-popup check and correct labels without suppressing axe. No backend scope or release decisions.
+
+### FE-ANTD-02 showcase Batch 05 — document components (candidate)
+
+CMP-24–27; DOC-012 v0.21 / DOC-014 v0.2 and ENG-11–14. Extract existing upload/document interactive Storybook specimens into shared source modules; expand upload states, recipient error/disabled, zero counts and empty timeline. Existing story IDs and production components remain. Compose catalog at the app-level story through the feature public entry to preserve the shared-to-feature import boundary; no production route or dependency. Generalize source snippet relative import resolution. Exact verification pending. DatePicker popup naming correction in 755cd696 also awaits exact CI. No merge or deployment.
