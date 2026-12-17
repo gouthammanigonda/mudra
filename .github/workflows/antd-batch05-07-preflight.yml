@@ -1,0 +1,30 @@
+name: Isolated final showcase formatter and preflight
+on:
+  push:
+    branches: [frontend/antd-batch05-07-preflight]
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@10.11.0
+      - run: pnpm install --frozen-lockfile --strict-peer-dependencies
+      - name: Format exact changed files and emit bytes
+        run: |
+          set -euo pipefail
+          for path in apps/web/.storybook/main.ts apps/web/src/app/ThemePatterns.stories.tsx apps/web/src/app/showcaseCoverage.test.tsx apps/web/src/features/documents/components/DocumentCatalog.test.tsx apps/web/src/features/documents/components/DocumentCatalog.tsx apps/web/src/features/documents/components/DocumentExamples.tsx apps/web/src/features/documents/components/DocumentPatterns.stories.tsx apps/web/src/features/documents/index.ts apps/web/src/shared/pdf/PdfCatalog.test.tsx apps/web/src/shared/pdf/PdfCatalog.tsx apps/web/src/shared/pdf/PdfExamples.tsx apps/web/src/shared/pdf/PdfPatterns.stories.tsx apps/web/src/shared/pdf/SigningExamples.tsx apps/web/src/shared/pdf/SigningPatterns.stories.tsx apps/web/src/shared/ui/fields/fields.scss apps/web/src/shared/ui/fields/labelDatePanel.tsx apps/web/src/shared/ui/specimens/DateTheme.stories.tsx apps/web/src/shared/ui/specimens/DocumentListExamples.tsx apps/web/src/shared/ui/specimens/SelectionExamples.tsx apps/web/src/shared/ui/specimens/Upload.stories.tsx apps/web/src/shared/ui/specimens/UploadCatalog.tsx apps/web/src/shared/ui/specimens/UploadExamples.tsx apps/web/src/shared/ui/specimens/Workspace.stories.tsx apps/web/src/shared/ui/theme-patterns/CatalogExample.tsx apps/web/src/shared/ui/theme-patterns/SourceSpecimens.tsx apps/web/src/shared/ui/theme-patterns/StudioSpecimen.tsx apps/web/src/shared/ui/theme-patterns/ThemeCardSpecimen.tsx apps/web/src/shared/ui/theme-patterns/ThemeCatalog.tsx apps/web/src/shared/ui/theme-patterns/sourceModuleExample.tsx apps/web/tests/browser/date-theme.spec.ts apps/web/tests/browser/theme-patterns.spec.ts; do
+            pnpm exec prettier --write "$path"
+            echo "MUDRA_FORMAT_BEGIN $path"
+            base64 -w 100 "$path" | sed 's/^/MUDRA_FORMAT_BYTES /'
+            echo "MUDRA_FORMAT_END $path"
+          done
+      - name: Run pinned preflight and build
+        run: pnpm preflight:full
