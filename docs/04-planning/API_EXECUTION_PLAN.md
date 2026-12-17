@@ -101,3 +101,17 @@ BE-A should call `withAccountAuthority(pool, { userId: session.userId, session }
 | Authorized PDF delivery | Schema available. Shared upload acceptance is independent of this read. | BE-A implements current authorization and private streaming. | Live provider, authorized delivery and applicable PDF security acceptance. |
 | Account deletion | Fence ordering, stale writes and rollback rehearsed. | BE-B continues controlled proof, reconciliation and cleanup integration on #92. | REC-02 provider/restore review on #145, personal-data cleanup and release review. |
 | Retention and cleanup | Configuration migration and pinning rehearsed. | BE-A implements document/reference work. BE-B coordinates deletion replay. | Independent ledger, backup replay, reference safety and release review. |
+
+### Owner-approved early theme slice — 2026-12-17 IST
+
+Owner explicitly approved THEME-PAR v0.1, THEME-PAR-01–04, on 2026-12-17 IST (conversation), at exact `b9a46a07b65c2d69224ef3e86f31b985e5ec8fe2`; [approval record](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7783752295). This authorizes early isolated theme implementation only; exact wire/schema/security changes and guarded integration remain gated. See [THEME-PAR v0.1 and proposed THEME-HTTP v0.1](THEME_API_PARALLEL_SLICE.md). Supersedes only the planning-only hold for eligible isolated work in PR #111. Track B ownership unchanged; use current develop and existing account guard. Do not reserve permanent migration IDs or merge theme mutations until shared deletion, idempotency, recovery and concurrency safeguards reconcile. BE-A and final WP-0407 gates unchanged.
+
+### THEME-HTTP approval — 2026-12-17 IST
+
+Owner explicitly approved THEME-HTTP v0.1, THEME-HTTP-01–06, on 2026-12-17 IST at exact `3c8dab522ce05754ba9a66e4ecd5c173a80f2196` ([approval](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7783848092)). The approved choices authorize eligible implementation; exact migration registration, shared idempotency provider/retention, deletion cleanup, integration and public release remain gated.
+
+### THEME-DB approval and isolated persistence — 2026-12-17 IST
+
+Owner approved THEME-DB v0.1 at exact `8baccc6e13e850b249323b5d9d1835a49a7b0e2f`, THEME-DB-01–04, 2026-12-17 IST ([approval](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7784588610)). All four standard workflows passed on the approved revision. No permanent registration, shared replay provider or recovery release approval inferred.
+
+Added unregistered two-table DDL, guarded account-scoped collection read, preference change and theme update services, and a disposable MySQL fixture for passive defaults, cross-account FK, exclusive mode, stale concurrent rename and fence denial. No route, create/delete command, permanent key or default CLI change. Shared UP-IDEM v0.1 approval is reconciled from develop `7369b63303bf390f06b86c353bd3b0ba2c1c013d`; coordinate the common provider and actor-scope cleanup, not a second ledger. Remaining fixtures include both fence commit orders, Unicode boundary/collation, cap race, rollback, cleanup/recovery and coordinated migration upgrade/repeat. Local pinned environment unavailable; draft-only pinned formatter/full preflight and ordinary CI required.

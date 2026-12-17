@@ -349,3 +349,11 @@ No new wire codes. Verified encryption or invalid structure uses INVALID_PDF; ve
 ### Upload retry reconciliation — UP-IDEM v0.1 approved
 
 Owner approved UP-I01–04 at `c812f21e546eef8cd730455c460bccca1967e1f6` on 2026-12-17 IST. The two existing upload operations retain the existing Idempotency-Key and error envelope. [DOC-018](database/CONSISTENCY_CONTRACTS.md#up-idem-v01--exact-owner-approval) governs keyed actual-content fingerprint, atomic safe result, current authorization and 24-hour retry/expiry. The earlier pending multipart replay design is resolved by this direction, not runtime evidence. No wire shape change or endpoint activation.
+
+### Theme contract reconciliation (proposed, 2026-12-17 IST)
+
+[THEME-HTTP v0.1](../04-planning/THEME_API_PARALLEL_SLICE.md#theme-http-v01--exact-contract-reconciliation-proposed-not-approved) records the font-family wire/internal mapping discrepancy, schema version, preference initialization/revisions, naming, security and replay choices for separate review. Existing five OpenAPI operations and DOC-019 v0.3 remain unchanged pending exact owner approval.
+
+### THEME-HTTP approval — 2026-12-17 IST
+
+Owner explicitly approved THEME-HTTP v0.1, THEME-HTTP-01–06, on 2026-12-17 IST at exact `3c8dab522ce05754ba9a66e4ecd5c173a80f2196` ([approval](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7783848092)). The approved choices authorize eligible implementation; exact migration registration, shared idempotency provider/retention, deletion cleanup, integration and public release remain gated.

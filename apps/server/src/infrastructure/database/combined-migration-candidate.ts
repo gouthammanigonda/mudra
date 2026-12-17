@@ -16,7 +16,10 @@ import {
   uploadIdempotencyMigration,
 } from './upload-idempotency-migration.js';
 
+import { themeMigrationKeys, themeTableDdl } from './theme-table-ddl.js';
+
 type Db = ReturnType<typeof createDatabase>;
+type RehearsalTarget = 20 | 21 | 22;
 const migrationLock = 'ea586330-2c93-47c8-908d-981d9d270f9d';
 const seedKey = '0009_runtime_product_config_v1_seed';
 const retentionKey = '0019_retention_config_v2_data';
@@ -38,6 +41,16 @@ const candidate: MigrationProvider = {
       [seedKey]: { up: refuseDataStep },
       [retentionKey]: { up: refuseDataStep },
       [uploadIdempotencyKey]: uploadIdempotencyMigration,
+      [themeMigrationKeys[0]]: {
+        async up(db) {
+          await sql.raw(themeTableDdl.customTheme).execute(db);
+        },
+      },
+      [themeMigrationKeys[1]]: {
+        async up(db) {
+          await sql.raw(themeTableDdl.preference).execute(db);
+        },
+      },
     };
   },
 };
@@ -62,6 +75,22 @@ function requirePrefix(actual: string[], expected: string[]) {
   }
 }
 
+// A committed CREATE without its ledger entry must never be acknowledged or retried.
+async function verifyThemeTables(db: Db, applied: number) {
+  const result = await sql<{ name: string; engine: string }>`SELECT TABLE_NAME AS name,
+    ENGINE AS engine FROM information_schema.TABLES
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('custom_theme','theme_preference')`.execute(
+    db,
+  );
+  const expected = ['custom_theme', 'theme_preference'].slice(0, Math.max(0, applied - 20));
+  if (
+    result.rows.length !== expected.length ||
+    result.rows.some(({ name, engine }) => !expected.includes(name) || engine !== 'InnoDB')
+  ) {
+    throw new Error('Theme DDL requires reconciliation');
+  }
+}
+
 async function applyDdl(db: Db, config: Config, keys: string[], end: number) {
   const migrations = await candidate.getMigrations();
   const provider: MigrationProvider = {
@@ -81,13 +110,15 @@ async function applyDdl(db: Db, config: Config, keys: string[], end: number) {
     try {
       const before = await readLedger(connection, config.DB_NAME);
       requirePrefix(before, keys.slice(0, end));
-      if (![0, 6, 8, 9, 18, 19, 20].includes(before.length)) {
+      if (![0, 6, 8, 9, 18, 19, 20, 21, 22].includes(before.length)) {
         throw new Error('Partial DDL requires reconciliation');
       }
+      await verifyThemeTables(connection, before.length);
       const results = await migrateDatabase(connection, provider);
       const after = await readLedger(connection, config.DB_NAME);
       requirePrefix(after, keys.slice(0, end));
       if (after.length !== end) throw new Error('Incomplete migration ledger');
+      await verifyThemeTables(connection, after.length);
       outcome = { ok: true, count: results.length };
     } catch (error) {
       outcome = { ok: false, error };
@@ -104,28 +135,33 @@ const rehearsalDatabases = [
   'mudra_combined_fresh_test',
   'mudra_combined_identity_test',
   'mudra_combined_config_test',
+  'mudra_combined_theme_upgrade_test',
 ];
 
 // Explicitly restricted to disposable CI. No hosted use or permanent registration.
 // Exclusive migration ownership and writer quiescence are still required across phases.
-export async function runCombinedMigrationRehearsal(config: Config) {
+export async function runCombinedMigrationRehearsal(config: Config, target: RehearsalTarget = 22) {
   if (
     process.env.CI !== 'true' ||
     config.DB_HOST !== '127.0.0.1' ||
     config.DB_USER !== 'mudra_test' ||
     config.DB_PASSWORD !== 'synthetic-test-only' ||
-    !rehearsalDatabases.includes(config.DB_NAME)
+    !rehearsalDatabases.includes(config.DB_NAME) ||
+    ![20, 21, 22].includes(target) ||
+    (target !== 22 && config.DB_NAME !== 'mudra_combined_theme_upgrade_test')
   ) {
     throw new Error('Combined migration rehearsal requires disposable CI');
   }
   const keys = Object.keys(await candidate.getMigrations()).sort();
   const seedKeys = Object.keys(await runtimeConfigMigrations.getMigrations()).sort();
   if (
-    keys.length !== 20 ||
+    keys.length !== 22 ||
     seedKeys.length !== 9 ||
     keys[8] !== seedKey ||
     keys[18] !== retentionKey ||
-    keys[19] !== uploadIdempotencyKey
+    keys[19] !== uploadIdempotencyKey ||
+    keys[20] !== themeMigrationKeys[0] ||
+    keys[21] !== themeMigrationKeys[1]
   ) {
     throw new Error('Unexpected candidate migration keys');
   }
@@ -133,8 +169,9 @@ export async function runCombinedMigrationRehearsal(config: Config) {
   const db = createDatabase(config);
   try {
     const initial = await readLedger(db, config.DB_NAME);
-    requirePrefix(initial, keys);
-    if (![0, 6, 8, 9, 18, 19, 20].includes(initial.length)) {
+    requirePrefix(initial, keys.slice(0, target));
+    await verifyThemeTables(db, initial.length);
+    if (![0, 6, 8, 9, 18, 19, 20, 21, 22].includes(initial.length)) {
       throw new Error('Partial DDL requires reconciliation');
     }
     let applied = 0;
@@ -145,9 +182,13 @@ export async function runCombinedMigrationRehearsal(config: Config) {
     if (initial.length < 18) applied += await applyDdl(db, config, keys, 18);
     if ((await runAtomicConfigDataMigration(config, 'retention-v2')) === 'applied') applied += 1;
     if (initial.length < 20) applied += await applyDdl(db, config, keys, 20);
+    if (initial.length < 21 && target >= 21) applied += await applyDdl(db, config, keys, 21);
+    if (initial.length < 22 && target === 22) applied += await applyDdl(db, config, keys, 22);
+    // Reacquire the checked lock for the final prefix and table readback, including repeat.
+    applied += await applyDdl(db, config, keys, target);
     const final = await readLedger(db, config.DB_NAME);
-    requirePrefix(final, keys);
-    if (final.length !== keys.length) throw new Error('Incomplete combined migration ledger');
+    requirePrefix(final, keys.slice(0, target));
+    if (final.length !== target) throw new Error('Incomplete combined migration ledger');
     await sql`SELECT id, document_id, scope_digest, operation, key_digest, request_fingerprint,
       result_ref, created_at, expires_at FROM idempotency_record LIMIT 0`.execute(db);
     return applied;

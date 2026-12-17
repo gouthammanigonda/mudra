@@ -350,13 +350,15 @@ jobs:
           CREATE DATABASE mudra_combined_fresh_test;
           CREATE DATABASE mudra_combined_identity_test;
           CREATE DATABASE mudra_combined_config_test;
+          CREATE DATABASE mudra_combined_theme_upgrade_test;
           GRANT ALL ON mudra_combined_fresh_test.* TO 'mudra_test'@'%';
           GRANT ALL ON mudra_combined_identity_test.* TO 'mudra_test'@'%';
           GRANT ALL ON mudra_combined_config_test.* TO 'mudra_test'@'%';
+          GRANT ALL ON mudra_combined_theme_upgrade_test.* TO 'mudra_test'@'%';
           SQL
           DB_NAME=mudra_combined_identity_test pnpm --filter @mudra/server migrate
           DB_NAME=mudra_combined_config_test pnpm --filter @mudra/server migrate --runtime-config
-          for entry in fresh:20 identity:14 config:11; do
+          for entry in fresh:22 identity:16 config:13; do
             baseline="${entry%:*}"
             expected="${entry#*:}"
             export DB_NAME="mudra_combined_${baseline}_test"
@@ -379,7 +381,7 @@ jobs:
             SELECT COUNT(*) FROM runtime_product_config_history WHERE schema_version=1 AND revision=1 AND actor_user_id IS NULL;
             SELECT COUNT(*) FROM runtime_product_config_history WHERE schema_version=2 AND revision=2 AND actor_user_id IS NULL;
           SQL
-            printf '20\n1\n1\n1\n1\n' > "$RUNNER_TEMP/combined-expected.log"
+            printf '22\n1\n1\n1\n1\n' > "$RUNNER_TEMP/combined-expected.log"
             diff -u "$RUNNER_TEMP/combined-expected.log" "$RUNNER_TEMP/combined-readback.log"
             echo "MIG_SAFE_COMBINED_CLI_${baseline^^}_PASS"
             docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysqldump --user=root \
@@ -411,11 +413,14 @@ jobs:
           SELECT COUNT(*) FROM runtime_product_config_history WHERE revision=3 AND actor_user_id='synthetic-operator';
           SELECT COUNT(*) FROM runtime_product_config_history;
           SQL
-          printf '20\n1\n1\n3\n' > "$RUNNER_TEMP/combined-updated-expected.log"
+          printf '22\n1\n1\n3\n' > "$RUNNER_TEMP/combined-updated-expected.log"
           diff -u "$RUNNER_TEMP/combined-updated-expected.log" "$RUNNER_TEMP/combined-updated-readback.log"
           echo MIG_SAFE_COMBINED_UPDATED_POLICY_PASS
+          DB_NAME=mudra_combined_theme_upgrade_test pnpm --filter @mudra/server exec tsx tests/integration/theme-migration.smoke.ts
           DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-account-authority.smoke.ts
           DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-reservation.smoke.ts
+          DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/theme-repository.smoke.ts
+          DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/theme-http.smoke.ts
           DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-idempotency-migration.smoke.ts
           DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-idempotency.smoke.ts
           DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-http-denial.smoke.ts
