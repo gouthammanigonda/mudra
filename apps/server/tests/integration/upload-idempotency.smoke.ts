@@ -8,6 +8,7 @@ import { withAccountTransaction } from '../../src/domains/identity/account-autho
 import { prepareDeletionFence } from '../../src/domains/identity/deletion-fence.js';
 import { insertIdempotencyRecord } from '../../src/infrastructure/database/idempotency-record.js';
 import { createUploadReplayCleanup } from '../../src/infrastructure/database/upload-replay-cleanup.js';
+import { inspectFencedDraftCleanup } from '../../src/infrastructure/database/document-cleanup-inspection.js';
 import { createDatabase, databasePoolOptions } from '../../src/infrastructure/database/database.js';
 import {
   commitUploadCommand,
@@ -244,6 +245,56 @@ try {
     2,
   );
   console.info('UPLOAD_FENCED_REPLAY_CLEANUP_ROLLBACK_PASS');
+
+  // Read-only inspection must retain expired reservations and distinguish a
+  // shared accepted original from one referenced only by this draft.
+  const inspect = () =>
+    withAccountTransaction(pool, { userId: session.userId }, (scope) =>
+      inspectFencedDraftCleanup(scope, fenced, documentId),
+    );
+  const initialInventory = await inspect();
+  if (initialInventory.kind !== 'inspected') assert.fail('Expected fenced draft inventory');
+  assert.equal(initialInventory.hasPendingReservation, true);
+  assert.equal(initialInventory.hasReplayReference, true);
+  assert.equal(initialInventory.shared.length, 0);
+  assert.equal(initialInventory.exclusive.length, 2);
+  assert.equal(initialInventory.unresolved.length, 0);
+
+  const sharedObject = initialInventory.exclusive[0]!;
+  const unrelatedDocument = randomUUID();
+  await sql`INSERT INTO \`user\` (id,name,email,emailVerified)
+    VALUES (${otherAccountId},'Synthetic',${otherAccountId + '@example.invalid'},1)`.execute(db);
+  await sql`INSERT INTO document
+    (id,owner_id,status,revision,resume_step,purge_generation,finalization_generation,
+     last_meaningful_at,created_at,updated_at,purge_at,retention_config_revision,retention_days)
+    SELECT ${unrelatedDocument},${otherAccountId},status,revision,resume_step,purge_generation,
+      finalization_generation,last_meaningful_at,created_at,updated_at,purge_at,
+      retention_config_revision,retention_days FROM document WHERE id = ${documentId}`.execute(db);
+  await sql`INSERT INTO document_file
+    (id,document_id,object_id,filename,position,page_count,created_at)
+    SELECT ${randomUUID()},${unrelatedDocument},object_id,filename,0,page_count,created_at
+      FROM document_file WHERE document_id = ${documentId}
+      AND object_id = ${sharedObject} LIMIT 1`.execute(db);
+  // Fixture-only expiry; still not permission to remove a staged object.
+  await sql`UPDATE upload_reservation SET expires_at = UTC_TIMESTAMP(3)
+    WHERE owner_id = ${session.userId}`.execute(db);
+  const inventory = await inspect();
+  if (inventory.kind !== 'inspected') assert.fail('Expected fenced draft inventory');
+  assert.deepEqual(inventory.shared, [sharedObject]);
+  assert.deepEqual(inventory.exclusive, initialInventory.exclusive.filter((id) => id !== sharedObject));
+  assert.equal(inventory.hasPendingReservation, true);
+  assert.equal(inventory.hasReplayReference, true);
+  assert.equal(
+    (await sql`SELECT id FROM storage_object WHERE id = ${sharedObject} AND state = 'VERIFIED'`.execute(db)).rows.length,
+    1,
+  );
+  assert.deepEqual(
+    await withAccountTransaction(pool, { userId: session.userId }, (scope) =>
+      inspectFencedDraftCleanup(scope, fenced, unrelatedDocument),
+    ),
+    { kind: 'unavailable' },
+  );
+  console.info('UPLOAD_FENCED_DRAFT_REFERENCE_INVENTORY_PASS');
 } finally {
   await pool.promise().end();
   await db.destroy();
