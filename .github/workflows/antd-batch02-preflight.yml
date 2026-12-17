@@ -1,0 +1,30 @@
+name: Isolated Batch 02 formatter preflight
+on:
+  push:
+    branches: [frontend/antd-batch02-preflight]
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@10.11.0
+      - run: pnpm install --frozen-lockfile --strict-peer-dependencies
+      - name: Format exact Batch 02 files and emit bytes
+        run: |
+          set -euo pipefail
+          for path in apps/web/src/shared/ui/specimens/DateTheme.stories.tsx apps/web/src/shared/ui/specimens/SelectionExamples.test.tsx apps/web/src/shared/ui/specimens/SelectionExamples.tsx apps/web/src/shared/ui/specimens/selectionConfig.ts apps/web/src/shared/ui/theme-patterns/exampleJsx.ts apps/web/tests/browser/theme-patterns.spec.ts; do
+            pnpm exec prettier --write "$path"
+            echo "MUDRA_FORMAT_BEGIN $path"
+            base64 -w 100 "$path" | sed 's/^/MUDRA_FORMAT_BYTES /'
+            echo "MUDRA_FORMAT_END $path"
+          done
+      - name: Run pinned preflight and build
+        run: pnpm preflight:full
