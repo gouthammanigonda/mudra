@@ -60,23 +60,21 @@ async function signup() {
   );
   assert.equal(response.status, 200);
   const { user } = (await response.json()) as { user: { id: string } };
-  const [sessions] = await source
-    .promise()
-    .execute<RowDataPacket[]>('SELECT id FROM session WHERE userId = ?', [user.id]);
+  const connection = source.promise();
+  const sessionQuery = 'SELECT id FROM session WHERE userId = ?';
+  const [sessions] = await connection.execute<RowDataPacket[]>(sessionQuery, [user.id]);
   assert.equal(sessions.length, 1);
   return { userId: user.id, sessionId: String(sessions[0]?.id) };
 }
 
 async function identityCounts(pool: typeof source, id: string) {
-  const [users] = await pool
-    .promise()
-    .execute<RowDataPacket[]>('SELECT id FROM `user` WHERE id = ?', [id]);
-  const [accounts] = await pool
-    .promise()
-    .execute<RowDataPacket[]>('SELECT id FROM account WHERE userId = ?', [id]);
-  const [sessions] = await pool
-    .promise()
-    .execute<RowDataPacket[]>('SELECT id FROM session WHERE userId = ?', [id]);
+  const connection = pool.promise();
+  const userQuery = 'SELECT id FROM `user` WHERE id = ?';
+  const accountQuery = 'SELECT id FROM account WHERE userId = ?';
+  const sessionQuery = 'SELECT id FROM session WHERE userId = ?';
+  const [users] = await connection.execute<RowDataPacket[]>(userQuery, [id]);
+  const [accounts] = await connection.execute<RowDataPacket[]>(accountQuery, [id]);
+  const [sessions] = await connection.execute<RowDataPacket[]>(sessionQuery, [id]);
   return [users.length, accounts.length, sessions.length];
 }
 
@@ -201,9 +199,8 @@ try {
         {
           async cleanConfirmedIntent(record) {
             await reapplyConfirmedDeletionFence(target, record);
-            return (await cleanupTarget(record)) === 'identity-rows-removed'
-              ? 'complete'
-              : 'pending';
+            const outcome = await cleanupTarget(record);
+            return outcome === 'identity-rows-removed' ? 'complete' : 'pending';
           },
         },
       );
