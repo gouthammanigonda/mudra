@@ -90,6 +90,8 @@ function mysql(args: string[], input?: Buffer) {
 try {
   const [tables] = await target.promise().query<RowDataPacket[]>('SHOW TABLES');
   assert.equal(tables.length, 0);
+  const [existingUsers] = await source.promise().query<RowDataPacket[]>('SELECT id FROM `user`');
+  assert.equal(existingUsers.length, 0);
   const deleted = await signup();
   const unrelated = await signup();
   const [clock] = await source.promise().query<RowDataPacket[]>(

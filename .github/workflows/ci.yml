@@ -429,7 +429,12 @@ jobs:
           GRANT ALL ON mudra_rec02_source_test.* TO 'mudra_test'@'%';
           GRANT ALL ON mudra_rec02_target_test.* TO 'mudra_test'@'%';
           SQL
-          pnpm --filter @mudra/server migrate --combined-rehearsal
+          # Clone the already migrated, unused identity-history fixture. Do not
+          # expand the coordinator-owned migration rehearsal database allowlist.
+          docker exec -i --env MYSQL_PWD "$RECOVERY_FIXTURE_CONTAINER_ID" mysqldump --user=root \
+            --single-transaction --skip-lock-tables --no-tablespaces --set-gtid-purged=OFF \
+            mudra_combined_identity_test | \
+            docker exec -i --env MYSQL_PWD "$RECOVERY_FIXTURE_CONTAINER_ID" mysql --user=root "$DB_NAME"
           pnpm --filter @mudra/server exec tsx tests/integration/recovery-dump-import.smoke.ts
       - name: Verify loopback-only API documentation boundary
         run: node --test scripts/api-docs/server.test.mjs
