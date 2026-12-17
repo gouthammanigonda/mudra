@@ -6,7 +6,10 @@ import { loadConfig } from '../../src/app/config.js';
 import { withAccountAuthority } from '../../src/domains/identity/account-authority.js';
 import { prepareDeletionFence } from '../../src/domains/identity/deletion-fence.js';
 import { createDatabase, databasePoolOptions } from '../../src/infrastructure/database/database.js';
-import { rehearseFileRemoval, writeFileRemovalRehearsal } from '../../src/infrastructure/database/file-removal-rehearsal.js';
+import {
+  rehearseFileRemoval,
+  writeFileRemovalRehearsal,
+} from '../../src/infrastructure/database/file-removal-rehearsal.js';
 
 assert.equal(process.env.CI, 'true');
 const config = loadConfig();
@@ -77,10 +80,10 @@ try {
     await rehearseFileRemoval(pool, owner, { ...input, fileId: unrelated.files[0].fileId }),
     { kind: 'denied' },
   );
-  assert.deepEqual(
-    await rehearseFileRemoval(pool, owner, { ...input, expectedRevision: '4' }),
-    { kind: 'revision-conflict', currentRevision: '5' },
-  );
+  assert.deepEqual(await rehearseFileRemoval(pool, owner, { ...input, expectedRevision: '4' }), {
+    kind: 'revision-conflict',
+    currentRevision: '5',
+  });
   const result = await rehearseFileRemoval(pool, owner, input);
   assert.equal(result.kind, 'written');
   if (result.kind !== 'written') throw new Error('Removal unavailable');
@@ -102,10 +105,10 @@ try {
     FROM document WHERE id = ${draft.documentId}`.execute(db);
   assert.deepEqual(pin.rows, [{ revision: '6', anchored: 1 }]);
   assert.deepEqual(await rehearseFileRemoval(pool, owner, input), { kind: 'denied' });
-  assert.deepEqual(
-    await rehearseFileRemoval(pool, owner, { ...input, fileId: first.fileId }),
-    { kind: 'revision-conflict', currentRevision: '6' },
-  );
+  assert.deepEqual(await rehearseFileRemoval(pool, owner, { ...input, fileId: first.fileId }), {
+    kind: 'revision-conflict',
+    currentRevision: '6',
+  });
 
   const rollbackDraft = await fixture(owner);
   const rollbackInput = {
@@ -150,9 +153,11 @@ try {
   // Two different removals from the same revision must not both succeed.
   const race = await fixture(owner);
   const outcomes = await Promise.all(
-    race.files.slice(0, 2).map(({ fileId }) =>
-      rehearseFileRemoval(pool, owner, { ...input, documentId: race.documentId, fileId }),
-    ),
+    race.files
+      .slice(0, 2)
+      .map(({ fileId }) =>
+        rehearseFileRemoval(pool, owner, { ...input, documentId: race.documentId, fileId }),
+      ),
   );
   assert.deepEqual(outcomes.map(({ kind }) => kind).sort(), ['revision-conflict', 'written']);
   const count = await sql<{ count: string }>`SELECT CAST(COUNT(*) AS CHAR) AS count

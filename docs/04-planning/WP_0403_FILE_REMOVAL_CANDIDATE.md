@@ -20,3 +20,13 @@ actual HTTP acceptance including account CSRF and approved RevisionResult.
 Coordinate BFR-02 PR #159 and BE-A1 before integration. Do not infer a public
 route or acceptance from this partial candidate. Exact CI results and pinned
 formatter readback are required before review-ready submission.
+
+## Pinned preflight checkpoint
+
+Run [50146638116](https://github.com/gouthammanigonda/mudra/actions/runs/50146638116) on
+`b953c279266a404958cb84dcaf5896bbafb7bc3c` passed pinned formatting and full
+preflight on the formatted working tree (313 workspace tests, including all
+three BE-A2 unit tests). The exact formatter output is committed unchanged;
+temporary workflow removed. Standard CI and disposable MySQL remain required.
+Rollback and retry fixture added; actual MySQL execution is not implied.
+Reorder coordination recorded on [PR #161](https://github.com/gouthammanigonda/mudra/pull/161#issuecomment-7819303172).

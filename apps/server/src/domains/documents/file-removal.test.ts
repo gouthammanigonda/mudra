@@ -40,6 +40,14 @@ describe('file removal positions', () => {
 
   it('refuses inconsistent positions and duplicate identities', () => {
     expect(() => planFileRemoval([{ id: 'a', position: 1 }], 'a')).toThrow();
-    expect(() => planFileRemoval([{ id: 'a', position: 0 }, { id: 'a', position: 1 }], 'a')).toThrow();
+    expect(() =>
+      planFileRemoval(
+        [
+          { id: 'a', position: 0 },
+          { id: 'a', position: 1 },
+        ],
+        'a',
+      ),
+    ).toThrow();
   });
 });

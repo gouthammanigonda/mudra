@@ -1,7 +1,10 @@
 import { sql } from 'kysely';
 import type { Pool } from 'mysql2';
 import { fileRemovalInput, planFileRemoval } from '../../domains/documents/file-removal.js';
-import { withAccountAuthority, type AccountAuthorityScope } from '../../domains/identity/account-authority.js';
+import {
+  withAccountAuthority,
+  type AccountAuthorityScope,
+} from '../../domains/identity/account-authority.js';
 import {
   readLockedSessionClock,
   type SessionIdentity,
@@ -52,10 +55,7 @@ export async function writeFileRemovalRehearsal(
     FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()
       AND TABLE_NAME IN ('field','radio_group','field_value')
   `.execute(db);
-  if (
-    schema.rows[0]?.name !== 'mudra_combined_fresh_test' ||
-    schema.rows[0]?.fields !== '0'
-  ) {
+  if (schema.rows[0]?.name !== 'mudra_combined_fresh_test' || schema.rows[0]?.fields !== '0') {
     return { kind: 'dependency-unavailable' };
   }
 
@@ -80,12 +80,7 @@ export async function writeFileRemovalRehearsal(
       AND BINARY owner_id = BINARY ${session.userId} FOR UPDATE`.execute(db);
   const draft = locked.rows[0];
   if (!draft) return { kind: 'denied' };
-  if (
-    draft.eligible !== 1 ||
-    !draft.config_revision ||
-    draft.days === null ||
-    !draft.purge_at
-  ) {
+  if (draft.eligible !== 1 || !draft.config_revision || draft.days === null || !draft.purge_at) {
     return { kind: 'invalid-state' };
   }
 

@@ -5,7 +5,9 @@ const id = z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0
 const revision = z
   .string()
   .regex(/^(0|[1-9][0-9]{0,19})$/)
-  .refine((value) => /^(0|[1-9][0-9]{0,19})$/.test(value) && BigInt(value) <= BigInt(maximumRevision));
+  .refine(
+    (value) => /^(0|[1-9][0-9]{0,19})$/.test(value) && BigInt(value) <= BigInt(maximumRevision),
+  );
 
 export const fileRemovalInput = z.strictObject({
   documentId: id,
