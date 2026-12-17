@@ -61,6 +61,14 @@ jobs:
           if git grep -n -E 'createIdentityBoundary|identity/http-boundary\.js|\./http-boundary\.js' -- apps packages; then
             exit 1
           fi
+      - name: Temporary exact upload formatter diagnostic (remove before integration)
+        if: github.event_name == 'pull_request' && github.head_ref == 'backend/wp0403-upload-http-acceptance' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          set -euo pipefail
+          pnpm exec prettier --write apps/server/src/infrastructure/pdf/submit-upload.ts apps/server/tests/integration/upload-http-denial.smoke.ts
+          git diff -- apps/server/src/infrastructure/pdf/submit-upload.ts apps/server/tests/integration/upload-http-denial.smoke.ts
+          git hash-object apps/server/src/infrastructure/pdf/submit-upload.ts apps/server/tests/integration/upload-http-denial.smoke.ts
+          git diff --exit-code -- apps/server/src/infrastructure/pdf/submit-upload.ts apps/server/tests/integration/upload-http-denial.smoke.ts
       - name: Preflight and build (same locked checks)
         run: pnpm preflight:full
       - name: Real MySQL 8.4 TLS fixture (synthetic only)
