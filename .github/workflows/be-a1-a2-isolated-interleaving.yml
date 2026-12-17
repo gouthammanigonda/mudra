@@ -21,7 +21,6 @@ jobs:
         options: --health-cmd="mysqladmin ping -h localhost" --health-interval=10s --health-timeout=5s --health-retries=12
     env:
       DB_HOST: 127.0.0.1
-      DB_PORT: ${{ job.services.mysql.ports[3306] }}
       DB_NAME: mudra_combined_fresh_test
       DB_USER: mudra_test
       DB_PASSWORD: synthetic-test-only
@@ -36,6 +35,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec prettier --write apps/server/tests/integration/file-mutation-interleaving.smoke.ts
       - run: pnpm preflight:full
-      - run: pnpm --filter @mudra/server migrate --combined-rehearsal
-      - run: pnpm --filter @mudra/server exec tsx tests/integration/file-removal.smoke.ts
-      - run: pnpm --filter @mudra/server exec tsx tests/integration/file-mutation-interleaving.smoke.ts
+      - name: Exercise actual commands against disposable MySQL
+        env:
+          DB_PORT: ${{ job.services.mysql.ports[3306] }}
+        run: |
+          pnpm --filter @mudra/server migrate --combined-rehearsal
+          pnpm --filter @mudra/server exec tsx tests/integration/file-removal.smoke.ts
+          pnpm --filter @mudra/server exec tsx tests/integration/file-mutation-interleaving.smoke.ts
