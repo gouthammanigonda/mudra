@@ -1,0 +1,25 @@
+name: BE-A1 temporary pinned draft preflight
+on:
+  pull_request:
+    branches: [develop]
+permissions:
+  contents: read
+jobs:
+  preflight:
+    if: github.head_ref == 'backend/wp0403-file-reorder' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@10.11.0
+      - run: pnpm install --frozen-lockfile
+      - name: Format only BE-A1 source and print exact patch
+        run: |
+          pnpm exec prettier --write apps/server/src/domains/documents/file-order.ts apps/server/src/domains/documents/file-order.test.ts apps/server/src/infrastructure/database/file-order-command.ts apps/server/tests/integration/file-order.smoke.ts
+          git diff -- apps/server/src/domains/documents/file-order.ts apps/server/src/domains/documents/file-order.test.ts apps/server/src/infrastructure/database/file-order-command.ts apps/server/tests/integration/file-order.smoke.ts
+      - run: pnpm preflight:full
