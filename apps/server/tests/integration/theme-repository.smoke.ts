@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
 import { getPresetEditableTheme } from '@mudra/design-tokens';
 import { sql } from 'kysely';
 import { createPool } from 'mysql2';
@@ -233,6 +234,95 @@ try {
     kind: 'denied',
   });
   console.log('THEME_DB_ISOLATED_READ_UPDATE_FENCE_PASS');
+
+  // Exercise both commit orders through the actual create command and shared fence.
+  for (const first of ['fence', 'mutation'] as const) {
+    const raceAccount = { userId: randomUUID(), sessionId: randomUUID() };
+    const seedId = randomUUID();
+    await sql`INSERT INTO \`user\` (id,name,email,emailVerified)
+      VALUES (${raceAccount.userId},'Synthetic',${raceAccount.userId + '@example.invalid'},1)`.execute(db);
+    await sql`INSERT INTO session (id,userId,expiresAt,updatedAt,token)
+      VALUES (${raceAccount.sessionId},${raceAccount.userId},UTC_TIMESTAMP(3) + INTERVAL 1 DAY,
+      UTC_TIMESTAMP(3),${randomUUID()})`.execute(db);
+    await sql`INSERT INTO custom_theme
+      (id,user_id,name,name_normalized,base_preset,schema_version,revision,tokens,created_at,updated_at)
+      VALUES (${seedId},${raceAccount.userId},'Seed','seed','Light',1,1,${JSON.stringify(tokens)},
+        UTC_TIMESTAMP(3),UTC_TIMESTAMP(3))`.execute(db);
+    const raceKey = randomUUID();
+    const raceInput = { ...input, name: 'Racing theme' };
+    const digests = fingerprinter.create(raceAccount.userId, raceKey, raceInput);
+    const mutate = () => createTheme(pool, raceAccount, fingerprinter, raceKey, raceInput);
+    const verifyState = async (database = db) => {
+      const themes = await sql`SELECT id FROM custom_theme WHERE user_id = ${raceAccount.userId}`.execute(database);
+      const preferences = await sql`SELECT custom_theme_id FROM theme_preference
+        WHERE user_id = ${raceAccount.userId} AND mode = 'CUSTOM' AND revision = 1`.execute(database);
+      const replay = await sql`SELECT id FROM idempotency_record
+        WHERE scope_digest = UNHEX(${digests.scopeDigest}) AND operation = ${digests.operation}
+        AND key_digest = UNHEX(${digests.keyDigest}) AND document_id IS NULL`.execute(database);
+      const committed = first === 'mutation';
+      assert.equal(themes.rows.length, committed ? 2 : 1);
+      assert.equal(preferences.rows.length, committed ? 1 : 0);
+      assert.equal(replay.rows.length, committed ? 1 : 0);
+    };
+
+    if (first === 'fence') {
+      const entered = Promise.withResolvers<void>();
+      const resume = Promise.withResolvers<void>();
+      const fence = prepareDeletionFence(pool, raceAccount, async ({ db: pinnedDb }) => {
+        await verifyState(pinnedDb);
+        entered.resolve();
+        await resume.promise;
+        return true;
+      });
+      try {
+        await Promise.race([entered.promise, fence.then(() => assert.fail('Expected held fence'))]);
+        const mutation = mutate();
+        resume.resolve();
+        const [fenced, result] = await Promise.all([fence, mutation]);
+        assert.ok(fenced);
+        assert.deepEqual(result, { kind: 'denied' });
+      } finally {
+        resume.resolve();
+        await fence;
+      }
+    } else {
+      // Hold a real theme row so the create command retains account authority
+      // before the deletion attempt can acquire that same account lock.
+      const blocker = await pool.promise().getConnection();
+      try {
+        await blocker.beginTransaction();
+        await blocker.execute('SELECT id FROM custom_theme WHERE id = ? FOR UPDATE', [seedId]);
+        const mutation = mutate();
+        const lockName = createHash('sha256')
+          .update('mudra-identity-recovery:' + raceAccount.userId)
+          .digest('hex');
+        const waitForAuthority = async () => {
+          for (let attempt = 0; attempt < 80; attempt++) {
+            const observed = await sql<{ holder: number | null }>`SELECT IS_USED_LOCK(${lockName}) AS holder`.execute(db);
+            if (observed.rows[0]?.holder != null) return;
+            await delay(25);
+          }
+          assert.fail('Theme mutation did not acquire account authority');
+        };
+        await Promise.race([waitForAuthority(), mutation.then(() => assert.fail('Expected held mutation'))]);
+        const fence = prepareDeletionFence(pool, raceAccount, async ({ db: pinnedDb }) => {
+          await verifyState(pinnedDb);
+          return true;
+        });
+        await blocker.rollback();
+        const [result, fenced] = await Promise.all([mutation, fence]);
+        assert.equal(result.kind, 'authorized');
+        assert.ok(fenced);
+      } finally {
+        await blocker.rollback();
+        blocker.release();
+      }
+    }
+    await verifyState();
+    assert.deepEqual(await mutate(), { kind: 'denied' });
+    assert.deepEqual(await readThemes(pool, raceAccount), { kind: 'denied' });
+  }
+  console.log('THEME_DB_BOTH_FENCE_COMMIT_ORDERS_PASS');
 } finally {
   await db.destroy();
   await new Promise<void>((resolve, reject) => {
