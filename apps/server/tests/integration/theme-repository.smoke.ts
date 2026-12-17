@@ -240,7 +240,9 @@ try {
     const raceAccount = { userId: randomUUID(), sessionId: randomUUID() };
     const seedId = randomUUID();
     await sql`INSERT INTO \`user\` (id,name,email,emailVerified)
-      VALUES (${raceAccount.userId},'Synthetic',${raceAccount.userId + '@example.invalid'},1)`.execute(db);
+      VALUES (${raceAccount.userId},'Synthetic',${raceAccount.userId + '@example.invalid'},1)`.execute(
+      db,
+    );
     await sql`INSERT INTO session (id,userId,expiresAt,updatedAt,token)
       VALUES (${raceAccount.sessionId},${raceAccount.userId},UTC_TIMESTAMP(3) + INTERVAL 1 DAY,
       UTC_TIMESTAMP(3),${randomUUID()})`.execute(db);
@@ -253,9 +255,14 @@ try {
     const digests = fingerprinter.create(raceAccount.userId, raceKey, raceInput);
     const mutate = () => createTheme(pool, raceAccount, fingerprinter, raceKey, raceInput);
     const verifyState = async (database = db) => {
-      const themes = await sql`SELECT id FROM custom_theme WHERE user_id = ${raceAccount.userId}`.execute(database);
+      const themes =
+        await sql`SELECT id FROM custom_theme WHERE user_id = ${raceAccount.userId}`.execute(
+          database,
+        );
       const preferences = await sql`SELECT custom_theme_id FROM theme_preference
-        WHERE user_id = ${raceAccount.userId} AND mode = 'CUSTOM' AND revision = 1`.execute(database);
+        WHERE user_id = ${raceAccount.userId} AND mode = 'CUSTOM' AND revision = 1`.execute(
+        database,
+      );
       const replay = await sql`SELECT id FROM idempotency_record
         WHERE scope_digest = UNHEX(${digests.scopeDigest}) AND operation = ${digests.operation}
         AND key_digest = UNHEX(${digests.keyDigest}) AND document_id IS NULL`.execute(database);
@@ -298,13 +305,18 @@ try {
           .digest('hex');
         const waitForAuthority = async () => {
           for (let attempt = 0; attempt < 80; attempt++) {
-            const observed = await sql<{ holder: number | null }>`SELECT IS_USED_LOCK(${lockName}) AS holder`.execute(db);
+            const observed = await sql<{
+              holder: number | null;
+            }>`SELECT IS_USED_LOCK(${lockName}) AS holder`.execute(db);
             if (observed.rows[0]?.holder != null) return;
             await delay(25);
           }
           assert.fail('Theme mutation did not acquire account authority');
         };
-        await Promise.race([waitForAuthority(), mutation.then(() => assert.fail('Expected held mutation'))]);
+        await Promise.race([
+          waitForAuthority(),
+          mutation.then(() => assert.fail('Expected held mutation')),
+        ]);
         const fence = prepareDeletionFence(pool, raceAccount, async ({ db: pinnedDb }) => {
           await verifyState(pinnedDb);
           return true;
