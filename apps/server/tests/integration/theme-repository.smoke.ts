@@ -169,17 +169,22 @@ try {
   console.log('THEME_DB_SHARED_REPLAY_CAP_FALLBACK_PASS');
   // A replay must project the current authorized state rather than cached DTOs.
   assert.deepEqual(await changeThemePreference(pool, other, '2', { mode: 'SYSTEM' }), {
-    kind: 'authorized', value: { mode: 'SYSTEM', revision: '3' },
+    kind: 'authorized',
+    value: { mode: 'SYSTEM', revision: '3' },
   });
   assert.deepEqual(await deleteTheme(pool, other, fingerprinter, deleteKey, createdId, deletion), {
-    kind: 'authorized', value: { mode: 'SYSTEM', revision: '3' },
+    kind: 'authorized',
+    value: { mode: 'SYSTEM', revision: '3' },
   });
   // A still-present expired record must not create a new theme or re-delete.
   const expired = fingerprinter.create(otherId, key, input);
   await sql`UPDATE idempotency_record SET expires_at = UTC_TIMESTAMP(3)
     WHERE scope_digest = UNHEX(${expired.scopeDigest}) AND operation = ${expired.operation}
       AND key_digest = UNHEX(${expired.keyDigest})`.execute(db);
-  await assert.rejects(createTheme(pool, other, fingerprinter, key, input), /Expired operation key/);
+  await assert.rejects(
+    createTheme(pool, other, fingerprinter, key, input),
+    /Expired operation key/,
+  );
   const remaining = await readThemes(pool, other);
   if (remaining.kind !== 'authorized') assert.fail('Expected authorized snapshot');
   assert.equal(remaining.value.themes.length, 3);
@@ -194,18 +199,25 @@ try {
     /Theme name already exists/,
   );
   const accent = await createTheme(pool, session, fingerprinter, randomUUID(), {
-    ...unicode, name: 'Cafe',
+    ...unicode,
+    name: 'Cafe',
   });
   if (accent.kind !== 'authorized') assert.fail('Expected accent-distinct name');
   const emojiName = '🌱'.repeat(40);
   const renamed = await updateTheme(pool, session, accent.value.theme.id, {
-    expectedRevision: '1', name: emojiName, tokens, apply: false,
+    expectedRevision: '1',
+    name: emojiName,
+    tokens,
+    apply: false,
   });
   if (renamed.kind !== 'authorized') assert.fail('Expected supplementary character name');
   assert.equal(renamed.value.theme.name, emojiName);
   await assert.rejects(
     updateTheme(pool, session, accent.value.theme.id, {
-      expectedRevision: '2', name: '🌱'.repeat(41), tokens, apply: false,
+      expectedRevision: '2',
+      name: '🌱'.repeat(41),
+      tokens,
+      apply: false,
     }),
     /Invalid theme name/,
   );

@@ -59,7 +59,7 @@ export function normalizeThemeName(value: unknown) {
   if (typeof value !== 'string') throw new ThemeRuleError('validation', 'Invalid theme name');
   const name = value.trim();
   // MySQL utf8mb4 cannot losslessly represent unpaired UTF-16 surrogates.
-  if (!name.isWellFormed()) throw new ThemeRuleError('validation', 'Invalid theme name');
+  if (/[\uD800-\uDFFF]/u.test(name)) throw new ThemeRuleError('validation', 'Invalid theme name');
   const normalized = name.normalize('NFC').toLowerCase().normalize('NFC');
   if (!name || [...name].length > 40 || [...normalized].length > 40) {
     throw new ThemeRuleError('validation', 'Invalid theme name');
