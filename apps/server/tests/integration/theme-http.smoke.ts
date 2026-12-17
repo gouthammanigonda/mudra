@@ -51,7 +51,10 @@ async function account() {
     }),
   );
   assert.equal(signup.status, 200);
-  const cookie = signup.headers.getSetCookie().map((value) => value.split(';')[0]).join('; ');
+  const cookie = signup.headers
+    .getSetCookie()
+    .map((value) => value.split(';')[0])
+    .join('; ');
   const request = new Request(origin + '/api/auth/get-session', {
     headers: { cookie, 'x-mudra-csrf': 'bootstrap' },
   });
@@ -70,17 +73,19 @@ function request(
   body?: unknown,
   extra: Record<string, string> = {},
 ) {
-  return boundary(new Request(base + path, {
-    method,
-    headers: {
-      cookie: user.cookie,
-      origin,
-      'x-mudra-csrf': user.proof,
-      'content-type': 'application/json',
-      ...extra,
-    },
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-  }));
+  return boundary(
+    new Request(base + path, {
+      method,
+      headers: {
+        cookie: user.cookie,
+        origin,
+        'x-mudra-csrf': user.proof,
+        'content-type': 'application/json',
+        ...extra,
+      },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    }),
+  );
 }
 async function result(response: Response, status: number, code?: string) {
   assert.equal(response.status, status);
@@ -117,39 +122,100 @@ try {
     preference: { mode: 'PRESET', presetId: 'Light', revision: '0' },
     schemaVersion: 1,
   });
-  const create = { name: 'HTTP theme', basePreset: 'Light', schemaVersion: 1, tokens, apply: true, expectedPreferenceRevision: '0' };
+  const create = {
+    name: 'HTTP theme',
+    basePreset: 'Light',
+    schemaVersion: 1,
+    tokens,
+    apply: true,
+    expectedPreferenceRevision: '0',
+  };
   const key = randomUUID();
   const headers = { 'idempotency-key': key };
   await result(await request('POST', '', owner, create), 400, 'INVALID_REQUEST');
-  await result(await request('POST', '', owner, create, { ...headers, origin: 'https://other.example.invalid' }), 403, 'INVALID_ORIGIN');
-  await result(await request('POST', '', owner, create, { ...headers, 'x-mudra-csrf': other.proof }), 403, 'CSRF_INVALID');
-  await result(await request('POST', '', owner, create, { ...headers, 'content-type': 'text/plain' }), 415, 'UNSUPPORTED_MEDIA');
-  await result(await request('POST', '', owner, { ...create, name: 'X'.repeat(5000) }, headers), 413, 'REQUEST_TOO_LARGE');
-  await result(await request('POST', '', owner, { ...create, schemaVersion: 2 }, headers), 422, 'VALIDATION_FAILED');
+  await result(
+    await request('POST', '', owner, create, {
+      ...headers,
+      origin: 'https://other.example.invalid',
+    }),
+    403,
+    'INVALID_ORIGIN',
+  );
+  await result(
+    await request('POST', '', owner, create, { ...headers, 'x-mudra-csrf': other.proof }),
+    403,
+    'CSRF_INVALID',
+  );
+  await result(
+    await request('POST', '', owner, create, { ...headers, 'content-type': 'text/plain' }),
+    415,
+    'UNSUPPORTED_MEDIA',
+  );
+  await result(
+    await request('POST', '', owner, { ...create, name: 'X'.repeat(5000) }, headers),
+    413,
+    'REQUEST_TOO_LARGE',
+  );
+  await result(
+    await request('POST', '', owner, { ...create, schemaVersion: 2 }, headers),
+    422,
+    'VALIDATION_FAILED',
+  );
   const created = await result(await request('POST', '', owner, create, headers), 201);
   const path = '/' + created.theme.id;
   assert.deepEqual(await result(await request('POST', '', owner, create, headers), 201), created);
-  await result(await request('POST', '', owner, { ...create, name: 'Changed' }, headers), 409, 'IDEMPOTENCY_CONFLICT');
-  const update = { expectedRevision: '1', expectedPreferenceRevision: '1', name: 'Renamed HTTP', tokens, apply: false };
+  await result(
+    await request('POST', '', owner, { ...create, name: 'Changed' }, headers),
+    409,
+    'IDEMPOTENCY_CONFLICT',
+  );
+  const update = {
+    expectedRevision: '1',
+    expectedPreferenceRevision: '1',
+    name: 'Renamed HTTP',
+    tokens,
+    apply: false,
+  };
   await result(await request('PUT', path, other, update), 404, 'RESOURCE_UNAVAILABLE');
   const updated = await result(await request('PUT', path, owner, update), 200);
   assert.equal(updated.theme.revision, '2');
   await result(await request('PUT', path, owner, update), 409, 'REVISION_CONFLICT');
-  const choice = await result(await request('PUT', '/preference', owner, { expectedRevision: '1', preference: { mode: 'SYSTEM' } }), 200);
+  const choice = await result(
+    await request('PUT', '/preference', owner, {
+      expectedRevision: '1',
+      preference: { mode: 'SYSTEM' },
+    }),
+    200,
+  );
   assert.deepEqual(choice, { mode: 'SYSTEM', revision: '2' });
   const deletion = { expectedRevision: '2', expectedPreferenceRevision: '2', confirmed: true };
   const deleteHeaders = { 'idempotency-key': randomUUID() };
-  await result(await request('DELETE', path, other, deletion, deleteHeaders), 404, 'RESOURCE_UNAVAILABLE');
-  assert.deepEqual(await result(await request('DELETE', path, owner, deletion, deleteHeaders), 200), choice);
-  assert.deepEqual(await result(await request('DELETE', path, owner, deletion, deleteHeaders), 200), choice);
+  await result(
+    await request('DELETE', path, other, deletion, deleteHeaders),
+    404,
+    'RESOURCE_UNAVAILABLE',
+  );
+  assert.deepEqual(
+    await result(await request('DELETE', path, owner, deletion, deleteHeaders), 200),
+    choice,
+  );
+  assert.deepEqual(
+    await result(await request('DELETE', path, owner, deletion, deleteHeaders), 200),
+    choice,
+  );
   await result(await request('POST', '', owner, create, headers), 404, 'RESOURCE_UNAVAILABLE');
   assert.deepEqual((await result(await request('GET', '', owner), 200)).themes, []);
   assert.deepEqual(await clock(), before);
   const limited = createThemeHttpBoundary({
-    pool, csrf, limiter, origin, fingerprinter,
+    pool,
+    csrf,
+    limiter,
+    origin,
+    fingerprinter,
     readPolicy: { name: 'theme-http-fixture-limit', limit: 1, windowSeconds: 3600 },
     writePolicy: { name: 'theme-http-fixture-limit-write', limit: 1, windowSeconds: 3600 },
-    maxBodyBytes: 4096, bodyBudgetMs: 3000,
+    maxBodyBytes: 4096,
+    bodyBudgetMs: 3000,
   });
   const read = () => limited(new Request(base, { headers: { cookie: owner.cookie } }));
   await result(await read(), 200);
