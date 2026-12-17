@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 export function labelDatePanel(panel: ReactNode) {
   return (
     <div
+      className="mudra-date-panel"
       ref={(host) => {
         if (!host) return;
         const labelHeaders = () => {

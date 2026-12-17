@@ -38,6 +38,19 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await expect(year).toHaveAccessibleName(/Choose a year/);
       await expect(month).toHaveAccessibleName((await month.innerText()).trim() + ' — Choose a month');
       await expect(year).toHaveAccessibleName((await year.innerText()).trim() + ' — Choose a year');
+      await expect
+        .poll(() =>
+          month.evaluate((node) => {
+            for (let element: Element | null = node; element; element = element.parentElement) {
+              if (element.getAnimations().some((animation) => animation.playState === 'running')) {
+                return false;
+              }
+              if (getComputedStyle(element).opacity !== '1') return false;
+            }
+            return true;
+          }),
+        )
+        .toBe(true);
       const results = await new AxeBuilder({ page })
         .include('.mudra-scope')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
