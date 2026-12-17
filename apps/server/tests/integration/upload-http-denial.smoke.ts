@@ -102,10 +102,9 @@ try {
     }),
   );
   assert.ok(token);
-  const [users] = await database.execute<RowDataPacket[]>(
-    'SELECT id FROM `user` WHERE email = ?',
-    [email],
-  );
+  const [users] = await database.execute<RowDataPacket[]>('SELECT id FROM `user` WHERE email = ?', [
+    email,
+  ]);
   const userId = users[0]?.id;
   assert.equal(typeof userId, 'string');
   const form = (revision?: string) => {
