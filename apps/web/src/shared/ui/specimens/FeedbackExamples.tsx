@@ -13,7 +13,7 @@ export function FeedbackExamples({ variant = 'all' }: { variant?: 'all' | 'notic
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [retried, setRetried] = useState(false);
   return (
-    <div>
+    <>
         {(['all', 'notices', 'toast', 'loading'].includes(variant)) && (<section className="mudra-specimen-panel">
           <Typography as="h2" role="section-title">
             CMP-22 Feedback
@@ -82,6 +82,6 @@ export function FeedbackExamples({ variant = 'all' }: { variant?: 'all' | 'notic
           {retried && <p>Retry requested.</p>}
           {variant === "empty" && <Toast message={toast} onDismiss={() => setToast(null)} />}
         </section>)}
-    </div>
+    </>
   );
 }

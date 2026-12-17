@@ -16,7 +16,7 @@ export function OverlayExamples({ variant = 'all' }: { variant?: 'all' | 'menu' 
   const dialogTrigger = useRef<HTMLButtonElement>(null);
   const sheetTrigger = useRef<HTMLButtonElement>(null);
   return (
-    <div>
+    <>
       {(['all', 'menu', 'account', 'popover', 'tooltip'].includes(variant)) && (<section className="mudra-specimen-panel">
         <Typography as="h2" role="section-title">
           CMP-20 Menus and help
@@ -64,11 +64,13 @@ export function OverlayExamples({ variant = 'all' }: { variant?: 'all' | 'menu' 
               <Button
                 label="Confirm action"
                 variant="destructive"
+                {...(variant === "pending" ? { pendingLabel: "Working…" } : {})}
                 onClick={() => {
                   setSelection('Confirmed');
                   setDialog(false);
                 }}
               />
+              {variant === "pending" && <Button label="Finish sample" variant="secondary" onClick={() => { setSelection("Confirmed"); setDialog(false); }} />}
             </div>
           }
         >
@@ -86,6 +88,6 @@ export function OverlayExamples({ variant = 'all' }: { variant?: 'all' | 'menu' 
         </Sheet>
         {variant !== "all" && <p role="status">Selected: {selection}</p>}
       </section>)}
-    </div>
+    </>
   );
 }

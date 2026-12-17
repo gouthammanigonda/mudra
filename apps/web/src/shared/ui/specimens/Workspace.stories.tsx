@@ -9,6 +9,7 @@ import { isDateOnly } from '../fields/dateOnly';
 import { ThemeScope } from '../../theme/ThemeScope';
 import { ResponsiveFilters, Typography, WorkspaceShell } from '../index';
 import type { CoreSpecimenProps } from './CoreSpecimens';
+import { workspaceNavigationItems } from './NavigationExamples';
 import './specimens.scss';
 
 function WorkspaceExamples() {
@@ -22,11 +23,7 @@ function WorkspaceExamples() {
       initials="AM"
       homeHref="#dashboard"
       activeId="documents"
-      items={[
-        { id: 'dashboard', label: 'Dashboard', href: '#dashboard', icon: 'grid' },
-        { id: 'documents', label: 'Documents', href: '#documents', icon: 'file' },
-        { id: 'settings', label: 'Settings', href: '#settings', icon: 'settings' },
-      ]}
+      items={workspaceNavigationItems}
       accountActions={[
         { id: 'profile', label: 'Profile', onSelect: () => setAction('Profile') },
         { id: 'appearance', label: 'Appearance', onSelect: () => setAction('Appearance') },

@@ -346,7 +346,8 @@ test('feedback catalog shows actual scoped overlays and recovery actions', async
   await expect(dialog.getByRole('button', { name: 'Cancel action' })).toBeDisabled();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeVisible();
-  await dialog.getByRole('button', { name: 'Confirm action' }).click();
+  await expect(dialog.getByRole('button', { name: 'Working…' })).toBeDisabled();
+  await dialog.getByRole('button', { name: 'Finish sample' }).click();
   await expect(dialog).toBeHidden();
   await search.fill('CMP-22');
   const toast = catalog.getByRole('group', { name: 'toast', exact: true });

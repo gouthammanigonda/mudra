@@ -55,6 +55,7 @@
     grid-template-columns: minmax(0, 1fr);
 
     .mudra-source-control {
+      gap: var(--space-12);
       justify-items: stretch;
     }
   }

@@ -17,7 +17,7 @@ export function sourceModuleExample<P extends object>(
   return {
     id,
     label,
-    code: standalone.trim() + '\n\nexport function Example() {\n  return ' + exampleJsx(component, props) + ';\n}\n',
+    code: "import './shared/ui/specimens/specimens.scss';\n" + standalone.trim() + '\n\nexport function Example() {\n  return ' + exampleJsx(component, props) + ';\n}\n',
     render: () => render(props),
   };
 }

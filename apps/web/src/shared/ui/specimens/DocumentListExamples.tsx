@@ -54,7 +54,7 @@ export function DocumentListExamples({ variant = 'combined' }: { variant?: 'comb
   }
 
   return (
-    <div>
+    <>
         {(variant === "combined" || variant === "responsive") && (<section className="mudra-specimen-panel">
           <Typography as="h2" role="section-title">
             CMP-19 Search and filters
@@ -192,6 +192,6 @@ export function DocumentListExamples({ variant = 'combined' }: { variant?: 'comb
           </nav>
           <p role="status">Selected: {selected}</p>
         </section>
-    </div>
+    </>
   );
 }
