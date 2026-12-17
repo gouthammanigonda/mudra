@@ -49,7 +49,9 @@ async function fixture(ownerId: string) {
     );
     await sql`INSERT INTO document_file
       (id,document_id,object_id,filename,position,page_count,created_at)
-      VALUES (${id},${documentId},${object},'synthetic.pdf',${position},1,UTC_TIMESTAMP(3))`.execute(db);
+      VALUES (${id},${documentId},${object},'synthetic.pdf',${position},1,UTC_TIMESTAMP(3))`.execute(
+      db,
+    );
     await sql`INSERT INTO document_page
       (id,document_id,file_id,source_page_index,media_x,media_y,media_width,media_height,
         crop_x,crop_y,crop_width,crop_height,rotation,user_unit)
@@ -95,7 +97,12 @@ try {
     await reorderDocumentFiles(pool, { ...owner, sessionId: randomUUID() }, command),
     { kind: 'denied' },
   );
-  for (const fileIds of [ids.slice(1), [ids[0]!, ids[0]!, ids[2]!], [...ids.slice(1), other.ids[0]!], ['bad']]) {
+  for (const fileIds of [
+    ids.slice(1),
+    [ids[0]!, ids[0]!, ids[2]!],
+    [...ids.slice(1), other.ids[0]!],
+    ['bad'],
+  ]) {
     assert.deepEqual(await reorderDocumentFiles(pool, owner, { ...command, fileIds }), {
       kind: 'invalid-order',
     });
@@ -122,9 +129,18 @@ try {
   assert.equal(result.revision, '6');
   assert.deepEqual(result.fileIds, reversed);
   const after = await snapshot(documentId);
-  assert.deepEqual(after.files.map((file) => file.id), reversed);
-  assert.deepEqual(after.files.map((file) => file.position), [0, 1, 2]);
-  assert.deepEqual(after.files.map((file) => file.object_id), before.files.map((file) => file.object_id).reverse());
+  assert.deepEqual(
+    after.files.map((file) => file.id),
+    reversed,
+  );
+  assert.deepEqual(
+    after.files.map((file) => file.position),
+    [0, 1, 2],
+  );
+  assert.deepEqual(
+    after.files.map((file) => file.object_id),
+    before.files.map((file) => file.object_id).reverse(),
+  );
   assert.deepEqual(after.pages, before.pages);
   assert.equal(after.document?.revision, '6');
   assert.equal(after.document?.anchored, 1);
@@ -135,15 +151,25 @@ try {
 
   const outcomes = await Promise.all([
     reorderDocumentFiles(pool, owner, { ...command, expectedRevision: '6', fileIds: ids }),
-    reorderDocumentFiles(pool, owner, { ...command, expectedRevision: '6', fileIds: [ids[1]!, ids[0]!, ids[2]!] }),
+    reorderDocumentFiles(pool, owner, {
+      ...command,
+      expectedRevision: '6',
+      fileIds: [ids[1]!, ids[0]!, ids[2]!],
+    }),
   ]);
-  assert.deepEqual(outcomes.map((outcome) => outcome.kind).sort(), ['ordered', 'revision-conflict']);
+  assert.deepEqual(outcomes.map((outcome) => outcome.kind).sort(), [
+    'ordered',
+    'revision-conflict',
+  ]);
   const winner = outcomes.find((outcome) => outcome.kind === 'ordered');
   const contested = await snapshot(documentId);
   assert.equal(contested.document?.revision, '7');
   assert.deepEqual(contested.pages, before.pages);
   if (!winner || winner.kind !== 'ordered') throw new Error('Missing reorder winner');
-  assert.deepEqual(contested.files.map((file) => file.id), winner.fileIds);
+  assert.deepEqual(
+    contested.files.map((file) => file.id),
+    winner.fileIds,
+  );
 
   await sql`UPDATE document SET status = 'AWAITING', activated_at = UTC_TIMESTAMP(3)
     WHERE id = ${documentId}`.execute(db);
