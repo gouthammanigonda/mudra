@@ -1,5 +1,6 @@
 import { DatePicker, Pagination, Select } from 'antd';
 import dayjs from 'dayjs';
+import { labelDatePanel } from '../fields/labelDatePanel';
 import { useState } from 'react';
 import { getPageRange } from '../display/paginationValues';
 import { Field } from '../fields/Field';
@@ -126,6 +127,7 @@ export function DocumentListExamples({
             <Field label="Updated from">
               {(attributes) => (
                 <DatePicker
+                  panelRender={labelDatePanel}
                   id={attributes.id}
                   aria-label="Updated from"
                   className="mudra-field-control mudra-antd-field"

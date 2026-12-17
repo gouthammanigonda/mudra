@@ -2,6 +2,7 @@ import { getPresetEditableTheme, presetNames } from '@mudra/design-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button, ColorPicker, DatePicker, Slider } from 'antd';
 import dayjs from 'dayjs';
+import { labelDatePanel } from '../fields/labelDatePanel';
 import { useState } from 'react';
 import { ThemeScope } from '../../theme/ThemeScope';
 import { TextInput, Typography } from '../index';
@@ -58,6 +59,7 @@ export function DateThemeSpecimens({ preset, density }: CoreSpecimenProps) {
             {(attributes) => (
               <div className="mudra-field-control-row">
                 <DatePicker
+                  panelRender={labelDatePanel}
                   id={attributes.id}
                   aria-label="Signing date"
                   aria-describedby={attributes['aria-describedby']}
@@ -80,6 +82,7 @@ export function DateThemeSpecimens({ preset, density }: CoreSpecimenProps) {
             {(attributes) => (
               <div className="mudra-field-control-row">
                 <DatePicker
+                  panelRender={labelDatePanel}
                   id={attributes.id}
                   aria-label="Unavailable date"
                   className="mudra-field-control mudra-antd-field"

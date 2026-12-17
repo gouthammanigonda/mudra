@@ -10,6 +10,7 @@ import {
   Switch,
 } from 'antd';
 import dayjs from 'dayjs';
+import { labelDatePanel } from '../fields/labelDatePanel';
 import { useState, type ReactNode } from 'react';
 import { TextInput } from '../fields/TextInput';
 import { isOpaqueHex } from '../fields/themeControlValues';
@@ -238,11 +239,11 @@ export function getSelectionExamples(): Record<string, readonly PreviewExample[]
           props,
           'defaultValue={' +
             (state.date ? 'dayjs(' + JSON.stringify(state.date) + ')' : 'null') +
-            '}',
-          "import dayjs from 'dayjs';",
+            '} panelRender={labelDatePanel}',
+          "import dayjs from 'dayjs';\nimport { labelDatePanel } from './shared/ui/fields/labelDatePanel';",
         ),
         render: () => (
-          <DatePicker {...props} defaultValue={state.date ? dayjs(state.date) : null} />
+          <DatePicker {...props} panelRender={labelDatePanel} defaultValue={state.date ? dayjs(state.date) : null} />
         ),
       };
     }),

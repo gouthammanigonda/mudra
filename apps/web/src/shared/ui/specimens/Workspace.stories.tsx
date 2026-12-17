@@ -1,5 +1,6 @@
 import { DatePicker, Select } from 'antd';
 import dayjs from 'dayjs';
+import { labelDatePanel } from '../fields/labelDatePanel';
 import { getPresetEditableTheme, presetNames } from '@mudra/design-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
@@ -69,6 +70,7 @@ function WorkspaceExamples() {
         <Field label="Updated from">
           {(attributes) => (
             <DatePicker
+              panelRender={labelDatePanel}
               id={attributes.id}
               aria-label="Updated from"
               className="mudra-field-control mudra-antd-field"

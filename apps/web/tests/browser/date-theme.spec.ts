@@ -30,6 +30,14 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await hex.fill('#123456');
       await expect(picker).toHaveText('#123456');
       await expect(hex).not.toHaveAttribute('aria-invalid');
+      // Audit a settled, open calendar as well as the resting controls.
+      await date.click();
+      const month = page.locator('.ant-picker-dropdown:visible .ant-picker-month-btn');
+      const year = page.locator('.ant-picker-dropdown:visible .ant-picker-year-btn');
+      await expect(month).toHaveAccessibleName(/Choose a month/);
+      await expect(year).toHaveAccessibleName(/Choose a year/);
+      await expect(month).toHaveAccessibleName((await month.innerText()).trim() + ' — Choose a month');
+      await expect(year).toHaveAccessibleName((await year.innerText()).trim() + ' — Choose a year');
       const results = await new AxeBuilder({ page })
         .include('.mudra-scope')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
