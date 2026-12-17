@@ -160,3 +160,26 @@ Review alternatives: API-first with incomplete shared boundaries risks repeated 
 ### Exact owner approval — BFR-01–05
 
 Owner explicitly approved BE-FOUNDATION v0.1 BFR-01–05 on 2026-12-18 IST against exact review `e945d2a5c5a7180f72f85c72688b94157f0b163f` ([approval record](https://github.com/gouthammanigonda/mudra/pull/147#issuecomment-7817836401)); review CI 50133805876 passed. Prioritize BFR-01–03, then coherent development integration and eligible features. Existing owners and branches retained; no redundant approvals for routine work, no new public contracts, permanent migration/schema/security decisions, work-package closure or release approval. Shared disposable guard/provider already verified, no rebuild. BFR-01–04 remain open.
+
+
+### Backend foundation catalog — BEF-01–11 (owner accepted, 2026-12-18 IST)
+
+Owner accepted using BEF-01–11 as the descriptive catalog and existing approved BFR-01–05 as the execution plan. No second tracker, graph IDs, framework or new gate. Cross-cutting testing, security, logging and documentation start at foundation setup, not after features. Cleanup is P0 for Mudra; general job processing remains in the owning work package. Preserve DOC-015/017/018/019/029, ENG-01–10 and existing approvals.
+
+| Catalog ID | Capability / priority | Existing reusable implementation or contract | Main consumers / status / active batch |
+|---|---|---|---|
+| BEF-01 | Module boundaries / P0 | DOC-015, createApp, domains, infrastructure, explicit composition | All APIs; established, no restructuring |
+| BEF-02 | HTTP and response handling / P0 | Existing identity/config/upload/theme boundaries, safe envelopes and request IDs | All APIs; reuse narrow equivalent helpers only; BFR-04 |
+| BEF-03 | Validation and authorization / P0 | Zod, Better Auth, createAccountCsrf, withAccountAuthority, document/guest policy contracts | All protected APIs; account foundation established, cross-domain integration BFR-02/04 |
+| BEF-04 | Database/transaction/repository / P0 | Kysely, mysql2, pinned account transactions, existing migration providers | Account/documents/themes/config; 20-entry disposable rehearsal merged, permanent registration BFR-01 |
+| BEF-05 | Configuration and runtime policy / P0 | loadConfig, createConfigurationService/V2, retention pins, strict schemas | Upload, quotas, retention, worker; controlled composition BFR-01/04 |
+| BEF-06 | Retry/concurrency/resources / P0 | idempotency-record.ts, durable limiter, account fence, bounded upload staging | Upload/themes/deletion; #152 merged, #111 race pass, shared cleanup BFR-02/03 |
+| BEF-07 | Files and storage / P0 | PrivateObjectStorage, S3 adapter, multipart, PDF ingress/QPDF | Upload/content/signing; controlled #156 evidence, production/provider gates BFR-02/03 |
+| BEF-08 | Jobs/notifications/cleanup / P0 cleanup, P1 later jobs | Identity email transport, deletion cleanup/reconciler, independent recovery ledger; DOC-015 worker contract | Deletion, retention, signing; cross-domain cleanup BFR-02, worker entrypoint connectivity only |
+| BEF-09 | Logs/audit/errors / P0 basic, P1 extensions | Pino, request IDs, redacted errors, versioned config audit | All APIs; baseline established, domain event extensions in owning packages |
+| BEF-10 | Tests / P0 | Vitest, real disposable MySQL, CI, pinned full preflight | All APIs; established, operation evidence BFR-03 |
+| BEF-11 | Developer tooling / P1 | pnpm, TypeScript, ESLint, Prettier, OpenAPI/Scalar | All work; existing tools sufficient, no generic scaffolding |
+
+Sequence: setup (01/10/11) -> infrastructure (04/05/09) -> request boundary (02/03) -> consistency (06) -> domain infrastructure (07/08) -> eligible features. This is a dependency view, not a strict waterfall. Existing BFR-01–05 approval at e945d2a remains authoritative.
+
+BFR-03 evidence update: exact theme #111 63c662d73aa3465ff1f111834491fd153b9a5fc9 all four standard workflows passed; engineering [50136814483](https://github.com/gouthammanigonda/mudra/actions/runs/50136814483) job 154598465869 emitted THEME_DB_BOTH_FENCE_COMMIT_ORDERS_PASS, THEME_DB_UNICODE_EXPIRY_CURRENT_REPLAY_PASS, THEME_DB_SHARED_REPLAY_CAP_FALLBACK_PASS and THEME_HTTP_REAL_SESSION_REPLAY_RATE_PASS. Formatter and both commit orders resolved; no public activation. BFR-02 theme cleanup, rollback/post-wait session expiry, coordinated migration and recovery remain open. #147 approval-only predecessor be399c2 engineering 50136906470 passed. No new local tests performed.
