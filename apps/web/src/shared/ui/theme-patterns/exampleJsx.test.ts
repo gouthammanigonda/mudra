@@ -12,9 +12,9 @@ test('button examples cover every supported size, variant and state including ic
   for (const variant of Object.keys(buttonVariants)) {
     for (const size of buttonSizes) {
       for (const state of buttonStates) {
-        expect(buttonExamples.some(({ id }) => id.startsWith([variant, size, state].join('-')))).toBe(
-          true,
-        );
+        expect(
+          buttonExamples.some(({ id }) => id.startsWith([variant, size, state].join('-'))),
+        ).toBe(true);
       }
     }
   }
@@ -30,12 +30,15 @@ test('typography examples preserve every role and approved compact size', () => 
   expect(new Set(typographyExamples.map(({ props }) => props.size))).toEqual(
     new Set(Object.keys(typographySizes)),
   );
-  expect(exampleSnippet('Typography', typographyExamples.find(({ id }) => id === 'hero')!.props))
-    .toContain('size="3xl"');
+  expect(
+    exampleSnippet('Typography', typographyExamples.find(({ id }) => id === 'hero')!.props),
+  ).toContain('size="3xl"');
 });
 
 test('controlled examples cover field sizes, kinds and states without copying edited values', () => {
-  expect(textInputExamples).toHaveLength(inputKinds.length * fieldSizes.length * fieldExampleStates.length);
+  expect(textInputExamples).toHaveLength(
+    inputKinds.length * fieldSizes.length * fieldExampleStates.length,
+  );
   expect(textareaExamples).toHaveLength(fieldSizes.length * fieldExampleStates.length);
   const example = textInputExamples.find(({ id }) => id === 'text-small-default')!;
   const code = controlledSnippet('TextInput', example.props);

@@ -21,15 +21,18 @@ export function exampleJsx(component: string, props: object): string {
 }
 
 export function exampleSnippet(component: string, props: object): string {
-  return "import { " + component + " } from './shared/ui';\n\n" + exampleJsx(component, props);
+  return 'import { ' + component + " } from './shared/ui';\n\n" + exampleJsx(component, props);
 }
 
 export function controlledSnippet(component: string, props: { value: string }): string {
   const { value, ...rest } = props;
-  const jsx = exampleJsx(component, rest).replace(' />', ' value={value} onValueChange={setValue} />');
+  const jsx = exampleJsx(component, rest).replace(
+    ' />',
+    ' value={value} onValueChange={setValue} />',
+  );
   return [
     "import { useState } from 'react';",
-    "import { " + component + " } from './shared/ui';",
+    'import { ' + component + " } from './shared/ui';",
     '',
     'export function Example() {',
     '  const [value, setValue] = useState(' + JSON.stringify(value) + ');',

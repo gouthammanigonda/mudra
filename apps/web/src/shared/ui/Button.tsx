@@ -81,25 +81,28 @@ export function Button({
 export const buttonStates = ['default', 'disabled', 'pending'] as const;
 
 /** Synthetic, source-owned examples; the catalog supplies the copy action. */
-export const buttonExamples = (Object.keys(buttonVariants) as (keyof typeof buttonVariants)[]).flatMap(
-  (variant) =>
-    buttonSizes.flatMap((size) =>
-      buttonStates.flatMap((state) =>
-        (variant === 'icon' ? (['more'] as const) : ([undefined, 'plus'] as const)).map((icon) => {
-          const props: Props = {
-            label: variant === 'icon' ? 'More actions' : 'Example action',
-            size,
-            ...(variant === 'icon' ? { variant, icon: 'more' } : { variant, ...(icon ? { icon } : {}) }),
-            ...(state === 'disabled' ? { disabled: true } : {}),
-            ...(state === 'pending' ? { pendingLabel: 'Working…' } : {}),
-          };
-          return {
-            id: [variant, size, state, icon ?? 'plain'].join('-'),
-            label: [variant, size, state, ...(icon ? [icon] : [])].join(' · '),
-            props,
-            copyOnActivate: state === 'default',
-          };
-        }),
-      ),
+export const buttonExamples = (
+  Object.keys(buttonVariants) as (keyof typeof buttonVariants)[]
+).flatMap((variant) =>
+  buttonSizes.flatMap((size) =>
+    buttonStates.flatMap((state) =>
+      (variant === 'icon' ? (['more'] as const) : ([undefined, 'plus'] as const)).map((icon) => {
+        const props: Props = {
+          label: variant === 'icon' ? 'More actions' : 'Example action',
+          size,
+          ...(variant === 'icon'
+            ? { variant, icon: 'more' }
+            : { variant, ...(icon ? { icon } : {}) }),
+          ...(state === 'disabled' ? { disabled: true } : {}),
+          ...(state === 'pending' ? { pendingLabel: 'Working…' } : {}),
+        };
+        return {
+          id: [variant, size, state, icon ?? 'plain'].join('-'),
+          label: [variant, size, state, ...(icon ? [icon] : [])].join(' · '),
+          props,
+          copyOnActivate: state === 'default',
+        };
+      }),
     ),
+  ),
 );

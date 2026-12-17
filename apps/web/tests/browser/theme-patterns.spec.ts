@@ -18,8 +18,13 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await expect(studio.locator('.mudra-theme-preview')).toHaveAttribute('data-width', 'mobile');
       const catalog = page.getByRole('region', { name: 'Component catalog' });
       await catalog.getByRole('searchbox', { name: 'Search components' }).fill('Button');
-      const disabled = catalog.getByRole('group', { name: 'primary · medium · disabled', exact: true });
-      await expect(disabled.getByRole('button', { name: 'Example action', exact: true })).toBeDisabled();
+      const disabled = catalog.getByRole('group', {
+        name: 'primary · medium · disabled',
+        exact: true,
+      });
+      await expect(
+        disabled.getByRole('button', { name: 'Example action', exact: true }),
+      ).toBeDisabled();
       await expect(disabled.getByRole('button', { name: /^Copy JSX:/ })).toBeEnabled();
       const lightCard = page.getByRole('article', { name: 'Light theme' });
       await lightCard.getByRole('button', { name: 'Customize' }).click();
@@ -165,7 +170,10 @@ test('catalog indexes all 36 families and opens the existing interactive stories
   await search.fill('CMP-03');
   const examples = catalog.getByRole('group', { name: 'Button examples' });
   await expect(examples.locator('.mudra-source-example')).toHaveCount(81);
-  const pending = examples.getByRole('group', { name: 'icon · large · pending · more', exact: true });
+  const pending = examples.getByRole('group', {
+    name: 'icon · large · pending · more',
+    exact: true,
+  });
   const button = pending.getByRole('button', { name: 'Working…', exact: true });
   await expect(button).toHaveAttribute('aria-busy', 'true');
   await expect(button).toHaveClass(/mudra-button--icon mudra-button--large/);
@@ -184,7 +192,9 @@ test('catalog indexes all 36 families and opens the existing interactive stories
   await expect(page.locator('.mudra-preview').first()).toHaveAttribute('data-theme', 'Dark');
 });
 
-test('source-owned examples copy exact JSX and keep controlled inputs interactive', async ({ page }) => {
+test('source-owned examples copy exact JSX and keep controlled inputs interactive', async ({
+  page,
+}) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
@@ -204,14 +214,26 @@ test('source-owned examples copy exact JSX and keep controlled inputs interactiv
   await expect(catalog.getByRole('status', { name: 'Copy feedback' })).toHaveText(
     'Copied primary · small · default',
   );
-  await expect(page.locator('html')).toHaveAttribute('data-copied-jsx', /size="small".*variant="primary"/);
-  const pending = catalog.getByRole('group', { name: 'icon · large · pending · more', exact: true });
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-copied-jsx',
+    /size="small".*variant="primary"/,
+  );
+  const pending = catalog.getByRole('group', {
+    name: 'icon · large · pending · more',
+    exact: true,
+  });
   await pending.getByRole('button', { name: /^Copy JSX:/ }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-copied-jsx', /variant="icon".*icon="more".*pendingLabel=/);
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-copied-jsx',
+    /variant="icon".*icon="more".*pendingLabel=/,
+  );
   await search.fill('CMP-05');
   const input = catalog.getByRole('group', { name: 'text · small · default', exact: true });
   await input.getByRole('textbox').fill('Changed sample');
   await expect(input.getByRole('textbox')).toHaveValue('Changed sample');
   await input.getByRole('button', { name: /^Copy JSX:/ }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-copied-jsx', /useState\("Example agreement"\)/);
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-copied-jsx',
+    /useState\("Example agreement"\)/,
+  );
 });

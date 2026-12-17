@@ -1,13 +1,7 @@
 import { getPresetEditableTheme, type Density, type Preset } from '@mudra/design-tokens';
 import { useState } from 'react';
 import { ThemeScope } from '../../theme/ThemeScope';
-import {
-  Button,
-  DocumentIllustration,
-  Icon,
-  Link,
-  Typography,
-} from '../index';
+import { Button, DocumentIllustration, Icon, Link, Typography } from '../index';
 import { typographySpecimens } from '../Typography';
 import './specimens.scss';
 

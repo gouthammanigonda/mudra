@@ -99,11 +99,9 @@ export const typographySpecimens: readonly { role: TypographyRole; text: string 
 ];
 export const typographyExamples = typographySpecimens.map(({ role, text }) => {
   const size = typographyRoleSizes[role];
-  const props = {
-    as: 'p',
-    size,
-    ...(typographySizes[size] === role ? {} : { role }),
-    children: text,
-  } as const satisfies Props;
+  const props: Props =
+    typographySizes[size] === role
+      ? { as: 'p', size, children: text }
+      : { as: 'p', size, role, children: text };
   return { id: role, label: size + ' · ' + role, props };
 });

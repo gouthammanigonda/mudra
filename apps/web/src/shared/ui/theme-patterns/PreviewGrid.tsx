@@ -47,9 +47,7 @@ export function PreviewGrid({
             aria-label={example.label}
           >
             <strong>{example.label}</strong>
-            <div className="mudra-source-control">
-              {example.render(() => void copy(example))}
-            </div>
+            <div className="mudra-source-control">{example.render(() => void copy(example))}</div>
             <Button
               label={'Copy JSX: ' + example.label}
               size="small"

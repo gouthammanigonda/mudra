@@ -57,8 +57,14 @@ export function Link({
 export const linkExamples = (['canvas', 'surface'] as const).flatMap((background) =>
   [false, true].flatMap((external) =>
     [false, true].map((disabled) => ({
-      id: [background, external ? 'external' : 'internal', disabled ? 'disabled' : 'default'].join('-'),
-      label: [background, external ? 'external' : 'internal', disabled ? 'disabled' : 'default'].join(' · '),
+      id: [background, external ? 'external' : 'internal', disabled ? 'disabled' : 'default'].join(
+        '-',
+      ),
+      label: [
+        background,
+        external ? 'external' : 'internal',
+        disabled ? 'disabled' : 'default',
+      ].join(' · '),
       props: {
         label: 'View details',
         href: '#catalog-link-target',
