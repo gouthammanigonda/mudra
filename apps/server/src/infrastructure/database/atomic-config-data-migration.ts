@@ -248,7 +248,11 @@ export async function runAtomicConfigDataMigration(config: Config, step: AtomicC
             sameLedger(actual, after) ||
             (step === 'retention-v2' &&
               [0, 1, 2].some((count) =>
-                sameLedger(actual, [...after, uploadIdempotencyKey, ...themeMigrationKeys.slice(0, count)]),
+                sameLedger(actual, [
+                  ...after,
+                  uploadIdempotencyKey,
+                  ...themeMigrationKeys.slice(0, count),
+                ]),
               ))
           ) {
             await verifyCompatibleState(tx, step);

@@ -140,10 +140,7 @@ const rehearsalDatabases = [
 
 // Explicitly restricted to disposable CI. No hosted use or permanent registration.
 // Exclusive migration ownership and writer quiescence are still required across phases.
-export async function runCombinedMigrationRehearsal(
-  config: Config,
-  target: RehearsalTarget = 22,
-) {
+export async function runCombinedMigrationRehearsal(config: Config, target: RehearsalTarget = 22) {
   if (
     process.env.CI !== 'true' ||
     config.DB_HOST !== '127.0.0.1' ||

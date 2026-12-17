@@ -3,7 +3,10 @@ import { sql } from 'kysely';
 import { loadConfig } from '../../src/app/config.js';
 import { runCombinedMigrationRehearsal } from '../../src/infrastructure/database/combined-migration-candidate.js';
 import { createDatabase } from '../../src/infrastructure/database/database.js';
-import { themeMigrationKeys, themeTableDdl } from '../../src/infrastructure/database/theme-table-ddl.js';
+import {
+  themeMigrationKeys,
+  themeTableDdl,
+} from '../../src/infrastructure/database/theme-table-ddl.js';
 
 assert.equal(process.env.CI, 'true');
 const config = loadConfig();
@@ -44,7 +47,10 @@ try {
   assert.equal(await runCombinedMigrationRehearsal(config), 1);
   const complete = await ledger();
   assert.deepEqual(complete.slice(0, 21), first);
-  assert.deepEqual(complete.slice(-2).map(({ name }) => name), [...themeMigrationKeys]);
+  assert.deepEqual(
+    complete.slice(-2).map(({ name }) => name),
+    [...themeMigrationKeys],
+  );
   assert.equal(await runCombinedMigrationRehearsal(config), 0);
   assert.deepEqual(await ledger(), complete);
   await assert.rejects(runCombinedMigrationRehearsal(config, 20), /Unexpected migration ledger/);
