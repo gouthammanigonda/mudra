@@ -127,3 +127,8 @@ Revision v0.1; Approved; owner; 2026-12-01 IST. Decision: Concurrency, idempoten
   }
 ]
 -->
+
+
+### BE-A1-HTTP v0.1 reconciliation — 2026-12-18 IST
+
+Owner-approved exact reorder response supplement to existing API conventions and revision decisions: [DOC-019](../API_CONTRACTS.md#be-a1-http-v01--approved-reorder-response). The shared RevisionResult and all other operations remain unchanged. No new architectural decision, schema, deployment or gate waiver.
