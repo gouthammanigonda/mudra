@@ -1,0 +1,60 @@
+.mudra-scope {
+  .mudra-detail-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-16);
+    min-width: 0;
+    align-items: start;
+  }
+
+  .mudra-detail-panel,
+  .mudra-detail-stack {
+    display: grid;
+    gap: var(--space-12);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .mudra-detail-panel {
+    padding: var(--space-16);
+    background: var(--surface);
+    border: 1px solid var(--separator);
+    border-radius: var(--card-radius);
+  }
+
+  .mudra-detail-stack h2,
+  .mudra-detail-stack h3,
+  .mudra-detail-stack p {
+    margin: 0;
+  }
+
+  .mudra-detail-progress {
+    display: grid;
+    gap: var(--space-8);
+    padding: var(--space-12);
+    border: 1px solid var(--separator);
+    border-radius: var(--card-radius);
+
+    progress {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+  }
+
+  .mudra-detail-files {
+    margin: 0;
+    padding-inline-start: var(--space-20);
+  }
+
+  .mudra-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+  }
+}
+
+@media (max-width: 1023px) {
+  .mudra-scope .mudra-detail-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
