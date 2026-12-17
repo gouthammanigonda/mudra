@@ -9,6 +9,7 @@ import { Card, cardExamples } from '../display/Card';
 import { StatusIndicator, statusExamples } from '../display/StatusIndicator';
 import { PreviewGrid, type PreviewExample } from './PreviewGrid';
 import { controlledSnippet, exampleSnippet } from './exampleJsx';
+import { getSelectionSpecimens } from '../specimens/SelectionExamples';
 
 function InputExample({ example }: { example: (typeof textInputExamples)[number] }) {
   const [value, setValue] = useState(example.props.value);
@@ -26,6 +27,7 @@ function grid(name: string, examples: readonly PreviewExample[]) {
 
 export function getSourceSpecimens(): Record<string, ReactNode> {
   return {
+    ...getSelectionSpecimens(),
     'CMP-01': grid(
       'Typography',
       typographyExamples.map((example) => ({

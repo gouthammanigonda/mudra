@@ -9,11 +9,7 @@ import { Button, Typography } from '../index';
 import type { CoreSpecimenProps } from './CoreSpecimens';
 import './specimens.scss';
 
-const options = [
-  { value: 'signer', label: 'Signer' },
-  { value: 'viewer', label: 'Viewer' },
-  { value: 'unavailable', label: 'Unavailable', disabled: true },
-];
+import { choiceOptions as options } from './selectionConfig';
 
 export function ChoiceSpecimens({ preset, density }: CoreSpecimenProps) {
   const [role, setRole] = useState('');

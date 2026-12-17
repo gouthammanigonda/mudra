@@ -1,3 +1,15 @@
+function literal(value: unknown): string {
+  if (value === null || typeof value === 'string' || typeof value === 'boolean') {
+    return JSON.stringify(value);
+  }
+  if (typeof value === 'number' && Number.isFinite(value)) return JSON.stringify(value);
+  if (Array.isArray(value)) return '[' + value.map(literal).join(', ') + ']';
+  if (typeof value === 'object' && value !== null && Object.getPrototypeOf(value) === Object.prototype) {
+    return '{' + Object.entries(value).map(([key, item]) => JSON.stringify(key) + ': ' + literal(item)).join(', ') + '}';
+  }
+  throw new Error('Example props must be JSON-compatible literals');
+}
+
 /** Serialize only trusted, source-owned example props, never live user input. */
 export function exampleJsx(component: string, props: object): string {
   const entries = Object.entries(props);
@@ -9,10 +21,7 @@ export function exampleJsx(component: string, props: object): string {
       if (typeof value === 'string' && !/["<>&\\\n\r]/.test(value)) {
         return key + '=' + JSON.stringify(value);
       }
-      if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
-        return key + '={' + JSON.stringify(value) + '}';
-      }
-      throw new Error('Example props must be literal primitives: ' + key);
+      return key + '={' + literal(value) + '}';
     });
   const opening = '<' + component + (attributes.length ? ' ' + attributes.join(' ') : '');
   if (children === undefined) return opening + ' />';

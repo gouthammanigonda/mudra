@@ -9,20 +9,21 @@ import { Field } from '../fields/Field';
 import { formatDateOnly, isDateOnly } from '../fields/dateOnly';
 import { assertSliderValue, isOpaqueHex } from '../fields/themeControlValues';
 import type { CoreSpecimenProps } from './CoreSpecimens';
+import { initialColor, initialDate, sliderSettings } from './selectionConfig';
 import './specimens.scss';
 
 export function DateThemeSpecimens({ preset, density }: CoreSpecimenProps) {
-  const [date, setDate] = useState('2026-12-01');
-  const [radius, setRadius] = useState(8);
-  const [fontSize, setFontSize] = useState(14);
-  const [color, setColor] = useState('#A34630');
-  const [draft, setDraft] = useState('#A34630');
+  const [date, setDate] = useState(initialDate);
+  const [radius, setRadius] = useState(sliderSettings.radius.initial);
+  const [fontSize, setFontSize] = useState(sliderSettings.fontSize.initial);
+  const [color, setColor] = useState(initialColor);
+  const [draft, setDraft] = useState(initialColor);
   function updateColor(next: string) {
     setDraft(next);
     if (isOpaqueHex(next)) setColor(next);
   }
-  assertSliderValue(radius, 4, 16, 2);
-  assertSliderValue(fontSize, 14, 18, 1);
+  assertSliderValue(radius, sliderSettings.radius.min, sliderSettings.radius.max, sliderSettings.radius.step);
+  assertSliderValue(fontSize, sliderSettings.fontSize.min, sliderSettings.fontSize.max, sliderSettings.fontSize.step);
   return (
     <ThemeScope
       mode="preview"
@@ -73,7 +74,7 @@ export function DateThemeSpecimens({ preset, density }: CoreSpecimenProps) {
                   aria-label="Unavailable date"
                   className="mudra-field-control mudra-antd-field"
                   format="DD/MM/YYYY"
-                  value={dayjs('2026-12-01')}
+                  value={dayjs(initialDate)}
                   allowClear={false}
                   disabled
                 />
@@ -92,9 +93,9 @@ export function DateThemeSpecimens({ preset, density }: CoreSpecimenProps) {
               ariaLabelForHandle="Radius"
               ariaValueTextFormatterForHandle={(value) => value + ' px'}
               value={radius}
-              min={4}
-              max={16}
-              step={2}
+              min={sliderSettings.radius.min}
+              max={sliderSettings.radius.max}
+              step={sliderSettings.radius.step}
               onChange={setRadius}
             />
           </div>
@@ -104,9 +105,9 @@ export function DateThemeSpecimens({ preset, density }: CoreSpecimenProps) {
               ariaLabelForHandle="Font size"
               ariaValueTextFormatterForHandle={(value) => value + ' px'}
               value={fontSize}
-              min={14}
-              max={18}
-              step={1}
+              min={sliderSettings.fontSize.min}
+              max={sliderSettings.fontSize.max}
+              step={sliderSettings.fontSize.step}
               onChange={setFontSize}
             />
           </div>

@@ -237,3 +237,46 @@ test('source-owned examples copy exact JSX and keep controlled inputs interactiv
     /useState\("Example agreement"\)/,
   );
 });
+
+test('selection catalog uses actual interactive AntD controls and copies initial JSX', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async (text: string) => { document.documentElement.dataset.copiedJsx = text; } },
+    });
+  });
+  await page.goto(route);
+  const catalog = page.getByRole('region', { name: 'Component catalog' });
+  const search = catalog.getByRole('searchbox', { name: 'Search components' });
+  await search.fill('CMP-07');
+  const select = catalog.getByRole('group', { name: 'medium · searchable', exact: true });
+  await select.getByRole('combobox').click();
+  await page.getByRole('option', { name: 'Viewer', exact: true }).click();
+  await expect(select).toContainText('Viewer');
+  await select.getByRole('button', { name: /^Copy JSX:/ }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-copied-jsx', /showSearch/);
+  await search.fill('CMP-08');
+  const mixed = catalog.getByRole('group', { name: 'mixed', exact: true }).getByRole('checkbox');
+  await expect(mixed).toHaveAttribute('aria-checked', 'mixed');
+  await mixed.press('Space');
+  await expect(mixed).toBeChecked();
+  await search.fill('CMP-09');
+  const radio = catalog.getByRole('group', { name: 'clearable', exact: true });
+  await radio.getByRole('button', { name: 'Clear selection' }).click();
+  await expect(radio.getByRole('radio', { name: 'Viewer' })).not.toBeChecked();
+  await search.fill('CMP-10');
+  const toggle = catalog.getByRole('group', { name: 'medium · off', exact: true }).getByRole('switch');
+  await toggle.press('Space');
+  await expect(toggle).toHaveAttribute('aria-checked', 'true');
+  await search.fill('CMP-11');
+  const date = catalog.getByRole('group', { name: 'medium · selected', exact: true });
+  await expect(date.getByRole('textbox')).toHaveValue('01/12/2026');
+  await search.fill('CMP-12');
+  const radius = catalog.getByRole('group', { name: 'Radius', exact: true }).getByRole('slider');
+  await radius.press('ArrowRight');
+  await expect(radius).toHaveAttribute('aria-valuenow', '10');
+  const color = catalog.getByRole('group', { name: 'Color · invalid-hex', exact: true });
+  await expect(color.getByText('Enter a six-digit hex color.')).toBeVisible();
+  await color.getByRole('textbox', { name: 'Primary color hex' }).fill('#123456');
+  await expect(color.getByRole('button', { name: 'Primary color #123456' })).toBeVisible();
+});
