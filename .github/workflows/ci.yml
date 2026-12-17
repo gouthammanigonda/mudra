@@ -412,6 +412,25 @@ jobs:
           echo MIG_SAFE_COMBINED_UPDATED_POLICY_PASS
           DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-account-authority.smoke.ts
           DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-reservation.smoke.ts
+      - name: REC-02 isolated logical backup and restore rehearsal
+        env:
+          MYSQL_PWD: synthetic-root-only
+          DB_HOST: 127.0.0.1
+          DB_PORT: ${{ job.services.mysql.ports[3306] }}
+          DB_USER: mudra_test
+          DB_PASSWORD: synthetic-test-only
+          DB_NAME: mudra_rec02_source_test
+          RECOVERY_FIXTURE_CONTAINER_ID: ${{ job.services.mysql.id }}
+        run: |
+          set -euo pipefail
+          docker exec -i --env MYSQL_PWD "$RECOVERY_FIXTURE_CONTAINER_ID" mysql --user=root <<'SQL'
+          CREATE DATABASE mudra_rec02_source_test;
+          CREATE DATABASE mudra_rec02_target_test;
+          GRANT ALL ON mudra_rec02_source_test.* TO 'mudra_test'@'%';
+          GRANT ALL ON mudra_rec02_target_test.* TO 'mudra_test'@'%';
+          SQL
+          pnpm --filter @mudra/server migrate --combined-rehearsal
+          pnpm --filter @mudra/server exec tsx tests/integration/recovery-dump-import.smoke.ts
       - name: Verify loopback-only API documentation boundary
         run: node --test scripts/api-docs/server.test.mjs
       - name: Render pinned Scalar documentation when reference inputs change
