@@ -51,6 +51,14 @@
     align-items: start;
   }
 
+  .mudra-source-grid--wide {
+    grid-template-columns: minmax(0, 1fr);
+
+    .mudra-source-control {
+      justify-items: stretch;
+    }
+  }
+
   .mudra-source-example {
     padding: var(--space-12);
     border: 1px solid var(--separator);

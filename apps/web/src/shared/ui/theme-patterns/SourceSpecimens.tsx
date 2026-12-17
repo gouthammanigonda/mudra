@@ -10,6 +10,7 @@ import { StatusIndicator, statusExamples } from '../display/StatusIndicator';
 import { PreviewGrid, type PreviewExample } from './PreviewGrid';
 import { controlledSnippet, exampleSnippet } from './exampleJsx';
 import { getSelectionSpecimens } from '../specimens/SelectionExamples';
+import { getNavigationSpecimens } from '../specimens/NavigationCatalog';
 
 function InputExample({ example }: { example: (typeof textInputExamples)[number] }) {
   const [value, setValue] = useState(example.props.value);
@@ -28,6 +29,7 @@ function grid(name: string, examples: readonly PreviewExample[]) {
 export function getSourceSpecimens(): Record<string, ReactNode> {
   return {
     ...getSelectionSpecimens(),
+    ...getNavigationSpecimens(),
     'CMP-01': grid(
       'Typography',
       typographyExamples.map((example) => ({

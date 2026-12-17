@@ -12,9 +12,11 @@ export type PreviewExample = {
 export function PreviewGrid({
   name,
   examples,
+  wide = false,
 }: {
   name: string;
   examples: readonly PreviewExample[];
+  wide?: boolean;
 }) {
   const [result, setResult] = useState<{ message: string; code: string } | null>(null);
 
@@ -38,7 +40,7 @@ export function PreviewGrid({
         {result?.message ?? ''}
       </p>
       {result && <pre className="mudra-source-code">{result.code}</pre>}
-      <div className="mudra-source-grid">
+      <div className={wide ? "mudra-source-grid mudra-source-grid--wide" : "mudra-source-grid"}>
         {examples.map((example) => (
           <div
             key={example.id}
