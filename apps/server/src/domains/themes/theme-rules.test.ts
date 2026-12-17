@@ -39,6 +39,8 @@ test('names normalize without changing the trimmed display, and revisions are lo
   expect(normalizeThemeName('  Cafe\u0301  ')).toEqual({ name: 'Cafe\u0301', normalized: 'café' });
   expect(() => normalizeThemeName(' sYsTeM ')).toThrow('Reserved theme name');
   expect(() => normalizeThemeName('x'.repeat(41))).toThrow('Invalid theme name');
+  expect(() => normalizeThemeName('\ud800')).toThrow('Invalid theme name');
+  expect(normalizeThemeName('🌱'.repeat(40)).name).toBe('🌱'.repeat(40));
   expect(readThemeRevision('18446744073709551615')).toBe(18446744073709551615n);
   for (const invalid of ['01', '-1', '18446744073709551616', 1]) {
     expect(() => readThemeRevision(invalid)).toThrow('Invalid revision');
