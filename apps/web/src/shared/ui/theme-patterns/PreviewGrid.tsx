@@ -40,7 +40,7 @@ export function PreviewGrid({
         {result?.message ?? ''}
       </p>
       {result && <pre className="mudra-source-code">{result.code}</pre>}
-      <div className={wide ? "mudra-source-grid mudra-source-grid--wide" : "mudra-source-grid"}>
+      <div className={wide ? 'mudra-source-grid mudra-source-grid--wide' : 'mudra-source-grid'}>
         {examples.map((example) => (
           <div
             key={example.id}

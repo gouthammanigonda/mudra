@@ -13,19 +13,54 @@ import { sourceModuleExample } from '../theme-patterns/sourceModuleExample';
 export function getNavigationExamples(): Record<string, readonly PreviewExample[]> {
   return {
     'CMP-13': (['tabs', 'segmented'] as const).map((mode) =>
-      sourceModuleExample(mode, mode === 'tabs' ? 'Settings tabs' : 'Document scope', 'TabExamples', { mode }, tabsSource, (props) => <TabExamples {...props} />),
+      sourceModuleExample(
+        mode,
+        mode === 'tabs' ? 'Settings tabs' : 'Document scope',
+        'TabExamples',
+        { mode },
+        tabsSource,
+        (props) => <TabExamples {...props} />,
+      ),
     ),
     'CMP-14': (['expanded', 'collapsed', 'drawer'] as const).map((variant) =>
-      sourceModuleExample(variant, variant + ' navigation', 'NavigationExamples', { variant }, navigationSource, (props) => <NavigationExamples {...props} />),
+      sourceModuleExample(
+        variant,
+        variant + ' navigation',
+        'NavigationExamples',
+        { variant },
+        navigationSource,
+        (props) => <NavigationExamples {...props} />,
+      ),
     ),
     'CMP-15': (['interactive', 'locked', 'progress'] as const).map((variant) =>
-      sourceModuleExample(variant, variant + ' steps', 'StepperExamples', { variant }, stepsSource, (props) => <StepperExamples {...props} />),
+      sourceModuleExample(
+        variant,
+        variant + ' steps',
+        'StepperExamples',
+        { variant },
+        stepsSource,
+        (props) => <StepperExamples {...props} />,
+      ),
     ),
     'CMP-18': (['table', 'empty'] as const).map((variant) =>
-      sourceModuleExample(variant, variant === 'table' ? 'Sortable and paginated' : 'Empty results', 'DocumentListExamples', { variant }, listSource, (props) => <DocumentListExamples {...props} />),
+      sourceModuleExample(
+        variant,
+        variant === 'table' ? 'Sortable and paginated' : 'Empty results',
+        'DocumentListExamples',
+        { variant },
+        listSource,
+        (props) => <DocumentListExamples {...props} />,
+      ),
     ),
     'CMP-19': (['combined', 'responsive'] as const).map((variant) =>
-      sourceModuleExample(variant, variant === 'combined' ? 'Search, status, sort and date' : 'Responsive filters and drawer', 'DocumentListExamples', { variant }, listSource, (props) => <DocumentListExamples {...props} />),
+      sourceModuleExample(
+        variant,
+        variant === 'combined' ? 'Search, status, sort and date' : 'Responsive filters and drawer',
+        'DocumentListExamples',
+        { variant },
+        listSource,
+        (props) => <DocumentListExamples {...props} />,
+      ),
     ),
   };
 }
@@ -39,8 +74,10 @@ const names: Record<string, string> = {
 };
 
 export function getNavigationSpecimens(): Record<string, ReactNode> {
-  return Object.fromEntries(Object.entries(getNavigationExamples()).map(([id, examples]) => [
-    id,
-    <PreviewGrid key={id} name={names[id] ?? id} examples={examples} wide />,
-  ]));
+  return Object.fromEntries(
+    Object.entries(getNavigationExamples()).map(([id, examples]) => [
+      id,
+      <PreviewGrid key={id} name={names[id] ?? id} examples={examples} wide />,
+    ]),
+  );
 }

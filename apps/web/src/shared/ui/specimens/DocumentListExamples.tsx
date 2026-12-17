@@ -21,7 +21,11 @@ const documents = [
   { id: '3', title: 'Rental agreement', status: 'Draft', updated: '2026-12-02' },
 ];
 
-export function DocumentListExamples({ variant = 'combined' }: { variant?: 'combined' | 'table' | 'empty' | 'responsive' }) {
+export function DocumentListExamples({
+  variant = 'combined',
+}: {
+  variant?: 'combined' | 'table' | 'empty' | 'responsive';
+}) {
   const [query, setQuery] = useState(variant === 'empty' ? 'unmatched' : '');
   const [status, setStatus] = useState('all');
   const [from, setFrom] = useState('');
@@ -55,7 +59,8 @@ export function DocumentListExamples({ variant = 'combined' }: { variant?: 'comb
 
   return (
     <>
-        {(variant === "combined" || variant === "responsive") && (<section className="mudra-specimen-panel">
+      {(variant === 'combined' || variant === 'responsive') && (
+        <section className="mudra-specimen-panel">
           <Typography as="h2" role="section-title">
             CMP-19 Search and filters
           </Typography>
@@ -137,61 +142,62 @@ export function DocumentListExamples({ variant = 'combined' }: { variant?: 'comb
               )}
             </Field>
           </Filters>
-        </section>)}
-        <section className="mudra-specimen-panel">
-          <Typography as="h2" role="section-title">
-            CMP-18 Table and list
-          </Typography>
-          <DataList
-            label="Document results"
-            rows={filtered.slice((page - 1) * pageSize, page * pageSize)}
-            rowKey={(row) => row.id}
-            sort={{ key: 'updated', direction }}
-            onSortChange={(next) => {
-              setDirection(next.direction);
-              setPage(1);
-            }}
-            emptyMessage="No matching documents. Try changing your filters."
-            columns={[
-              { key: 'title', label: 'Document', render: (row) => row.title },
-              {
-                key: 'status',
-                label: 'Status',
-                render: (row) => (
-                  <StatusIndicator
-                    label={row.status}
-                    tone={row.status === 'Completed' ? 'success' : 'neutral'}
-                  />
-                ),
-              },
-              { key: 'updated', label: 'Updated', sortable: true, render: (row) => row.updated },
-              {
-                key: 'action',
-                label: 'Action',
-                render: (row) => (
-                  <Button
-                    label={'View ' + row.title}
-                    variant="secondary"
-                    onClick={() => setSelected(row.title)}
-                  />
-                ),
-              },
-            ]}
-          />
-          <nav aria-label="Pagination">
-            <Pagination
-              current={page}
-              pageSize={pageSize}
-              total={filtered.length}
-              showSizeChanger={false}
-              simple={{ readOnly: true }}
-              locale={{ prev_page: 'Previous page', next_page: 'Next page' }}
-              showTotal={(total) => range.start + '–' + range.end + ' of ' + total}
-              onChange={setPage}
-            />
-          </nav>
-          <p role="status">Selected: {selected}</p>
         </section>
+      )}
+      <section className="mudra-specimen-panel">
+        <Typography as="h2" role="section-title">
+          CMP-18 Table and list
+        </Typography>
+        <DataList
+          label="Document results"
+          rows={filtered.slice((page - 1) * pageSize, page * pageSize)}
+          rowKey={(row) => row.id}
+          sort={{ key: 'updated', direction }}
+          onSortChange={(next) => {
+            setDirection(next.direction);
+            setPage(1);
+          }}
+          emptyMessage="No matching documents. Try changing your filters."
+          columns={[
+            { key: 'title', label: 'Document', render: (row) => row.title },
+            {
+              key: 'status',
+              label: 'Status',
+              render: (row) => (
+                <StatusIndicator
+                  label={row.status}
+                  tone={row.status === 'Completed' ? 'success' : 'neutral'}
+                />
+              ),
+            },
+            { key: 'updated', label: 'Updated', sortable: true, render: (row) => row.updated },
+            {
+              key: 'action',
+              label: 'Action',
+              render: (row) => (
+                <Button
+                  label={'View ' + row.title}
+                  variant="secondary"
+                  onClick={() => setSelected(row.title)}
+                />
+              ),
+            },
+          ]}
+        />
+        <nav aria-label="Pagination">
+          <Pagination
+            current={page}
+            pageSize={pageSize}
+            total={filtered.length}
+            showSizeChanger={false}
+            simple={{ readOnly: true }}
+            locale={{ prev_page: 'Previous page', next_page: 'Next page' }}
+            showTotal={(total) => range.start + '–' + range.end + ' of ' + total}
+            onChange={setPage}
+          />
+        </nav>
+        <p role="status">Selected: {selected}</p>
+      </section>
     </>
   );
 }

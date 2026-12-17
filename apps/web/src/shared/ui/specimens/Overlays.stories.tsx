@@ -6,7 +6,6 @@ import { OverlayExamples } from './OverlayExamples';
 import type { CoreSpecimenProps } from './CoreSpecimens';
 import './specimens.scss';
 
-
 export function OverlaySpecimens({ preset, density }: CoreSpecimenProps) {
   return (
     <ThemeScope mode="public">
@@ -20,7 +19,9 @@ export function OverlaySpecimens({ preset, density }: CoreSpecimenProps) {
           }}
         >
           <main className="mudra-specimens">
-            <Typography as="h1" role="page-title">Scoped overlays</Typography>
+            <Typography as="h1" role="page-title">
+              Scoped overlays
+            </Typography>
             <OverlayExamples />
           </main>
         </ThemeScope>

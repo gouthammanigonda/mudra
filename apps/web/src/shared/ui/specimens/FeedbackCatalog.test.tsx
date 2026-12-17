@@ -12,6 +12,10 @@ test('feedback and overlays expose the actual source for every supported family 
       expect(item.code).not.toContain("from '../");
     }
   }
-  expect(examples['CMP-21']!.find(({ id }) => id === 'pending')!.code).toContain('<OverlayExamples variant="pending" />');
-  expect(examples['CMP-23']!.find(({ id }) => id === 'error')!.code).toContain('<FeedbackExamples variant="error" />');
+  expect(examples['CMP-21']!.find(({ id }) => id === 'pending')!.code).toContain(
+    '<OverlayExamples variant="pending" />',
+  );
+  expect(examples['CMP-23']!.find(({ id }) => id === 'error')!.code).toContain(
+    '<FeedbackExamples variant="error" />',
+  );
 });

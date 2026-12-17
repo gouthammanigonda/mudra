@@ -8,9 +8,18 @@ import './specimens.scss';
 
 export function ListSpecimens({ preset, density }: CoreSpecimenProps) {
   return (
-    <ThemeScope mode="preview" selection={{ kind: 'custom', preset, editable: { ...getPresetEditableTheme(preset), density } }}>
+    <ThemeScope
+      mode="preview"
+      selection={{
+        kind: 'custom',
+        preset,
+        editable: { ...getPresetEditableTheme(preset), density },
+      }}
+    >
       <main className="mudra-specimens">
-        <Typography as="h1" role="page-title">Documents</Typography>
+        <Typography as="h1" role="page-title">
+          Documents
+        </Typography>
         <DocumentListExamples />
       </main>
     </ThemeScope>

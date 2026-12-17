@@ -289,7 +289,9 @@ test('selection catalog uses actual interactive AntD controls and copies initial
   await expect(color.getByRole('button', { name: 'Primary color #123456' })).toBeVisible();
 });
 
-test('navigation and table catalog examples preserve controlled behavior and copy actual source', async ({ page }) => {
+test('navigation and table catalog examples preserve controlled behavior and copy actual source', async ({
+  page,
+}) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
@@ -306,9 +308,15 @@ test('navigation and table catalog examples preserve controlled behavior and cop
   await search.fill('CMP-13');
   const tabs = catalog.getByRole('group', { name: 'Settings tabs', exact: true });
   await tabs.getByRole('tab', { name: 'Profile' }).press('ArrowRight');
-  await expect(tabs.getByRole('tab', { name: 'Appearance' })).toHaveAttribute('aria-selected', 'true');
+  await expect(tabs.getByRole('tab', { name: 'Appearance' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
   await tabs.getByRole('button', { name: /^Copy JSX:/ }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-copied-jsx', /<TabExamples mode="tabs" \/>/);
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-copied-jsx',
+    /<TabExamples mode="tabs" \/>/,
+  );
   await search.fill('CMP-14');
   const drawer = catalog.getByRole('group', { name: 'drawer navigation', exact: true });
   await drawer.getByRole('button', { name: 'Open navigation' }).click();
@@ -323,11 +331,18 @@ test('navigation and table catalog examples preserve controlled behavior and cop
   await search.fill('CMP-18');
   const table = catalog.getByRole('group', { name: 'Sortable and paginated', exact: true });
   await table.getByRole('button', { name: 'Next page' }).click();
-  await expect(table.getByRole('table', { name: 'Document results' }).getByRole('row')).toHaveCount(2);
+  await expect(table.getByRole('table', { name: 'Document results' }).getByRole('row')).toHaveCount(
+    2,
+  );
   await search.fill('CMP-19');
-  const filters = catalog.getByRole('group', { name: 'Search, status, sort and date', exact: true });
+  const filters = catalog.getByRole('group', {
+    name: 'Search, status, sort and date',
+    exact: true,
+  });
   await filters.getByRole('searchbox', { name: 'Search documents' }).fill('rental');
-  await expect(filters.getByRole('table', { name: 'Document results' }).getByRole('row')).toHaveCount(2);
+  await expect(
+    filters.getByRole('table', { name: 'Document results' }).getByRole('row'),
+  ).toHaveCount(2);
 });
 
 test('feedback catalog shows actual scoped overlays and recovery actions', async ({ page }) => {
