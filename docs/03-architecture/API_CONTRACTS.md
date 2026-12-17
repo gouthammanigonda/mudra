@@ -28,7 +28,7 @@ Rows specify method/path, caller, request -> successful response, and main requi
 | POST /documents/uploads | O/K | multipart first PDF + client operation key -> draft created only on accepted upload, file/page metadata, revision (201); stage/reservation reconciled on failure | 004,005 |
 | POST /documents/:id/uploads | O/K | multipart PDF, rev -> accepted file/pages + revision (201); reservation and validation outside lock, conflict recheck | 004,005 |
 | DELETE /documents/:id/files/:fileId | O | rev, confirmFieldRemoval -> new revision; remove attached fields atomically after confirmation | 005,007 |
-| PUT /documents/:id/files/order | O | rev, ordered file IDs -> revision + order | 005 |
+| PUT /documents/:id/files/order | O | rev, ordered file IDs -> revision, updatedAt, fileIds (BE-A1-HTTP v0.1) | 005 |
 | GET /documents/:id/draft | O | none -> editable config, files/pages, recipients, fields, confirmed revision/resume step | 005 |
 | PUT /documents/:id/draft | O | rev, title/message, resumeStep, recipients, radioGroups, fields, explicit removal/reassign intent -> confirmed revision + config | 005–007 |
 | POST /documents/:id/ai-runs | O/K | rev, selectedFileIds, explicit consent/version if external -> runId/status (202) | 008 |
@@ -349,3 +349,8 @@ No new wire codes. Verified encryption or invalid structure uses INVALID_PDF; ve
 ### Upload retry reconciliation — UP-IDEM v0.1 approved
 
 Owner approved UP-I01–04 at `c812f21e546eef8cd730455c460bccca1967e1f6` on 2026-12-17 IST. The two existing upload operations retain the existing Idempotency-Key and error envelope. [DOC-018](database/CONSISTENCY_CONTRACTS.md#up-idem-v01--exact-owner-approval) governs keyed actual-content fingerprint, atomic safe result, current authorization and 24-hour retry/expiry. The earlier pending multipart replay design is resolved by this direction, not runtime evidence. No wire shape change or endpoint activation.
+
+
+## BE-A1-HTTP v0.1 — approved reorder response
+
+Owner approved the proposed narrow response in conversation on 2026-12-18 IST (PR #161, review head `fb1ad668670a345a92d5e31d71f9bc278b7330dc`). For PUT /api/v1/documents/:id/files/order only, HTTP 200 returns `{data:{revision,updatedAt,fileIds}}`, where revision is the confirmed unsigned decimal string, updatedAt is the confirmed UTC millisecond instant, and fileIds is the complete ordered array of stable file IDs. Keep the existing strict request `{expectedRevision,fileIds}` and shared RevisionResult unchanged for other operations. Existing CON-01/02/06/07, REQ-005, owner/session/CSRF, draft retention, no-op and stale conflict behavior remain binding. This reconciles the prior DOC-019 inventory with the OpenAPI response; controlled implementation only, no public mount, schema, dependency, removal contract or release approval. Permanent registration, applicable F-03 and actual integration verification remain open.

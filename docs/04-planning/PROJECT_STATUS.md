@@ -1482,3 +1482,8 @@ Docker recovery #155 merged into develop `b0857ea6541ab803b1e92f334b809e7d7d9a28
 ### WP-0403 BE-A controlled HTTP acceptance — 2026-12-18 IST
 
 PR #156 exact candidate `d54525c0ac242003ef7df38802d358f37a23d8c5` passed engineering and isolated ARM [50128776771](https://github.com/gouthammanigonda/mudra/actions/runs/50128776771), private staging 50128776765 and auth 50128776710. Actual first/additional HTTP upload, rejection and replay passed using known synthetic PDFs, real Better Auth/MySQL, QPDF/geometry/content probes and synthetic S3 TLS peer. [Detailed evidence](WP_0403_PDF_INGRESS.md#controlled-firstadditional-upload-and-replay--verified-2026-12-18-ist). Temporary job removed; final normal CI and develop integration pending. Next BE-A increment: shared expensive-operation admission and reference-safe cleanup, production content-policy worker and patched QPDF verification; actual provider, permanent migration registration and F-03/release gates remain open. Controlled test lease is not production admission. No public activation or new approval inferred.
+
+
+### WP-0403 BE-A1 reorder contract — 2026-12-18 IST
+
+BE-A1-HTTP v0.1 — approved reorder response approved in conversation against PR #161 head `fb1ad668670a345a92d5e31d71f9bc278b7330dc`. [DOC-019 supplement](../03-architecture/API_CONTRACTS.md#be-a1-http-v01--approved-reorder-response). Pinned source preflight 50144224597 passed (313 workspace tests); standard CI blocked by Docker Personal pull limits. Controlled HTTP and actual disposable MySQL acceptance pending. Coordinate BE-A2 #160 and BFR-02 #159; field schema, permanent registration and release gates unchanged.

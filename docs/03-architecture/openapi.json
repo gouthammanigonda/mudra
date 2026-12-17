@@ -2799,7 +2799,7 @@
         "description": "rev, ordered file IDs -> revision + order",
         "x-actor-policy": "O",
         "x-requirements": "005",
-        "x-contract-status": "proposed",
+        "x-contract-status": "approved",
         "parameters": [
           {
             "name": "id",
@@ -2830,14 +2830,14 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response; 202 is accepted, not completed",
+            "description": "Confirmed draft revision, last update instant and complete ordered file IDs",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/RevisionResult"
+                      "$ref": "#/components/schemas/FileOrderResult"
                     }
                   },
                   "required": [
@@ -14428,6 +14428,31 @@
         "required": [
           "theme",
           "preference"
+        ],
+        "additionalProperties": false
+      },
+      "FileOrderResult": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "fileIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Id"
+            },
+            "maxItems": 10,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "revision",
+          "updatedAt",
+          "fileIds"
         ],
         "additionalProperties": false
       }
