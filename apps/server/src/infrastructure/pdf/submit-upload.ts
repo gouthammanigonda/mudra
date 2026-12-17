@@ -124,11 +124,7 @@ export async function submitUpload(
       (receipt, stageSignal) =>
         recordUploadReceipt(pool, session, input.target, admission, receipt, stageSignal),
       (directory, workerSignal) =>
-        inspectPdf(
-          directory,
-          admission.snapshot.limits.maxPdfPagesPerRequest,
-          workerSignal,
-        ),
+        inspectPdf(directory, admission.snapshot.limits.maxPdfPagesPerRequest, workerSignal),
     );
     if (staged.kind !== 'inspected') {
       if (staged.kind === 'ingress-rejected') await releaseRejected();
