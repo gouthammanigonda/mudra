@@ -3,9 +3,10 @@ import { randomUUID } from 'node:crypto';
 import { sql } from 'kysely';
 import { createPool } from 'mysql2';
 import { loadConfig } from '../../src/app/config.js';
+import { withAccountAuthority } from '../../src/domains/identity/account-authority.js';
 import { prepareDeletionFence } from '../../src/domains/identity/deletion-fence.js';
 import { createDatabase, databasePoolOptions } from '../../src/infrastructure/database/database.js';
-import { rehearseFileRemoval } from '../../src/infrastructure/database/file-removal-rehearsal.js';
+import { rehearseFileRemoval, writeFileRemovalRehearsal } from '../../src/infrastructure/database/file-removal-rehearsal.js';
 
 assert.equal(process.env.CI, 'true');
 const config = loadConfig();
@@ -104,6 +105,46 @@ try {
   assert.deepEqual(
     await rehearseFileRemoval(pool, owner, { ...input, fileId: first.fileId }),
     { kind: 'revision-conflict', currentRevision: '6' },
+  );
+
+  const rollbackDraft = await fixture(owner);
+  const rollbackInput = {
+    ...input,
+    documentId: rollbackDraft.documentId,
+    fileId: rollbackDraft.files[1]!.fileId,
+  };
+  const snapshot = async () => {
+    const document = await sql`SELECT revision,updated_at,last_meaningful_at,purge_at
+      FROM document WHERE id = ${rollbackDraft.documentId}`.execute(db);
+    const files = await sql`SELECT id,position,page_count,object_id
+      FROM document_file WHERE document_id = ${rollbackDraft.documentId}
+      ORDER BY position`.execute(db);
+    const pages = await sql`SELECT id,file_id,source_page_index
+      FROM document_page WHERE document_id = ${rollbackDraft.documentId}
+      ORDER BY id`.execute(db);
+    const objects = await sql`SELECT id,state,delete_after FROM storage_object
+      WHERE id = ${rollbackDraft.objectId}`.execute(db);
+    return { document: document.rows, files: files.rows, pages: pages.rows, objects: objects.rows };
+  };
+  const beforeRollback = await snapshot();
+  const rollbackError = new Error('Synthetic failure after removal and revision write');
+  await assert.rejects(
+    withAccountAuthority(pool, { userId: owner.userId, session: owner }, async (scope) => {
+      assert.equal((await writeFileRemovalRehearsal(scope, owner, rollbackInput)).kind, 'written');
+      throw rollbackError;
+    }),
+    (error: unknown) => error === rollbackError,
+  );
+  assert.deepEqual(await snapshot(), beforeRollback);
+  assert.equal((await rehearseFileRemoval(pool, owner, rollbackInput)).kind, 'written');
+
+  assert.deepEqual(
+    await rehearseFileRemoval(pool, owner, {
+      ...input,
+      documentId: unrelated.documentId,
+      fileId: unrelated.files[0].fileId,
+    }),
+    { kind: 'dependency-unavailable' },
   );
 
   // Two different removals from the same revision must not both succeed.
