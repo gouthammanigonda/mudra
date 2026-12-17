@@ -22,8 +22,18 @@ export function DateThemeSpecimens({ preset, density }: CoreSpecimenProps) {
     setDraft(next);
     if (isOpaqueHex(next)) setColor(next);
   }
-  assertSliderValue(radius, sliderSettings.radius.min, sliderSettings.radius.max, sliderSettings.radius.step);
-  assertSliderValue(fontSize, sliderSettings.fontSize.min, sliderSettings.fontSize.max, sliderSettings.fontSize.step);
+  assertSliderValue(
+    radius,
+    sliderSettings.radius.min,
+    sliderSettings.radius.max,
+    sliderSettings.radius.step,
+  );
+  assertSliderValue(
+    fontSize,
+    sliderSettings.fontSize.min,
+    sliderSettings.fontSize.max,
+    sliderSettings.fontSize.step,
+  );
   return (
     <ThemeScope
       mode="preview"

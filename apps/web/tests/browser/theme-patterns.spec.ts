@@ -238,11 +238,17 @@ test('source-owned examples copy exact JSX and keep controlled inputs interactiv
   );
 });
 
-test('selection catalog uses actual interactive AntD controls and copies initial JSX', async ({ page }) => {
+test('selection catalog uses actual interactive AntD controls and copies initial JSX', async ({
+  page,
+}) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
-      value: { writeText: async (text: string) => { document.documentElement.dataset.copiedJsx = text; } },
+      value: {
+        writeText: async (text: string) => {
+          document.documentElement.dataset.copiedJsx = text;
+        },
+      },
     });
   });
   await page.goto(route);
@@ -265,7 +271,9 @@ test('selection catalog uses actual interactive AntD controls and copies initial
   await radio.getByRole('button', { name: 'Clear selection' }).click();
   await expect(radio.getByRole('radio', { name: 'Viewer' })).not.toBeChecked();
   await search.fill('CMP-10');
-  const toggle = catalog.getByRole('group', { name: 'medium · off', exact: true }).getByRole('switch');
+  const toggle = catalog
+    .getByRole('group', { name: 'medium · off', exact: true })
+    .getByRole('switch');
   await toggle.press('Space');
   await expect(toggle).toHaveAttribute('aria-checked', 'true');
   await search.fill('CMP-11');

@@ -4,8 +4,18 @@ function literal(value: unknown): string {
   }
   if (typeof value === 'number' && Number.isFinite(value)) return JSON.stringify(value);
   if (Array.isArray(value)) return '[' + value.map(literal).join(', ') + ']';
-  if (typeof value === 'object' && value !== null && Object.getPrototypeOf(value) === Object.prototype) {
-    return '{' + Object.entries(value).map(([key, item]) => JSON.stringify(key) + ': ' + literal(item)).join(', ') + '}';
+  if (
+    typeof value === 'object' &&
+    value !== null &&
+    Object.getPrototypeOf(value) === Object.prototype
+  ) {
+    return (
+      '{' +
+      Object.entries(value)
+        .map(([key, item]) => JSON.stringify(key) + ': ' + literal(item))
+        .join(', ') +
+      '}'
+    );
   }
   throw new Error('Example props must be JSON-compatible literals');
 }

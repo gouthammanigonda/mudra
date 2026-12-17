@@ -1,4 +1,14 @@
-import { Button, Checkbox, ColorPicker, DatePicker, Flex, Radio, Select, Slider, Switch } from 'antd';
+import {
+  Button,
+  Checkbox,
+  ColorPicker,
+  DatePicker,
+  Flex,
+  Radio,
+  Select,
+  Slider,
+  Switch,
+} from 'antd';
 import dayjs from 'dayjs';
 import { useState, type ReactNode } from 'react';
 import { TextInput } from '../fields/TextInput';
@@ -29,11 +39,25 @@ function addExpressions(jsx: string, expressions: string) {
 
 function jsxSnippet(component: string, props: object, expressions = '', imports = '') {
   const jsx = exampleJsx(component, props);
-  return vendorImport(component) + '\n' + imports + '\n' + (expressions ? addExpressions(jsx, expressions) : jsx);
+  return (
+    vendorImport(component) +
+    '\n' +
+    imports +
+    '\n' +
+    (expressions ? addExpressions(jsx, expressions) : jsx)
+  );
 }
 
 function statefulSnippet(imports: string, setup: string, jsx: string) {
-  return "import { useState } from 'react';\n" + imports + '\n\nexport function Example() {\n' + setup + '\n  return (\n' + jsx + '\n  );\n}';
+  return (
+    "import { useState } from 'react';\n" +
+    imports +
+    '\n\nexport function Example() {\n' +
+    setup +
+    '\n  return (\n' +
+    jsx +
+    '\n  );\n}'
+  );
 }
 
 function CheckboxExample({ state }: { state: (typeof checkboxStates)[number] }) {
@@ -70,7 +94,9 @@ function RadioExample({ state }: { state: (typeof radioStates)[number] }) {
         onChange={(event) => setValue(event.target.value as string)}
       />
       {state.id === 'clearable' && (
-        <Button disabled={value === ''} onClick={() => setValue('')}>Clear selection</Button>
+        <Button disabled={value === ''} onClick={() => setValue('')}>
+          Clear selection
+        </Button>
       )}
     </fieldset>
   );
@@ -130,7 +156,9 @@ export function getSelectionExamples(): Record<string, readonly PreviewExample[]
           'popupRender={labelSelectPopup("Recipient role")}',
           "import { labelSelectPopup } from './shared/ui/fields/labelSelectPopup';",
         ),
-        render: () => <Select<string> {...props} popupRender={labelSelectPopup('Recipient role')} />,
+        render: () => (
+          <Select<string> {...props} popupRender={labelSelectPopup('Recipient role')} />
+        ),
       };
     }),
   );
@@ -139,8 +167,14 @@ export function getSelectionExamples(): Record<string, readonly PreviewExample[]
     label: state.id,
     code: statefulSnippet(
       vendorImport('Checkbox'),
-      '  const [checked, setChecked] = useState(' + state.checked + ');\n  const [mixed, setMixed] = useState(' + state.mixed + ');',
-      '<Checkbox className="mudra-choice" disabled={' + state.disabled + '} checked={checked} indeterminate={mixed} aria-checked={mixed ? "mixed" : checked} onChange={(event) => { setChecked(event.target.checked); setMixed(false); }}>Required field</Checkbox>',
+      '  const [checked, setChecked] = useState(' +
+        state.checked +
+        ');\n  const [mixed, setMixed] = useState(' +
+        state.mixed +
+        ');',
+      '<Checkbox className="mudra-choice" disabled={' +
+        state.disabled +
+        '} checked={checked} indeterminate={mixed} aria-checked={mixed ? "mixed" : checked} onChange={(event) => { setChecked(event.target.checked); setMixed(false); }}>Required field</Checkbox>',
     ),
     render: () => <CheckboxExample state={state} />,
   }));
@@ -151,13 +185,18 @@ export function getSelectionExamples(): Record<string, readonly PreviewExample[]
       "import { Button, Radio } from 'antd';",
       '  const [value, setValue] = useState(' + JSON.stringify(state.value) + ');',
       '<fieldset className="mudra-radio-group"><legend className="mudra-field-label">Role preference</legend>' +
-        addExpressions(exampleJsx('Radio.Group', {
-          'aria-label': 'Role preference',
-          orientation: 'vertical',
-          options: choiceOptions,
-          disabled: state.disabled,
-        }), 'value={value} onChange={(event) => setValue(event.target.value as string)}') +
-        (state.id === 'clearable' ? '<Button disabled={value === ""} onClick={() => setValue("")}>Clear selection</Button>' : '') +
+        addExpressions(
+          exampleJsx('Radio.Group', {
+            'aria-label': 'Role preference',
+            orientation: 'vertical',
+            options: choiceOptions,
+            disabled: state.disabled,
+          }),
+          'value={value} onChange={(event) => setValue(event.target.value as string)}',
+        ) +
+        (state.id === 'clearable'
+          ? '<Button disabled={value === ""} onClick={() => setValue("")}>Clear selection</Button>'
+          : '') +
         '</fieldset>',
     ),
     render: () => <RadioExample state={state} />,
@@ -169,7 +208,12 @@ export function getSelectionExamples(): Record<string, readonly PreviewExample[]
         id: size.label + '-' + id,
         label: size.label + ' · ' + id,
         code: jsxSnippet('Switch', props),
-        render: () => <Flex gap={8} align="center"><Switch {...props} /><span>Show hints</span></Flex>,
+        render: () => (
+          <Flex gap={8} align="center">
+            <Switch {...props} />
+            <span>Show hints</span>
+          </Flex>
+        ),
       };
     }),
   );
@@ -189,8 +233,17 @@ export function getSelectionExamples(): Record<string, readonly PreviewExample[]
       return {
         id: size.label + '-' + state.id,
         label: size.label + ' · ' + state.id,
-        code: jsxSnippet('DatePicker', props, 'defaultValue={' + (state.date ? 'dayjs(' + JSON.stringify(state.date) + ')' : 'null') + '}', "import dayjs from 'dayjs';"),
-        render: () => <DatePicker {...props} defaultValue={state.date ? dayjs(state.date) : null} />,
+        code: jsxSnippet(
+          'DatePicker',
+          props,
+          'defaultValue={' +
+            (state.date ? 'dayjs(' + JSON.stringify(state.date) + ')' : 'null') +
+            '}',
+          "import dayjs from 'dayjs';",
+        ),
+        render: () => (
+          <DatePicker {...props} defaultValue={state.date ? dayjs(state.date) : null} />
+        ),
       };
     }),
   );
@@ -207,8 +260,14 @@ export function getSelectionExamples(): Record<string, readonly PreviewExample[]
       return {
         id: id + (disabled ? '-disabled' : ''),
         label: name + (disabled ? ' · disabled' : ''),
-        code: jsxSnippet('Slider', props, 'ariaValueTextFormatterForHandle={(value) => value + " px"}'),
-        render: () => <Slider {...props} ariaValueTextFormatterForHandle={(value) => value + ' px'} />,
+        code: jsxSnippet(
+          'Slider',
+          props,
+          'ariaValueTextFormatterForHandle={(value) => value + " px"}',
+        ),
+        render: () => (
+          <Slider {...props} ariaValueTextFormatterForHandle={(value) => value + ' px'} />
+        ),
       };
     }),
   );
@@ -217,8 +276,18 @@ export function getSelectionExamples(): Record<string, readonly PreviewExample[]
     label: 'Color · ' + state.id,
     code: statefulSnippet(
       "import { Button, ColorPicker } from 'antd';\nimport { TextInput } from './shared/ui';\nimport { isOpaqueHex } from './shared/ui/fields/themeControlValues';",
-      '  const [color, setColor] = useState(' + JSON.stringify(state.color) + ');\n  const [draft, setDraft] = useState(' + JSON.stringify(state.draft) + ');\n  function updateColor(next: string) { setDraft(next); if (isOpaqueHex(next)) setColor(next); }',
-      '<div className="mudra-color-pair"><ColorPicker value={color} format="hex" disabledAlpha disabled={' + state.disabled + '} onChange={(next) => updateColor(next.toHexString())}><Button disabled={' + state.disabled + '} aria-label={"Primary color " + color.toLowerCase()}>{color.toLowerCase()}</Button></ColorPicker><TextInput label="Primary color hex" kind="hex" value={draft} disabled={' + state.disabled + '} onValueChange={updateColor} error={isOpaqueHex(draft) ? undefined : "Enter a six-digit hex color."} hint="Use #RRGGBB." /></div>',
+      '  const [color, setColor] = useState(' +
+        JSON.stringify(state.color) +
+        ');\n  const [draft, setDraft] = useState(' +
+        JSON.stringify(state.draft) +
+        ');\n  function updateColor(next: string) { setDraft(next); if (isOpaqueHex(next)) setColor(next); }',
+      '<div className="mudra-color-pair"><ColorPicker value={color} format="hex" disabledAlpha disabled={' +
+        state.disabled +
+        '} onChange={(next) => updateColor(next.toHexString())}><Button disabled={' +
+        state.disabled +
+        '} aria-label={"Primary color " + color.toLowerCase()}>{color.toLowerCase()}</Button></ColorPicker><TextInput label="Primary color hex" kind="hex" value={draft} disabled={' +
+        state.disabled +
+        '} onValueChange={updateColor} error={isOpaqueHex(draft) ? undefined : "Enter a six-digit hex color."} hint="Use #RRGGBB." /></div>',
     ),
     render: () => <ColorExample state={state} />,
   }));
@@ -242,8 +311,10 @@ const familyNames = {
 } as const;
 
 export function getSelectionSpecimens(): Record<string, ReactNode> {
-  return Object.fromEntries(Object.entries(getSelectionExamples()).map(([id, examples]) => {
-    const name = familyNames[id as keyof typeof familyNames];
-    return [id, <PreviewGrid key={id} name={name} examples={examples} />];
-  }));
+  return Object.fromEntries(
+    Object.entries(getSelectionExamples()).map(([id, examples]) => {
+      const name = familyNames[id as keyof typeof familyNames];
+      return [id, <PreviewGrid key={id} name={name} examples={examples} />];
+    }),
+  );
 }
