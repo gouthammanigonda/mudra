@@ -10,8 +10,19 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await expect(page.locator('.mudra-preview')).toHaveAttribute('data-theme', preset);
       const navigator = page.getByRole('region', { name: 'Signing field navigator' });
       await expect(navigator.getByRole('progressbar')).toHaveAttribute('value', '1');
+      await expect(navigator.getByRole('progressbar')).toHaveAttribute('max', '2');
+      const name = navigator.getByRole('button', { name: /Name · Page 1/ });
+      await expect(name).toHaveClass(/ant-btn-variant-filled/);
+      await expect(name).toHaveAttribute('aria-current', 'true');
+      await name.press('Enter');
+      await expect(page.getByRole('status')).toHaveText('Field requested: name');
       await navigator.getByRole('button', { name: 'Next', exact: true }).click();
       await expect(page.getByRole('status')).toHaveText('Field requested: text');
+      await expect(name).toHaveClass(/ant-btn-variant-outlined/);
+      await expect(navigator.getByRole('button', { name: /Text · Page 1/ })).toHaveAttribute(
+        'aria-current',
+        'true',
+      );
       await navigator.getByRole('button', { name: 'Next required' }).click();
       await expect(page.getByRole('status')).toHaveText('Field requested: sign');
       const mark = page.getByRole('region', { name: 'Create signature' });

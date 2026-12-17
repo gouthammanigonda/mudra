@@ -16,6 +16,9 @@ test('required progress excludes optional fields', () => {
     />,
   );
   expect(html).toContain('1 of 1 completed');
+  expect(html).toContain('aria-current="true"');
+  expect(html).toContain('ant-btn-variant-filled');
+  expect(html).toContain('ant-btn-variant-outlined');
   expect(html).toMatch(/<button(?=[^>]*\bdisabled="")(?=[^>]*\baria-label="Next required")[^>]*>/);
 });
 
