@@ -8,9 +8,18 @@ import { SigningExamples } from './SigningExamples';
 
 export function SigningPatterns({ preset, density }: CoreSpecimenProps) {
   return (
-    <ThemeScope mode="preview" selection={{ kind: 'custom', preset, editable: { ...getPresetEditableTheme(preset), density } }}>
+    <ThemeScope
+      mode="preview"
+      selection={{
+        kind: 'custom',
+        preset,
+        editable: { ...getPresetEditableTheme(preset), density },
+      }}
+    >
       <main className="mudra-specimens">
-        <Typography as="h1" role="page-title">Signing presentation patterns</Typography>
+        <Typography as="h1" role="page-title">
+          Signing presentation patterns
+        </Typography>
         <p>Synthetic states only. No signature creation, upload or submission.</p>
         <SigningExamples />
       </main>

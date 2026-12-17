@@ -13,13 +13,21 @@ const initial: UploadItem[] = [
   },
 ];
 
-export function UploadExamples({ variant = 'all' }: { variant?: 'all' | 'selection' | 'states' | 'additional' }) {
-  const [items, setItems] = useState<UploadItem[]>(variant === 'additional' ? [
-    { id: 'queued', name: 'Queued.pdf', format: 'PDF', state: { kind: 'queued' } },
-    { id: 'unknown', name: 'Unknown total.pdf', format: 'PDF', state: { kind: 'uploading' } },
-    { id: 'processing', name: 'Checking.pdf', format: 'PDF', state: { kind: 'processing' } },
-    { id: 'cancelled', name: 'Cancelled.pdf', format: 'PDF', state: { kind: 'cancelled' } },
-  ] : initial);
+export function UploadExamples({
+  variant = 'all',
+}: {
+  variant?: 'all' | 'selection' | 'states' | 'additional';
+}) {
+  const [items, setItems] = useState<UploadItem[]>(
+    variant === 'additional'
+      ? [
+          { id: 'queued', name: 'Queued.pdf', format: 'PDF', state: { kind: 'queued' } },
+          { id: 'unknown', name: 'Unknown total.pdf', format: 'PDF', state: { kind: 'uploading' } },
+          { id: 'processing', name: 'Checking.pdf', format: 'PDF', state: { kind: 'processing' } },
+          { id: 'cancelled', name: 'Cancelled.pdf', format: 'PDF', state: { kind: 'cancelled' } },
+        ]
+      : initial,
+  );
   const [message, setMessage] = useState('');
   const [chosen, setChosen] = useState('None');
 
@@ -44,7 +52,8 @@ export function UploadExamples({ variant = 'all' }: { variant?: 'all' | 'selecti
 
   return (
     <>
-        {(variant === 'all' || variant === 'selection') && (<section className="mudra-specimen-panel">
+      {(variant === 'all' || variant === 'selection') && (
+        <section className="mudra-specimen-panel">
           <Typography as="h2" role="section-title">
             CMP-24 File selection
           </Typography>
@@ -79,8 +88,10 @@ export function UploadExamples({ variant = 'all' }: { variant?: 'all' | 'selecti
             onFiles={() => setChosen('Unexpected selection')}
           />
           <p role="status">Selected: {chosen}</p>
-        </section>)}
-        {variant !== 'selection' && (<section className="mudra-specimen-panel">
+        </section>
+      )}
+      {variant !== 'selection' && (
+        <section className="mudra-specimen-panel">
           <Typography as="h2" role="section-title">
             CMP-24 Upload states
           </Typography>
@@ -98,7 +109,8 @@ export function UploadExamples({ variant = 'all' }: { variant?: 'all' | 'selecti
             />
           ))}
           <p aria-live="polite">{message}</p>
-        </section>)}
+        </section>
+      )}
     </>
   );
 }

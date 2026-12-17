@@ -8,9 +8,18 @@ import { UploadExamples } from './UploadExamples';
 
 export function UploadSpecimens({ preset, density }: CoreSpecimenProps) {
   return (
-    <ThemeScope mode="preview" selection={{ kind: 'custom', preset, editable: { ...getPresetEditableTheme(preset), density } }}>
+    <ThemeScope
+      mode="preview"
+      selection={{
+        kind: 'custom',
+        preset,
+        editable: { ...getPresetEditableTheme(preset), density },
+      }}
+    >
       <main className="mudra-specimens">
-        <Typography as="h1" role="page-title">Upload components</Typography>
+        <Typography as="h1" role="page-title">
+          Upload components
+        </Typography>
         <UploadExamples />
       </main>
     </ThemeScope>

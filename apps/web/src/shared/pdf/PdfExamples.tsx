@@ -15,9 +15,28 @@ import './pdf-specimens.scss';
 
 const slots: readonly RecipientSlot[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
-export function PdfExamples({ variant = 'all' }: { variant?: 'all' | 'workspace' | 'collapsed' | 'palette' | 'palette-disabled' | 'overlays' | 'properties' | 'text-properties' | 'radio-properties' | 'locked-properties' }) {
+export function PdfExamples({
+  variant = 'all',
+}: {
+  variant?:
+    | 'all'
+    | 'workspace'
+    | 'collapsed'
+    | 'palette'
+    | 'palette-disabled'
+    | 'overlays'
+    | 'properties'
+    | 'text-properties'
+    | 'radio-properties'
+    | 'locked-properties';
+}) {
   const [value, setValue] = useState<PropertyValues>({
-    type: variant === 'text-properties' ? 'Text' : variant === 'radio-properties' ? 'Radio' : 'Signature',
+    type:
+      variant === 'text-properties'
+        ? 'Text'
+        : variant === 'radio-properties'
+          ? 'Radio'
+          : 'Signature',
     recipientId: 'alex',
     label: 'Signature',
     required: true,
@@ -33,23 +52,24 @@ export function PdfExamples({ variant = 'all' }: { variant?: 'all' | 'workspace'
 
   const inspector = (
     <FieldProperties
-                value={value}
-                recipients={[
-                  { value: 'alex', label: 'Alex Morgan' },
-                  { value: 'sam', label: 'Sam Lee' },
-                ]}
-                radioGroups={[{ value: 'sample', label: 'Example group' }]}
-                onChange={setValue}
-                onDuplicate={() => setMessage('Duplicate requested')}
-                onDelete={() => setMessage('Delete requested')}
-                disabled={variant === 'locked-properties'}
-                overlap
-              />
+      value={value}
+      recipients={[
+        { value: 'alex', label: 'Alex Morgan' },
+        { value: 'sam', label: 'Sam Lee' },
+      ]}
+      radioGroups={[{ value: 'sample', label: 'Example group' }]}
+      onChange={setValue}
+      onDuplicate={() => setMessage('Duplicate requested')}
+      onDelete={() => setMessage('Delete requested')}
+      disabled={variant === 'locked-properties'}
+      overlap
+    />
   );
 
   return (
     <>
-        {(['all','workspace','collapsed'].includes(variant)) && (<section className="mudra-specimen-panel">
+      {['all', 'workspace', 'collapsed'].includes(variant) && (
+        <section className="mudra-specimen-panel">
           <Typography as="h2" role="section-title">
             CMP-28–30 Workspace, fields and properties
           </Typography>
@@ -127,12 +147,20 @@ export function PdfExamples({ variant = 'all' }: { variant?: 'all' | 'workspace'
             }
             inspector={inspector}
           />
-        </section>)}
-        {(['all','overlays'].includes(variant)) && (<section className="mudra-specimen-panel">
+        </section>
+      )}
+      {['all', 'overlays'].includes(variant) && (
+        <section className="mudra-specimen-panel">
           <Typography as="h2" role="section-title">
             Assignment and overlay states
           </Typography>
-          {variant === "overlays" && <div className="mudra-specimen-row">{fieldTypes.map((type) => <FieldOverlay key={type} type={type} recipient={{ slot: 1, label: "Example" }} />)}</div>}
+          {variant === 'overlays' && (
+            <div className="mudra-specimen-row">
+              {fieldTypes.map((type) => (
+                <FieldOverlay key={type} type={type} recipient={{ slot: 1, label: 'Example' }} />
+              ))}
+            </div>
+          )}
           <div className="mudra-specimen-row">
             {slots.map((slot) => (
               <FieldOverlay key={slot} type="Signature" recipient={{ slot, label: 'Recipient' }} />
@@ -150,10 +178,19 @@ export function PdfExamples({ variant = 'all' }: { variant?: 'all' | 'workspace'
               </div>
             ))}
           </div>
-        </section>)}
-        {(['palette','palette-disabled'].includes(variant)) && <FieldPalette selected={value.type} disabled={variant === 'palette-disabled'} onSelect={(type) => setValue((old) => ({ ...old, type }))} />}
-        {(['properties','text-properties','radio-properties','locked-properties'].includes(variant)) && inspector}
-        <p role="status">{message}</p>
+        </section>
+      )}
+      {['palette', 'palette-disabled'].includes(variant) && (
+        <FieldPalette
+          selected={value.type}
+          disabled={variant === 'palette-disabled'}
+          onSelect={(type) => setValue((old) => ({ ...old, type }))}
+        />
+      )}
+      {['properties', 'text-properties', 'radio-properties', 'locked-properties'].includes(
+        variant,
+      ) && inspector}
+      <p role="status">{message}</p>
     </>
   );
 }

@@ -8,9 +8,18 @@ import { DocumentExamples } from './DocumentExamples';
 
 export function DocumentPatterns({ preset, density }: CoreSpecimenProps) {
   return (
-    <ThemeScope mode="preview" selection={{ kind: 'custom', preset, editable: { ...getPresetEditableTheme(preset), density } }}>
+    <ThemeScope
+      mode="preview"
+      selection={{
+        kind: 'custom',
+        preset,
+        editable: { ...getPresetEditableTheme(preset), density },
+      }}
+    >
       <main className="mudra-specimens">
-        <Typography as="h1" role="page-title">Document patterns</Typography>
+        <Typography as="h1" role="page-title">
+          Document patterns
+        </Typography>
         <DocumentExamples />
       </main>
     </ThemeScope>

@@ -52,7 +52,9 @@
   // AntD uses disabled-text color for selectable dates outside the displayed month.
   // Keep the muted role for enabled adjacent-month dates; leave disabled/selected cells alone.
   .mudra-date-panel
-    .ant-picker-cell:not(.ant-picker-cell-in-view):not(.ant-picker-cell-disabled):not(.ant-picker-cell-selected)
+    .ant-picker-cell:not(.ant-picker-cell-in-view):not(.ant-picker-cell-disabled):not(
+      .ant-picker-cell-selected
+    )
     > .ant-picker-cell-inner {
     color: var(--muted);
   }

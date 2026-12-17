@@ -10,9 +10,13 @@ export function CatalogExample({ preset, density }: CoreSpecimenProps) {
     .map((entry) => ({
       ...entry,
       specimen:
-        entry.id === 'CMP-01' ? <Typography role="body">Example text</Typography> :
-        entry.id === 'CMP-03' ? <Button label="Example action" /> :
-        <Notice tone="info" title="Sample notice" message="Synthetic example." />,
+        entry.id === 'CMP-01' ? (
+          <Typography as="p" role="body">Example text</Typography>
+        ) : entry.id === 'CMP-03' ? (
+          <Button label="Example action" />
+        ) : (
+          <Notice tone="info" title="Sample notice" message="Synthetic example." />
+        ),
     }));
   return <ComponentCatalog entries={entries} />;
 }

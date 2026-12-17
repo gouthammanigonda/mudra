@@ -8,6 +8,8 @@ test('document showcase uses actual source modules with correct root imports', (
   const examples = getDocumentExamples();
   expect(Object.keys(examples)).toEqual(['CMP-25', 'CMP-26', 'CMP-27']);
   expect(Object.values(examples).map((entries) => entries.length)).toEqual([3, 2, 2]);
-  expect(examples['CMP-25']![0]!.code).toContain("from './features/documents/components/DocumentPatterns'");
+  expect(examples['CMP-25']![0]!.code).toContain(
+    "from './features/documents/components/DocumentPatterns'",
+  );
   expect(examples['CMP-25']![0]!.code).toContain('<DocumentExamples variant="recipients" />');
 });

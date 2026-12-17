@@ -8,9 +8,18 @@ import { PdfExamples } from './PdfExamples';
 
 export function PdfPatterns({ preset, density }: CoreSpecimenProps) {
   return (
-    <ThemeScope mode="preview" selection={{ kind: 'custom', preset, editable: { ...getPresetEditableTheme(preset), density } }}>
+    <ThemeScope
+      mode="preview"
+      selection={{
+        kind: 'custom',
+        preset,
+        editable: { ...getPresetEditableTheme(preset), density },
+      }}
+    >
       <main className="mudra-specimens">
-        <Typography as="h1" role="page-title">PDF presentation patterns</Typography>
+        <Typography as="h1" role="page-title">
+          PDF presentation patterns
+        </Typography>
         <p>Synthetic pages only. No PDF loaded, edited or saved.</p>
         <PdfExamples />
       </main>

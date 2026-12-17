@@ -36,7 +36,9 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       const year = page.locator('.ant-picker-dropdown:visible .ant-picker-year-btn');
       await expect(month).toHaveAccessibleName(/Choose a month/);
       await expect(year).toHaveAccessibleName(/Choose a year/);
-      await expect(month).toHaveAccessibleName((await month.innerText()).trim() + ' — Choose a month');
+      await expect(month).toHaveAccessibleName(
+        (await month.innerText()).trim() + ' — Choose a month',
+      );
       await expect(year).toHaveAccessibleName((await year.innerText()).trim() + ' — Choose a year');
       await expect
         .poll(() =>

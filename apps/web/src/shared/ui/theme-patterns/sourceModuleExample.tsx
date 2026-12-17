@@ -4,20 +4,23 @@ import { exampleJsx } from './exampleJsx';
 
 /** Resolve specimen-relative imports to paths relative to apps/web/src. */
 export function normalizeSpecimenSource(source: string, sourcePath: string): string {
-  return source.replace(/(from\s+|import\s+)(['"])(\.{1,2}\/[^'"]+)\2/g, (_match, prefix: string, quote: string, relative: string) => {
-    const parts = sourcePath.split('/').slice(0, -1);
-    for (const segment of relative.split('/')) {
-      if (segment === '.') continue;
-      if (segment === '..') {
-        if (!parts.length) throw new Error('Specimen import escapes source root');
-        parts.pop();
-      } else {
-        parts.push(segment);
+  return source.replace(
+    /(from\s+|import\s+)(['"])(\.{1,2}\/[^'"]+)\2/g,
+    (_match, prefix: string, quote: string, relative: string) => {
+      const parts = sourcePath.split('/').slice(0, -1);
+      for (const segment of relative.split('/')) {
+        if (segment === '.') continue;
+        if (segment === '..') {
+          if (!parts.length) throw new Error('Specimen import escapes source root');
+          parts.pop();
+        } else {
+          parts.push(segment);
+        }
       }
-    }
-    if (parts[parts.length - 1] === 'index') parts.pop();
-    return prefix + quote + './' + parts.join('/') + quote;
-  });
+      if (parts[parts.length - 1] === 'index') parts.pop();
+      return prefix + quote + './' + parts.join('/') + quote;
+    },
+  );
 }
 
 /** Complex stateful examples copy the actual authored specimen, never a hand-maintained second implementation. */

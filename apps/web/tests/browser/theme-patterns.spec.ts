@@ -375,8 +375,9 @@ test('feedback catalog shows actual scoped overlays and recovery actions', async
   await expect(error.getByText('Retry requested.')).toBeVisible();
 });
 
-
-test('document and PDF catalog examples expose actual controlled interactions', async ({ page }) => {
+test('document and PDF catalog examples expose actual controlled interactions', async ({
+  page,
+}) => {
   await page.goto(route);
   const catalog = page.getByRole('region', { name: 'Component catalog', exact: true }).first();
   const search = catalog.getByRole('searchbox', { name: 'Search components' });
@@ -386,7 +387,10 @@ test('document and PDF catalog examples expose actual controlled interactions', 
   await contract.getByRole('button', { name: 'Cancel' }).click();
   await expect(contract.getByText('Cancelled', { exact: true })).toBeVisible();
   await search.fill('CMP-25');
-  const recipients = catalog.getByRole('group', { name: 'Recipient editor and delivery', exact: true });
+  const recipients = catalog.getByRole('group', {
+    name: 'Recipient editor and delivery',
+    exact: true,
+  });
   const editor = recipients.getByRole('group', { name: 'Recipient 1' });
   await editor.getByRole('textbox', { name: 'Recipient name' }).fill('Example');
   await expect(editor.getByRole('textbox', { name: 'Recipient name' })).toHaveValue('Example');
@@ -395,7 +399,11 @@ test('document and PDF catalog examples expose actual controlled interactions', 
   await metrics.getByRole('button', { name: /Drafts/ }).click();
   await expect(metrics.getByRole('status')).toHaveText('Filter requested: drafts');
   await search.fill('CMP-27');
-  await expect(catalog.getByRole('group', { name: 'Empty activity', exact: true }).getByText('No activity yet.')).toBeVisible();
+  await expect(
+    catalog
+      .getByRole('group', { name: 'Empty activity', exact: true })
+      .getByText('No activity yet.'),
+  ).toBeVisible();
   await search.fill('CMP-28');
   const frame = catalog.getByRole('group', { name: 'Workspace controls', exact: true });
   await frame.getByRole('button', { name: 'Zoom in' }).click();
@@ -408,7 +416,10 @@ test('document and PDF catalog examples expose actual controlled interactions', 
   await properties.getByRole('textbox', { name: 'Placeholder' }).fill('Example');
   await expect(properties.getByRole('textbox', { name: 'Placeholder' })).toHaveValue('Example');
   await search.fill('CMP-31');
-  const navigator = catalog.getByRole('group', { name: 'Required and optional fields', exact: true });
+  const navigator = catalog.getByRole('group', {
+    name: 'Required and optional fields',
+    exact: true,
+  });
   await navigator.getByRole('button', { name: 'Next required' }).click();
   await expect(navigator.getByRole('status')).toHaveText('Field requested: sign');
   await search.fill('CMP-32');
@@ -420,7 +431,9 @@ test('document and PDF catalog examples expose actual controlled interactions', 
   await expect(review.getByRole('button', { name: 'Submitting…' })).toBeDisabled();
 });
 
-test('theme catalog examples include pending, invalid and finite nested catalog states', async ({ page }) => {
+test('theme catalog examples include pending, invalid and finite nested catalog states', async ({
+  page,
+}) => {
   await page.goto(route);
   const catalog = page.getByRole('region', { name: 'Component catalog', exact: true }).first();
   const search = catalog.getByRole('searchbox', { name: 'Search components' });
@@ -432,29 +445,42 @@ test('theme catalog examples include pending, invalid and finite nested catalog 
   await expect(invalid.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
   await search.fill('CMP-36');
   const nested = catalog.getByRole('group', { name: 'Search and filter catalog', exact: true });
-  await expect(nested.getByRole('group', { name: 'Matching components' }).getByRole('button')).toHaveCount(3);
+  await expect(
+    nested.getByRole('group', { name: 'Matching components' }).getByRole('button'),
+  ).toHaveCount(3);
   await nested.getByRole('searchbox', { name: 'Search components' }).fill('Button');
-  await expect(nested.getByRole('group', { name: 'Matching components' }).getByRole('button')).toHaveCount(1);
+  await expect(
+    nested.getByRole('group', { name: 'Matching components' }).getByRole('button'),
+  ).toHaveCount(1);
 });
 
-test('real clipboard permission copies source and denied clipboard exposes fallback', async ({ page, context }) => {
+test('real clipboard permission copies source and denied clipboard exposes fallback', async ({
+  page,
+  context,
+}) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto(route);
   const catalog = page.getByRole('region', { name: 'Component catalog', exact: true }).first();
   await catalog.getByRole('searchbox', { name: 'Search components' }).fill('CMP-03');
   const primary = catalog.getByRole('group', { name: 'primary · small · default', exact: true });
   await primary.getByRole('button', { name: 'Example action', exact: true }).click();
-  await expect(catalog.getByRole('status', { name: 'Copy feedback' })).toHaveText('Copied primary · small · default');
+  await expect(catalog.getByRole('status', { name: 'Copy feedback' })).toHaveText(
+    'Copied primary · small · default',
+  );
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('<Button');
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
       value: {
-        writeText: async () => { throw new DOMException('Denied', 'NotAllowedError'); },
+        writeText: async () => {
+          throw new DOMException('Denied', 'NotAllowedError');
+        },
       },
     });
   });
   await primary.getByRole('button', { name: /^Copy JSX:/ }).click();
-  await expect(catalog.getByRole('status', { name: 'Copy feedback' })).toContainText('Clipboard unavailable');
+  await expect(catalog.getByRole('status', { name: 'Copy feedback' })).toContainText(
+    'Clipboard unavailable',
+  );
   await expect(catalog.locator('.mudra-source-code')).toContainText('<Button');
 });

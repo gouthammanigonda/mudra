@@ -14,7 +14,11 @@ import { getThemeSpecimens } from '../shared/ui/theme-patterns/ThemeCatalog';
 import { getDocumentSpecimens } from '../features/documents';
 
 function CatalogSpecimen({ preset, density }: CoreSpecimenProps) {
-  const specimens = { ...getSourceSpecimens(), ...getDocumentSpecimens(), ...getThemeSpecimens({ preset, density }) };
+  const specimens = {
+    ...getSourceSpecimens(),
+    ...getDocumentSpecimens(),
+    ...getThemeSpecimens({ preset, density }),
+  };
   const entries = getCatalogEntries(preset, density).map((entry) => ({
     ...entry,
     specimen: specimens[entry.id],
@@ -37,7 +41,9 @@ export function ThemePatterns({ preset, density }: CoreSpecimenProps) {
           Theme and showcase patterns
         </Typography>
         <p>Synthetic specimens. No account settings are changed.</p>
-        <div id="theme-cards"><ThemeCardSpecimen preset={preset} density={density} /></div>
+        <div id="theme-cards">
+          <ThemeCardSpecimen preset={preset} density={density} />
+        </div>
         <section className="mudra-specimen-panel" id="theme-studio">
           <Typography as="h2" role="section-title">
             CMP-35 Theme Studio

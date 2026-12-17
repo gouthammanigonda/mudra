@@ -243,7 +243,11 @@ export function getSelectionExamples(): Record<string, readonly PreviewExample[]
           "import dayjs from 'dayjs';\nimport { labelDatePanel } from './shared/ui/fields/labelDatePanel';",
         ),
         render: () => (
-          <DatePicker {...props} panelRender={labelDatePanel} defaultValue={state.date ? dayjs(state.date) : null} />
+          <DatePicker
+            {...props}
+            panelRender={labelDatePanel}
+            defaultValue={state.date ? dayjs(state.date) : null}
+          />
         ),
       };
     }),

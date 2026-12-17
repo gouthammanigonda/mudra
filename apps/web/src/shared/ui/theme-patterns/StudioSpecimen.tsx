@@ -3,10 +3,18 @@ import { useState } from 'react';
 import type { CoreSpecimenProps } from '../specimens/CoreSpecimens';
 import { ThemeStudio, getColorDrafts, isThemeHex, type ColorDrafts } from './ThemeStudio';
 
-export function StudioSpecimen({ preset, density, variant = 'default' }: CoreSpecimenProps & { variant?: 'default' | 'invalid' | 'active' }) {
+export function StudioSpecimen({
+  preset,
+  density,
+  variant = 'default',
+}: CoreSpecimenProps & { variant?: 'default' | 'invalid' | 'active' }) {
   const initial = { ...getPresetEditableTheme(preset), density };
   const [values, setValues] = useState<EditableTheme>(initial);
-  const [drafts, setDrafts] = useState<ColorDrafts>(() => variant === 'invalid' ? { ...getColorDrafts(initial), primary: '#ABC' } : getColorDrafts(initial));
+  const [drafts, setDrafts] = useState<ColorDrafts>(() =>
+    variant === 'invalid'
+      ? { ...getColorDrafts(initial), primary: '#ABC' }
+      : getColorDrafts(initial),
+  );
   const [message, setMessage] = useState('');
   const hasUnsavedChanges =
     Object.keys(initial).some(
@@ -48,4 +56,3 @@ export function StudioSpecimen({ preset, density, variant = 'default' }: CoreSpe
     </>
   );
 }
-
