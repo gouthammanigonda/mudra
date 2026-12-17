@@ -1,0 +1,41 @@
+name: BE-A1 A2 isolated interleaving
+on:
+  push:
+    branches: [test/wp0403-file-mutation-interleaving]
+permissions:
+  contents: read
+jobs:
+  joint-mysql:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: synthetic-root-only
+          MYSQL_DATABASE: mudra_combined_fresh_test
+          MYSQL_USER: mudra_test
+          MYSQL_PASSWORD: synthetic-test-only
+        ports:
+          - 3306/tcp
+        options: --health-cmd="mysqladmin ping -h localhost" --health-interval=10s --health-timeout=5s --health-retries=12
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: ${{ job.services.mysql.ports[3306] }}
+      DB_NAME: mudra_combined_fresh_test
+      DB_USER: mudra_test
+      DB_PASSWORD: synthetic-test-only
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@10.11.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec prettier --write apps/server/tests/integration/file-mutation-interleaving.smoke.ts
+      - run: pnpm preflight:full
+      - run: pnpm --filter @mudra/server migrate --combined-rehearsal
+      - run: pnpm --filter @mudra/server exec tsx tests/integration/file-removal.smoke.ts
+      - run: pnpm --filter @mudra/server exec tsx tests/integration/file-mutation-interleaving.smoke.ts
