@@ -94,9 +94,11 @@ try {
   assert.equal(existingUsers.length, 0);
   const deleted = await signup();
   const unrelated = await signup();
-  const [clock] = await source.promise().query<RowDataPacket[]>(
-    "SELECT CONCAT(LEFT(DATE_FORMAT(UTC_TIMESTAMP(3), '%Y-%m-%dT%H:%i:%s.%f'), 23), 'Z') AS now",
-  );
+  const [clock] = await source
+    .promise()
+    .query<
+      RowDataPacket[]
+    >("SELECT CONCAT(LEFT(DATE_FORMAT(UTC_TIMESTAMP(3), '%Y-%m-%dT%H:%i:%s.%f'), 23), 'Z') AS now");
   const capturedAt = String(clock[0]?.now);
   // Source is isolated; no concurrent writers during this synthetic capture.
   const dump = mysql([

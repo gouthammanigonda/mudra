@@ -279,3 +279,51 @@ export async function recordUploadReceipt(
   );
   if (result.kind !== 'authorized') throw new Error('Upload receipt unavailable');
 }
+
+// Release quota after a known non-acceptance and completed upload I/O.
+// Keep the durable reservation and immutable object identity for the sweeper;
+// expiry is not permission to delete storage. Never use after uncertain PUT,
+// uncertain transaction outcome, or while an upload worker is still running.
+export async function expireRejectedUpload(
+  pool: Pool,
+  session: SessionIdentity,
+  target: Target,
+  attempt: ReservedAttempt,
+): Promise<boolean> {
+  const identity = verifyObjectIdentity(attempt.identity);
+  if (identity.kind !== 'ORIGINAL') return false;
+  const result = await withAccountAuthority(
+    pool,
+    { userId: session.userId, session },
+    async ({ db, connection }) => {
+      const documentId = target.kind === 'additional' ? target.documentId : null;
+      if (documentId !== null) {
+        // The revision may have changed; release only our exact attempt.
+        const document = await sql`SELECT id FROM document WHERE id = ${documentId}
+          AND BINARY owner_id = BINARY ${session.userId} FOR UPDATE`.execute(db);
+        if (document.rows.length !== 1) return false;
+      }
+      const reservation = await sql`SELECT id FROM upload_reservation
+        WHERE id = ${attempt.reservationId} AND BINARY owner_id = BINARY ${session.userId}
+          AND document_id <=> ${documentId} AND object_id = ${identity.id}
+          AND state = 'RESERVED' AND reserved_bytes = ${attempt.reservedBytes}
+          AND config_revision = CAST(${attempt.snapshot.revision} AS UNSIGNED)
+          FOR UPDATE`.execute(db);
+      if (reservation.rows.length !== 1) return false;
+      const object = await sql`SELECT id FROM storage_object WHERE id = ${identity.id}
+        AND object_key = ${identity.key} AND kind = 'ORIGINAL' AND state = 'STAGED'
+        AND verified_at IS NULL AND delete_after IS NULL FOR UPDATE`.execute(db);
+      if (object.rows.length !== 1) return false;
+      const reference = await sql`SELECT id FROM document_file WHERE object_id = ${identity.id}
+        LIMIT 1 FOR UPDATE`.execute(db);
+      if (reference.rows.length !== 0 || !(await readLockedSessionClock(connection, session))) {
+        return false;
+      }
+      await sql`UPDATE upload_reservation
+        SET expires_at = LEAST(expires_at, UTC_TIMESTAMP(3)), updated_at = UTC_TIMESTAMP(3)
+        WHERE id = ${attempt.reservationId} AND expires_at > UTC_TIMESTAMP(3)`.execute(db);
+      return true;
+    },
+  );
+  return result.kind === 'authorized' && result.value;
+}
