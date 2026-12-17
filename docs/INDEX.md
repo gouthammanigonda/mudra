@@ -172,3 +172,5 @@ Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b
 [Verified P0 shared development handoff](04-planning/API_EXECUTION_PLAN.md#verified-integration-and-return-to-owning-teams) — PR #146 merged; disposable migrations and shared authority available to BE-A/BE-B. [Exact verification](04-planning/PROJECT_STATUS.md#wp-0403-p0-shared-development-handoff--verified-2026-12-17-ist). Permanent migration registration and hosted release gates remain open.
 
 [BE-FOUNDATION v0.1 review and dependency-first execution proposal](04-planning/API_EXECUTION_PLAN.md#be-foundation-v01--owner-approved-review-scope-findings-and-proposed-execution-order-2026-12-18-ist) — owner-approved review scope; current findings, proposed execution batches, no new architecture or release approval.
+
+[BE-FOUNDATION BFR-01–05 approved execution](04-planning/API_EXECUTION_PLAN.md#exact-owner-approval--bfr-0105) — exact owner approval; no material contract or release waiver.
