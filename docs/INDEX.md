@@ -168,3 +168,6 @@ Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b
 [UP-IDEM v0.1 — owner-approved upload retry contract](03-architecture/database/CONSISTENCY_CONTRACTS.md#up-idem-v01--exact-owner-approval) — exact `c812f21e546eef8cd730455c460bccca1967e1f6`, UP-I01–04; coordinated implementation and verification, no hosted activation.
 
 [MULTIPART-01 v0.1 approved](04-planning/WP_0403_PDF_INGRESS.md#multipart-01-v01--exact-owner-approval) — exact `621c7011c23ee987fc40f3ab90845d00428e6185`; conditional streaming decoder dependency and verification.
+
+
+[BE-A1-HTTP v0.1 — approved reorder response](03-architecture/API_CONTRACTS.md#be-a1-http-v01--approved-reorder-response) — owner approved 2026-12-18 IST; controlled implementation and verification pending in PR #161.
