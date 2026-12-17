@@ -221,28 +221,45 @@ try {
       return admitted ? { allowed: true } : { allowed: false, retryAfterSeconds: 30 };
     },
   });
-  const server = createApp(async () => {}, undefined, undefined, undefined, router).listen(0, '127.0.0.1');
+  const server = createApp(async () => {}, undefined, undefined, undefined, router).listen(
+    0,
+    '127.0.0.1',
+  );
   try {
     await once(server, 'listening');
     const address = server.address();
     assert.ok(address && typeof address !== 'string');
     const email = randomUUID() + '@reorder.example.invalid';
-    const signup = await auth.handler(new Request(origin + '/api/auth/sign-up/email', {
-      method: 'POST',
-      headers: { origin, 'content-type': 'application/json' },
-      body: JSON.stringify({ name: 'Synthetic reorder', email, password: 'Synthetic-reorder-password-123' }),
-    }));
+    const signup = await auth.handler(
+      new Request(origin + '/api/auth/sign-up/email', {
+        method: 'POST',
+        headers: { origin, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          name: 'Synthetic reorder',
+          email,
+          password: 'Synthetic-reorder-password-123',
+        }),
+      }),
+    );
     assert.equal(signup.status, 200);
-    const cookie = signup.headers.getSetCookie().map((value) => value.split(';')[0]).join('; ');
-    const token = await csrf.bootstrap(new Request(origin + '/api/auth/get-session', {
-      headers: { cookie, 'x-mudra-csrf': 'bootstrap' },
-    }));
+    const cookie = signup.headers
+      .getSetCookie()
+      .map((value) => value.split(';')[0])
+      .join('; ');
+    const token = await csrf.bootstrap(
+      new Request(origin + '/api/auth/get-session', {
+        headers: { cookie, 'x-mudra-csrf': 'bootstrap' },
+      }),
+    );
     assert.ok(token);
-    const users = await sql<{ id: string }>`SELECT id FROM \`user\` WHERE email = ${email}`.execute(db);
+    const users = await sql<{ id: string }>`SELECT id FROM \`user\` WHERE email = ${email}`.execute(
+      db,
+    );
     const userId = users.rows[0]?.id;
     assert.ok(userId);
     const draft = await fixture(userId);
-    const url = 'http://127.0.0.1:' + address.port + '/api/v1/documents/' + draft.documentId + '/files/order';
+    const url =
+      'http://127.0.0.1:' + address.port + '/api/v1/documents/' + draft.documentId + '/files/order';
     const input = { expectedRevision: '5', fileIds: [...draft.ids].reverse() };
     const headers = { cookie, origin, 'content-type': 'application/json', 'x-mudra-csrf': token };
     const put = (body: string, overrides: Record<string, string> = {}, target = url) =>
@@ -258,7 +275,11 @@ try {
     }
     const body = JSON.stringify(input);
     await expectError(await put(body, { cookie: '' }), 401, 'AUTHENTICATION_REQUIRED');
-    await expectError(await put(body, { origin: 'https://other.example.invalid' }), 403, 'INVALID_ORIGIN');
+    await expectError(
+      await put(body, { origin: 'https://other.example.invalid' }),
+      403,
+      'INVALID_ORIGIN',
+    );
     await expectError(await put(body, { 'x-mudra-csrf': 'invalid' }), 403, 'CSRF_INVALID');
     await expectError(await put(body), 403, 'FORBIDDEN');
     await sql`UPDATE \`user\` SET emailVerified = 1 WHERE id = ${userId}`.execute(db);
@@ -266,8 +287,16 @@ try {
     await expectError(await put(body, { 'content-type': 'text/plain' }), 415, 'UNSUPPORTED_MEDIA');
     await expectError(await put(' '.repeat(4097)), 413, 'REQUEST_TOO_LARGE');
     await expectError(await put(JSON.stringify({ ...input, extra: true })), 400, 'INVALID_REQUEST');
-    await expectError(await put(body, {}, url.replace(draft.documentId, documentId)), 404, 'RESOURCE_UNAVAILABLE');
-    await expectError(await put(JSON.stringify({ ...input, fileIds: [draft.ids[0], draft.ids[0], draft.ids[2]] })), 422, 'VALIDATION_FAILED');
+    await expectError(
+      await put(body, {}, url.replace(draft.documentId, documentId)),
+      404,
+      'RESOURCE_UNAVAILABLE',
+    );
+    await expectError(
+      await put(JSON.stringify({ ...input, fileIds: [draft.ids[0], draft.ids[0], draft.ids[2]] })),
+      422,
+      'VALIDATION_FAILED',
+    );
     admitted = false;
     const limited = await put(body);
     assert.equal(limited.headers.get('retry-after'), '30');
@@ -285,7 +314,10 @@ try {
     assert.equal(new Date(payload.data.updatedAt).toISOString(), payload.data.updatedAt);
     const afterHttp = await snapshot(draft.documentId);
     assert.deepEqual(afterHttp.pages, beforeHttp.pages);
-    assert.deepEqual(afterHttp.files.map((file) => file.id), input.fileIds);
+    assert.deepEqual(
+      afterHttp.files.map((file) => file.id),
+      input.fileIds,
+    );
     const stale = await expectError(await put(body), 409, 'REVISION_CONFLICT');
     assert.equal(stale.currentRevision, '6');
     const noop = await put(JSON.stringify({ ...input, expectedRevision: '6' }));
@@ -294,9 +326,10 @@ try {
     assert.deepEqual(await snapshot(draft.documentId), afterHttp);
     console.info('BE_A1_FILE_ORDER_HTTP_PASS');
   } finally {
-    await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+    await new Promise<void>((resolve, reject) =>
+      server.close((error) => (error ? reject(error) : resolve())),
+    );
   }
-
 } finally {
   await pool.promise().end();
   await db.destroy();

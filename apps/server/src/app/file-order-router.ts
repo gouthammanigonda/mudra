@@ -50,10 +50,15 @@ function readBody(req: ExpressRequest): Promise<BodyResult> {
       used += chunk.byteLength;
     }
     function onEnd() {
-      if (req.headers['content-length'] !== undefined && Number(req.headers['content-length']) !== used)
+      if (
+        req.headers['content-length'] !== undefined &&
+        Number(req.headers['content-length']) !== used
+      )
         return finish({ kind: 'invalid' });
       try {
-        const value: unknown = JSON.parse(new TextDecoder('utf8', { fatal: true }).decode(bytes.subarray(0, used)));
+        const value: unknown = JSON.parse(
+          new TextDecoder('utf8', { fatal: true }).decode(bytes.subarray(0, used)),
+        );
         finish({ kind: 'valid', value });
       } catch {
         finish({ kind: 'invalid' });
@@ -73,9 +78,10 @@ type Options = {
   csrf: Pick<ReturnType<typeof createAccountCsrf>, 'authorize'>;
   peerMode: IdentityPeerMode;
   pool: Parameters<typeof reorderDocumentFiles>[0];
-  admit: (userId: string, peer: string) => Promise<
-    { allowed: true } | { allowed: false; retryAfterSeconds: number }
-  >;
+  admit: (
+    userId: string,
+    peer: string,
+  ) => Promise<{ allowed: true } | { allowed: false; retryAfterSeconds: number }>;
 };
 
 // Explicit controlled composition only. The coordinator supplies real admission
@@ -114,27 +120,36 @@ export function createFileOrderRouter(options: Options) {
     const length = req.headers['content-length'];
     const transfer = req.headers['transfer-encoding'];
     const cookie = req.headers.cookie ?? '';
-    const accountCookies = cookie.split(';').filter((value) =>
-      value.trimStart().startsWith('__Secure-better-auth.session_token='),
-    );
+    const accountCookies = cookie
+      .split(';')
+      .filter((value) => value.trimStart().startsWith('__Secure-better-auth.session_token='));
     if (
       req.headers.authorization !== undefined ||
       cookie.includes(',') ||
       accountCookies.length > 1 ||
       (length !== undefined && (!/^\d+$/.test(length) || transfer !== undefined)) ||
       (transfer !== undefined && transfer.toLowerCase() !== 'chunked')
-    ) return invalid();
+    )
+      return invalid();
     if (req.headers.origin !== options.origin) return fail(403, 'INVALID_ORIGIN');
     if (
-      !/^application\/json(?:\s*;\s*charset\s*=\s*utf-8)?$/i.test(req.headers['content-type'] ?? '') ||
-      (req.headers['content-encoding'] !== undefined && req.headers['content-encoding'].toLowerCase() !== 'identity')
-    ) return fail(415, 'UNSUPPORTED_MEDIA');
+      !/^application\/json(?:\s*;\s*charset\s*=\s*utf-8)?$/i.test(
+        req.headers['content-type'] ?? '',
+      ) ||
+      (req.headers['content-encoding'] !== undefined &&
+        req.headers['content-encoding'].toLowerCase() !== 'identity')
+    )
+      return fail(415, 'UNSUPPORTED_MEDIA');
     if (length !== undefined && Number(length) > maxBytes) return fail(413, 'REQUEST_TOO_LARGE');
 
     try {
       let peer: string;
       try {
-        peer = resolveIdentityPeer(req.socket.remoteAddress ?? '', req.rawHeaders, options.peerMode);
+        peer = resolveIdentityPeer(
+          req.socket.remoteAddress ?? '',
+          req.rawHeaders,
+          options.peerMode,
+        );
       } catch {
         return fail(403, 'INVALID_ORIGIN');
       }
@@ -173,9 +188,10 @@ export function createFileOrderRouter(options: Options) {
         return fail(409, 'REVISION_CONFLICT', result.currentRevision);
       if (result.kind === 'invalid-state') return fail(409, 'INVALID_STATE');
       if (result.kind !== 'ordered') return fail(422, 'VALIDATION_FAILED');
-      if (!res.destroyed) res.status(200).json({
-        data: { revision: result.revision, updatedAt: result.updatedAt, fileIds: result.fileIds },
-      });
+      if (!res.destroyed)
+        res.status(200).json({
+          data: { revision: result.revision, updatedAt: result.updatedAt, fileIds: result.fileIds },
+        });
     } catch {
       return fail(503, 'TEMPORARY_UNAVAILABLE');
     }
