@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { maximumRevision } from '../runtime-config/limits.js';
 
-const idSchema = z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+const idSchema = z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
 const revisionSchema = z.string().refine(
   (value) => /^(0|[1-9][0-9]{0,19})$/.test(value) && BigInt(value) <= BigInt(maximumRevision),
 );
