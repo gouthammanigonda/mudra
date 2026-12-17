@@ -6,7 +6,9 @@ import { sql } from 'kysely';
 import { createPool } from 'mysql2';
 import { loadConfig } from '../../src/app/config.js';
 import { createThemeFingerprinter } from '../../src/domains/themes/theme-idempotency.js';
+import { withAccountTransaction } from '../../src/domains/identity/account-authority.js';
 import { prepareDeletionFence } from '../../src/domains/identity/deletion-fence.js';
+import { createThemeCleanup } from '../../src/infrastructure/database/theme-cleanup.js';
 import { createDatabase, databasePoolOptions } from '../../src/infrastructure/database/database.js';
 import { themeTableDdl } from '../../src/infrastructure/database/theme-table-ddl.js';
 import {
@@ -228,12 +230,87 @@ try {
   assert.deepEqual(replayed.value.preference, state.value.preference);
   console.log('THEME_DB_UNICODE_EXPIRY_CURRENT_REPLAY_PASS');
 
-  assert.ok(await prepareDeletionFence(pool, session, async () => true));
+  // Retained previous-key records must be removed along with current-key records.
+  const previousFingerprinter = createThemeFingerprinter(Buffer.alloc(32, 8));
+  const oldKey = randomUUID();
+  const oldDelete = {
+    expectedRevision: '2',
+    expectedPreferenceRevision: '1',
+    confirmed: true as const,
+  };
+  const oldReplay = await deleteTheme(
+    pool,
+    session,
+    previousFingerprinter,
+    oldKey,
+    accent.value.theme.id,
+    oldDelete,
+  );
+  assert.equal(oldReplay.kind, 'authorized');
+  assert.throws(() => createThemeCleanup([]), /scope inventory unavailable/);
+  const cleanup = createThemeCleanup([fingerprinter, previousFingerprinter]);
+  const unrelatedBefore = await readThemes(pool, other);
+  const replayRows = async (accountId: string) =>
+    (
+      await sql`SELECT id FROM idempotency_record
+        WHERE scope_digest IN (UNHEX(${fingerprinter.scopeDigest(accountId)}),
+          UNHEX(${previousFingerprinter.scopeDigest(accountId)}))
+          AND operation IN ('theme-create','theme-delete') ORDER BY id`.execute(db)
+    ).rows;
+  const targetReplay = await replayRows(userId);
+  const unrelatedReplay = await replayRows(otherId);
+  assert.equal(targetReplay.length, 3);
+  const candidate = {
+    kind: 'account-deletion' as const,
+    accountId: userId,
+    intentId: randomUUID(),
+    preparedAt: new Date().toISOString(),
+  };
+  const transaction = (work: Parameters<typeof withAccountTransaction<void>>[2]) =>
+    withAccountTransaction(pool, { userId }, work);
+  await assert.rejects(
+    transaction((scope) => cleanup.remove(scope, candidate)),
+    /Matching account deletion fence required/,
+  );
+  assert.deepEqual(await replayRows(userId), targetReplay);
+  const intent = await prepareDeletionFence(pool, session, async () => true);
+  if (!intent) assert.fail('Expected committed deletion fence');
   assert.deepEqual(await readThemes(pool, session), { kind: 'denied' });
   assert.deepEqual(await changeThemePreference(pool, session, '1', { mode: 'SYSTEM' }), {
     kind: 'denied',
   });
   console.log('THEME_DB_ISOLATED_READ_UPDATE_FENCE_PASS');
+
+  await assert.rejects(
+    transaction((scope) => cleanup.remove(scope, { ...intent, intentId: randomUUID() })),
+    /Matching account deletion fence required/,
+  );
+  const rollback = new Error('Synthetic cleanup rollback');
+  await assert.rejects(
+    transaction(async (scope) => {
+      assert.equal(await cleanup.ready(scope, intent), false);
+      await cleanup.remove(scope, intent);
+      assert.equal(await cleanup.ready(scope, intent), true);
+      throw rollback;
+    }),
+    (error) => error === rollback,
+  );
+  assert.deepEqual(await replayRows(userId), targetReplay);
+  await transaction(async (scope) => {
+    assert.equal(await cleanup.ready(scope, intent), false);
+    await cleanup.remove(scope, intent);
+    await cleanup.remove(scope, intent);
+    assert.equal(await cleanup.ready(scope, intent), true);
+  });
+  assert.equal((await replayRows(userId)).length, 0);
+  assert.deepEqual(await replayRows(otherId), unrelatedReplay);
+  assert.deepEqual(await readThemes(pool, other), unrelatedBefore);
+  assert.deepEqual(await readThemes(pool, session), { kind: 'denied' });
+  assert.equal(
+    (await sql`SELECT id FROM \`user\` WHERE id = ${userId}`.execute(db)).rows.length,
+    1,
+  );
+  console.log('THEME_DB_FENCED_CLEANUP_ROLLBACK_RETAINED_SCOPE_PASS');
 
   // Exercise both commit orders through the actual create command and shared fence.
   for (const first of ['fence', 'mutation'] as const) {

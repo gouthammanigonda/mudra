@@ -34,6 +34,14 @@ export function createThemeFingerprinter(secret: Uint8Array) {
       .update(JSON.stringify(fields))
       .digest('hex');
 
+  // Reuse exactly the same scope derivation during fenced account cleanup.
+  function scopeDigest(accountId: string) {
+    if (!accountId || accountId.length > 36) {
+      throw new ThemeRuleError('validation', 'Invalid operation key');
+    }
+    return digest('mudra:theme:scope', ['v1', accountId, null]);
+  }
+
   function identity(
     accountId: string,
     operation: 'theme-create' | 'theme-delete',
@@ -44,12 +52,13 @@ export function createThemeFingerprinter(secret: Uint8Array) {
     }
     return {
       operation,
-      scopeDigest: digest('mudra:theme:scope', ['v1', accountId, null]),
+      scopeDigest: scopeDigest(accountId),
       keyDigest: digest('mudra:theme:key', ['v1', operationKey]),
     };
   }
 
   return {
+    scopeDigest,
     create(accountId: string, operationKey: string, input: CreateThemeInput) {
       const parsed = createThemeRequest.safeParse(input);
       if (!parsed.success) throw new ThemeRuleError('validation', 'Invalid theme request');
