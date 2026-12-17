@@ -1,10 +1,7 @@
 import { sql } from 'kysely';
 import { z } from 'zod';
 import type { AccountAuthorityScope } from '../../domains/identity/account-authority.js';
-import {
-  verifyObjectIdentity,
-  type ObjectKind,
-} from '../../domains/documents/private-object.js';
+import { verifyObjectIdentity, type ObjectKind } from '../../domains/documents/private-object.js';
 import {
   accountDeletionIntentSchema,
   type AccountDeletionIntent,

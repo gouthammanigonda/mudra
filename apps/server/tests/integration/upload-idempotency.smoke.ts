@@ -165,10 +165,7 @@ try {
   const otherAccountId = randomUUID();
   const additionalInput = { ...input, target: additional, allowDuplicate: true };
   const oldFirst = previous({ ...input, key: randomUUID() }, inspected.receipt);
-  const oldAdditional = previous(
-    { ...additionalInput, key: randomUUID() },
-    inspected.receipt,
-  );
+  const oldAdditional = previous({ ...additionalInput, key: randomUUID() }, inspected.receipt);
   // A synthetic unrelated actor scope sharing the same document FK must survive.
   const foreign = other(
     { ...additionalInput, accountId: otherAccountId, key: randomUUID() },
@@ -233,7 +230,9 @@ try {
   const remaining = await replayRows();
   assert.deepEqual(
     remaining,
-    beforeCleanup.filter((row) => (row as { scope: string }).scope === foreign.scopeDigest.toUpperCase()),
+    beforeCleanup.filter(
+      (row) => (row as { scope: string }).scope === foreign.scopeDigest.toUpperCase(),
+    ),
   );
   assert.equal(remaining.length, 1);
   assert.equal(
@@ -241,7 +240,8 @@ try {
     1,
   );
   assert.equal(
-    (await sql`SELECT id FROM document_file WHERE document_id = ${documentId}`.execute(db)).rows.length,
+    (await sql`SELECT id FROM document_file WHERE document_id = ${documentId}`.execute(db)).rows
+      .length,
     2,
   );
   console.info('UPLOAD_FENCED_REPLAY_CLEANUP_ROLLBACK_PASS');
@@ -281,11 +281,18 @@ try {
   const inventory = await inspect();
   if (inventory.kind !== 'inspected') assert.fail('Expected fenced draft inventory');
   assert.deepEqual(inventory.shared, [sharedObject]);
-  assert.deepEqual(inventory.exclusive, initialInventory.exclusive.filter((id) => id !== sharedObject));
+  assert.deepEqual(
+    inventory.exclusive,
+    initialInventory.exclusive.filter((id) => id !== sharedObject),
+  );
   assert.equal(inventory.hasPendingReservation, true);
   assert.equal(inventory.hasReplayReference, true);
   assert.equal(
-    (await sql`SELECT id FROM storage_object WHERE id = ${sharedObject} AND state = 'VERIFIED'`.execute(db)).rows.length,
+    (
+      await sql`SELECT id FROM storage_object WHERE id = ${sharedObject} AND state = 'VERIFIED'`.execute(
+        db,
+      )
+    ).rows.length,
     1,
   );
   assert.deepEqual(
