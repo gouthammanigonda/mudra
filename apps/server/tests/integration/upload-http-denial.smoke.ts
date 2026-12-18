@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
+import { request as httpRequest } from 'node:http';
+import { setTimeout as delay } from 'node:timers/promises';
+import { Kysely, MysqlDialect } from 'kysely';
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createPool } from 'mysql2';
 import type { RowDataPacket } from 'mysql2/promise';
 import { loadConfig } from '../../src/app/config.js';
-import { createApp } from '../../src/app/createApp.js';
-import { createUploadRouter } from '../../src/app/upload-router.js';
-import { createIdentity } from '../../src/domains/identity/identity.js';
-import { createAccountCsrf } from '../../src/domains/identity/account-csrf.js';
+import { createConfiguredServer } from '../../src/app/configured-server.js';
 import { createUploadFingerprinter } from '../../src/domains/documents/upload-idempotency.js';
 import { databasePoolOptions } from '../../src/infrastructure/database/database.js';
 import { createExpensiveOperationAdmission } from '../../src/infrastructure/resources/expensive-operation-admission.js';
@@ -25,8 +25,7 @@ assert.equal(config.DB_PASSWORD, 'synthetic-test-only');
 const pool = createPool(databasePoolOptions(config));
 const database = pool.promise();
 const origin = 'https://mudra.example.invalid';
-const auth = createIdentity({ database, origin, secret: randomBytes(32).toString('hex') });
-const csrf = createAccountCsrf({ database, auth, origin, key: randomBytes(32) });
+const db = new Kysely<Record<string, never>>({ dialect: new MysqlDialect({ pool }) });
 const root = await mkdtemp(join(tmpdir(), 'mudra-upload-http-'));
 // This is negative HTTP acceptance only: no provider or parser may be reached.
 // The real adapter is configured with a loopback-only unavailable endpoint.
@@ -39,32 +38,37 @@ const storage = createS3Storage({
   maxBytes: 25000000,
   timeoutMs: 1000,
 });
-const acquire = await createExpensiveOperationAdmission(root);
 const workerAcquire = await createExpensiveOperationAdmission(root);
 let inspectionCalls = 0;
-const router = createUploadRouter({
+const serverOptions = {
   origin,
-  csrf,
-  peerMode: 'direct',
-  multipartMaxBodyBytes: 25100000,
-  service: {
-    pool,
-    storage,
-    fingerprinter: createUploadFingerprinter(randomBytes(32)),
-    scratchRoot: root,
-    timeoutMs: 10000,
-    leaseMs: 60000,
-    async inspectPdf() {
-      inspectionCalls++;
-      throw new Error('Unexpected worker invocation in negative HTTP fixture');
+  db,
+  database,
+  locks: pool,
+  secret: randomBytes(32).toString('hex'),
+  gateKey: randomBytes(32),
+  rateKey: randomBytes(32),
+  csrfKey: randomBytes(32),
+  peerMode: 'direct' as const,
+  transport: async () => 'accepted' as const,
+  controlledUpload: {
+    multipartMaxBodyBytes: 25100000,
+    service: {
+      storage,
+      fingerprinter: createUploadFingerprinter(randomBytes(32)),
+      scratchRoot: root,
+      timeoutMs: 10000,
+      leaseMs: 60000,
+      async inspectPdf(): Promise<never> {
+        inspectionCalls++;
+        throw new Error('Unexpected worker invocation in negative HTTP fixture');
+      },
     },
   },
-  acquireAdmission: (_userId, _peer, signal) => acquire(signal),
-});
-const server = createApp(async () => {}, undefined, undefined, undefined, router).listen(
-  0,
-  '127.0.0.1',
-);
+};
+await assert.rejects(createConfiguredServer(serverOptions), /require configuration v2/);
+const configured = await createConfiguredServer({ ...serverOptions, configurationVersion: 2 });
+const server = configured.app.listen(0, '127.0.0.1');
 const cookieFrom = (response: Response) =>
   response.headers
     .getSetCookie()
@@ -78,25 +82,24 @@ try {
   const base = 'http://127.0.0.1:' + address.port + '/api/v1/documents';
   const path = base + '/uploads';
   const email = randomUUID() + '@upload.example.invalid';
-  const signup = await auth.handler(
-    new Request(origin + '/api/auth/sign-up/email', {
-      method: 'POST',
-      headers: { origin, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        name: 'Synthetic upload',
-        email,
-        password: 'Synthetic-upload-password-123',
-      }),
+  const httpBase = 'http://127.0.0.1:' + address.port;
+  const signup = await fetch(httpBase + '/api/auth/sign-up/email', {
+    method: 'POST',
+    headers: { origin, 'content-type': 'application/json', 'x-mudra-csrf': 'bootstrap' },
+    body: JSON.stringify({
+      name: 'Synthetic upload',
+      email,
+      password: 'Synthetic-upload-password-123',
     }),
-  );
+  });
   assert.equal(signup.status, 200);
   const cookie = cookieFrom(signup);
-  const token = await csrf.bootstrap(
-    new Request(origin + '/api/auth/get-session', {
-      headers: { cookie, 'x-mudra-csrf': 'bootstrap' },
-    }),
-  );
-  assert.ok(token);
+  const session = await fetch(httpBase + '/api/auth/get-session', {
+    headers: { cookie, 'x-mudra-csrf': 'bootstrap' },
+  });
+  assert.equal(session.status, 200);
+  const token = (await session.json()).data.csrfToken;
+  assert.equal(typeof token, 'string');
   const [users] = await database.execute<RowDataPacket[]>('SELECT id FROM `user` WHERE email = ?', [
     email,
   ]);
@@ -129,6 +132,10 @@ try {
   await denied(await post(path, form(), { 'x-mudra-csrf': 'invalid' }), 403, 'CSRF_INVALID');
   await denied(await post(path, form()), 403, 'FORBIDDEN');
   await database.execute('UPDATE `user` SET emailVerified=1 WHERE id=?', [userId]);
+  const advisory = await fetch(httpBase + '/api/v1/config/limits', { headers: { cookie } });
+  assert.equal(advisory.status, 200);
+  assert.equal((await advisory.json()).data.limits.maxPdfFilesPerRequest, 10);
+  assert.equal((await fetch(httpBase + '/api/v1/health/ready')).status, 200);
   const workerLease = await workerAcquire(new AbortController().signal);
   assert.ok(workerLease);
   await denied(await post(path, form()), 503, 'TEMPORARY_UNAVAILABLE');
@@ -155,10 +162,31 @@ try {
   assert.deepEqual(await readdir(root), []);
   console.info('UPLOAD_HTTP_NEGATIVE_ACCEPTANCE_PASS');
   console.info('UPLOAD_SHARED_RESOURCE_ADMISSION_PASS');
+
+  // A request with an unfinished multipart body holds the shared scratch lease.
+  const unfinished = httpRequest(path, {
+    method: 'POST',
+    headers: { ...headers, 'content-type': 'multipart/form-data; boundary=synthetic' },
+  });
+  unfinished.on('error', () => {});
+  try {
+    unfinished.write(
+      '--synthetic\r\nContent-Disposition: form-data; name="file"; filename="synthetic.pdf"\r\nContent-Type: application/pdf\r\n\r\n%PDF-',
+    );
+    for (let i = 0; i < 100 && (await readdir(root)).length === 0; i++) await delay(20);
+    assert.ok((await readdir(root)).includes('.expensive-operation-held'));
+    assert.equal(await configured.stopAndDrain(0), false);
+    await denied(await post(path, form()), 503, 'TEMPORARY_UNAVAILABLE');
+  } finally {
+    unfinished.destroy();
+  }
+  assert.equal(await configured.stopAndDrain(10000), true);
+  assert.deepEqual(await readdir(root), []);
+  console.info('BFR_CONTROLLED_UPLOAD_COMPOSITION_DRAIN_PASS');
 } finally {
   server.closeAllConnections();
   await new Promise<void>((resolve) => server.close(() => resolve()));
   storage.close();
-  await database.end();
+  await db.destroy();
   await rm(root, { recursive: true, force: true });
 }

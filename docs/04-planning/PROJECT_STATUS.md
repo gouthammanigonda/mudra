@@ -1499,6 +1499,10 @@ Owner explicitly approved BE-FOUNDATION v0.1 BFR-01–05 on 2026-12-18 IST again
 
 BEF catalog accepted and recorded in API_EXECUTION_PLAN.md; BFR-01–05 approval unchanged. Controlled upload #156 merged at 2da12ce0b5838aaafd666c4020270c36969eedbc. Theme cleanup and cross-domain recovery remain open. No new phase or release change.
 
+### BFR-04 controlled composition candidate — 2026-12-18 IST
+
+Opt-in development server composition connects the existing identity, config v2 and upload HTTP components to one verified installed database and private scratch admission. Shutdown stops new upload admission and drains active handler/scratch work. Adapted combined disposable smoke covers mounted negative HTTP acceptance, contention and in-flight drain; actual MySQL CI pending at candidate publication. Positive mounted upload, isolated worker/provider integration and resource evidence remain open. No production entrypoint, permanent migration or main/release change.
+
 ### Shared resource admission — controlled candidate, 2026-12-18 IST
 
 BFR-03 / MICRO-03: implemented a private shared scratch-root single-operation admission primitive and connected the existing controlled negative HTTP fixture. Four focused tests passed locally; standard real MySQL/HTTP/CI evidence pending. An unresolved marker or scratch entry intentionally blocks new work; no automatic lease stealing, provider settlement, production wiring or capacity claim. BFR-01–04 remain open; see [execution plan](API_EXECUTION_PLAN.md#bfr-03-controlled-shared-resource-admission-candidate--2026-12-18-ist). Existing #159 owns reference-safe draft/replay cleanup, not physical deletion; #111/#145 preserve their existing ownership and gates.

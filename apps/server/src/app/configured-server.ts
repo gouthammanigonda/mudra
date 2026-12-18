@@ -1,16 +1,27 @@
+import { sql } from 'kysely';
+import type { RowDataPacket } from 'mysql2/promise';
 import type { RuntimeConfigDb } from '../infrastructure/database/runtime-config-repository.js';
 import { createIdentityComposition } from '../domains/identity/identity-composition.js';
 import { operatorIdSchema } from '../domains/runtime-config/limits.js';
 import { createApp } from './createApp.js';
+import { createUploadComposition } from './upload-router.js';
+import { createExpensiveOperationAdmission } from '../infrastructure/resources/expensive-operation-admission.js';
 import {
   createReadLifecycle,
   createRuntimeConfigReadComposition,
 } from './runtime-config-prototype.js';
 
+type UploadOptions = Parameters<typeof createUploadComposition>[0];
+
 type Options = Parameters<typeof createIdentityComposition>[0] & {
   db: RuntimeConfigDb;
   ownerId?: string;
   configurationVersion?: 1 | 2;
+  // Explicit development-only binding. Existing startup entrypoints omit it.
+  controlledUpload?: {
+    service: Omit<UploadOptions['service'], 'pool'>;
+    multipartMaxBodyBytes: number;
+  };
 };
 
 // Controlled application startup. The caller owns the existing pools and the HTTP listener.
@@ -26,6 +37,38 @@ export async function createConfiguredServer(options: Options) {
   ]) {
     await options.database.query('SELECT 1 FROM ?? LIMIT 0', [table]);
   }
+  if (options.controlledUpload && options.configurationVersion !== 2) {
+    throw new Error('Controlled uploads require configuration v2');
+  }
+  if (options.controlledUpload) {
+    // Confirm identity, configuration and upload authority use one installed database.
+    const statement = 'SELECT DATABASE() AS db_name, @@server_uuid AS server_id';
+    const [identityTarget] = await options.database.query<RowDataPacket[]>(statement);
+    const [uploadTarget] = await options.locks.promise().query<RowDataPacket[]>(statement);
+    const configTarget = await sql<{ db_name: string; server_id: string }>`
+      SELECT DATABASE() AS db_name, @@server_uuid AS server_id`.execute(options.db);
+    const target = configTarget.rows[0];
+    if (
+      !target?.db_name ||
+      !target.server_id ||
+      [identityTarget[0], uploadTarget[0]].some(
+        (row) => row?.db_name !== target.db_name || row?.server_id !== target.server_id,
+      )
+    )
+      throw new Error('Controlled upload database mismatch');
+    // Read installed tables only; do not migrate or use an alternate upload database.
+    for (const table of [
+      'identity_delete_fence',
+      'document',
+      'storage_object',
+      'upload_reservation',
+      'document_file',
+      'document_page',
+      'idempotency_record',
+    ]) {
+      await options.locks.promise().query('SELECT 1 FROM ?? LIMIT 0', [table]);
+    }
+  }
   const identity = createIdentityComposition(options);
   const configuration = await createRuntimeConfigReadComposition({
     db: options.db,
@@ -40,6 +83,19 @@ export async function createConfiguredServer(options: Options) {
     ...(ownerId === undefined ? {} : { ownerId }),
     ...(options.peerMode === undefined ? {} : { peerMode: options.peerMode }),
   });
+  let upload: ReturnType<typeof createUploadComposition> | undefined;
+  if (options.controlledUpload) {
+    const { service, multipartMaxBodyBytes } = options.controlledUpload;
+    const acquire = await createExpensiveOperationAdmission(service.scratchRoot);
+    upload = createUploadComposition({
+      origin: options.origin,
+      csrf: identity.csrf,
+      peerMode: options.peerMode ?? 'direct',
+      service: { ...service, pool: options.locks },
+      multipartMaxBodyBytes,
+      acquireAdmission: (_userId, _peer, signal) => acquire(signal),
+    });
+  }
   // Track the existing identity database readiness probe through the same shutdown deadline.
   const readiness = createReadLifecycle(async () => {});
   const app = createApp(
@@ -51,6 +107,7 @@ export async function createConfiguredServer(options: Options) {
     identity.router,
     configuration.router,
     configuration.adminRouter,
+    upload?.router,
   );
 
   return {
@@ -63,6 +120,7 @@ export async function createConfiguredServer(options: Options) {
         readiness.stopAndDrain(timeoutMs),
         configuration.stopAndDrain(timeoutMs),
         identity.stopAndDrain(timeoutMs),
+        ...(upload ? [upload.stopAndDrain(timeoutMs)] : []),
       ]);
       return results.every((result) => result.status === 'fulfilled' && result.value);
     },
