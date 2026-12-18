@@ -4,7 +4,11 @@ import { sql } from 'kysely';
 import { createPool } from 'mysql2';
 import { loadConfig } from '../../src/app/config.js';
 import { createUploadFingerprinter } from '../../src/domains/documents/upload-idempotency.js';
+import { withAccountTransaction } from '../../src/domains/identity/account-authority.js';
 import { prepareDeletionFence } from '../../src/domains/identity/deletion-fence.js';
+import { insertIdempotencyRecord } from '../../src/infrastructure/database/idempotency-record.js';
+import { createUploadReplayCleanup } from '../../src/infrastructure/database/upload-replay-cleanup.js';
+import { inspectFencedDraftCleanup } from '../../src/infrastructure/database/document-cleanup-inspection.js';
 import { createDatabase, databasePoolOptions } from '../../src/infrastructure/database/database.js';
 import {
   commitUploadCommand,
@@ -156,13 +160,148 @@ try {
       value: { kind: 'expired-key' },
     },
   );
+  const previous = createUploadFingerprinter(Buffer.alloc(32, 6));
+  const other = createUploadFingerprinter(Buffer.alloc(32, 7));
+  const otherAccountId = randomUUID();
+  const additionalInput = { ...input, target: additional, allowDuplicate: true };
+  const oldFirst = previous({ ...input, key: randomUUID() }, inspected.receipt);
+  const oldAdditional = previous({ ...additionalInput, key: randomUUID() }, inspected.receipt);
+  // A synthetic unrelated actor scope sharing the same document FK must survive.
+  const foreign = other(
+    { ...additionalInput, accountId: otherAccountId, key: randomUUID() },
+    inspected.receipt,
+  );
+  const ref = { fileId: accepted.value.file.id, revision: '2', duplicateWarning: true };
+  const transaction = (work: Parameters<typeof withAccountTransaction<void>>[2]) =>
+    withAccountTransaction(pool, { userId: session.userId }, work);
+  await transaction(async ({ db: pinned }) => {
+    for (const command of [oldFirst, oldAdditional, foreign]) {
+      await insertIdempotencyRecord(pinned, command, documentId, ref);
+    }
+  });
+  const replayRows = async () =>
+    (
+      await sql`SELECT id, operation, HEX(scope_digest) AS scope FROM idempotency_record
+        WHERE document_id = ${documentId} ORDER BY id`.execute(db)
+    ).rows;
+  const beforeCleanup = await replayRows();
+  assert.equal(beforeCleanup.length, 5);
+  assert.throws(() => createUploadReplayCleanup([]), /scope inventory unavailable/);
+  const cleanup = createUploadReplayCleanup([fingerprint, previous]);
+  await assert.rejects(
+    transaction((scope) =>
+      cleanup(scope, {
+        kind: 'account-deletion',
+        accountId: session.userId,
+        intentId: randomUUID(),
+        preparedAt: new Date().toISOString(),
+      }),
+    ),
+    /Matching account deletion fence required/,
+  );
+  assert.deepEqual(await replayRows(), beforeCleanup);
+
   const fenced = await prepareDeletionFence(pool, session, async () => true);
+  if (!fenced) assert.fail('Expected committed deletion fence');
   assert.equal(fenced.kind, 'account-deletion');
   assert.deepEqual(
     await replayUploadCommand(pool, fingerprint, session, input, inspected.receipt, signal),
     { kind: 'denied' },
   );
   console.info('UPLOAD_DURABLE_IDEMPOTENCY_PASS');
+
+  await assert.rejects(
+    transaction((scope) => cleanup(scope, { ...fenced, intentId: randomUUID() })),
+    /Matching account deletion fence required/,
+  );
+  const rollback = new Error('Synthetic upload replay cleanup rollback');
+  await assert.rejects(
+    transaction(async (scope) => {
+      await cleanup(scope, fenced);
+      throw rollback;
+    }),
+    (error) => error === rollback,
+  );
+  assert.deepEqual(await replayRows(), beforeCleanup);
+  await transaction(async (scope) => {
+    await cleanup(scope, fenced);
+    await cleanup(scope, fenced);
+  });
+  const remaining = await replayRows();
+  assert.deepEqual(
+    remaining,
+    beforeCleanup.filter(
+      (row) => (row as { scope: string }).scope === foreign.scopeDigest.toUpperCase(),
+    ),
+  );
+  assert.equal(remaining.length, 1);
+  assert.equal(
+    (await sql`SELECT id FROM document WHERE id = ${documentId}`.execute(db)).rows.length,
+    1,
+  );
+  assert.equal(
+    (await sql`SELECT id FROM document_file WHERE document_id = ${documentId}`.execute(db)).rows
+      .length,
+    2,
+  );
+  console.info('UPLOAD_FENCED_REPLAY_CLEANUP_ROLLBACK_PASS');
+
+  // Read-only inspection must retain expired reservations and distinguish a
+  // shared accepted original from one referenced only by this draft.
+  const inspect = () =>
+    withAccountTransaction(pool, { userId: session.userId }, (scope) =>
+      inspectFencedDraftCleanup(scope, fenced, documentId),
+    );
+  const initialInventory = await inspect();
+  if (initialInventory.kind !== 'inspected') assert.fail('Expected fenced draft inventory');
+  assert.equal(initialInventory.hasPendingReservation, true);
+  assert.equal(initialInventory.hasReplayReference, true);
+  assert.equal(initialInventory.shared.length, 0);
+  assert.equal(initialInventory.exclusive.length, 2);
+  assert.equal(initialInventory.unresolved.length, 0);
+
+  const sharedObject = initialInventory.exclusive[0]!;
+  const unrelatedDocument = randomUUID();
+  await sql`INSERT INTO \`user\` (id,name,email,emailVerified)
+    VALUES (${otherAccountId},'Synthetic',${otherAccountId + '@example.invalid'},1)`.execute(db);
+  await sql`INSERT INTO document
+    (id,owner_id,status,revision,resume_step,purge_generation,finalization_generation,
+     last_meaningful_at,created_at,updated_at,purge_at,retention_config_revision,retention_days)
+    SELECT ${unrelatedDocument},${otherAccountId},status,revision,resume_step,purge_generation,
+      finalization_generation,last_meaningful_at,created_at,updated_at,purge_at,
+      retention_config_revision,retention_days FROM document WHERE id = ${documentId}`.execute(db);
+  await sql`INSERT INTO document_file
+    (id,document_id,object_id,filename,position,page_count,created_at)
+    SELECT ${randomUUID()},${unrelatedDocument},object_id,filename,0,page_count,created_at
+      FROM document_file WHERE document_id = ${documentId}
+      AND object_id = ${sharedObject} LIMIT 1`.execute(db);
+  // Fixture-only expiry; still not permission to remove a staged object.
+  await sql`UPDATE upload_reservation SET expires_at = UTC_TIMESTAMP(3)
+    WHERE owner_id = ${session.userId}`.execute(db);
+  const inventory = await inspect();
+  if (inventory.kind !== 'inspected') assert.fail('Expected fenced draft inventory');
+  assert.deepEqual(inventory.shared, [sharedObject]);
+  assert.deepEqual(
+    inventory.exclusive,
+    initialInventory.exclusive.filter((id) => id !== sharedObject),
+  );
+  assert.equal(inventory.hasPendingReservation, true);
+  assert.equal(inventory.hasReplayReference, true);
+  assert.equal(
+    (
+      await sql`SELECT id FROM storage_object WHERE id = ${sharedObject} AND state = 'VERIFIED'`.execute(
+        db,
+      )
+    ).rows.length,
+    1,
+  );
+  assert.deepEqual(
+    await withAccountTransaction(pool, { userId: session.userId }, (scope) =>
+      inspectFencedDraftCleanup(scope, fenced, unrelatedDocument),
+    ),
+    { kind: 'unavailable' },
+  );
+  console.info('UPLOAD_FENCED_DRAFT_REFERENCE_INVENTORY_PASS');
 } finally {
   await pool.promise().end();
   await db.destroy();
