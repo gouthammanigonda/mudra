@@ -8,7 +8,10 @@ import { withAccountTransaction } from '../../src/domains/identity/account-autho
 import { prepareDeletionFence } from '../../src/domains/identity/deletion-fence.js';
 import { insertIdempotencyRecord } from '../../src/infrastructure/database/idempotency-record.js';
 import { createUploadReplayCleanup } from '../../src/infrastructure/database/upload-replay-cleanup.js';
-import { inspectFencedDraftCleanup } from '../../src/infrastructure/database/document-cleanup-inspection.js';
+import {
+  inspectFencedDraftCleanup,
+  inspectFencedUploadReservation,
+} from '../../src/infrastructure/database/document-cleanup-inspection.js';
 import { createDatabase, databasePoolOptions } from '../../src/infrastructure/database/database.js';
 import {
   commitUploadCommand,
@@ -201,6 +204,12 @@ try {
   );
   assert.deepEqual(await replayRows(), beforeCleanup);
 
+  const unstarted = await reserveUpload(pool, session, first, 32, 60_000);
+  if (unstarted.kind !== 'reserved') assert.fail('Expected unstarted reservation');
+  const pendingTarget = { ...additional, expectedRevision: '2' };
+  const pending = await reserve(pendingTarget);
+  const firstPending = await reserve(first);
+
   const fenced = await prepareDeletionFence(pool, session, async () => true);
   if (!fenced) assert.fail('Expected committed deletion fence');
   assert.equal(fenced.kind, 'account-deletion');
@@ -275,6 +284,17 @@ try {
     SELECT ${randomUUID()},${unrelatedDocument},object_id,filename,0,page_count,created_at
       FROM document_file WHERE document_id = ${documentId}
       AND object_id = ${sharedObject} LIMIT 1`.execute(db);
+  const activePending = await withAccountTransaction(pool, { userId: session.userId }, (scope) =>
+    inspectFencedUploadReservation(scope, fenced, {
+      reservationId: pending.reservationId,
+      documentId,
+    }),
+  );
+  assert.equal(activePending.kind, 'inspected');
+  if (activePending.kind === 'inspected') {
+    assert.equal(activePending.expired, false);
+    assert.equal(activePending.evidence, 'provider-settlement-required');
+  }
   // Fixture-only expiry; still not permission to remove a staged object.
   await sql`UPDATE upload_reservation SET expires_at = UTC_TIMESTAMP(3)
     WHERE owner_id = ${session.userId}`.execute(db);
@@ -302,6 +322,85 @@ try {
     { kind: 'unavailable' },
   );
   console.info('UPLOAD_FENCED_DRAFT_REFERENCE_INVENTORY_PASS');
+
+  const inspectReservation = (reservationId: string, targetDocumentId: string | null) =>
+    withAccountTransaction(pool, { userId: session.userId }, (scope) =>
+      inspectFencedUploadReservation(scope, fenced, {
+        reservationId,
+        documentId: targetDocumentId,
+      }),
+    );
+  const unstartedEvidence = await inspectReservation(unstarted.reservationId, null);
+  assert.deepEqual(unstartedEvidence, {
+    kind: 'inspected',
+    reservationId: unstarted.reservationId,
+    documentId: null,
+    identity: unstarted.identity,
+    expired: true,
+    hasFileReference: false,
+    evidence: 'receipt-not-recorded',
+  });
+  for (const [candidate, targetDocumentId] of [
+    [firstPending, null],
+    [pending, documentId],
+  ] as const) {
+    const evidence = await inspectReservation(candidate.reservationId, targetDocumentId);
+    assert.deepEqual(evidence, {
+      kind: 'inspected',
+      reservationId: candidate.reservationId,
+      documentId: targetDocumentId,
+      identity: candidate.identity,
+      expired: true,
+      hasFileReference: false,
+      evidence: 'provider-settlement-required',
+      receipt: inspected.receipt,
+    });
+  }
+  assert.deepEqual(await inspectReservation(pending.reservationId, null), { kind: 'unavailable' });
+  assert.deepEqual(await inspectReservation(firstPending.reservationId, unrelatedDocument), {
+    kind: 'unavailable',
+  });
+  assert.deepEqual(await inspectReservation(randomUUID(), null), { kind: 'unavailable' });
+  await assert.rejects(
+    withAccountTransaction(pool, { userId: session.userId }, (scope) =>
+      inspectFencedUploadReservation(
+        scope,
+        { ...fenced, intentId: randomUUID() },
+        {
+          reservationId: pending.reservationId,
+          documentId,
+        },
+      ),
+    ),
+    /Matching account deletion fence required/,
+  );
+  // A partial pre-PUT receipt must never be interpreted as a missing receipt.
+  await sql`UPDATE storage_object SET byte_size = NULL WHERE id = ${firstPending.identity.id}`.execute(
+    db,
+  );
+  const partial = await inspectReservation(firstPending.reservationId, null);
+  assert.equal(partial.kind, 'inspected');
+  if (partial.kind === 'inspected') assert.equal(partial.evidence, 'inconsistent');
+  await sql`UPDATE storage_object SET byte_size = ${inspected.receipt.byteLength}
+    WHERE id = ${firstPending.identity.id}`.execute(db);
+  // Fixture-only corruption: any file reference blocks settlement classification,
+  // even from another account. Preserve both references and the staged receipt.
+  await sql`INSERT INTO document_file
+    (id,document_id,object_id,filename,position,page_count,created_at)
+    VALUES (${randomUUID()},${unrelatedDocument},${pending.identity.id},'synthetic.pdf',1,1,UTC_TIMESTAMP(3))`.execute(
+    db,
+  );
+  const conflicted = await inspectReservation(pending.reservationId, documentId);
+  assert.equal(conflicted.kind, 'inspected');
+  if (conflicted.kind === 'inspected') {
+    assert.equal(conflicted.evidence, 'inconsistent');
+    assert.equal(conflicted.hasFileReference, true);
+  }
+  const durable = await sql`SELECT r.id FROM upload_reservation r JOIN storage_object o
+    ON r.object_id = o.id WHERE r.id IN (${unstarted.reservationId},${firstPending.reservationId},${pending.reservationId})
+      AND o.state = 'STAGED'`.execute(db);
+  assert.equal(durable.rows.length, 3);
+  console.info('UPLOAD_FENCED_PENDING_RESERVATION_EVIDENCE_PASS');
 } finally {
   await pool.promise().end();
   await db.destroy();
