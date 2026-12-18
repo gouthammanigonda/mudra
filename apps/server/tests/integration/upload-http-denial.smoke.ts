@@ -13,6 +13,7 @@ import { createIdentity } from '../../src/domains/identity/identity.js';
 import { createAccountCsrf } from '../../src/domains/identity/account-csrf.js';
 import { createUploadFingerprinter } from '../../src/domains/documents/upload-idempotency.js';
 import { databasePoolOptions } from '../../src/infrastructure/database/database.js';
+import { createExpensiveOperationAdmission } from '../../src/infrastructure/resources/expensive-operation-admission.js';
 import { createS3Storage } from '../../src/infrastructure/storage/s3-storage.js';
 
 assert.equal(process.env.CI, 'true');
@@ -38,7 +39,8 @@ const storage = createS3Storage({
   maxBytes: 25000000,
   timeoutMs: 1000,
 });
-let held = false;
+const acquire = await createExpensiveOperationAdmission(root);
+const workerAcquire = await createExpensiveOperationAdmission(root);
 let inspectionCalls = 0;
 const router = createUploadRouter({
   origin,
@@ -57,14 +59,7 @@ const router = createUploadRouter({
       throw new Error('Unexpected worker invocation in negative HTTP fixture');
     },
   },
-  // Single-process test lease only, not shared production admission.
-  async acquireAdmission(_userId, _peer, signal) {
-    if (held || signal.aborted) return null;
-    held = true;
-    return () => {
-      held = false;
-    };
-  },
+  acquireAdmission: (_userId, _peer, signal) => acquire(signal),
 });
 const server = createApp(async () => {}, undefined, undefined, undefined, router).listen(
   0,
@@ -134,6 +129,10 @@ try {
   await denied(await post(path, form(), { 'x-mudra-csrf': 'invalid' }), 403, 'CSRF_INVALID');
   await denied(await post(path, form()), 403, 'FORBIDDEN');
   await database.execute('UPDATE `user` SET emailVerified=1 WHERE id=?', [userId]);
+  const workerLease = await workerAcquire(new AbortController().signal);
+  assert.ok(workerLease);
+  await denied(await post(path, form()), 503, 'TEMPORARY_UNAVAILABLE');
+  assert.equal(await workerLease(), true);
   await denied(await post(path, form('1')), 400, 'INVALID_REQUEST');
   await denied(await post(base + '/' + randomUUID() + '/uploads', form()), 400, 'INVALID_REQUEST');
   await denied(
@@ -153,9 +152,9 @@ try {
   );
   assert.equal(reservations.length, 0);
   assert.equal(inspectionCalls, 0);
-  assert.equal(held, false);
   assert.deepEqual(await readdir(root), []);
   console.info('UPLOAD_HTTP_NEGATIVE_ACCEPTANCE_PASS');
+  console.info('UPLOAD_SHARED_RESOURCE_ADMISSION_PASS');
 } finally {
   server.closeAllConnections();
   await new Promise<void>((resolve) => server.close(() => resolve()));
