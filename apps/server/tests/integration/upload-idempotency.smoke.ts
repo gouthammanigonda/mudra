@@ -197,13 +197,13 @@ try {
   await sql`UPDATE session SET expiresAt = UTC_TIMESTAMP(3) + INTERVAL 1 DAY
     WHERE id = ${session.sessionId}`.execute(db);
   const [retention] = (
-    await sql<{ purge: string }>`SELECT CAST(purge_at AS CHAR) AS purge
+    await sql<{ purge_deadline: string }>`SELECT CAST(purge_at AS CHAR) AS purge_deadline
     FROM document WHERE id = ${documentId}`.execute(db)
   ).rows;
-  assert.ok(retention?.purge);
+  assert.ok(retention?.purge_deadline);
   await sql`UPDATE document SET purge_at = UTC_TIMESTAMP(3) WHERE id = ${documentId}`.execute(db);
   assert.deepEqual(await resolveOriginal(), { kind: 'denied' });
-  await sql`UPDATE document SET purge_at = ${retention.purge}, purge_started_at = UTC_TIMESTAMP(3)
+  await sql`UPDATE document SET purge_at = ${retention.purge_deadline}, purge_started_at = UTC_TIMESTAMP(3)
     WHERE id = ${documentId}`.execute(db);
   assert.deepEqual(await resolveOriginal(), { kind: 'denied' });
   await sql`UPDATE document SET purge_started_at = NULL WHERE id = ${documentId}`.execute(db);
@@ -249,7 +249,9 @@ try {
     blocker.release();
   }
   assert.deepEqual(await read, { kind: 'denied' });
-  await sql`UPDATE document SET purge_at = ${retention.purge} WHERE id = ${documentId}`.execute(db);
+  await sql`UPDATE document SET purge_at = ${retention.purge_deadline} WHERE id = ${documentId}`.execute(
+    db,
+  );
   assert.deepEqual(await resolveOriginal(), original);
   console.info('OWNER_DRAFT_ORIGINAL_ACCESS_PASS');
 
