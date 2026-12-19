@@ -300,6 +300,20 @@ Owner approval — 2026-12-10 IST (2026-12-09 20:10:14 UTC). The product owner e
 ## Planned runtime configuration APIs — CFG-03/04 (2026-12-11 IST)
 Owner-approved direction only: [CFG-01–10](DEPLOYMENT_STRATEGY.md#runtime-product-limits). Candidate GET limits, restricted PATCH limits and restricted GET history. Superseded by approved DOC-029 v0.1 above; existing 46-operation domain and identity inventories unchanged. Configuration supplement is separately versioned and not mounted.
 
+## DEL v0.1 — proposed API delta (not mounted)
+
+Owner approved the account-deletion and account-bound recipient authorization direction in conversation, 2026-12-16 IST (2026-12-15 19:25:13 UTC). This approves product direction, not an exact technical contract revision, implementation acceptance or deployment. Candidate: authenticated same-origin POST reauthentication initiation and DELETE /api/v1/me for deletion of the session's own account, with session-bound CSRF, strict bounded inputs, safe errors, rate limits and recent purpose-bound single-use proof. Google continuation must bind the original session/account and expected provider identity; callback cannot create/link/switch accounts as a side effect. No deletion on GET; no caller-selected user ID. Define exact success/pending/uncertain outcomes, retries and public allowlist/log labels before implementation. Document APIs must check stored account association, not email equality alone. OpenAPI operation inventory and deployed route allowlist remain unchanged pending exact contract approval.
+
+## DEL v0.2 — identity endpoint candidate
+
+Owner approved the DEL-C01–06 direction as presented at PR #92 commit 902e27128ec7a08a8910bc7fe2b8d0f14a153cd1 on 2026-12-16 IST (2026-12-15 19:31:20 UTC, conversation). This is not approval of the newly specified v0.2 contract or the Google confirmation adjustment below.
+
+See [DEL-P01–06](security/IDENTITY_AND_SESSIONS.md#del-v02--exact-identity-release-candidate-proposed). POST /api/v1/me/deletion/confirmation issues session-bound Google-only email code (202); DELETE /api/v1/me accepts strict password or emailCode proof plus confirmation DELETE, returns 204 only on verified completion, or 202 pending after durable irrevocable intent. All actual OpenAPI, route allowlist, rate/error schema and implementation changes remain gated by v0.2 approval and feasibility.
+
+## DEL v0.2 — exact approval
+
+Owner explicitly approved DEL v0.2, DEL-P01–06 at `7dd09817f21e615cb82eb7d9b593af81bda2a054` on 2026-12-16 IST (2026-12-15 19:42:03 UTC, conversation). Prior proposal status superseded by exact direction approval; implementation and release acceptance remain separate. DEL-P02 strict request schemas added as isolated primitives; no endpoint or OpenAPI operation activated. Response contracts, admission and rate limits require integration tests.
+
 ## Approved retention configuration wire supplement — RET-05
 
 Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b12d74273368b61277c5d066` (PR #100), 2026-12-16 IST (2026-12-15 21:18:57 UTC, conversation). Implementation and verification authorized within owning work packages and existing release gates. No change to effective defaults or numeric policy; no production migration, public activation or gate waiver.
@@ -340,6 +354,10 @@ Exact candidate `c990798f20224f10e70005424d9b4618d6751a54` passed [engineering f
 ### Reference examples and renderer integrity — 2026-12-16 IST
 
 [CI #707](https://github.com/gouthammanigonda/mudra/actions/runs/49687332799) at `335570a1b0c6523b9c0ce4994c568793b624bd3f` passed foundation, actual Scalar browser rendering, five-spec validation and independent npm resolved-tree audit (zero known vulnerabilities reported at execution). This audit is not a bundled-component SBOM. The launcher now pins the exact observed tarball SHA-512, checked before extraction on every launch. Added 30 synthetic request/response examples covering current identity/profile/health and controlled configuration JSON payloads; Google callback remains a redirect contract, not a JSON example. Compared all four JSON documents after removing only added media-type examples against the develop baseline; identical parsed content. Configuration YAML readback differs only by four example lines. No schema, route, authorization or numeric change. Latest combined CI remains required. Future backend feature PRs must maintain approved specifications and status evidence; comprehensive semantic drift checks belong with each feature's contract acceptance. No live requests or production mount.
+
+## DEL-P02 controlled HTTP candidate — 2026-12-16 IST
+
+The two previously approved deletion operations are now represented in canonical OpenAPI: `POST /api/v1/me/deletion/confirmation` and `DELETE /api/v1/me`. This brings the domain specification to 48 operations and the five-reference inventory to 63 (supersedes the earlier 46/61 snapshot on this feature branch only). The approved DEL v0.2 input, same-origin/session CSRF, durable quota, pending/unknown/complete distinctions and account-cookie-only clearing are retained. The shared identity router accepts deletion methods only with explicit controlled composition; current entrypoints supply no deletion recovery dependency. New delivery uses the existing bounded Resend transport without new dependency or provider provisioning. The external ledger and permanent cleanup are still gated, so this is not a deployed or accepted API. New unit and real Express/disposable-MySQL rehearsal cases use isolated external-provider fixtures; actual external delivery, recovery durability, normal session-entrypoint fencing and cleanup remain unverified. Exact-head CI pending.
 
 ### PDF-VAL-01 — existing upload error contract
 

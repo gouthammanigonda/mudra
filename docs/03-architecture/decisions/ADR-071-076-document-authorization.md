@@ -110,3 +110,7 @@ Revision v0.1; Approved; owner; 2026-12-02 IST. Decision: Mandatory authorizatio
   }
 ]
 -->
+
+## DEL v0.1 — partial supersession of ADR-071/072/075
+
+Owner approved the account-deletion and account-bound recipient authorization direction in conversation, 2026-12-16 IST (2026-12-15 19:25:13 UTC). This approves product direction, not an exact technical contract revision, implementation acceptance or deployment. Decision direction: replace email-only persistent account-recipient authorization with verified account-ID binding; preserve independent guest grants. Reject blocking account deletion as a substitute for access isolation and reject separate signing origin for this scope. Rationale: reassigned email may identify a different person; a new account must not inherit retained documents. Trade-off: binding state and safe deletion/activation coordination are needed; historical reassociation deferred. ADR-073/074 guest link rules and all role/lifecycle restrictions remain. Exact schema and API candidate pending review; no runtime acceptance.

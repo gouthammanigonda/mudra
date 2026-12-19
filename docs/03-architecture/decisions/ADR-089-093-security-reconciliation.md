@@ -91,3 +91,9 @@ Accepted under delegated authority, 2026-12-06 IST. Security direction closeout 
   }
 ]
 -->
+
+## ADR-090 — owner-approved account-deletion recovery refinement
+
+Owner explicitly approved the fence-first execution and shared recovery-ledger direction in conversation on 2026-12-16 IST (00:40:58 UTC), against the review of DEL v0.2 and DOC-018 at PR #92 head `8400f8dcfeb4a010134bc81c2dc8609ed5c6ccd3`. This amendment supersedes the prior DEL-P03 ordering only; DEL-P01/02/04/05/06, UP-S05, RET-02 and existing gates remain binding.
+
+Reuse REC-02 independent recovery-ledger infrastructure for distinct account-deletion and document-purge records. Commit a preparatory account fence before external intent IO, verify independent durability before irreversible cleanup or accepted response, and replay before restored traffic. This avoids network calls under database locks and prevents stale writes, while recognizing that an unrecorded preparatory fence is not recoverable from an older snapshot alone. Alternatives rejected: immediate hard delete, permanent soft delete, broad cascade, grace-period recovery, ownership transfer and a separate deletion service. Exact implementation, storage provider and recovery feasibility remain subject to verification and applicable review. [Governing amendment](../security/IDENTITY_AND_SESSIONS.md#del-v02--approved-fence-first-recovery-amendment).
