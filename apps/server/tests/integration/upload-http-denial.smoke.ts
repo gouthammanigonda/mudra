@@ -39,6 +39,9 @@ const storage = createS3Storage({
   timeoutMs: 1000,
 });
 const workerAcquire = await createExpensiveOperationAdmission(root);
+// Keep the existing production-duration identity reservation; finish it before
+// asserting the independent upload shutdown budget.
+const signupReservationMs = 12000;
 let inspectionCalls = 0;
 const serverOptions = {
   origin,
@@ -51,6 +54,7 @@ const serverOptions = {
   csrfKey: randomBytes(32),
   peerMode: 'direct' as const,
   transport: async () => 'accepted' as const,
+  reservationMs: signupReservationMs,
   controlledUpload: {
     multipartMaxBodyBytes: 25100000,
     service: {
@@ -93,6 +97,7 @@ try {
     }),
   });
   assert.equal(signup.status, 200);
+  const signupCompletedAt = performance.now();
   const cookie = cookieFrom(signup);
   const session = await fetch(httpBase + '/api/auth/get-session', {
     headers: { cookie, 'x-mudra-csrf': 'bootstrap' },
@@ -163,6 +168,9 @@ try {
   console.info('UPLOAD_HTTP_NEGATIVE_ACCEPTANCE_PASS');
   console.info('UPLOAD_SHARED_RESOURCE_ADMISSION_PASS');
 
+  // Signup schedules a privacy-preserving minimum-duration identity slot before
+  // responding. Do not confuse that unrelated slot with an upload drain failure.
+  await delay(Math.max(0, signupCompletedAt + signupReservationMs - performance.now()));
   // A request with an unfinished multipart body holds the shared scratch lease.
   const unfinished = httpRequest(path, {
     method: 'POST',
@@ -173,15 +181,32 @@ try {
     unfinished.write(
       '--synthetic\r\nContent-Disposition: form-data; name="file"; filename="synthetic.pdf"\r\nContent-Type: application/pdf\r\n\r\n%PDF-',
     );
-    for (let i = 0; i < 100 && (await readdir(root)).length === 0; i++) await delay(20);
+    // Observe actual multipart scratch, not just the admission marker.
+    let spooled = false;
+    for (let i = 0; i < 100; i++) {
+      const directory = (await readdir(root)).find((entry) => entry.startsWith('mudra-multipart-'));
+      if (directory && (await readdir(join(root, directory))).includes('payload.pdf')) {
+        spooled = true;
+        break;
+      }
+      await delay(20);
+    }
     assert.ok((await readdir(root)).includes('.expensive-operation-held'));
+    assert.ok(spooled);
     assert.equal(await configured.stopAndDrain(0), false);
     await denied(await post(path, form()), 503, 'TEMPORARY_UNAVAILABLE');
   } finally {
     unfinished.destroy();
   }
-  assert.equal(await configured.stopAndDrain(10000), true);
+  // Check the aborted upload releases its scratch independently, before the
+  // whole-server drain assertion. Preserve the original ten-second budget.
+  const drained = configured.stopAndDrain(10000);
+  for (let i = 0; i < 100 && (await readdir(root)).length !== 0; i++) await delay(20);
   assert.deepEqual(await readdir(root), []);
+  assert.equal(await drained, true);
+  const nextLease = await workerAcquire(new AbortController().signal);
+  assert.ok(nextLease);
+  assert.equal(await nextLease(), true);
   console.info('BFR_CONTROLLED_UPLOAD_COMPOSITION_DRAIN_PASS');
 } finally {
   server.closeAllConnections();
