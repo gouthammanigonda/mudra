@@ -1499,6 +1499,10 @@ Owner explicitly approved BE-FOUNDATION v0.1 BFR-01–05 on 2026-12-18 IST again
 
 BEF catalog accepted and recorded in API_EXECUTION_PLAN.md; BFR-01–05 approval unchanged. Controlled upload #156 merged at 2da12ce0b5838aaafd666c4020270c36969eedbc. Theme cleanup and cross-domain recovery remain open. No new phase or release change.
 
+### BFR-04 controlled composition candidate — 2026-12-18 IST
+
+Opt-in development server composition connects the existing identity, config v2 and upload HTTP components to one verified installed database and private scratch admission. Shutdown stops new upload admission and drains active handler/scratch work. Adapted combined disposable smoke covers mounted negative HTTP acceptance, contention and in-flight drain; actual MySQL CI pending at candidate publication. Positive mounted upload, isolated worker/provider integration and resource evidence remain open. No production entrypoint, permanent migration or main/release change.
+
 ### Shared resource admission — controlled candidate, 2026-12-18 IST
 
 BFR-03 / MICRO-03: implemented a private shared scratch-root single-operation admission primitive and connected the existing controlled negative HTTP fixture. Four focused tests passed locally; standard real MySQL/HTTP/CI evidence pending. An unresolved marker or scratch entry intentionally blocks new work; no automatic lease stealing, provider settlement, production wiring or capacity claim. BFR-01–04 remain open; see [execution plan](API_EXECUTION_PLAN.md#bfr-03-controlled-shared-resource-admission-candidate--2026-12-18-ist). Existing #159 owns reference-safe draft/replay cleanup, not physical deletion; #111/#145 preserve their existing ownership and gates.
@@ -1508,3 +1512,9 @@ BFR-03 update: #163 passed all standard workflows and actual UPLOAD_SHARED_RESOU
 ### Fenced cleanup integration checkpoint — 2026-12-18 IST
 
 #159 merged `9f38714533e387c33e13c7a39f983591d1ee9878`: standard engineering/staging/auth CI passed, actual scoped rollback, shared reference and resource admission markers verified. Pending-reservation inspection candidate adds exact first/additional attempt evidence without physical deletion. BFR-01–04 remain open. See [API execution plan](API_EXECUTION_PLAN.md#bfr-02-fenced-cleanup-integrated-pending-reservation-evidence-candidate--2026-12-18-ist). No main/release change.
+
+BFR-02 update: #164 passed engineering foundation 50310251938, staging 50310251989 and authentication 50310251940; actual `UPLOAD_FENCED_PENDING_RESERVATION_EVIDENCE_PASS` verified. Merged `32494b3941d44224e25e4f5563a4decc19323665`; exact tested tree verified. Read-only reservation evidence, not provider settlement or physical deletion. #165 synchronized on this checkpoint; fresh combined CI required.
+
+### BFR-04 drain regression checkpoint — 2026-12-19 IST
+
+#165 exact `34f71a60a10becba7b8e6c37fa5aa279834e2667`: staging 50311601841 and authentication 50311601826 passed; engineering [50311601953](https://github.com/gouthammanigonda/mudra/actions/runs/50311601953) failed the whole-server 10-second drain assertion after all combined migration, fenced-reservation, negative HTTP and admission markers passed. The mounted sign-up reserves a 12-second minimum identity delivery slot before response; this can outlast the assertion independent of upload cancellation. Preserve the actual identity reservation, wait its minimum interval before starting the upload drain fixture, require an open multipart spool, deny admission during drain, assert scratch is empty within the short independent poll and prove a new shared lease can acquire after completion. New local actual Busboy/partial-file cancellation test with the shared admission primitive passed, along with existing focused tests (19 total); the corrected disposable MySQL run is required to confirm the diagnosis. No production timing, authority, contract, schema or release change.

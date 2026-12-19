@@ -1,7 +1,9 @@
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Readable } from 'node:stream';
+import { PassThrough, Readable } from 'node:stream';
+import { setTimeout as delay } from 'node:timers/promises';
+import { createExpensiveOperationAdmission } from '../resources/expensive-operation-admission.js';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { createMultipartDecoder } from './decode-multipart.js';
 
@@ -102,6 +104,43 @@ describe('real multipart parser, synthetic transport only', () => {
     ).toBe('invalid');
     expect((await decode('--' + boundary + '\r\n' + file())).kind).not.toBe('decoded');
     expect(await readdir(root)).toEqual([]);
+  });
+
+  test('aborts an active partial file and releases shared admission only after scratch cleanup', async () => {
+    const controller = new AbortController();
+    const acquire = await createExpensiveOperationAdmission(root);
+    const release = await acquire(controller.signal);
+    expect(release).not.toBeNull();
+    const stream = Object.assign(new PassThrough(), {
+      headers: { 'content-type': 'multipart/form-data; boundary=' + boundary },
+    });
+    const pending = createMultipartDecoder({
+      scratchRoot: root,
+      maxFileBytes: 64,
+      maxBodyBytes: 4096,
+    })(stream, controller.signal);
+    stream.write('--' + boundary + '\r\n' + file());
+    let spooled = false;
+    try {
+      for (let i = 0; i < 100; i++) {
+        const directory = (await readdir(root)).find((name) => name.startsWith('mudra-multipart-'));
+        if (directory && (await readdir(join(root, directory))).includes('payload.pdf')) {
+          spooled = true;
+          break;
+        }
+        await delay(10);
+      }
+      expect(spooled).toBe(true);
+      expect(await acquire(new AbortController().signal)).toBeNull();
+    } finally {
+      controller.abort();
+    }
+    expect((await pending).kind).toBe('unavailable');
+    expect(await readdir(root)).toEqual(['.expensive-operation-held']);
+    expect(release?.()).toBe(true);
+    expect(await readdir(root)).toEqual([]);
+    const next = await acquire(new AbortController().signal);
+    expect(next?.()).toBe(true);
   });
 
   test('total byte budget and cancellation', async () => {
