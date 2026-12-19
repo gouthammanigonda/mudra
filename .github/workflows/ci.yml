@@ -44,7 +44,9 @@ jobs:
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
       - name: Local deployment planner safety fixtures
-        run: pnpm test:deployment
+        run: |
+          pnpm test:deployment
+          node --test scripts/deployment/migration-readback.test.mjs
       - name: GitHub artifact provenance safety fixtures
         run: python3 -m unittest discover -s scripts/deployment -p 'test_*.py'
       - name: Rehearse systemd service restart and interrupted recovery
@@ -356,6 +358,38 @@ jobs:
           SQL
           DB_NAME=mudra_combined_identity_test pnpm --filter @mudra/server migrate
           DB_NAME=mudra_combined_config_test pnpm --filter @mudra/server migrate --runtime-config
+          # Read-only BFR-01 evidence collector against the actual pre-upgrade ledgers.
+          readback() {
+            (cd apps/server && node --input-type=module - --bfr01-readback < ../../scripts/deployment/migration-readback.mjs)
+          }
+          DB_NAME=mudra_combined_identity_test readback > "$RUNNER_TEMP/bfr01-identity.json"
+          DB_NAME=mudra_combined_config_test readback > "$RUNNER_TEMP/bfr01-config.json"
+          python3 - "$RUNNER_TEMP/bfr01-identity.json" "$RUNNER_TEMP/bfr01-config.json" <<'PY_READBACK'
+          import json, sys
+          for path, count, classification in zip(sys.argv[1:], (6, 9), ('identity', 'configuration')):
+              with open(path) as f:
+                  receipt = json.load(f)
+              assert receipt['ledgerCount'] == count and receipt['classification'] == classification
+              assert receipt['migrationAuthorized'] is False and len(receipt['schemaSha256']) == 64
+              print('BFR01_BASELINE_READBACK', classification, receipt['ledgerSha256'], receipt['schemaSha256'])
+          PY_READBACK
+          docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root mudra_combined_identity_test <<'SQL'
+          CREATE TABLE bfr01_synthetic_drift (id INT PRIMARY KEY) ENGINE=InnoDB;
+          SQL
+          if DB_NAME=mudra_combined_identity_test readback > "$RUNNER_TEMP/bfr01-drift.json"; then
+            echo "Unexpected schema was not refused"
+            exit 1
+          fi
+          python3 - "$RUNNER_TEMP/bfr01-drift.json" <<'PY_READBACK'
+          import json, sys
+          with open(sys.argv[1]) as f:
+              r = json.load(f)
+          assert r['classification'] == 'schema-review-required' and r['migrationAuthorized'] is False
+          print('BFR01_UNRECORDED_SCHEMA_DENIAL_PASS')
+          PY_READBACK
+          docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root mudra_combined_identity_test <<'SQL'
+          DROP TABLE bfr01_synthetic_drift;
+          SQL
           for entry in fresh:20 identity:14 config:11; do
             baseline="${entry%:*}"
             expected="${entry#*:}"
@@ -382,6 +416,7 @@ jobs:
             printf '20\n1\n1\n1\n1\n' > "$RUNNER_TEMP/combined-expected.log"
             diff -u "$RUNNER_TEMP/combined-expected.log" "$RUNNER_TEMP/combined-readback.log"
             echo "MIG_SAFE_COMBINED_CLI_${baseline^^}_PASS"
+            readback > "$RUNNER_TEMP/bfr01-$baseline-combined.json"
             docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysqldump --user=root \
               --no-data --skip-comments --skip-dump-date --set-gtid-purged=OFF \
               --no-tablespaces --skip-lock-tables "$DB_NAME" > "$RUNNER_TEMP/combined-schema-$baseline.sql"
@@ -389,6 +424,15 @@ jobs:
           diff -u "$RUNNER_TEMP/combined-schema-fresh.sql" "$RUNNER_TEMP/combined-schema-identity.sql"
           diff -u "$RUNNER_TEMP/combined-schema-fresh.sql" "$RUNNER_TEMP/combined-schema-config.sql"
           echo MIG_SAFE_COMBINED_SCHEMA_PARITY_PASS
+          python3 - "$RUNNER_TEMP" <<'PY_READBACK'
+          import json, pathlib, sys
+          receipts = [json.loads((pathlib.Path(sys.argv[1]) / f'bfr01-{baseline}-combined.json').read_text())
+                      for baseline in ('fresh', 'identity', 'config')]
+          assert all(r['classification'] == 'combined-disposable' and r['ledgerCount'] == 20
+                     and r['migrationAuthorized'] is False for r in receipts)
+          assert len({r['schemaSha256'] for r in receipts}) == len({r['ledgerSha256'] for r in receipts}) == 1
+          print('BFR01_COMBINED_READBACK_PARITY_PASS', receipts[0]['ledgerSha256'], receipts[0]['schemaSha256'])
+          PY_READBACK
           export DB_NAME=mudra_combined_config_test
           docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root "$DB_NAME" <<'SQL'
           START TRANSACTION;
