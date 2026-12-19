@@ -330,18 +330,38 @@ try {
     transaction((scope) => cleanup(scope, { ...fenced, intentId: randomUUID() })),
     /Matching account deletion fence required/,
   );
+  await assert.rejects(
+    transaction(async (scope) => {
+      await cleanup.inspect(scope, { ...fenced, intentId: randomUUID() });
+    }),
+    /Matching account deletion fence required/,
+  );
+  const blockersBefore = {
+    hasAttachedDocuments: true,
+    hasPendingReservations: true,
+    hasScopedReplayRecords: true,
+    hasResidualDocumentReplayReferences: true,
+  };
+  const blockersAfterScopedCleanup = { ...blockersBefore, hasScopedReplayRecords: false };
+  await transaction(async (scope) => {
+    assert.deepEqual(await cleanup.inspect(scope, fenced), blockersBefore);
+  });
+  assert.deepEqual(await replayRows(), beforeCleanup);
   const rollback = new Error('Synthetic upload replay cleanup rollback');
   await assert.rejects(
     transaction(async (scope) => {
       await cleanup(scope, fenced);
+      assert.deepEqual(await cleanup.inspect(scope, fenced), blockersAfterScopedCleanup);
       throw rollback;
     }),
     (error) => error === rollback,
   );
   assert.deepEqual(await replayRows(), beforeCleanup);
   await transaction(async (scope) => {
+    assert.deepEqual(await cleanup.inspect(scope, fenced), blockersBefore);
     await cleanup(scope, fenced);
     await cleanup(scope, fenced);
+    assert.deepEqual(await cleanup.inspect(scope, fenced), blockersAfterScopedCleanup);
   });
   const remaining = await replayRows();
   assert.deepEqual(
@@ -361,6 +381,24 @@ try {
     2,
   );
   console.info('UPLOAD_FENCED_REPLAY_CLEANUP_ROLLBACK_PASS');
+  await transaction(async (scope) => {
+    assert.deepEqual(await cleanup.inspect(scope, fenced), blockersAfterScopedCleanup);
+  });
+  // A first-upload reservation without a document must independently block cleanup.
+  const orphanFirst = await reserveUpload(pool, unrelated, first, 32, 60_000);
+  if (orphanFirst.kind !== 'reserved') assert.fail('Expected first-upload-only reservation');
+  const unrelatedFence = await prepareDeletionFence(pool, unrelated, async () => true);
+  if (!unrelatedFence) assert.fail('Expected separate account fence');
+  await withAccountTransaction(pool, { userId: unrelated.userId }, async (scope) => {
+    assert.deepEqual(await cleanup.inspect(scope, unrelatedFence), {
+      hasAttachedDocuments: false,
+      hasPendingReservations: true,
+      hasScopedReplayRecords: false,
+      hasResidualDocumentReplayReferences: false,
+    });
+  });
+  assert.deepEqual(await replayRows(), remaining);
+  console.info('UPLOAD_FENCED_CLEANUP_BLOCKERS_PASS');
 
   // Read-only inspection must retain expired reservations and distinguish a
   // shared accepted original from one referenced only by this draft.

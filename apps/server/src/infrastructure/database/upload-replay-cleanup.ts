@@ -26,7 +26,7 @@ export function createUploadReplayCleanup(retained: readonly ScopeDeriver[]) {
     return digests;
   }
 
-  return async (scope: AccountAuthorityScope, record: AccountDeletionIntent) => {
+  async function lockOwned(scope: AccountAuthorityScope, record: AccountDeletionIntent) {
     const { db } = scope;
     const intent = accountDeletionIntentSchema.parse(record);
     const { accountId } = intent;
@@ -37,7 +37,14 @@ export function createUploadReplayCleanup(retained: readonly ScopeDeriver[]) {
     const owned = await sql<{ id: string }>`SELECT id FROM document
       WHERE owner_id = ${accountId} AND BINARY owner_id = BINARY ${accountId}
       ORDER BY id FOR UPDATE`.execute(db);
-    for (const { id } of owned.rows) {
+    return { intent, documents: owned.rows };
+  }
+
+  async function remove(scope: AccountAuthorityScope, record: AccountDeletionIntent) {
+    const { db } = scope;
+    const { intent, documents } = await lockOwned(scope, record);
+    const { accountId } = intent;
+    for (const { id } of documents) {
       for (const digest of scopes(accountId, id)) {
         const inconsistent = await sql`SELECT id FROM idempotency_record
           WHERE scope_digest = UNHEX(${digest}) AND operation = 'upload-additional'
@@ -52,5 +59,56 @@ export function createUploadReplayCleanup(retained: readonly ScopeDeriver[]) {
       await sql`DELETE FROM idempotency_record
         WHERE scope_digest = UNHEX(${digest}) AND operation = 'upload-first'`.execute(db);
     }
-  };
+  }
+
+  // Read-only contribution to the existing identity cleanup readiness callback.
+  // Requires the same independent intent, account transaction, complete retained
+  // key inventory and still-attached documents as remove(). No true result is a
+  // deletion permit: provider settlement, other domains and historical scopes
+  // remain separate. In particular absence after detachment proves nothing.
+  async function inspect(scope: AccountAuthorityScope, record: AccountDeletionIntent) {
+    const { db } = scope;
+    const { intent, documents } = await lockOwned(scope, record);
+    const { accountId } = intent;
+    const pending = await sql`SELECT id FROM upload_reservation
+      WHERE owner_id = ${accountId} AND BINARY owner_id = BINARY ${accountId}
+      LIMIT 1 FOR UPDATE`.execute(db);
+    let hasPendingReservations = pending.rows.length !== 0;
+    for (const { id } of documents) {
+      const rows = await sql`SELECT id FROM upload_reservation
+        WHERE document_id = ${id} LIMIT 1 FOR UPDATE`.execute(db);
+      hasPendingReservations ||= rows.rows.length !== 0;
+    }
+
+    let hasScopedReplayRecords = false;
+    let hasResidualDocumentReplayReferences = false;
+    for (const { id } of documents) {
+      // Includes foreign or unknown operation/scope references, never deletes them.
+      const references = await sql`SELECT id FROM idempotency_record
+        WHERE document_id = ${id} LIMIT 1 FOR UPDATE`.execute(db);
+      hasResidualDocumentReplayReferences ||= references.rows.length !== 0;
+      for (const digest of scopes(accountId, id)) {
+        const records = await sql`SELECT id FROM idempotency_record
+          WHERE scope_digest = UNHEX(${digest}) AND operation = 'upload-additional'
+          LIMIT 1 FOR UPDATE`.execute(db);
+        hasScopedReplayRecords ||= records.rows.length !== 0;
+      }
+    }
+    // First-upload replay and pending reservations may exist with no draft yet.
+    for (const digest of scopes(accountId, null)) {
+      const records = await sql`SELECT id FROM idempotency_record
+        WHERE scope_digest = UNHEX(${digest}) AND operation = 'upload-first'
+        LIMIT 1 FOR UPDATE`.execute(db);
+      hasScopedReplayRecords ||= records.rows.length !== 0;
+    }
+    return {
+      hasAttachedDocuments: documents.length !== 0,
+      hasPendingReservations,
+      hasScopedReplayRecords,
+      hasResidualDocumentReplayReferences,
+    } as const;
+  }
+
+  // Preserve the current callable transaction participant for existing consumers.
+  return Object.assign(remove, { inspect });
 }
