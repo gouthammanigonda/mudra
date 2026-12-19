@@ -174,3 +174,5 @@ Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b
 [BE-FOUNDATION v0.1 review and dependency-first execution proposal](04-planning/API_EXECUTION_PLAN.md#be-foundation-v01--owner-approved-review-scope-findings-and-proposed-execution-order-2026-12-18-ist) — owner-approved review scope; current findings, proposed execution batches, no new architecture or release approval.
 
 [BE-FOUNDATION BFR-01–05 approved execution](04-planning/API_EXECUTION_PLAN.md#exact-owner-approval--bfr-0105) — exact owner approval; no material contract or release waiver.
+
+[BFR-01 coordinated migration allocation / readback review (proposed)](04-planning/API_EXECUTION_PLAN.md#bfr-01-coordinated-migration-closeout-candidate--2026-12-19-ist) — Exact proposed 20-key prefix and separate reserved theme suffix; read-only evidence and permanent-registration gates; no hosted DDL authorization.
