@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
 import { sql } from 'kysely';
 import { createPool } from 'mysql2';
 import { loadConfig } from '../../src/app/config.js';
@@ -7,6 +8,7 @@ import { createUploadFingerprinter } from '../../src/domains/documents/upload-id
 import { withAccountTransaction } from '../../src/domains/identity/account-authority.js';
 import { prepareDeletionFence } from '../../src/domains/identity/deletion-fence.js';
 import { insertIdempotencyRecord } from '../../src/infrastructure/database/idempotency-record.js';
+import { resolveOwnerDraftOriginal } from '../../src/infrastructure/database/owner-original-read.js';
 import { createUploadReplayCleanup } from '../../src/infrastructure/database/upload-replay-cleanup.js';
 import {
   inspectFencedDraftCleanup,
@@ -150,6 +152,109 @@ try {
   assert.equal(additionalReplay.value.currentRevision, '2');
   assert.equal(additionalReplay.value.file.id, accepted.value.file.id);
 
+  // Owner original resolution is an internal projection, not a URL or stream grant.
+  const resolveOriginal = (fileId = written.file.id) =>
+    resolveOwnerDraftOriginal(pool, session, documentId, fileId);
+  const original = await resolveOriginal();
+  if (original.kind !== 'available') assert.fail('Expected verified owner original');
+  assert.deepEqual(original.receipt, inspected.receipt);
+  assert.equal(original.identity.kind, 'ORIGINAL');
+  assert.equal(original.identity.key, 'v1/original/' + original.identity.id);
+  const additionalOriginal = await resolveOriginal(accepted.value.file.id);
+  assert.equal(additionalOriginal.kind, 'available');
+  assert.deepEqual(await resolveOriginal(randomUUID()), { kind: 'denied' });
+  assert.deepEqual(await resolveOriginal('not-a-uuid'), { kind: 'denied' });
+  assert.deepEqual(await resolveOwnerDraftOriginal(pool, session, randomUUID(), written.file.id), {
+    kind: 'denied',
+  });
+  const unrelated = { userId: randomUUID(), sessionId: randomUUID() };
+  await sql`INSERT INTO \`user\` (id,name,email,emailVerified)
+    VALUES (${unrelated.userId},'Synthetic',${unrelated.userId + '@example.invalid'},1)`.execute(
+    db,
+  );
+  await sql`INSERT INTO session (id,userId,expiresAt,updatedAt,token)
+    VALUES (${unrelated.sessionId},${unrelated.userId},UTC_TIMESTAMP(3) + INTERVAL 1 DAY,
+      UTC_TIMESTAMP(3),${randomUUID()})`.execute(db);
+  assert.deepEqual(await resolveOwnerDraftOriginal(pool, unrelated, documentId, written.file.id), {
+    kind: 'denied',
+  });
+  assert.deepEqual(
+    await resolveOwnerDraftOriginal(
+      pool,
+      { ...session, sessionId: unrelated.sessionId },
+      documentId,
+      written.file.id,
+    ),
+    { kind: 'denied' },
+  );
+  await sql`UPDATE \`user\` SET emailVerified = 0 WHERE id = ${session.userId}`.execute(db);
+  assert.deepEqual(await resolveOriginal(), { kind: 'denied' });
+  await sql`UPDATE \`user\` SET emailVerified = 1 WHERE id = ${session.userId}`.execute(db);
+  await sql`UPDATE session SET expiresAt = UTC_TIMESTAMP(3) WHERE id = ${session.sessionId}`.execute(
+    db,
+  );
+  assert.deepEqual(await resolveOriginal(), { kind: 'denied' });
+  await sql`UPDATE session SET expiresAt = UTC_TIMESTAMP(3) + INTERVAL 1 DAY
+    WHERE id = ${session.sessionId}`.execute(db);
+  const [retention] = (
+    await sql<{ purge_deadline: string }>`SELECT CAST(purge_at AS CHAR) AS purge_deadline
+    FROM document WHERE id = ${documentId}`.execute(db)
+  ).rows;
+  assert.ok(retention?.purge_deadline);
+  await sql`UPDATE document SET purge_at = UTC_TIMESTAMP(3) WHERE id = ${documentId}`.execute(db);
+  assert.deepEqual(await resolveOriginal(), { kind: 'denied' });
+  await sql`UPDATE document SET purge_at = ${retention.purge_deadline}, purge_started_at = UTC_TIMESTAMP(3)
+    WHERE id = ${documentId}`.execute(db);
+  assert.deepEqual(await resolveOriginal(), { kind: 'denied' });
+  await sql`UPDATE document SET purge_started_at = NULL WHERE id = ${documentId}`.execute(db);
+  await sql`UPDATE document SET status = 'AWAITING' WHERE id = ${documentId}`.execute(db);
+  assert.deepEqual(await resolveOriginal(), { kind: 'denied' });
+  await sql`UPDATE document SET status = 'DRAFT' WHERE id = ${documentId}`.execute(db);
+  await sql`UPDATE storage_object SET state = 'DELETING' WHERE id = ${original.identity.id}`.execute(
+    db,
+  );
+  assert.deepEqual(await resolveOriginal(), { kind: 'unavailable' });
+  await sql`UPDATE storage_object SET state = 'VERIFIED', object_key = ${'v1/original/' + randomUUID()}
+    WHERE id = ${original.identity.id}`.execute(db);
+  assert.deepEqual(await resolveOriginal(), { kind: 'unavailable' });
+  await sql`UPDATE storage_object SET object_key = ${original.identity.key}
+    WHERE id = ${original.identity.id}`.execute(db);
+  await sql`UPDATE storage_object SET byte_size = 0 WHERE id = ${original.identity.id}`.execute(db);
+  assert.deepEqual(await resolveOriginal(), { kind: 'unavailable' });
+  await sql`UPDATE storage_object SET byte_size = ${original.receipt.byteLength}
+    WHERE id = ${original.identity.id}`.execute(db);
+  // A retained draft can expire while waiting for the verified object's lock.
+  // Hold only the object from another connection, then let the resolver proceed.
+  await sql`UPDATE document SET purge_at = UTC_TIMESTAMP(3) + INTERVAL 2 SECOND
+    WHERE id = ${documentId}`.execute(db);
+  const blocker = await pool.promise().getConnection();
+  let read: Promise<Awaited<ReturnType<typeof resolveOriginal>>> | undefined;
+  try {
+    await blocker.beginTransaction();
+    await blocker.execute('SELECT id FROM storage_object WHERE id = ? FOR UPDATE', [
+      original.identity.id,
+    ]);
+    let settled = false;
+    read = resolveOriginal().finally(() => {
+      settled = true;
+    });
+    void read.catch(() => {});
+    await delay(100);
+    assert.equal(settled, false);
+    await delay(2100);
+    assert.equal(settled, false);
+    await blocker.commit();
+  } finally {
+    await blocker.rollback();
+    blocker.release();
+  }
+  assert.deepEqual(await read, { kind: 'denied' });
+  await sql`UPDATE document SET purge_at = ${retention.purge_deadline} WHERE id = ${documentId}`.execute(
+    db,
+  );
+  assert.deepEqual(await resolveOriginal(), original);
+  console.info('OWNER_DRAFT_ORIGINAL_ACCESS_PASS');
+
   // Expired records are never silently treated as a new operation.
   const digest = fingerprint(input, inspected.receipt);
   await sql`UPDATE idempotency_record SET expires_at = UTC_TIMESTAMP(3)
@@ -213,6 +318,8 @@ try {
   const fenced = await prepareDeletionFence(pool, session, async () => true);
   if (!fenced) assert.fail('Expected committed deletion fence');
   assert.equal(fenced.kind, 'account-deletion');
+  assert.deepEqual(await resolveOriginal(), { kind: 'denied' });
+  console.info('OWNER_DRAFT_ORIGINAL_FENCE_DENIAL_PASS');
   assert.deepEqual(
     await replayUploadCommand(pool, fingerprint, session, input, inspected.receipt, signal),
     { kind: 'denied' },
