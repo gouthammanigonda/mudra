@@ -8,11 +8,9 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { createApp } from '../../apps/server/dist/app/createApp.js';
+import { createConfiguredServer } from '../../apps/server/dist/app/configured-server.js';
 import { loadConfig } from '../../apps/server/dist/app/config.js';
-import { createUploadRouter } from '../../apps/server/dist/app/upload-router.js';
-import { createIdentity } from '../../apps/server/dist/domains/identity/identity.js';
-import { createAccountCsrf } from '../../apps/server/dist/domains/identity/account-csrf.js';
+import { createExpensiveOperationAdmission } from '../../apps/server/dist/infrastructure/resources/expensive-operation-admission.js';
 import { createUploadFingerprinter } from '../../apps/server/dist/domains/documents/upload-idempotency.js';
 import { databasePoolOptions } from '../../apps/server/dist/infrastructure/database/database.js';
 import { createS3Storage } from '../../apps/server/dist/infrastructure/storage/s3-storage.js';
@@ -31,9 +29,12 @@ assert.ok(cert && key);
 const docker = promisify(execFile);
 const require = createRequire(new URL('../../apps/server/package.json', import.meta.url));
 const { createPool } = require('mysql2');
+const { Kysely, MysqlDialect } = require('kysely');
 const pool = createPool(databasePoolOptions(config));
 const db = pool.promise();
+const runtimeDb = new Kysely({ dialect: new MysqlDialect({ pool }) });
 const root = await mkdtemp(join(tmpdir(), 'mudra-upload-http-positive-'));
+const independentAcquire = await createExpensiveOperationAdmission(root);
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 // Independently generated, tiny classic-xref fixtures only.
@@ -62,6 +63,8 @@ async function inspectPdf(directory, maxPages, signal) {
   const known = fixtures.find((f) => f.bytes.equals(bytes));
   if (!known || signal.aborted) return { kind: 'unavailable' };
   workerCalls++;
+  // The API owns the single shared lease for the entire isolated worker call.
+  assert.equal(await independentAcquire(new AbortController().signal), null);
   const mount = await mkdtemp(join(root, 'worker-'));
   const name = 'mudra-http-' + randomUUID();
   try {
@@ -145,38 +148,42 @@ const storage = createS3Storage({
   maxBytes: 25000000, timeoutMs: 5000,
 });
 const origin = 'https://mudra.example.invalid';
-const auth = createIdentity({ database: db, origin, secret: randomBytes(32).toString('hex') });
-const csrf = createAccountCsrf({ database: db, auth, origin, key: randomBytes(32) });
-let held = false;
-const router = createUploadRouter({
-  origin, csrf, peerMode: 'direct', multipartMaxBodyBytes: 25100000,
-  service: {
-    pool, storage, fingerprinter: createUploadFingerprinter(randomBytes(32)),
-    scratchRoot: root, timeoutMs: 60000, leaseMs: 120000, inspectPdf,
-  },
-  // CI-only single-process lease, NOT cross-process production admission.
-  async acquireAdmission(_userId, _peer, signal) {
-    if (held || signal.aborted) return null;
-    held = true;
-    return () => { held = false; };
+const configured = await createConfiguredServer({
+  origin, db: runtimeDb, database: db, locks: pool,
+  secret: randomBytes(32).toString('hex'), gateKey: randomBytes(32),
+  rateKey: randomBytes(32), csrfKey: randomBytes(32), peerMode: 'direct',
+  transport: async () => 'accepted', configurationVersion: 2,
+  controlledUpload: {
+    multipartMaxBodyBytes: 25100000,
+    service: {
+      storage, fingerprinter: createUploadFingerprinter(randomBytes(32)),
+      scratchRoot: root, timeoutMs: 60000, leaseMs: 120000, inspectPdf,
+    },
   },
 });
-const server = createApp(async () => {}, undefined, undefined, undefined, router).listen(0, '127.0.0.1');
+const server = configured.app.listen(0, '127.0.0.1');
 try {
   await once(server, 'listening');
   const base = 'http://127.0.0.1:' + server.address().port + '/api/v1/documents';
+  const httpBase = 'http://127.0.0.1:' + server.address().port;
   const email = randomUUID() + '@upload.example.invalid';
-  const signup = await auth.handler(new Request(origin + '/api/auth/sign-up/email', {
-    method: 'POST', headers: { origin, 'content-type': 'application/json' },
+  const signup = await fetch(httpBase + '/api/auth/sign-up/email', {
+    method: 'POST', headers: { origin, 'content-type': 'application/json', 'x-mudra-csrf': 'bootstrap' },
     body: JSON.stringify({ name: 'Synthetic PDF fixture', email, password: 'Synthetic-upload-password-123' }),
-  }));
+  });
   assert.equal(signup.status, 200);
   const cookie = signup.headers.getSetCookie().map((v) => v.split(';')[0]).join('; ');
   await db.execute('UPDATE `user` SET emailVerified=1 WHERE email=?', [email]);
-  const token = await csrf.bootstrap(new Request(origin + '/api/auth/get-session', {
+  const session = await fetch(httpBase + '/api/auth/get-session', {
     headers: { cookie, 'x-mudra-csrf': 'bootstrap' },
-  }));
-  assert.ok(token);
+  });
+  assert.equal(session.status, 200);
+  const token = (await session.json()).data.csrfToken;
+  assert.equal(typeof token, 'string');
+  const advisory = await fetch(httpBase + '/api/v1/config/limits', { headers: { cookie } });
+  assert.equal(advisory.status, 200);
+  assert.equal((await advisory.json()).data.limits.maxPdfFilesPerRequest, 10);
+  assert.equal((await fetch(httpBase + '/api/v1/health/ready')).status, 200);
   async function upload(path, fixture, operationKey, revision) {
     const body = new FormData();
     body.append('file', new Blob([fixture.bytes], { type: 'application/pdf' }), 'synthetic.pdf');
@@ -209,16 +216,20 @@ try {
   assert.equal(stored.size, 2);
   const [rows] = await db.execute('SELECT COUNT(*) AS count FROM document_file WHERE document_id=?', [first.documentId]);
   assert.equal(Number(rows[0].count), 2);
-  assert.equal(held, false);
   assert.deepEqual(await readdir(root), []);
+  const next = await independentAcquire(new AbortController().signal);
+  assert.ok(next);
+  assert.equal(next(), true);
+  assert.equal(await configured.stopAndDrain(15000), true);
   assert.ifError(peerError);
   console.log('UPLOAD_HTTP_SYNTHETIC_FIRST_ADDITIONAL_REPLAY_PASS');
+  console.log('BFR_CONFIGURED_UPLOAD_SYNTHETIC_POSITIVE_PASS');
 } finally {
   server.closeAllConnections();
   await new Promise((resolve) => server.close(resolve));
   storage.close();
   peer.closeAllConnections();
   await new Promise((resolve) => peer.close(resolve));
-  await db.end();
+  await runtimeDb.destroy();
   await rm(root, { recursive: true, force: true });
 }
