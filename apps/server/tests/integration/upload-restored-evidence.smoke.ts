@@ -41,7 +41,10 @@ const fence = accountDeletionIntentSchema.parse(fixture.fenced);
 assert.equal(fixture.session.userId, fence.accountId);
 const pool = createPool(databasePoolOptions(config));
 const fingerprint = createUploadFingerprinter(Buffer.alloc(32, 7));
-const cleanup = createUploadReplayCleanup([fingerprint, createUploadFingerprinter(Buffer.alloc(32, 6))]);
+const cleanup = createUploadReplayCleanup([
+  fingerprint,
+  createUploadFingerprinter(Buffer.alloc(32, 6)),
+]);
 try {
   assert.deepEqual(
     await replayUploadCommand(
