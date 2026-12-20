@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import express, { type Response } from 'express';
+import express, { type Request, type Response } from 'express';
 import { z } from 'zod';
 import type { createAccountCsrf } from '../domains/identity/account-csrf.js';
 import { resolveIdentityPeer, type IdentityPeerMode } from '../domains/identity/http-router.js';
 import { maximumRevision, seedLimits } from '../domains/runtime-config/limits.js';
 import { createMultipartDecoder } from '../infrastructure/pdf/decode-multipart.js';
 import { submitUpload } from '../infrastructure/pdf/submit-upload.js';
+import { createReadLifecycle } from './runtime-config-prototype.js';
 
 const firstPath = '/api/v1/documents/uploads';
 const additionalPath =
@@ -56,14 +57,15 @@ function send(res: Response, status: number, data: unknown) {
   if (!res.destroyed) res.status(status).type('application/json').end(JSON.stringify(data));
 }
 
-export function createUploadRouter(options: Options) {
+export function createUploadComposition(options: Options) {
+  const lifecycle = createReadLifecycle(async () => {});
   const decodeMultipart = createMultipartDecoder({
     scratchRoot: options.service.scratchRoot,
     maxFileBytes: seedLimits.maxPdfBytesPerRequest,
     maxBodyBytes: options.multipartMaxBodyBytes,
   });
   const router = express.Router({ caseSensitive: true, strict: true });
-  router.post([firstPath, additionalPath], async (req, res) => {
+  const handle = async (req: Request, res: Response) => {
     const requestId = String(res.getHeader('X-Request-Id') ?? randomUUID());
     res.setHeader('X-Request-Id', requestId);
     res.setHeader('Cache-Control', 'private, no-store');
@@ -160,10 +162,13 @@ export function createUploadRouter(options: Options) {
         new globalThis.Request(options.origin + req.originalUrl, { method: 'POST', headers }),
       );
       if (authorization.kind === 'unauthenticated') {
-        return reject(401, 'UNAUTHENTICATED', 'Authentication required');
+        return reject(401, 'AUTHENTICATION_REQUIRED', 'Authentication required');
+      }
+      if (authorization.kind === 'csrf') {
+        return reject(403, 'CSRF_INVALID', 'Upload authorization failed');
       }
       if (authorization.kind !== 'authorized') {
-        return reject(403, 'FORBIDDEN', 'Upload authorization failed');
+        return reject(403, 'INVALID_ORIGIN', 'Upload origin is not permitted');
       }
       if (!authorization.account.emailVerified) {
         return reject(403, 'FORBIDDEN', 'Verify your email before uploading');
@@ -286,6 +291,30 @@ export function createUploadRouter(options: Options) {
         release?.();
       }
     }
+  };
+  router.post([firstPath, additionalPath], async (req, res) => {
+    try {
+      // Include authorization, multipart I/O and final scratch release in drain.
+      await lifecycle.run(() => handle(req, res));
+    } catch {
+      if (res.headersSent || res.destroyed) return;
+      const requestId = String(res.getHeader('X-Request-Id') ?? randomUUID());
+      res.setHeader('X-Request-Id', requestId);
+      res.setHeader('Cache-Control', 'private, no-store');
+      res.setHeader('Referrer-Policy', 'no-referrer');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      send(res, 503, {
+        error: {
+          code: 'TEMPORARY_UNAVAILABLE',
+          message: 'Upload temporarily unavailable',
+          requestId,
+        },
+      });
+    }
   });
-  return router;
+  return { router, stopAndDrain: lifecycle.stopAndDrain };
+}
+
+export function createUploadRouter(options: Options) {
+  return createUploadComposition(options).router;
 }

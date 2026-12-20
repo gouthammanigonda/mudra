@@ -187,5 +187,13 @@ Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b
 
 [MULTIPART-01 v0.1 approved](04-planning/WP_0403_PDF_INGRESS.md#multipart-01-v01--exact-owner-approval) — exact `621c7011c23ee987fc40f3ab90845d00428e6185`; conditional streaming decoder dependency and verification.
 
+[Verified P0 shared development handoff](04-planning/API_EXECUTION_PLAN.md#verified-integration-and-return-to-owning-teams) — PR #146 merged; disposable migrations and shared authority available to BE-A/BE-B. [Exact verification](04-planning/PROJECT_STATUS.md#wp-0403-p0-shared-development-handoff--verified-2026-12-17-ist). Permanent migration registration and hosted release gates remain open.
+
+[BE-FOUNDATION v0.1 review and dependency-first execution proposal](04-planning/API_EXECUTION_PLAN.md#be-foundation-v01--owner-approved-review-scope-findings-and-proposed-execution-order-2026-12-18-ist) — owner-approved review scope; current findings, proposed execution batches, no new architecture or release approval.
+
+[BE-FOUNDATION BFR-01–05 approved execution](04-planning/API_EXECUTION_PLAN.md#exact-owner-approval--bfr-0105) — exact owner approval; no material contract or release waiver.
+
+[BFR-01-ALLOC v0.1 — numbering only approved](04-planning/API_EXECUTION_PLAN.md#bfr-01-alloc-v01--owner-approval-of-numbering-only--2026-12-20-ist) — Approved exact 20-key prefix and reserved theme suffix; permanent registration, hosted evidence and release gates remain open. [Original review](04-planning/API_EXECUTION_PLAN.md#bfr-01-coordinated-migration-closeout-candidate--2026-12-19-ist).
+
 
 [REC-02 development recovery acceptance checkpoint](03-architecture/security/SECURITY_CONSOLIDATION.md#rec-02-development-acceptance-checkpoint--verified-2026-12-17-ist) — 2026-12-17 IST, verified disposable logical backup/import identity replay; operational completeness, real cross-domain cleanup and release remain gated.
