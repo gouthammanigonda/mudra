@@ -1546,3 +1546,7 @@ Owner explicitly approved BFR-01-ALLOC-A/B v0.1 numbering only against #169 exac
 ### BFR-01 hosted readback verified — 2026-12-20 IST
 
 Owner-supplied runtime readback succeeded: identity classification, six ledger entries, both hashes exactly match real MySQL CI baseline (engineering 50520978597, job 155886040181), TLS active, migrationAuthorized false. [Exact sanitized evidence and remaining gates](API_EXECUTION_PLAN.md#bfr-01-hosted-identity-readback--2026-12-20-ist). No repeat needed absent drift. **OWNER ACTION REQUIRED:** scoped target migrator grants and current backup/restore evidence only; compatibility/quiescence and ALLOC-C remain pending. No DDL or release authorized.
+
+### BFR-01 scoped migrator grant readback verified — 2026-12-20 IST
+
+Owner-supplied current ARM-host-specific migrator CLI login and readback: USAGE globally only, scoped SELECT/INSERT/UPDATE/DELETE/CREATE/REFERENCES/INDEX/ALTER, no DROP or global admin grant, REQUIRE SSL, unlocked/unexpired account, TLS_AES_128_GCM_SHA256, managed 26.10.0-cloud. Matches prior exact approved policy; no credential or grant change. [Evidence and remaining gates](API_EXECUTION_PLAN.md#bfr-01-hosted-migrator-grant-readback--2026-12-20-ist). **OWNER ACTION REQUIRED:** automatic backup status and applicable restore evidence; no production restore or paid resources. Exact candidate scoped compatibility, quiescence, ALLOC-C and release gates remain open.
