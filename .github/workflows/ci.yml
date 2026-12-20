@@ -486,6 +486,73 @@ jobs:
           DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-idempotency-migration.smoke.ts
           DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-idempotency.smoke.ts
           DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-http-denial.smoke.ts
+      - name: BFR-01 combined logical recovery (disposable MySQL only)
+        env:
+          MYSQL_PWD: synthetic-root-only
+          DB_HOST: 127.0.0.1
+          DB_PORT: ${{ job.services.mysql.ports[3306] }}
+          DB_USER: mudra_test
+          DB_PASSWORD: synthetic-test-only
+        run: |
+          set -euo pipefail
+          umask 077
+          scratch="$(mktemp -d "$RUNNER_TEMP/bfr01-restore.XXXXXX")"
+          trap 'rm -rf "$scratch"' EXIT
+          mysql_root() {
+            docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root "$@"
+          }
+          dump_root() {
+            docker exec --env MYSQL_PWD "${{ job.services.mysql.id }}" mysqldump --user=root \
+              --single-transaction --skip-lock-tables --no-tablespaces --set-gtid-purged=OFF \
+              --skip-comments --skip-dump-date --order-by-primary --skip-extended-insert \
+              --skip-add-locks "$@"
+          }
+          readback() {
+            (cd apps/server && node --input-type=module - --bfr01-readback < ../../scripts/deployment/migration-readback.mjs)
+          }
+          # Only these synthetic schemas are used; no hosted backup or credentials.
+          mysql_root <<'SQL'
+          CREATE DATABASE mudra_combined_config_restore_test;
+          CREATE DATABASE mudra_combined_fresh_restore_test;
+          GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_combined_config_restore_test.* TO 'mudra_test'@'%';
+          GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_combined_fresh_restore_test.* TO 'mudra_test'@'%';
+          SQL
+          for baseline in config fresh; do
+            source="mudra_combined_${baseline}_test"
+            target="mudra_combined_${baseline}_restore_test"
+            # Root is the disposable recovery fixture operator, not the application migrator.
+            dump_root "$source" > "$scratch/source.sql"
+            mysql_root "$target" < "$scratch/source.sql"
+            DB_NAME="$source" readback > "$scratch/source.json"
+            DB_NAME="$target" readback > "$scratch/restored.json"
+            python3 - "$scratch/source.json" "$scratch/restored.json" <<'PY_READBACK'
+          import json, sys
+          with open(sys.argv[1]) as f:
+              source = json.load(f)
+          with open(sys.argv[2]) as f:
+              restored = json.load(f)
+          for receipt in (source, restored):
+              assert receipt['classification'] == 'combined-disposable'
+              assert receipt['ledgerCount'] == 20 and receipt['migrationAuthorized'] is False
+          for key in ('ledgerSha256', 'schemaSha256'):
+              assert source[key] == restored[key]
+          PY_READBACK
+            # Compare every synthetic table row, including replay, references and policy history.
+            # Never emit dump contents in logs or publish them as artifacts.
+            dump_root --no-create-info --skip-triggers "$source" > "$scratch/source-data.sql"
+            dump_root --no-create-info --skip-triggers "$target" > "$scratch/restored-data.sql"
+            cmp -s "$scratch/source-data.sql" "$scratch/restored-data.sql"
+            echo "BFR01_COMBINED_LOGICAL_RESTORE_${baseline^^}_PASS"
+          done
+          mysql_root --batch --skip-column-names mudra_combined_config_restore_test > "$scratch/policy.log" <<'SQL'
+          SELECT COUNT(*) FROM runtime_product_config WHERE schema_version=2 AND revision=3
+            AND JSON_EXTRACT(limits_json,'$.inactiveDraftRetentionDays')=15;
+          SELECT COUNT(*) FROM runtime_product_config_history WHERE revision=3 AND actor_user_id='synthetic-operator';
+          SELECT COUNT(*) FROM runtime_product_config_history;
+          SQL
+          printf '1\n1\n3\n' > "$scratch/expected.log"
+          cmp -s "$scratch/policy.log" "$scratch/expected.log"
+          echo BFR01_COMBINED_RESTORED_POLICY_PASS
       - name: Verify loopback-only API documentation boundary
         run: node --test scripts/api-docs/server.test.mjs
       - name: Render pinned Scalar documentation when reference inputs change
