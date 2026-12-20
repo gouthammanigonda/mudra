@@ -1333,3 +1333,11 @@ Configuration and draft pin foundation belongs to WP-0403; terminal and cleanup 
 Owner explicitly approved the fence-first execution and shared recovery-ledger direction in conversation on 2026-12-16 IST (00:40:58 UTC), against the review of DEL v0.2 and DOC-018 at PR #92 head `8400f8dcfeb4a010134bc81c2dc8609ed5c6ccd3`. This amendment supersedes the prior DEL-P03 ordering only; DEL-P01/02/04/05/06, UP-S05, RET-02 and existing gates remain binding.
 
 Fence-first account blocking and shared independent recovery-ledger infrastructure are approved; exact schema/provider and operational verification remain open. DEL-P03/UP-S05/RET-02 shared authority and recovery verification remain prerequisites for conflicting upload writes and permanent migration registration. No change to work-package graph, retention values, release gates or public scope. [Contract](../03-architecture/security/IDENTITY_AND_SESSIONS.md#del-v02--approved-fence-first-recovery-amendment).
+
+### Early isolated WP-0407 theme sequencing — 2026-12-17 IST
+
+Owner explicitly approved THEME-PAR v0.1, THEME-PAR-01–04, on 2026-12-17 IST (conversation), at exact `b9a46a07b65c2d69224ef3e86f31b985e5ec8fe2`; [approval record](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7783752295). This authorizes early isolated theme implementation only; exact wire/schema/security changes and guarded integration remain gated. [THEME-PAR](THEME_API_PARALLEL_SLICE.md) permits eligible theme work in parallel with WP-0403. WP-0405/0406 dependencies, WP-0407 acceptance, graph topology and release gates remain unchanged. This is not early acceptance of WP-0407.
+
+### THEME-HTTP approval — 2026-12-17 IST
+
+Owner explicitly approved THEME-HTTP v0.1, THEME-HTTP-01–06, on 2026-12-17 IST at exact `3c8dab522ce05754ba9a66e4ecd5c173a80f2196` ([approval](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7783848092)). The approved choices authorize eligible implementation; exact migration registration, shared idempotency provider/retention, deletion cleanup, integration and public release remain gated.

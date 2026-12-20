@@ -127,3 +127,17 @@ Revision v0.1; Approved; owner; 2026-12-01 IST. Decision: Concurrency, idempoten
   }
 ]
 -->
+
+### Theme implementation sequencing (ADR-056/058 follow-up, 2026-12-17 IST)
+
+[THEME-PAR v0.1](../../04-planning/THEME_API_PARALLEL_SLICE.md) is owner-approved for isolated early implementation. Existing ADR decisions remain unchanged; THEME-HTTP v0.1 was subsequently approved; schema/migration registration remains separate.
+
+### THEME-HTTP approval — 2026-12-17 IST
+
+Owner explicitly approved THEME-HTTP v0.1, THEME-HTTP-01–06, on 2026-12-17 IST at exact `3c8dab522ce05754ba9a66e4ecd5c173a80f2196` ([approval](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7783848092)). The approved choices authorize eligible implementation; exact migration registration, shared idempotency provider/retention, deletion cleanup, integration and public release remain gated.
+
+### THEME-DB approval and isolated persistence — 2026-12-17 IST
+
+Owner approved THEME-DB v0.1 at exact `8baccc6e13e850b249323b5d9d1835a49a7b0e2f`, THEME-DB-01–04, 2026-12-17 IST ([approval](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7784588610)). All four standard workflows passed on the approved revision. No permanent registration, shared replay provider or recovery release approval inferred.
+
+Added unregistered two-table DDL, guarded account-scoped collection read, preference change and theme update services, and a disposable MySQL fixture for passive defaults, cross-account FK, exclusive mode, stale concurrent rename and fence denial. No route, create/delete command, permanent key or default CLI change. Shared UP-IDEM v0.1 approval is reconciled from develop `7369b63303bf390f06b86c353bd3b0ba2c1c013d`; coordinate the common provider and actor-scope cleanup, not a second ledger. Remaining fixtures include both fence commit orders, Unicode boundary/collation, cap race, rollback, cleanup/recovery and coordinated migration upgrade/repeat. Local pinned environment unavailable; draft-only pinned formatter/full preflight and ordinary CI required.

@@ -2,12 +2,15 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
+import { getPresetEditableTheme } from '@mudra/design-tokens';
 import { sql } from 'kysely';
 import { createPool } from 'mysql2';
 import { loadConfig } from '../../src/app/config.js';
 import { createUploadFingerprinter } from '../../src/domains/documents/upload-idempotency.js';
 import { withAccountTransaction } from '../../src/domains/identity/account-authority.js';
 import { prepareDeletionFence } from '../../src/domains/identity/deletion-fence.js';
+import { createThemeFingerprinter } from '../../src/domains/themes/theme-idempotency.js';
+import { createTheme } from '../../src/infrastructure/database/theme-repository.js';
 import { insertIdempotencyRecord } from '../../src/infrastructure/database/idempotency-record.js';
 import { resolveOwnerDraftOriginal } from '../../src/infrastructure/database/owner-original-read.js';
 import { createUploadReplayCleanup } from '../../src/infrastructure/database/upload-replay-cleanup.js';
@@ -316,6 +319,23 @@ try {
   const pending = await reserve(pendingTarget);
   const firstPending = await reserve(first);
 
+  // The integration candidate uses one actual account for theme and upload references.
+  const theme = await createTheme(
+    pool,
+    session,
+    createThemeFingerprinter(Buffer.alloc(32, 9)),
+    randomUUID(),
+    {
+      name: 'Combined recovery fixture',
+      basePreset: 'Light',
+      schemaVersion: 1,
+      tokens: { ...getPresetEditableTheme('Light'), uiFamily: 'system' },
+      apply: true,
+      expectedPreferenceRevision: '0',
+    },
+  );
+  if (theme.kind !== 'authorized') assert.fail('Expected synthetic theme before fence');
+  const themeId = theme.value.theme.id;
   const fenced = await prepareDeletionFence(pool, session, async () => true);
   if (!fenced) assert.fail('Expected committed deletion fence');
   assert.equal(fenced.kind, 'account-deletion');
@@ -563,6 +583,7 @@ try {
         firstPendingId: firstPending.reservationId,
         unstartedId: unstarted.reservationId,
         unrelatedDocument,
+        themeId,
       }),
       { mode: 0o600, flag: 'wx' },
     );

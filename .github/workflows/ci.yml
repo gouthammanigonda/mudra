@@ -352,9 +352,12 @@ jobs:
           CREATE DATABASE mudra_combined_fresh_test;
           CREATE DATABASE mudra_combined_identity_test;
           CREATE DATABASE mudra_combined_config_test;
+          CREATE DATABASE mudra_combined_theme_upgrade_test;
           GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_combined_fresh_test.* TO 'mudra_test'@'%';
           GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_combined_identity_test.* TO 'mudra_test'@'%';
           GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_combined_config_test.* TO 'mudra_test'@'%';
+          -- Only the isolated interrupted-DDL test resets empty synthetic tables.
+          GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER, DROP ON mudra_combined_theme_upgrade_test.* TO 'mudra_test'@'%';
           SQL
           # Mirror the verified hosted migrator's forward-only scoped grants.
           docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root --batch --skip-column-names > "$RUNNER_TEMP/bfr01-grants.log" <<'SQL'
@@ -412,7 +415,7 @@ jobs:
           docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root mudra_combined_identity_test <<'SQL'
           DROP TABLE bfr01_synthetic_drift;
           SQL
-          for entry in fresh:20 identity:14 config:11; do
+          for entry in fresh:22 identity:16 config:13; do
             baseline="${entry%:*}"
             expected="${entry#*:}"
             export DB_NAME="mudra_combined_${baseline}_test"
@@ -435,7 +438,7 @@ jobs:
             SELECT COUNT(*) FROM runtime_product_config_history WHERE schema_version=1 AND revision=1 AND actor_user_id IS NULL;
             SELECT COUNT(*) FROM runtime_product_config_history WHERE schema_version=2 AND revision=2 AND actor_user_id IS NULL;
           SQL
-            printf '20\n1\n1\n1\n1\n' > "$RUNNER_TEMP/combined-expected.log"
+            printf '22\n1\n1\n1\n1\n' > "$RUNNER_TEMP/combined-expected.log"
             diff -u "$RUNNER_TEMP/combined-expected.log" "$RUNNER_TEMP/combined-readback.log"
             echo "MIG_SAFE_COMBINED_CLI_${baseline^^}_PASS"
             readback > "$RUNNER_TEMP/bfr01-$baseline-combined.json"
@@ -450,10 +453,10 @@ jobs:
           import json, pathlib, sys
           receipts = [json.loads((pathlib.Path(sys.argv[1]) / f'bfr01-{baseline}-combined.json').read_text())
                       for baseline in ('fresh', 'identity', 'config')]
-          assert all(r['classification'] == 'combined-disposable' and r['ledgerCount'] == 20
+          assert all(r['classification'] == 'theme-disposable' and r['ledgerCount'] == 22
                      and r['migrationAuthorized'] is False for r in receipts)
           assert len({r['schemaSha256'] for r in receipts}) == len({r['ledgerSha256'] for r in receipts}) == 1
-          print('BFR01_COMBINED_READBACK_PARITY_PASS', receipts[0]['ledgerSha256'], receipts[0]['schemaSha256'])
+          print('THEME_DISPOSABLE_READBACK_PARITY_PASS', receipts[0]['ledgerSha256'], receipts[0]['schemaSha256'])
           PY_READBACK
           export DB_NAME=mudra_combined_config_test
           docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root "$DB_NAME" <<'SQL'
@@ -477,17 +480,20 @@ jobs:
           SELECT COUNT(*) FROM runtime_product_config_history WHERE revision=3 AND actor_user_id='synthetic-operator';
           SELECT COUNT(*) FROM runtime_product_config_history;
           SQL
-          printf '20\n1\n1\n3\n' > "$RUNNER_TEMP/combined-updated-expected.log"
+          printf '22\n1\n1\n3\n' > "$RUNNER_TEMP/combined-updated-expected.log"
           diff -u "$RUNNER_TEMP/combined-updated-expected.log" "$RUNNER_TEMP/combined-updated-readback.log"
           echo MIG_SAFE_COMBINED_UPDATED_POLICY_PASS
-          echo BFR01_SCOPED_FORWARD_MIGRATION_PASS
+          echo THEME_SCOPED_DISPOSABLE_FORWARD_MIGRATION_PASS
+          DB_NAME=mudra_combined_theme_upgrade_test pnpm --filter @mudra/server exec tsx tests/integration/theme-migration.smoke.ts
           DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-account-authority.smoke.ts
           DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-reservation.smoke.ts
+          DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/theme-repository.smoke.ts
+          DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/theme-http.smoke.ts
           DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-idempotency-migration.smoke.ts
           BFR_UPLOAD_RESTORE_FIXTURE="$RUNNER_TEMP/bfr02-upload-fixture.json" \
           DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-idempotency.smoke.ts
           DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-http-denial.smoke.ts
-      - name: BFR-01 combined logical recovery (disposable MySQL only)
+      - name: Theme 22-key combined logical recovery (disposable MySQL only)
         env:
           MYSQL_PWD: synthetic-root-only
           DB_HOST: 127.0.0.1
@@ -533,8 +539,8 @@ jobs:
           with open(sys.argv[2]) as f:
               restored = json.load(f)
           for receipt in (source, restored):
-              assert receipt['classification'] == 'combined-disposable'
-              assert receipt['ledgerCount'] == 20 and receipt['migrationAuthorized'] is False
+              assert receipt['classification'] == 'theme-disposable'
+              assert receipt['ledgerCount'] == 22 and receipt['migrationAuthorized'] is False
           for key in ('ledgerSha256', 'schemaSha256'):
               assert source[key] == restored[key]
           PY_READBACK
@@ -543,7 +549,7 @@ jobs:
             dump_root --no-create-info --skip-triggers "$source" > "$scratch/source-data.sql"
             dump_root --no-create-info --skip-triggers "$target" > "$scratch/restored-data.sql"
             cmp -s "$scratch/source-data.sql" "$scratch/restored-data.sql"
-            echo "BFR01_COMBINED_LOGICAL_RESTORE_${baseline^^}_PASS"
+            echo "THEME_DISPOSABLE_LOGICAL_RESTORE_${baseline^^}_PASS"
             if [ "$baseline" = fresh ]; then
               BFR_UPLOAD_RESTORE_FIXTURE="$RUNNER_TEMP/bfr02-upload-fixture.json" \
                 DB_NAME="$target" pnpm --filter @mudra/server exec tsx tests/integration/upload-restored-evidence.smoke.ts
@@ -560,7 +566,7 @@ jobs:
           SQL
           printf '1\n1\n3\n' > "$scratch/expected.log"
           cmp -s "$scratch/policy.log" "$scratch/expected.log"
-          echo BFR01_COMBINED_RESTORED_POLICY_PASS
+          echo THEME_DISPOSABLE_RESTORED_POLICY_PASS
       - name: REC-02 isolated logical backup and restore rehearsal
         env:
           MYSQL_PWD: synthetic-root-only

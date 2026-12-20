@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { sql } from 'kysely';
 import { createPool } from 'mysql2';
 import { loadConfig } from '../../src/app/config.js';
 import { createUploadFingerprinter } from '../../src/domains/documents/upload-idempotency.js';
 import { withAccountTransaction } from '../../src/domains/identity/account-authority.js';
 import { createIdentityCleanup } from '../../src/domains/identity/deletion-cleanup.js';
+import { createThemeFingerprinter } from '../../src/domains/themes/theme-idempotency.js';
 import { databasePoolOptions } from '../../src/infrastructure/database/database.js';
 import {
   inspectFencedDraftCleanup,
@@ -13,6 +15,8 @@ import {
 import { resolveOwnerDraftOriginal } from '../../src/infrastructure/database/owner-original-read.js';
 import { replayUploadCommand } from '../../src/infrastructure/database/upload-idempotency-command.js';
 import { createUploadReplayCleanup } from '../../src/infrastructure/database/upload-replay-cleanup.js';
+import { createThemeCleanup } from '../../src/infrastructure/database/theme-cleanup.js';
+import { readThemes } from '../../src/infrastructure/database/theme-repository.js';
 import { accountDeletionIntentSchema } from '../../src/infrastructure/recovery/recovery-ledger.js';
 
 assert.equal(process.env.CI, 'true');
@@ -37,6 +41,7 @@ const fixture = JSON.parse(await readFile(fixturePath, 'utf8')) as {
   firstPendingId: string;
   unstartedId: string;
   unrelatedDocument: string;
+  themeId: string;
 };
 const fence = accountDeletionIntentSchema.parse(fixture.fenced);
 assert.equal(fixture.session.userId, fence.accountId);
@@ -92,7 +97,12 @@ try {
     assert.equal(evidence.evidence, expected);
     assert.equal(evidence.hasFileReference, expected === 'inconsistent');
   }
-  // Exercise the existing identity cleanup readiness callback with actual restored upload blockers.
+  assert.deepEqual(await readThemes(pool, fixture.session), { kind: 'denied' });
+  const themeCleanup = createThemeCleanup([
+    createThemeFingerprinter(Buffer.alloc(32, 9)),
+    createThemeFingerprinter(Buffer.alloc(32, 8)),
+  ]);
+  // Exercise both existing domain participants in the actual identity cleanup transaction.
   let readinessCalls = 0;
   const cleanIdentity = createIdentityCleanup(
     pool,
@@ -103,12 +113,20 @@ try {
       assert.equal(blockers.hasAttachedDocuments, true);
       assert.equal(blockers.hasPendingReservations, true);
       assert.equal(blockers.hasResidualDocumentReplayReferences, true);
-      return !Object.values(blockers).some(Boolean);
+      const themes = await sql<{ id: string }>`SELECT id FROM custom_theme
+        WHERE BINARY user_id = BINARY ${intent.accountId} AND id = ${fixture.themeId} FOR UPDATE`.execute(
+        scope.db,
+      );
+      assert.equal(themes.rows.length, 1);
+      const themesReady = await themeCleanup.ready(scope, intent);
+      assert.equal(themesReady, false);
+      return themesReady && !Object.values(blockers).some(Boolean);
     },
   );
   assert.equal(await cleanIdentity(fence), 'pending');
   assert.equal(readinessCalls, 1);
   console.info('BFR02_RESTORED_IDENTITY_CLEANUP_BLOCKED_PASS');
+  console.info('BFR02_RESTORED_THEME_UPLOAD_JOINT_BLOCKERS_PASS');
   console.info('BFR02_RESTORED_UPLOAD_REFERENCE_AND_REPLAY_DENIAL_PASS');
 } finally {
   await pool.promise().end();

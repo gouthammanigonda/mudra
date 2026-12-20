@@ -252,3 +252,9 @@ Verification: actual disposable MySQL first/additional duplicate key same/differ
 ### UP-IDEM v0.1 — exact owner approval
 
 Owner explicitly approved UP-I01–04 at `c812f21e546eef8cd730455c460bccca1967e1f6` on 2026-12-17 IST in conversation. The proposal above is retained as exact historical text; its approval is now effective for coordinated implementation and verification. No permanent migration key registration, hosted DDL, public activation or waiver of PDF/provider gates. PR #148 merged into develop `200679c79433512d4d247c38141fb0a0455d79a9` after engineering 49890760509 (UPLOAD_ATOMIC_FIRST_ADDITIONAL_WRITE_PASS and other upload checks), staging 49890760476 and auth 49890760453. The write helper remains unmounted until durable result and real inspection are composed.
+
+### THEME-DB approval and isolated persistence — 2026-12-17 IST
+
+Owner approved THEME-DB v0.1 at exact `8baccc6e13e850b249323b5d9d1835a49a7b0e2f`, THEME-DB-01–04, 2026-12-17 IST ([approval](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7784588610)). All four standard workflows passed on the approved revision. No permanent registration, shared replay provider or recovery release approval inferred.
+
+Added unregistered two-table DDL, guarded account-scoped collection read, preference change and theme update services, and a disposable MySQL fixture for passive defaults, cross-account FK, exclusive mode, stale concurrent rename and fence denial. No route, create/delete command, permanent key or default CLI change. Shared UP-IDEM v0.1 approval is reconciled from develop `7369b63303bf390f06b86c353bd3b0ba2c1c013d`; coordinate the common provider and actor-scope cleanup, not a second ledger. Remaining fixtures include both fence commit orders, Unicode boundary/collation, cap race, rollback, cleanup/recovery and coordinated migration upgrade/repeat. Local pinned environment unavailable; draft-only pinned formatter/full preflight and ordinary CI required.
