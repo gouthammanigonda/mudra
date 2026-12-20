@@ -40,6 +40,10 @@ Use stable identifiers for requirements, features, screens, API contracts, datab
 
 Suggested task states: Draft, Ready, In progress, Blocked, In review, Done. Final workflow belongs in DOC-005.
 
+### Owner-action alerts — 2026-12-20 IST
+
+Owner direction, applies to every Mudra conversation and execution track: continue routine approved work without waiting. Whenever an unavoidable owner action or material approval is needed, raise it immediately in a separate, prominent **🔴 OWNER ACTION REQUIRED** message (use the user-attention/question mechanism when available). State exactly what the owner must do or decide, why the agent cannot do it using authorized access, the safe command or decision options where applicable, expected non-sensitive evidence, and what remains blocked. First check whether Codex can perform the step using existing authorized access; do not ask the owner to repeat successful checks or provide credentials. Keep independent work moving; distinguish owner blockers from engineering/CI blockers. Repeat unresolved owner actions at the top of the final/checkpoint report, never bury them among routine status items. Material approvals and security/release gates remain unchanged; silence is not approval.
+
 ## 5. Engineering rules
 - Use clear names, small cohesive functions and simple control flow. Prefer straightforward code and meaningful module boundaries over clever abstractions.
 - Separate presentation, business rules and data access. Keep modules cohesive and avoid circular dependencies.
