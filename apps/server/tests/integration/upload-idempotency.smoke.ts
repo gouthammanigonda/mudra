@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { writeFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import { sql } from 'kysely';
 import { createPool } from 'mysql2';
@@ -546,6 +547,26 @@ try {
       AND o.state = 'STAGED'`.execute(db);
   assert.equal(durable.rows.length, 3);
   console.info('UPLOAD_FENCED_PENDING_RESERVATION_EVIDENCE_PASS');
+  // Keep only synthetic identifiers for the separate restored-schema behavior check.
+  if (process.env.BFR_UPLOAD_RESTORE_FIXTURE) {
+    await writeFile(
+      process.env.BFR_UPLOAD_RESTORE_FIXTURE,
+      JSON.stringify({
+        session,
+        input,
+        receipt: inspected.receipt,
+        fenced,
+        documentId,
+        sharedObject,
+        fileId: written.file.id,
+        pendingId: pending.reservationId,
+        firstPendingId: firstPending.reservationId,
+        unstartedId: unstarted.reservationId,
+        unrelatedDocument,
+      }),
+      { mode: 0o600, flag: 'wx' },
+    );
+  }
 } finally {
   await pool.promise().end();
   await db.destroy();
