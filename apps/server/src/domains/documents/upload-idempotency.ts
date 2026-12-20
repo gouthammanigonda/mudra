@@ -56,6 +56,21 @@ export function createUploadFingerprinter(secret: Uint8Array) {
       .update(JSON.stringify(fields))
       .digest('hex');
 
+  // Shared with fenced account cleanup; no separate scope encoding.
+  function scopeDigest(accountId: string, documentId: string | null) {
+    if (
+      !inputSchema.shape.accountId.safeParse(accountId).success ||
+      (documentId !== null && !uuid.safeParse(documentId).success) ||
+      [...accountId].some((char) => {
+        const code = char.codePointAt(0)!;
+        return code < 32 || code === 127 || (code >= 0xd800 && code <= 0xdfff);
+      })
+    ) {
+      throw new Error('Invalid upload fingerprint input');
+    }
+    return digest('mudra:upload:scope', ['v1', accountId, documentId]);
+  }
+
   function identify(input: z.input<typeof inputSchema>) {
     const { accountId, target, key, filename } = inputSchema.parse(input);
     // Reject controls and ill-formed Unicode without normalization or lossy replacement.
@@ -74,7 +89,7 @@ export function createUploadFingerprinter(secret: Uint8Array) {
       target.kind === 'first' ? ('upload-first' as const) : ('upload-additional' as const);
     return Object.freeze({
       operation,
-      scopeDigest: digest('mudra:upload:scope', ['v1', accountId, documentId]),
+      scopeDigest: scopeDigest(accountId, documentId),
       keyDigest: digest('mudra:upload:key', ['v1', key]),
     });
   }
@@ -103,7 +118,7 @@ export function createUploadFingerprinter(secret: Uint8Array) {
       ]),
     });
   }
-  return Object.assign(fingerprint, { identify });
+  return Object.assign(fingerprint, { identify, scopeDigest });
 }
 
 export function sameUploadFingerprint(left: string, right: string): boolean {
