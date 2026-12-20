@@ -175,4 +175,4 @@ Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b
 
 [BE-FOUNDATION BFR-01–05 approved execution](04-planning/API_EXECUTION_PLAN.md#exact-owner-approval--bfr-0105) — exact owner approval; no material contract or release waiver.
 
-[BFR-01 coordinated migration allocation / readback review (proposed)](04-planning/API_EXECUTION_PLAN.md#bfr-01-coordinated-migration-closeout-candidate--2026-12-19-ist) — Exact proposed 20-key prefix and separate reserved theme suffix; read-only evidence and permanent-registration gates; no hosted DDL authorization.
+[BFR-01-ALLOC v0.1 — numbering only approved](04-planning/API_EXECUTION_PLAN.md#bfr-01-alloc-v01--owner-approval-of-numbering-only--2026-12-20-ist) — Approved exact 20-key prefix and reserved theme suffix; permanent registration, hosted evidence and release gates remain open. [Original review](04-planning/API_EXECUTION_PLAN.md#bfr-01-coordinated-migration-closeout-candidate--2026-12-19-ist).
