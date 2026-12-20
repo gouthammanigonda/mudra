@@ -484,6 +484,7 @@ jobs:
           DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-account-authority.smoke.ts
           DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-reservation.smoke.ts
           DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-idempotency-migration.smoke.ts
+          BFR_UPLOAD_RESTORE_FIXTURE="$RUNNER_TEMP/bfr02-upload-fixture.json" \
           DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-idempotency.smoke.ts
           DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-http-denial.smoke.ts
       - name: BFR-01 combined logical recovery (disposable MySQL only)
@@ -497,7 +498,7 @@ jobs:
           set -euo pipefail
           umask 077
           scratch="$(mktemp -d "$RUNNER_TEMP/bfr01-restore.XXXXXX")"
-          trap 'rm -rf "$scratch"' EXIT
+          trap 'rm -rf "$scratch"; rm -f "$RUNNER_TEMP/bfr02-upload-fixture.json"' EXIT
           mysql_root() {
             docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root "$@"
           }
@@ -543,6 +544,13 @@ jobs:
             dump_root --no-create-info --skip-triggers "$target" > "$scratch/restored-data.sql"
             cmp -s "$scratch/source-data.sql" "$scratch/restored-data.sql"
             echo "BFR01_COMBINED_LOGICAL_RESTORE_${baseline^^}_PASS"
+            if [ "$baseline" = fresh ]; then
+              BFR_UPLOAD_RESTORE_FIXTURE="$RUNNER_TEMP/bfr02-upload-fixture.json" \
+                DB_NAME="$target" pnpm --filter @mudra/server exec tsx tests/integration/upload-restored-evidence.smoke.ts
+              dump_root --no-create-info --skip-triggers "$target" > "$scratch/after-inspection.sql"
+              cmp -s "$scratch/restored-data.sql" "$scratch/after-inspection.sql"
+              echo BFR02_RESTORED_UPLOAD_INSPECTION_NO_WRITES_PASS
+            fi
           done
           mysql_root --batch --skip-column-names mudra_combined_config_restore_test > "$scratch/policy.log" <<'SQL'
           SELECT COUNT(*) FROM runtime_product_config WHERE schema_version=2 AND revision=3
