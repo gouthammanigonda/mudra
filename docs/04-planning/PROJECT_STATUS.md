@@ -1580,3 +1580,7 @@ The unchanged 20-key provider now holds one pinned MySQL migration lock through 
 ### BFR-01 development registration complete — 2026-12-21 IST
 
 [Owner-approved BFR-01-ALLOC-C v0.1](API_EXECUTION_PLAN.md#bfr-01-development-registration-approved) at `20d90739278e6dced885fecc0567da66aa2aea7d` merged in #180. All three workflows passed. Only disposable CI may select the combined 0001–0020 provider. Hosted compatibility, Oracle restore, writer shutdown and release gates remain open. Next is BFR-02 reference-safe cleanup. Keep joint rehearsal #176 isolated and preserve existing feature ownership.
+
+### BFR-02 retained sent references verified in disposable recovery — 2026-12-21 IST
+
+Fenced draft inspection leaves an activated sent document, its file and page, and their shared verified object intact. Actual MySQL dump/import preserved the references, denied stale upload replay/content access and left all restored rows unchanged. [Execution evidence and limits](API_EXECUTION_PLAN.md#bfr-02-retained-sent-reference-and-recovery-verification--2026-12-21-ist). Evidence-only #176 remains a draft with theme migrations 0021–0022 isolated. Provider settlement, guest lifecycle evidence and overall deletion completion remain open.
