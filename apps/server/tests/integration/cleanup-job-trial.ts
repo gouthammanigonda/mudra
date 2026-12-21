@@ -16,7 +16,6 @@ import {
 } from '../../src/infrastructure/recovery/recovery-ledger.js';
 import type {
   CleanupAttempt,
-  SettlementClaim,
   SettlementStore,
 } from '../../src/infrastructure/cleanup/object-settlement.js';
 
