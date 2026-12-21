@@ -1598,3 +1598,7 @@ Fenced draft inspection leaves an activated sent document, its file and page, an
 ### BFR-02-SETTLE v0.1 development approval — 2026-12-21 IST
 
 [Owner approved Option A](API_EXECUTION_PLAN.md#bfr-02-settle-development-approval) at `d5846348a7f25042a1f54af501f63212aa5c15e9`. Development worker logic replaces the rehearsal-only retry loop. Seventeen focused tests passed locally. No live storage, identity completion or schema change. BFR-02 remains open for durable integration and real guest verification.
+
+### BFR-02 worker restart and stale claims — 2026-12-21 IST
+
+[Lease validation and proposed job binding](API_EXECUTION_PLAN.md#bfr-02-lease-and-restart-verification) retain the original attempt across disposable recovery and reject superseded workers. **OWNER ACTION REQUIRED** for BFR-02-JOB v0.1 only before mounting a disposable job schema. Provider settlement, guest access integration, account completion and release remain separate. Preserve #92, #111 and #145 ownership and isolated #176.

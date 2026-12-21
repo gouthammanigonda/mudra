@@ -622,16 +622,6 @@ try {
     const rehearsal = await withAccountTransaction(pool, { userId: session.userId }, (scope) =>
       seedCleanupFixture(scope, fenced, retainedDocument, retainedFile, otherAccountId),
     );
-    await rehearseCleanup(
-      pool,
-      fenced,
-      rehearsal,
-      sharedObject,
-      unrelatedDocument,
-      firstPending.identity.id,
-    );
-    assert.deepEqual((await retainedRows()).rows, retainedBefore);
-    console.info('BFR02_SYNTHETIC_GUEST_AND_PROVIDER_PASS');
     await writeFile(
       process.env.BFR_UPLOAD_RESTORE_FIXTURE,
       JSON.stringify({
@@ -650,8 +640,18 @@ try {
         retainedFile,
         rehearsal,
       }),
-      { mode: 0o600, flag: 'wx' },
+      { mode: 0o600, flag: 'wx', flush: true },
     );
+    await rehearseCleanup(
+      pool,
+      fenced,
+      rehearsal,
+      sharedObject,
+      unrelatedDocument,
+      firstPending.identity.id,
+    );
+    assert.deepEqual((await retainedRows()).rows, retainedBefore);
+    console.info('BFR02_SYNTHETIC_GUEST_AND_PROVIDER_PASS');
   }
 } finally {
   await pool.promise().end();
