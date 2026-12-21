@@ -481,3 +481,13 @@ Before a separate real provider rehearsal, identify the existing zero-cost priva
 The live rehearsal must prove that an out-of-scope sentinel survives, an unacknowledged removal retries only the same attempt, a late write keeps the result pending, and authoritative pagination covers all versions or proves the chosen mode has no retained versions. Missing pages, unknown write settlement, a delete marker or one missing read are insufficient. Require separate permission for the exact live command after the target and capabilities are known. Do not use the recovery-ledger principal for document deletion.
 
 Use #92 for identity completion, #111 for the theme migration order and cleanup dependency, and #145 for actual independent ledger coverage and restore. Preserve #176 as a disposable joint check. The real guest verifier and DEL-DOCUMENT lifecycle are required before guest access preservation can be certified. Neither a successful object job nor synthetic guest evidence releases the identity readiness gate. Oracle managed restore and production release remain separately gated.
+
+### BFR-02 conditional allocation and parallel coordination approval — 2026-12-22 IST
+
+The owner explicitly approved the following against develop `b124a56959e40e728f07b569fac663c60efececd` and [PR #191](https://github.com/gouthammanigonda/mudra/pull/191):
+
+- Conditional allocation of `0023_background_job` only, after a separately approved compatible disposition of reserved `0021_custom_theme` and `0022_theme_preference`. Permanent registration requires separate approval of the exact resulting revision. The registered 20-entry provider remains unchanged.
+- Evaluate existing zero-cost OCI Object Storage and prepare scoped verification only. No live deletion, permission changes, credential disclosure, paid provisioning or provider activation. Keep the recovery-ledger principal separate. Exact target, namespace, capability and live command require separate authorization.
+- Codex owns BFR-02; the separate BFR-03/04 workstream may continue independent approved work without changing BFR-02 cleanup, migration or provider boundaries. Preserve #92, #111, #145 and isolated #176 ownership. No closure, hosted migration, release or gate waiver is inferred.
+
+BFR-02 remains open for registration, live settlement and composed account cleanup. Existing BFR-03 admission and BFR-04 controlled composition evidence remains valid; final closure is not inferred. No repeat of successful disposable CI without a changed candidate or missing evidence.
