@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { sql } from 'kysely';
 import { createPool } from 'mysql2';
+import { rehearseCleanup, type CleanupFixture } from './cleanup-rehearsal.js';
 import { loadConfig } from '../../src/app/config.js';
 import { createUploadFingerprinter } from '../../src/domains/documents/upload-idempotency.js';
 import { withAccountTransaction } from '../../src/domains/identity/account-authority.js';
@@ -39,6 +40,7 @@ const fixture = JSON.parse(await readFile(fixturePath, 'utf8')) as {
   unrelatedDocument: string;
   retainedDocument: string;
   retainedFile: string;
+  rehearsal: CleanupFixture;
 };
 const fence = accountDeletionIntentSchema.parse(fixture.fenced);
 assert.equal(fixture.session.userId, fence.accountId);
@@ -102,6 +104,17 @@ try {
       inspectFencedUploadReservation(scope, fence, { reservationId, documentId }),
     );
     if (evidence.kind !== 'inspected') assert.fail('Expected restored reservation evidence');
+    if (reservationId === fixture.firstPendingId) {
+      await rehearseCleanup(
+        pool,
+        fence,
+        fixture.rehearsal,
+        fixture.sharedObject,
+        fixture.unrelatedDocument,
+        evidence.identity.id,
+      );
+      console.info('BFR02_RESTORED_SYNTHETIC_GUEST_AND_PROVIDER_PASS');
+    }
     assert.equal(evidence.expired, true);
     assert.equal(evidence.evidence, expected);
     assert.equal(evidence.hasFileReference, expected === 'inconsistent');

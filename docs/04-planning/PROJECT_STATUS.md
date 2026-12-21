@@ -1590,3 +1590,7 @@ Fenced draft inspection leaves an activated sent document, its file and page, an
 ### BFR-02 draft inventory — 2026-12-21 IST
 
 [Draft object checks and remaining decisions](API_EXECUTION_PLAN.md#bfr-02-draft-object-evidence-and-remaining-decisions) extend read-only inspection to reject incomplete or scheduled objects. BFR-02 remains open. Synthetic rehearsals can proceed independently. **OWNER ACTION REQUIRED** before changing provider permissions, durable schema or guest access rules. No live deletion, schema or release authority.
+
+### BFR-02 synthetic cleanup recovery — 2026-12-21 IST
+
+[Guest binding, provider interruption scenarios and proposed worker boundary](API_EXECUTION_PLAN.md#bfr-02-synthetic-recovery-and-next-decision) extend the existing disposable MySQL fixture. Keep #176 isolated and preserve #92, #111 and #145 ownership. **OWNER ACTION REQUIRED** for BFR-02-SETTLE v0.1 before adding worker authority. BFR-02 remains open for durable provider reconciliation, real guest verification and composed cleanup.
