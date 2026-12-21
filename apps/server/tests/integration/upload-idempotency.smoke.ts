@@ -316,6 +316,37 @@ try {
   const pending = await reserve(pendingTarget);
   const firstPending = await reserve(first);
 
+  // Fixture only: an activated, still-attached request shares the draft's original bytes.
+  const retainedDocument = randomUUID();
+  const retainedFile = randomUUID();
+  await db.transaction().execute(async (tx) => {
+    await sql`INSERT INTO document
+      (id,owner_id,status,revision,resume_step,purge_generation,finalization_generation,
+       last_meaningful_at,created_at,updated_at,activated_at)
+      VALUES (${retainedDocument},${session.userId},'AWAITING',1,1,0,0,
+        UTC_TIMESTAMP(3),UTC_TIMESTAMP(3),UTC_TIMESTAMP(3),UTC_TIMESTAMP(3))`.execute(tx);
+    await sql`INSERT INTO document_file
+      (id,document_id,object_id,filename,position,page_count,created_at)
+      SELECT ${retainedFile},${retainedDocument},object_id,filename,0,page_count,created_at
+      FROM document_file WHERE id = ${written.file.id}`.execute(tx);
+    await sql`INSERT INTO document_page
+      (id,document_id,file_id,source_page_index,media_x,media_y,media_width,media_height,
+       crop_x,crop_y,crop_width,crop_height,rotation,user_unit)
+      SELECT ${randomUUID()},${retainedDocument},${retainedFile},source_page_index,
+        media_x,media_y,media_width,media_height,crop_x,crop_y,crop_width,crop_height,rotation,user_unit
+      FROM document_page WHERE file_id = ${written.file.id}`.execute(tx);
+  });
+  const retainedRows = () =>
+    sql<{ object_id: string; owner_id: string; status: string }>`
+      SELECT f.object_id, d.owner_id, d.status FROM document d
+      JOIN document_file f ON f.document_id = d.id
+      JOIN document_page p ON p.document_id = d.id AND p.file_id = f.id
+      WHERE d.id = ${retainedDocument} AND f.id = ${retainedFile} AND d.activated_at IS NOT NULL
+      AND p.source_page_index = 0`.execute(db);
+  const retainedBefore = (await retainedRows()).rows;
+  assert.equal(retainedBefore.length, 1);
+  const sharedObject = retainedBefore[0]!.object_id;
+
   const fenced = await prepareDeletionFence(pool, session, async () => true);
   if (!fenced) assert.fail('Expected committed deletion fence');
   assert.equal(fenced.kind, 'account-deletion');
@@ -411,11 +442,10 @@ try {
   if (initialInventory.kind !== 'inspected') assert.fail('Expected fenced draft inventory');
   assert.equal(initialInventory.hasPendingReservation, true);
   assert.equal(initialInventory.hasReplayReference, true);
-  assert.equal(initialInventory.shared.length, 0);
-  assert.equal(initialInventory.exclusive.length, 2);
+  assert.deepEqual(initialInventory.shared, [sharedObject]);
+  assert.equal(initialInventory.exclusive.length, 1);
   assert.equal(initialInventory.unresolved.length, 0);
 
-  const sharedObject = initialInventory.exclusive[0]!;
   const unrelatedDocument = randomUUID();
   await sql`INSERT INTO \`user\` (id,name,email,emailVerified)
     VALUES (${otherAccountId},'Synthetic',${otherAccountId + '@example.invalid'},1)`.execute(db);
@@ -447,10 +477,7 @@ try {
   const inventory = await inspect();
   if (inventory.kind !== 'inspected') assert.fail('Expected fenced draft inventory');
   assert.deepEqual(inventory.shared, [sharedObject]);
-  assert.deepEqual(
-    inventory.exclusive,
-    initialInventory.exclusive.filter((id) => id !== sharedObject),
-  );
+  assert.deepEqual(inventory.exclusive, initialInventory.exclusive);
   assert.equal(inventory.hasPendingReservation, true);
   assert.equal(inventory.hasReplayReference, true);
   assert.equal(
@@ -468,6 +495,14 @@ try {
     { kind: 'unavailable' },
   );
   console.info('UPLOAD_FENCED_DRAFT_REFERENCE_INVENTORY_PASS');
+  assert.deepEqual(
+    await withAccountTransaction(pool, { userId: session.userId }, (scope) =>
+      inspectFencedDraftCleanup(scope, fenced, retainedDocument),
+    ),
+    { kind: 'unavailable' },
+  );
+  assert.deepEqual((await retainedRows()).rows, retainedBefore);
+  console.info('BFR02_FENCED_RETAINED_SENT_REFERENCE_PASS');
 
   const inspectReservation = (reservationId: string, targetDocumentId: string | null) =>
     withAccountTransaction(pool, { userId: session.userId }, (scope) =>
@@ -563,6 +598,8 @@ try {
         firstPendingId: firstPending.reservationId,
         unstartedId: unstarted.reservationId,
         unrelatedDocument,
+        retainedDocument,
+        retainedFile,
       }),
       { mode: 0o600, flag: 'wx' },
     );
