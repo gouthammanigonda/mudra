@@ -182,3 +182,5 @@ Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b
 [BFR-01-ALLOC-C v0.1 approved](04-planning/API_EXECUTION_PLAN.md#bfr-01-development-registration-approved) — Development registration of 0001–0020 only. Hosted migration and release remain blocked.
 
 [BFR-02 draft object evidence and proposed rehearsal decisions](04-planning/API_EXECUTION_PLAN.md#bfr-02-draft-object-evidence-and-remaining-decisions)
+
+[BFR-02 synthetic recovery and BFR-02-SETTLE v0.1 proposal](04-planning/API_EXECUTION_PLAN.md#bfr-02-synthetic-recovery-and-next-decision)

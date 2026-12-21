@@ -368,3 +368,18 @@ Under the existing account fence and object lock, a verified label alone cannot 
 - **BFR-02-G** — Use an isolated test fixture for the independent guest access lifecycle. Verify an existing valid grant still resolves only its retained sent document after owner cleanup and logical restore. Deny expired, revoked and unrelated grants. Keep old owner sessions denied and reject reassociation by email. A fixture cannot certify the unmounted guest implementation. Require integration against the approved guest tables and real verifier before claiming guest coverage.
 
 These synthetic checks can proceed within approved development scope. Neither rehearsal selects a provider, changes a production schema or grants credentials, physical deletion, guest activation, identity completion or release. Exact provider policy, write settlement, version handling, restricted permissions and operational recovery remain separate reviews. Preserve #92, #111 and #145 ownership and keep #176 isolated.
+
+### BFR-02 synthetic recovery and next decision
+
+The disposable upload test now adds a second sent copy, detaches its synthetic owner under the existing fence, and keeps the original owner-preservation assertions. The private fixture carries synthetic grant/session identifiers independently of the database. Before and after MySQL dump/import, check the detached file and page, the unrelated owner and the shared original. Exercise expiry, revocation, mismatched grant, recipient and document. This models binding only. No real recipient verifier, email reassociation or guest table restore is certified.
+
+The test seeds a separate DELETING marker and checks exact object identity, the fence, file references and reservations under lock on each attempt. Only an in-memory object set changes during retries. Exercise interruption before a request, lost acknowledgement, interruption after acknowledgement, late write and unknown or retained versions. A new simulation runs against restored MySQL metadata. No cloud request, production cleanup, deletion permission or account completion follows. Require BFR02_SYNTHETIC_GUEST_AND_PROVIDER_PASS and BFR02_RESTORED_SYNTHETIC_GUEST_AND_PROVIDER_PASS alongside unchanged restored rows.
+
+#### BFR-02-SETTLE v0.1 — proposed security boundary
+
+**OWNER ACTION REQUIRED** before implementing the following worker authority boundary. Proposed scope is development code and disposable validation only.
+
+- Separate the cleanup worker capability from upload and API credentials. Bind a retry to an independently confirmed deletion intent, a server-derived immutable object identity and a durable attempt. Never accept a caller-supplied storage key. Missing evidence keeps cleanup pending.
+- Under the existing account fence and object lock, prove all applicable file, reservation, attempt, mark and final artifact references absent, prevent new references and persist DELETING before external work. Recheck on retry. No removal with an outstanding write, unknown reference source or uncertain intent binding.
+- Require authoritative write settlement and absence across applicable versions. A timeout, cancellation, expired lease or single missing read is insufficient. After verified absence revalidate identity, attempt and references under lock before metadata cleanup. Never infer overall identity completion.
+- Keep the worker disconnected from live storage. Any required durable schema, provider choice, credential provisioning, real deletion, guest lifecycle activation, hosted migration and release require separate review. The alternative is to keep the current inspection-only behavior until the provider and guest integrations land.

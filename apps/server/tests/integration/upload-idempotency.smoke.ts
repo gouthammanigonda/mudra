@@ -4,6 +4,7 @@ import { writeFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import { sql } from 'kysely';
 import { createPool } from 'mysql2';
+import { seedCleanupFixture, rehearseCleanup } from './cleanup-rehearsal.js';
 import { loadConfig } from '../../src/app/config.js';
 import { createUploadFingerprinter } from '../../src/domains/documents/upload-idempotency.js';
 import { withAccountTransaction } from '../../src/domains/identity/account-authority.js';
@@ -618,6 +619,19 @@ try {
   console.info('UPLOAD_FENCED_PENDING_RESERVATION_EVIDENCE_PASS');
   // Keep only synthetic identifiers for the separate restored-schema behavior check.
   if (process.env.BFR_UPLOAD_RESTORE_FIXTURE) {
+    const rehearsal = await withAccountTransaction(pool, { userId: session.userId }, (scope) =>
+      seedCleanupFixture(scope, fenced, retainedDocument, retainedFile, otherAccountId),
+    );
+    await rehearseCleanup(
+      pool,
+      fenced,
+      rehearsal,
+      sharedObject,
+      unrelatedDocument,
+      firstPending.identity.id,
+    );
+    assert.deepEqual((await retainedRows()).rows, retainedBefore);
+    console.info('BFR02_SYNTHETIC_GUEST_AND_PROVIDER_PASS');
     await writeFile(
       process.env.BFR_UPLOAD_RESTORE_FIXTURE,
       JSON.stringify({
@@ -634,6 +648,7 @@ try {
         unrelatedDocument,
         retainedDocument,
         retainedFile,
+        rehearsal,
       }),
       { mode: 0o600, flag: 'wx' },
     );
