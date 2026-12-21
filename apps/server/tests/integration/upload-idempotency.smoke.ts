@@ -629,6 +629,7 @@ try {
         input,
         receipt: inspected.receipt,
         fenced,
+        unrelatedFence,
         documentId,
         sharedObject,
         fileId: written.file.id,
