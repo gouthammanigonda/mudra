@@ -44,6 +44,10 @@ const candidate: MigrationProvider = {
   },
 };
 
+export async function combinedDevelopmentKeys() {
+  return Object.keys(await candidate.getMigrations()).sort();
+}
+
 async function readLedger(db: MigrationConnection, name: string) {
   const target = await sql<{ name: string }>`SELECT DATABASE() AS name`.execute(db);
   if (target.rows[0]?.name !== name) throw new Error('Unexpected migration database');
@@ -110,7 +114,7 @@ export async function runCombinedMigrationRehearsal(config: Config) {
   ) {
     throw new Error('Combined migration rehearsal requires disposable CI');
   }
-  const keys = Object.keys(await candidate.getMigrations()).sort();
+  const keys = await combinedDevelopmentKeys();
   const seedKeys = Object.keys(await runtimeConfigMigrations.getMigrations()).sort();
   if (
     keys.length !== 20 ||

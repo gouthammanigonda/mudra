@@ -584,6 +584,15 @@ jobs:
           # The approved job trial is separate from the 20-key migration/restore baseline.
           BFR_UPLOAD_RESTORE_FIXTURE="$RUNNER_TEMP/bfr02-upload-fixture.json" \
             DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/cleanup-job.smoke.ts
+          for baseline in identity config; do
+            DB_NAME="mudra_combined_${baseline}_test" pnpm --filter @mudra/server exec tsx tests/integration/cleanup-job-migration.smoke.ts
+            dump_root --no-data "mudra_combined_${baseline}_test" job > "$scratch/job-${baseline}.sql"
+          done
+          dump_root --no-data mudra_combined_fresh_test job > "$scratch/job-fresh.sql"
+          cmp -s "$scratch/job-fresh.sql" "$scratch/job-identity.sql"
+          cmp -s "$scratch/job-fresh.sql" "$scratch/job-config.sql"
+          echo BFR02_JOB_CANDIDATE_SCHEMA_PARITY_PASS
+          DB_NAME=mudra_combined_fresh_restore_test pnpm --filter @mudra/server exec tsx tests/integration/cleanup-job-migration.smoke.ts
           mysql_root <<'SQL'
           CREATE DATABASE mudra_bfr02_job_restore_test;
           GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_bfr02_job_restore_test.* TO 'mudra_test'@'%';
