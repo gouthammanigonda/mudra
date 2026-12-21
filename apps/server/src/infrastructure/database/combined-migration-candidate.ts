@@ -1,10 +1,14 @@
 import { sql, type MigrationProvider } from 'kysely';
 import type { Config } from '../../app/config.js';
-import { runAtomicConfigDataMigration } from './atomic-config-data-migration.js';
-import { createDatabase } from './database.js';
+import { applyAtomicConfigDataStep } from './atomic-config-data-migration.js';
 import { documentRehearsalMigrations } from './document-migrations.js';
 import { identityDeletionChallengeMigration } from './identity-deletion-migration.js';
 import { identityDeletionFenceMigration } from './identity-deletion-fence-migration.js';
+import {
+  requireMigrationLock,
+  withMigrationConnection,
+  type MigrationConnection,
+} from './migration-connection.js';
 import { migrateDatabase } from './migrations.js';
 import {
   addRetentionPinColumns,
@@ -16,8 +20,6 @@ import {
   uploadIdempotencyMigration,
 } from './upload-idempotency-migration.js';
 
-type Db = ReturnType<typeof createDatabase>;
-const migrationLock = 'ea586330-2c93-47c8-908d-981d9d270f9d';
 const seedKey = '0009_runtime_product_config_v1_seed';
 const retentionKey = '0019_retention_config_v2_data';
 
@@ -42,7 +44,7 @@ const candidate: MigrationProvider = {
   },
 };
 
-async function readLedger(db: Db, name: string) {
+async function readLedger(db: MigrationConnection, name: string) {
   const target = await sql<{ name: string }>`SELECT DATABASE() AS name`.execute(db);
   if (target.rows[0]?.name !== name) throw new Error('Unexpected migration database');
   const tables = await sql<{ name: string }>`SELECT TABLE_NAME AS name
@@ -62,7 +64,13 @@ function requirePrefix(actual: string[], expected: string[]) {
   }
 }
 
-async function applyDdl(db: Db, config: Config, keys: string[], end: number) {
+async function applyDdl(
+  connection: MigrationConnection,
+  config: Config,
+  keys: string[],
+  end: number,
+) {
+  await requireMigrationLock(connection);
   const migrations = await candidate.getMigrations();
   const provider: MigrationProvider = {
     async getMigrations() {
@@ -70,34 +78,18 @@ async function applyDdl(db: Db, config: Config, keys: string[], end: number) {
       return Object.fromEntries(Object.entries(migrations).filter(([key]) => prefix.includes(key)));
     },
   };
-  // Pin the connection and check the same lock the stock MySQL adapter uses.
-  // MySQL permits recursive acquisition on this connection; the stock migrator
-  // releases its acquisition, and this outer acquisition survives until readback.
-  return db.connection().execute(async (connection) => {
-    const lock = await sql<{ acquired: number | null }>`SELECT
-      GET_LOCK(${migrationLock}, 5) AS acquired`.execute(connection);
-    if (lock.rows[0]?.acquired !== 1) throw new Error('Migration lock unavailable');
-    let outcome: { ok: true; count: number } | { ok: false; error: unknown };
-    try {
-      const before = await readLedger(connection, config.DB_NAME);
-      requirePrefix(before, keys.slice(0, end));
-      if (![0, 6, 8, 9, 18, 19, 20].includes(before.length)) {
-        throw new Error('Partial DDL requires reconciliation');
-      }
-      const results = await migrateDatabase(connection, provider);
-      const after = await readLedger(connection, config.DB_NAME);
-      requirePrefix(after, keys.slice(0, end));
-      if (after.length !== end) throw new Error('Incomplete migration ledger');
-      outcome = { ok: true, count: results.length };
-    } catch (error) {
-      outcome = { ok: false, error };
-    }
-    const released = await sql<{ released: number | null }>`SELECT
-      RELEASE_LOCK(${migrationLock}) AS released`.execute(connection);
-    if (released.rows[0]?.released !== 1) throw new Error('Migration lock release uncertain');
-    if (!outcome.ok) throw outcome.error;
-    return outcome.count;
-  });
+  const before = await readLedger(connection, config.DB_NAME);
+  requirePrefix(before, keys.slice(0, end));
+  if (![0, 6, 8, 9, 18, 19, 20].includes(before.length)) {
+    throw new Error('Partial DDL requires reconciliation');
+  }
+  // Kysely acquires the same lock recursively on this connection.
+  const results = await migrateDatabase(connection, provider);
+  await requireMigrationLock(connection);
+  const after = await readLedger(connection, config.DB_NAME);
+  requirePrefix(after, keys.slice(0, end));
+  if (after.length !== end) throw new Error('Incomplete migration ledger');
+  return results.length;
 }
 
 const rehearsalDatabases = [
@@ -130,8 +122,7 @@ export async function runCombinedMigrationRehearsal(config: Config) {
     throw new Error('Unexpected candidate migration keys');
   }
   requirePrefix(seedKeys, keys);
-  const db = createDatabase(config);
-  try {
+  return withMigrationConnection(config, async (db) => {
     const initial = await readLedger(db, config.DB_NAME);
     requirePrefix(initial, keys);
     if (![0, 6, 8, 9, 18, 19, 20].includes(initial.length)) {
@@ -140,10 +131,12 @@ export async function runCombinedMigrationRehearsal(config: Config) {
     let applied = 0;
     if (initial.length < 9) {
       applied += await applyDdl(db, config, keys, 8);
-      if ((await runAtomicConfigDataMigration(config, 'seed-v1')) === 'applied') applied += 1;
+      if ((await applyAtomicConfigDataStep(db, config.DB_NAME, 'seed-v1')) === 'applied')
+        applied += 1;
     }
     if (initial.length < 18) applied += await applyDdl(db, config, keys, 18);
-    if ((await runAtomicConfigDataMigration(config, 'retention-v2')) === 'applied') applied += 1;
+    if ((await applyAtomicConfigDataStep(db, config.DB_NAME, 'retention-v2')) === 'applied')
+      applied += 1;
     if (initial.length < 20) applied += await applyDdl(db, config, keys, 20);
     const final = await readLedger(db, config.DB_NAME);
     requirePrefix(final, keys);
@@ -151,7 +144,5 @@ export async function runCombinedMigrationRehearsal(config: Config) {
     await sql`SELECT id, document_id, scope_digest, operation, key_digest, request_fingerprint,
       result_ref, created_at, expires_at FROM idempotency_record LIMIT 0`.execute(db);
     return applied;
-  } finally {
-    await db.destroy();
-  }
+  });
 }

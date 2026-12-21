@@ -1572,3 +1572,7 @@ BFR-03 found that retargeting a configured scratch symlink could admit work agai
 ### BFR-01 recovery sequencing approved — 2026-12-21 IST
 
 [Option 1 · BFR-01-REC v0.1](API_EXECUTION_PLAN.md#bfr-01-oracle-recovery-sequencing) moves Oracle managed restore verification to before the first hosted migration, including preview. Development may use verified disposable recovery. BFR-01 remains open for managed compatibility, writer quiescence, release/rollback compatibility, exact candidate CI and separate ALLOC-C approval. Hosted migration and release remain blocked. No Oracle action is due now.
+
+### BFR-01 migration ownership and rollback rehearsal — 2026-12-21 IST
+
+The unchanged 20-key provider now holds one pinned MySQL migration lock through initial ledger read, DDL, atomic data steps and final readback. Local disposable MySQL 8.4 passed the three baselines, second migrator denial, writer drain rollback, v1 denial against v2, separate six-entry pre-migration restore, and the existing combined logical recoveries. Pinned local full preflight passed 316 tests. Standard CI and exact ALLOC-C candidate review are tracked separately. The [writer quiescence and rollback sequence](API_EXECUTION_PLAN.md#bfr-01-migration-ownership-and-rollback-evidence) keeps any actual hosted operation behind managed restore, compatible release and operator evidence.
