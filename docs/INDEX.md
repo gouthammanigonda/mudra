@@ -184,3 +184,5 @@ Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b
 [BFR-02 draft object evidence and proposed rehearsal decisions](04-planning/API_EXECUTION_PLAN.md#bfr-02-draft-object-evidence-and-remaining-decisions)
 
 [BFR-02 synthetic recovery and BFR-02-SETTLE v0.1 proposal](04-planning/API_EXECUTION_PLAN.md#bfr-02-synthetic-recovery-and-next-decision)
+
+[BFR-02-SETTLE v0.1 approved for development](04-planning/API_EXECUTION_PLAN.md#bfr-02-settle-development-approval) — isolated original-object cleanup worker, no live authority.
