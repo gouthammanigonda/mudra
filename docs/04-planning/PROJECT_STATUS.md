@@ -1610,3 +1610,7 @@ Fenced draft inspection leaves an activated sent document, its file and page, an
 ### BFR-02 bounded job execution and registration review — 2026-12-22 IST
 
 The disposable runner executes one exact durable claim and rejects a different fenced account, cancellation and stale claim ownership before further work. The 20-entry development registration and theme reservation stand. [Consolidated integration review](API_EXECUTION_PLAN.md#bfr-02-integration-v01--consolidated-review-proposal) covers exact registration, provider authority, guest and deletion composition, and operational recovery. BFR-02 remains open pending those requirements. Keep #176 isolated.
+
+### BFR-02-INTEGRATION v0.1 preparation approved — 2026-12-22 IST
+
+[Owner approval and scope](API_EXECUTION_PLAN.md#bfr-02-integration-v01--owner-approval-for-implementation-preparation) at `20cc2a7b586671e086cb64f1fc2fdf0df8ed5de8`. Proceed with migration candidate preparation, eligible isolated verification and existing-owner coordination. BFR-02 remains open. **OWNER ACTION REQUIRED** only when the exact numbered candidate, scoped live test permissions or other material decisions are ready; no new migration, hosted change or provider permission is approved now. No immediate owner terminal action is needed.
