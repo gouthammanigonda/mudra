@@ -446,6 +446,40 @@ try {
   assert.equal(initialInventory.exclusive.length, 1);
   assert.equal(initialInventory.unresolved.length, 0);
 
+  // A VERIFIED label alone cannot establish clean inventory after an interrupted write.
+  const [exclusiveId] = initialInventory.exclusive;
+  assert.ok(exclusiveId);
+  const undoDrift = new Error('Rollback synthetic storage metadata changes');
+  for (const change of [
+    sql`byte_size = 0`,
+    sql`delete_after = UTC_TIMESTAMP(3)`,
+    sql`verified_at = NULL`,
+    sql`content_type = 'text/plain'`,
+  ]) {
+    await assert.rejects(
+      transaction(async (scope) => {
+        await sql`UPDATE storage_object SET ${change} WHERE id = ${exclusiveId}`.execute(scope.db);
+        const drift = await inspectFencedDraftCleanup(scope, fenced, documentId);
+        assert.deepEqual(drift, { ...initialInventory, exclusive: [], unresolved: [exclusiveId] });
+        throw undoDrift;
+      }),
+      (error) => error === undoDrift,
+    );
+    assert.deepEqual(await inspect(), initialInventory);
+  }
+  // MySQL itself rejects a missing digest on a VERIFIED row.
+  await assert.rejects(
+    transaction(async (scope) => {
+      await sql`UPDATE storage_object SET sha256 = NULL WHERE id = ${exclusiveId}`.execute(
+        scope.db,
+      );
+      throw undoDrift;
+    }),
+    { code: 'ER_CHECK_CONSTRAINT_VIOLATED' },
+  );
+  assert.deepEqual(await inspect(), initialInventory);
+  console.info('BFR02_DRAFT_OBJECT_METADATA_ROLLBACK_PASS');
+
   const unrelatedDocument = randomUUID();
   await sql`INSERT INTO \`user\` (id,name,email,emailVerified)
     VALUES (${otherAccountId},'Synthetic',${otherAccountId + '@example.invalid'},1)`.execute(db);

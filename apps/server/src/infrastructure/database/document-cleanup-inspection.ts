@@ -61,14 +61,23 @@ export async function inspectFencedDraftCleanup(
   const exclusive: string[] = [];
   const unresolved: string[] = [];
   for (const objectId of objectIds) {
-    const result = await sql<{ id: string; object_key: string; kind: ObjectKind; state: string }>`
-      SELECT id, object_key, kind, state FROM storage_object WHERE id = ${objectId} FOR UPDATE`.execute(
-      db,
-    );
+    const result = await sql<{
+      id: string;
+      object_key: string;
+      kind: ObjectKind;
+      state: string;
+      complete: number;
+    }>`
+      SELECT id, object_key, kind, state,
+        CASE WHEN verified_at IS NOT NULL AND delete_after IS NULL
+          AND BINARY content_type = BINARY 'application/pdf'
+          AND byte_size BETWEEN 5 AND ${Number.MAX_SAFE_INTEGER} AND OCTET_LENGTH(sha256) = 32
+          THEN 1 ELSE 0 END AS complete
+      FROM storage_object WHERE id = ${objectId} FOR UPDATE`.execute(db);
     const object = result.rows[0];
     if (!object) throw new Error('Missing draft storage object');
     verifyObjectIdentity({ id: object.id, key: object.object_key, kind: object.kind });
-    if (object.kind !== 'ORIGINAL' || object.state !== 'VERIFIED') {
+    if (object.kind !== 'ORIGINAL' || object.state !== 'VERIFIED' || object.complete !== 1) {
       unresolved.push(objectId);
       continue;
     }
