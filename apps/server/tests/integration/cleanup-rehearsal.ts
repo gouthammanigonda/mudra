@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile, writeFile, unlink } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import {
   createSettlementWorker,
@@ -18,6 +19,7 @@ import type { AccountDeletionIntent } from '../../src/infrastructure/recovery/re
 export type CleanupFixture = {
   grant: { id: string; recipientId: string; documentId: string; expires: number; revoked: boolean };
   session: { grantId: string; recipientId: string; documentId: string };
+  jobId: string;
   attempt: { attemptId: string; objectId: string; intent: AccountDeletionIntent };
   unrelatedOwner: string;
 };
@@ -72,6 +74,7 @@ export async function seedCleanupFixture(
   return {
     grant,
     session,
+    jobId: randomUUID(),
     attempt: { attemptId: randomUUID(), objectId: orphan.id, intent: structuredClone(fence) },
     unrelatedOwner,
   };
@@ -157,15 +160,22 @@ export async function rehearseCleanup(
   });
   // Synthetic sidecar emulates the independent binding. Only the two mounted
   // reference types exist in this fixture. Restored SQL rows remain read-only.
+  const path = process.env.BFR_UPLOAD_RESTORE_FIXTURE;
+  assert.ok(path);
+  const providerPath = path + '.provider';
+  const firstClaim = { jobId: fixture.jobId, owner: 'initial', fence: '1' };
+  const current = restored ? { jobId: fixture.jobId, owner: 'restarted', fence: '2' } : firstClaim;
   const receipts = new Set<string>();
   const store: SettlementStore = {
-    locked(candidate, work) {
+    locked(candidate, _claim, work) {
       return locked(async (scope) => {
         const state = await inventory(scope, candidate.objectId);
         if (state !== 'STAGED' && state !== 'DELETING') throw Error('Unavailable cleanup target');
         return work(
           {
             binding: attempt,
+            claim: current,
+            leaseActive: true,
             key: objectIdentity('ORIGINAL', orphanId).key,
             kind: 'ORIGINAL',
             state,
@@ -203,6 +213,7 @@ export async function rehearseCleanup(
   const retry = async (
     id: string,
     interrupt: 'before' | 'lost-ack' | 'after' | 'none' = 'none',
+    claim = current,
   ) => {
     const signal = new AbortController();
     const settle = createSettlementWorker(
@@ -220,7 +231,14 @@ export async function rehearseCleanup(
           if (interrupt === 'before') throw Error('No request');
           attempts++;
           objects.delete(object.id);
-          if (interrupt === 'lost-ack') return 'unknown';
+          if (interrupt === 'lost-ack') {
+            await writeFile(
+              providerPath,
+              JSON.stringify({ attempt, firstClaim, remaining: [...objects] }),
+              { flag: 'wx', mode: 0o600, flush: true },
+            );
+            return 'unknown';
+          }
           acknowledgements++;
           if (interrupt === 'after') signal.abort();
           return 'acknowledged';
@@ -230,24 +248,50 @@ export async function rehearseCleanup(
         },
       },
     );
-    return settle({ ...attempt, objectId: id }, signal.signal);
+    return settle({ ...attempt, objectId: id }, claim, signal.signal);
   };
-  assert.equal(await retry(orphanId), 'pending');
-  assert.equal(await locked((scope) => inventory(scope, orphanId)), 'DELETING');
+  if (!restored) {
+    assert.equal(await retry(orphanId), 'pending');
+    assert.equal(await locked((scope) => inventory(scope, orphanId)), 'DELETING');
+    settled = true;
+    assert.equal(await retry(orphanId), 'pending');
+    versions = 0;
+    for (const id of [randomUUID(), sharedId, pendingId]) assert.equal(await retry(id), 'pending');
+    assert.equal(await retry(orphanId, 'before'), 'pending');
+    assert.equal(attempts, 0);
+    assert.equal(await retry(orphanId, 'lost-ack'), 'pending');
+    assert.equal(objects.has(orphanId), false);
+    assert.equal(acknowledgements, 0);
+    assert.equal(receipts.size, 0);
+    // A separate process loads the private fixture and the imported database.
+    assert.deepEqual(JSON.parse(await readFile(providerPath, 'utf8')), {
+      attempt,
+      firstClaim,
+      remaining: [sharedId, pendingId],
+    });
+    console.info('BFR02_INTERRUPTED_SETTLEMENT_CHECKPOINT_PASS');
+    return;
+  }
+  const persisted = JSON.parse(await readFile(providerPath, 'utf8')) as {
+    attempt: CleanupFixture['attempt'];
+    firstClaim: typeof firstClaim;
+    remaining: string[];
+  };
+  assert.deepEqual(persisted, { attempt, firstClaim, remaining: [sharedId, pendingId] });
+  await unlink(providerPath);
+  objects.clear();
+  for (const id of persisted.remaining) objects.add(id);
   settled = true;
-  assert.equal(await retry(orphanId), 'pending');
   versions = 0;
-  for (const id of [randomUUID(), sharedId, pendingId]) assert.equal(await retry(id), 'pending');
-  assert.equal(await retry(orphanId, 'before'), 'pending');
+  assert.equal(await retry(orphanId, 'none', persisted.firstClaim), 'pending');
   assert.equal(attempts, 0);
-  assert.equal(await retry(orphanId, 'lost-ack'), 'pending');
-  assert.equal(objects.has(orphanId), false);
-  assert.equal(acknowledgements, 0);
+  assert.equal(receipts.size, 0);
+  console.info('BFR02_RESTORED_STALE_LEASE_DENIAL_PASS');
   // A late write invalidates prior absence. Recheck the durable marker on retry.
   settled = false;
   objects.add(orphanId);
   assert.equal(await retry(orphanId), 'pending');
-  assert.equal(attempts, 1);
+  assert.equal(attempts, 0);
   settled = true;
   assert.equal(await retry(orphanId, 'after'), 'pending');
   assert.equal(acknowledgements, 1);

@@ -393,3 +393,19 @@ The worker takes an internal original-object attempt, derives its key, checks th
 The focused suite covers mismatches, blocked inventory, lock-time changes, cancellation and uncertain outcomes. Require BFR02_SETTLEMENT_WORKER_RETRY_PASS before and after disposable MySQL restore and unchanged restored rows. Only the fresh fixture transitions the staged original. Independent binding and receipts are simulated, and the synthetic inventory covers mounted file and reservation references only.
 
 **Remaining gates.** No live adapter or scheduler is connected. The current storage row alone cannot bind a retry to an independent intent and attempt. Review durable job binding, complete reference sources and exclusion of new writers, exact provider authority and version evidence before operational use. Guest integration, #92/#145 cleanup completion, hosted recovery, schema, real deletion and release remain separate. Keep #176 isolated.
+
+### BFR-02 lease and restart verification
+
+Under BFR-02-SETTLE v0.1 the original-object worker requires a job ID, lease owner and positive unsigned 64-bit fence as exact decimal text. Reject missing, expired or replaced claims at preparation, removal and recording. The future database adapter must read job ownership under lock against database UTC and condition writes on the same live lease. An external request already in flight may still finish. After takeover, only the new owner may record evidence for the same durable attempt.
+
+The disposable test writes private synthetic inputs before the initial run. After simulated removal with lost acknowledgement, a separate process imports the MySQL backup and resumes from the same attempt and simulated provider inventory. It must reject the old claim without a provider call, handle a late write, protect shared and reserved objects, and leave restored rows unchanged. Require BFR02_INTERRUPTED_SETTLEMENT_CHECKPOINT_PASS, BFR02_RESTORED_STALE_LEASE_DENIAL_PASS and BFR02_SETTLEMENT_WORKER_RETRY_PASS. Fixture files are temporary test inputs only. No live job runner, storage permissions or schema changes.
+
+#### BFR-02-JOB v0.1 — proposed disposable schema review
+
+**OWNER ACTION REQUIRED** before introducing the durable MySQL job binding. Reuse the [DOC-017 job row](../03-architecture/database/PHYSICAL_SCHEMA.md) for a disposable development trial, avoiding a second queue. Keep all existing migrations unchanged. Use the documented columns, indexes, nullable document reference and restrictive foreign key. Limit this trial to original-object settlement.
+
+- Bind one unique logical key per deletion intent and immutable object. Use the job UUID as the stable cleanup attempt ID across claims. Store only version 1, intent UUID and object UUID in a strictly validated bounded payload (512 bytes maximum). Derive the account and timestamp from the independent intent ledger, and derive the storage key from object identity. Never enqueue raw storage keys or user content.
+- Persist the binding under the matching account fence and object lock before external work. Claim due pending or expired running jobs under row lock using database time, increment the fence and attempt count and retain bounded retries. Reject exhausted jobs for supervised reconciliation. Record absence only under a matching live claim after the worker rechecks. Job state alone cannot authorize account completion.
+- Require real MySQL duplicate enqueue, rollback, simultaneous claims, lease expiry, stale completion, retry exhaustion and dump/import tests. Keep the trial out of the migration registry, API and hosted environments. No provider authorization, permanent migration numbering, retention change, new guest schema or release is included.
+
+Alternative: leave the durable binding unmounted until the general worker package implements the job table. The synthetic rehearsal remains useful but cannot verify concurrent MySQL job claims.

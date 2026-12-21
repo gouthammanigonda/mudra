@@ -510,7 +510,7 @@ jobs:
           set -euo pipefail
           umask 077
           scratch="$(mktemp -d "$RUNNER_TEMP/bfr01-restore.XXXXXX")"
-          trap 'rm -rf "$scratch"; rm -f "$RUNNER_TEMP/bfr02-upload-fixture.json" "$RUNNER_TEMP/bfr01-identity-before.sql"' EXIT
+          trap 'rm -rf "$scratch"; rm -f "$RUNNER_TEMP/bfr02-upload-fixture.json.provider" "$RUNNER_TEMP/bfr02-upload-fixture.json" "$RUNNER_TEMP/bfr01-identity-before.sql"' EXIT
           mysql_root() {
             docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root "$@"
           }

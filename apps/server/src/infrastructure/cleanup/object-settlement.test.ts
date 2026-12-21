@@ -12,7 +12,10 @@ function fixture() {
     preparedAt: new Date().toISOString(),
   };
   const request = { intent, attemptId: randomUUID(), objectId: object.id };
+  const claim = { jobId: randomUUID(), owner: 'worker-1', fence: '9007199254740992' };
   const snapshot = {
+    claim: { ...claim },
+    leaseActive: true,
     binding: structuredClone(request),
     key: object.key,
     kind: object.kind,
@@ -34,7 +37,7 @@ function fixture() {
   const recordAbsence = vi.fn(async () => true);
   let inTransaction = false;
   const store: SettlementStore = {
-    async locked(_attempt, work) {
+    async locked(_attempt, _claim, work) {
       inTransaction = true;
       try {
         return await work(snapshot, { markDeleting, recordAbsence });
@@ -55,10 +58,12 @@ function fixture() {
   const run = (payload: unknown = request) =>
     createSettlementWorker({ readDurableAccountIntent }, store, { writes, remove, verify })(
       payload,
+      claim,
       controller.signal,
     );
   return {
     object,
+    claim,
     request,
     snapshot,
     readDurableAccountIntent,
@@ -158,4 +163,46 @@ test('cancellation during provider verification cannot record completion', async
   });
   expect(await f.run()).toBe('pending');
   expect(f.recordAbsence).not.toHaveBeenCalled();
+});
+
+test.each(['0', '01', '-1', '18446744073709551616', '1.5'])(
+  'refuses malformed fence %s',
+  async (fence) => {
+    const f = fixture();
+    f.claim.fence = fence;
+    f.snapshot.claim.fence = fence;
+    expect(await f.run()).toBe('pending');
+    expect(f.markDeleting).not.toHaveBeenCalled();
+    expect(f.remove).not.toHaveBeenCalled();
+  },
+);
+test.each([{ jobId: randomUUID() }, { owner: 'other' }, { fence: '9007199254740993' }])(
+  'rejects stale ownership %j before marking',
+  async (change) => {
+    const f = fixture();
+    Object.assign(f.snapshot.claim, change);
+    expect(await f.run()).toBe('pending');
+    expect(f.markDeleting).not.toHaveBeenCalled();
+    expect(f.remove).not.toHaveBeenCalled();
+  },
+);
+test('rejects expiry during settlement and takeover after removal, then resumes under the new lease', async () => {
+  const f = fixture();
+  f.writes.mockImplementationOnce(async () => {
+    f.snapshot.leaseActive = false;
+    return 'settled';
+  });
+  expect(await f.run()).toBe('pending');
+  expect(f.remove).not.toHaveBeenCalled();
+  f.snapshot.leaseActive = true;
+  f.verify.mockImplementationOnce(async () => {
+    f.snapshot.claim = { ...f.claim, owner: 'worker-2', fence: '9007199254740993' };
+    return 'absent-all-versions';
+  });
+  expect(await f.run()).toBe('pending');
+  expect(f.recordAbsence).not.toHaveBeenCalled();
+  Object.assign(f.claim, f.snapshot.claim);
+  expect(await f.run()).toBe('absence-recorded');
+  expect(f.markDeleting).toHaveBeenCalledTimes(1);
+  expect(f.recordAbsence).toHaveBeenCalledTimes(1);
 });
