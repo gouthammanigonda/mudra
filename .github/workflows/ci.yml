@@ -415,6 +415,10 @@ jobs:
           DROP TABLE bfr01_synthetic_drift;
           SQL
           DB_NAME=mudra_combined_identity_test pnpm --filter @mudra/server exec tsx tests/integration/migration-quiescence.smoke.ts
+          if CI=false DB_NAME=mudra_combined_identity_test pnpm --filter @mudra/server migrate --combined-development; then
+            echo "Combined development accepted a non-rehearsal environment"
+            exit 1
+          fi
           umask 077
           docker exec --env MYSQL_PWD "${{ job.services.mysql.id }}" mysqldump --user=root \
             --single-transaction --skip-lock-tables --no-tablespaces --set-gtid-purged=OFF \
@@ -423,7 +427,7 @@ jobs:
             baseline="${entry%:*}"
             expected="${entry#*:}"
             export DB_NAME="mudra_combined_${baseline}_test"
-            pnpm --filter @mudra/server migrate --combined-rehearsal | tee "$RUNNER_TEMP/combined-$baseline.log"
+            pnpm --filter @mudra/server migrate --combined-development | tee "$RUNNER_TEMP/combined-$baseline.log"
             grep -q '"applied":'"$expected"',' "$RUNNER_TEMP/combined-$baseline.log"
             pnpm --filter @mudra/server migrate --combined-rehearsal | tee "$RUNNER_TEMP/combined-repeat-$baseline.log"
             grep -q '"applied":0,' "$RUNNER_TEMP/combined-repeat-$baseline.log"
