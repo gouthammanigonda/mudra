@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import {
+  createSettlementWorker,
+  type SettlementStore,
+} from '../../src/infrastructure/cleanup/object-settlement.js';
 import { sql } from 'kysely';
 import type { Pool } from 'mysql2';
 import { newObjectIdentity, objectIdentity } from '../../src/domains/documents/private-object.js';
@@ -14,7 +18,7 @@ import type { AccountDeletionIntent } from '../../src/infrastructure/recovery/re
 export type CleanupFixture = {
   grant: { id: string; recipientId: string; documentId: string; expires: number; revoked: boolean };
   session: { grantId: string; recipientId: string; documentId: string };
-  orphanId: string;
+  attempt: { attemptId: string; objectId: string; intent: AccountDeletionIntent };
   unrelatedOwner: string;
 };
 
@@ -60,12 +64,17 @@ export async function seedCleanupFixture(
   const session = { grantId: grant.id, recipientId: grant.recipientId, documentId };
   await sql`UPDATE document SET owner_id=NULL WHERE id=${documentId} AND owner_id=${fence.accountId}
     AND activated_at IS NOT NULL AND status='AWAITING'`.execute(db);
-  // Synthetic interrupted attempt, already marked before simulated provider I/O.
+  // Abandoned synthetic original. The worker must commit the marker before provider I/O.
   await sql`INSERT INTO storage_object (id,object_key,kind,state,created_at,delete_after)
-    VALUES (${orphan.id},${orphan.key},'ORIGINAL','DELETING',UTC_TIMESTAMP(3),UTC_TIMESTAMP(3))`.execute(
+    VALUES (${orphan.id},${orphan.key},'ORIGINAL','STAGED',UTC_TIMESTAMP(3),UTC_TIMESTAMP(3))`.execute(
     db,
   );
-  return { grant, session, orphanId: orphan.id, unrelatedOwner };
+  return {
+    grant,
+    session,
+    attempt: { attemptId: randomUUID(), objectId: orphan.id, intent: structuredClone(fence) },
+    unrelatedOwner,
+  };
 }
 
 export async function rehearseCleanup(
@@ -76,7 +85,8 @@ export async function rehearseCleanup(
   unrelated: string,
   pendingId: string,
 ) {
-  const { grant, orphanId, unrelatedOwner } = fixture;
+  const { grant, attempt, unrelatedOwner } = fixture;
+  const orphanId = attempt.objectId;
   const locked = <T>(work: (scope: AccountAuthorityScope) => Promise<T>) =>
     withAccountTransaction(pool, { userId: fence.accountId }, async (scope) => {
       await requireFencedDocumentCleanup(scope, fence);
@@ -117,35 +127,74 @@ export async function rehearseCleanup(
   });
 
   // Only the mounted reference types can be exercised here. No real provider calls.
-  const inventory = async (id: string) =>
-    locked(async ({ db }) => {
-      const expected = objectIdentity('ORIGINAL', id);
-      const row = await sql<{
-        object_key: string;
-        state: string;
-        due: number;
-      }>`SELECT object_key,state,
+  const inventory = async ({ db }: AccountAuthorityScope, id: string) => {
+    const expected = objectIdentity('ORIGINAL', id);
+    const row = await sql<{
+      object_key: string;
+      state: string;
+      due: number;
+    }>`SELECT object_key,state,
       delete_after<=UTC_TIMESTAMP(3) AS due FROM storage_object
       WHERE id=${id} AND kind='ORIGINAL' FOR UPDATE`.execute(db);
-      const object = row.rows[0];
-      if (!object || object.object_key !== expected.key) return 'missing';
-      const holds =
-        await sql`SELECT id FROM upload_reservation WHERE object_id=${id} LIMIT 1 FOR UPDATE`.execute(
-          db,
+    const object = row.rows[0];
+    if (!object || object.object_key !== expected.key) return 'missing';
+    const holds =
+      await sql`SELECT id FROM upload_reservation WHERE object_id=${id} LIMIT 1 FOR UPDATE`.execute(
+        db,
+      );
+    const files =
+      await sql`SELECT id FROM document_file WHERE object_id=${id} LIMIT 1 FOR UPDATE`.execute(db);
+    if (holds.rows.length) return 'reserved';
+    if (files.rows.length) return 'referenced';
+    if (id !== orphanId || object.due !== 1) return 'unknown';
+    return object.state;
+  };
+  const restored = process.env.DB_NAME === 'mudra_combined_fresh_restore_test';
+  await locked(async (scope) => {
+    assert.equal(await inventory(scope, sharedId), 'referenced');
+    assert.equal(await inventory(scope, pendingId), 'reserved');
+    assert.equal(await inventory(scope, orphanId), restored ? 'DELETING' : 'STAGED');
+  });
+  // Synthetic sidecar emulates the independent binding. Only the two mounted
+  // reference types exist in this fixture. Restored SQL rows remain read-only.
+  const receipts = new Set<string>();
+  const store: SettlementStore = {
+    locked(candidate, work) {
+      return locked(async (scope) => {
+        const state = await inventory(scope, candidate.objectId);
+        if (state !== 'STAGED' && state !== 'DELETING') throw Error('Unavailable cleanup target');
+        return work(
+          {
+            binding: attempt,
+            key: objectIdentity('ORIGINAL', orphanId).key,
+            kind: 'ORIGINAL',
+            state,
+            files: 0,
+            reservations: 0,
+            marks: 0,
+            attempts: 0,
+            finals: 0,
+            due: true,
+            writesClosed: true,
+            inventoryComplete: true,
+          },
+          {
+            async markDeleting() {
+              assert.equal(restored, false);
+              await sql`UPDATE storage_object SET state='DELETING' WHERE id=${orphanId} AND state='STAGED'`.execute(
+                scope.db,
+              );
+              return (await inventory(scope, orphanId)) === 'DELETING';
+            },
+            async recordAbsence() {
+              receipts.add(candidate.attemptId);
+              return true;
+            },
+          },
         );
-      const files =
-        await sql`SELECT id FROM document_file WHERE object_id=${id} LIMIT 1 FOR UPDATE`.execute(
-          db,
-        );
-      if (holds.rows.length) return 'reserved';
-      if (files.rows.length) return 'referenced';
-      return id === orphanId && object.state === 'DELETING' && object.due === 1
-        ? 'marked'
-        : 'unknown';
-    });
-  assert.equal(await inventory(sharedId), 'referenced');
-  assert.equal(await inventory(pendingId), 'reserved');
-  assert.equal(await inventory(orphanId), 'marked');
+      });
+    },
+  };
   const objects = new Set([sharedId, orphanId, pendingId]);
   let settled = false;
   let versions: number | null = null;
@@ -155,17 +204,36 @@ export async function rehearseCleanup(
     id: string,
     interrupt: 'before' | 'lost-ack' | 'after' | 'none' = 'none',
   ) => {
-    if ((await inventory(id)) !== 'marked' || !settled || versions === null) return 'pending';
-    if (interrupt === 'before') return 'pending';
-    attempts++;
-    objects.delete(id);
-    if (interrupt === 'lost-ack') return 'pending';
-    acknowledgements++;
-    if (interrupt === 'after') return 'pending';
-    if (objects.has(id) || versions !== 0 || (await inventory(id)) !== 'marked') return 'pending';
-    return 'synthetic-absence';
+    const signal = new AbortController();
+    const settle = createSettlementWorker(
+      {
+        async readDurableAccountIntent() {
+          return structuredClone(fence);
+        },
+      },
+      store,
+      {
+        async writes() {
+          return settled && versions !== null ? 'settled' : 'unknown';
+        },
+        async remove(object) {
+          if (interrupt === 'before') throw Error('No request');
+          attempts++;
+          objects.delete(object.id);
+          if (interrupt === 'lost-ack') return 'unknown';
+          acknowledgements++;
+          if (interrupt === 'after') signal.abort();
+          return 'acknowledged';
+        },
+        async verify(object) {
+          return versions === 0 && !objects.has(object.id) ? 'absent-all-versions' : 'unknown';
+        },
+      },
+    );
+    return settle({ ...attempt, objectId: id }, signal.signal);
   };
   assert.equal(await retry(orphanId), 'pending');
+  assert.equal(await locked((scope) => inventory(scope, orphanId)), 'DELETING');
   settled = true;
   assert.equal(await retry(orphanId), 'pending');
   versions = 0;
@@ -185,8 +253,11 @@ export async function rehearseCleanup(
   assert.equal(acknowledgements, 1);
   versions = 1;
   assert.equal(await retry(orphanId), 'pending');
+  assert.equal(receipts.size, 0);
   versions = 0;
-  assert.equal(await retry(orphanId), 'synthetic-absence');
-  assert.equal(await retry(orphanId), 'synthetic-absence');
+  assert.equal(await retry(orphanId), 'absence-recorded');
+  assert.equal(await retry(orphanId), 'absence-recorded');
   assert.deepEqual(objects, new Set([sharedId, pendingId]));
+  assert.deepEqual([...receipts], [attempt.attemptId]);
+  console.info('BFR02_SETTLEMENT_WORKER_RETRY_PASS');
 }

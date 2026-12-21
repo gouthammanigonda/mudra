@@ -1594,3 +1594,7 @@ Fenced draft inspection leaves an activated sent document, its file and page, an
 ### BFR-02 synthetic cleanup recovery — 2026-12-21 IST
 
 [Guest binding, provider interruption scenarios and proposed worker boundary](API_EXECUTION_PLAN.md#bfr-02-synthetic-recovery-and-next-decision) extend the existing disposable MySQL fixture. Keep #176 isolated and preserve #92, #111 and #145 ownership. **OWNER ACTION REQUIRED** for BFR-02-SETTLE v0.1 before adding worker authority. BFR-02 remains open for durable provider reconciliation, real guest verification and composed cleanup.
+
+### BFR-02-SETTLE v0.1 development approval — 2026-12-21 IST
+
+[Owner approved Option A](API_EXECUTION_PLAN.md#bfr-02-settle-development-approval) at `d5846348a7f25042a1f54af501f63212aa5c15e9`. Development worker logic replaces the rehearsal-only retry loop. Seventeen focused tests passed locally. No live storage, identity completion or schema change. BFR-02 remains open for durable integration and real guest verification.

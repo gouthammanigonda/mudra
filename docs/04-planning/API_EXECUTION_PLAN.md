@@ -377,9 +377,19 @@ The test seeds a separate DELETING marker and checks exact object identity, the 
 
 #### BFR-02-SETTLE v0.1 — proposed security boundary
 
-**OWNER ACTION REQUIRED** before implementing the following worker authority boundary. Proposed scope is development code and disposable validation only.
+Historical proposal. See [development approval below](#bfr-02-settle-development-approval).
 
 - Separate the cleanup worker capability from upload and API credentials. Bind a retry to an independently confirmed deletion intent, a server-derived immutable object identity and a durable attempt. Never accept a caller-supplied storage key. Missing evidence keeps cleanup pending.
 - Under the existing account fence and object lock, prove all applicable file, reservation, attempt, mark and final artifact references absent, prevent new references and persist DELETING before external work. Recheck on retry. No removal with an outstanding write, unknown reference source or uncertain intent binding.
 - Require authoritative write settlement and absence across applicable versions. A timeout, cancellation, expired lease or single missing read is insufficient. After verified absence revalidate identity, attempt and references under lock before metadata cleanup. Never infer overall identity completion.
 - Keep the worker disconnected from live storage. Any required durable schema, provider choice, credential provisioning, real deletion, guest lifecycle activation, hosted migration and release require separate review. The alternative is to keep the current inspection-only behavior until the provider and guest integrations land.
+
+### BFR-02-SETTLE development approval
+
+**Option A approved on 2026-12-21 IST** by the owner for BFR-02-SETTLE v0.1 at [d5846348a7f25042a1f54af501f63212aa5c15e9](https://github.com/gouthammanigonda/mudra/commit/d5846348a7f25042a1f54af501f63212aa5c15e9). This supersedes the pending worker decision only. Scope is development and disposable validation under ADR-082 and UP-S05.
+
+The worker takes an internal original-object attempt, derives its key, checks the independent account intent, and requires a locked matching binding and complete inventory. Commit DELETING before provider work, recheck before removal, and reconfirm settled writes, all-version absence and locked ownership before recording evidence. A pending result requires reconciliation from the same durable attempt. Absence evidence never completes identity deletion.
+
+The focused suite covers mismatches, blocked inventory, lock-time changes, cancellation and uncertain outcomes. Require BFR02_SETTLEMENT_WORKER_RETRY_PASS before and after disposable MySQL restore and unchanged restored rows. Only the fresh fixture transitions the staged original. Independent binding and receipts are simulated, and the synthetic inventory covers mounted file and reservation references only.
+
+**Remaining gates.** No live adapter or scheduler is connected. The current storage row alone cannot bind a retry to an independent intent and attempt. Review durable job binding, complete reference sources and exclusion of new writers, exact provider authority and version evidence before operational use. Guest integration, #92/#145 cleanup completion, hosted recovery, schema, real deletion and release remain separate. Keep #176 isolated.
