@@ -334,3 +334,5 @@ Alternatives: migration-specific replay verification with stock migrator avoids 
 ### MIG-SAFE-04 recovery timing clarification
 
 [Owner-approved BFR-01-REC v0.1](../04-planning/API_EXECUTION_PLAN.md#bfr-01-oracle-recovery-sequencing) applies from 2026-12-21 IST. Use verified disposable recovery for development review. The Oracle managed backup restore demonstration remains mandatory before any hosted migration, including preview. All other registration and execution requirements remain in force.
+
+The combined rehearsal now keeps the existing MySQL migration lock on one pinned connection across phase boundaries. It retains the separate legacy migration paths and stops on failed lock ownership or uncertain outcome. [BFR-01 quiescence and rollback evidence](../04-planning/API_EXECUTION_PLAN.md#bfr-01-migration-ownership-and-rollback-evidence) defines the writer drain and compatible recovery requirements.
