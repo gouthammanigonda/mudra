@@ -1606,3 +1606,7 @@ Fenced draft inspection leaves an activated sent document, its file and page, an
 ### BFR-02-JOB disposable trial — 2026-12-21 IST
 
 [Owner approval](API_EXECUTION_PLAN.md#bfr-02-job-development-approval) at `bf7b10e650e852abbf1e913df789d0bdb850f8c7` authorizes the isolated job-table trial only. No registry, runtime scheduler or provider permissions change. Exact CI required; guest and account cleanup integration remain open.
+
+### BFR-02 bounded job execution and registration review — 2026-12-22 IST
+
+The disposable runner executes one exact durable claim and rejects a different fenced account, cancellation and stale claim ownership before further work. The 20-entry development registration and theme reservation stand. [Consolidated integration review](API_EXECUTION_PLAN.md#bfr-02-integration-v01--consolidated-review-proposal) covers exact registration, provider authority, guest and deletion composition, and operational recovery. BFR-02 remains open pending those requirements. Keep #176 isolated.

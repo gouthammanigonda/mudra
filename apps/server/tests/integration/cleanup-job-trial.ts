@@ -83,6 +83,7 @@ export function createJobTrial(
   config: Config,
   pool: Pool,
   ledger: Pick<IndependentRecoveryLedger, 'readDurableAccountIntent'>,
+  authorizedOriginal: (intentId: string, objectId: string) => boolean,
 ) {
   requireJobTrial(config);
   const confirm = async (intentId: string) => {
@@ -100,18 +101,23 @@ export function createJobTrial(
       await requireFencedDocumentCleanup(scope, intent);
       return work(scope);
     });
+  const requireOriginalAuthority = (intentId: string, objectId: string) => {
+    if (!authorizedOriginal(intentId, objectId)) throw Error('Original not bound to intent');
+  };
   const binding = (
     id: string,
     payload: z.infer<typeof payloadSchema>,
     intent: AccountDeletionIntent,
   ): CleanupAttempt => {
     if (payload.intentId !== intent.intentId) throw Error('Wrong intent');
+    requireOriginalAuthority(intent.intentId, payload.objectId);
     return { attemptId: id, objectId: payload.objectId, intent };
   };
   const enqueue = async (intentId: string, objectId: string, rollback = false) => {
     const intent = await confirm(intentId);
     const payload = payloadSchema.parse({ version: 1, intentId, objectId });
     return locked(intent, async (scope) => {
+      requireOriginalAuthority(intentId, objectId);
       await inventory(scope, objectId);
       const logical = key(intentId, objectId);
       const old = await sql<{
