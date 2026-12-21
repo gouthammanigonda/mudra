@@ -11,7 +11,11 @@ import {
   samePolicyV2,
   upgradeQuotaPolicyV1,
 } from '../../domains/runtime-config/retention-policy.js';
-import { createDatabase } from './database.js';
+import {
+  requireMigrationLock,
+  withMigrationConnection,
+  type MigrationConnection,
+} from './migration-connection.js';
 import { backfillLegacyRetentionPins } from './retention-document-backfill.js';
 import { upgradeRetentionConfigData } from './retention-config-upgrade.js';
 import { decodeVersionedHistory } from './runtime-config-history.js';
@@ -19,13 +23,10 @@ import { readActive, readActiveV2 } from './runtime-config-repository.js';
 import { uploadIdempotencyKey } from './upload-idempotency-migration.js';
 import { themeMigrationKeys } from './theme-table-ddl.js';
 
-type Db = ReturnType<typeof createDatabase>;
+type Db = MigrationConnection;
 type Tx = Transaction<Record<string, never>>;
 export type AtomicConfigStep = 'seed-v1' | 'retention-v2';
 
-// Kysely 0.28.17 MySQL adapter convention. Reverify on dependency upgrades.
-// Candidate only: no CLI registration or automatic startup use.
-const migrationLock = 'ea586330-2c93-47c8-908d-981d9d270f9d';
 const seedPredecessors = [
   '0001_identity_user',
   '0002_identity_account',
@@ -223,72 +224,51 @@ async function verifyCompatibleState(tx: Tx, step: AtomicConfigStep) {
   if (step === 'retention-v2') await verifyRetentionPins(tx, active.revision);
 }
 
-// Caller must have stopped incompatible writers and excluded old migrators.
-// Own a dedicated pool, destroy it even on uncertain commit or lock release.
-// Do not retry internally. No arbitrary callback, DDL or network I/O.
-export async function runAtomicConfigDataMigration(config: Config, step: AtomicConfigStep) {
+// Both entrypoints share the same transaction and require the pinned migrator lock.
+export async function applyAtomicConfigDataStep(
+  connection: Db,
+  databaseName: string,
+  step: AtomicConfigStep,
+) {
   if (step !== 'seed-v1' && step !== 'retention-v2') throw new Error('Unknown atomic migration');
+  await requireMigrationLock(connection);
+  await verifyTarget(connection, databaseName, step);
   const before = step === 'seed-v1' ? seedPredecessors : retentionPredecessors;
   const key = step === 'seed-v1' ? seedKey : retentionKey;
   const after = [...before, key];
-  const db = createDatabase(config);
-  try {
-    return await db.connection().execute(async (connection) => {
-      const lock = await sql<{ acquired: number | null }>`SELECT
-        GET_LOCK(${migrationLock}, 5) AS acquired`.execute(connection);
-      if (lock.rows[0]?.acquired !== 1) throw new Error('Migration lock unavailable');
-      let outcome:
-        | { ok: true; value: 'applied' | 'already-complete' }
-        | { ok: false; error: unknown };
-      try {
-        await verifyTarget(connection, config.DB_NAME, step);
-        const value = await connection.transaction().execute(async (tx) => {
-          const actual = await ledger(tx);
-          if (
-            sameLedger(actual, after) ||
-            (step === 'retention-v2' &&
-              [0, 1, 2].some((count) =>
-                sameLedger(actual, [
-                  ...after,
-                  uploadIdempotencyKey,
-                  ...themeMigrationKeys.slice(0, count),
-                ]),
-              ))
-          ) {
-            await verifyCompatibleState(tx, step);
-            return 'already-complete' as const;
-          }
-          if (!sameLedger(actual, before))
-            throw new Error('Unexpected migration predecessor ledger');
-          if (step === 'seed-v1') {
-            await seedV1(tx);
-          } else {
-            await backfillLegacyRetentionPins(tx);
-            await upgradeRetentionConfigData(tx);
-          }
-          await verifyImmediateCompletion(tx, step);
-          await sql`INSERT INTO kysely_migration (name, timestamp)
-            VALUES (${key}, ${new Date().toISOString()})`.execute(tx);
-          return 'applied' as const;
-        });
-        outcome = { ok: true, value };
-      } catch (error) {
-        outcome = { ok: false, error };
-      }
-      try {
-        const released = await sql<{ released: number | null }>`SELECT
-          RELEASE_LOCK(${migrationLock}) AS released`.execute(connection);
-        if (released.rows[0]?.released !== 1) throw new Error('Migration lock release uncertain');
-      } catch (error) {
-        if (!outcome.ok) {
-          throw new AggregateError([outcome.error, error], 'Migration failed', { cause: error });
-        }
-        throw error;
-      }
-      if (!outcome.ok) throw outcome.error;
-      return outcome.value;
-    });
-  } finally {
-    await db.destroy();
-  }
+  return connection.transaction().execute(async (tx) => {
+    const actual = await ledger(tx);
+    if (
+      sameLedger(actual, after) ||
+      (step === 'retention-v2' &&
+        [0, 1, 2].some((count) =>
+          sameLedger(actual, [
+            ...after,
+            uploadIdempotencyKey,
+            ...themeMigrationKeys.slice(0, count),
+          ]),
+        ))
+    ) {
+      await verifyCompatibleState(tx, step);
+      return 'already-complete' as const;
+    }
+    if (!sameLedger(actual, before)) throw new Error('Unexpected migration predecessor ledger');
+    if (step === 'seed-v1') {
+      await seedV1(tx);
+    } else {
+      await backfillLegacyRetentionPins(tx);
+      await upgradeRetentionConfigData(tx);
+    }
+    await verifyImmediateCompletion(tx, step);
+    await sql`INSERT INTO kysely_migration (name, timestamp)
+      VALUES (${key}, ${new Date().toISOString()})`.execute(tx);
+    return 'applied' as const;
+  });
+}
+
+// Caller must have stopped incompatible writers and excluded old migrators.
+export function runAtomicConfigDataMigration(config: Config, step: AtomicConfigStep) {
+  return withMigrationConnection(config, (connection) =>
+    applyAtomicConfigDataStep(connection, config.DB_NAME, step),
+  );
 }

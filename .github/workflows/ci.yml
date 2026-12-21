@@ -358,6 +358,8 @@ jobs:
           GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_combined_config_test.* TO 'mudra_test'@'%';
           -- Only the isolated interrupted-DDL test resets empty synthetic tables.
           GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER, DROP ON mudra_combined_theme_upgrade_test.* TO 'mudra_test'@'%';
+          CREATE USER 'mudra_writer'@'%' IDENTIFIED BY 'synthetic-writer-only';
+          GRANT SELECT, INSERT, UPDATE, DELETE ON mudra_combined_identity_test.* TO 'mudra_writer'@'%';
           SQL
           # Mirror the verified hosted migrator's forward-only scoped grants.
           docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root --batch --skip-column-names > "$RUNNER_TEMP/bfr01-grants.log" <<'SQL'
@@ -415,13 +417,22 @@ jobs:
           docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root mudra_combined_identity_test <<'SQL'
           DROP TABLE bfr01_synthetic_drift;
           SQL
+          DB_NAME=mudra_combined_identity_test pnpm --filter @mudra/server exec tsx tests/integration/migration-quiescence.smoke.ts
+          if CI=false DB_NAME=mudra_combined_identity_test pnpm --filter @mudra/server migrate --combined-development; then
+            echo "Combined development accepted a non-rehearsal environment"
+            exit 1
+          fi
+          umask 077
+          docker exec --env MYSQL_PWD "${{ job.services.mysql.id }}" mysqldump --user=root \
+            --single-transaction --skip-lock-tables --no-tablespaces --set-gtid-purged=OFF \
+            --skip-add-drop-table mudra_combined_identity_test > "$RUNNER_TEMP/bfr01-identity-before.sql"
           for entry in fresh:22 identity:16 config:13; do
             baseline="${entry%:*}"
             expected="${entry#*:}"
             export DB_NAME="mudra_combined_${baseline}_test"
-            pnpm --filter @mudra/server migrate --combined-rehearsal | tee "$RUNNER_TEMP/combined-$baseline.log"
+            pnpm --filter @mudra/server migrate --combined-theme-rehearsal | tee "$RUNNER_TEMP/combined-$baseline.log"
             grep -q '"applied":'"$expected"',' "$RUNNER_TEMP/combined-$baseline.log"
-            pnpm --filter @mudra/server migrate --combined-rehearsal | tee "$RUNNER_TEMP/combined-repeat-$baseline.log"
+            pnpm --filter @mudra/server migrate --combined-theme-rehearsal | tee "$RUNNER_TEMP/combined-repeat-$baseline.log"
             grep -q '"applied":0,' "$RUNNER_TEMP/combined-repeat-$baseline.log"
             if pnpm --filter @mudra/server migrate; then
               echo "Identity provider unexpectedly accepted combined ledger"
@@ -471,7 +482,7 @@ jobs:
             limits_json=JSON_SET(limits_json,'$.inactiveDraftRetentionDays',15) WHERE id=1 AND revision=2;
           COMMIT;
           SQL
-          pnpm --filter @mudra/server migrate --combined-rehearsal | tee "$RUNNER_TEMP/combined-updated.log"
+          pnpm --filter @mudra/server migrate --combined-theme-rehearsal | tee "$RUNNER_TEMP/combined-updated.log"
           grep -q '"applied":0,' "$RUNNER_TEMP/combined-updated.log"
           docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root --batch --skip-column-names "$DB_NAME" > "$RUNNER_TEMP/combined-updated-readback.log" <<'SQL'
           SELECT COUNT(*) FROM kysely_migration;
@@ -484,7 +495,9 @@ jobs:
           diff -u "$RUNNER_TEMP/combined-updated-expected.log" "$RUNNER_TEMP/combined-updated-readback.log"
           echo MIG_SAFE_COMBINED_UPDATED_POLICY_PASS
           echo THEME_SCOPED_DISPOSABLE_FORWARD_MIGRATION_PASS
+          DB_NAME=mudra_combined_theme_upgrade_test pnpm --filter @mudra/server migrate --combined-development
           DB_NAME=mudra_combined_theme_upgrade_test pnpm --filter @mudra/server exec tsx tests/integration/theme-migration.smoke.ts
+          DB_NAME=mudra_combined_identity_test pnpm --filter @mudra/server exec tsx tests/integration/migration-quiescence.smoke.ts --after
           DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-account-authority.smoke.ts
           DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-reservation.smoke.ts
           DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/theme-repository.smoke.ts
@@ -504,7 +517,7 @@ jobs:
           set -euo pipefail
           umask 077
           scratch="$(mktemp -d "$RUNNER_TEMP/bfr01-restore.XXXXXX")"
-          trap 'rm -rf "$scratch"; rm -f "$RUNNER_TEMP/bfr02-upload-fixture.json"' EXIT
+          trap 'rm -rf "$scratch"; rm -f "$RUNNER_TEMP/bfr02-upload-fixture.json" "$RUNNER_TEMP/bfr01-identity-before.sql"' EXIT
           mysql_root() {
             docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root "$@"
           }
@@ -521,9 +534,17 @@ jobs:
           mysql_root <<'SQL'
           CREATE DATABASE mudra_combined_config_restore_test;
           CREATE DATABASE mudra_combined_fresh_restore_test;
+          CREATE DATABASE mudra_combined_identity_restore_test;
           GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_combined_config_restore_test.* TO 'mudra_test'@'%';
           GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_combined_fresh_restore_test.* TO 'mudra_test'@'%';
+          GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_combined_identity_restore_test.* TO 'mudra_test'@'%';
           SQL
+          mysql_root mudra_combined_identity_restore_test < "$RUNNER_TEMP/bfr01-identity-before.sql"
+          DB_NAME=mudra_combined_identity_restore_test readback > "$scratch/restored-identity.json"
+          cmp -s "$RUNNER_TEMP/bfr01-identity.json" "$scratch/restored-identity.json"
+          DB_NAME=mudra_combined_identity_restore_test pnpm --filter @mudra/server migrate > "$scratch/identity-repeat.log"
+          grep -q '"applied":0,' "$scratch/identity-repeat.log"
+          echo BFR01_IDENTITY_ROLLBACK_BASELINE_PASS
           for baseline in config fresh; do
             source="mudra_combined_${baseline}_test"
             target="mudra_combined_${baseline}_restore_test"

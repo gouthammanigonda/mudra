@@ -23,14 +23,17 @@ const ledger = async () =>
   ).rows;
 
 try {
-  assert.equal(await runCombinedMigrationRehearsal(config, 20), 20);
+  assert.equal(await runCombinedMigrationRehearsal(config, 20), 0);
   const baseline = await ledger();
   assert.equal(baseline.length, 20);
 
   // Simulate interrupted MySQL DDL on an exclusively owned disposable fixture.
   // Only the test resets its empty unacknowledged table; the migrator must not repair.
   await sql.raw(themeTableDdl.customTheme).execute(db);
-  await assert.rejects(runCombinedMigrationRehearsal(config), /Theme DDL requires reconciliation/);
+  await assert.rejects(
+    runCombinedMigrationRehearsal(config, 22),
+    /Theme DDL requires reconciliation/,
+  );
   assert.deepEqual(await ledger(), baseline);
   await sql`DROP TABLE custom_theme`.execute(db);
 
@@ -39,19 +42,22 @@ try {
   assert.deepEqual(first.slice(0, 20), baseline);
   assert.equal(first[20]?.name, themeMigrationKeys[0]);
   await sql.raw(themeTableDdl.preference).execute(db);
-  await assert.rejects(runCombinedMigrationRehearsal(config), /Theme DDL requires reconciliation/);
+  await assert.rejects(
+    runCombinedMigrationRehearsal(config, 22),
+    /Theme DDL requires reconciliation/,
+  );
   assert.deepEqual(await ledger(), first);
   await sql`DROP TABLE theme_preference`.execute(db);
   console.log('THEME_MIGRATION_INTERRUPTED_DDL_FAIL_CLOSED_PASS');
 
-  assert.equal(await runCombinedMigrationRehearsal(config), 1);
+  assert.equal(await runCombinedMigrationRehearsal(config, 22), 1);
   const complete = await ledger();
   assert.deepEqual(complete.slice(0, 21), first);
   assert.deepEqual(
     complete.slice(-2).map(({ name }) => name),
     [...themeMigrationKeys],
   );
-  assert.equal(await runCombinedMigrationRehearsal(config), 0);
+  assert.equal(await runCombinedMigrationRehearsal(config, 22), 0);
   assert.deepEqual(await ledger(), complete);
   await assert.rejects(runCombinedMigrationRehearsal(config, 20), /Unexpected migration ledger/);
   assert.deepEqual(await ledger(), complete);
