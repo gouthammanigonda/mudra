@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { sql } from 'kysely';
 import { createPool } from 'mysql2';
@@ -11,7 +12,7 @@ import {
   type SettlementClaim,
 } from '../../src/infrastructure/cleanup/object-settlement.js';
 import { createSettlementJobRunner } from '../../src/infrastructure/cleanup/run-settlement-job.js';
-import { installCleanupJobTrialSchema } from './cleanup-job-schema.js';
+import { rehearseCleanupJobMigration } from './cleanup-job-schema.js';
 import { createJobTrial, requireJobTrial } from './cleanup-job-trial.js';
 
 const config = loadConfig();
@@ -41,8 +42,12 @@ const trial = createJobTrial(
 let removals = 0;
 let uncertain = true;
 let expireOnVerify: string | null = null;
+let beforeSettlement: (() => Promise<void>) | undefined;
 const worker = createSettlementWorker(ledger, trial.store, {
   async writes() {
+    const intervene = beforeSettlement;
+    beforeSettlement = undefined;
+    await intervene?.();
     return 'settled';
   },
   async remove() {
@@ -61,7 +66,13 @@ const expire = async (id: string) =>
 try {
   if (config.DB_NAME === 'mudra_combined_fresh_test') {
     // Explicit trial, after the normal 20-entry baseline and recovery checks.
-    await installCleanupJobTrialSchema(db);
+    const migrations = await Promise.all([
+      rehearseCleanupJobMigration(config),
+      rehearseCleanupJobMigration(config),
+    ]);
+    assert.deepEqual(migrations.sort(), [0, 1]);
+    assert.equal(await rehearseCleanupJobMigration(config), 0);
+    console.info('BFR02_JOB_CANDIDATE_CONCURRENT_APPLICATION_PASS');
     const prefix = await sql<{
       name: string;
     }>`SELECT name FROM kysely_migration ORDER BY name`.execute(db);
@@ -107,6 +118,23 @@ try {
     assert.equal(won.length, 1);
     const first = won[0]!;
     assert.equal(first.claim.fence, '1');
+    // A synthetic administrator can bypass domain writes. The worker must still
+    // observe the new reference under lock before requesting physical removal.
+    const competingFile = randomUUID();
+    beforeSettlement = async () => {
+      const result =
+        await sql`INSERT INTO document_file (id,document_id,object_id,filename,position,page_count,created_at)
+        VALUES(${competingFile},${fixture.unrelatedDocument},${objectId},'synthetic.pdf',9,1,UTC_TIMESTAMP(3))`.execute(
+          db,
+        );
+      assert.equal(result.numAffectedRows, 1n);
+    };
+    assert.equal(await worker(first.attempt, first.claim, signal), 'pending');
+    assert.equal(removals, 0);
+    const survivingReference =
+      await sql`DELETE FROM document_file WHERE id = ${competingFile}`.execute(db);
+    assert.equal(survivingReference.numAffectedRows, 1n);
+    console.info('BFR02_JOB_LATE_REFERENCE_DENIES_PROVIDER_REMOVAL_PASS');
     assert.equal(await worker(first.attempt, first.claim, signal), 'pending');
     assert.equal(removals, 1);
     await expire(id);

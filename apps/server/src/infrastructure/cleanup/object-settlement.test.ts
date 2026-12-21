@@ -206,3 +206,18 @@ test('rejects expiry during settlement and takeover after removal, then resumes 
   expect(f.markDeleting).toHaveBeenCalledTimes(1);
   expect(f.recordAbsence).toHaveBeenCalledTimes(1);
 });
+
+test('does not record provider absence after independent intent evidence changes', async () => {
+  const f = fixture();
+  f.verify.mockImplementationOnce(async () => {
+    f.readDurableAccountIntent.mockResolvedValueOnce({
+      ...f.request.intent,
+      preparedAt: new Date(Date.parse(f.request.intent.preparedAt) + 1).toISOString(),
+    });
+    return 'absent-all-versions';
+  });
+
+  expect(await f.run()).toBe('pending');
+  expect(f.remove).toHaveBeenCalledTimes(1);
+  expect(f.recordAbsence).not.toHaveBeenCalled();
+});

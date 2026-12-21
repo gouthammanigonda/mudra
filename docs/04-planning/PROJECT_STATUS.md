@@ -1614,3 +1614,7 @@ The disposable runner executes one exact durable claim and rejects a different f
 ### BFR-02-INTEGRATION v0.1 preparation approved — 2026-12-22 IST
 
 [Owner approval and scope](API_EXECUTION_PLAN.md#bfr-02-integration-v01--owner-approval-for-implementation-preparation) at `20cc2a7b586671e086cb64f1fc2fdf0df8ed5de8`. Proceed with migration candidate preparation, eligible isolated verification and existing-owner coordination. BFR-02 remains open. **OWNER ACTION REQUIRED** only when the exact numbered candidate, scoped live test permissions or other material decisions are ready; no new migration, hosted change or provider permission is approved now. No immediate owner terminal action is needed.
+
+### BFR-02 proposed numbered job candidate — 2026-12-22 IST
+
+[Numbered job and provider verification preparation](API_EXECUTION_PLAN.md#bfr-02-numbered-job-migration-candidate-and-provider-verification-preparation) proposes `0023_background_job` contingent on the 0021–0022 theme sequence. The candidate uses a disposable ledger under the existing migration lock. The registered 20-entry provider, existing cleanup owners and release gates remain in force. **OWNER ACTION REQUIRED** for exact permanent allocation and registration, an authorized private synthetic provider rehearsal, and operational recovery evidence.

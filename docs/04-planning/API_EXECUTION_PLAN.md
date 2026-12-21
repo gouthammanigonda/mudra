@@ -438,3 +438,46 @@ Keeping the worker in its disposable path is the current fallback. It preserves 
 On 2026-12-22 IST, the owner explicitly approved the integration direction for implementation preparation at [20cc2a7b586671e086cb64f1fc2fdf0df8ed5de8](https://github.com/gouthammanigonda/mudra/commit/20cc2a7b586671e086cb64f1fc2fdf0df8ed5de8), following PR #189. This approves preparing and reviewing the numbered permanent migration candidate using the exact disposable job DDL, developing eligible isolated verification, and coordinating the remaining provider, guest and account integration and recovery requirements in the consolidated proposal. It does not authorize permanent migration registration, allocation of a new migration number, changes to provider permissions, live storage probes, production cleanup, identity completion, hosted migration or release. Preserve the 20-entry registered prefix and 0021–0022 theme reservations; return the exact coordinated numbered candidate for separate approval. Keep job execution isolated until complete reference inventory and independent intent-to-object authority are evidenced. No paid provisioning. Preserve BFR-01-REC Option 1, REC-C01/02 and mandatory Oracle managed restore before hosted migration. #92, #111 and #145 retain implementation ownership; #176 remains isolated. Do not duplicate BE-A1 or BE-A2. No architecture contract or dependency completion changes at this checkpoint.
 
 Continue eligible work without routine approval. Highlight **OWNER ACTION REQUIRED** immediately when an actual material decision, credential-local command or access action needs the owner; state the exact action and consequence. Do not request credentials in chat. Verify exact candidate preflight, real MySQL fresh/upgrade/repeat and restore evidence, bounded failure/retry and reference integrity; report remaining gates and next step.
+
+### BFR-02 numbered job migration candidate and provider verification preparation
+
+`0023_background_job` is the proposed key for the exact [reviewed job DDL](../../apps/server/tests/integration/cleanup-job-schema.ts). Integrate it only after the existing provider has a separately approved, compatible disposition for both theme keys, `0021_custom_theme` and `0022_theme_preference`. This proposal does not allocate any key. Appending 0023 to the active 20-entry provider would make it unsafe to insert the reserved earlier migrations later. The candidate therefore uses Kysely with a separate disposable rehearsal ledger under the existing pinned MySQL migration lock. It verifies all 20 existing keys before work and verifies their timestamps afterward. CI compares the resulting job DDL across fresh, identity-upgrade and configuration-upgrade databases, tests repeat no-op, denies an unrecorded job table, and restores the durable claim into a separate database. The registered provider, default CLI and worker entrypoint keep their current scope.
+
+A deletion fence establishes account authority, but it does not establish ownership of an arbitrary due object. A production handoff must durably bind the independently confirmed deletion intent, original object, job and attempt before references are released. The existing worker rechecks this binding, the lease and the reference inventory before provider removal and before recording absence. A real MySQL regression introduces a late file reference after the worker marks DELETING, then verifies that the worker does not call removal. The fixture removes only its own synthetic reference and resumes the same attempt. Preserve the existing lock protocol and stop on unknown references or unsettled writes. The trial cannot attest to unmounted mark, final artifact or guest reference sources.
+
+#### Isolated provider verification handoff
+
+Use the existing synthetic tests to verify the boundary without provider credentials. From the repository root on the candidate revision:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm --filter @mudra/server exec vitest run src/infrastructure/cleanup/object-settlement.test.ts src/infrastructure/cleanup/run-settlement-job.test.ts
+pnpm preflight:full
+```
+
+To verify the existing SDK transport over loopback TLS, generate a temporary synthetic certificate and use explicit trust for that process:
+
+```sh
+pnpm --filter @mudra/server build
+fixture_dir="$(mktemp -d)"
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' \
+  -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' \
+  -keyout "$fixture_dir/key.pem" -out "$fixture_dir/cert.pem"
+NODE_EXTRA_CA_CERTS="$fixture_dir/cert.pem" node scripts/feasibility/s3-adapter-upload-probe.mjs \
+  "$fixture_dir/cert.pem" "$fixture_dir/key.pem"
+```
+
+This checks the existing create-once upload and verified readback against a synthetic HTTPS peer. Provider deletion and version listings are separate acceptance evidence.
+
+For the complete disposable MySQL concurrency and backup/import run, use the standard Engineering foundation workflow. With an authenticated GitHub CLI account authorized to dispatch workflows:
+
+```sh
+gh workflow run ci.yml --repo gouthammanigonda/mudra --ref develop
+gh run list --repo gouthammanigonda/mudra --workflow ci.yml --branch develop --event workflow_dispatch --limit 1
+```
+
+Before a separate real provider rehearsal, identify the existing zero-cost private target and approve its exact endpoint, bucket and synthetic namespace. Use a scoped writer credential for create-once synthetic bytes, a separately scoped cleanup credential for the approved deletion operations, and a credential allowed to read and enumerate all relevant versions and delete markers. An endpoint that cannot demonstrate scope separation or authoritative version coverage is insufficient for the trial. Supply access keys, secret keys and session tokens where applicable through the local secret mechanism for the chosen provider. Never put them in GitHub, chat or shell output. No provider was selected or contacted during preparation.
+
+The live rehearsal must prove that an out-of-scope sentinel survives, an unacknowledged removal retries only the same attempt, a late write keeps the result pending, and authoritative pagination covers all versions or proves the chosen mode has no retained versions. Missing pages, unknown write settlement, a delete marker or one missing read are insufficient. Require separate permission for the exact live command after the target and capabilities are known. Do not use the recovery-ledger principal for document deletion.
+
+Use #92 for identity completion, #111 for the theme migration order and cleanup dependency, and #145 for actual independent ledger coverage and restore. Preserve #176 as a disposable joint check. The real guest verifier and DEL-DOCUMENT lifecycle are required before guest access preservation can be certified. Neither a successful object job nor synthetic guest evidence releases the identity readiness gate. Oracle managed restore and production release remain separately gated.
