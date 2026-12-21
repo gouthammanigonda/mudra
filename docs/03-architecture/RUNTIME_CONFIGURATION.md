@@ -336,3 +336,7 @@ Alternatives: migration-specific replay verification with stock migrator avoids 
 [Owner-approved BFR-01-REC v0.1](../04-planning/API_EXECUTION_PLAN.md#bfr-01-oracle-recovery-sequencing) applies from 2026-12-21 IST. Use verified disposable recovery for development review. The Oracle managed backup restore demonstration remains mandatory before any hosted migration, including preview. All other registration and execution requirements remain in force.
 
 The combined rehearsal now keeps the existing MySQL migration lock on one pinned connection across phase boundaries. It retains the separate legacy migration paths and stops on failed lock ownership or uncertain outcome. [BFR-01 quiescence and rollback evidence](../04-planning/API_EXECUTION_PLAN.md#bfr-01-migration-ownership-and-rollback-evidence) defines the writer drain and compatible recovery requirements.
+
+### Combined development migration command
+
+[Approved BFR-01-ALLOC-C v0.1](../04-planning/API_EXECUTION_PLAN.md#bfr-01-development-registration-approved) registers `pnpm --filter @mudra/server migrate --combined-development` for disposable CI only. The rehearsal alias retains the same checks. Neither command is a hosted migration path. Keep the default six-entry and explicit runtime configuration providers unchanged.

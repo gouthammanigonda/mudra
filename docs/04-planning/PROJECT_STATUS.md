@@ -1576,3 +1576,7 @@ BFR-03 found that retargeting a configured scratch symlink could admit work agai
 ### BFR-01 migration ownership and rollback rehearsal — 2026-12-21 IST
 
 The unchanged 20-key provider now holds one pinned MySQL migration lock through initial ledger read, DDL, atomic data steps and final readback. Local disposable MySQL 8.4 passed the three baselines, second migrator denial, writer drain rollback, v1 denial against v2, separate six-entry pre-migration restore, and the existing combined logical recoveries. Pinned local full preflight passed 316 tests. Standard CI and exact ALLOC-C candidate review are tracked separately. The [writer quiescence and rollback sequence](API_EXECUTION_PLAN.md#bfr-01-migration-ownership-and-rollback-evidence) keeps any actual hosted operation behind managed restore, compatible release and operator evidence.
+
+### BFR-01 development registration complete — 2026-12-21 IST
+
+[Owner-approved BFR-01-ALLOC-C v0.1](API_EXECUTION_PLAN.md#bfr-01-development-registration-approved) at `20d90739278e6dced885fecc0567da66aa2aea7d` merged in #180. All three workflows passed. Only disposable CI may select the combined 0001–0020 provider. Hosted compatibility, Oracle restore, writer shutdown and release gates remain open. Next is BFR-02 reference-safe cleanup. Keep joint rehearsal #176 isolated and preserve existing feature ownership.
