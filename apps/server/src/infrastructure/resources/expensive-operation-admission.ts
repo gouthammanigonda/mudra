@@ -15,6 +15,8 @@ export async function createExpensiveOperationAdmission(scratchRoot: string) {
   // Bounded local metadata operations keep the HTTP release callback synchronous.
   const marker = join(root, markerName);
   const sameRoot = () => {
+    // The upload service still uses the configured path, which may be an alias.
+    if (realpathSync(scratchRoot) !== root) return false;
     const current = lstatSync(root);
     return (
       current.isDirectory() &&

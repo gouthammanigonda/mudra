@@ -331,4 +331,14 @@ Add paired nullable positive retention_config_revision BIGINT UNSIGNED and reten
 
 UP-I01–04 approved exactly at `c812f21e546eef8cd730455c460bccca1967e1f6` on 2026-12-17 IST. Implement the existing idempotency_record dictionary in a coordinated forward disposable migration, with exact constraints and keyed digest/replay/cleanup contract in [DOC-018](CONSISTENCY_CONTRACTS.md#up-idem-v01--upload-retry-and-atomic-result-proposal-proposed). Preserve the 19 existing migration entries, no permanent registration or hosted DDL.
 
+### THEME-DB approval and isolated persistence — 2026-12-17 IST
+
+Owner approved THEME-DB v0.1 at exact `8baccc6e13e850b249323b5d9d1835a49a7b0e2f`, THEME-DB-01–04, 2026-12-17 IST ([approval](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7784588610)). All four standard workflows passed on the approved revision. No permanent registration, shared replay provider or recovery release approval inferred.
+
+Added unregistered two-table DDL, guarded account-scoped collection read, preference change and theme update services, and a disposable MySQL fixture for passive defaults, cross-account FK, exclusive mode, stale concurrent rename and fence denial. No route, create/delete command, permanent key or default CLI change. Shared UP-IDEM v0.1 approval is reconciled from develop `7369b63303bf390f06b86c353bd3b0ba2c1c013d`; coordinate the common provider and actor-scope cleanup, not a second ledger. Remaining fixtures include both fence commit orders, Unicode boundary/collation, cap race, rollback, cleanup/recovery and coordinated migration upgrade/repeat. Local pinned environment unavailable; draft-only pinned formatter/full preflight and ordinary CI required.
+
 The disposable combined CLI appends `0020_upload_idempotency_record` after the existing 19 steps. The document reference restricts parent deletion. The deletion and purge transaction owners must remove scoped replay references before their parent row under the existing authority and document lock order. The upload-only result check permits the file ID, unsigned revision string and duplicate flag. The shared table shape leaves later operation-specific contracts and migration allocations to their own review.
+
+### BFR-02-JOB disposable binding trial
+
+[Owner-approved trial](../../04-planning/API_EXECUTION_PLAN.md#bfr-02-job-development-approval) uses the existing documented job columns for original-object settlement after the 20-entry migration rehearsal. Strict versioned payload contains intent and object UUIDs only. Stable job UUID is the attempt identifier. Lease ownership, fence and retry count are read under lock using database time. No permanent registration or migration allocation is authorized.

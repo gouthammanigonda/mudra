@@ -330,3 +330,13 @@ The first isolated batch adds a separate version-2 defaults/ceilings document, s
 - MIG-SAFE-04 — Before permanent registration, verify actual implementation on real MySQL fresh, six-entry and nine-entry baselines; both DML steps' rollback/lost acknowledgement, concurrent lock rejection, exact predecessor/engine rejection, repeat no-op, independent readback, connection loss/timeout, seed audit/pin integrity, DDL drift rejection and reviewed recovery. Confirm compatible CLI/readiness/release composition and actual target ledger/grants/backups. Preserve DEL-P03, UP-S05, RET-02, F-03, CFG-T05 and MICRO-07. No hosted DDL or activation without exact authorization.
 
 Alternatives: migration-specific replay verification with stock migrator avoids direct ledger coupling but retains the interruption window and demands complete historical-state proof. Replacing Kysely or building a generic migrator adds unjustified risk. Recommend bounded atomic DML and controlled DDL recovery, conditional on implementation verification. Cost is a small maintenance obligation tied to pinned internals; no new dependency/infrastructure. Permanent IDs and deployment separately gated. Owner approval recorded above for MIG-SAFE-01–04 only.
+
+### MIG-SAFE-04 recovery timing clarification
+
+[Owner-approved BFR-01-REC v0.1](../04-planning/API_EXECUTION_PLAN.md#bfr-01-oracle-recovery-sequencing) applies from 2026-12-21 IST. Use verified disposable recovery for development review. The Oracle managed backup restore demonstration remains mandatory before any hosted migration, including preview. All other registration and execution requirements remain in force.
+
+The combined rehearsal now keeps the existing MySQL migration lock on one pinned connection across phase boundaries. It retains the separate legacy migration paths and stops on failed lock ownership or uncertain outcome. [BFR-01 quiescence and rollback evidence](../04-planning/API_EXECUTION_PLAN.md#bfr-01-migration-ownership-and-rollback-evidence) defines the writer drain and compatible recovery requirements.
+
+### Combined development migration command
+
+[Approved BFR-01-ALLOC-C v0.1](../04-planning/API_EXECUTION_PLAN.md#bfr-01-development-registration-approved) registers `pnpm --filter @mudra/server migrate --combined-development` for disposable CI only. The rehearsal alias retains the same checks. Neither command is a hosted migration path. Keep the default six-entry and explicit runtime configuration providers unchanged.

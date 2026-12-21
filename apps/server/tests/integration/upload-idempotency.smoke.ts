@@ -2,12 +2,16 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
+import { getPresetEditableTheme } from '@mudra/design-tokens';
 import { sql } from 'kysely';
 import { createPool } from 'mysql2';
+import { seedCleanupFixture, rehearseCleanup } from './cleanup-rehearsal.js';
 import { loadConfig } from '../../src/app/config.js';
 import { createUploadFingerprinter } from '../../src/domains/documents/upload-idempotency.js';
 import { withAccountTransaction } from '../../src/domains/identity/account-authority.js';
 import { prepareDeletionFence } from '../../src/domains/identity/deletion-fence.js';
+import { createThemeFingerprinter } from '../../src/domains/themes/theme-idempotency.js';
+import { createTheme } from '../../src/infrastructure/database/theme-repository.js';
 import { insertIdempotencyRecord } from '../../src/infrastructure/database/idempotency-record.js';
 import { resolveOwnerDraftOriginal } from '../../src/infrastructure/database/owner-original-read.js';
 import { createUploadReplayCleanup } from '../../src/infrastructure/database/upload-replay-cleanup.js';
@@ -316,6 +320,54 @@ try {
   const pending = await reserve(pendingTarget);
   const firstPending = await reserve(first);
 
+  // The integration candidate uses one actual account for theme and upload references.
+  const theme = await createTheme(
+    pool,
+    session,
+    createThemeFingerprinter(Buffer.alloc(32, 9)),
+    randomUUID(),
+    {
+      name: 'Combined recovery fixture',
+      basePreset: 'Light',
+      schemaVersion: 1,
+      tokens: { ...getPresetEditableTheme('Light'), uiFamily: 'system' },
+      apply: true,
+      expectedPreferenceRevision: '0',
+    },
+  );
+  if (theme.kind !== 'authorized') assert.fail('Expected synthetic theme before fence');
+  const themeId = theme.value.theme.id;
+  // Fixture only: an activated, still-attached request shares the draft's original bytes.
+  const retainedDocument = randomUUID();
+  const retainedFile = randomUUID();
+  await db.transaction().execute(async (tx) => {
+    await sql`INSERT INTO document
+      (id,owner_id,status,revision,resume_step,purge_generation,finalization_generation,
+       last_meaningful_at,created_at,updated_at,activated_at)
+      VALUES (${retainedDocument},${session.userId},'AWAITING',1,1,0,0,
+        UTC_TIMESTAMP(3),UTC_TIMESTAMP(3),UTC_TIMESTAMP(3),UTC_TIMESTAMP(3))`.execute(tx);
+    await sql`INSERT INTO document_file
+      (id,document_id,object_id,filename,position,page_count,created_at)
+      SELECT ${retainedFile},${retainedDocument},object_id,filename,0,page_count,created_at
+      FROM document_file WHERE id = ${written.file.id}`.execute(tx);
+    await sql`INSERT INTO document_page
+      (id,document_id,file_id,source_page_index,media_x,media_y,media_width,media_height,
+       crop_x,crop_y,crop_width,crop_height,rotation,user_unit)
+      SELECT ${randomUUID()},${retainedDocument},${retainedFile},source_page_index,
+        media_x,media_y,media_width,media_height,crop_x,crop_y,crop_width,crop_height,rotation,user_unit
+      FROM document_page WHERE file_id = ${written.file.id}`.execute(tx);
+  });
+  const retainedRows = () =>
+    sql<{ object_id: string; owner_id: string; status: string }>`
+      SELECT f.object_id, d.owner_id, d.status FROM document d
+      JOIN document_file f ON f.document_id = d.id
+      JOIN document_page p ON p.document_id = d.id AND p.file_id = f.id
+      WHERE d.id = ${retainedDocument} AND f.id = ${retainedFile} AND d.activated_at IS NOT NULL
+      AND p.source_page_index = 0`.execute(db);
+  const retainedBefore = (await retainedRows()).rows;
+  assert.equal(retainedBefore.length, 1);
+  const sharedObject = retainedBefore[0]!.object_id;
+
   const fenced = await prepareDeletionFence(pool, session, async () => true);
   if (!fenced) assert.fail('Expected committed deletion fence');
   assert.equal(fenced.kind, 'account-deletion');
@@ -411,11 +463,44 @@ try {
   if (initialInventory.kind !== 'inspected') assert.fail('Expected fenced draft inventory');
   assert.equal(initialInventory.hasPendingReservation, true);
   assert.equal(initialInventory.hasReplayReference, true);
-  assert.equal(initialInventory.shared.length, 0);
-  assert.equal(initialInventory.exclusive.length, 2);
+  assert.deepEqual(initialInventory.shared, [sharedObject]);
+  assert.equal(initialInventory.exclusive.length, 1);
   assert.equal(initialInventory.unresolved.length, 0);
 
-  const sharedObject = initialInventory.exclusive[0]!;
+  // A VERIFIED label alone cannot establish clean inventory after an interrupted write.
+  const [exclusiveId] = initialInventory.exclusive;
+  assert.ok(exclusiveId);
+  const undoDrift = new Error('Rollback synthetic storage metadata changes');
+  for (const change of [
+    sql`byte_size = 0`,
+    sql`delete_after = UTC_TIMESTAMP(3)`,
+    sql`verified_at = NULL`,
+    sql`content_type = 'text/plain'`,
+  ]) {
+    await assert.rejects(
+      transaction(async (scope) => {
+        await sql`UPDATE storage_object SET ${change} WHERE id = ${exclusiveId}`.execute(scope.db);
+        const drift = await inspectFencedDraftCleanup(scope, fenced, documentId);
+        assert.deepEqual(drift, { ...initialInventory, exclusive: [], unresolved: [exclusiveId] });
+        throw undoDrift;
+      }),
+      (error) => error === undoDrift,
+    );
+    assert.deepEqual(await inspect(), initialInventory);
+  }
+  // MySQL itself rejects a missing digest on a VERIFIED row.
+  await assert.rejects(
+    transaction(async (scope) => {
+      await sql`UPDATE storage_object SET sha256 = NULL WHERE id = ${exclusiveId}`.execute(
+        scope.db,
+      );
+      throw undoDrift;
+    }),
+    { code: 'ER_CHECK_CONSTRAINT_VIOLATED' },
+  );
+  assert.deepEqual(await inspect(), initialInventory);
+  console.info('BFR02_DRAFT_OBJECT_METADATA_ROLLBACK_PASS');
+
   const unrelatedDocument = randomUUID();
   await sql`INSERT INTO \`user\` (id,name,email,emailVerified)
     VALUES (${otherAccountId},'Synthetic',${otherAccountId + '@example.invalid'},1)`.execute(db);
@@ -447,10 +532,7 @@ try {
   const inventory = await inspect();
   if (inventory.kind !== 'inspected') assert.fail('Expected fenced draft inventory');
   assert.deepEqual(inventory.shared, [sharedObject]);
-  assert.deepEqual(
-    inventory.exclusive,
-    initialInventory.exclusive.filter((id) => id !== sharedObject),
-  );
+  assert.deepEqual(inventory.exclusive, initialInventory.exclusive);
   assert.equal(inventory.hasPendingReservation, true);
   assert.equal(inventory.hasReplayReference, true);
   assert.equal(
@@ -468,6 +550,14 @@ try {
     { kind: 'unavailable' },
   );
   console.info('UPLOAD_FENCED_DRAFT_REFERENCE_INVENTORY_PASS');
+  assert.deepEqual(
+    await withAccountTransaction(pool, { userId: session.userId }, (scope) =>
+      inspectFencedDraftCleanup(scope, fenced, retainedDocument),
+    ),
+    { kind: 'unavailable' },
+  );
+  assert.deepEqual((await retainedRows()).rows, retainedBefore);
+  console.info('BFR02_FENCED_RETAINED_SENT_REFERENCE_PASS');
 
   const inspectReservation = (reservationId: string, targetDocumentId: string | null) =>
     withAccountTransaction(pool, { userId: session.userId }, (scope) =>
@@ -549,6 +639,9 @@ try {
   console.info('UPLOAD_FENCED_PENDING_RESERVATION_EVIDENCE_PASS');
   // Keep only synthetic identifiers for the separate restored-schema behavior check.
   if (process.env.BFR_UPLOAD_RESTORE_FIXTURE) {
+    const rehearsal = await withAccountTransaction(pool, { userId: session.userId }, (scope) =>
+      seedCleanupFixture(scope, fenced, retainedDocument, retainedFile, otherAccountId),
+    );
     await writeFile(
       process.env.BFR_UPLOAD_RESTORE_FIXTURE,
       JSON.stringify({
@@ -556,6 +649,7 @@ try {
         input,
         receipt: inspected.receipt,
         fenced,
+        unrelatedFence,
         documentId,
         sharedObject,
         fileId: written.file.id,
@@ -563,9 +657,23 @@ try {
         firstPendingId: firstPending.reservationId,
         unstartedId: unstarted.reservationId,
         unrelatedDocument,
+        themeId,
+        retainedDocument,
+        retainedFile,
+        rehearsal,
       }),
-      { mode: 0o600, flag: 'wx' },
+      { mode: 0o600, flag: 'wx', flush: true },
     );
+    await rehearseCleanup(
+      pool,
+      fenced,
+      rehearsal,
+      sharedObject,
+      unrelatedDocument,
+      firstPending.identity.id,
+    );
+    assert.deepEqual((await retainedRows()).rows, retainedBefore);
+    console.info('BFR02_SYNTHETIC_GUEST_AND_PROVIDER_PASS');
   }
 } finally {
   await pool.promise().end();

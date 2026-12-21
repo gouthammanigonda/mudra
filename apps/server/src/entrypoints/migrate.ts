@@ -8,16 +8,21 @@ import { runtimeConfigMigrations } from '../infrastructure/database/runtime-conf
 const logger = pino();
 const args = process.argv.slice(2);
 const includeRuntimeConfig = args.length === 1 && args[0] === '--runtime-config';
-const combinedRehearsal = args.length === 1 && args[0] === '--combined-rehearsal';
-if (args.length !== 0 && !includeRuntimeConfig && !combinedRehearsal) {
+const combinedDevelopment =
+  args.length === 1 && (args[0] === '--combined-development' || args[0] === '--combined-rehearsal');
+const isolatedThemeRehearsal = args.length === 1 && args[0] === '--combined-theme-rehearsal';
+if (args.length !== 0 && !includeRuntimeConfig && !combinedDevelopment && !isolatedThemeRehearsal) {
   logger.error('Unsupported migration arguments');
   process.exit(1);
 }
 
-// Preserve the existing release paths. The combined mode is disposable CI only.
-if (combinedRehearsal) {
+// The explicitly registered provider still admits only the reviewed disposable targets.
+if (combinedDevelopment || isolatedThemeRehearsal) {
   try {
-    const applied = await runCombinedMigrationRehearsal(loadConfig());
+    const applied = await runCombinedMigrationRehearsal(
+      loadConfig(),
+      isolatedThemeRehearsal ? 22 : 20,
+    );
     logger.info({ applied }, 'Combined migration rehearsal completed');
   } catch {
     logger.error('Combined migration rehearsal failed');
