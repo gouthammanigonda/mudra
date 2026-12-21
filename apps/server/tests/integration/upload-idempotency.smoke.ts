@@ -454,7 +454,7 @@ try {
     sql`byte_size = 0`,
     sql`delete_after = UTC_TIMESTAMP(3)`,
     sql`verified_at = NULL`,
-    sql`sha256 = NULL`,
+    sql`content_type = 'text/plain'`,
   ]) {
     await assert.rejects(
       transaction(async (scope) => {
@@ -467,6 +467,17 @@ try {
     );
     assert.deepEqual(await inspect(), initialInventory);
   }
+  // MySQL itself rejects a missing digest on a VERIFIED row.
+  await assert.rejects(
+    transaction(async (scope) => {
+      await sql`UPDATE storage_object SET sha256 = NULL WHERE id = ${exclusiveId}`.execute(
+        scope.db,
+      );
+      throw undoDrift;
+    }),
+    { code: 'ER_CHECK_CONSTRAINT_VIOLATED' },
+  );
+  assert.deepEqual(await inspect(), initialInventory);
   console.info('BFR02_DRAFT_OBJECT_METADATA_ROLLBACK_PASS');
 
   const unrelatedDocument = randomUUID();
