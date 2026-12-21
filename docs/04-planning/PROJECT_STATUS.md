@@ -1602,3 +1602,7 @@ Fenced draft inspection leaves an activated sent document, its file and page, an
 ### BFR-02 worker restart and stale claims — 2026-12-21 IST
 
 [Lease validation and proposed job binding](API_EXECUTION_PLAN.md#bfr-02-lease-and-restart-verification) retain the original attempt across disposable recovery and reject superseded workers. **OWNER ACTION REQUIRED** for BFR-02-JOB v0.1 only before mounting a disposable job schema. Provider settlement, guest access integration, account completion and release remain separate. Preserve #92, #111 and #145 ownership and isolated #176.
+
+### BFR-02-JOB disposable trial — 2026-12-21 IST
+
+[Owner approval](API_EXECUTION_PLAN.md#bfr-02-job-development-approval) at `bf7b10e650e852abbf1e913df789d0bdb850f8c7` authorizes the isolated job-table trial only. No registry, runtime scheduler or provider permissions change. Exact CI required; guest and account cleanup integration remain open.
