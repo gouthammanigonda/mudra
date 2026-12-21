@@ -212,3 +212,12 @@ Added unregistered two-table DDL, guarded account-scoped collection read, prefer
 [BFR-01-ALLOC-C v0.1 approved](04-planning/API_EXECUTION_PLAN.md#bfr-01-development-registration-approved) — Development registration of 0001–0020 only. Hosted migration and release remain blocked.
 
 [REC-02 development recovery acceptance checkpoint](03-architecture/security/SECURITY_CONSOLIDATION.md#rec-02-development-acceptance-checkpoint--verified-2026-12-17-ist) — 2026-12-17 IST, verified disposable logical backup/import identity replay; operational completeness, real cross-domain cleanup and release remain gated.
+[BFR-02 draft object evidence and proposed rehearsal decisions](04-planning/API_EXECUTION_PLAN.md#bfr-02-draft-object-evidence-and-remaining-decisions)
+
+[BFR-02 synthetic recovery and BFR-02-SETTLE v0.1 proposal](04-planning/API_EXECUTION_PLAN.md#bfr-02-synthetic-recovery-and-next-decision)
+
+[BFR-02-SETTLE v0.1 approved for development](04-planning/API_EXECUTION_PLAN.md#bfr-02-settle-development-approval) — isolated original-object cleanup worker, no live authority.
+
+[BFR-02 worker lease checks and BFR-02-JOB v0.1 proposal](04-planning/API_EXECUTION_PLAN.md#bfr-02-lease-and-restart-verification)
+
+[BFR-02-JOB v0.1 approved disposable trial](04-planning/API_EXECUTION_PLAN.md#bfr-02-job-development-approval) — no permanent migration or hosted activation.

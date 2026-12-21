@@ -1816,3 +1816,33 @@ The unchanged 20-key provider now holds one pinned MySQL migration lock through 
 ### BFR-01 development registration complete — 2026-12-21 IST
 
 [Owner-approved BFR-01-ALLOC-C v0.1](API_EXECUTION_PLAN.md#bfr-01-development-registration-approved) at `20d90739278e6dced885fecc0567da66aa2aea7d` merged in #180. All three workflows passed. Only disposable CI may select the combined 0001–0020 provider. Hosted compatibility, Oracle restore, writer shutdown and release gates remain open. Next is BFR-02 reference-safe cleanup. Keep joint rehearsal #176 isolated and preserve existing feature ownership.
+
+### BFR-02 retained sent references verified in disposable recovery — 2026-12-21 IST
+
+Fenced draft inspection leaves an activated sent document, its file and page, and their shared verified object intact. Actual MySQL dump/import preserved the references, denied stale upload replay/content access and left all restored rows unchanged. [Execution evidence and limits](API_EXECUTION_PLAN.md#bfr-02-retained-sent-reference-and-recovery-verification--2026-12-21-ist). Evidence-only #176 remains a draft with theme migrations 0021–0022 isolated. Provider settlement, guest lifecycle evidence and overall deletion completion remain open.
+
+[PR #182](https://github.com/gouthammanigonda/mudra/pull/182) integrated at `25a60ae373d4e4c70b313c4e594e2e7bc1fe41a5` with the exact tree that passed its required checks. [The first develop CI attempt](https://github.com/gouthammanigonda/mudra/actions/runs/50795356941/attempts/1) crossed an hourly quota boundary during the pre-existing recovery request smoke, which caused the fourth request to fall in a fresh window. The fixture now pins only the MySQL quota connection's clock and retains the same acceptance and denial assertions. The focused test passed against disposable MySQL 8.4.
+
+### BFR-02 draft inventory — 2026-12-21 IST
+
+[Draft object checks and remaining decisions](API_EXECUTION_PLAN.md#bfr-02-draft-object-evidence-and-remaining-decisions) extend read-only inspection to reject incomplete or scheduled objects. BFR-02 remains open. Synthetic rehearsals can proceed independently. **OWNER ACTION REQUIRED** before changing provider permissions, durable schema or guest access rules. No live deletion, schema or release authority.
+
+### BFR-02 synthetic cleanup recovery — 2026-12-21 IST
+
+[Guest binding, provider interruption scenarios and proposed worker boundary](API_EXECUTION_PLAN.md#bfr-02-synthetic-recovery-and-next-decision) extend the existing disposable MySQL fixture. Keep #176 isolated and preserve #92, #111 and #145 ownership. **OWNER ACTION REQUIRED** for BFR-02-SETTLE v0.1 before adding worker authority. BFR-02 remains open for durable provider reconciliation, real guest verification and composed cleanup.
+
+### BFR-02-SETTLE v0.1 development approval — 2026-12-21 IST
+
+[Owner approved Option A](API_EXECUTION_PLAN.md#bfr-02-settle-development-approval) at `d5846348a7f25042a1f54af501f63212aa5c15e9`. Development worker logic replaces the rehearsal-only retry loop. Seventeen focused tests passed locally. No live storage, identity completion or schema change. BFR-02 remains open for durable integration and real guest verification.
+
+### BFR-02 worker restart and stale claims — 2026-12-21 IST
+
+[Lease validation and proposed job binding](API_EXECUTION_PLAN.md#bfr-02-lease-and-restart-verification) retain the original attempt across disposable recovery and reject superseded workers. **OWNER ACTION REQUIRED** for BFR-02-JOB v0.1 only before mounting a disposable job schema. Provider settlement, guest access integration, account completion and release remain separate. Preserve #92, #111 and #145 ownership and isolated #176.
+
+### BFR-02-JOB disposable trial — 2026-12-21 IST
+
+[Owner approval](API_EXECUTION_PLAN.md#bfr-02-job-development-approval) at `bf7b10e650e852abbf1e913df789d0bdb850f8c7` authorizes the isolated job-table trial only. No registry, runtime scheduler or provider permissions change. Exact CI required; guest and account cleanup integration remain open.
+
+### BFR-02 bounded job execution and registration review — 2026-12-22 IST
+
+The disposable runner executes one exact durable claim and rejects a different fenced account, cancellation and stale claim ownership before further work. The 20-entry development registration and theme reservation stand. [Consolidated integration review](API_EXECUTION_PLAN.md#bfr-02-integration-v01--consolidated-review-proposal) covers exact registration, provider authority, guest and deletion composition, and operational recovery. BFR-02 remains open pending those requirements. Keep #176 isolated.

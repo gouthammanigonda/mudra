@@ -517,7 +517,7 @@ jobs:
           set -euo pipefail
           umask 077
           scratch="$(mktemp -d "$RUNNER_TEMP/bfr01-restore.XXXXXX")"
-          trap 'rm -rf "$scratch"; rm -f "$RUNNER_TEMP/bfr02-upload-fixture.json" "$RUNNER_TEMP/bfr01-identity-before.sql"' EXIT
+          trap 'rm -rf "$scratch"; rm -f "$RUNNER_TEMP/bfr02-upload-fixture.json.job" "$RUNNER_TEMP/bfr02-upload-fixture.json.provider" "$RUNNER_TEMP/bfr02-upload-fixture.json" "$RUNNER_TEMP/bfr01-identity-before.sql"' EXIT
           mysql_root() {
             docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root "$@"
           }
@@ -588,6 +588,24 @@ jobs:
           printf '1\n1\n3\n' > "$scratch/expected.log"
           cmp -s "$scratch/policy.log" "$scratch/expected.log"
           echo THEME_DISPOSABLE_RESTORED_POLICY_PASS
+          # The job trial uses the isolated theme schema after the migration/restore baseline.
+          BFR_UPLOAD_RESTORE_FIXTURE="$RUNNER_TEMP/bfr02-upload-fixture.json" \
+            DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/cleanup-job.smoke.ts
+          mysql_root <<'SQL'
+          CREATE DATABASE mudra_bfr02_job_restore_test;
+          GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_bfr02_job_restore_test.* TO 'mudra_test'@'%';
+          SQL
+          dump_root mudra_combined_fresh_test > "$scratch/job-source.sql"
+          mysql_root mudra_bfr02_job_restore_test < "$scratch/job-source.sql"
+          BFR_UPLOAD_RESTORE_FIXTURE="$RUNNER_TEMP/bfr02-upload-fixture.json" \
+            DB_NAME=mudra_bfr02_job_restore_test pnpm --filter @mudra/server exec tsx tests/integration/cleanup-job.smoke.ts
+          dump_root --no-create-info --skip-triggers mudra_bfr02_job_restore_test > "$scratch/before-joint-check.sql"
+          BFR_UPLOAD_RESTORE_FIXTURE="$RUNNER_TEMP/bfr02-upload-fixture.json" \
+            BFR_EXPECT_SETTLED_JOB=true DB_NAME=mudra_bfr02_job_restore_test \
+            pnpm --filter @mudra/server exec tsx tests/integration/upload-restored-evidence.smoke.ts
+          dump_root --no-create-info --skip-triggers mudra_bfr02_job_restore_test > "$scratch/after-joint-check.sql"
+          cmp -s "$scratch/before-joint-check.sql" "$scratch/after-joint-check.sql"
+          echo BFR02_JOINT_POST_SETTLEMENT_NO_WRITES_PASS
       - name: REC-02 isolated logical backup and restore rehearsal
         env:
           MYSQL_PWD: synthetic-root-only
