@@ -71,6 +71,32 @@ const serverOptions = {
   },
 };
 await assert.rejects(createConfiguredServer(serverOptions), /require configuration v2/);
+// The other disposable combined database has the same installed schema, but
+// cannot substitute for the configured upload authority.
+const alternatePool = createPool(
+  databasePoolOptions({ ...config, DB_NAME: 'mudra_combined_config_test' }),
+);
+try {
+  await assert.rejects(
+    createConfiguredServer({
+      ...serverOptions,
+      configurationVersion: 2,
+      locks: alternatePool,
+    }),
+    /Controlled upload database mismatch/,
+  );
+  await assert.rejects(
+    createConfiguredServer({
+      ...serverOptions,
+      configurationVersion: 2,
+      database: alternatePool.promise(),
+    }),
+    /Controlled upload database mismatch/,
+  );
+  console.info('BFR_CONTROLLED_UPLOAD_DATABASE_MISMATCH_PASS');
+} finally {
+  await alternatePool.promise().end();
+}
 const configured = await createConfiguredServer({ ...serverOptions, configurationVersion: 2 });
 const server = configured.app.listen(0, '127.0.0.1');
 const cookieFrom = (response: Response) =>
@@ -207,6 +233,29 @@ try {
   const nextLease = await workerAcquire(new AbortController().signal);
   assert.ok(nextLease);
   assert.equal(await nextLease(), true);
+  // With the listener still open and scratch admission free, a drained API
+  // must not accept work or advertise readiness from a cached snapshot.
+  assert.equal((await fetch(httpBase + '/api/v1/health/live')).status, 200);
+  const readiness = await fetch(httpBase + '/api/v1/health/ready');
+  assert.equal(readiness.status, 503);
+  assert.equal((await readiness.json()).error.code, 'TEMPORARY_UNAVAILABLE');
+  await denied(
+    await fetch(httpBase + '/api/v1/config/limits', { headers: { cookie } }),
+    503,
+    'TEMPORARY_UNAVAILABLE',
+  );
+  await denied(
+    await fetch(httpBase + '/api/auth/get-session', {
+      headers: { cookie, 'x-mudra-csrf': 'bootstrap' },
+    }),
+    503,
+    'TEMPORARY_UNAVAILABLE',
+  );
+  await denied(await post(path, form()), 503, 'TEMPORARY_UNAVAILABLE');
+  assert.deepEqual(await readdir(root), []);
+  assert.equal(inspectionCalls, 0);
+  assert.equal(await configured.stopAndDrain(10000), true);
+  console.info('BFR_CONTROLLED_POST_DRAIN_BOUNDARIES_PASS');
   console.info('BFR_CONTROLLED_UPLOAD_COMPOSITION_DRAIN_PASS');
 } finally {
   server.closeAllConnections();
