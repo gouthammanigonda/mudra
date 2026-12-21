@@ -73,7 +73,21 @@ try {
       trial.enqueue(intent.intentId, objectId),
     ]);
     assert.equal(id, duplicate);
-    await assert.rejects(trial.enqueue(intent.intentId, fixture.sharedObject), /References remain/);
+    // The shared fixture is otherwise not due. Make it due in this isolated trial
+    // to prove references still prevent enqueue, then restore its metadata.
+    await sql`UPDATE storage_object SET delete_after=UTC_TIMESTAMP(3) WHERE id=${fixture.sharedObject}`.execute(
+      db,
+    );
+    try {
+      await assert.rejects(
+        trial.enqueue(intent.intentId, fixture.sharedObject),
+        /References remain/,
+      );
+    } finally {
+      await sql`UPDATE storage_object SET delete_after=NULL WHERE id=${fixture.sharedObject}`.execute(
+        db,
+      );
+    }
     const claims = await Promise.all([
       trial.claim(intent.intentId, id, 'first'),
       trial.claim(intent.intentId, id, 'second'),
