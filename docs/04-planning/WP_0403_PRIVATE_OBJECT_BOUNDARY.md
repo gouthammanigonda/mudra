@@ -63,3 +63,22 @@ PR #135 merged into develop `1fca6a4d38b3973ca23e37af500db5fdbf045a58` after eng
 - Authoritative provider-side write-fence continuity throughout deletion and final verification (a point-in-time settlement callback does not prove future writes cannot occur).
 
 Production integration remains gated until the exact zero-cost target, separate scoped credentials, live probe authorization, and authoritative write-fence guarantee are verified.
+
+## OCI Object Storage scoped verification runbook — UNVERIFIED live
+
+Zero-credential preparation only. **Do not run live commands or change IAM policies without separate owner authorization naming the exact target bucket, endpoint, namespace, and cleanup window.**
+
+- **Principal separation (4 distinct Customer Secret Keys / IAM groups):**
+  1. **Upload writer:** `PutObject` (conditional `If-None-Match: *`) + `GetObject` readback only, scoped to synthetic prefix `v1/original/bfr02-probe-*` (no `DeleteObject`, no `ListObjectVersions`, no access to recovery-ledger bucket).
+  2. **Cleanup deleter:** `DeleteObject` only (including `versionId` delete), scoped to the same dedicated synthetic test namespace (no `PutObject`, no `GetObject`, no `ListObjectVersions`, no recovery-ledger access).
+  3. **Verification reader:** `ListObjectVersions` + `ListMultipartUploads` only, scoped to the dedicated synthetic test namespace (no `PutObject`, no `DeleteObject`, no recovery-ledger access).
+  4. **Independent recovery-ledger principal:** separate bucket/namespace and policy owned by `REC-02` (PR `#145`); **never** grant document deletion or object-cleanup access.
+- **Required live probe matrix (stop immediately on any unexpected cost, scope leak, or failed denial):**
+  1. Verify bucket is Always Free / zero-cost tier, private (no pre-authenticated requests, no public read), and record versioning state (Enabled vs Suspended vs Unversioned).
+  2. Upload target object (`If-None-Match: *`), verify duplicate `PUT` returns `412`, verify out-of-scope sentinel key exists in sibling prefix.
+  3. Verify **negative IAM denials**: writer cannot `DeleteObject`; deleter cannot `PutObject`/`ListObjectVersions`; verifier cannot `DeleteObject`/`PutObject`; deleter cannot touch recovery-ledger bucket or out-of-scope sentinel.
+  4. Verify `ListObjectVersions` pagination completeness, `NextKeyMarker`/`NextVersionIdMarker` continuation behavior, `'null'` vs opaque `VersionId` format, and delete-marker visibility.
+  5. Verify `ListMultipartUploads` returns exact-key pending uploads and pagination markers.
+  6. Run `createS3CleanupProvider` against the dedicated synthetic target with an unacknowledged delete retry and late `PUT` check; verify out-of-scope sentinel and prefix-similar sibling survive untouched.
+  7. Confirm zero residual synthetic test objects/uploads in the probe namespace and record sanitized pass/fail evidence only (no access keys, endpoints with account secrets, or raw headers).
+- **Hard stop conditions:** Any missing IAM separation, unsupported `If-None-Match: *`, unsupported/ambiguous `ListObjectVersions` on the chosen bucket mode, missing `VersionId`s, cross-prefix deletion risk, unexpected billable tier/egress, or unverified write-fence continuity keeps production integration **blocked**.
