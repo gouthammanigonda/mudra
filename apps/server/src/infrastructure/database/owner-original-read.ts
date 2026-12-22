@@ -7,7 +7,7 @@ import {
   type ObjectIdentity,
   type PrivateObjectReceipt,
 } from '../../domains/documents/private-object.js';
-import { withAccountAuthority } from '../../domains/identity/account-authority.js';
+import { withRetryableAccountAuthority } from './transaction-retry.js';
 import {
   readLockedSessionClock,
   type SessionIdentity,
@@ -32,7 +32,7 @@ export async function resolveOwnerDraftOriginal(
   if (!id.safeParse(documentId).success || !id.safeParse(fileId).success) {
     return { kind: 'denied' };
   }
-  const result = await withAccountAuthority(
+  const result = await withRetryableAccountAuthority(
     pool,
     { userId: session.userId, session },
     async ({ db, connection }): Promise<OriginalRead> => {

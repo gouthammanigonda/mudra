@@ -1,4 +1,11 @@
 import { setTimeout as delay } from 'node:timers/promises';
+import type { Pool } from 'mysql2';
+import {
+  lockUnfencedAccount,
+  type AccountAuthorityScope,
+} from '../../domains/identity/account-authority.js';
+import { withPinnedIdentityConnection } from '../../domains/identity/pinned-identity-connection.js';
+import type { SessionIdentity } from '../../domains/identity/session-activity.js';
 
 const retryableErrno = new Set([1205, 1213]);
 const retryableCodes = new Set(['ER_LOCK_WAIT_TIMEOUT', 'ER_LOCK_DEADLOCK']);
@@ -15,6 +22,11 @@ export type DeadlockRetryOptions = Readonly<{
 export type RetryAttemptContext = Readonly<{
   /** Zero-based attempt number: 0 initial, 1 first retry, 2 second retry. */
   attempt: number;
+  /**
+   * Call only after ROLLBACK resolves cleanly. Without confirmed rollback,
+   * no retry is attempted even for MySQL 1205/1213 errors.
+   */
+  markRollbackConfirmed(): void;
   /**
    * Call immediately before COMMIT or any non-idempotent final boundary.
    * Once entered, no error is retried because commit outcome may be unknown.
@@ -36,8 +48,8 @@ export function isRetryableMySqlLockError(error: unknown): boolean {
 }
 
 /**
- * Opt-in DOC-018 CON-02 bounded retry wrapper for full transactions that roll back
- * before throwing. Never wraps external side effects or retries after commit begins.
+ * Opt-in DOC-018 CON-02 bounded retry wrapper for full transactions that confirm
+ * rollback before throwing. Never wraps external side effects or retries after commit begins.
  */
 export async function withDeadlockRetry<T>(
   work: (context: RetryAttemptContext) => Promise<T>,
@@ -64,16 +76,21 @@ export async function withDeadlockRetry<T>(
   for (let attempt = 0; ; attempt++) {
     options.signal?.throwIfAborted();
     let commitPhaseEntered = false;
+    let rollbackConfirmed = false;
     try {
       return await work({
         attempt,
+        markRollbackConfirmed() {
+          rollbackConfirmed = true;
+        },
         markCommitPhase() {
           commitPhaseEntered = true;
         },
       });
     } catch (error) {
-      // Never retry an uncertain commit outcome, non-lock error, abort or exhausted budget.
+      // Fail closed unless rollback succeeded, commit has not started, and budget remains.
       if (
+        !rollbackConfirmed ||
         commitPhaseEntered ||
         !isRetryableMySqlLockError(error) ||
         attempt >= maxRetries ||
@@ -90,4 +107,60 @@ export async function withDeadlockRetry<T>(
       }
     }
   }
+}
+
+/**
+ * Runs a pure-DB account transaction with DOC-018 CON-02 deadlock/lock-wait retry.
+ * Each attempt uses a fresh pinned connection, confirms rollback before retry, and
+ * never retries errors raised during or after COMMIT.
+ */
+export async function withRetryableAccountTransaction<T>(
+  pool: Pool,
+  account: { userId: string; googleAccountLock?: true },
+  work: (scope: AccountAuthorityScope) => Promise<T>,
+  options: DeadlockRetryOptions = {},
+): Promise<T> {
+  return withDeadlockRetry(
+    async ({ markCommitPhase, markRollbackConfirmed }) =>
+      withPinnedIdentityConnection(pool, async (scope) => {
+        const { connection, lock } = scope;
+        if (account.googleAccountLock) await lock('mudra-google-accounts');
+        await lock('mudra-identity-recovery:' + account.userId);
+        await connection.beginTransaction();
+        try {
+          const value = await work(scope);
+          markCommitPhase();
+          await connection.commit();
+          return value;
+        } catch (error) {
+          await connection.rollback();
+          markRollbackConfirmed();
+          throw error;
+        }
+      }),
+    options,
+  );
+}
+
+/**
+ * Authorized pure-DB variant of withAccountAuthority with bounded CON-02 lock retry.
+ * Callers must perform no external I/O or non-idempotent argument mutation inside work.
+ */
+export async function withRetryableAccountAuthority<T>(
+  pool: Pool,
+  account: { userId: string; session?: SessionIdentity; googleAccountLock?: true },
+  work: (scope: AccountAuthorityScope) => Promise<T>,
+  options: DeadlockRetryOptions = {},
+): Promise<{ kind: 'denied' } | { kind: 'authorized'; value: T }> {
+  return withRetryableAccountTransaction(
+    pool,
+    account,
+    async (scope) => {
+      if (!(await lockUnfencedAccount(scope.connection, account.userId, account.session))) {
+        return { kind: 'denied' };
+      }
+      return { kind: 'authorized', value: await work(scope) };
+    },
+    options,
+  );
 }

@@ -11,7 +11,10 @@ import { createPool } from 'mysql2';
 import { loadConfig } from '../../src/app/config.js';
 import { prepareDeletionFence } from '../../src/domains/identity/deletion-fence.js';
 import { createDatabase, databasePoolOptions } from '../../src/infrastructure/database/database.js';
-import { withDeadlockRetry } from '../../src/infrastructure/database/transaction-retry.js';
+import {
+  withDeadlockRetry,
+  withRetryableAccountAuthority,
+} from '../../src/infrastructure/database/transaction-retry.js';
 import {
   expireRejectedUpload,
   recordUploadReceipt,
@@ -66,7 +69,7 @@ try {
     bump: () => number,
   ) =>
     withDeadlockRetry(
-      async ({ attempt, markCommitPhase }) => {
+      async ({ attempt, markCommitPhase, markRollbackConfirmed }) => {
         bump();
         const conn = await pool.promise().getConnection();
         try {
@@ -84,6 +87,7 @@ try {
           await conn.commit();
         } catch (error) {
           await conn.rollback();
+          markRollbackConfirmed();
           if ((error as { errno?: number }).errno === 1213) deadlockObserved = true;
           throw error;
         } finally {
@@ -116,7 +120,7 @@ try {
     await holder.execute('SELECT id FROM document WHERE id = ? FOR UPDATE', [docA]);
     await assert.rejects(
       withDeadlockRetry(
-        async () => {
+        async ({ markRollbackConfirmed }) => {
           timeoutAttempts += 1;
           const waiter = await pool.promise().getConnection();
           try {
@@ -129,6 +133,7 @@ try {
             await waiter.commit();
           } catch (error) {
             await waiter.rollback();
+            markRollbackConfirmed();
             throw error;
           } finally {
             waiter.release();
@@ -150,6 +155,71 @@ try {
   ).rows[0]?.revision;
   assert.equal(unchangedRev, '1');
   console.info('BFR03_LOCK_WAIT_TIMEOUT_BOUNDED_PASS');
+
+  // 2b. Verify withRetryableAccountAuthority recovers a real 1213 deadlock cleanly on a fresh pinned connection.
+  const retryOwner = await seedVerifiedUser();
+  const retryDocA = randomUUID();
+  const retryDocB = randomUUID();
+  for (const id of [retryDocA, retryDocB]) {
+    await sql`INSERT INTO document
+      (id, owner_id, status, revision, resume_step, purge_generation, finalization_generation,
+       last_meaningful_at, created_at, updated_at, purge_at, retention_config_revision, retention_days)
+      VALUES (${id}, ${retryOwner.userId}, 'DRAFT', 0, 1, 0, 0, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3),
+        UTC_TIMESTAMP(3), UTC_TIMESTAMP(3) + INTERVAL 30 DAY, 1, 30)`.execute(db);
+  }
+  const peerConn = await pool.promise().getConnection();
+  const authEntered = Promise.withResolvers<void>();
+  const peerReady = Promise.withResolvers<void>();
+  let authCalls = 0;
+  let authDeadlocked = false;
+  try {
+    await peerConn.beginTransaction();
+    await peerConn.execute('SELECT id FROM document WHERE id = ? FOR UPDATE', [retryDocB]);
+    const authOp = withRetryableAccountAuthority(
+      pool,
+      { userId: retryOwner.userId, session: retryOwner },
+      async ({ db: txDb }) => {
+        authCalls += 1;
+        await sql`SELECT id FROM document WHERE id = ${retryDocA} FOR UPDATE`.execute(txDb);
+        if (authCalls === 1) {
+          authEntered.resolve();
+          await peerReady.promise;
+        }
+        try {
+          await sql`SELECT id FROM document WHERE id = ${retryDocB} FOR UPDATE`.execute(txDb);
+        } catch (error) {
+          if ((error as { errno?: number }).errno === 1213) authDeadlocked = true;
+          throw error;
+        }
+        await sql`UPDATE document SET revision = revision + 1 WHERE id = ${retryDocA}`.execute(
+          txDb,
+        );
+        return 'ok';
+      },
+      { maxRetries: 2, baseDelayMs: 5, maxDelayMs: 20 },
+    );
+    await authEntered.promise;
+    const peerOp = peerConn
+      .execute('SELECT id FROM document WHERE id = ? FOR UPDATE', [retryDocA])
+      .then(() => peerConn.commit())
+      .catch(async (error) => {
+        await peerConn.rollback();
+        if ((error as { errno?: number }).errno === 1213) authDeadlocked = true;
+      });
+    peerReady.resolve();
+    const [authOutcome] = await Promise.all([authOp, peerOp]);
+    assert.deepEqual(authOutcome, { kind: 'authorized', value: 'ok' });
+    assert.equal(authDeadlocked, true);
+    const retryRev = (
+      await sql<{ revision: string }>`SELECT CAST(revision AS CHAR) AS revision
+        FROM document WHERE id = ${retryDocA}`.execute(db)
+    ).rows[0]?.revision;
+    assert.equal(retryRev, '1');
+  } finally {
+    await peerConn.rollback();
+    peerConn.release();
+  }
+  console.info('BFR03_RETRYABLE_ACCOUNT_AUTHORITY_PASS');
 
   // 3. Pre-PUT quota release preserves durable reservation + object rows and frees active quota.
   const releaseSession = await seedVerifiedUser();

@@ -27,13 +27,29 @@ describe('withDeadlockRetry (DOC-018 CON-02)', () => {
     ).rejects.toThrow(RangeError);
   });
 
-  it('retries up to twice with bounded jitter and succeeds without extra attempts', async () => {
+  it('never retries when rollback was not explicitly confirmed', async () => {
+    const spy = vi.fn(async () => {
+      throw deadlockError();
+    });
+    await expect(withDeadlockRetry(spy, { baseDelayMs: 0, maxDelayMs: 0 })).rejects.toThrow(
+      'Deadlock found',
+    );
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('retries up to twice with bounded jitter after confirmed rollback', async () => {
     const attempts: number[] = [];
     const result = await withDeadlockRetry(
-      async ({ attempt }) => {
+      async ({ attempt, markRollbackConfirmed }) => {
         attempts.push(attempt);
-        if (attempt === 0) throw deadlockError();
-        if (attempt === 1) throw lockTimeoutError();
+        if (attempt === 0) {
+          markRollbackConfirmed();
+          throw deadlockError();
+        }
+        if (attempt === 1) {
+          markRollbackConfirmed();
+          throw lockTimeoutError();
+        }
         return 'committed';
       },
       { baseDelayMs: 1, maxDelayMs: 2, random: () => 0 },
@@ -43,7 +59,8 @@ describe('withDeadlockRetry (DOC-018 CON-02)', () => {
   });
 
   it('stops after exactly 3 total executions when lock errors persist', async () => {
-    const spy = vi.fn(async () => {
+    const spy = vi.fn(async ({ markRollbackConfirmed }) => {
+      markRollbackConfirmed();
       throw deadlockError();
     });
     await expect(withDeadlockRetry(spy, { baseDelayMs: 0, maxDelayMs: 0 })).rejects.toThrow(
@@ -52,9 +69,10 @@ describe('withDeadlockRetry (DOC-018 CON-02)', () => {
     expect(spy).toHaveBeenCalledTimes(3);
   });
 
-  it('never retries after entering commit phase even on deadlock error code', async () => {
-    const spy = vi.fn(async ({ markCommitPhase }) => {
+  it('never retries after entering commit phase even if rollback was marked', async () => {
+    const spy = vi.fn(async ({ markCommitPhase, markRollbackConfirmed }) => {
       markCommitPhase();
+      markRollbackConfirmed();
       throw deadlockError();
     });
     await expect(withDeadlockRetry(spy, { baseDelayMs: 0, maxDelayMs: 0 })).rejects.toThrow(
@@ -64,15 +82,17 @@ describe('withDeadlockRetry (DOC-018 CON-02)', () => {
   });
 
   it('never retries non-lock errors or aborted signals', async () => {
-    const nonLock = vi.fn(async () => {
+    const nonLock = vi.fn(async ({ markRollbackConfirmed }) => {
+      markRollbackConfirmed();
       throw new Error('Constraint violation');
     });
     await expect(withDeadlockRetry(nonLock)).rejects.toThrow('Constraint violation');
     expect(nonLock).toHaveBeenCalledTimes(1);
 
     const controller = new AbortController();
-    const aborted = vi.fn(async () => {
+    const aborted = vi.fn(async ({ markRollbackConfirmed }) => {
       controller.abort();
+      markRollbackConfirmed();
       throw deadlockError();
     });
     await expect(
