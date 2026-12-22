@@ -632,6 +632,11 @@ jobs:
             BFR02_E2E_STATE="$scratch/bfr02-e2e-state.json" \
             DB_NAME=mudra_bfr02_e2e_restore_test \
             pnpm --filter @mudra/server exec tsx tests/integration/bfr02-readiness-and-settlement.smoke.ts
+          NODE_EXTRA_CA_CERTS="$scratch/bfr02-cert.pem" \
+            BFR02_TLS_CERT="$scratch/bfr02-cert.pem" \
+            BFR02_TLS_KEY="$scratch/bfr02-key.pem" \
+            DB_NAME=mudra_bfr02_e2e_test \
+            pnpm --filter @mudra/server exec tsx tests/integration/bfr04-configured-composition.smoke.ts
       - name: Verify loopback-only API documentation boundary
         run: node --test scripts/api-docs/server.test.mjs
       - name: Render pinned Scalar documentation when reference inputs change

@@ -554,3 +554,27 @@ Baseline `origin/develop` `dd1a1125b7ed383f5a91e157bb0a69d1fa563575` (PR #197 me
 | 11 | Traceability & development evidence | Recorded | This section, `PROJECT_STATUS.md`, `INDEX.md`; `bfr03-concurrency-and-recovery.smoke.ts` wired into `.github/workflows/ci.yml` |
 
 **BFR-03 remains OPEN (not formally closed)** until draft `#194` (and `#199` for BFR-02 F2) are reviewed/merged, `0021`–`0023` migration/index policy (including BFR-02 audit `F1`–`F5`) is approved, and consolidated hosted BFR-01–04 acceptance (Oracle resource/cgroup sizing, live QPDF isolation, real storage provider, and `READ COMMITTED` vs indexed `job` verification) completes. No permanent migration registration, isolation-policy change, production mount, or BFR-04 expansion performed.
+
+### BFR-04 development completion and FE handoff contract — 2026-12-22 IST
+
+Reuses the existing `createApp`, `createConfiguredServer`, `createRuntimeConfigReadComposition`, `createUploadComposition`, `createExpensiveOperationAdmission`, and `stopConfiguredProcess` modules without new frameworks, routes, schemas, or duplicate implementations.
+
+- **Hardened common safe envelope (`createApp.ts` + `createApp.test.ts`):** Every response (including `/api/v1/health/live`, `/api/v1/health/ready`, and 404 fallback) now sets `Referrer-Policy: no-referrer` alongside `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, and `X-Request-Id`.
+- **Single-database identity verification (`configured-server.ts`):** Extends the `DATABASE()` / `@@server_uuid` consistency check across `database`, `locks`, and `db` to `ownerId !== undefined` and `configurationVersion === 2` in addition to `controlledUpload`.
+- **Permanent CI-runnable positive composition smoke (`bfr04-configured-composition.smoke.ts`):** Runs against one coherent `createConfiguredServer` instance with real disposable MySQL, loopback HTTPS TLS `createS3Storage`, and shared `createExpensiveOperationAdmission`. Emits `BFR04_COMMON_SAFE_ENVELOPE_PASS`, `BFR04_CONFIG_AND_ADMIN_BOUNDARY_PASS`, `BFR04_CONTROLLED_UPLOAD_POSITIVE_REPLAY_PASS`, `BFR04_CONTROLLED_CONFLICT_AND_BUDGET_PASS`, and `BFR04_CONTROLLED_PROCESS_SHUTDOWN_PASS`.
+
+#### Controlled FE handoff summary (one coherent development revision)
+
+| Method & Path | Auth / Headers | Success | Key Error Envelopes (`error.{code,message,requestId}`) |
+|---|---|---|---|
+| `GET /api/v1/health/live` | None (private ingress) | `200 { status: "OK" }` | — |
+| `GET /api/v1/health/ready` | None (private ingress) | `200 { status: "OK" }` | `503 TEMPORARY_UNAVAILABLE` (DB/config/drain) |
+| `POST /api/auth/*`, `GET /api/auth/get-session`, `/api/v1/me` | Better Auth cookie + `Origin` + `X-Mudra-Csrf` | Existing identity contracts | `401`, `403`, `429`, `503 TEMPORARY_UNAVAILABLE` |
+| `GET /api/v1/config/limits` | Session cookie | `200` v2 5-key limits projection | `401`, `503 TEMPORARY_UNAVAILABLE` |
+| `GET /api/v1/admin/config/history`, `PATCH /api/v1/admin/config/limits` | Verified operator (`ownerId`) + proof | Existing runtime-config contract | `401`, `404 RESOURCE_UNAVAILABLE` (conceals from non-operators), `409`, `503` |
+| `POST /api/v1/documents/uploads` | Verified session + `Origin` + `X-Mudra-Csrf` + `Idempotency-Key` (16–128 chars) + `multipart/form-data` | `201 { data: { documentId, file, revision, duplicateWarning } }` (replays return `201`) | `400 INVALID_REQUEST`, `401 AUTHENTICATION_REQUIRED`, `403 INVALID_ORIGIN\|CSRF_INVALID\|FORBIDDEN`, `409 IDEMPOTENCY_CONFLICT\|INVALID_STATE\|REVISION_CONFLICT`, `413 UPLOAD_TOO_LARGE`, `415 UNSUPPORTED_MEDIA`, `422 INVALID_PDF\|UNSAFE_PDF\|VALIDATION_FAILED`, `503 TEMPORARY_UNAVAILABLE` |
+| `POST /api/v1/documents/:id/uploads` | Same + `expectedRevision` field | Same (`revision` incremented) | Same (includes `error.currentRevision` on `REVISION_CONFLICT`) |
+
+All responses carry `X-Request-Id`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, and `Cache-Control: no-store` (or `private, no-store` on authenticated/config/upload routes). Existing entrypoints do **not** mount `controlledUpload` in production.
+
+**BFR-04 remains OPEN (not formally closed)** pending independent PR review/merge (`#194`, `#199`, `#200`, and the BFR-04 PR), FE integration against the controlled development backend, and consolidated hosted BFR-01–04 acceptance (Oracle runtime, real QPDF sandbox, live storage provider, and `BFR-01-REC Option 1` restore).
