@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { sql } from 'kysely';
 import { createPool, type RowDataPacket } from 'mysql2';
 import { loadConfig } from '../../src/app/config.js';
 import { createUploadFingerprinter } from '../../src/domains/documents/upload-idempotency.js';
@@ -17,6 +16,7 @@ import { createDeletionRecovery } from '../../src/domains/identity/deletion-reco
 import {
   composeCleanupReadiness,
   inspectAccountUploadCleanupReadiness,
+  inspectAccountUploadReplayReadiness,
   type CleanupObligationResult,
 } from '../../src/infrastructure/database/account-cleanup-readiness.js';
 import { databasePoolOptions } from '../../src/infrastructure/database/database.js';
@@ -149,48 +149,18 @@ try {
     createThemeFingerprinter(Buffer.alloc(32, 8)),
   ];
   const themeCleanup = createThemeCleanup(themeKeys);
+  let lastAuthorityState: 'fenced' | 'post-deletion-absent' | undefined;
   const makeComposedReadiness = (cleanupObligations: () => Promise<CleanupObligationResult>) =>
     composeCleanupReadiness([
-      themeCleanup.ready,
       async (scope, record) => {
-        const { accountId, intentId } = accountDeletionIntentSchema.parse(record);
-        const userRows = await sql<{ id: string }>`SELECT id
-          FROM \`user\`
-          WHERE id = ${accountId} AND BINARY id = BINARY ${accountId}
-          FOR UPDATE`.execute(scope.db);
-        const fenceRows = await sql<{ intent_id: string }>`SELECT intent_id
-          FROM identity_delete_fence
-          WHERE user_id = ${accountId} AND BINARY user_id = BINARY ${accountId}
-          FOR UPDATE`.execute(scope.db);
-        // Active/fenced accounts use strict fenced inspection; idempotent replay after both
-        // user and fence rows were removed still verifies obligations and zero residual rows.
-        if (userRows.rows.length === 0 && fenceRows.rows.length === 0) {
-          const obligations = await cleanupObligations();
-          if (
-            obligations.kind !== 'verified' ||
-            obligations.unresolvedObjectIds.length > 0 ||
-            obligations.unresolvedJobIds.length > 0
-          ) {
-            return false;
-          }
-          const docs = await sql`SELECT id FROM document
-            WHERE owner_id = ${accountId} AND BINARY owner_id = BINARY ${accountId}
-            LIMIT 1 FOR UPDATE`.execute(scope.db);
-          const reservations = await sql`SELECT id FROM upload_reservation
-            WHERE owner_id = ${accountId} AND BINARY owner_id = BINARY ${accountId}
-            LIMIT 1 FOR UPDATE`.execute(scope.db);
-          const jobs = await sql`SELECT id FROM job
-            WHERE type = 'ORIGINAL_SETTLEMENT' AND intent_id = ${intentId}
-              AND state <> 'SUCCEEDED'
-            LIMIT 1 FOR UPDATE`.execute(scope.db);
-          return docs.rows.length === 0 && reservations.rows.length === 0 && jobs.rows.length === 0;
-        }
-        const readiness = await inspectAccountUploadCleanupReadiness(scope, record, uploadKeys, {
+        const readiness = await inspectAccountUploadReplayReadiness(scope, record, uploadKeys, {
           coveredExternalTables: ['custom_theme', 'theme_preference'],
           cleanupObligations,
         });
+        lastAuthorityState = readiness.authorityState;
         return readiness.uploadReady;
       },
+      themeCleanup.ready,
     ]);
   const emptyVerifiedObligations = async (): Promise<CleanupObligationResult> => ({
     kind: 'verified',
@@ -340,10 +310,33 @@ try {
   // Verified empty obligations clear account rows, but pending document purge still blocks restore.
   obligationState = { kind: 'verified', unresolvedObjectIds: [], unresolvedJobIds: [] };
   await assert.rejects(rehearseSyntheticRestore(input, ports), /blocked/);
+  assert.equal(lastAuthorityState, 'fenced');
   assert.equal(readinessChecks, 0);
   assert.deepEqual(await identityCounts(target, deleted.userId), [0, 0, 0]);
+  // Strict fenced helper continues to reject post-deletion absent accounts.
+  await withAccountTransaction(target, { userId: deleted.userId }, async (scope) => {
+    await assert.rejects(
+      inspectAccountUploadCleanupReadiness(scope, intent, uploadKeys, {
+        coveredExternalTables: ['custom_theme', 'theme_preference'],
+        cleanupObligations: emptyVerifiedObligations,
+      }),
+      /Matching account deletion fence required/,
+    );
+  });
+  // Outstanding or unavailable obligations still block post-deletion idempotent replay.
   purgeReady = true;
+  obligationState = { kind: 'verified', unresolvedObjectIds: [randomUUID()], unresolvedJobIds: [] };
+  await assert.rejects(rehearseSyntheticRestore(input, ports), /blocked/);
+  assert.equal(lastAuthorityState, 'post-deletion-absent');
+  assert.equal(readinessChecks, 0);
+  obligationState = { kind: 'unavailable' };
+  await assert.rejects(rehearseSyntheticRestore(input, ports), /blocked/);
+  assert.equal(lastAuthorityState, 'post-deletion-absent');
+  assert.equal(readinessChecks, 0);
+  // Verified empty obligations and zero residuals allow idempotent replay completion.
+  obligationState = { kind: 'verified', unresolvedObjectIds: [], unresolvedJobIds: [] };
   assert.equal(await rehearseSyntheticRestore(input, ports), 'synthetic-replay-complete');
+  assert.equal(lastAuthorityState, 'post-deletion-absent');
   assert.equal(readinessChecks, 1);
   assert.equal(durable.size, 1);
   console.info('REC_C03_MYSQL_DUMP_IMPORT_IDENTITY_REPLAY_PASS');
