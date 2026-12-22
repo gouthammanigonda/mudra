@@ -420,29 +420,41 @@ export async function inspectAccountUploadCleanupReadiness(
   // Discover detached cleanup obligations from durable job rows (after object locks).
   const unresolvedJobIds = new Set<string>();
   const unresolvedObligationObjects = new Set<string>();
+  let malformedJobPayload = false;
   if (jobTablePresent) {
     // DB-04/DB-05: query indexed STORED ascii_bin intent_id without BINARY cast.
     const jobRows = await sql<{
       id: string;
       state: string;
       object_id: string | null;
-    }>`SELECT id, state, JSON_UNQUOTE(JSON_EXTRACT(payload, '$.objectId')) AS object_id
+      object_id_type: string | null;
+    }>`SELECT id, state,
+        JSON_UNQUOTE(JSON_EXTRACT(payload, '$.objectId')) AS object_id,
+        JSON_TYPE(JSON_EXTRACT(payload, '$.objectId')) AS object_id_type
       FROM job
       WHERE type = 'ORIGINAL_SETTLEMENT'
         AND intent_id = ${intent.intentId}
       ORDER BY id FOR UPDATE`.execute(db);
     for (const row of jobRows.rows) {
+      const validObjectId =
+        row.object_id_type === 'STRING' &&
+        typeof row.object_id === 'string' &&
+        uuidV4Schema.safeParse(row.object_id).success;
+      // Fail closed on malformed payload even when state = 'SUCCEEDED'.
+      if (!validObjectId) {
+        malformedJobPayload = true;
+        unresolvedJobIds.add(row.id);
+        continue;
+      }
       if (row.state !== 'SUCCEEDED') {
         unresolvedJobIds.add(row.id);
-        if (typeof row.object_id === 'string' && uuidV4Schema.safeParse(row.object_id).success) {
-          unresolvedObligationObjects.add(row.object_id);
-        }
+        unresolvedObligationObjects.add(row.object_id!);
       }
     }
   }
 
   let obligationsStatus: 'verified' | 'unavailable' = 'unavailable';
-  if (jobTablePresent && options.cleanupObligations) {
+  if (jobTablePresent && !malformedJobPayload && options.cleanupObligations) {
     try {
       const checked = obligationResultSchema.parse(await options.cleanupObligations(scope, intent));
       if (checked.kind === 'verified') {

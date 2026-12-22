@@ -25,8 +25,16 @@ const allocation = Object.freeze([
   ['0020_upload_idempotency_record', 'idempotency_record'],
   ['0021_custom_theme', 'custom_theme'],
   ['0022_theme_preference', 'theme_preference'],
+  ['0023_background_job', 'job'],
 ]);
-const baselines = new Map([[0, 'empty'], [6, 'identity'], [9, 'configuration'], [20, 'combined-disposable'], [22, 'theme-disposable']]);
+const baselines = new Map([
+  [0, 'empty'],
+  [6, 'identity'],
+  [9, 'configuration'],
+  [20, 'combined-disposable'],
+  [22, 'theme-disposable'],
+  [23, 'background-job-development'],
+]);
 const expectedKeys = allocation.map(([key]) => key);
 const tablesFor = (count) => count === 0 ? [] : [
   'kysely_migration', 'kysely_migration_lock', ...allocation.slice(0, count).flatMap(([, table]) => table ? [table] : []),

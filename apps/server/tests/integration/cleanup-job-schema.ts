@@ -34,7 +34,7 @@ export function requireCleanupJobMigrationTrial(config: Config) {
 
 export async function rehearseCleanupJobMigration(config: Config) {
   requireCleanupJobMigrationTrial(config);
-  const expectedKeys = await combinedDevelopmentKeys();
+  const expectedKeys = (await combinedDevelopmentKeys()).slice(0, 20);
   return withMigrationConnection(config, async (db) => {
     const current = await sql<{ name: string }>`SELECT DATABASE() AS name`.execute(db);
     if (current.rows[0]?.name !== config.DB_NAME) throw new Error('Unexpected migration database');

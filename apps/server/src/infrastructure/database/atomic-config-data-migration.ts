@@ -20,6 +20,7 @@ import { backfillLegacyRetentionPins } from './retention-document-backfill.js';
 import { upgradeRetentionConfigData } from './retention-config-upgrade.js';
 import { decodeVersionedHistory } from './runtime-config-history.js';
 import { readActive, readActiveV2 } from './runtime-config-repository.js';
+import { proposedDbProp001Keys } from './db-prop-001-migration-candidate.js';
 import { uploadIdempotencyKey } from './upload-idempotency-migration.js';
 
 type Db = MigrationConnection;
@@ -239,7 +240,14 @@ export async function applyAtomicConfigDataStep(
     const actual = await ledger(tx);
     if (
       sameLedger(actual, after) ||
-      (step === 'retention-v2' && sameLedger(actual, [...after, uploadIdempotencyKey]))
+      (step === 'retention-v2' &&
+        (sameLedger(actual, [...after, uploadIdempotencyKey]) ||
+          sameLedger(actual, [
+            ...after,
+            uploadIdempotencyKey,
+            ...proposedDbProp001Keys.slice(0, 2),
+          ]) ||
+          sameLedger(actual, [...after, uploadIdempotencyKey, ...proposedDbProp001Keys])))
     ) {
       await verifyCompatibleState(tx, step);
       return 'already-complete' as const;

@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:https';
-import { Migrator, sql } from 'kysely';
+import { sql } from 'kysely';
 import { createPool } from 'mysql2';
 import { loadConfig } from '../../src/app/config.js';
 import { newObjectIdentity } from '../../src/domains/documents/private-object.js';
@@ -36,7 +36,7 @@ import {
   accountDeletionIntentSchema,
   type AccountDeletionIntent,
 } from '../../src/infrastructure/recovery/recovery-ledger.js';
-import { installCleanupJobTrialSchema, proposedCleanupJobKey } from './cleanup-job-schema.js';
+import { proposedCleanupJobKey } from './cleanup-job-schema.js';
 import { createJobTrial } from './cleanup-job-trial.js';
 
 const config = loadConfig();
@@ -52,7 +52,7 @@ const keyPath = process.env.BFR02_TLS_KEY;
 const statePath = process.env.BFR02_E2E_STATE;
 assert.ok(certPath && keyPath && statePath);
 
-// This standalone disposable smoke never touches the registered 20-key provider.
+// This standalone disposable smoke runs against the registered 23-key development schema.
 const allowedJobDbs = new Set(['mudra_bfr02_e2e_test', 'mudra_bfr02_e2e_restore_test']);
 assert.ok(allowedJobDbs.has(config.DB_NAME));
 
@@ -61,36 +61,19 @@ const pool = createPool(databasePoolOptions(config));
 const fingerprint = createUploadFingerprinter(Buffer.alloc(32, 9));
 const signal = new AbortController().signal;
 
-async function installIsolatedJobTrial() {
+async function verifyRegistered23Schema() {
   await withMigrationConnection(config, async (conn) => {
     const expected = await combinedDevelopmentKeys();
-    assert.equal(expected.length, 20);
-    assert.equal(expected.at(-1), '0020_upload_idempotency_record');
-    assert.ok(!expected.includes('0021_custom_theme'));
-    assert.ok(!expected.includes('0022_theme_preference'));
-    assert.ok(!expected.includes(proposedCleanupJobKey));
+    assert.equal(expected.length, 23);
+    assert.equal(expected.at(-3), '0021_custom_theme');
+    assert.equal(expected.at(-2), '0022_theme_preference');
+    assert.equal(expected.at(-1), proposedCleanupJobKey);
 
     const prefix = (
       await sql<{ name: string }>`SELECT name FROM kysely_migration ORDER BY name`.execute(conn)
     ).rows.map((row) => row.name);
     assert.deepEqual(prefix, expected);
-
-    const result = await new Migrator({
-      db: conn,
-      migrationTableName: 'bfr02_job_candidate_migration',
-      provider: {
-        async getMigrations() {
-          return { [proposedCleanupJobKey]: { up: installCleanupJobTrialSchema } };
-        },
-      },
-    }).migrateToLatest();
-    assert.equal(result.error, undefined);
     await requireMigrationLock(conn);
-
-    const afterPrefix = (
-      await sql<{ name: string }>`SELECT name FROM kysely_migration ORDER BY name`.execute(conn)
-    ).rows.map((row) => row.name);
-    assert.deepEqual(afterPrefix, expected);
   });
 }
 
@@ -216,7 +199,7 @@ try {
   const key = await readFile(keyPath);
 
   if (config.DB_NAME === 'mudra_bfr02_e2e_test') {
-    await installIsolatedJobTrial();
+    await verifyRegistered23Schema();
     console.info('BFR02_E2E_MIGRATION_COMPATIBILITY_PASS');
 
     // Order A: clean account fenced first denies subsequent upload & original read.
@@ -263,6 +246,20 @@ try {
         assert.equal(failedObligations.inventoryComplete, false);
         assert.equal(failedObligations.uploadReady, false);
 
+        // Omitting theme coverage must fail closed on the registered 23-key schema.
+        const uncoveredThemes = await inspectAccountUploadCleanupReadiness(
+          scope,
+          cleanFence,
+          [fingerprint],
+          { cleanupObligations: okObligations },
+        );
+        assert.deepEqual(uncoveredThemes.unmountedReferenceTables, [
+          'custom_theme',
+          'theme_preference',
+        ]);
+        assert.equal(uncoveredThemes.inventoryComplete, false);
+        assert.equal(uncoveredThemes.uploadReady, false);
+
         // Detached unresolved object reported by independent evidence blocks readiness.
         const reportedDetached = randomUUID();
         const blockedByEvidence = await inspectAccountUploadCleanupReadiness(
@@ -270,6 +267,7 @@ try {
           cleanFence,
           [fingerprint],
           {
+            coveredExternalTables: ['custom_theme', 'theme_preference'],
             async cleanupObligations() {
               return {
                 kind: 'verified',
@@ -291,7 +289,10 @@ try {
           scope,
           cleanFence,
           [fingerprint],
-          { cleanupObligations: okObligations },
+          {
+            coveredExternalTables: ['custom_theme', 'theme_preference'],
+            cleanupObligations: okObligations,
+          },
         );
         assert.equal(readiness.inventoryComplete, true);
         assert.deepEqual(readiness.unmountedReferenceTables, []);
@@ -300,6 +301,7 @@ try {
           async (s, i) =>
             (
               await inspectAccountUploadCleanupReadiness(s, i, [fingerprint], {
+                coveredExternalTables: ['custom_theme', 'theme_preference'],
                 cleanupObligations: okObligations,
               })
             ).uploadReady,
@@ -353,6 +355,7 @@ try {
           cleanFence,
           [fingerprint],
           {
+            coveredExternalTables: ['custom_theme', 'theme_preference'],
             async cleanupObligations() {
               return { kind: 'verified', unresolvedObjectIds: [], unresolvedJobIds: [] };
             },
@@ -440,6 +443,7 @@ try {
           ownerFence,
           [fingerprint],
           {
+            coveredExternalTables: ['custom_theme', 'theme_preference'],
             async cleanupObligations() {
               return { kind: 'verified', unresolvedObjectIds: [], unresolvedJobIds: [] };
             },
