@@ -6,13 +6,17 @@ import { accountDeletionIntentSchema } from '../../infrastructure/recovery/recov
 // Private maintenance primitive. No scheduler, public route or provider selection.
 // Each pass is bounded and ordered by the immutable, indexed intent ID. Start a
 // new sweep after the cursor is exhausted, including any previously pending rows.
+const canonicalUuidV4 = z
+  .uuidv4()
+  .regex(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+
 export function createDeletionReconciler(
   pool: Pool,
   recovery: Pick<ReturnType<typeof createDeletionRecovery>, 'settleFence'>,
 ) {
   return async (after: string | null = null, limit = 20) => {
     if (
-      (after !== null && !z.uuidv4().safeParse(after).success) ||
+      (after !== null && !canonicalUuidV4.safeParse(after).success) ||
       !Number.isInteger(limit) ||
       limit < 1 ||
       limit > 100

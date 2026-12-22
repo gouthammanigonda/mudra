@@ -423,3 +423,37 @@ export function resolveTheme(preset: Preset, input: unknown = getPresetEditableT
     contrastFailures: Object.freeze(validateThemeContrast(colors)),
   });
 }
+
+/** Version-one wire tokens keep the public font enum separate from the UI token model. */
+export type WireThemeTokens = Omit<EditableTheme, 'uiFamily'> & {
+  uiFamily: 'Inter' | 'system';
+};
+
+export function parseWireThemeTokens(
+  preset: Preset,
+  schemaVersion: unknown,
+  input: unknown,
+): Readonly<WireThemeTokens> {
+  if (schemaVersion !== 1 || !presetNames.includes(preset)) {
+    throw new Error('Unsupported theme schema or preset');
+  }
+  if (typeof input !== 'object' || input === null || Array.isArray(input)) {
+    throw new Error('Theme values must be an object');
+  }
+  const values = input as Record<string, unknown>;
+  if (
+    !Object.hasOwn(values, 'uiFamily') ||
+    (values.uiFamily !== 'Inter' && values.uiFamily !== 'system')
+  ) {
+    throw new Error('Invalid wire font family');
+  }
+  const theme = resolveTheme(preset, {
+    ...values,
+    uiFamily: values.uiFamily === 'system' ? 'system sans-serif' : 'Inter',
+  });
+  if (theme.contrastFailures.length > 0) throw new Error('Invalid theme contrast');
+  return Object.freeze({
+    ...theme.editable,
+    uiFamily: values.uiFamily,
+  });
+}

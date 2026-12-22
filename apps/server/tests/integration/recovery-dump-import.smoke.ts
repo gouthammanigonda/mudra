@@ -3,6 +3,9 @@ import { execFileSync } from 'node:child_process';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { createPool, type RowDataPacket } from 'mysql2';
 import { loadConfig } from '../../src/app/config.js';
+import { createUploadFingerprinter } from '../../src/domains/documents/upload-idempotency.js';
+import { createThemeFingerprinter } from '../../src/domains/themes/theme-idempotency.js';
+import { withAccountTransaction } from '../../src/domains/identity/account-authority.js';
 import { createIdentity } from '../../src/domains/identity/identity.js';
 import { createIdentityCleanup } from '../../src/domains/identity/deletion-cleanup.js';
 import {
@@ -10,11 +13,18 @@ import {
   reapplyConfirmedDeletionFence,
 } from '../../src/domains/identity/deletion-fence.js';
 import { createDeletionRecovery } from '../../src/domains/identity/deletion-recovery.js';
+import {
+  composeCleanupReadiness,
+  inspectAccountUploadCleanupReadiness,
+  type CleanupObligationResult,
+} from '../../src/infrastructure/database/account-cleanup-readiness.js';
 import { databasePoolOptions } from '../../src/infrastructure/database/database.js';
-import type {
-  AccountDeletionIntent,
-  IndependentRecoveryLedger,
-  RecoveryRecord,
+import { createThemeCleanup } from '../../src/infrastructure/database/theme-cleanup.js';
+import {
+  accountDeletionIntentSchema,
+  type AccountDeletionIntent,
+  type IndependentRecoveryLedger,
+  type RecoveryRecord,
 } from '../../src/infrastructure/recovery/recovery-ledger.js';
 import { rehearseSyntheticRestore } from '../../src/infrastructure/recovery/synthetic-restore-replay.js';
 
@@ -129,7 +139,36 @@ try {
       throw new Error('Fixture snapshot must be verified explicitly');
     },
   };
-  const cleanupSource = createIdentityCleanup(source, ledger, async () => true);
+  const uploadKeys = [
+    createUploadFingerprinter(Buffer.alloc(32, 7)),
+    createUploadFingerprinter(Buffer.alloc(32, 6)),
+  ];
+  const themeKeys = [
+    createThemeFingerprinter(Buffer.alloc(32, 9)),
+    createThemeFingerprinter(Buffer.alloc(32, 8)),
+  ];
+  const themeCleanup = createThemeCleanup(themeKeys);
+  const makeComposedReadiness = (cleanupObligations: () => Promise<CleanupObligationResult>) =>
+    composeCleanupReadiness([
+      themeCleanup.ready,
+      async (scope, record) => {
+        const readiness = await inspectAccountUploadCleanupReadiness(scope, record, uploadKeys, {
+          coveredExternalTables: ['custom_theme', 'theme_preference'],
+          cleanupObligations,
+        });
+        return readiness.uploadReady;
+      },
+    ]);
+  const emptyVerifiedObligations = async (): Promise<CleanupObligationResult> => ({
+    kind: 'verified',
+    unresolvedObjectIds: [],
+    unresolvedJobIds: [],
+  });
+  const cleanupSource = createIdentityCleanup(
+    source,
+    ledger,
+    makeComposedReadiness(emptyVerifiedObligations),
+  );
   const sourceRecovery = createDeletionRecovery(ledger, {
     async cleanConfirmedIntent(record) {
       return (await cleanupSource(record)) === 'identity-rows-removed' ? 'complete' : 'pending';
@@ -140,6 +179,10 @@ try {
   const intent = await prepareDeletionFence(source, deleted, async () => true);
   assert.ok(intent);
   assert.ok(intent.preparedAt >= capturedAt);
+  // DB-05: independent ledger schema rejects non-canonical uppercase UUIDv4 intent IDs.
+  assert.throws(() =>
+    accountDeletionIntentSchema.parse({ ...intent, intentId: intent.intentId.toUpperCase() }),
+  );
   assert.equal(await sourceRecovery.settleFence(intent), 'complete');
   assert.deepEqual(await identityCounts(source, deleted.userId), [0, 0, 0]);
   assert.deepEqual(await identityCounts(source, unrelated.userId), [1, 1, 1]);
@@ -184,7 +227,16 @@ try {
   };
   let purgeReady = false;
   let readinessChecks = 0;
-  const cleanupTarget = createIdentityCleanup(target, ledger, async () => true);
+  let obligationState: CleanupObligationResult = {
+    kind: 'verified',
+    unresolvedObjectIds: [randomUUID()],
+    unresolvedJobIds: [],
+  };
+  const cleanupTarget = createIdentityCleanup(
+    target,
+    ledger,
+    makeComposedReadiness(async () => obligationState),
+  );
   const ports = {
     async readWriterBoundary() {
       return boundary;
@@ -224,6 +276,26 @@ try {
   const incomplete = { ...input, pages: [{ ...input.pages[0]!, objects: [objects[1]!] }] };
   await assert.rejects(rehearseSyntheticRestore(incomplete, ports), /blocked/);
   assert.deepEqual(await identityCounts(target, deleted.userId), [1, 1, 1]);
+  // Outstanding independent obligation blocks premature identity deletion on restored DB.
+  await assert.rejects(rehearseSyntheticRestore(input, ports), /blocked/);
+  assert.equal(readinessChecks, 0);
+  assert.deepEqual(await identityCounts(target, deleted.userId), [1, 1, 1]);
+  // Unavailable independent obligation authority also fails closed without deleting rows.
+  obligationState = { kind: 'unavailable' };
+  await assert.rejects(rehearseSyntheticRestore(input, ports), /blocked/);
+  assert.equal(readinessChecks, 0);
+  assert.deepEqual(await identityCounts(target, deleted.userId), [1, 1, 1]);
+  // Omitting theme table coverage still fails closed on the restored 23-key target DB.
+  await withAccountTransaction(target, { userId: deleted.userId }, async (scope) => {
+    const unguarded = await inspectAccountUploadCleanupReadiness(scope, intent, uploadKeys, {
+      cleanupObligations: emptyVerifiedObligations,
+    });
+    assert.deepEqual(unguarded.unmountedReferenceTables, ['custom_theme', 'theme_preference']);
+    assert.equal(unguarded.inventoryComplete, false);
+    assert.equal(unguarded.uploadReady, false);
+  });
+  // Verified empty obligations clear account rows, but pending document purge still blocks restore.
+  obligationState = { kind: 'verified', unresolvedObjectIds: [], unresolvedJobIds: [] };
   await assert.rejects(rehearseSyntheticRestore(input, ports), /blocked/);
   assert.equal(readinessChecks, 0);
   assert.deepEqual(await identityCounts(target, deleted.userId), [0, 0, 0]);

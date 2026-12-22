@@ -9,7 +9,7 @@ import {
   type PrivateObjectReceipt,
 } from '../../domains/documents/private-object.js';
 import { checkUploadReservation, type UploadUsage } from '../../domains/documents/upload-quota.js';
-import { withAccountAuthority } from '../../domains/identity/account-authority.js';
+import { withRetryableAccountAuthority } from './transaction-retry.js';
 import {
   readLockedSessionClock,
   type SessionIdentity,
@@ -129,9 +129,9 @@ export async function reserveUpload(
   ) {
     return { kind: 'unavailable' };
   }
-  const result = await withAccountAuthority(
+  const result = await withRetryableAccountAuthority(
     pool,
-    { userId: session.userId, session },
+    { userId: session.userId, session, isolationLevel: 'READ COMMITTED' },
     async (scope): Promise<ReservationOutcome> => {
       const { db, connection } = scope;
       const verified = await sql`SELECT id FROM \`user\` WHERE id = ${session.userId}
@@ -222,9 +222,9 @@ export async function recordUploadReceipt(
   if (identity.kind !== 'ORIGINAL' || expected.byteLength < 5 || signal.aborted) {
     throw new Error('Upload receipt unavailable');
   }
-  const result = await withAccountAuthority(
+  const result = await withRetryableAccountAuthority(
     pool,
-    { userId: session.userId, session },
+    { userId: session.userId, session, isolationLevel: 'READ COMMITTED' },
     async (scope) => {
       const { db, connection } = scope;
       const verified = await sql`SELECT id FROM \`user\` WHERE id = ${session.userId}
@@ -276,6 +276,7 @@ export async function recordUploadReceipt(
         throw new Error('Upload receipt unavailable');
       }
     },
+    { signal },
   );
   if (result.kind !== 'authorized') throw new Error('Upload receipt unavailable');
 }
@@ -292,9 +293,9 @@ export async function expireRejectedUpload(
 ): Promise<boolean> {
   const identity = verifyObjectIdentity(attempt.identity);
   if (identity.kind !== 'ORIGINAL') return false;
-  const result = await withAccountAuthority(
+  const result = await withRetryableAccountAuthority(
     pool,
-    { userId: session.userId, session },
+    { userId: session.userId, session, isolationLevel: 'READ COMMITTED' },
     async ({ db, connection }) => {
       const documentId = target.kind === 'additional' ? target.documentId : null;
       if (documentId !== null) {

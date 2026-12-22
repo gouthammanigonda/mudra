@@ -45,3 +45,40 @@ PR #132 merged into develop `a6f309e4866ff5b399517ae69cbd4644eab17194`, exact ca
 ## Actual adapter and staging TLS integration — verified
 
 PR #135 merged into develop `1fca6a4d38b3973ca23e37af500db5fdbf045a58` after engineering 49842532832, staging 49842532961 and auth 49842532978 passed; merged upload-staging blob ee464dc2986450def1b5987dd417b38e1e65d521 verified. PR #139 exact head `5aa529c28f843311c25aeac22c7eeae1a58a58a6`, [ARM Node 24 TLS rehearsal 49856150378](https://github.com/gouthammanigonda/mudra/actions/runs/49856150378), job 153628292984 succeeded with S3_ADAPTER_UPLOAD_TLS_READBACK_PASS. Actual compiled adapter and staging with locked SDK, trusted ephemeral loopback certificate (normal TLS validation enabled), signed conditional PUT, recorded receipt ordering, independent GET/size/hash, duplicate 412 no inspection, same-length corrupt readback denial, invalid prefix no external I/O and scratch cleanup passed. Synthetic peer/inspection callback only; not live provider, full parser, DB reservation or public API acceptance. No new dependency, real credentials or provisioning. Remove temporary workflow and require final normal CI. Real private R2 test bucket/credentials, approved environment/cost controls, permission and recovery acceptance remain external dependencies; no provisioning authorized.
+
+## Isolated S3 CleanupProvider and OCI Object Storage evaluation — BFR-02 (2026-12-22 IST)
+
+`apps/server/src/infrastructure/cleanup/s3-cleanup-provider.ts` adds an isolated, unmounted `CleanupProvider` adapter over the already-pinned `@aws-sdk/client-s3` `3.1191.0` dependency without modifying `CleanupProvider` in `object-settlement.ts`, `createS3Storage`, or any migration/entrypoint. It enforces distinct cleanup and verification principals (with optional forbidden key rejection for writer and recovery-ledger principals), two-phase bounded `ListObjectVersions` enumeration before any `DeleteObject`, strict continuation marker pairs (`NextKeyMarker` matching the page boundary key plus a returned `NextVersionIdMarker`/`NextUploadIdMarker` without assuming opaque ID ordering), out-of-prefix and non-progressing/inconsistent pagination rejection, duplicate `(Key, VersionId)` detection, exact `ORIGINAL` key matching preserving prefix-similar siblings, fail-closed verification (no `HEAD 404` fallback), bounded overall operation deadlines that race non-responsive callbacks/clients and recheck monotonic elapsed time even if timer callbacks are delayed, and an injected write-settlement oracle rechecked before each enumeration page, before every delete, after removal, and before final absence reporting. Zero-target `remove()` after a complete, authoritative scan returns `'acknowledged'`; acknowledgement alone never completes a job without independent write settlement and final absence verification.
+
+**Write-fence limitation:** Repeated settlement oracle checks narrow the observation window and stop further work when authority becomes uncertain, but do **not** prove permanent provider-side write fencing. Production integration remains gated until authoritative write-fence continuity throughout deletion and final verification is established.
+
+**Synthetic TLS evidence boundary:** `scripts/feasibility/s3-cleanup-probe.mjs` exercises signed `AWS4-HMAC-SHA256` protocol behavior against a synthetic loopback HTTPS TLS peer only (including unknown/hanging oracle, exact vs sibling multipart uploads, missing/out-of-prefix continuation markers, `403` denial, caller abort, unacknowledged delete retry, late ordinary `PUT`, fence loss before final absence, and sentinel/sibling preservation). It does **not** establish real provider capability, IAM separation, or write-fence continuity.
+
+**Unverified OCI Object Storage items (pending separate authorization and live scoped probe):**
+- S3-compatible API support for `If-None-Match: *` conditional create-once writes on the exact target namespace/bucket.
+- Authoritative `ListObjectVersions` semantics across versioned, suspended, and unversioned buckets (including delete markers and `'null'` vs opaque `VersionId` behavior).
+- `DeleteObject` with `VersionId` and authoritative `ListMultipartUploads` pagination completeness.
+- Real IAM policy separation across writer, cleanup, verification, and recovery-ledger principals (constructor checks only guard against accidental reuse).
+- Bucket retention, object-lock, replication rules, and Always Free / zero-cost eligibility.
+- Authoritative provider-side write-fence continuity throughout deletion and final verification (a point-in-time settlement callback does not prove future writes cannot occur).
+
+Production integration remains gated until the exact zero-cost target, separate scoped credentials, live probe authorization, and authoritative write-fence guarantee are verified.
+
+## OCI Object Storage scoped verification runbook — UNVERIFIED live
+
+Zero-credential preparation only. **Do not run live commands or change IAM policies without separate owner authorization naming the exact target bucket, endpoint, namespace, and cleanup window.**
+
+- **Principal separation (4 distinct Customer Secret Keys / IAM groups):**
+  1. **Upload writer:** `PutObject` (conditional `If-None-Match: *`) + `GetObject` readback only, scoped to synthetic prefix `v1/original/bfr02-probe-*` (no `DeleteObject`, no `ListObjectVersions`, no access to recovery-ledger bucket).
+  2. **Cleanup deleter:** `DeleteObject` only (including `versionId` delete), scoped to the same dedicated synthetic test namespace (no `PutObject`, no `GetObject`, no `ListObjectVersions`, no recovery-ledger access).
+  3. **Verification reader:** `ListObjectVersions` + `ListMultipartUploads` only, scoped to the dedicated synthetic test namespace (no `PutObject`, no `DeleteObject`, no recovery-ledger access).
+  4. **Independent recovery-ledger principal:** separate bucket/namespace and policy owned by `REC-02` (PR `#145`); **never** grant document deletion or object-cleanup access.
+- **Required live probe matrix (stop immediately on any unexpected cost, scope leak, or failed denial):**
+  1. Verify bucket is Always Free / zero-cost tier, private (no pre-authenticated requests, no public read), and record versioning state (Enabled vs Suspended vs Unversioned).
+  2. Upload target object (`If-None-Match: *`), verify duplicate `PUT` returns `412`, verify out-of-scope sentinel key exists in sibling prefix.
+  3. Verify **negative IAM denials**: writer cannot `DeleteObject`; deleter cannot `PutObject`/`ListObjectVersions`; verifier cannot `DeleteObject`/`PutObject`; deleter cannot touch recovery-ledger bucket or out-of-scope sentinel.
+  4. Verify `ListObjectVersions` pagination completeness, `NextKeyMarker`/`NextVersionIdMarker` continuation behavior, `'null'` vs opaque `VersionId` format, and delete-marker visibility.
+  5. Verify `ListMultipartUploads` returns exact-key pending uploads and pagination markers.
+  6. Run `createS3CleanupProvider` against the dedicated synthetic target with an unacknowledged delete retry and late `PUT` check; verify out-of-scope sentinel and prefix-similar sibling survive untouched.
+  7. Confirm zero residual synthetic test objects/uploads in the probe namespace and record sanitized pass/fail evidence only (no access keys, endpoints with account secrets, or raw headers).
+- **Hard stop conditions:** Any missing IAM separation, unsupported `If-None-Match: *`, unsupported/ambiguous `ListObjectVersions` on the chosen bucket mode, missing `VersionId`s, cross-prefix deletion risk, unexpected billable tier/egress, or unverified write-fence continuity keeps production integration **blocked**.

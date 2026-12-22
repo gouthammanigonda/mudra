@@ -50,43 +50,103 @@ export async function inspectFencedDraftCleanup(
     AND owner_id = ${accountId} AND BINARY owner_id = BINARY ${accountId}
     AND status = 'DRAFT' AND activated_at IS NULL FOR UPDATE`.execute(db);
   if (document.rows.length !== 1) return { kind: 'unavailable' } as const;
-  const reservations = await sql`SELECT id FROM upload_reservation
-    WHERE (owner_id = ${accountId} AND BINARY owner_id = BINARY ${accountId})
-      OR document_id = ${id} LIMIT 1 FOR UPDATE`.execute(db);
+  // Read draft file object IDs without FOR UPDATE first to avoid AB-BA cycles
+  // when two fenced cleanups inspect documents sharing the same storage object.
   const files = await sql<{ object_id: string }>`SELECT object_id FROM document_file
-    WHERE document_id = ${id} ORDER BY id LIMIT 11 FOR UPDATE`.execute(db);
+    WHERE document_id = ${id} ORDER BY id LIMIT 11`.execute(db);
   if (files.rows.length > 10) throw new Error('Draft file inventory exceeds approved bound');
   const objectIds = [...new Set(files.rows.map(({ object_id }) => object_id))].sort();
+  const objectIdSet = new Set(objectIds);
+
+  // Follow DOC-018 lock order in a single pass per table:
+  // reservation (id) -> idempotency -> document_file (object_id, id) -> storage_object (id).
+  const reservationRows =
+    objectIds.length === 0
+      ? await sql<{ object_id: string; matches_draft: number }>`
+          SELECT object_id, 1 AS matches_draft FROM upload_reservation
+          WHERE (owner_id = ${accountId} AND BINARY owner_id = BINARY ${accountId})
+            OR document_id = ${id}
+          ORDER BY id FOR UPDATE`.execute(db)
+      : await sql<{ object_id: string; matches_draft: number }>`
+          SELECT object_id,
+            CASE WHEN (owner_id = ${accountId} AND BINARY owner_id = BINARY ${accountId})
+              OR document_id = ${id} THEN 1 ELSE 0 END AS matches_draft
+          FROM upload_reservation
+          WHERE (owner_id = ${accountId} AND BINARY owner_id = BINARY ${accountId})
+            OR document_id = ${id}
+            OR object_id IN (${sql.join(objectIds)})
+          ORDER BY id FOR UPDATE`.execute(db);
+  const hasPendingReservation = reservationRows.rows.some((row) => row.matches_draft === 1);
+  const pendingObjectIds = new Set<string>();
+  for (const row of reservationRows.rows) {
+    if (objectIdSet.has(row.object_id)) pendingObjectIds.add(row.object_id);
+  }
+
+  const replay = await sql`SELECT id FROM idempotency_record
+    WHERE document_id = ${id} LIMIT 1 FOR UPDATE`.execute(db);
+
+  const externalRefObjectIds = new Set<string>();
+  const objectsById = new Map<
+    string,
+    { id: string; object_key: string; kind: ObjectKind; state: string; complete: number }
+  >();
+  if (objectIds.length > 0) {
+    const fileRefRows = await sql<{ object_id: string; document_id: string }>`
+      SELECT object_id, document_id FROM document_file
+      WHERE object_id IN (${sql.join(objectIds)}) ORDER BY object_id, id FOR UPDATE`.execute(db);
+    for (const row of fileRefRows.rows) {
+      if (row.document_id !== id) externalRefObjectIds.add(row.object_id);
+    }
+
+    const verifiedFiles = await sql<{ object_id: string }>`SELECT object_id FROM document_file
+      WHERE document_id = ${id} ORDER BY id LIMIT 11`.execute(db);
+    if (verifiedFiles.rows.length > 10) {
+      throw new Error('Draft file inventory exceeds approved bound');
+    }
+    for (const row of verifiedFiles.rows) {
+      if (!objectIdSet.has(row.object_id)) {
+        throw new Error('Draft file set changed during cleanup inspection');
+      }
+    }
+
+    const objectRows = await sql<{
+      id: string;
+      object_key: string;
+      kind: ObjectKind;
+      state: string;
+      complete: number;
+    }>`SELECT id, object_key, kind, state,
+        CASE WHEN verified_at IS NOT NULL AND delete_after IS NULL
+          AND BINARY content_type = BINARY 'application/pdf'
+          AND byte_size BETWEEN 5 AND ${Number.MAX_SAFE_INTEGER} AND OCTET_LENGTH(sha256) = 32
+          THEN 1 ELSE 0 END AS complete
+      FROM storage_object WHERE id IN (${sql.join(objectIds)}) ORDER BY id FOR UPDATE`.execute(db);
+    for (const row of objectRows.rows) {
+      verifyObjectIdentity({ id: row.id, key: row.object_key, kind: row.kind });
+      objectsById.set(row.id, row);
+    }
+  }
+
   const shared: string[] = [];
   const exclusive: string[] = [];
   const unresolved: string[] = [];
   for (const objectId of objectIds) {
-    const result = await sql<{ id: string; object_key: string; kind: ObjectKind; state: string }>`
-      SELECT id, object_key, kind, state FROM storage_object WHERE id = ${objectId} FOR UPDATE`.execute(
-      db,
-    );
-    const object = result.rows[0];
+    const object = objectsById.get(objectId);
     if (!object) throw new Error('Missing draft storage object');
-    verifyObjectIdentity({ id: object.id, key: object.object_key, kind: object.kind });
-    if (object.kind !== 'ORIGINAL' || object.state !== 'VERIFIED') {
+    if (
+      object.kind !== 'ORIGINAL' ||
+      object.state !== 'VERIFIED' ||
+      object.complete !== 1 ||
+      pendingObjectIds.has(objectId)
+    ) {
       unresolved.push(objectId);
       continue;
     }
-    const pending = await sql`SELECT id FROM upload_reservation
-      WHERE object_id = ${objectId} LIMIT 1 FOR UPDATE`.execute(db);
-    if (pending.rows.length) {
-      unresolved.push(objectId);
-      continue;
-    }
-    const other = await sql`SELECT id FROM document_file
-      WHERE object_id = ${objectId} AND document_id <> ${id} LIMIT 1 FOR UPDATE`.execute(db);
-    (other.rows.length ? shared : exclusive).push(objectId);
+    (externalRefObjectIds.has(objectId) ? shared : exclusive).push(objectId);
   }
-  const replay = await sql`SELECT id FROM idempotency_record
-    WHERE document_id = ${id} LIMIT 1 FOR UPDATE`.execute(db);
   return {
     kind: 'inspected',
-    hasPendingReservation: reservations.rows.length !== 0,
+    hasPendingReservation,
     hasReplayReference: replay.rows.length !== 0,
     shared,
     exclusive,
@@ -118,6 +178,9 @@ export async function inspectFencedUploadReservation(
       AND document_id <=> ${documentId} FOR UPDATE`.execute(db);
   const attempt = reservation.rows[0];
   if (!attempt) return { kind: 'unavailable' } as const;
+  // Lock referencing document_file rows strictly BEFORE storage_object (DOC-018).
+  const reference = await sql`SELECT id FROM document_file WHERE object_id = ${attempt.object_id}
+    ORDER BY id LIMIT 1 FOR UPDATE`.execute(db);
   const objects = await sql<{
     id: string;
     object_key: string;
@@ -139,8 +202,6 @@ export async function inspectFencedUploadReservation(
     key: object.object_key,
     kind: object.kind,
   });
-  const reference = await sql`SELECT id FROM document_file WHERE object_id = ${identity.id}
-    LIMIT 1 FOR UPDATE`.execute(db);
   const clock = await sql<{ expired: number }>`SELECT expires_at <= UTC_TIMESTAMP(3) AS expired
     FROM upload_reservation WHERE id = ${reservationId}`.execute(db);
   if (!clock.rows[0]) throw new Error('Missing locked reservation');

@@ -26,3 +26,78 @@ test('refuses unrecorded, missing, extra, renamed and incompatible schema object
   assert.equal(classifyMigrationReadback(identity, [...tables.slice(1), { ...tables[0], engine: 'MyISAM' }]), 'schema-review-required');
   assert.equal(classifyMigrationReadback(identity, [...tables.slice(1), { ...tables[0], kind: 'VIEW' }]), 'schema-review-required');
 });
+
+const registered23 = [
+  ...config,
+  '0010_identity_delete_challenge',
+  '0011_document',
+  '0012_storage_object',
+  '0013_upload_reservation',
+  '0014_document_file',
+  '0015_document_page',
+  '0016_identity_delete_fence',
+  '0017_retention_history_check',
+  '0018_document_retention_pins',
+  '0019_retention_config_v2_data',
+  '0020_upload_idempotency_record',
+  '0021_custom_theme',
+  '0022_theme_preference',
+  '0023_background_job',
+];
+const registered23Tables = [
+  ...configTables,
+  ...[
+    'identity_delete_challenge',
+    'document',
+    'storage_object',
+    'upload_reservation',
+    'document_file',
+    'document_page',
+    'identity_delete_fence',
+    'idempotency_record',
+    'custom_theme',
+    'theme_preference',
+    'job',
+  ].map(name => ({ name, engine: 'InnoDB', kind: 'BASE TABLE' })),
+];
+
+test('recognizes exact 23-key development baseline and rejects ledger or job schema drift', () => {
+  assert.equal(classifyMigrationReadback(registered23, registered23Tables), 'background-job-development');
+  assert.equal(classifyMigrationReadback(registered23.slice(0, 21), registered23Tables), 'ledger-review-required');
+  assert.equal(classifyMigrationReadback([...registered23, '0024_unexpected'], registered23Tables), 'ledger-review-required');
+  assert.equal(classifyMigrationReadback([...registered23.slice(0, 22), '0023_other'], registered23Tables), 'ledger-review-required');
+  assert.equal(
+    classifyMigrationReadback(
+      [...registered23.slice(0, 20), '0022_theme_preference', '0021_custom_theme', '0023_background_job'],
+      registered23Tables,
+    ),
+    'ledger-review-required',
+  );
+  assert.equal(
+    classifyMigrationReadback([...registered23.slice(0, 22), '0022_theme_preference'], registered23Tables),
+    'ledger-review-required',
+  );
+  assert.equal(classifyMigrationReadback(registered23.slice(0, 20), registered23Tables), 'schema-review-required');
+  assert.equal(
+    classifyMigrationReadback(registered23, registered23Tables.filter(row => row.name !== 'job')),
+    'schema-review-required',
+  );
+  assert.equal(
+    classifyMigrationReadback(registered23, [...registered23Tables, { name: 'unexpected', engine: 'InnoDB', kind: 'BASE TABLE' }]),
+    'schema-review-required',
+  );
+  assert.equal(
+    classifyMigrationReadback(
+      registered23,
+      registered23Tables.map(row => (row.name === 'job' ? { ...row, engine: 'MyISAM' } : row)),
+    ),
+    'schema-review-required',
+  );
+  assert.equal(
+    classifyMigrationReadback(
+      registered23,
+      registered23Tables.map(row => (row.name === 'job' ? { ...row, kind: 'VIEW' } : row)),
+    ),
+    'schema-review-required',
+  );
+});
