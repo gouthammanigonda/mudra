@@ -9,7 +9,7 @@ import {
   type PrivateObjectReceipt,
 } from '../../domains/documents/private-object.js';
 import { checkUploadReservation, type UploadUsage } from '../../domains/documents/upload-quota.js';
-import { withAccountAuthority } from '../../domains/identity/account-authority.js';
+import { withRetryableAccountAuthority } from './transaction-retry.js';
 import {
   readLockedSessionClock,
   type SessionIdentity,
@@ -129,7 +129,7 @@ export async function reserveUpload(
   ) {
     return { kind: 'unavailable' };
   }
-  const result = await withAccountAuthority(
+  const result = await withRetryableAccountAuthority(
     pool,
     { userId: session.userId, session },
     async (scope): Promise<ReservationOutcome> => {
@@ -222,7 +222,7 @@ export async function recordUploadReceipt(
   if (identity.kind !== 'ORIGINAL' || expected.byteLength < 5 || signal.aborted) {
     throw new Error('Upload receipt unavailable');
   }
-  const result = await withAccountAuthority(
+  const result = await withRetryableAccountAuthority(
     pool,
     { userId: session.userId, session },
     async (scope) => {
@@ -276,6 +276,7 @@ export async function recordUploadReceipt(
         throw new Error('Upload receipt unavailable');
       }
     },
+    { signal },
   );
   if (result.kind !== 'authorized') throw new Error('Upload receipt unavailable');
 }
@@ -292,7 +293,7 @@ export async function expireRejectedUpload(
 ): Promise<boolean> {
   const identity = verifyObjectIdentity(attempt.identity);
   if (identity.kind !== 'ORIGINAL') return false;
-  const result = await withAccountAuthority(
+  const result = await withRetryableAccountAuthority(
     pool,
     { userId: session.userId, session },
     async ({ db, connection }) => {

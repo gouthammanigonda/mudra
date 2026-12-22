@@ -7,10 +7,8 @@ import {
   type UploadOperationTarget,
   type createUploadFingerprinter,
 } from '../../domains/documents/upload-idempotency.js';
-import {
-  withAccountAuthority,
-  type AccountAuthorityScope,
-} from '../../domains/identity/account-authority.js';
+import type { AccountAuthorityScope } from '../../domains/identity/account-authority.js';
+import { withRetryableAccountAuthority } from './transaction-retry.js';
 import type { PrivateObjectReceipt } from '../../domains/documents/private-object.js';
 import {
   readLockedSessionClock,
@@ -161,13 +159,17 @@ export async function probeUploadRetry(
 ) {
   if (input.accountId !== session.userId) return { kind: 'denied' as const };
   const identity = fingerprinter.identify(input);
-  return withAccountAuthority(pool, { userId: session.userId, session }, async ({ db }) => {
-    const verified = await sql`SELECT id FROM \`user\` WHERE id = ${session.userId}
+  return withRetryableAccountAuthority(
+    pool,
+    { userId: session.userId, session },
+    async ({ db }) => {
+      const verified = await sql`SELECT id FROM \`user\` WHERE id = ${session.userId}
       AND BINARY id = BINARY ${session.userId} AND emailVerified = 1 FOR UPDATE`.execute(db);
-    if (verified.rows.length !== 1) return { kind: 'denied' as const };
-    const found = await lookupIdempotencyRecord(db, identity, false);
-    return { kind: found ? ('present' as const) : ('absent' as const) };
-  });
+      if (verified.rows.length !== 1) return { kind: 'denied' as const };
+      const found = await lookupIdempotencyRecord(db, identity, false);
+      return { kind: found ? ('present' as const) : ('absent' as const) };
+    },
+  );
 }
 
 // A replay does not need a new reservation or a second private object.
@@ -181,12 +183,17 @@ export async function replayUploadCommand(
 ) {
   if (input.accountId !== session.userId || signal.aborted) return { kind: 'denied' as const };
   const digests = fingerprinter(input, receipt);
-  return withAccountAuthority(pool, { userId: session.userId, session }, async (scope) => {
-    const verified = await sql`SELECT id FROM \`user\` WHERE id = ${session.userId}
+  return withRetryableAccountAuthority(
+    pool,
+    { userId: session.userId, session },
+    async (scope) => {
+      const verified = await sql`SELECT id FROM \`user\` WHERE id = ${session.userId}
       AND BINARY id = BINARY ${session.userId} AND emailVerified = 1 FOR UPDATE`.execute(scope.db);
-    if (verified.rows.length !== 1) return { kind: 'denied' as const };
-    return replayWithinAuthority(scope, session, input.target, digests, signal);
-  });
+      if (verified.rows.length !== 1) return { kind: 'denied' as const };
+      return replayWithinAuthority(scope, session, input.target, digests, signal);
+    },
+    { signal },
+  );
 }
 
 // This internal command is not mounted. The schema is provided by the shared
@@ -213,28 +220,33 @@ export async function commitUploadCommand(
     },
     inspected.receipt,
   );
-  return withAccountAuthority(pool, { userId: session.userId, session }, async (scope) => {
-    const { db } = scope;
-    if (signal.aborted) throw new Error('Upload command unavailable');
-    const verified = await sql`SELECT id FROM \`user\` WHERE id = ${session.userId}
+  return withRetryableAccountAuthority(
+    pool,
+    { userId: session.userId, session },
+    async (scope) => {
+      const { db } = scope;
+      if (signal.aborted) throw new Error('Upload command unavailable');
+      const verified = await sql`SELECT id FROM \`user\` WHERE id = ${session.userId}
       AND BINARY id = BINARY ${session.userId} AND emailVerified = 1 FOR UPDATE`.execute(db);
-    if (verified.rows.length !== 1) return { kind: 'denied' as const };
+      if (verified.rows.length !== 1) return { kind: 'denied' as const };
 
-    const replay = await replayWithinAuthority(scope, session, target, digests, signal);
-    if (replay.kind !== 'absent') return replay;
+      const replay = await replayWithinAuthority(scope, session, target, digests, signal);
+      if (replay.kind !== 'absent') return replay;
 
-    const write = await writeAcceptedUpload(scope, session, target, attempt, inspected, signal);
-    if (write.kind !== 'written') return write;
-    const ref = uploadResultRefSchema.parse({
-      fileId: write.file.id,
-      revision: write.revision,
-      duplicateWarning: write.duplicateWarning,
-    });
-    // Same physical transaction as every document/file/page/object/reservation
-    // write. Any insert failure rolls all of them back. Unique constraint is
-    // mandatory; never ignore a collision or replace the original result.
-    await insertIdempotencyRecord(db, digests, write.documentId, ref);
-    if (signal.aborted) throw new Error('Upload result unavailable');
-    return write;
-  });
+      const write = await writeAcceptedUpload(scope, session, target, attempt, inspected, signal);
+      if (write.kind !== 'written') return write;
+      const ref = uploadResultRefSchema.parse({
+        fileId: write.file.id,
+        revision: write.revision,
+        duplicateWarning: write.duplicateWarning,
+      });
+      // Same physical transaction as every document/file/page/object/reservation
+      // write. Any insert failure rolls all of them back. Unique constraint is
+      // mandatory; never ignore a collision or replace the original result.
+      await insertIdempotencyRecord(db, digests, write.documentId, ref);
+      if (signal.aborted) throw new Error('Upload result unavailable');
+      return write;
+    },
+    { signal },
+  );
 }
