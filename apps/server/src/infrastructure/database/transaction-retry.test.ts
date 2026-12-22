@@ -1,5 +1,10 @@
+import type { Pool, PoolConnection } from 'mysql2';
 import { describe, expect, it, vi } from 'vitest';
-import { isRetryableMySqlLockError, withDeadlockRetry } from './transaction-retry.js';
+import {
+  isRetryableMySqlLockError,
+  withDeadlockRetry,
+  withRetryableAccountTransaction,
+} from './transaction-retry.js';
 
 const deadlockError = () => Object.assign(new Error('Deadlock found'), { errno: 1213 });
 const lockTimeoutError = () =>
@@ -99,5 +104,58 @@ describe('withDeadlockRetry (DOC-018 CON-02)', () => {
       withDeadlockRetry(aborted, { signal: controller.signal, baseDelayMs: 10, maxDelayMs: 10 }),
     ).rejects.toThrow('Deadlock found');
     expect(aborted).toHaveBeenCalledTimes(1);
+  });
+
+  it('sets next-transaction READ COMMITTED strictly before beginTransaction only when opted in', async () => {
+    const createMockPool = () => {
+      const events: string[] = [];
+      const promiseApi = {
+        execute: vi.fn(async (statement: string) => {
+          events.push(statement);
+          return [[{ acquired: 1 }]];
+        }),
+        query: vi.fn(async (statement: string) => {
+          events.push(statement);
+          return [[]];
+        }),
+        beginTransaction: vi.fn(async () => {
+          events.push('BEGIN');
+        }),
+        commit: vi.fn(async () => {
+          events.push('COMMIT');
+        }),
+        rollback: vi.fn(async () => {
+          events.push('ROLLBACK');
+        }),
+      };
+      const raw = {
+        promise: () => promiseApi,
+        destroy: vi.fn(() => {
+          events.push('DESTROY');
+        }),
+      } as unknown as PoolConnection;
+      const pool = {
+        getConnection(cb: (err: null, conn: PoolConnection) => void) {
+          cb(null, raw);
+        },
+      } as unknown as Pool;
+      return { pool, events };
+    };
+
+    const defaultRun = createMockPool();
+    await withRetryableAccountTransaction(defaultRun.pool, { userId: 'u1' }, async () => 'ok');
+    expect(defaultRun.events).not.toContain('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
+    expect(defaultRun.events).toContain('BEGIN');
+
+    const optedIn = createMockPool();
+    await withRetryableAccountTransaction(
+      optedIn.pool,
+      { userId: 'u1', isolationLevel: 'READ COMMITTED' },
+      async () => 'ok',
+    );
+    const setIdx = optedIn.events.indexOf('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
+    const beginIdx = optedIn.events.indexOf('BEGIN');
+    expect(setIdx).toBeGreaterThan(-1);
+    expect(beginIdx).toBeGreaterThan(setIdx);
   });
 });

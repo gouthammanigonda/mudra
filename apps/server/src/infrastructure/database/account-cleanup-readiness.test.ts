@@ -54,6 +54,13 @@ describe('account cleanup readiness composition', () => {
         intentId: 'not-a-uuid',
       }),
     ).rejects.toThrow();
+
+    await expect(
+      composeCleanupReadiness([async () => true])(scope, {
+        ...intent,
+        intentId: intent.intentId.toUpperCase(),
+      }),
+    ).rejects.toThrow();
   });
 
   test('flags every uncovered schema reference table present in the database', () => {

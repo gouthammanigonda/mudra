@@ -637,6 +637,28 @@ jobs:
             BFR02_TLS_KEY="$scratch/bfr02-key.pem" \
             DB_NAME=mudra_bfr02_e2e_test \
             pnpm --filter @mudra/server exec tsx tests/integration/bfr04-configured-composition.smoke.ts
+          # Isolated DB-PROP-001 v0.1 candidate rehearsal (0021-0023, DB-04/05/06) on MySQL 8.4.
+          mysql_root <<'SQL'
+          CREATE DATABASE mudra_db_prop_001_test;
+          CREATE DATABASE mudra_db_prop_001_fresh_test;
+          CREATE DATABASE mudra_db_prop_001_partial_test;
+          CREATE DATABASE mudra_db_prop_001_restore_test;
+          GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_db_prop_001_test.* TO 'mudra_test'@'%';
+          GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_db_prop_001_fresh_test.* TO 'mudra_test'@'%';
+          GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_db_prop_001_partial_test.* TO 'mudra_test'@'%';
+          GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_db_prop_001_restore_test.* TO 'mudra_test'@'%';
+          SQL
+          for target in mudra_db_prop_001_test mudra_db_prop_001_fresh_test mudra_db_prop_001_partial_test; do
+            mysql_root "$target" < "$RUNNER_TEMP/bfr02-clean-20key.sql"
+            DB_NAME="$target" pnpm --filter @mudra/server exec tsx tests/integration/db-prop-001-candidate.smoke.ts
+          done
+          dump_root --no-data mudra_db_prop_001_test custom_theme theme_preference job > "$scratch/db-prop-stepwise.sql"
+          dump_root --no-data mudra_db_prop_001_fresh_test custom_theme theme_preference job > "$scratch/db-prop-direct.sql"
+          cmp -s "$scratch/db-prop-stepwise.sql" "$scratch/db-prop-direct.sql"
+          echo DB_PROP_001_SCHEMA_PARITY_PASS
+          dump_root mudra_db_prop_001_test > "$scratch/db-prop-restore.sql"
+          mysql_root mudra_db_prop_001_restore_test < "$scratch/db-prop-restore.sql"
+          DB_NAME=mudra_db_prop_001_restore_test pnpm --filter @mudra/server exec tsx tests/integration/db-prop-001-candidate.smoke.ts
       - name: Verify loopback-only API documentation boundary
         run: node --test scripts/api-docs/server.test.mjs
       - name: Render pinned Scalar documentation when reference inputs change

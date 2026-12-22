@@ -43,6 +43,9 @@ Revision v0.1; Approved; owner; 2026-12-01 IST. Decision: Staged publication, re
 ## CR-001 — Owner-approved overlap amendment (2026-12-06 IST)
 ADR-047/050/051 clarification: approved CR-001 replaces manual overlap as an activation blocker with advisory detection; native geometry, validation of all other invariants, deterministic immutable final layering and verified publication remain binding. See [CR-001](../../01-product/BUSINESS_RULES.md#cr-001). No new schema or provider decision.
 
+## DB-PROP-001 v0.1 — conditional `DB-06` Phase 1 amendment (2026-12-22 IST)
+ADR-046 (`DOC-018` CON-02) update: owner conditionally approved Phase 1 scoped `READ COMMITTED` under [DB-PROP-001 v0.1](../../04-planning/DATABASE_DECISION_PROPOSAL.md) against `92253cd76dd752a62b7e62fd442d3cee3d47db62` on 2026-12-22 IST. Individually verified explicit-lock account/cleanup/upload/job transactions opt into per-transaction `SET TRANSACTION ISOLATION LEVEL READ COMMITTED` strictly before `beginTransaction()` (matching `google-link.ts:242`). The global pool isolation default (`REPEATABLE-READ` in `database.ts`) remains unchanged pending a separate WP-0402-audited PR.
+
 <!-- mudra-graph
 [
   {

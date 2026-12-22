@@ -131,3 +131,14 @@ Revision v0.1; Approved; owner; 2026-12-01 IST. Decision: Controlled migrations 
 ## UPLOAD-SCHEMA v0.2 — approved amendment to PHY-03/06/07
 
 Owner explicitly approved UPLOAD-SCHEMA v0.2 UP-S01–06 at `4661a1ae401b31749b1e540fac18fc1d543fd98e` on 2026-12-16 IST (2026-12-15 20:06:46 UTC, conversation). Retain approved DEL v0.2; nullable live owner only for activated retained documents, non-null reservation owner, immutable pinned policy, five-table initial slice, explicit RESTRICT and coordinated migration order. No public activation or deletion release waiver. The approved amendment is in DOC-017. See [exact DOC-017 amendment](../database/PHYSICAL_SCHEMA.md#wp-0403-upload-persistence-reconciliation--upload-schema-v02-approved-2026-12-16-ist). Existing immutable IDs and UTC conventions unchanged. Real MySQL compatibility and coordinated full-provider upgrade remain required; no automatic SET NULL or cascade.
+
+## DB-PROP-001 v0.1 — conditional preparation approval (`DB-01`–`DB-05`, 2026-12-22 IST)
+
+Owner conditionally approved `DB-01` through `DB-05` under [DB-PROP-001 v0.1](../../04-planning/DATABASE_DECISION_PROPOSAL.md) against `origin/develop` `92253cd76dd752a62b7e62fd442d3cee3d47db62` on 2026-12-22 IST for **isolated development preparation and disposable CI verification only**:
+
+- `DB-01`/`DB-02`: isolated candidate `0021_custom_theme` and `0022_theme_preference` matching exact PR `#111` DDL.
+- `DB-03`: isolated candidate `0023_background_job` ordered strictly after `0021`–`0022`.
+- `DB-04`: `STORED` generated `intent_id` (`CHAR(36) ascii_bin`) + `INDEX job_type_intent_idx (type, intent_id, id)` on `job`.
+- `DB-05`: `chk_job_intent_uuid` case-sensitive canonical lowercase RFC 4122 UUIDv4 `CHECK` constraint (non-null for `ORIGINAL_SETTLEMENT`) + matching Zod validation at recovery/readiness/trial boundaries.
+
+The registered 20-key development prefix (`0001`–`0020`) in `combined-migration-candidate.ts` remains unchanged until permanent registration is separately approved. Hosted migration (`BFR-01-REC Option 1`), live OCI operations, and production deployment remain separately gated.

@@ -51,7 +51,7 @@
 | ADR-006–016 | [Technology decisions](03-architecture/decisions/ADR-006-016-technology-stack.md) | Approved with recorded conditions |
 | ADR-017–023 | [Frontend decisions](03-architecture/decisions/ADR-017-023-frontend-architecture.md) | Approved |
 
-[Project status](04-planning/PROJECT_STATUS.md) · [Planning graph](04-planning/graph.json)
+[Project status](04-planning/PROJECT_STATUS.md) · [Planning graph](04-planning/graph.json) · [Database decision proposal (`DB-PROP-001 v0.1`)](04-planning/DATABASE_DECISION_PROPOSAL.md) · [Hosted acceptance runbook](04-planning/HOSTED_ACCEPTANCE_RUNBOOK.md)
 
 [WP-0401 design-system follow-up](04-planning/PROJECT_STATUS.md#task-001) · [component review evidence](04-planning/PROJECT_STATUS.md#test-001)
 
