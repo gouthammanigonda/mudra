@@ -5,6 +5,7 @@ import {
   accountDeletionIntentSchema,
   type AccountDeletionIntent,
 } from '../recovery/recovery-ledger.js';
+import { requireFencedDocumentCleanup } from './document-cleanup-inspection.js';
 
 type ScopeDeriver = Pick<ReturnType<typeof createThemeFingerprinter>, 'scopeDigest'>;
 
@@ -46,18 +47,7 @@ export function createThemeCleanup(retained: readonly ScopeDeriver[]) {
     const { accountId } = intent;
     const { db } = scope;
     const digests = scopes(accountId);
-    const fence = await sql<{ intent_id: string; prepared_at: string }>`SELECT intent_id,
-      CONCAT(LEFT(DATE_FORMAT(prepared_at, '%Y-%m-%dT%H:%i:%s.%f'), 23), 'Z') AS prepared_at
-      FROM identity_delete_fence WHERE user_id = ${accountId}
-        AND BINARY user_id = BINARY ${accountId} FOR UPDATE`.execute(db);
-    const current = fence.rows[0];
-    if (
-      !current ||
-      current.intent_id !== intent.intentId ||
-      current.prepared_at !== intent.preparedAt
-    ) {
-      throw new Error('Matching account deletion fence required');
-    }
+    await requireFencedDocumentCleanup(scope, intent);
 
     // Preference references the custom theme; identity remains owned by recovery.
     await sql`DELETE FROM theme_preference

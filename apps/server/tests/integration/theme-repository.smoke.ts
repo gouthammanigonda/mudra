@@ -5,9 +5,14 @@ import { getPresetEditableTheme } from '@mudra/design-tokens';
 import { sql } from 'kysely';
 import { createPool } from 'mysql2';
 import { loadConfig } from '../../src/app/config.js';
+import { createUploadFingerprinter } from '../../src/domains/documents/upload-idempotency.js';
 import { createThemeFingerprinter } from '../../src/domains/themes/theme-idempotency.js';
 import { withAccountTransaction } from '../../src/domains/identity/account-authority.js';
 import { prepareDeletionFence } from '../../src/domains/identity/deletion-fence.js';
+import {
+  composeCleanupReadiness,
+  inspectAccountUploadCleanupReadiness,
+} from '../../src/infrastructure/database/account-cleanup-readiness.js';
 import { createThemeCleanup } from '../../src/infrastructure/database/theme-cleanup.js';
 import { createDatabase, databasePoolOptions } from '../../src/infrastructure/database/database.js';
 import { themeMigrationKeys } from '../../src/infrastructure/database/theme-table-ddl.js';
@@ -36,13 +41,13 @@ const themeId = randomUUID();
 const tokens = { ...getPresetEditableTheme('Light'), uiFamily: 'system' };
 
 try {
-  // Use the coordinated provider, not alternate fixture-only DDL.
+  // Use the registered 23-key development provider, not alternate fixture-only DDL.
   const migrations = await sql<{ name: string }>`SELECT name FROM kysely_migration
     ORDER BY name`.execute(db);
-  assert.equal(migrations.rows.length, 22);
+  assert.equal(migrations.rows.length, 23);
   assert.deepEqual(
-    migrations.rows.slice(-2).map(({ name }) => name),
-    [...themeMigrationKeys],
+    migrations.rows.slice(-3).map(({ name }) => name),
+    [...themeMigrationKeys, '0023_background_job'],
   );
   for (const identity of [session, other]) {
     await sql`INSERT INTO \`user\` (id,name,email,emailVerified)
@@ -303,10 +308,51 @@ try {
   assert.deepEqual(await replayRows(userId), targetReplay);
   await transaction(async (scope) => {
     assert.equal(await cleanup.ready(scope, intent), false);
+    // Without theme coverage declared, the unmounted-reference guard stays fail-closed.
+    const uploadFingerprint = createUploadFingerprinter(Buffer.alloc(32, 0x55));
+    const okObligations = async () => ({
+      kind: 'verified' as const,
+      unresolvedObjectIds: [] as const,
+      unresolvedJobIds: [] as const,
+    });
+    const unguarded = await inspectAccountUploadCleanupReadiness(
+      scope,
+      intent,
+      [uploadFingerprint],
+      {
+        cleanupObligations: okObligations,
+      },
+    );
+    assert.deepEqual(unguarded.unmountedReferenceTables, ['custom_theme', 'theme_preference']);
+    assert.equal(unguarded.inventoryComplete, false);
+    assert.equal(unguarded.uploadReady, false);
+
+    // Composed with actual theme cleanup readiness, remaining theme rows still block readiness.
+    const composedReadiness = composeCleanupReadiness([
+      cleanup.ready,
+      async (s, i) =>
+        (
+          await inspectAccountUploadCleanupReadiness(s, i, [uploadFingerprint], {
+            coveredExternalTables: ['custom_theme', 'theme_preference'],
+            cleanupObligations: okObligations,
+          })
+        ).uploadReady,
+    ]);
+    assert.equal(await composedReadiness(scope, intent), false);
+
     await cleanup.remove(scope, intent);
     await cleanup.remove(scope, intent);
     assert.equal(await cleanup.ready(scope, intent), true);
+    const cleared = await inspectAccountUploadCleanupReadiness(scope, intent, [uploadFingerprint], {
+      coveredExternalTables: ['custom_theme', 'theme_preference'],
+      cleanupObligations: okObligations,
+    });
+    assert.deepEqual(cleared.unmountedReferenceTables, []);
+    assert.equal(cleared.inventoryComplete, true);
+    assert.equal(cleared.uploadReady, true);
+    assert.equal(await composedReadiness(scope, intent), true);
   });
+  console.log('THEME_DB_GUARDED_READINESS_COMPOSITION_PASS');
   assert.equal((await replayRows(userId)).length, 0);
   assert.deepEqual(await replayRows(otherId), unrelatedReplay);
   assert.deepEqual(await readThemes(pool, other), unrelatedBefore);

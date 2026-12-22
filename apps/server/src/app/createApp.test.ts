@@ -25,8 +25,14 @@ test('healthy infrastructure returns minimal responses', async () => {
         expect(response.status).toBe(200);
         expect(await response.json()).toEqual({ status: 'OK' });
         expect(response.headers.get('cache-control')).toBe('no-store');
+        expect(response.headers.get('referrer-policy')).toBe('no-referrer');
+        expect(response.headers.get('x-content-type-options')).toBe('nosniff');
       }
-      expect((await fetch(base + '/documents')).status).toBe(404);
+      const missing = await fetch(base + '/documents');
+      expect(missing.status).toBe(404);
+      expect(missing.headers.get('referrer-policy')).toBe('no-referrer');
+      expect(missing.headers.get('x-content-type-options')).toBe('nosniff');
+      expect(missing.headers.get('x-request-id')).toBeTruthy();
     },
   );
 });

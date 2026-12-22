@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { chmod, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readdir, rm, symlink, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
@@ -73,4 +73,29 @@ test('rejects an unsafe root and denies loosened permissions', async () => {
   await chmod(root, 0o755);
   await expect(createExpensiveOperationAdmission(root)).rejects.toThrow('Invalid private');
   expect(await acquire(signal())).toBeNull();
+});
+
+test('retargeting the configured scratch path blocks admission and release', async () => {
+  const first = join(root, 'first');
+  const second = join(root, 'second');
+  const alias = join(root, 'current');
+  await mkdir(first, { mode: 0o700 });
+  await mkdir(second, { mode: 0o700 });
+  await symlink(first, alias, 'dir');
+  const acquire = await createExpensiveOperationAdmission(alias);
+  await unlink(alias);
+  await symlink(second, alias, 'dir');
+  expect(await acquire(signal())).toBeNull();
+  expect(await readdir(first)).toEqual([]);
+  expect(await readdir(second)).toEqual([]);
+
+  await unlink(alias);
+  await symlink(first, alias, 'dir');
+  const release = await acquire(signal());
+  expect(release).not.toBeNull();
+  await unlink(alias);
+  await symlink(second, alias, 'dir');
+  expect(release!()).toBe(false);
+  expect(await readdir(first)).toEqual(['.expensive-operation-held']);
+  expect(await readdir(second)).toEqual([]);
 });

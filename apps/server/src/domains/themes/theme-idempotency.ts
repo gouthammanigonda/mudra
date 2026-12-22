@@ -7,7 +7,11 @@ import { normalizeThemeName, ThemeRuleError } from './theme-rules.js';
 export type CreateThemeInput = z.input<typeof createThemeRequest>;
 export type DeleteThemeInput = z.input<typeof deleteThemeRequest>;
 
-export const themeReplayReference = z.strictObject({ themeId: z.uuidv4() });
+// Match DB-05 canonical lowercase RFC 4122 UUIDv4 without importing infrastructure.
+const canonicalUuidV4 = z
+  .uuidv4()
+  .regex(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+export const themeReplayReference = z.strictObject({ themeId: canonicalUuidV4 });
 const keySchema = z.string().min(16).max(128);
 
 export class ThemeReplayConflict extends Error {}

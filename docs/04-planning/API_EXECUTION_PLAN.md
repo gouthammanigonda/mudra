@@ -318,8 +318,317 @@ Next candidate adds separate disposable MySQL logical restores of the 20-entry c
 
 ### BFR-02 restored upload behavior candidate — 2026-12-20 IST
 
-Verified [#174](https://github.com/gouthammanigonda/mudra/pull/174) exact head `d429d6f2b22295409c4332d3c0175ee12565cccb`, [engineering 50659363615](https://github.com/gouthammanigonda/mudra/actions/runs/50659363615), job 156318452311: actual BFR01_COMBINED_LOGICAL_RESTORE_CONFIG_PASS, BFR01_COMBINED_LOGICAL_RESTORE_FRESH_PASS and BFR01_COMBINED_RESTORED_POLICY_PASS. Merged `b2f2d8c4d9c299d6631f3266a9c23a6f2ba72565`, exact tested tree `3fd04970cd4d52a94120b1857f251eba1e756f97`. This is isolated combined logical recovery, not Oracle backup restoration. BFR-01 remains blocked on actual managed restoration/compatibility, quiescence, exact permanent registration candidate and ALLOC-C approval. No further redundant owner readback requested, no paid or destructive restore.
+Verified [#174](https://github.com/gouthammanigonda/mudra/pull/174) exact head `d429d6f2b22295409c4332d3c0175ee12565cccb`, [engineering 50659363615](https://github.com/gouthammanigonda/mudra/actions/runs/50659363615), job 156318452311: actual BFR01_COMBINED_LOGICAL_RESTORE_CONFIG_PASS, BFR01_COMBINED_LOGICAL_RESTORE_FRESH_PASS and BFR01_COMBINED_RESTORED_POLICY_PASS. Merged `b2f2d8c4d9c299d6631f3266a9c23a6f2ba72565`, exact tested tree `3fd04970cd4d52a94120b1857f251eba1e756f97`. This is isolated combined logical recovery, not Oracle backup restoration. At this checkpoint, before the [Option 1 decision](#bfr-01-oracle-recovery-sequencing), BFR-01 was blocked on actual managed restoration/compatibility, quiescence, exact permanent registration candidate and ALLOC-C approval. No further redundant owner readback requested, no paid or destructive restore.
 
 Extend the existing synthetic upload smoke and combined logical recovery CI to exercise original fixture IDs and the restored fence against the actual shared upload functions. Verify denied old replay and original resolution; retained foreign replay and attached documents; shared object inventory, expired unstarted/staged/inconsistent reservation evidence, unrelated document denial; exact row equality before/after read-only inspection. Synthetic IDs passed via private runner file only; no data artifact, provider calls, deletion orchestration or production changes. Require actual BFR02_RESTORED_UPLOAD_REFERENCE_AND_REPLAY_DENIAL_PASS and BFR02_RESTORED_UPLOAD_INSPECTION_NO_WRITES_PASS. Existing #92/#111/#145 cross-domain composition and operational settlement remain separate and gated.
 
 BFR-03 shared resource admission and isolated theme concurrency evidence already recorded above; BFR-04 controlled synthetic configured mount was verified by #165/#166, not wholly pending. Outstanding production-capacity, provider and security prerequisites remain. Do not repeat successful controlled composition or start BFR-05 here.
+
+### BFR-01 Oracle recovery sequencing
+
+**BFR-01-REC v0.1 · Option 1 approved by the owner on 2026-12-21 IST.** Applies to BFR-01-ALLOC v0.1 and MIG-SAFE-04 as recorded at `3b52bfd2bf9038d2d0cf1fb3848a59b9cdee95ad`. This supersedes earlier registration prerequisites only for the timing of the Oracle managed backup restore demonstration.
+
+- **Development and registration review.** Use the verified disposable MySQL logical recovery evidence from [#174](https://github.com/gouthammanigonda/mudra/pull/174) for development. Check it against the exact candidate and repeat affected checks on drift. Preserve backup availability, target ledger/schema, TLS, scoped grants, managed compatibility, writer quiescence, release/rollback compatibility and exact candidate CI requirements. A and B remain numbering only. Permanent registration still requires separate explicit BFR-01-ALLOC-C approval.
+- **Before any hosted migration, including preview.** Stop if Oracle recovery is unverified. Require a current usable backup and a successful isolated Oracle managed restore with documented backup identity, restore outcome, expected ledger and schema comparison, and isolated application checks. Record sanitized evidence only. The December 20 listing was time-limited. Neither that screenshot nor a synthetic import proves managed recovery. If isolation is unavailable at zero cost, keep the migration blocked. Do not replace the running database or provision paid resources.
+- **Release.** Registration cannot authorize hosted execution. Retain separate migration and release approvals, security checks and rollback readiness. No schema, API, deployment or credential change follows from this decision.
+
+**Owner action required** must be highlighted when a real decision or inaccessible operator step blocks progress. State the exact action, why it is needed and what remains blocked. No repeat of completed readbacks absent drift.
+
+### BFR-01 migration ownership and rollback evidence
+
+Hold the existing Kysely MySQL named lock on one dedicated connection from the initial ledger read through all DDL, both atomic data steps and final readback. The stock DDL migrator takes the same lock recursively. Check that the outer acquisition survives each DDL phase and require it before entering atomic DML. A lock wait or lost connection fails the run. Keep the existing quiescence requirement and exclude legacy migrators, which do not reliably reject lock acquisition failure. Keep recovery forward-only and use independent readback on interrupted or uncertain outcomes.
+
+For a separately authorized hosted migration, inventory every process and account that can write the target. Cover both preview proxies, the API, maintenance and operator jobs, workers, schedulers, manual clients and legacy migrators. Keep ingress on the approved information-only fallback, stop new admissions, drain and stop database writers, and verify they cannot reconnect during the maintenance window. An authorized operator verifies the expected writer services and database sessions/transactions are absent before taking the current backup and throughout migration. Use sanitized counts and state only. The scoped migrator's process list cannot establish absence of connections from other accounts. Keep writers stopped on ambiguous drain, target drift, ownership loss, incompatible schema or failed readiness. This sequence is a prerequisite for hosted execution and performs no service action as part of registration review.
+
+Capture the pre- and post-migration ledger and schema readbacks. The current Oracle deployment adapter expects exactly six identity migrations. Its rollback cannot approve the combined ledger, and the v1 configuration reader rejects v2. Before any first hosted migration, approve the exact compatible release and rollback artifacts. On a partial or incompatible forward result, keep the information-only fallback and diagnose against the captured evidence. Use a reviewed forward correction or an isolated verified restore under separate authorization. Do not run down migrations, rewrite the ledger, restart v1 writers against v2, or restore over the current target.
+
+Disposable checks exercise a DML-only writer connection with an open transaction, connection drain and rollback, exclusion of a second combined runner, a separate restore of the pre-migration six-entry baseline, the unchanged legacy CLI's zero-op there, and v1 reader denial after upgrade. The existing 20-entry logical recoveries and compatibility checks run alongside them. These distinguish a test of the controls from confirmation of a hosted maintenance window.
+
+### BFR-01-ALLOC-C v0.1 registration candidate
+
+Register the reviewed 0001–0020 provider under the permanent, explicitly selected `pnpm --filter @mudra/server migrate --combined-development` mode. Retain `--combined-rehearsal` as a compatibility spelling for the same path. Both spellings keep the existing CI, synthetic credential, loopback and database allowlist checks. The default six-entry mode and `--runtime-config` retain their existing provider and usage. Keep 0021–0022 reserved and outside the registered sequence. No migration contents, scope, runtime grants or deployment adapter change in this candidate.
+
+Approval applies to the exact candidate revision and this development registration surface. It grants no hosted execution authority. Before the first hosted migration, require fresh target and backup evidence, the isolated Oracle managed restore under Option 1, verified writer shutdown, and exact compatible release and rollback artifacts. Use the existing information-only fallback while those services are stopped.
+
+Compatibility evidence compares disposable MySQL 8.4 and the official MySQL Community 26.10.0 image against the owner-recorded managed 26.10.0-cloud baseline. The local six-entry ledger and schema hashes match the hosted identity readback. The combined scoped upgrade and recovery on Community 26.10.0 exercise the SQL in the same release family. Oracle distributes the cloud build separately. Confirm its operational recovery and exact candidate readiness in the isolated managed rehearsal before any hosted migration. [Oracle version guidance](https://docs.oracle.com/en-us/iaas/mysql-database/doc/mysql-server-versions.html).
+
+### BFR-01 development registration approved
+
+**BFR-01-ALLOC-C v0.1 · approved 2026-12-21 IST.** The owner explicitly accepted development-only registration at [20d90739278e6dced885fecc0567da66aa2aea7d](https://github.com/gouthammanigonda/mudra/commit/20d90739278e6dced885fecc0567da66aa2aea7d). [PR #180](https://github.com/gouthammanigonda/mudra/pull/180) merged into develop at `4e4d23e4426117ce1588894ebbdbf352a9544f8c` with no file differences from the approved head. This closes the BFR-01 development registration decision and supersedes earlier pending ALLOC-C entries for this scope only.
+
+The explicit `--combined-development` command and compatibility spelling `--combined-rehearsal` run the same 0001–0020 provider only in disposable CI with an allowlisted loopback database and synthetic credentials. Default identity and runtime configuration paths remain unchanged. Theme keys 0021–0022 remain reserved.
+
+[Engineering CI](https://github.com/gouthammanigonda/mudra/actions/runs/50735886445) verified non-CI rejection, fresh and upgrade counts of 20, 14 and 11, zero changes on repeats, writer rollback, competing migrator exclusion, v1 downgrade denial, six-entry recovery and both combined logical restores. Authentication preview rehearsal and private staging image also passed on the exact head.
+
+**Hosted migration remains blocked**, including preview. Require fresh target and backup evidence, isolated Oracle managed restore, verified writer shutdown, compatible release and rollback artifacts, and separate execution and release approvals. The six-entry deployment adapter cannot handle the combined ledger. No hosted changes or paid resources were authorized.
+
+### BFR-02 retained sent reference and recovery verification — 2026-12-21 IST
+
+The existing upload smoke now seeds an activated sent request whose file and page reference the same original object as a draft. With the owner fenced, the draft inventory reports that object as shared, refuses the sent request as a draft target, and leaves the sent owner, file and page intact. A synthetic unrelated account also references the original. The separate MySQL dump/import verifies the retained sent reference against the restored verified object, denies replay and content access through the old session, and compares all restored rows before and after inspection. This evidence covers the mounted 20-entry development schema. It does not establish guest access or a successful provider deletion.
+
+Local Docker MySQL 8.4 passed upload reservation expiry and both fence commit orders, scoped replay rollback and retry, draft/shared inventory, retained sent reference and restored read-only isolation. Pinned preflight, full preflight (316 workspace tests), and graph checks passed. The CI markers for the added assertions are `BFR02_FENCED_RETAINED_SENT_REFERENCE_PASS` and `BFR02_RESTORED_RETAINED_SENT_REFERENCE_PASS`.
+
+[Joint draft #176](https://github.com/gouthammanigonda/mudra/pull/176) is an isolated consumer of the existing [#92 deletion](https://github.com/gouthammanigonda/mudra/pull/92), [#111 theme](https://github.com/gouthammanigonda/mudra/pull/111) and [#145 recovery](https://github.com/gouthammanigonda/mudra/pull/145) implementations. It rehearses BFR-01's single migration lock, the 20-key development command and a separate disposable command for the reserved 0021–0022 suffix. The actual imported fixture keeps identity cleanup pending with upload and theme blockers together and verifies that inspection leaves all rows unchanged. Preserve those PRs' ownership and keep #176 unmerged.
+
+BFR-02 remains open for composed cleanup completion. The approved 20-key development schema has no guest grant or session tables. Guest evidence requires the applicable approved lifecycle fixture. Physical object settlement needs a reviewed, reference-safe provider outcome and interruption reconciliation before identity completion. Managed restoration evidence remains due before hosted migration under [BFR-01-REC Option 1](#bfr-01-oracle-recovery-sequencing).
+
+### BFR-02 draft object evidence and remaining decisions
+
+Under the existing account fence and object lock, a verified label alone cannot establish a usable PDF receipt. Missing verification time, scheduled deletion, malformed size, wrong content type or missing digest leaves the object unresolved. The disposable MySQL regression changes one field at a time inside a transaction, checks that the exclusive object becomes unresolved, rolls back and verifies the original inventory. Require `BFR02_DRAFT_OBJECT_METADATA_ROLLBACK_PASS` in CI. Classification grants no deletion authority.
+
+#### BFR-02 review v0.1 — PROPOSED
+
+- **BFR-02-P** — Rehearse interrupted physical cleanup using a synthetic provider only. Require the existing fence, locked complete reference inventory, settled writes and durable retry state before any simulated removal. Keep shared originals. Treat timeout, late PUT, unknown versions, or missing durable evidence as pending. After interruption recheck references and the same object identity before retry. Require confirmed absence including retained versions before completion. Test failure before and after provider acknowledgement, retry, and preservation of an unrelated account. If existing durable state cannot represent a case, stop for explicit schema review.
+- **BFR-02-G** — Use an isolated test fixture for the independent guest access lifecycle. Verify an existing valid grant still resolves only its retained sent document after owner cleanup and logical restore. Deny expired, revoked and unrelated grants. Keep old owner sessions denied and reject reassociation by email. A fixture cannot certify the unmounted guest implementation. Require integration against the approved guest tables and real verifier before claiming guest coverage.
+
+These synthetic checks can proceed within approved development scope. Neither rehearsal selects a provider, changes a production schema or grants credentials, physical deletion, guest activation, identity completion or release. Exact provider policy, write settlement, version handling, restricted permissions and operational recovery remain separate reviews. Preserve #92, #111 and #145 ownership and keep #176 isolated.
+
+### BFR-02 synthetic recovery and next decision
+
+The disposable upload test now adds a second sent copy, detaches its synthetic owner under the existing fence, and keeps the original owner-preservation assertions. The private fixture carries synthetic grant/session identifiers independently of the database. Before and after MySQL dump/import, check the detached file and page, the unrelated owner and the shared original. Exercise expiry, revocation, mismatched grant, recipient and document. This models binding only. No real recipient verifier, email reassociation or guest table restore is certified.
+
+The test seeds a separate DELETING marker and checks exact object identity, the fence, file references and reservations under lock on each attempt. Only an in-memory object set changes during retries. Exercise interruption before a request, lost acknowledgement, interruption after acknowledgement, late write and unknown or retained versions. A new simulation runs against restored MySQL metadata. No cloud request, production cleanup, deletion permission or account completion follows. Require BFR02_SYNTHETIC_GUEST_AND_PROVIDER_PASS and BFR02_RESTORED_SYNTHETIC_GUEST_AND_PROVIDER_PASS alongside unchanged restored rows.
+
+#### BFR-02-SETTLE v0.1 — proposed security boundary
+
+Historical proposal. See [development approval below](#bfr-02-settle-development-approval).
+
+- Separate the cleanup worker capability from upload and API credentials. Bind a retry to an independently confirmed deletion intent, a server-derived immutable object identity and a durable attempt. Never accept a caller-supplied storage key. Missing evidence keeps cleanup pending.
+- Under the existing account fence and object lock, prove all applicable file, reservation, attempt, mark and final artifact references absent, prevent new references and persist DELETING before external work. Recheck on retry. No removal with an outstanding write, unknown reference source or uncertain intent binding.
+- Require authoritative write settlement and absence across applicable versions. A timeout, cancellation, expired lease or single missing read is insufficient. After verified absence revalidate identity, attempt and references under lock before metadata cleanup. Never infer overall identity completion.
+- Keep the worker disconnected from live storage. Any required durable schema, provider choice, credential provisioning, real deletion, guest lifecycle activation, hosted migration and release require separate review. The alternative is to keep the current inspection-only behavior until the provider and guest integrations land.
+
+### BFR-02-SETTLE development approval
+
+**Option A approved on 2026-12-21 IST** by the owner for BFR-02-SETTLE v0.1 at [d5846348a7f25042a1f54af501f63212aa5c15e9](https://github.com/gouthammanigonda/mudra/commit/d5846348a7f25042a1f54af501f63212aa5c15e9). This supersedes the pending worker decision only. Scope is development and disposable validation under ADR-082 and UP-S05.
+
+The worker takes an internal original-object attempt, derives its key, checks the independent account intent, and requires a locked matching binding and complete inventory. Commit DELETING before provider work, recheck before removal, and reconfirm settled writes, all-version absence and locked ownership before recording evidence. A pending result requires reconciliation from the same durable attempt. Absence evidence never completes identity deletion.
+
+The focused suite covers mismatches, blocked inventory, lock-time changes, cancellation and uncertain outcomes. Require BFR02_SETTLEMENT_WORKER_RETRY_PASS before and after disposable MySQL restore and unchanged restored rows. Only the fresh fixture transitions the staged original. Independent binding and receipts are simulated, and the synthetic inventory covers mounted file and reservation references only.
+
+**Remaining gates.** No live adapter or scheduler is connected. The current storage row alone cannot bind a retry to an independent intent and attempt. Review durable job binding, complete reference sources and exclusion of new writers, exact provider authority and version evidence before operational use. Guest integration, #92/#145 cleanup completion, hosted recovery, schema, real deletion and release remain separate. Keep #176 isolated.
+
+### BFR-02 lease and restart verification
+
+Under BFR-02-SETTLE v0.1 the original-object worker requires a job ID, lease owner and positive unsigned 64-bit fence as exact decimal text. Reject missing, expired or replaced claims at preparation, removal and recording. The future database adapter must read job ownership under lock against database UTC and condition writes on the same live lease. An external request already in flight may still finish. After takeover, only the new owner may record evidence for the same durable attempt.
+
+The disposable test writes private synthetic inputs before the initial run. After simulated removal with lost acknowledgement, a separate process imports the MySQL backup and resumes from the same attempt and simulated provider inventory. It must reject the old claim without a provider call, handle a late write, protect shared and reserved objects, and leave restored rows unchanged. Require BFR02_INTERRUPTED_SETTLEMENT_CHECKPOINT_PASS, BFR02_RESTORED_STALE_LEASE_DENIAL_PASS and BFR02_SETTLEMENT_WORKER_RETRY_PASS. Fixture files are temporary test inputs only. No live job runner, storage permissions or schema changes.
+
+#### BFR-02-JOB v0.1 — proposed disposable schema review
+
+Historical proposal. See [owner approval below](#bfr-02-job-development-approval). Reuse the [DOC-017 job row](../03-architecture/database/PHYSICAL_SCHEMA.md) for a disposable development trial, avoiding a second queue. Keep all existing migrations unchanged. Use the documented columns, indexes, nullable document reference and restrictive foreign key. Limit this trial to original-object settlement.
+
+- Bind one unique logical key per deletion intent and immutable object. Use the job UUID as the stable cleanup attempt ID across claims. Store only version 1, intent UUID and object UUID in a strictly validated bounded payload (512 bytes maximum). Derive the account and timestamp from the independent intent ledger, and derive the storage key from object identity. Never enqueue raw storage keys or user content.
+- Persist the binding under the matching account fence and object lock before external work. Claim due pending or expired running jobs under row lock using database time, increment the fence and attempt count and retain bounded retries. Reject exhausted jobs for supervised reconciliation. Record absence only under a matching live claim after the worker rechecks. Job state alone cannot authorize account completion.
+- Require real MySQL duplicate enqueue, rollback, simultaneous claims, lease expiry, stale completion, retry exhaustion and dump/import tests. Keep the trial out of the migration registry, API and hosted environments. No provider authorization, permanent migration numbering, retention change, new guest schema or release is included.
+
+Alternative: leave the durable binding unmounted until the general worker package implements the job table. The synthetic rehearsal remains useful but cannot verify concurrent MySQL job claims.
+
+### BFR-02-JOB development approval
+
+Owner approved BFR-02-JOB v0.1 on 2026-12-21 IST at [bf7b10e650e852abbf1e913df789d0bdb850f8c7](https://github.com/gouthammanigonda/mudra/commit/bf7b10e650e852abbf1e913df789d0bdb850f8c7). Scope is a disposable job-table trial. The trial runs only after the existing 20-key recovery checks, using the documented job columns and restrictive FK. Bind the job UUID as the original-object attempt with a strict bounded payload. Use matching independent intent and account fence, locked object/reference inventory and exact DB-clock lease checks. Retain the object metadata after recording simulated absence.
+
+Require BFR02_JOB_ENQUEUE_CLAIM_EXHAUSTION_PASS and BFR02_JOB_RESTORE_STALE_CLAIM_PASS in exact CI. They cover rollback, duplicate enqueue, competing claims, expired claim denial, bounded exhaustion, actual job-row dump/import, lease expiry during provider verification and successful replacement claim. Provider responses and independent intent ledger remain synthetic; only mounted reference sources participate. No permanent table, migration number, worker activation, provider permission or overall deletion authority is approved. BFR-02 remains open for production-capable reference inventory and provider settlement, guest verification, and composed account cleanup. Preserve existing feature owners and isolated #176.
+
+### BFR-02 bounded job execution and registration review — 2026-12-22 IST
+
+The existing disposable worker can execute one selected durable claim. The runner takes only the intent ID, job ID and lease owner, checks that the selected binding matches the claim returned by MySQL, and honors cancellation before provider work. It reuses the original settlement worker and lease transaction. It does not discover work, schedule retries or mount a live provider. Restore exercises the same attempt and refuses another fenced account, a cancelled invocation and a superseded lease. The fixture supplies an independent synthetic intent-to-object mapping, since a deletion fence and absence of references alone do not prove a right to remove a particular original. The job payload still contains only version, intent UUID and object UUID. The worker records object-level evidence only.
+
+The exact [disposable job table DDL](../../apps/server/tests/integration/cleanup-job-schema.ts) is available for permanent registration review. The trial checks that the registered migration ledger still ends at `0020_upload_idempotency_record` before use, with exactly 20 entries. The existing table columns, unique logical key, restrictive document foreign key, due/lease indexes and MySQL types are retained. It is outside the provider and uses the isolated schema from the approved trial.
+
+#### BFR-02-INTEGRATION v0.1 — consolidated review proposal
+
+| Decision | Recommended disposition | Prerequisite |
+| --- | --- | --- |
+| Permanent job registration | Review the exact disposable DDL for reuse in one forward migration. Keep all twenty existing entries and the 0021–0022 theme reservations. Defer the migration identifier and executable registration until the shared sequence with #111 is agreed. | Authorize the exact numbered candidate separately. Require scoped MySQL grants, parity across fresh and upgraded histories, repeat no-op, exclusion of older providers and a rehearsed stop-and-restore procedure. |
+| Cleanup authority and provider | Keep the job runner isolated until the source of a durable intent-to-object binding and complete locked reference inventory are reviewed. Reuse the existing worker port with a separate restricted principal. The provider must prove settled writes and confirmed absence across all versions. | Identify an existing authorized zero-cost private test target and permit a synthetic delete/version-read probe on that target only. Review immutable key or version semantics, late writes, listing completeness, denied out-of-scope access and retry after lost acknowledgment. Keep cleanup pending while any outcome is uncertain. |
+| Guest and account composition | Retain the same #92 readiness callback and #145 independent ledger. Coordinate #111 theme blockers in the same account transaction. Hook up owner and recipient detachment only with the approved DEL-DOCUMENT lifecycle and a real verifier. | Verify existing guest access to the retained sent request, deny expired/revoked/foreign grants and email reassociation, and restore the actual grant data. Require all domain blockers, settled physical cleanup and exact independent intent evidence before identity completion. |
+| Operational recovery | Continue BFR-01-REC Option 1 and REC-C01/02. Keep hosted migration and release as separate reviews. | Obtain sanitized backup eligibility and independent-ledger continuity evidence. Rehearse an isolated Oracle managed restore before hosted migration. Preserve zero cost and existing permissions unless separately approved. |
+
+Keeping the worker in its disposable path is the current fallback. It preserves development verification without binding production cleanup to incomplete reference or provider evidence. The graph has no new approved contract or completed dependency. #92, #111 and #145 retain implementation ownership. #176 remains evidence-only and unmerged.
+
+### BFR-02-INTEGRATION v0.1 — owner approval for implementation preparation
+
+On 2026-12-22 IST, the owner explicitly approved the integration direction for implementation preparation at [20cc2a7b586671e086cb64f1fc2fdf0df8ed5de8](https://github.com/gouthammanigonda/mudra/commit/20cc2a7b586671e086cb64f1fc2fdf0df8ed5de8), following PR #189. This approves preparing and reviewing the numbered permanent migration candidate using the exact disposable job DDL, developing eligible isolated verification, and coordinating the remaining provider, guest and account integration and recovery requirements in the consolidated proposal. It does not authorize permanent migration registration, allocation of a new migration number, changes to provider permissions, live storage probes, production cleanup, identity completion, hosted migration or release. Preserve the 20-entry registered prefix and 0021–0022 theme reservations; return the exact coordinated numbered candidate for separate approval. Keep job execution isolated until complete reference inventory and independent intent-to-object authority are evidenced. No paid provisioning. Preserve BFR-01-REC Option 1, REC-C01/02 and mandatory Oracle managed restore before hosted migration. #92, #111 and #145 retain implementation ownership; #176 remains isolated. Do not duplicate BE-A1 or BE-A2. No architecture contract or dependency completion changes at this checkpoint.
+
+Continue eligible work without routine approval. Highlight **OWNER ACTION REQUIRED** immediately when an actual material decision, credential-local command or access action needs the owner; state the exact action and consequence. Do not request credentials in chat. Verify exact candidate preflight, real MySQL fresh/upgrade/repeat and restore evidence, bounded failure/retry and reference integrity; report remaining gates and next step.
+
+### BFR-02 numbered job migration candidate and provider verification preparation
+
+`0023_background_job` is the proposed key for the exact [reviewed job DDL](../../apps/server/tests/integration/cleanup-job-schema.ts). Integrate it only after the existing provider has a separately approved, compatible disposition for both theme keys, `0021_custom_theme` and `0022_theme_preference`. This proposal does not allocate any key. Appending 0023 to the active 20-entry provider would make it unsafe to insert the reserved earlier migrations later. The candidate therefore uses Kysely with a separate disposable rehearsal ledger under the existing pinned MySQL migration lock. It verifies all 20 existing keys before work and verifies their timestamps afterward. CI compares the resulting job DDL across fresh, identity-upgrade and configuration-upgrade databases, tests repeat no-op, denies an unrecorded job table, and restores the durable claim into a separate database. The registered provider, default CLI and worker entrypoint keep their current scope.
+
+A deletion fence establishes account authority, but it does not establish ownership of an arbitrary due object. A production handoff must durably bind the independently confirmed deletion intent, original object, job and attempt before references are released. The existing worker rechecks this binding, the lease and the reference inventory before provider removal and before recording absence. A real MySQL regression introduces a late file reference after the worker marks DELETING, then verifies that the worker does not call removal. The fixture removes only its own synthetic reference and resumes the same attempt. Preserve the existing lock protocol and stop on unknown references or unsettled writes. The trial cannot attest to unmounted mark, final artifact or guest reference sources.
+
+#### Isolated provider verification handoff
+
+Use the existing synthetic tests to verify the boundary without provider credentials. From the repository root on the candidate revision:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm --filter @mudra/server exec vitest run src/infrastructure/cleanup/object-settlement.test.ts src/infrastructure/cleanup/run-settlement-job.test.ts
+pnpm preflight:full
+```
+
+To verify the existing SDK transport over loopback TLS, generate a temporary synthetic certificate and use explicit trust for that process:
+
+```sh
+pnpm --filter @mudra/server build
+fixture_dir="$(mktemp -d)"
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' \
+  -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' \
+  -keyout "$fixture_dir/key.pem" -out "$fixture_dir/cert.pem"
+NODE_EXTRA_CA_CERTS="$fixture_dir/cert.pem" node scripts/feasibility/s3-adapter-upload-probe.mjs \
+  "$fixture_dir/cert.pem" "$fixture_dir/key.pem"
+```
+
+This checks the existing create-once upload and verified readback against a synthetic HTTPS peer. Provider deletion and version listings are separate acceptance evidence.
+
+For the complete disposable MySQL concurrency and backup/import run, use the standard Engineering foundation workflow. With an authenticated GitHub CLI account authorized to dispatch workflows:
+
+```sh
+gh workflow run ci.yml --repo gouthammanigonda/mudra --ref develop
+gh run list --repo gouthammanigonda/mudra --workflow ci.yml --branch develop --event workflow_dispatch --limit 1
+```
+
+Before a separate real provider rehearsal, identify the existing zero-cost private target and approve its exact endpoint, bucket and synthetic namespace. Use a scoped writer credential for create-once synthetic bytes, a separately scoped cleanup credential for the approved deletion operations, and a credential allowed to read and enumerate all relevant versions and delete markers. An endpoint that cannot demonstrate scope separation or authoritative version coverage is insufficient for the trial. Supply access keys, secret keys and session tokens where applicable through the local secret mechanism for the chosen provider. Never put them in GitHub, chat or shell output. No provider was selected or contacted during preparation.
+
+The live rehearsal must prove that an out-of-scope sentinel survives, an unacknowledged removal retries only the same attempt, a late write keeps the result pending, and authoritative pagination covers all versions or proves the chosen mode has no retained versions. Missing pages, unknown write settlement, a delete marker or one missing read are insufficient. Require separate permission for the exact live command after the target and capabilities are known. Do not use the recovery-ledger principal for document deletion.
+
+Use #92 for identity completion, #111 for the theme migration order and cleanup dependency, and #145 for actual independent ledger coverage and restore. Preserve #176 as a disposable joint check. The real guest verifier and DEL-DOCUMENT lifecycle are required before guest access preservation can be certified. Neither a successful object job nor synthetic guest evidence releases the identity readiness gate. Oracle managed restore and production release remain separately gated.
+
+### BFR-02 conditional allocation and parallel coordination approval — 2026-12-22 IST
+
+The owner explicitly approved the following against develop `b124a56959e40e728f07b569fac663c60efececd` and [PR #191](https://github.com/gouthammanigonda/mudra/pull/191):
+
+- Conditional allocation of `0023_background_job` only, after a separately approved compatible disposition of reserved `0021_custom_theme` and `0022_theme_preference`. Permanent registration requires separate approval of the exact resulting revision. The registered 20-entry provider remains unchanged.
+- Evaluate existing zero-cost OCI Object Storage and prepare scoped verification only. No live deletion, permission changes, credential disclosure, paid provisioning or provider activation. Keep the recovery-ledger principal separate. Exact target, namespace, capability and live command require separate authorization.
+- Codex owns BFR-02; the separate BFR-03/04 workstream may continue independent approved work without changing BFR-02 cleanup, migration or provider boundaries. Preserve #92, #111, #145 and isolated #176 ownership. No closure, hosted migration, release or gate waiver is inferred.
+
+BFR-02 remains open for registration, live settlement and composed account cleanup. Existing BFR-03 admission and BFR-04 controlled composition evidence remains valid; final closure is not inferred. No repeat of successful disposable CI without a changed candidate or missing evidence.
+
+### BFR-02 ownership transfer and consolidated reconciliation — 2026-12-22 IST
+
+The product owner transferred primary BFR-02 implementation responsibility from Codex to Antigravity against `develop` checkpoint `c1e4ec05d70b691a121b6561ff11ffebbf596007` (after PR #195 and security fix PR #196 merged). ChatGPT remains the independent engineering lead and reviewer. This supersedes the Codex assignment in the preceding section only; existing feature ownership (`#92` account deletion, `#111` theme slice and `0021`/`0022`, `#145` independent recovery ledger, isolated evidence-only `#176`, and separate `BFR-03`/`BFR-04`), approval boundaries, and release gates remain unchanged.
+
+#### 15-item BFR-02 development reconciliation matrix
+
+| # | Requirement | Status | Evidence / Existing Owner | Remaining Gate |
+|---|---|---|---|---|
+| 1 | Reference-safe original-object cleanup | Dev verified | `object-settlement.ts`, `s3-cleanup-provider.ts` (#195), `cleanup-job.smoke.ts`, `bfr02-readiness-and-settlement.smoke.ts` | Live provider & production integration |
+| 2 | Complete locked reference inventory (implemented domains) | Dev verified | `account-cleanup-readiness.ts` (read-only inventory + unmounted-table fail-closed check), `document-cleanup-inspection.ts` | Unmounted `signing_mark`, `finalization_attempt`, `final_artifact`, `recipient_*` tables |
+| 3 | Durable cleanup job integration preparation | Dev verified (isolated) | `cleanup-job-schema.ts`, `cleanup-job-trial.ts`, `bfr02-readiness-and-settlement.smoke.ts` | Permanent `0023_background_job` registration & intent-to-object binding |
+| 4 | Lease ownership, fencing, retries, exhaustion, interruption recovery | Dev verified | `object-settlement.ts`, `run-settlement-job.ts`, `cleanup-job.smoke.ts`, `bfr02-readiness-and-settlement.smoke.ts` (`run_at`, `BINARY` owner, `VERIFIED` → `DELETING`, stale claim denial) | Production worker activation |
+| 5 | Safe settlement of pending upload reservations | Dev verified | `inspectFencedUploadReservation` + `account-cleanup-readiness.ts` (`receipt-not-recorded` / `provider-settlement-required` / `inconsistent`) | Live provider settlement |
+| 6 | Shared-object preservation and retained sent-document protection | Dev verified | `upload-idempotency.smoke.ts`, `upload-restored-evidence.smoke.ts`, `bfr02-readiness-and-settlement.smoke.ts` | Real `DEL-DOCUMENT` & guest lifecycle |
+| 7 | Scoped upload replay and theme cleanup coordination | Dev verified (split ownership) | `upload-replay-cleanup.ts` (merged), `composeCleanupReadiness` (fail-closed aggregator); theme cleanup in draft **#111** (preserved, not duplicated) | `#111` integration & `0021`/`0022` disposition |
+| 8 | Account deletion readiness and cleanup composition | Dev prep complete | `account-cleanup-readiness.ts` plugs into `#92`'s `createIdentityCleanup` readiness callback without modifying **#92** | `#92` merge & cross-domain composition |
+| 9 | Independent recovery-ledger integration preparation | Reconciled (external PR) | `recovery-ledger.ts` interface on `develop`; `s3-recovery-ledger.ts` owned by draft **#145** | `#145` merge & `REC-C01/02` operational proof |
+| 10 | Actual disposable MySQL backup/import and restored-state verification | Dev verified | `ci.yml` (`BFR01_COMBINED_LOGICAL_RESTORE_*`, `BFR02_RESTORED_*`, `BFR02_JOB_RESTORE_STALE_CLAIM_PASS`) + `bfr02-readiness-and-settlement.smoke.ts` (local MySQL 9.7.1 + CI MySQL 8.4) | Hosted Oracle managed MySQL restore (`BFR-01-REC Option 1`) |
+| 11 | Guest-access lifecycle verification | Synthetic fixture only | `cleanup-rehearsal.ts` (`BFR02_SYNTHETIC_GUEST_AND_PROVIDER_PASS`); no guest tables in 20-key schema | Real guest tables, verifier & `WP-0405`/`0406` |
+| 12 | Zero-cost OCI storage assessment & scoped probe preparation | Prep complete (unverified live) | [OCI scoped verification runbook](WP_0403_PRIVATE_OBJECT_BOUNDARY.md#oci-object-storage-scoped-verification-runbook--unverified-live) | Owner target/namespace, separate IAM credentials & live command authorization |
+| 13 | Provider pagination continuity, version coverage & settlement oracle | Dev verified (PR #195) | `s3-cleanup-provider.ts`, `s3-cleanup-provider.test.ts` (12/12), `s3-cleanup-probe.mjs` (`S3_CLEANUP_SYNTHETIC_TLS_PROTOCOL_PASS`) | Live OCI S3-compatible verification |
+| 14 | Migration compatibility prep for `0021`/`0022` and `0023` | Prep complete (unregistered) | `bfr02-readiness-and-settlement.smoke.ts` asserts 20-key prefix intact & `0021`–`0023` absent from `kysely_migration`; matrix below | `#111` disposition + separate owner registration approval |
+| 15 | Documentation, traceability & closure evidence | Recorded | This section, `PROJECT_STATUS.md`, `INDEX.md`, `WP_0403_PRIVATE_OBJECT_BOUNDARY.md` | Remaining owner-gated items above |
+
+#### Migration compatibility matrix (`0021`–`0023` — unregistered)
+
+| Key | Table(s) | Current Registration | Dependency Order | Required Gate Before Registration |
+|---|---|---|---|---|
+| `0001`–`0020` | Identity, config v1/v2, deletion challenge/fence, document/storage/reservation/file/page, retention, idempotency | Registered in `--combined-development` (`combined-migration-candidate.ts`) | Base prefix (immutable) | Already approved for disposable CI (`BFR-01-ALLOC-C`); hosted execution separately gated |
+| `0021_custom_theme` | `custom_theme` | Reserved only (DDL in draft `#111` `theme-table-ddl.ts`) | After `0020` (`FK -> user.id`) | `#111` integration & separate owner approval |
+| `0022_theme_preference` | `theme_preference` | Reserved only (DDL in draft `#111` `theme-table-ddl.ts`) | After `0021` (`FK -> custom_theme(user_id, id)`) | `#111` integration & separate owner approval |
+| `0023_background_job` | `job` | Conditionally allocated only (`bfr02_job_candidate_migration` disposable ledger) | **Only after** approved `0021`–`0022` disposition (`FK -> document.id`) | Separate owner approval of exact coordinated revision + scoped MySQL grants + parity/restore checks |
+
+Do **not** append `0023_background_job` to the active 20-entry provider before `0021`–`0022` have a compatible disposition. Do **not** merge isolated evidence-only `#176`.
+
+**Closure recommendation:** All independently executable BFR-02 development work is complete and verified in isolation (pending CI on the draft PR). **BFR-02 is NOT closed** until the owner-gated items (`0021`–`0023` registration, `#92`/`#111`/`#145` integration, live scoped OCI verification, authoritative provider write-fence proof, real guest lifecycle, and `BFR-01-REC Option 1` Oracle managed restore) are resolved.
+
+**Exact integration blocker (`REV-BFR02-13`):** The 20-key baseline contains neither a permanently registered `job` table (`0023_background_job` is conditionally allocated) nor a permanent independent intent-to-object obligation index. Accordingly, `inspectAccountUploadCleanupReadiness()` fails closed (`inventoryComplete: false`, `uploadReady: false`) whenever the `job` table or `cleanupObligations` evidence is absent, throwing, or unavailable. Both `account-cleanup-readiness.ts` and `document-cleanup-inspection.ts` follow strict `DOC-018` lock order (`fence -> document -> upload_reservation (id) -> idempotency_record -> document_file (object_id, id) -> storage_object (id) -> job (id)`), performing one locking pass per table and reading owned `document_file` object IDs without `FOR UPDATE` first to prevent AB-BA deadlocks between simultaneous fenced cleanups sharing an object.
+
+### BFR-01–04 consolidated acceptance sequencing — owner approved 2026-12-22 IST
+
+The owner approved consolidated hosted acceptance after remaining BFR-02, BFR-03 and BFR-04 development and combined integration checks, against develop `c1e4ec05d70b691a121b6561ff11ffebbf596007` and PR #197 candidate `5093d6a4983eab3a0c568351f0e263d05dc0830e`. Antigravity executes remaining approved development in bulk; ChatGPT independently reviews and integrates reviewable PRs. Finish #197 review and development integration first; then remaining BFR-03 and BFR-04 scope. Preserve successful evidence and rerun only changed or missing checks. Perform combined migration, concurrency, security and regression acceptance before consolidated hosted verification on existing Oracle infrastructure. Close each package only when its own acceptance requirements are met. This is sequencing approval, not closure, permanent migration registration, provider permission/live deletion authorization, production activation or release approval. Preserve independent ledger, guest lifecycle, theme/deletion integration and Oracle restore gates. Independent approved development may proceed while hosted checks are deferred; unresolved development dependencies must not be waived.
+
+### BFR-03 development completion reconciliation — 2026-12-22 IST
+
+Baseline `origin/develop` `dd1a1125b7ed383f5a91e157bb0a69d1fa563575` (PR #197 merged; PR #198 sequencing approved; PR #199 draft `8d3fcf63` and PR #194 draft `4352b8b3` remain open drafts, not assumed merged). Prior merged evidence preserved: `#159` (`9f387145`), `#163` (`f7c60e1c`), `#165` (`4fa8d626`), `#166` (`ca7a762d`), `#192` (`a022461c`).
+
+| # | BFR-03 Scope Area | Status | Evidence / Remaining Gate |
+|---|---|---|---|
+| 1 | Shared single-host resource admission | Dev verified (`#163`, `#165`, `#166`, `#192`) | `expensive-operation-admission.ts` (atomic `mkdir`, `realpathSync`/`dev`/`ino`/mode checks, no abort-steal, fail-closed on crash/leftover scratch); `expensive-operation-admission.test.ts` (5/5) + `BFR03_MULTIPROCESS_ADMISSION_CONTENTION_PASS` |
+| 2 | Capacity, body & multipart limits | Dev verified (`#165`, `#166`, `#192`) | `upload-router.ts`, `decode-multipart.ts`, `pdf-ingress.ts`, `upload-quota.ts` (singleton headers, `content-encoding`, `maxBodyBytes`, `maxFileBytes`, pinned v2 quota snapshot) |
+| 3 | API & worker resource boundaries | Dev verified (controlled) | `configured-server.ts` (DB identity match across pools, v2 gate, shared scratch admission), `configured-process.ts` (single shutdown deadline), `worker-input.ts`, `qpdf-executor.ts` (`SIGKILL` timeout + output byte cap). Hosted worker/volume sizing deferred. |
+| 4 | Shared account authority, lock order & tx boundaries | Dev verified (`#146`, `#192`, `#197`) | `account-authority.ts`, `pinned-identity-connection.ts` (`raw.destroy()` prevents leaked `GET_LOCK`), `session-activity.ts` (post-lock clock sampling). Note BFR-02 audit `F1` (`job` full-table lock under `REPEATABLE-READ`) & `F3`/`F5` deferred to `0023` approval; `F2` fixed in draft `#199`. |
+| 5 | Concurrency & bounded deadlock recovery (`DOC-018` CON-02) | Implemented, integrated & verified | `transaction-retry.ts` (`withDeadlockRetry` requiring explicit `markRollbackConfirmed()`, max 2 retries = 3 attempts, bounded jitter, `AbortSignal`, direct MySQL `1205`/`1213` only, strict no-retry after `markCommitPhase()`, plus `withRetryableAccountTransaction` / `withRetryableAccountAuthority`). Integrated into all 7 pure-DB upload/document paths: `reserveUpload`, `recordUploadReceipt`, `expireRejectedUpload`, `resolveOwnerDraftOriginal`, `probeUploadRetry`, `replayUploadCommand`, and `commitUploadCommand` (external storage untouched). Verified by `transaction-retry.test.ts` (7/7) + real MySQL `BFR03_DEADLOCK_RETRY_RECOVERY_PASS`, `BFR03_LOCK_WAIT_TIMEOUT_BOUNDED_PASS`, & `BFR03_RETRYABLE_ACCOUNT_AUTHORITY_PASS`. |
+| 6 | Bounded retries without duplicate side effects | Dev verified | `submit-upload.ts` re-probes concurrent commits before extra staging; `submit-upload.test.ts` verifies no duplicate `createOnce`/`inspectPdf`; `withDeadlockRetry` refuses commit-phase retries |
+| 7 | Resource release on cancellation, timeouts & errors | Fixed & verified | Fixed `submit-upload.ts` to call `expireRejectedUpload` safely on pre-PUT `staged.kind === 'unavailable'` and post-inspection mismatch/abort while **retaining** reservations on `reconciliation-required` or uncertain `commitUploadCommand` exceptions; added `submit-upload.test.ts` + `BFR03_UPLOAD_PRE_PUT_QUOTA_RELEASE_PASS` |
+| 8 | Overload protection & fail-closed behavior | Dev verified (`#163`, `#165`, `#192`) | 503 on busy admission / post-drain readiness / config / auth; `BFR_CONTROLLED_POST_DRAIN_BOUNDARIES_PASS` |
+| 9 | Post-lock session expiry & deletion fences | Dev verified + draft `#194` | `upload-account-authority.smoke.ts` (`DEL_UP_RET_SHARED_AUTHORITY_PASS`); draft `#194` (`BFR03_ACCOUNT_AUTHORITY_POST_WAIT_EXPIRY_PASS`, 6/6 CI green, awaiting review/merge); new upload-service proof `BFR03_UPLOAD_POST_LOCK_FENCE_AND_EXPIRY_PASS` |
+| 10 | Preserve BFR-02 cleanup & BFR-04 contracts | Preserved | Zero changes to `account-cleanup-readiness.ts`, `document-cleanup-inspection.ts`, `upload-replay-cleanup.ts`, `configured-server.ts`, or `0001`–`0020` migration prefix |
+| 11 | Traceability & development evidence | Recorded | This section, `PROJECT_STATUS.md`, `INDEX.md`; `bfr03-concurrency-and-recovery.smoke.ts` wired into `.github/workflows/ci.yml` |
+
+**BFR-03 remains OPEN (not formally closed)** until draft `#194` (and `#199` for BFR-02 F2) are reviewed/merged, `0021`–`0023` migration/index policy (including BFR-02 audit `F1`–`F5`) is approved, and consolidated hosted BFR-01–04 acceptance (Oracle resource/cgroup sizing, live QPDF isolation, real storage provider, and `READ COMMITTED` vs indexed `job` verification) completes. No permanent migration registration, isolation-policy change, production mount, or BFR-04 expansion performed.
+
+### BFR-04 development completion and FE handoff contract — 2026-12-22 IST
+
+Reuses the existing `createApp`, `createConfiguredServer`, `createRuntimeConfigReadComposition`, `createUploadComposition`, `createExpensiveOperationAdmission`, and `stopConfiguredProcess` modules without new frameworks, routes, schemas, or duplicate implementations.
+
+- **Hardened common safe envelope (`createApp.ts` + `createApp.test.ts`):** Every response (including `/api/v1/health/live`, `/api/v1/health/ready`, and 404 fallback) now sets `Referrer-Policy: no-referrer` alongside `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, and `X-Request-Id`.
+- **Single-database identity verification (`configured-server.ts`):** Extends the `DATABASE()` / `@@server_uuid` consistency check across `database`, `locks`, and `db` to `ownerId !== undefined` and `configurationVersion === 2` in addition to `controlledUpload`.
+- **Permanent CI-runnable positive composition smoke (`bfr04-configured-composition.smoke.ts`):** Runs against one coherent `createConfiguredServer` instance with real disposable MySQL, loopback HTTPS TLS `createS3Storage`, and shared `createExpensiveOperationAdmission`. Emits `BFR04_COMMON_SAFE_ENVELOPE_PASS`, `BFR04_CONFIG_AND_ADMIN_BOUNDARY_PASS`, `BFR04_CONTROLLED_UPLOAD_POSITIVE_REPLAY_PASS`, `BFR04_CONTROLLED_CONFLICT_AND_BUDGET_PASS`, and `BFR04_CONTROLLED_PROCESS_SHUTDOWN_PASS`.
+
+#### Controlled FE handoff summary (one coherent development revision)
+
+| Method & Path | Auth / Headers | Success | Key Error Envelopes (`error.{code,message,requestId}`) |
+|---|---|---|---|
+| `GET /api/v1/health/live` | None (private ingress) | `200 { status: "OK" }` | — |
+| `GET /api/v1/health/ready` | None (private ingress) | `200 { status: "OK" }` | `503 TEMPORARY_UNAVAILABLE` (DB/config/drain) |
+| `POST /api/auth/*`, `GET /api/auth/get-session`, `/api/v1/me` | Better Auth cookie + `Origin` + `X-Mudra-Csrf` | Existing identity contracts | `401`, `403`, `429`, `503 TEMPORARY_UNAVAILABLE` |
+| `GET /api/v1/config/limits` | Session cookie | `200` v2 5-key limits projection | `401`, `503 TEMPORARY_UNAVAILABLE` |
+| `GET /api/v1/admin/config/history`, `PATCH /api/v1/admin/config/limits` | Verified operator (`ownerId`) + proof | Existing runtime-config contract | `401`, `404 RESOURCE_UNAVAILABLE` (conceals from non-operators), `409`, `503` |
+| `POST /api/v1/documents/uploads` | Verified session + `Origin` + `X-Mudra-Csrf` + `Idempotency-Key` (16–128 chars) + `multipart/form-data` | `201 { data: { documentId, file, revision, duplicateWarning } }` (replays return `201`) | `400 INVALID_REQUEST`, `401 AUTHENTICATION_REQUIRED`, `403 INVALID_ORIGIN\|CSRF_INVALID\|FORBIDDEN`, `409 IDEMPOTENCY_CONFLICT\|INVALID_STATE\|REVISION_CONFLICT`, `413 UPLOAD_TOO_LARGE`, `415 UNSUPPORTED_MEDIA`, `422 INVALID_PDF\|UNSAFE_PDF\|VALIDATION_FAILED`, `503 TEMPORARY_UNAVAILABLE` |
+| `POST /api/v1/documents/:id/uploads` | Same + `expectedRevision` field | Same (`revision` incremented) | Same (includes `error.currentRevision` on `REVISION_CONFLICT`) |
+
+All responses carry `X-Request-Id`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, and `Cache-Control: no-store` (or `private, no-store` on authenticated/config/upload routes). Existing entrypoints do **not** mount `controlledUpload` in production.
+
+**BFR-04 remains OPEN (not formally closed)** pending FE integration against the controlled development backend and consolidated hosted BFR-01–04 acceptance (Oracle runtime, real QPDF sandbox, live storage provider, and `BFR-01-REC Option 1` restore).
+
+### BFR-03 and BFR-04 integration closeout — 2026-12-22 IST
+
+- **Integrated merge commits on `develop`:**
+  - PR `#194` merged at `22c9aa6e0be50057e862c7d9c156be201d9e5b62` ([develop CI 51102690860](https://github.com/gouthammanigonda/mudra/actions/runs/51102690860) `success`; PR head `ee5234cf` 6/6 CI `success`).
+  - PR `#200` (BFR-03) merged at `3670c29b4838c582bf9c13ee72359a2bf845ffcd` ([develop CI 51104459603](https://github.com/gouthammanigonda/mudra/actions/runs/51104459603) `success`; PR head `cb24499c` 6/6 CI `success`).
+  - PR `#201` (BFR-04, retargeted to `develop`) merged at `ea00caf71118ae41a5f64383cceb219fed4432cf` ([develop CI 51106188552](https://github.com/gouthammanigonda/mudra/actions/runs/51106188552) triggered on merge; PR head `f4f3862c` 6/6 CI `success`).
+- **Combined local verification on `ea00caf7`:** `pnpm install --frozen-lockfile`, `pnpm preflight && pnpm build` (`exit 0`), 30/30 focused unit tests (`createApp`, `configured-process`, `runtime-config-lifecycle`, `transaction-retry`, `submit-upload`, `expensive-operation-admission`), `pnpm audit` `0/0/0/0/0`, docs/graph `250 nodes, 1197 edges`, and disposable Homebrew MySQL `9.7.1` passing all 13/13 markers across `upload-account-authority.smoke.ts`, `bfr03-concurrency-and-recovery.smoke.ts`, and `bfr04-configured-composition.smoke.ts`.
+- **Remaining hosted acceptance & development prerequisites (BFR-01–04 remain OPEN for formal closure):** Oracle single-host cgroup/resource budgets and shared private scratch volume; live isolated QPDF container verification; live scoped OCI Object Storage probe (`WP_0403_PRIVATE_OBJECT_BOUNDARY.md`) and authoritative write-fence continuity; `0021`–`0023` migration registration (including BFR-02 `F1` indexed `intent_id` / `F5` canonical UUID and `READ COMMITTED` policy decision); `#92`/`#111`/`#145` domain integration and real guest lifecycle; FE integration; and `BFR-01-REC Option 1` Oracle managed restore before hosted migration or release.
+
+### DB-PROP-001 v0.1 conditional preparation & PR reconciliation — 2026-12-22 IST
+
+- **Owner approval recorded:** `DB-01`–`DB-06` conditionally approved on `2026-12-22 IST` against `origin/develop` `92253cd76dd752a62b7e62fd442d3cee3d47db62` for **isolated development preparation and disposable CI verification only**. See [DATABASE_DECISION_PROPOSAL.md](DATABASE_DECISION_PROPOSAL.md) and [ADR-038–044](../03-architecture/decisions/ADR-038-044-physical-schema.md) / [ADR-045–051](../03-architecture/decisions/ADR-045-051-consistency-contracts.md).
+- **Implemented in isolated preparation branch (`antigravity/db-prop-001-prep`):**
+  - `db-prop-001-migration-candidate.ts`: isolated CI-only ledger `db_prop_001_candidate_migration` with `0021_custom_theme`, `0022_theme_preference` (exact PR `#111` DDL), and `0023_background_job` (reused by `cleanup-job-schema.ts`). The registered 20-key `combined-migration-candidate.ts` prefix stays completely unchanged.
+  - `DB-04` (`F1`): `STORED` generated `intent_id CHAR(36) ascii_bin` + `INDEX job_type_intent_idx (type, intent_id, id)` on `job`; `account-cleanup-readiness.ts` queries indexed `intent_id` without `BINARY` cast.
+  - `DB-05` (`F5`): `chk_job_intent_uuid` case-sensitive lowercase RFC 4122 UUIDv4 `CHECK` (non-null for `ORIGINAL_SETTLEMENT`) + `canonicalUuidV4Schema` exported from `recovery-ledger.ts` and enforced in `account-cleanup-readiness.ts` and `cleanup-job-trial.ts`.
+  - `DB-06` Phase 1: optional `isolationLevel?: 'READ COMMITTED'` on `withAccountTransaction` / `withAccountAuthority` / `withRetryableAccountTransaction` / `withRetryableAccountAuthority` (executed strictly before `beginTransaction()`, matching `google-link.ts:242`). Opted in on `upload-reservation-service.ts`, `owner-original-read.ts`, `upload-idempotency-command.ts`, `cleanup-job-trial.ts`, and `bfr02-readiness-and-settlement.smoke.ts` readiness calls. **Global `database.ts` default (`REPEATABLE-READ`) preserved unchanged.**
+  - `db-prop-001-candidate.smoke.ts` wired into `.github/workflows/ci.yml` verifying `20->22->23`, `20->23`, unrecorded DDL denial, theme FK/`CHECK`/`RESTRICT`, uppercase/v1/missing UUID rejection (`ERROR 3819`), `EXPLAIN` covering index lookup, zero unrelated/gap locks via concurrent `FOR UPDATE NOWAIT` + `INSERT`, global isolation preservation, and dump/import restore.
+- **Cross-domain integration matrix (`#92`, `#111`, `#145`, untouched drafts):**
+  - **PR `#111` (`31a729ee`, WP-0407 theme):** supplies exact `0021`/`0022` DDL (mirrored verbatim in `db-prop-001-migration-candidate.ts`). Next: sync `#111` with `develop`, integrate `theme-cleanup.ts` readiness participant to clear `custom_theme`/`theme_preference` from `unmountedReferenceTableNames`, and permanently register `0021`–`0022` only after separate owner authorization.
+  - **PR `#92` (`fee394f1`, account deletion):** no new MySQL migration keys. Next: compose `inspectAccountUploadCleanupReadiness` (with `isolationLevel: 'READ COMMITTED'`) and `#111`'s `theme-cleanup.ts` into `#92`'s readiness callback via `composeCleanupReadiness`.
+  - **PR `#145` (`152bce2a`, `REC-02` recovery ledger):** no new MySQL migration keys; depends on `#92`. Next: tighten live ledger writer/reader to enforce `canonicalUuidV4Schema` (`DB-05`) and complete live independent ledger proof (`REC-C01/02`).
+- **Consolidated hosted acceptance runbook:** [HOSTED_ACCEPTANCE_RUNBOOK.md](HOSTED_ACCEPTANCE_RUNBOOK.md) (no live operations executed).
+
+### DB-PROP-001 v0.1 permanent development registration — 2026-12-22 IST
+
+- **Approval recorded (`2026-12-22 IST`, `d93f92cb745511082e319bd08d105d05039601d0`, all 6 conditions):** See [DATABASE_DECISION_PROPOSAL.md §6](DATABASE_DECISION_PROPOSAL.md#6-permanent-development-registration-approval-record-2026-12-22-ist), [ADR-038–044](../03-architecture/decisions/ADR-038-044-physical-schema.md), and [ADR-045–051](../03-architecture/decisions/ADR-045-051-consistency-contracts.md). **No hosted approval, global isolation change, live OCI op, worker enablement, or `#92`/`#145` merge is implied.**
+- **PR `#204` (`antigravity/db-prop-001-registration`) verification additions:**
+  - Authentic historical `20→23` (`3` applied) and `22→23` (`1` applied) upgrades, repeat `0`, preserved prefix timestamps/domain rows, `schemaSha256`/`ledgerSha256` parity, unrecorded `job` DDL denial, and old-20-provider rejection after 23 (`registered-23-upgrade.smoke.ts`).
+  - Deterministic both-order same-intent enqueue vs readiness lock barriers with independent obligation authority (Order A: enqueue first → readiness observes job row; Order B: readiness first with pre-recorded independent obligation → `uploadReady: false`, zero false-ready result). Final account-deletion completion composition remains PR `#92` gated.
+
+### PR #111 theme integration against registered 23-key `develop` (`80e187da`) — 2026-12-22 IST
+
+- **Merged baseline:** `origin/develop` `80e187da34420db87329d1805377b4baeed1da5b` (PR `#204` merged).
+- **Single DDL & guard preservation:** `theme-table-ddl.ts` re-exports `dbProp001ThemeTableDdl` (zero duplicate migration keys/DDL); `theme-cleanup.ts` reuses `requireFencedDocumentCleanup`; `theme-idempotency.ts` enforces canonical lowercase UUIDv4 without cross-layer imports; obsolete `theme-migration.smoke.ts` and `mudra_combined_theme_upgrade_test` (with extra `DROP` grant) retired in favor of `registered-23-upgrade.smoke.ts`.
+- **Verified readiness guard contract:** `account-cleanup-readiness.ts` retains `custom_theme` and `theme_preference` inside `unmountedReferenceTableNames` so any caller omitting `createThemeCleanup.ready` fails closed. `theme-repository.smoke.ts` verifies both the fail-closed unguarded denial and the composed `createThemeCleanup.ready` + `inspectAccountUploadCleanupReadiness(..., { coveredExternalTables: ['custom_theme', 'theme_preference'] })` pass path (blocked before `cleanup.remove()`, green only after).
+- **Downstream compatibility (`#92` & `#145`, untouched & unmerged):**
+  - **PR `#92` (`feature/account-deletion`):** compose `createThemeCleanup(retainedThemeKeys).ready` + `inspectAccountUploadCleanupReadiness(..., { coveredExternalTables: ['custom_theme', 'theme_preference'], cleanupObligations })` inside `#92`'s readiness callback via `composeCleanupReadiness`, and invoke `themeCleanup.remove(scope, intent)` before deleting `user` (since `theme_preference` and `custom_theme` use `ON DELETE RESTRICT`).
+  - **PR `#145` (`REC-02` recovery ledger):** no new MySQL migration keys; preserve `canonicalUuidV4Schema` (`DB-05`) on live ledger writes/reads and supply the independent `cleanupObligations` authority to `inspectAccountUploadCleanupReadiness`.

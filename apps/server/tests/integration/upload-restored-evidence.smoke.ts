@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { sql } from 'kysely';
 import { createPool } from 'mysql2';
+import { rehearseCleanup, type CleanupFixture } from './cleanup-rehearsal.js';
 import { loadConfig } from '../../src/app/config.js';
 import { createUploadFingerprinter } from '../../src/domains/documents/upload-idempotency.js';
 import { withAccountTransaction } from '../../src/domains/identity/account-authority.js';
@@ -36,6 +38,9 @@ const fixture = JSON.parse(await readFile(fixturePath, 'utf8')) as {
   firstPendingId: string;
   unstartedId: string;
   unrelatedDocument: string;
+  retainedDocument: string;
+  retainedFile: string;
+  rehearsal: CleanupFixture;
 };
 const fence = accountDeletionIntentSchema.parse(fixture.fenced);
 assert.equal(fixture.session.userId, fence.accountId);
@@ -77,6 +82,18 @@ try {
     assert.deepEqual(await inspectFencedDraftCleanup(scope, fence, fixture.unrelatedDocument), {
       kind: 'unavailable',
     });
+    assert.deepEqual(await inspectFencedDraftCleanup(scope, fence, fixture.retainedDocument), {
+      kind: 'unavailable',
+    });
+    const retained = await sql`SELECT d.owner_id, d.status, f.object_id
+      FROM document d JOIN document_file f ON f.document_id = d.id
+      JOIN document_page p ON p.document_id = d.id AND p.file_id = f.id
+      JOIN storage_object o ON o.id = f.object_id AND o.state = 'VERIFIED'
+      WHERE d.id = ${fixture.retainedDocument} AND f.id = ${fixture.retainedFile}
+        AND d.activated_at IS NOT NULL AND p.source_page_index = 0`.execute(scope.db);
+    assert.deepEqual(retained.rows, [
+      { owner_id: fence.accountId, status: 'AWAITING', object_id: fixture.sharedObject },
+    ]);
   });
   for (const [reservationId, documentId, expected] of [
     [fixture.unstartedId, null, 'receipt-not-recorded'],
@@ -87,11 +104,23 @@ try {
       inspectFencedUploadReservation(scope, fence, { reservationId, documentId }),
     );
     if (evidence.kind !== 'inspected') assert.fail('Expected restored reservation evidence');
+    if (reservationId === fixture.firstPendingId) {
+      await rehearseCleanup(
+        pool,
+        fence,
+        fixture.rehearsal,
+        fixture.sharedObject,
+        fixture.unrelatedDocument,
+        evidence.identity.id,
+      );
+      console.info('BFR02_RESTORED_SYNTHETIC_GUEST_AND_PROVIDER_PASS');
+    }
     assert.equal(evidence.expired, true);
     assert.equal(evidence.evidence, expected);
     assert.equal(evidence.hasFileReference, expected === 'inconsistent');
   }
   console.info('BFR02_RESTORED_UPLOAD_REFERENCE_AND_REPLAY_DENIAL_PASS');
+  console.info('BFR02_RESTORED_RETAINED_SENT_REFERENCE_PASS');
 } finally {
   await pool.promise().end();
 }
