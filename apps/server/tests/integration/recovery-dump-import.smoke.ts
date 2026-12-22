@@ -277,14 +277,24 @@ try {
   await assert.rejects(rehearseSyntheticRestore(incomplete, ports), /blocked/);
   assert.deepEqual(await identityCounts(target, deleted.userId), [1, 1, 1]);
   // Outstanding independent obligation blocks premature identity deletion on restored DB.
+  // Reapplying the confirmed fence revokes sessions while user/account remain fenced.
   await assert.rejects(rehearseSyntheticRestore(input, ports), /blocked/);
   assert.equal(readinessChecks, 0);
-  assert.deepEqual(await identityCounts(target, deleted.userId), [1, 1, 1]);
-  // Unavailable independent obligation authority also fails closed without deleting rows.
+  assert.deepEqual(await identityCounts(target, deleted.userId), [1, 1, 0]);
+  const [fences] = await target
+    .promise()
+    .execute<
+      RowDataPacket[]
+    >('SELECT intent_id FROM identity_delete_fence WHERE user_id = ?', [deleted.userId]);
+  assert.deepEqual(
+    fences.map((row) => String(row.intent_id)),
+    [intent.intentId],
+  );
+  // Unavailable independent obligation authority also fails closed without deleting user/account.
   obligationState = { kind: 'unavailable' };
   await assert.rejects(rehearseSyntheticRestore(input, ports), /blocked/);
   assert.equal(readinessChecks, 0);
-  assert.deepEqual(await identityCounts(target, deleted.userId), [1, 1, 1]);
+  assert.deepEqual(await identityCounts(target, deleted.userId), [1, 1, 0]);
   // Omitting theme table coverage still fails closed on the restored 23-key target DB.
   await withAccountTransaction(target, { userId: deleted.userId }, async (scope) => {
     const unguarded = await inspectAccountUploadCleanupReadiness(scope, intent, uploadKeys, {
