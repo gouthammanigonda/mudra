@@ -12,7 +12,7 @@ import {
   type AccountDeletionIntent,
 } from '../recovery/recovery-ledger.js';
 import { requireFencedDocumentCleanup } from './document-cleanup-inspection.js';
-import { createUploadReplayCleanup } from './upload-replay-cleanup.js';
+import { inspectLockedUploadReplayReferences } from './upload-replay-cleanup.js';
 
 type ScopeDeriver = Pick<ReturnType<typeof createUploadFingerprinter>, 'scopeDigest'>;
 
@@ -228,9 +228,9 @@ export async function inspectAccountUploadCleanupReadiness(
   const { db } = scope;
   const { accountId } = intent;
   await requireFencedDocumentCleanup(scope, intent);
-
-  const replayCleanup = createUploadReplayCleanup(retainedUploadKeys);
-  const uploadBlockers = await replayCleanup.inspect(scope, intent);
+  if (retainedUploadKeys.length === 0) {
+    throw new Error('Upload replay scope inventory unavailable');
+  }
 
   const tables = await sql<{ name: string }>`SELECT TABLE_NAME AS name
     FROM information_schema.TABLES
@@ -242,7 +242,7 @@ export async function inspectAccountUploadCleanupReadiness(
     options.coveredExternalTables ?? [],
   );
 
-  // Documents are already locked in ID order by replayCleanup.inspect().
+  // Strict DOC-018 single-pass order: document (id) -> upload_reservation (id) -> idempotency_record.
   const ownedDocs = await sql<{ id: string }>`SELECT id FROM document
     WHERE owner_id = ${accountId} AND BINARY owner_id = BINARY ${accountId}
     ORDER BY id FOR UPDATE`.execute(db);
@@ -276,6 +276,19 @@ export async function inspectAccountUploadCleanupReadiness(
            WHERE (owner_id = ${accountId} AND BINARY owner_id = BINARY ${accountId})
              OR document_id IN (${sql.join(ownedDocIds)})
            ORDER BY id FOR UPDATE`.execute(db);
+
+  const replayBlockers = await inspectLockedUploadReplayReferences(
+    scope,
+    accountId,
+    ownedDocIds,
+    retainedUploadKeys,
+  );
+  const uploadBlockers = {
+    hasAttachedDocuments: ownedDocIds.length !== 0,
+    hasPendingReservations: reservationRows.rows.length !== 0,
+    hasScopedReplayRecords: replayBlockers.hasScopedReplayRecords,
+    hasResidualDocumentReplayReferences: replayBlockers.hasResidualDocumentReplayReferences,
+  } as const;
 
   // Read owned document_file object IDs without FOR UPDATE first so we never hold
   // an owned subset before acquiring the global (object_id, id) document_file locks.

@@ -20,6 +20,7 @@ import {
   inspectFencedDraftCleanup,
   inspectFencedUploadReservation,
 } from '../../src/infrastructure/database/document-cleanup-inspection.js';
+import { createUploadReplayCleanup } from '../../src/infrastructure/database/upload-replay-cleanup.js';
 import { combinedDevelopmentKeys } from '../../src/infrastructure/database/combined-migration-candidate.js';
 import { createDatabase, databasePoolOptions } from '../../src/infrastructure/database/database.js';
 import {
@@ -579,6 +580,77 @@ try {
     assert.equal(resOutcome.evidence, 'inconsistent');
     await sql`DELETE FROM document_file WHERE id = ${resFileId}`.execute(db);
 
+    // REV-BFR02-15: competing DOC-018 locker holding the 2nd upload_reservation row must lock
+    // idempotency_record without ER_LOCK_DEADLOCK against readiness or replayCleanup.inspect().
+    const [, secondResId] = [unstarted.reservationId, staged.reservationId].sort();
+    assert.ok(secondResId);
+    const replayId = randomUUID();
+    const replayScope = fingerprint.scopeDigest(ownerSession.userId, ownerDoc);
+    const replayKey = Buffer.alloc(32, 0x42).toString('hex');
+    const replayRef = JSON.stringify({
+      fileId: randomUUID(),
+      revision: '1',
+      duplicateWarning: false,
+    });
+    await sql`INSERT INTO idempotency_record
+      (id, document_id, scope_digest, operation, key_digest, request_fingerprint, result_ref, created_at, expires_at)
+      VALUES (${replayId}, ${ownerDoc}, UNHEX(${replayScope}), 'upload-additional',
+        UNHEX(${replayKey}), UNHEX(${'c'.repeat(64)}), ${replayRef},
+        UTC_TIMESTAMP(3), UTC_TIMESTAMP(3) + INTERVAL 1 DAY)`.execute(db);
+    const replayCleanup = createUploadReplayCleanup([fingerprint]);
+    try {
+      for (const label of ['readiness', 'replay-inspect'] as const) {
+        const resFirst = await pool.promise().getConnection();
+        let waiter: Promise<unknown> | null = null;
+        try {
+          await resFirst.beginTransaction();
+          await resFirst.execute('SELECT id FROM upload_reservation WHERE id = ? FOR UPDATE', [
+            secondResId,
+          ]);
+          let settled = false;
+          waiter = withAccountTransaction(pool, { userId: ownerSession.userId }, (scope) =>
+            label === 'readiness'
+              ? inspectAccountUploadCleanupReadiness(scope, ownerFence, [fingerprint], {
+                  cleanupObligations: verifiedEmpty,
+                })
+              : replayCleanup.inspect(scope, ownerFence),
+          ).finally(() => {
+            settled = true;
+          });
+          void waiter.catch(() => {});
+          await new Promise((resolve) => setTimeout(resolve, 150));
+          assert.equal(settled, false);
+          // Succeeds immediately only if caller has NOT locked idempotency_record before all reservations.
+          await resFirst.execute('SELECT id FROM idempotency_record WHERE id = ? FOR UPDATE', [
+            replayId,
+          ]);
+          await resFirst.commit();
+        } finally {
+          await resFirst.rollback();
+          resFirst.release();
+        }
+        const outcome = await waiter;
+        if (label === 'readiness') {
+          const readiness = outcome as Awaited<
+            ReturnType<typeof inspectAccountUploadCleanupReadiness>
+          >;
+          assert.equal(readiness.uploadBlockers.hasPendingReservations, true);
+          assert.equal(readiness.uploadBlockers.hasScopedReplayRecords, true);
+          assert.equal(readiness.uploadBlockers.hasResidualDocumentReplayReferences, true);
+        } else {
+          assert.deepEqual(outcome, {
+            hasAttachedDocuments: true,
+            hasPendingReservations: true,
+            hasScopedReplayRecords: true,
+            hasResidualDocumentReplayReferences: true,
+          });
+        }
+      }
+    } finally {
+      await sql`DELETE FROM idempotency_record WHERE id = ${replayId}`.execute(db);
+    }
+
+    console.info('BFR02_E2E_RESERVATION_BEFORE_IDEMPOTENCY_PASS');
     console.info('BFR02_E2E_SIMULTANEOUS_FENCED_CLEANUP_NO_DEADLOCK_PASS');
     console.info('BFR02_E2E_LOCK_ORDER_AND_ROLLBACK_PASS');
     console.info('BFR02_E2E_ACCOUNT_READINESS_INVENTORY_PASS');
