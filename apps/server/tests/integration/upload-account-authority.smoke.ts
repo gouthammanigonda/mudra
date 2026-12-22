@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
 import { sql } from 'kysely';
 import { createPool } from 'mysql2';
 import { loadConfig } from '../../src/app/config.js';
@@ -162,6 +163,53 @@ try {
     );
   }
   console.info('DEL_UP_RET_SHARED_AUTHORITY_PASS');
+  // Hold the account row, not the session row: the shared guard must sample
+  // the session clock again after waiting for the account lock.
+  const userId = randomUUID();
+  const sessionId = randomUUID();
+  const session = { userId, sessionId };
+  await sql`INSERT INTO \`user\` (id,name,email,emailVerified)
+    VALUES (${userId},'Synthetic',${userId + '@example.invalid'},1)`.execute(db);
+  await sql`INSERT INTO session (id,userId,expiresAt,updatedAt,token)
+    VALUES (${sessionId},${userId},UTC_TIMESTAMP(3) + INTERVAL 1 DAY,UTC_TIMESTAMP(3),${randomUUID()})`.execute(
+    db,
+  );
+  for (const boundary of ['absolute', 'idle'] as const) {
+    await sql`UPDATE session SET createdAt = UTC_TIMESTAMP(3) - INTERVAL 2 DAY,
+      updatedAt = UTC_TIMESTAMP(3), expiresAt = UTC_TIMESTAMP(3) + INTERVAL 1 DAY
+      WHERE id = ${sessionId}`.execute(db);
+    if (boundary === 'absolute') {
+      await sql`UPDATE session SET expiresAt = UTC_TIMESTAMP(3) + INTERVAL 2 SECOND
+        WHERE id = ${sessionId}`.execute(db);
+    } else {
+      await sql`UPDATE session SET updatedAt = UTC_TIMESTAMP(3) - INTERVAL 24 HOUR + INTERVAL 2 SECOND
+        WHERE id = ${sessionId}`.execute(db);
+    }
+    const held = await pool.promise().getConnection();
+    let waiting: Promise<unknown> | undefined;
+    let called = false;
+    let settled = false;
+    try {
+      await held.beginTransaction();
+      await held.execute('SELECT id FROM `user` WHERE id = ? FOR UPDATE', [userId]);
+      waiting = withAccountAuthority(pool, { userId, session }, async () => {
+        called = true;
+      }).finally(() => {
+        settled = true;
+      });
+      await delay(200);
+      assert.equal(settled, false);
+      await delay(2200);
+      await held.commit();
+      assert.deepEqual(await waiting, { kind: 'denied' });
+      assert.equal(called, false);
+    } finally {
+      await held.rollback();
+      held.release();
+      await waiting?.catch(() => {});
+    }
+  }
+  console.info('BFR03_ACCOUNT_AUTHORITY_POST_WAIT_EXPIRY_PASS');
 } finally {
   await pool.promise().end();
   await db.destroy();
