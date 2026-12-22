@@ -66,12 +66,7 @@ async function job(scope: AccountAuthorityScope, id: string) {
 }
 async function inventory(scope: AccountAuthorityScope, id: string) {
   const identity = objectIdentity('ORIGINAL', id);
-  const r = await sql<{ object_key: string; state: string; due: number }>`SELECT object_key,state,
- COALESCE(delete_after<=UTC_TIMESTAMP(3),0) AS due FROM storage_object WHERE id=${id}
- AND kind='ORIGINAL' FOR UPDATE`.execute(scope.db);
-  const object = r.rows[0];
-  if (!object || object.object_key !== identity.key || object.due !== 1)
-    throw Error('Invalid object');
+  // Follow DOC-018 lock order: upload_reservation -> document_file -> storage_object.
   const holds =
     await sql`SELECT id FROM upload_reservation WHERE object_id=${id} LIMIT 1 FOR UPDATE`.execute(
       scope.db,
@@ -81,6 +76,12 @@ async function inventory(scope: AccountAuthorityScope, id: string) {
       scope.db,
     );
   if (holds.rows.length || files.rows.length) throw Error('References remain');
+  const r = await sql<{ object_key: string; state: string; due: number }>`SELECT object_key,state,
+ COALESCE(delete_after<=UTC_TIMESTAMP(3),0) AS due FROM storage_object WHERE id=${id}
+ AND kind='ORIGINAL' FOR UPDATE`.execute(scope.db);
+  const object = r.rows[0];
+  if (!object || object.object_key !== identity.key || object.due !== 1)
+    throw Error('Invalid object');
   return object;
 }
 // The schema and ledger/provider are disposable only. No assertion of a complete hosted reference inventory.
