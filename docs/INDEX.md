@@ -200,3 +200,5 @@ Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b
 - 2026-12-22 IST: Owner approved [BFR-01–04 consolidated acceptance sequencing](04-planning/API_EXECUTION_PLAN.md#bfr-0104-consolidated-acceptance-sequencing--owner-approved-2026-12-22-ist). Development integration precedes combined hosted acceptance; no package closure or release waiver. PR #197 remains in review.
 
 [BFR-03 development completion reconciliation](04-planning/API_EXECUTION_PLAN.md#bfr-03-development-completion-reconciliation--2026-12-22-ist) — `DOC-018` CON-02 `withDeadlockRetry`, `submit-upload.ts` pre-PUT quota release fix, real MySQL deadlock/timeout/fence/admission smoke; BFR-03 remains open pending `#194`/`#199` and consolidated hosted acceptance.
+
+[BFR-04 development completion and FE handoff contract](04-planning/API_EXECUTION_PLAN.md#bfr-04-development-completion-and-fe-handoff-contract--2026-12-22-ist) — common safe header envelope, single-DB check across v2/admin/upload, CI-runnable positive composition + conflict + budget + shutdown smoke; BFR-04 remains open pending review/merge, FE integration, and consolidated hosted acceptance.
