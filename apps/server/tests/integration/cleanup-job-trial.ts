@@ -11,6 +11,7 @@ import { objectIdentity } from '../../src/domains/documents/private-object.js';
 import { requireFencedDocumentCleanup } from '../../src/infrastructure/database/document-cleanup-inspection.js';
 import {
   accountDeletionIntentSchema,
+  canonicalUuidV4Schema,
   type AccountDeletionIntent,
   type IndependentRecoveryLedger,
 } from '../../src/infrastructure/recovery/recovery-ledger.js';
@@ -36,8 +37,8 @@ export function requireJobTrial(config: Config) {
 }
 const payloadSchema = z.strictObject({
   version: z.literal(1),
-  intentId: z.uuidv4(),
-  objectId: z.uuidv4(),
+  intentId: canonicalUuidV4Schema,
+  objectId: canonicalUuidV4Schema,
 });
 const type = 'ORIGINAL_SETTLEMENT';
 const key = (intentId: string, objectId: string) =>
@@ -103,10 +104,14 @@ export function createJobTrial(
     intent: AccountDeletionIntent,
     work: (s: AccountAuthorityScope) => Promise<T>,
   ) =>
-    withAccountTransaction(pool, { userId: intent.accountId }, async (scope) => {
-      await requireFencedDocumentCleanup(scope, intent);
-      return work(scope);
-    });
+    withAccountTransaction(
+      pool,
+      { userId: intent.accountId, isolationLevel: 'READ COMMITTED' },
+      async (scope) => {
+        await requireFencedDocumentCleanup(scope, intent);
+        return work(scope);
+      },
+    );
   const requireOriginalAuthority = (intentId: string, objectId: string) => {
     if (!authorizedOriginal(intentId, objectId)) throw Error('Original not bound to intent');
   };

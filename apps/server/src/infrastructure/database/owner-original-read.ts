@@ -34,7 +34,7 @@ export async function resolveOwnerDraftOriginal(
   }
   const result = await withRetryableAccountAuthority(
     pool,
-    { userId: session.userId, session },
+    { userId: session.userId, session, isolationLevel: 'READ COMMITTED' },
     async ({ db, connection }): Promise<OriginalRead> => {
       const verified = await sql`SELECT id FROM \`user\` WHERE id = ${session.userId}
         AND BINARY id = BINARY ${session.userId} AND emailVerified = 1 FOR UPDATE`.execute(db);

@@ -9,6 +9,7 @@ import {
 import type { AccountAuthorityScope } from '../../domains/identity/account-authority.js';
 import {
   accountDeletionIntentSchema,
+  canonicalUuidV4Schema,
   type AccountDeletionIntent,
 } from '../recovery/recovery-ledger.js';
 import { requireFencedDocumentCleanup } from './document-cleanup-inspection.js';
@@ -88,7 +89,7 @@ export type AccountUploadCleanupReadiness = Readonly<{
   uploadReady: boolean;
 }>;
 
-const uuidV4Schema = z.uuidv4();
+const uuidV4Schema = canonicalUuidV4Schema;
 const obligationResultSchema = z.discriminatedUnion('kind', [
   z.strictObject({
     kind: z.literal('verified'),
@@ -420,6 +421,7 @@ export async function inspectAccountUploadCleanupReadiness(
   const unresolvedJobIds = new Set<string>();
   const unresolvedObligationObjects = new Set<string>();
   if (jobTablePresent) {
+    // DB-04/DB-05: query indexed STORED ascii_bin intent_id without BINARY cast.
     const jobRows = await sql<{
       id: string;
       state: string;
@@ -427,7 +429,7 @@ export async function inspectAccountUploadCleanupReadiness(
     }>`SELECT id, state, JSON_UNQUOTE(JSON_EXTRACT(payload, '$.objectId')) AS object_id
       FROM job
       WHERE type = 'ORIGINAL_SETTLEMENT'
-        AND BINARY JSON_UNQUOTE(JSON_EXTRACT(payload, '$.intentId')) = BINARY ${intent.intentId}
+        AND intent_id = ${intent.intentId}
       ORDER BY id FOR UPDATE`.execute(db);
     for (const row of jobRows.rows) {
       if (row.state !== 'SUCCEEDED') {

@@ -161,7 +161,7 @@ export async function probeUploadRetry(
   const identity = fingerprinter.identify(input);
   return withRetryableAccountAuthority(
     pool,
-    { userId: session.userId, session },
+    { userId: session.userId, session, isolationLevel: 'READ COMMITTED' },
     async ({ db }) => {
       const verified = await sql`SELECT id FROM \`user\` WHERE id = ${session.userId}
       AND BINARY id = BINARY ${session.userId} AND emailVerified = 1 FOR UPDATE`.execute(db);
@@ -185,7 +185,7 @@ export async function replayUploadCommand(
   const digests = fingerprinter(input, receipt);
   return withRetryableAccountAuthority(
     pool,
-    { userId: session.userId, session },
+    { userId: session.userId, session, isolationLevel: 'READ COMMITTED' },
     async (scope) => {
       const verified = await sql`SELECT id FROM \`user\` WHERE id = ${session.userId}
       AND BINARY id = BINARY ${session.userId} AND emailVerified = 1 FOR UPDATE`.execute(scope.db);
@@ -222,7 +222,7 @@ export async function commitUploadCommand(
   );
   return withRetryableAccountAuthority(
     pool,
-    { userId: session.userId, session },
+    { userId: session.userId, session, isolationLevel: 'READ COMMITTED' },
     async (scope) => {
       const { db } = scope;
       if (signal.aborted) throw new Error('Upload command unavailable');

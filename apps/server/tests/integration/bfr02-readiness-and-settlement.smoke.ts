@@ -230,80 +230,84 @@ try {
       await resolveOwnerDraftOriginal(pool, cleanSession, randomUUID(), randomUUID()),
       { kind: 'denied' },
     );
-    await withAccountTransaction(pool, { userId: cleanSession.userId }, async (scope) => {
-      const okObligations = async () => ({
-        kind: 'verified' as const,
-        unresolvedObjectIds: [] as const,
-        unresolvedJobIds: [] as const,
-      });
+    await withAccountTransaction(
+      pool,
+      { userId: cleanSession.userId, isolationLevel: 'READ COMMITTED' },
+      async (scope) => {
+        const okObligations = async () => ({
+          kind: 'verified' as const,
+          unresolvedObjectIds: [] as const,
+          unresolvedJobIds: [] as const,
+        });
 
-      // Missing obligation check must fail closed even when attached state is clean.
-      const withoutObligations = await inspectAccountUploadCleanupReadiness(scope, cleanFence, [
-        fingerprint,
-      ]);
-      assert.equal(withoutObligations.attachedUploadClear, true);
-      assert.equal(withoutObligations.detachedObligations.status, 'unavailable');
-      assert.equal(withoutObligations.inventoryComplete, false);
-      assert.equal(withoutObligations.uploadReady, false);
+        // Missing obligation check must fail closed even when attached state is clean.
+        const withoutObligations = await inspectAccountUploadCleanupReadiness(scope, cleanFence, [
+          fingerprint,
+        ]);
+        assert.equal(withoutObligations.attachedUploadClear, true);
+        assert.equal(withoutObligations.detachedObligations.status, 'unavailable');
+        assert.equal(withoutObligations.inventoryComplete, false);
+        assert.equal(withoutObligations.uploadReady, false);
 
-      // Throwing obligation check must fail closed.
-      const failedObligations = await inspectAccountUploadCleanupReadiness(
-        scope,
-        cleanFence,
-        [fingerprint],
-        {
-          async cleanupObligations() {
-            throw new Error('Synthetic obligation store unavailable');
+        // Throwing obligation check must fail closed.
+        const failedObligations = await inspectAccountUploadCleanupReadiness(
+          scope,
+          cleanFence,
+          [fingerprint],
+          {
+            async cleanupObligations() {
+              throw new Error('Synthetic obligation store unavailable');
+            },
           },
-        },
-      );
-      assert.equal(failedObligations.inventoryComplete, false);
-      assert.equal(failedObligations.uploadReady, false);
+        );
+        assert.equal(failedObligations.inventoryComplete, false);
+        assert.equal(failedObligations.uploadReady, false);
 
-      // Detached unresolved object reported by independent evidence blocks readiness.
-      const reportedDetached = randomUUID();
-      const blockedByEvidence = await inspectAccountUploadCleanupReadiness(
-        scope,
-        cleanFence,
-        [fingerprint],
-        {
-          async cleanupObligations() {
-            return {
-              kind: 'verified',
-              unresolvedObjectIds: [reportedDetached],
-              unresolvedJobIds: [],
-            };
+        // Detached unresolved object reported by independent evidence blocks readiness.
+        const reportedDetached = randomUUID();
+        const blockedByEvidence = await inspectAccountUploadCleanupReadiness(
+          scope,
+          cleanFence,
+          [fingerprint],
+          {
+            async cleanupObligations() {
+              return {
+                kind: 'verified',
+                unresolvedObjectIds: [reportedDetached],
+                unresolvedJobIds: [],
+              };
+            },
           },
-        },
-      );
-      assert.equal(blockedByEvidence.attachedUploadClear, true);
-      assert.equal(blockedByEvidence.inventoryComplete, true);
-      assert.equal(blockedByEvidence.uploadReady, false);
-      assert.deepEqual(blockedByEvidence.detachedObligations.unresolvedObjectIds, [
-        reportedDetached,
-      ]);
+        );
+        assert.equal(blockedByEvidence.attachedUploadClear, true);
+        assert.equal(blockedByEvidence.inventoryComplete, true);
+        assert.equal(blockedByEvidence.uploadReady, false);
+        assert.deepEqual(blockedByEvidence.detachedObligations.unresolvedObjectIds, [
+          reportedDetached,
+        ]);
 
-      // Clean attached state + zero detached obligations passes readiness.
-      const readiness = await inspectAccountUploadCleanupReadiness(
-        scope,
-        cleanFence,
-        [fingerprint],
-        { cleanupObligations: okObligations },
-      );
-      assert.equal(readiness.inventoryComplete, true);
-      assert.deepEqual(readiness.unmountedReferenceTables, []);
-      assert.equal(readiness.uploadReady, true);
-      const composed = composeCleanupReadiness([
-        async (s, i) =>
-          (
-            await inspectAccountUploadCleanupReadiness(s, i, [fingerprint], {
-              cleanupObligations: okObligations,
-            })
-          ).uploadReady,
-        async () => false,
-      ]);
-      assert.equal(await composed(scope, cleanFence), false);
-    });
+        // Clean attached state + zero detached obligations passes readiness.
+        const readiness = await inspectAccountUploadCleanupReadiness(
+          scope,
+          cleanFence,
+          [fingerprint],
+          { cleanupObligations: okObligations },
+        );
+        assert.equal(readiness.inventoryComplete, true);
+        assert.deepEqual(readiness.unmountedReferenceTables, []);
+        assert.equal(readiness.uploadReady, true);
+        const composed = composeCleanupReadiness([
+          async (s, i) =>
+            (
+              await inspectAccountUploadCleanupReadiness(s, i, [fingerprint], {
+                cleanupObligations: okObligations,
+              })
+            ).uploadReady,
+          async () => false,
+        ]);
+        assert.equal(await composed(scope, cleanFence), false);
+      },
+    );
 
     // Detached object with an unresolved durable job blocks readiness even with zero attached rows.
     const detachedObj = newObjectIdentity('ORIGINAL');
@@ -318,27 +322,45 @@ try {
         ${'original-settlement:' + cleanFence.intentId + ':' + detachedObj.id},
         ${JSON.stringify({ version: 1, intentId: cleanFence.intentId, objectId: detachedObj.id })},
         'PENDING', UTC_TIMESTAMP(3), 0, 0, 3, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))`.execute(db);
-    await withAccountTransaction(pool, { userId: cleanSession.userId }, async (scope) => {
-      const blocked = await inspectAccountUploadCleanupReadiness(scope, cleanFence, [fingerprint], {
-        async cleanupObligations() {
-          return { kind: 'verified', unresolvedObjectIds: [], unresolvedJobIds: [] };
-        },
-      });
-      assert.equal(blocked.attachedUploadClear, true);
-      assert.equal(blocked.uploadReady, false);
-      assert.deepEqual(blocked.detachedObligations.unresolvedJobIds, [detachedJobId]);
-      assert.deepEqual(blocked.detachedObligations.unresolvedObjectIds, [detachedObj.id]);
-    });
+    await withAccountTransaction(
+      pool,
+      { userId: cleanSession.userId, isolationLevel: 'READ COMMITTED' },
+      async (scope) => {
+        const blocked = await inspectAccountUploadCleanupReadiness(
+          scope,
+          cleanFence,
+          [fingerprint],
+          {
+            async cleanupObligations() {
+              return { kind: 'verified', unresolvedObjectIds: [], unresolvedJobIds: [] };
+            },
+          },
+        );
+        assert.equal(blocked.attachedUploadClear, true);
+        assert.equal(blocked.uploadReady, false);
+        assert.deepEqual(blocked.detachedObligations.unresolvedJobIds, [detachedJobId]);
+        assert.deepEqual(blocked.detachedObligations.unresolvedObjectIds, [detachedObj.id]);
+      },
+    );
     await sql`UPDATE job SET state = 'SUCCEEDED', updated_at = UTC_TIMESTAMP(3)
       WHERE id = ${detachedJobId}`.execute(db);
-    await withAccountTransaction(pool, { userId: cleanSession.userId }, async (scope) => {
-      const cleared = await inspectAccountUploadCleanupReadiness(scope, cleanFence, [fingerprint], {
-        async cleanupObligations() {
-          return { kind: 'verified', unresolvedObjectIds: [], unresolvedJobIds: [] };
-        },
-      });
-      assert.equal(cleared.uploadReady, true);
-    });
+    await withAccountTransaction(
+      pool,
+      { userId: cleanSession.userId, isolationLevel: 'READ COMMITTED' },
+      async (scope) => {
+        const cleared = await inspectAccountUploadCleanupReadiness(
+          scope,
+          cleanFence,
+          [fingerprint],
+          {
+            async cleanupObligations() {
+              return { kind: 'verified', unresolvedObjectIds: [], unresolvedJobIds: [] };
+            },
+          },
+        );
+        assert.equal(cleared.uploadReady, true);
+      },
+    );
     console.info('BFR02_E2E_CLEAN_ACCOUNT_FENCE_AND_READINESS_PASS');
     console.info('BFR02_E2E_DETACHED_JOB_OBLIGATION_PASS');
 
@@ -403,31 +425,40 @@ try {
         db,
       )
     ).rows[0]?.c;
-    await withAccountTransaction(pool, { userId: ownerSession.userId }, async (scope) => {
-      await assert.rejects(
-        inspectAccountUploadCleanupReadiness(scope, { ...ownerFence, intentId: randomUUID() }, [
-          fingerprint,
-        ]),
-        /Matching account deletion fence required/,
-      );
-      const report = await inspectAccountUploadCleanupReadiness(scope, ownerFence, [fingerprint], {
-        async cleanupObligations() {
-          return { kind: 'verified', unresolvedObjectIds: [], unresolvedJobIds: [] };
-        },
-      });
-      assert.equal(report.uploadReady, false);
-      assert.equal(report.inventoryComplete, true);
-      assert.equal(report.uploadBlockers.hasAttachedDocuments, true);
-      assert.equal(report.uploadBlockers.hasPendingReservations, true);
-      assert.deepEqual(report.objectInventory.sharedObjectIds, [sharedObj.id]);
-      assert.deepEqual(report.objectInventory.exclusiveObjectIds, [exclusiveObj.id]);
-      assert.deepEqual(report.objectInventory.deletingObjectIds, [deletingObj.id]);
-      assert.equal(report.objectInventory.pendingReservations.length, 2);
-      assert.deepEqual(report.objectInventory.pendingReservations.map((r) => r.evidence).sort(), [
-        'provider-settlement-required',
-        'receipt-not-recorded',
-      ]);
-    });
+    await withAccountTransaction(
+      pool,
+      { userId: ownerSession.userId, isolationLevel: 'READ COMMITTED' },
+      async (scope) => {
+        await assert.rejects(
+          inspectAccountUploadCleanupReadiness(scope, { ...ownerFence, intentId: randomUUID() }, [
+            fingerprint,
+          ]),
+          /Matching account deletion fence required/,
+        );
+        const report = await inspectAccountUploadCleanupReadiness(
+          scope,
+          ownerFence,
+          [fingerprint],
+          {
+            async cleanupObligations() {
+              return { kind: 'verified', unresolvedObjectIds: [], unresolvedJobIds: [] };
+            },
+          },
+        );
+        assert.equal(report.uploadReady, false);
+        assert.equal(report.inventoryComplete, true);
+        assert.equal(report.uploadBlockers.hasAttachedDocuments, true);
+        assert.equal(report.uploadBlockers.hasPendingReservations, true);
+        assert.deepEqual(report.objectInventory.sharedObjectIds, [sharedObj.id]);
+        assert.deepEqual(report.objectInventory.exclusiveObjectIds, [exclusiveObj.id]);
+        assert.deepEqual(report.objectInventory.deletingObjectIds, [deletingObj.id]);
+        assert.equal(report.objectInventory.pendingReservations.length, 2);
+        assert.deepEqual(report.objectInventory.pendingReservations.map((r) => r.evidence).sort(), [
+          'provider-settlement-required',
+          'receipt-not-recorded',
+        ]);
+      },
+    );
     const afterCount = (
       await sql<{ c: string }>`SELECT CAST(COUNT(*) AS CHAR) AS c FROM upload_reservation`.execute(
         db,
@@ -449,12 +480,15 @@ try {
         [otherDoc],
       );
       let inspectSettled = false;
-      inspectPromise = withAccountTransaction(pool, { userId: ownerSession.userId }, (scope) =>
-        inspectAccountUploadCleanupReadiness(scope, ownerFence, [fingerprint], {
-          async cleanupObligations() {
-            return { kind: 'verified', unresolvedObjectIds: [], unresolvedJobIds: [] };
-          },
-        }),
+      inspectPromise = withAccountTransaction(
+        pool,
+        { userId: ownerSession.userId, isolationLevel: 'READ COMMITTED' },
+        (scope) =>
+          inspectAccountUploadCleanupReadiness(scope, ownerFence, [fingerprint], {
+            async cleanupObligations() {
+              return { kind: 'verified', unresolvedObjectIds: [], unresolvedJobIds: [] };
+            },
+          }),
       ).finally(() => {
         inspectSettled = true;
       });
@@ -511,15 +545,21 @@ try {
     });
     for (let round = 0; round < 10; round++) {
       const [reportA, reportB] = await Promise.all([
-        withAccountTransaction(pool, { userId: ownerSession.userId }, (scope) =>
-          inspectAccountUploadCleanupReadiness(scope, ownerFence, [fingerprint], {
-            cleanupObligations: verifiedEmpty,
-          }),
+        withAccountTransaction(
+          pool,
+          { userId: ownerSession.userId, isolationLevel: 'READ COMMITTED' },
+          (scope) =>
+            inspectAccountUploadCleanupReadiness(scope, ownerFence, [fingerprint], {
+              cleanupObligations: verifiedEmpty,
+            }),
         ),
-        withAccountTransaction(pool, { userId: otherSession.userId }, (scope) =>
-          inspectAccountUploadCleanupReadiness(scope, otherFence, [fingerprint], {
-            cleanupObligations: verifiedEmpty,
-          }),
+        withAccountTransaction(
+          pool,
+          { userId: otherSession.userId, isolationLevel: 'READ COMMITTED' },
+          (scope) =>
+            inspectAccountUploadCleanupReadiness(scope, otherFence, [fingerprint], {
+              cleanupObligations: verifiedEmpty,
+            }),
         ),
       ]);
       assert.deepEqual(reportA.objectInventory.sharedObjectIds, [sharedObj.id]);
@@ -608,12 +648,15 @@ try {
             secondResId,
           ]);
           let settled = false;
-          waiter = withAccountTransaction(pool, { userId: ownerSession.userId }, (scope) =>
-            label === 'readiness'
-              ? inspectAccountUploadCleanupReadiness(scope, ownerFence, [fingerprint], {
-                  cleanupObligations: verifiedEmpty,
-                })
-              : replayCleanup.inspect(scope, ownerFence),
+          waiter = withAccountTransaction(
+            pool,
+            { userId: ownerSession.userId, isolationLevel: 'READ COMMITTED' },
+            (scope) =>
+              label === 'readiness'
+                ? inspectAccountUploadCleanupReadiness(scope, ownerFence, [fingerprint], {
+                    cleanupObligations: verifiedEmpty,
+                  })
+                : replayCleanup.inspect(scope, ownerFence),
           ).finally(() => {
             settled = true;
           });

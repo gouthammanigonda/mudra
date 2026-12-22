@@ -131,7 +131,7 @@ export async function reserveUpload(
   }
   const result = await withRetryableAccountAuthority(
     pool,
-    { userId: session.userId, session },
+    { userId: session.userId, session, isolationLevel: 'READ COMMITTED' },
     async (scope): Promise<ReservationOutcome> => {
       const { db, connection } = scope;
       const verified = await sql`SELECT id FROM \`user\` WHERE id = ${session.userId}
@@ -224,7 +224,7 @@ export async function recordUploadReceipt(
   }
   const result = await withRetryableAccountAuthority(
     pool,
-    { userId: session.userId, session },
+    { userId: session.userId, session, isolationLevel: 'READ COMMITTED' },
     async (scope) => {
       const { db, connection } = scope;
       const verified = await sql`SELECT id FROM \`user\` WHERE id = ${session.userId}
@@ -295,7 +295,7 @@ export async function expireRejectedUpload(
   if (identity.kind !== 'ORIGINAL') return false;
   const result = await withRetryableAccountAuthority(
     pool,
-    { userId: session.userId, session },
+    { userId: session.userId, session, isolationLevel: 'READ COMMITTED' },
     async ({ db, connection }) => {
       const documentId = target.kind === 'additional' ? target.documentId : null;
       if (documentId !== null) {

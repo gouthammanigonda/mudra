@@ -116,7 +116,7 @@ export async function withDeadlockRetry<T>(
  */
 export async function withRetryableAccountTransaction<T>(
   pool: Pool,
-  account: { userId: string; googleAccountLock?: true },
+  account: { userId: string; googleAccountLock?: true; isolationLevel?: 'READ COMMITTED' },
   work: (scope: AccountAuthorityScope) => Promise<T>,
   options: DeadlockRetryOptions = {},
 ): Promise<T> {
@@ -126,6 +126,10 @@ export async function withRetryableAccountTransaction<T>(
         const { connection, lock } = scope;
         if (account.googleAccountLock) await lock('mudra-google-accounts');
         await lock('mudra-identity-recovery:' + account.userId);
+        // DB-06 Phase 1: apply next-transaction isolation before opening the transaction.
+        if (account.isolationLevel === 'READ COMMITTED') {
+          await connection.query('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
+        }
         await connection.beginTransaction();
         try {
           const value = await work(scope);
@@ -148,7 +152,12 @@ export async function withRetryableAccountTransaction<T>(
  */
 export async function withRetryableAccountAuthority<T>(
   pool: Pool,
-  account: { userId: string; session?: SessionIdentity; googleAccountLock?: true },
+  account: {
+    userId: string;
+    session?: SessionIdentity;
+    googleAccountLock?: true;
+    isolationLevel?: 'READ COMMITTED';
+  },
   work: (scope: AccountAuthorityScope) => Promise<T>,
   options: DeadlockRetryOptions = {},
 ): Promise<{ kind: 'denied' } | { kind: 'authorized'; value: T }> {
