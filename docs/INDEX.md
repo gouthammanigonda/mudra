@@ -192,3 +192,9 @@ Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b
 [BFR-02-JOB v0.1 approved disposable trial](04-planning/API_EXECUTION_PLAN.md#bfr-02-job-development-approval) — no permanent migration or hosted activation.
 
 [BFR-02-INTEGRATION v0.1 — preparation approved](04-planning/API_EXECUTION_PLAN.md#bfr-02-integration-v01--owner-approval-for-implementation-preparation) — migration candidate and integration verification preparation only; permanent registration, live authority and release gates preserved.
+
+[BFR-02 conditional allocation and parallel coordination approval](04-planning/API_EXECUTION_PLAN.md#bfr-02-conditional-allocation-and-parallel-coordination-approval--2026-12-22-ist) — conditional 0023 allocation, OCI evaluation only, independent workstreams; permanent registration and live authority remain gated.
+
+[BFR-02 ownership transfer and 15-item reconciliation](04-planning/API_EXECUTION_PLAN.md#bfr-02-ownership-transfer-and-consolidated-reconciliation--2026-12-22-ist) — Antigravity primary BFR-02 implementation agent (from Codex), `#195`/`#196` merged, read-only account readiness & MySQL+TLS integration prep, [OCI scoped verification runbook](04-planning/WP_0403_PRIVATE_OBJECT_BOUNDARY.md#oci-object-storage-scoped-verification-runbook--unverified-live); BFR-02 remains open for owner-gated items.
+
+- 2026-12-22 IST: Owner approved [BFR-01–04 consolidated acceptance sequencing](04-planning/API_EXECUTION_PLAN.md#bfr-0104-consolidated-acceptance-sequencing--owner-approved-2026-12-22-ist). Development integration precedes combined hosted acceptance; no package closure or release waiver. PR #197 remains in review.

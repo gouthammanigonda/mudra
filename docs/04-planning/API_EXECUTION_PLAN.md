@@ -481,3 +481,56 @@ Before a separate real provider rehearsal, identify the existing zero-cost priva
 The live rehearsal must prove that an out-of-scope sentinel survives, an unacknowledged removal retries only the same attempt, a late write keeps the result pending, and authoritative pagination covers all versions or proves the chosen mode has no retained versions. Missing pages, unknown write settlement, a delete marker or one missing read are insufficient. Require separate permission for the exact live command after the target and capabilities are known. Do not use the recovery-ledger principal for document deletion.
 
 Use #92 for identity completion, #111 for the theme migration order and cleanup dependency, and #145 for actual independent ledger coverage and restore. Preserve #176 as a disposable joint check. The real guest verifier and DEL-DOCUMENT lifecycle are required before guest access preservation can be certified. Neither a successful object job nor synthetic guest evidence releases the identity readiness gate. Oracle managed restore and production release remain separately gated.
+
+### BFR-02 conditional allocation and parallel coordination approval — 2026-12-22 IST
+
+The owner explicitly approved the following against develop `b124a56959e40e728f07b569fac663c60efececd` and [PR #191](https://github.com/gouthammanigonda/mudra/pull/191):
+
+- Conditional allocation of `0023_background_job` only, after a separately approved compatible disposition of reserved `0021_custom_theme` and `0022_theme_preference`. Permanent registration requires separate approval of the exact resulting revision. The registered 20-entry provider remains unchanged.
+- Evaluate existing zero-cost OCI Object Storage and prepare scoped verification only. No live deletion, permission changes, credential disclosure, paid provisioning or provider activation. Keep the recovery-ledger principal separate. Exact target, namespace, capability and live command require separate authorization.
+- Codex owns BFR-02; the separate BFR-03/04 workstream may continue independent approved work without changing BFR-02 cleanup, migration or provider boundaries. Preserve #92, #111, #145 and isolated #176 ownership. No closure, hosted migration, release or gate waiver is inferred.
+
+BFR-02 remains open for registration, live settlement and composed account cleanup. Existing BFR-03 admission and BFR-04 controlled composition evidence remains valid; final closure is not inferred. No repeat of successful disposable CI without a changed candidate or missing evidence.
+
+### BFR-02 ownership transfer and consolidated reconciliation — 2026-12-22 IST
+
+The product owner transferred primary BFR-02 implementation responsibility from Codex to Antigravity against `develop` checkpoint `c1e4ec05d70b691a121b6561ff11ffebbf596007` (after PR #195 and security fix PR #196 merged). ChatGPT remains the independent engineering lead and reviewer. This supersedes the Codex assignment in the preceding section only; existing feature ownership (`#92` account deletion, `#111` theme slice and `0021`/`0022`, `#145` independent recovery ledger, isolated evidence-only `#176`, and separate `BFR-03`/`BFR-04`), approval boundaries, and release gates remain unchanged.
+
+#### 15-item BFR-02 development reconciliation matrix
+
+| # | Requirement | Status | Evidence / Existing Owner | Remaining Gate |
+|---|---|---|---|---|
+| 1 | Reference-safe original-object cleanup | Dev verified | `object-settlement.ts`, `s3-cleanup-provider.ts` (#195), `cleanup-job.smoke.ts`, `bfr02-readiness-and-settlement.smoke.ts` | Live provider & production integration |
+| 2 | Complete locked reference inventory (implemented domains) | Dev verified | `account-cleanup-readiness.ts` (read-only inventory + unmounted-table fail-closed check), `document-cleanup-inspection.ts` | Unmounted `signing_mark`, `finalization_attempt`, `final_artifact`, `recipient_*` tables |
+| 3 | Durable cleanup job integration preparation | Dev verified (isolated) | `cleanup-job-schema.ts`, `cleanup-job-trial.ts`, `bfr02-readiness-and-settlement.smoke.ts` | Permanent `0023_background_job` registration & intent-to-object binding |
+| 4 | Lease ownership, fencing, retries, exhaustion, interruption recovery | Dev verified | `object-settlement.ts`, `run-settlement-job.ts`, `cleanup-job.smoke.ts`, `bfr02-readiness-and-settlement.smoke.ts` (`run_at`, `BINARY` owner, `VERIFIED` → `DELETING`, stale claim denial) | Production worker activation |
+| 5 | Safe settlement of pending upload reservations | Dev verified | `inspectFencedUploadReservation` + `account-cleanup-readiness.ts` (`receipt-not-recorded` / `provider-settlement-required` / `inconsistent`) | Live provider settlement |
+| 6 | Shared-object preservation and retained sent-document protection | Dev verified | `upload-idempotency.smoke.ts`, `upload-restored-evidence.smoke.ts`, `bfr02-readiness-and-settlement.smoke.ts` | Real `DEL-DOCUMENT` & guest lifecycle |
+| 7 | Scoped upload replay and theme cleanup coordination | Dev verified (split ownership) | `upload-replay-cleanup.ts` (merged), `composeCleanupReadiness` (fail-closed aggregator); theme cleanup in draft **#111** (preserved, not duplicated) | `#111` integration & `0021`/`0022` disposition |
+| 8 | Account deletion readiness and cleanup composition | Dev prep complete | `account-cleanup-readiness.ts` plugs into `#92`'s `createIdentityCleanup` readiness callback without modifying **#92** | `#92` merge & cross-domain composition |
+| 9 | Independent recovery-ledger integration preparation | Reconciled (external PR) | `recovery-ledger.ts` interface on `develop`; `s3-recovery-ledger.ts` owned by draft **#145** | `#145` merge & `REC-C01/02` operational proof |
+| 10 | Actual disposable MySQL backup/import and restored-state verification | Dev verified | `ci.yml` (`BFR01_COMBINED_LOGICAL_RESTORE_*`, `BFR02_RESTORED_*`, `BFR02_JOB_RESTORE_STALE_CLAIM_PASS`) + `bfr02-readiness-and-settlement.smoke.ts` (local MySQL 9.7.1 + CI MySQL 8.4) | Hosted Oracle managed MySQL restore (`BFR-01-REC Option 1`) |
+| 11 | Guest-access lifecycle verification | Synthetic fixture only | `cleanup-rehearsal.ts` (`BFR02_SYNTHETIC_GUEST_AND_PROVIDER_PASS`); no guest tables in 20-key schema | Real guest tables, verifier & `WP-0405`/`0406` |
+| 12 | Zero-cost OCI storage assessment & scoped probe preparation | Prep complete (unverified live) | [OCI scoped verification runbook](WP_0403_PRIVATE_OBJECT_BOUNDARY.md#oci-object-storage-scoped-verification-runbook--unverified-live) | Owner target/namespace, separate IAM credentials & live command authorization |
+| 13 | Provider pagination continuity, version coverage & settlement oracle | Dev verified (PR #195) | `s3-cleanup-provider.ts`, `s3-cleanup-provider.test.ts` (12/12), `s3-cleanup-probe.mjs` (`S3_CLEANUP_SYNTHETIC_TLS_PROTOCOL_PASS`) | Live OCI S3-compatible verification |
+| 14 | Migration compatibility prep for `0021`/`0022` and `0023` | Prep complete (unregistered) | `bfr02-readiness-and-settlement.smoke.ts` asserts 20-key prefix intact & `0021`–`0023` absent from `kysely_migration`; matrix below | `#111` disposition + separate owner registration approval |
+| 15 | Documentation, traceability & closure evidence | Recorded | This section, `PROJECT_STATUS.md`, `INDEX.md`, `WP_0403_PRIVATE_OBJECT_BOUNDARY.md` | Remaining owner-gated items above |
+
+#### Migration compatibility matrix (`0021`–`0023` — unregistered)
+
+| Key | Table(s) | Current Registration | Dependency Order | Required Gate Before Registration |
+|---|---|---|---|---|
+| `0001`–`0020` | Identity, config v1/v2, deletion challenge/fence, document/storage/reservation/file/page, retention, idempotency | Registered in `--combined-development` (`combined-migration-candidate.ts`) | Base prefix (immutable) | Already approved for disposable CI (`BFR-01-ALLOC-C`); hosted execution separately gated |
+| `0021_custom_theme` | `custom_theme` | Reserved only (DDL in draft `#111` `theme-table-ddl.ts`) | After `0020` (`FK -> user.id`) | `#111` integration & separate owner approval |
+| `0022_theme_preference` | `theme_preference` | Reserved only (DDL in draft `#111` `theme-table-ddl.ts`) | After `0021` (`FK -> custom_theme(user_id, id)`) | `#111` integration & separate owner approval |
+| `0023_background_job` | `job` | Conditionally allocated only (`bfr02_job_candidate_migration` disposable ledger) | **Only after** approved `0021`–`0022` disposition (`FK -> document.id`) | Separate owner approval of exact coordinated revision + scoped MySQL grants + parity/restore checks |
+
+Do **not** append `0023_background_job` to the active 20-entry provider before `0021`–`0022` have a compatible disposition. Do **not** merge isolated evidence-only `#176`.
+
+**Closure recommendation:** All independently executable BFR-02 development work is complete and verified in isolation (pending CI on the draft PR). **BFR-02 is NOT closed** until the owner-gated items (`0021`–`0023` registration, `#92`/`#111`/`#145` integration, live scoped OCI verification, authoritative provider write-fence proof, real guest lifecycle, and `BFR-01-REC Option 1` Oracle managed restore) are resolved.
+
+**Exact integration blocker (`REV-BFR02-13`):** The 20-key baseline contains neither a permanently registered `job` table (`0023_background_job` is conditionally allocated) nor a permanent independent intent-to-object obligation index. Accordingly, `inspectAccountUploadCleanupReadiness()` fails closed (`inventoryComplete: false`, `uploadReady: false`) whenever the `job` table or `cleanupObligations` evidence is absent, throwing, or unavailable. Both `account-cleanup-readiness.ts` and `document-cleanup-inspection.ts` follow strict `DOC-018` lock order (`fence -> document -> upload_reservation (id) -> idempotency_record -> document_file (object_id, id) -> storage_object (id) -> job (id)`), performing one locking pass per table and reading owned `document_file` object IDs without `FOR UPDATE` first to prevent AB-BA deadlocks between simultaneous fenced cleanups sharing an object.
+
+### BFR-01–04 consolidated acceptance sequencing — owner approved 2026-12-22 IST
+
+The owner approved consolidated hosted acceptance after remaining BFR-02, BFR-03 and BFR-04 development and combined integration checks, against develop `c1e4ec05d70b691a121b6561ff11ffebbf596007` and PR #197 candidate `5093d6a4983eab3a0c568351f0e263d05dc0830e`. Antigravity executes remaining approved development in bulk; ChatGPT independently reviews and integrates reviewable PRs. Finish #197 review and development integration first; then remaining BFR-03 and BFR-04 scope. Preserve successful evidence and rerun only changed or missing checks. Perform combined migration, concurrency, security and regression acceptance before consolidated hosted verification on existing Oracle infrastructure. Close each package only when its own acceptance requirements are met. This is sequencing approval, not closure, permanent migration registration, provider permission/live deletion authorization, production activation or release approval. Preserve independent ledger, guest lifecycle, theme/deletion integration and Oracle restore gates. Independent approved development may proceed while hosted checks are deferred; unresolved development dependencies must not be waived.

@@ -1618,3 +1618,15 @@ The disposable runner executes one exact durable claim and rejects a different f
 ### BFR-02 proposed numbered job candidate — 2026-12-22 IST
 
 [Numbered job and provider verification preparation](API_EXECUTION_PLAN.md#bfr-02-numbered-job-migration-candidate-and-provider-verification-preparation) proposes `0023_background_job` contingent on the 0021–0022 theme sequence. The candidate uses a disposable ledger under the existing migration lock. The registered 20-entry provider, existing cleanup owners and release gates remain in force. **OWNER ACTION REQUIRED** for exact permanent allocation and registration, an authorized private synthetic provider rehearsal, and operational recovery evidence.
+
+### BFR-02 conditional allocation and coordination approved — 2026-12-22 IST
+
+[Exact owner approval](API_EXECUTION_PLAN.md#bfr-02-conditional-allocation-and-parallel-coordination-approval--2026-12-22-ist) against `b124a56959e40e728f07b569fac663c60efececd` and #191: conditional 0023 allocation only after theme disposition, OCI zero-cost evaluation and scoped verification preparation only, Codex BFR-02 and independent BFR-03/04 workstream. Permanent registration, live deletion, permissions, operational recovery and release remain gated. No schema or production change. BFR-02/03/04 remain open.
+
+### BFR-02 ownership transfer and development completion checkpoint — 2026-12-22 IST
+
+PR #196 (`mysql2@3.25.0`, `GHSA-f763-mv98-7rv9` resolved) merged at `b099fe2e819dae8be88618e094b7ef1b417bf8ce`. PR #195 (isolated `S3 CleanupProvider` adapter + loopback TLS probe) merged at `c1e4ec05d70b691a121b6561ff11ffebbf596007`. Owner transferred primary BFR-02 implementation responsibility from Codex to Antigravity; ChatGPT remains independent reviewer. Existing `#92`, `#111`, `#145`, isolated `#176`, and `BFR-03`/`BFR-04` ownership and all approval gates are preserved.
+
+Added read-only `account-cleanup-readiness.ts` (locked account-wide upload/object/reservation inventory, unmounted-table fail-closed detection, and `composeCleanupReadiness` aggregator compatible with `#92`), unit tests, and `bfr02-readiness-and-settlement.smoke.ts` wiring real disposable MySQL backup/import with the real `createS3CleanupProvider` over loopback HTTPS TLS. [15-item reconciliation matrix and migration compatibility matrix](API_EXECUTION_PLAN.md#bfr-02-ownership-transfer-and-consolidated-reconciliation--2026-12-22-ist) · [OCI scoped verification runbook](WP_0403_PRIVATE_OBJECT_BOUNDARY.md#oci-object-storage-scoped-verification-runbook--unverified-live). **BFR-02 remains OPEN** for permanent `0021`–`0023` registration, `#92`/`#111`/`#145` integration, live scoped OCI verification, authoritative provider write-fence continuity, real guest lifecycle, and `BFR-01-REC Option 1` Oracle managed restore.
+
+- 2026-12-22 IST: Owner approved [BFR-01–04 consolidated acceptance sequencing](API_EXECUTION_PLAN.md#bfr-0104-consolidated-acceptance-sequencing--owner-approved-2026-12-22-ist). Development integration precedes combined hosted acceptance; no package closure or release waiver. PR #197 remains in review.
