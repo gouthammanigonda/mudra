@@ -41,7 +41,7 @@ export type S3CleanupProviderSettings = Readonly<{
 
 /**
  * Upstream observation confirming ordinary PUT writers are settled/fenced.
- * A point-in-time callback alone does not enforce provider-side write fencing.
+ * Repeated checks stop further work on fence loss, not proof of permanent write fencing.
  */
 export type WriteSettlementOracle = (
   object: ObjectIdentity,
@@ -62,9 +62,17 @@ type Bounds = Readonly<{
   operationTimeoutMs: number;
 }>;
 
+type ManagedSignal = Readonly<{
+  signal: AbortSignal;
+  dispose(): void;
+}>;
+
 type OperationBudget = Readonly<{
   signal: AbortSignal;
-  nextRequestSignal(): AbortSignal | null;
+  run<T>(
+    operation: (signal: AbortSignal) => Promise<T>,
+  ): Promise<{ ok: true; value: T } | { ok: false }>;
+  dispose(): void;
 }>;
 
 function isValidTimeout(value: number): boolean {
@@ -174,21 +182,65 @@ function createClient(
   });
 }
 
+function createTimeoutSignal(parent: AbortSignal, timeoutMs: number): ManagedSignal {
+  const controller = new AbortController();
+  const onParentAbort = () => controller.abort(parent.reason);
+  if (parent.aborted) {
+    controller.abort(parent.reason);
+  } else {
+    parent.addEventListener('abort', onParentAbort, { once: true });
+  }
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  timer.unref?.();
+  return {
+    signal: controller.signal,
+    dispose() {
+      clearTimeout(timer);
+      parent.removeEventListener('abort', onParentAbort);
+    },
+  };
+}
+
 function createOperationBudget(callerSignal: AbortSignal, bounds: Bounds): OperationBudget {
   const deadlineAt = performance.now() + bounds.operationTimeoutMs;
-  const overallSignal = AbortSignal.any([
-    callerSignal,
-    AbortSignal.timeout(bounds.operationTimeoutMs),
-  ]);
+  const overall = createTimeoutSignal(callerSignal, bounds.operationTimeoutMs);
   return {
-    signal: overallSignal,
-    nextRequestSignal() {
+    signal: overall.signal,
+    async run<T>(
+      operation: (signal: AbortSignal) => Promise<T>,
+    ): Promise<{ ok: true; value: T } | { ok: false }> {
       const remainingMs = Math.floor(deadlineAt - performance.now());
-      if (overallSignal.aborted || remainingMs <= 0) return null;
-      return AbortSignal.any([
-        overallSignal,
-        AbortSignal.timeout(Math.min(bounds.requestTimeoutMs, remainingMs)),
-      ]);
+      if (overall.signal.aborted || remainingMs <= 0) return { ok: false };
+      const request = createTimeoutSignal(
+        overall.signal,
+        Math.min(bounds.requestTimeoutMs, remainingMs),
+      );
+      let onAbort: (() => void) | undefined;
+      try {
+        // Race against abort so callbacks/clients that ignore cancellation cannot hang.
+        const abortPromise = new Promise<{ ok: false }>((resolve) => {
+          onAbort = () => resolve({ ok: false });
+          request.signal.addEventListener('abort', onAbort, { once: true });
+        });
+        // Attach handlers directly so late rejections after timeout never leak unhandled.
+        const workPromise = Promise.resolve()
+          .then(() => operation(request.signal))
+          .then(
+            (value) => ({ ok: true as const, value }),
+            () => ({ ok: false as const }),
+          );
+        const outcome = await Promise.race([workPromise, abortPromise]);
+        if (!outcome.ok || request.signal.aborted || overall.signal.aborted) {
+          return { ok: false };
+        }
+        return outcome;
+      } finally {
+        if (onAbort) request.signal.removeEventListener('abort', onAbort);
+        request.dispose();
+      }
+    },
+    dispose() {
+      overall.dispose();
     },
   };
 }
@@ -209,24 +261,23 @@ function markerToken(keyMarker: string | undefined, secondaryMarker: string | un
   return JSON.stringify([keyMarker ?? null, secondaryMarker ?? null]);
 }
 
-function validateNextMarkers(
+function validateNextMarkerPair(
+  prefix: string,
+  previousKeyMarker: string | undefined,
+  maxKeyOnPage: string | undefined,
   nextKeyMarker: unknown,
   nextSecondaryMarker: unknown,
   seenMarkers: Set<string>,
-): { keyMarker: string; secondaryMarker?: string } | null {
+): { keyMarker: string; secondaryMarker: string } | null {
   if (typeof nextKeyMarker !== 'string' || nextKeyMarker.length === 0) return null;
-  if (
-    nextSecondaryMarker !== undefined &&
-    (typeof nextSecondaryMarker !== 'string' || nextSecondaryMarker.length === 0)
-  ) {
-    return null;
-  }
+  if (typeof nextSecondaryMarker !== 'string' || nextSecondaryMarker.length === 0) return null;
+  if (!nextKeyMarker.startsWith(prefix)) return null;
+  if (previousKeyMarker !== undefined && nextKeyMarker < previousKeyMarker) return null;
+  if (maxKeyOnPage !== undefined && nextKeyMarker < maxKeyOnPage) return null;
   const token = markerToken(nextKeyMarker, nextSecondaryMarker);
   if (seenMarkers.has(token)) return null;
   seenMarkers.add(token);
-  return nextSecondaryMarker === undefined
-    ? { keyMarker: nextKeyMarker }
-    : { keyMarker: nextKeyMarker, secondaryMarker: nextSecondaryMarker };
+  return { keyMarker: nextKeyMarker, secondaryMarker: nextSecondaryMarker };
 }
 
 function validateHttpOk(response: unknown): boolean {
@@ -261,23 +312,36 @@ export function createS3CleanupProvider(
     settings.verification,
   );
 
+  async function checkOracle(
+    object: ObjectIdentity,
+    attemptId: string,
+    budget: OperationBudget,
+  ): Promise<boolean> {
+    const result = await budget.run((requestSignal) =>
+      confirmWriteSettlement(object, attemptId, requestSignal),
+    );
+    return result.ok && result.value === 'settled';
+  }
+
   async function enumerateVersions(
-    key: string,
+    object: ObjectIdentity,
+    attemptId: string,
     budget: OperationBudget,
     stopOnFirstMatch: boolean,
   ): Promise<{ kind: 'complete'; targets: TargetVersion[] } | { kind: 'unknown' }> {
+    const key = object.key;
     const targets: TargetVersion[] = [];
+    const seenTargets = new Set<string>();
     const seenMarkers = new Set<string>([markerToken(undefined, undefined)]);
     let keyMarker: string | undefined;
     let versionIdMarker: string | undefined;
     let scanned = 0;
 
     for (let page = 0; page < bounds.maxPages; page++) {
-      const requestSignal = budget.nextRequestSignal();
-      if (!requestSignal) return { kind: 'unknown' };
-      let response;
-      try {
-        response = await verificationClient.send(
+      // Recheck settlement authority before each enumeration page.
+      if (!(await checkOracle(object, attemptId, budget))) return { kind: 'unknown' };
+      const outcome = await budget.run((requestSignal) =>
+        verificationClient.send(
           new ListObjectVersionsCommand({
             Bucket: bucket,
             Prefix: key,
@@ -285,11 +349,11 @@ export function createS3CleanupProvider(
             ...(versionIdMarker === undefined ? {} : { VersionIdMarker: versionIdMarker }),
           }),
           { abortSignal: requestSignal },
-        );
-      } catch {
-        return { kind: 'unknown' };
-      }
-      if (budget.signal.aborted || !validateHttpOk(response)) return { kind: 'unknown' };
+        ),
+      );
+      if (!outcome.ok) return { kind: 'unknown' };
+      const response = outcome.value;
+      if (!validateHttpOk(response)) return { kind: 'unknown' };
       if (typeof response.IsTruncated !== 'boolean') return { kind: 'unknown' };
       if (response.Versions !== undefined && !Array.isArray(response.Versions)) {
         return { kind: 'unknown' };
@@ -302,8 +366,11 @@ export function createS3CleanupProvider(
         { kind: 'version', entries: response.Versions ?? [] },
         { kind: 'delete-marker', entries: response.DeleteMarkers ?? [] },
       ];
+      let entriesOnPage = 0;
+      let maxKeyOnPage: string | undefined;
       for (const list of lists) {
         for (const entry of list.entries) {
+          entriesOnPage += 1;
           scanned += 1;
           if (scanned > bounds.maxEntriesScanned) return { kind: 'unknown' };
           if (!entry || typeof entry !== 'object') return { kind: 'unknown' };
@@ -311,50 +378,67 @@ export function createS3CleanupProvider(
           if (typeof record.Key !== 'string' || !record.Key.startsWith(key)) {
             return { kind: 'unknown' };
           }
+          if (keyMarker !== undefined && record.Key < keyMarker) {
+            return { kind: 'unknown' };
+          }
+          if (maxKeyOnPage === undefined || record.Key > maxKeyOnPage) {
+            maxKeyOnPage = record.Key;
+          }
           // Preserve prefix-similar siblings and out-of-scope objects untouched.
           if (record.Key !== key) continue;
           if (typeof record.VersionId !== 'string' || record.VersionId.length === 0) {
             return { kind: 'unknown' };
           }
+          const targetKey = JSON.stringify([record.Key, record.VersionId]);
+          if (seenTargets.has(targetKey)) return { kind: 'unknown' };
+          seenTargets.add(targetKey);
           targets.push({ versionId: record.VersionId, kind: list.kind });
           if (targets.length > bounds.maxTargetsPerRemoval) return { kind: 'unknown' };
         }
       }
 
-      if (stopOnFirstMatch && targets.length > 0) {
-        return { kind: 'complete', targets };
-      }
       if (!response.IsTruncated) {
+        if (response.NextKeyMarker !== undefined || response.NextVersionIdMarker !== undefined) {
+          return { kind: 'unknown' };
+        }
         return { kind: 'complete', targets };
       }
-      const next = validateNextMarkers(
+      // A truncated page with zero entries cannot prove pagination progress.
+      if (entriesOnPage === 0) return { kind: 'unknown' };
+      const next = validateNextMarkerPair(
+        key,
+        keyMarker,
+        maxKeyOnPage,
         response.NextKeyMarker,
         response.NextVersionIdMarker,
         seenMarkers,
       );
       if (!next) return { kind: 'unknown' };
+      // Only short-circuit verify() after the current page passes marker validation.
+      if (stopOnFirstMatch && targets.length > 0) {
+        return { kind: 'complete', targets };
+      }
       keyMarker = next.keyMarker;
       versionIdMarker = next.secondaryMarker;
     }
-    // Exceeded maxPages while still truncated.
     return { kind: 'unknown' };
   }
 
   async function hasActiveMultipartUpload(
-    key: string,
+    object: ObjectIdentity,
+    attemptId: string,
     budget: OperationBudget,
   ): Promise<'none' | 'unknown'> {
+    const key = object.key;
     const seenMarkers = new Set<string>([markerToken(undefined, undefined)]);
     let keyMarker: string | undefined;
     let uploadIdMarker: string | undefined;
     let scanned = 0;
 
     for (let page = 0; page < bounds.maxPages; page++) {
-      const requestSignal = budget.nextRequestSignal();
-      if (!requestSignal) return 'unknown';
-      let response;
-      try {
-        response = await verificationClient.send(
+      if (!(await checkOracle(object, attemptId, budget))) return 'unknown';
+      const outcome = await budget.run((requestSignal) =>
+        verificationClient.send(
           new ListMultipartUploadsCommand({
             Bucket: bucket,
             Prefix: key,
@@ -362,27 +446,43 @@ export function createS3CleanupProvider(
             ...(uploadIdMarker === undefined ? {} : { UploadIdMarker: uploadIdMarker }),
           }),
           { abortSignal: requestSignal },
-        );
-      } catch {
-        return 'unknown';
-      }
-      if (budget.signal.aborted || !validateHttpOk(response)) return 'unknown';
+        ),
+      );
+      if (!outcome.ok) return 'unknown';
+      const response = outcome.value;
+      if (!validateHttpOk(response)) return 'unknown';
       if (typeof response.IsTruncated !== 'boolean') return 'unknown';
       if (response.Uploads !== undefined && !Array.isArray(response.Uploads)) return 'unknown';
 
+      let entriesOnPage = 0;
+      let maxKeyOnPage: string | undefined;
       for (const entry of response.Uploads ?? []) {
+        entriesOnPage += 1;
         scanned += 1;
         if (scanned > bounds.maxEntriesScanned) return 'unknown';
         if (!entry || typeof entry !== 'object') return 'unknown';
         const upload = entry as { Key?: unknown; UploadId?: unknown };
         if (typeof upload.Key !== 'string' || !upload.Key.startsWith(key)) return 'unknown';
+        if (keyMarker !== undefined && upload.Key < keyMarker) return 'unknown';
+        if (maxKeyOnPage === undefined || upload.Key > maxKeyOnPage) {
+          maxKeyOnPage = upload.Key;
+        }
         if (upload.Key !== key) continue;
         if (typeof upload.UploadId !== 'string' || upload.UploadId.length === 0) return 'unknown';
         return 'unknown';
       }
 
-      if (!response.IsTruncated) return 'none';
-      const next = validateNextMarkers(
+      if (!response.IsTruncated) {
+        if (response.NextKeyMarker !== undefined || response.NextUploadIdMarker !== undefined) {
+          return 'unknown';
+        }
+        return 'none';
+      }
+      if (entriesOnPage === 0) return 'unknown';
+      const next = validateNextMarkerPair(
+        key,
+        keyMarker,
+        maxKeyOnPage,
         response.NextKeyMarker,
         response.NextUploadIdMarker,
         seenMarkers,
@@ -394,69 +494,68 @@ export function createS3CleanupProvider(
     return 'unknown';
   }
 
-  async function checkOracle(
-    object: ObjectIdentity,
-    attemptId: string,
-    budget: OperationBudget,
-  ): Promise<boolean> {
-    const requestSignal = budget.nextRequestSignal();
-    if (!requestSignal) return false;
-    try {
-      const verdict = await confirmWriteSettlement(object, attemptId, requestSignal);
-      return verdict === 'settled' && !budget.signal.aborted;
-    } catch {
-      return false;
-    }
-  }
-
   return {
     async writes(identity, attemptId, callerSignal) {
       const object = verifyOriginalRequest(identity, attemptId);
       if (!object) return 'unknown';
       const budget = createOperationBudget(callerSignal, bounds);
-      // Require upstream settlement evidence both before and after multipart enumeration.
-      if (!(await checkOracle(object, attemptId, budget))) return 'unknown';
-      if ((await hasActiveMultipartUpload(object.key, budget)) !== 'none') return 'unknown';
-      if (!(await checkOracle(object, attemptId, budget))) return 'unknown';
-      return 'settled';
+      try {
+        // Check oracle before each multipart page and after enumeration completes.
+        if ((await hasActiveMultipartUpload(object, attemptId, budget)) !== 'none') {
+          return 'unknown';
+        }
+        if (!(await checkOracle(object, attemptId, budget))) return 'unknown';
+        return 'settled';
+      } finally {
+        budget.dispose();
+      }
     },
 
     async remove(identity, attemptId, callerSignal) {
       const object = verifyOriginalRequest(identity, attemptId);
       if (!object) return 'unknown';
       const budget = createOperationBudget(callerSignal, bounds);
-      // Two-phase: finish all ListObjectVersions pages before issuing any delete.
-      const listed = await enumerateVersions(object.key, budget, false);
-      if (listed.kind !== 'complete') return 'unknown';
-      // Zero targets on a complete authoritative scan lets retry proceed to writes() + verify().
-      for (const target of listed.targets) {
-        const requestSignal = budget.nextRequestSignal();
-        if (!requestSignal) return 'unknown';
-        try {
-          const response = await cleanupClient.send(
-            new DeleteObjectCommand({
-              Bucket: bucket,
-              Key: object.key,
-              VersionId: target.versionId,
-            }),
-            { abortSignal: requestSignal },
+      try {
+        // Two-phase: finish all ListObjectVersions pages before issuing any delete.
+        const listed = await enumerateVersions(object, attemptId, budget, false);
+        if (listed.kind !== 'complete') return 'unknown';
+        // Recheck settlement authority after enumeration and before every delete.
+        for (const target of listed.targets) {
+          if (!(await checkOracle(object, attemptId, budget))) return 'unknown';
+          const outcome = await budget.run((requestSignal) =>
+            cleanupClient.send(
+              new DeleteObjectCommand({
+                Bucket: bucket,
+                Key: object.key,
+                VersionId: target.versionId,
+              }),
+              { abortSignal: requestSignal },
+            ),
           );
-          if (budget.signal.aborted || !validateDeleteOk(response)) return 'unknown';
-        } catch {
-          return 'unknown';
+          if (!outcome.ok || !validateDeleteOk(outcome.value)) return 'unknown';
         }
+        if (!(await checkOracle(object, attemptId, budget))) return 'unknown';
+        return 'acknowledged';
+      } finally {
+        budget.dispose();
       }
-      return budget.signal.aborted ? 'unknown' : 'acknowledged';
     },
 
     async verify(identity, attemptId, callerSignal) {
       const object = verifyOriginalRequest(identity, attemptId);
       if (!object) return 'unknown';
       const budget = createOperationBudget(callerSignal, bounds);
-      // Always require authoritative ListObjectVersions; never treat HEAD 404 as absence.
-      const listed = await enumerateVersions(object.key, budget, true);
-      if (listed.kind !== 'complete') return 'unknown';
-      return listed.targets.length === 0 ? 'absent-all-versions' : 'present';
+      try {
+        // Always require authoritative ListObjectVersions; never treat HEAD 404 as absence.
+        const listed = await enumerateVersions(object, attemptId, budget, true);
+        if (listed.kind !== 'complete') return 'unknown';
+        if (listed.targets.length > 0) return 'present';
+        // Recheck settlement authority before reporting final absence.
+        if (!(await checkOracle(object, attemptId, budget))) return 'unknown';
+        return 'absent-all-versions';
+      } finally {
+        budget.dispose();
+      }
     },
 
     close() {

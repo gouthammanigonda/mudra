@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:https';
+import { performance } from 'node:perf_hooks';
 import { createS3CleanupProvider } from '../../apps/server/dist/infrastructure/cleanup/s3-cleanup-provider.js';
 import { createSettlementWorker } from '../../apps/server/dist/infrastructure/cleanup/object-settlement.js';
 import { newObjectIdentity } from '../../apps/server/dist/domains/documents/private-object.js';
@@ -17,16 +18,17 @@ const sentinel = newObjectIdentity('ORIGINAL');
 /** @type {Array<{ key: string; versionId: string; kind: 'version' | 'delete-marker' }>} */
 let versions = [
   { key: target.key, versionId: 'v1', kind: 'version' },
-  { key: sibling.key, versionId: 'sib-1', kind: 'version' },
-  { key: sentinel.key, versionId: 'sent-1', kind: 'version' },
   { key: target.key, versionId: 'v2', kind: 'version' },
   { key: target.key, versionId: 'dm-1', kind: 'delete-marker' },
+  { key: sibling.key, versionId: 'sib-1', kind: 'version' },
+  { key: sentinel.key, versionId: 'sent-1', kind: 'version' },
 ];
 /** @type {Array<{ key: string; uploadId: string }>} */
 let uploads = [];
-let oracleVerdict = 'settled';
+let oracleImpl = async () => 'settled';
 let failNextDeleteAfterApplying = false;
 let injectLatePutAfterDelete = false;
+let faultMode = 'none';
 let deleteCalls = 0;
 let listCalls = 0;
 let fixtureFailure;
@@ -49,9 +51,15 @@ function renderVersionsXml(prefix, pageItems, truncated, nextKey, nextVersion) {
         `<DeleteMarker><Key>${xmlEscape(item.key)}</Key><VersionId>${xmlEscape(item.versionId)}</VersionId><IsLatest>true</IsLatest></DeleteMarker>`,
     )
     .join('');
-  const continuation = truncated
-    ? `<NextKeyMarker>${xmlEscape(nextKey)}</NextKeyMarker><NextVersionIdMarker>${xmlEscape(nextVersion)}</NextVersionIdMarker>`
-    : '';
+  let continuation = '';
+  if (truncated) {
+    if (nextKey !== undefined) {
+      continuation += `<NextKeyMarker>${xmlEscape(nextKey)}</NextKeyMarker>`;
+    }
+    if (nextVersion !== undefined) {
+      continuation += `<NextVersionIdMarker>${xmlEscape(nextVersion)}</NextVersionIdMarker>`;
+    }
+  }
   return `<?xml version="1.0" encoding="UTF-8"?><ListVersionsResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Name>probe-bucket</Name><Prefix>${xmlEscape(prefix)}</Prefix><IsTruncated>${truncated}</IsTruncated>${continuation}${versionXml}${markerXml}</ListVersionsResult>`;
 }
 
@@ -87,11 +95,49 @@ const server = createServer(
         assert.ok(auth.includes('Credential=verify-access/'));
         listCalls += 1;
         const prefix = url.searchParams.get('prefix') ?? '';
-        const matching = versions.filter((item) => item.key.startsWith(prefix));
+        if (faultMode === 'forbidden') {
+          res.writeHead(403, { 'content-type': 'application/xml' });
+          res.end('<Error><Code>AccessDenied</Code></Error>');
+          return;
+        }
+        if (faultMode === 'missing-version-marker') {
+          res.writeHead(200, { 'content-type': 'application/xml' });
+          res.end(
+            renderVersionsXml(
+              prefix,
+              [{ key: target.key, versionId: 'v1', kind: 'version' }],
+              true,
+              target.key,
+              undefined,
+            ),
+          );
+          return;
+        }
+        if (faultMode === 'out-of-prefix-marker') {
+          res.writeHead(200, { 'content-type': 'application/xml' });
+          res.end(
+            renderVersionsXml(
+              prefix,
+              [{ key: target.key, versionId: 'v1', kind: 'version' }],
+              true,
+              sentinel.key,
+              'sent-1',
+            ),
+          );
+          return;
+        }
+        const matching = versions
+          .filter((item) => item.key.startsWith(prefix))
+          .sort((a, b) =>
+            a.key === b.key ? a.versionId.localeCompare(b.versionId) : a.key.localeCompare(b.key),
+          );
+        const keyMarker = url.searchParams.get('key-marker');
         const versionMarker = url.searchParams.get('version-id-marker');
         let start = 0;
-        if (versionMarker) {
-          const idx = matching.findIndex((item) => item.versionId === versionMarker);
+        if (keyMarker && versionMarker) {
+          const idx = matching.findIndex(
+            (item) => item.key === keyMarker && item.versionId === versionMarker,
+          );
           start = idx >= 0 ? idx + 1 : matching.length;
         }
         // Serve 2 items per page to exercise multi-page continuation.
@@ -100,7 +146,13 @@ const server = createServer(
         const last = pageItems.at(-1);
         res.writeHead(200, { 'content-type': 'application/xml' });
         res.end(
-          renderVersionsXml(prefix, pageItems, truncated, last?.key ?? '', last?.versionId ?? ''),
+          renderVersionsXml(
+            prefix,
+            pageItems,
+            truncated,
+            truncated ? last?.key : undefined,
+            truncated ? last?.versionId : undefined,
+          ),
         );
         return;
       }
@@ -153,13 +205,13 @@ const provider = createS3CleanupProvider(
     cleanup: { accessKeyId: 'cleanup-access', secretAccessKey: 'cleanup-secret' },
     verification: { accessKeyId: 'verify-access', secretAccessKey: 'verify-secret' },
     forbiddenAccessKeyIds: ['writer-access', 'ledger-access'],
-    requestTimeoutMs: 2000,
-    operationTimeoutMs: 5000,
+    requestTimeoutMs: 250,
+    operationTimeoutMs: 1000,
     maxPages: 10,
     maxEntriesScanned: 100,
     maxTargetsPerRemoval: 20,
   },
-  async () => oracleVerdict,
+  (obj, attempt, sig) => oracleImpl(obj, attempt, sig),
 );
 
 const intent = {
@@ -215,19 +267,48 @@ const signal = new AbortController().signal;
 
 try {
   // 1. Empty multipart list with unknown settlement oracle must stay pending.
-  oracleVerdict = 'unknown';
+  oracleImpl = async () => 'unknown';
   assert.equal(await worker(attempt, claim, signal), 'pending');
   assert.equal(deleteCalls, 0);
   assert.equal(absenceRecorded, 0);
 
-  // 2. Active multipart upload for exact key blocks settlement.
-  oracleVerdict = 'settled';
+  // 2. Oracle that ignores cancellation and never resolves returns pending within budget.
+  oracleImpl = () => new Promise(() => {});
+  const hangStart = performance.now();
+  assert.equal(await worker(attempt, claim, signal), 'pending');
+  assert.ok(performance.now() - hangStart < 500);
+  assert.equal(deleteCalls, 0);
+
+  // 3. Active multipart upload for exact key blocks settlement.
+  oracleImpl = async () => 'settled';
   uploads = [{ key: target.key, uploadId: 'active-1' }];
   assert.equal(await worker(attempt, claim, signal), 'pending');
   assert.equal(deleteCalls, 0);
-  uploads = [];
 
-  // 3. Unacknowledged removal after delete on peer returns pending and keeps remaining versions.
+  // 4. Sibling-only multipart upload does not block; incomplete marker pair denies removal.
+  uploads = [{ key: sibling.key, uploadId: 'sib-u1' }];
+  faultMode = 'missing-version-marker';
+  assert.equal(await worker(attempt, claim, signal), 'pending');
+  assert.equal(deleteCalls, 0);
+
+  // 5. Out-of-prefix continuation marker denies removal.
+  faultMode = 'out-of-prefix-marker';
+  assert.equal(await worker(attempt, claim, signal), 'pending');
+  assert.equal(deleteCalls, 0);
+
+  // 6. AccessDenied on ListObjectVersions fails closed.
+  faultMode = 'forbidden';
+  assert.equal(await worker(attempt, claim, signal), 'pending');
+  assert.equal(deleteCalls, 0);
+  faultMode = 'none';
+
+  // 7. Caller abort stops immediately before destructive work.
+  const aborted = new AbortController();
+  aborted.abort();
+  assert.equal(await worker(attempt, claim, aborted.signal), 'pending');
+  assert.equal(deleteCalls, 0);
+
+  // 8. Unacknowledged removal after delete on peer returns pending and keeps remaining versions.
   failNextDeleteAfterApplying = true;
   assert.equal(await worker(attempt, claim, signal), 'pending');
   assert.equal(deleteCalls, 1);
@@ -237,15 +318,31 @@ try {
   assert.ok(versions.some((item) => item.key === sibling.key && item.versionId === 'sib-1'));
   assert.ok(versions.some((item) => item.key === sentinel.key && item.versionId === 'sent-1'));
 
-  // 4. Late ordinary PUT arriving during retry delete keeps worker pending.
+  // 9. Late ordinary PUT arriving during retry delete keeps worker pending.
   injectLatePutAfterDelete = true;
   assert.equal(await worker(attempt, claim, signal), 'pending');
   assert.equal(absenceRecorded, 0);
 
-  // 5. Final retry clears remaining exact-key versions and delete marker across pages.
+  // 10. Fence loss after cleanup stops before recording absence.
+  const listCallsBeforeStep10 = listCalls;
+  let flippedDuringVerify = false;
+  oracleImpl = async () => {
+    // remove() and verify() each increment listCalls; flip right after verify()'s list returns.
+    if (listCalls >= listCallsBeforeStep10 + 2) {
+      flippedDuringVerify = true;
+      return 'unknown';
+    }
+    return 'settled';
+  };
+  assert.equal(await worker(attempt, claim, signal), 'pending');
+  assert.equal(flippedDuringVerify, true);
+  assert.equal(absenceRecorded, 0);
+
+  // 11. Final clean retry verifies absence across all versions while preserving sibling/sentinel.
+  oracleImpl = async () => 'settled';
   assert.equal(await worker(attempt, claim, signal), 'absence-recorded');
   assert.equal(absenceRecorded, 1);
-  assert.ok(listCalls >= 3);
+  assert.ok(listCalls >= 5);
   assert.deepEqual(
     versions.map((item) => ({ key: item.key, versionId: item.versionId })),
     [

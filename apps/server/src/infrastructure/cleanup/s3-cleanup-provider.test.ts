@@ -4,6 +4,7 @@ import {
   ListObjectVersionsCommand,
 } from '@aws-sdk/client-s3';
 import { randomUUID } from 'node:crypto';
+import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { newObjectIdentity } from '../../domains/documents/private-object.js';
@@ -63,11 +64,15 @@ function okResponse(body: Record<string, unknown>, status = 200) {
 }
 
 function cleanupClient() {
-  return createdClients.find((client) => client.config.credentials.accessKeyId === 'cleanup-key')!;
+  return [...createdClients]
+    .reverse()
+    .find((client) => client.config.credentials.accessKeyId === 'cleanup-key')!;
 }
 
 function verifyClient() {
-  return createdClients.find((client) => client.config.credentials.accessKeyId === 'verify-key')!;
+  return [...createdClients]
+    .reverse()
+    .find((client) => client.config.credentials.accessKeyId === 'verify-key')!;
 }
 
 describe('isolated S3 CleanupProvider', () => {
@@ -195,6 +200,72 @@ describe('isolated S3 CleanupProvider', () => {
     expect(await provider.writes(object, attemptId, signal())).toBe('unknown');
   });
 
+  test('REV-BFR02-09: fence loss during enumeration, between deletions and during final verification stops work', async () => {
+    provider = createS3CleanupProvider(baseSettings(), oracle);
+
+    // 1. Fence lost during remove() enumeration stops before page 2 and issues zero deletes.
+    oracle.mockResolvedValueOnce('settled').mockResolvedValueOnce('unknown');
+    verifyClient().send.mockResolvedValueOnce(
+      okResponse({
+        IsTruncated: true,
+        NextKeyMarker: object.key,
+        NextVersionIdMarker: 'v1',
+        Versions: [{ Key: object.key, VersionId: 'v1' }],
+      }),
+    );
+    expect(await provider.remove(object, attemptId, signal())).toBe('unknown');
+    expect(verifyClient().send).toHaveBeenCalledTimes(1);
+    expect(cleanupClient().send).not.toHaveBeenCalled();
+
+    // 2. Fence lost after enumeration completes, before delete #1.
+    oracle.mockResolvedValueOnce('settled').mockResolvedValueOnce('unknown');
+    verifyClient().send.mockResolvedValueOnce(
+      okResponse({
+        IsTruncated: false,
+        Versions: [{ Key: object.key, VersionId: 'v1' }],
+      }),
+    );
+    expect(await provider.remove(object, attemptId, signal())).toBe('unknown');
+    expect(cleanupClient().send).not.toHaveBeenCalled();
+
+    // 3. Fence lost between delete #1 and delete #2 stops before delete #2.
+    oracle
+      .mockResolvedValueOnce('settled') // before enum
+      .mockResolvedValueOnce('settled') // before delete #1
+      .mockResolvedValueOnce('unknown'); // before delete #2
+    verifyClient().send.mockResolvedValueOnce(
+      okResponse({
+        IsTruncated: false,
+        Versions: [
+          { Key: object.key, VersionId: 'v1' },
+          { Key: object.key, VersionId: 'v2' },
+        ],
+      }),
+    );
+    cleanupClient().send.mockResolvedValueOnce(okResponse({}, 204));
+    expect(await provider.remove(object, attemptId, signal())).toBe('unknown');
+    expect(cleanupClient().send).toHaveBeenCalledTimes(1);
+
+    // 4. Fence lost during verify() multi-page enumeration returns unknown.
+    oracle.mockResolvedValueOnce('settled').mockResolvedValueOnce('unknown');
+    verifyClient().send.mockResolvedValueOnce(
+      okResponse({
+        IsTruncated: true,
+        NextKeyMarker: `${object.key}-sibling`,
+        NextVersionIdMarker: 'sib-1',
+        Versions: [{ Key: `${object.key}-sibling`, VersionId: 'sib-1' }],
+      }),
+    );
+    expect(await provider.verify(object, attemptId, signal())).toBe('unknown');
+
+    // 5. Fence lost after verify() final empty page never reports absent-all-versions.
+    oracle.mockResolvedValueOnce('settled').mockResolvedValueOnce('unknown');
+    verifyClient().send.mockResolvedValueOnce(
+      okResponse({ IsTruncated: false, Versions: [], DeleteMarkers: [] }),
+    );
+    expect(await provider.verify(object, attemptId, signal())).toBe('unknown');
+  });
+
   test('REV-BFR02-01: late ordinary PUT keeps settlement worker pending', async () => {
     provider = createS3CleanupProvider(baseSettings(), oracle);
     const intent = {
@@ -278,16 +349,16 @@ describe('isolated S3 CleanupProvider', () => {
         return okResponse({
           IsTruncated: true,
           NextKeyMarker: object.key,
-          NextVersionIdMarker: 'v1',
+          NextVersionIdMarker: 'v2',
           Versions: [
             { Key: object.key, VersionId: 'v1' },
-            { Key: `${object.key}-sibling`, VersionId: 'sib-1' },
+            { Key: object.key, VersionId: 'v2' },
           ],
         });
       }
       return okResponse({
         IsTruncated: false,
-        Versions: [{ Key: object.key, VersionId: 'v2' }],
+        Versions: [{ Key: `${object.key}-sibling`, VersionId: 'sib-1' }],
         DeleteMarkers: [{ Key: object.key, VersionId: 'dm1' }],
       });
     });
@@ -314,10 +385,43 @@ describe('isolated S3 CleanupProvider', () => {
     expect(cleanupClient().send).not.toHaveBeenCalled();
   });
 
-  test('REV-BFR02-03: rejects bad markers, loops, malformed entries, out-of-prefix keys, missing VersionIds and caps', async () => {
+  test('REV-BFR02-03: rejects incomplete marker pairs, out-of-prefix/regressing markers, empty truncated pages, duplicates and caps', async () => {
     const badResponses = [
-      // Missing NextKeyMarker while truncated
-      okResponse({ IsTruncated: true, Versions: [] }),
+      // Missing both markers while truncated
+      okResponse({ IsTruncated: true, Versions: [{ Key: object.key, VersionId: 'v1' }] }),
+      // Missing NextVersionIdMarker while truncated (incomplete marker pair)
+      okResponse({
+        IsTruncated: true,
+        NextKeyMarker: object.key,
+        Versions: [{ Key: object.key, VersionId: 'v1' }],
+      }),
+      // Out-of-prefix NextKeyMarker
+      okResponse({
+        IsTruncated: true,
+        NextKeyMarker: 'v1/original/other',
+        NextVersionIdMarker: 'v1',
+        Versions: [{ Key: object.key, VersionId: 'v1' }],
+      }),
+      // Truncated empty page (non-progressing)
+      okResponse({
+        IsTruncated: true,
+        NextKeyMarker: object.key,
+        NextVersionIdMarker: 'v1',
+        Versions: [],
+      }),
+      // Inconsistent markers when IsTruncated is false
+      okResponse({
+        IsTruncated: false,
+        NextKeyMarker: object.key,
+        Versions: [],
+      }),
+      // NextKeyMarker regresses behind an entry on the same page
+      okResponse({
+        IsTruncated: true,
+        NextKeyMarker: object.key,
+        NextVersionIdMarker: 'sib-1',
+        Versions: [{ Key: `${object.key}-sibling`, VersionId: 'sib-1' }],
+      }),
       // Non-boolean IsTruncated
       okResponse({ Versions: [] }),
       // Malformed Versions container
@@ -340,17 +444,61 @@ describe('isolated S3 CleanupProvider', () => {
     // Repeated continuation markers fail closed.
     verifyClient()
       .send.mockResolvedValueOnce(
-        okResponse({ IsTruncated: true, NextKeyMarker: object.key, NextVersionIdMarker: 'm1' }),
+        okResponse({
+          IsTruncated: true,
+          NextKeyMarker: `${object.key}-sibling`,
+          NextVersionIdMarker: 'm1',
+          Versions: [{ Key: `${object.key}-sibling`, VersionId: 'sib-1' }],
+        }),
       )
       .mockResolvedValueOnce(
-        okResponse({ IsTruncated: true, NextKeyMarker: object.key, NextVersionIdMarker: 'm1' }),
+        okResponse({
+          IsTruncated: true,
+          NextKeyMarker: `${object.key}-sibling`,
+          NextVersionIdMarker: 'm1',
+          Versions: [{ Key: `${object.key}-sibling`, VersionId: 'sib-2' }],
+        }),
       );
     expect(await provider.verify(object, attemptId, signal())).toBe('unknown');
+
+    // Duplicate (Key, VersionId) across pages fails closed during remove().
+    verifyClient()
+      .send.mockResolvedValueOnce(
+        okResponse({
+          IsTruncated: true,
+          NextKeyMarker: object.key,
+          NextVersionIdMarker: 'v1',
+          Versions: [{ Key: object.key, VersionId: 'v1' }],
+        }),
+      )
+      .mockResolvedValueOnce(
+        okResponse({
+          IsTruncated: false,
+          Versions: [{ Key: object.key, VersionId: 'v1' }],
+        }),
+      );
+    expect(await provider.remove(object, attemptId, signal())).toBe('unknown');
+    expect(cleanupClient().send).not.toHaveBeenCalled();
+
+    // Missing NextUploadIdMarker on truncated multipart listing fails closed.
+    verifyClient().send.mockResolvedValueOnce(
+      okResponse({
+        IsTruncated: true,
+        NextKeyMarker: `${object.key}-sibling`,
+        Uploads: [{ Key: `${object.key}-sibling`, UploadId: 'u1' }],
+      }),
+    );
+    expect(await provider.writes(object, attemptId, signal())).toBe('unknown');
 
     // Exceeds maxPages while still truncated.
     for (let i = 0; i < 5; i++) {
       verifyClient().send.mockResolvedValueOnce(
-        okResponse({ IsTruncated: true, NextKeyMarker: object.key, NextVersionIdMarker: `m${i}` }),
+        okResponse({
+          IsTruncated: true,
+          NextKeyMarker: object.key,
+          NextVersionIdMarker: `m${i}`,
+          Versions: [{ Key: object.key, VersionId: `v${i}` }],
+        }),
       );
     }
     expect(await provider.remove(object, attemptId, signal())).toBe('unknown');
@@ -405,26 +553,70 @@ describe('isolated S3 CleanupProvider', () => {
     expect(await provider.verify(object, attemptId, signal())).toBe('unknown');
   });
 
-  test('REV-BFR02-08: enforces overall operation deadline and recovers partial deletion', async () => {
+  test('REV-BFR02-08: non-responsive oracle, late results, caller abort and partial deletion stay bounded', async () => {
+    // 1. Oracle that ignores cancellation and never resolves cannot hang the operation.
+    const hangingOracle = vi.fn<WriteSettlementOracle>(() => new Promise(() => {}));
+    const hangingProvider = createS3CleanupProvider(
+      baseSettings({ requestTimeoutMs: 60, operationTimeoutMs: 120 }),
+      hangingOracle,
+    );
+    const startHanging = performance.now();
+    expect(await hangingProvider.writes(object, attemptId, signal())).toBe('unknown');
+    expect(performance.now() - startHanging).toBeLessThan(250);
+    hangingProvider.close();
+
+    // 2. Late oracle resolution after request timeout is rejected; S3 is never called.
+    let lateCalls = 0;
+    const lateOracle = vi.fn<WriteSettlementOracle>(async () => {
+      lateCalls += 1;
+      await delay(140);
+      return 'settled';
+    });
+    const lateProvider = createS3CleanupProvider(
+      baseSettings({ requestTimeoutMs: 50, operationTimeoutMs: 150 }),
+      lateOracle,
+    );
+    expect(await lateProvider.writes(object, attemptId, signal())).toBe('unknown');
+    expect(lateCalls).toBe(1);
+    expect(verifyClient().send).not.toHaveBeenCalled();
+    // Wait briefly so lateOracle resolves after timeout and verify no S3 call happens.
+    await delay(110);
+    expect(verifyClient().send).not.toHaveBeenCalled();
+    lateProvider.close();
+
+    // 3. Caller cancellation unblocks a hanging oracle immediately.
+    const cancelController = new AbortController();
+    const cancelProvider = createS3CleanupProvider(
+      baseSettings({ requestTimeoutMs: 1000, operationTimeoutMs: 2000 }),
+      hangingOracle,
+    );
+    const cancelStart = performance.now();
+    const cancelPromise = cancelProvider.verify(object, attemptId, cancelController.signal);
+    setTimeout(() => cancelController.abort(), 30);
+    expect(await cancelPromise).toBe('unknown');
+    expect(performance.now() - cancelStart).toBeLessThan(250);
+    cancelProvider.close();
+
+    // 4. Overall deadline exhausted across multiple pages stops further requests.
     provider = createS3CleanupProvider(
       baseSettings({ requestTimeoutMs: 120, operationTimeoutMs: 150 }),
       oracle,
     );
-    // Page 1 takes 90ms (< requestTimeoutMs), page 2 takes 90ms -> overall budget expires.
     let listCalls = 0;
     verifyClient().send.mockImplementation(async () => {
       listCalls += 1;
       await delay(90);
       return okResponse({
         IsTruncated: true,
-        NextKeyMarker: object.key,
+        NextKeyMarker: `${object.key}-sibling`,
         NextVersionIdMarker: `m${listCalls}`,
+        Versions: [{ Key: `${object.key}-sibling`, VersionId: `sib-${listCalls}` }],
       });
     });
     expect(await provider.verify(object, attemptId, signal())).toBe('unknown');
     expect(listCalls).toBe(2);
 
-    // Partial deletion stops issuing requests once overall deadline expires, then retries cleanly.
+    // 5. Partial deletion stops when delete hangs past deadline, then retries cleanly.
     verifyClient().send.mockImplementationOnce(async () =>
       okResponse({
         IsTruncated: false,
@@ -438,10 +630,12 @@ describe('isolated S3 CleanupProvider', () => {
     let deleteCount = 0;
     cleanupClient().send.mockImplementation(async () => {
       deleteCount += 1;
-      await delay(170);
+      await delay(200);
       return okResponse({}, 204);
     });
+    const deleteStart = performance.now();
     expect(await provider.remove(object, attemptId, signal())).toBe('unknown');
+    expect(performance.now() - deleteStart).toBeLessThan(350);
     expect(deleteCount).toBe(1);
 
     // Subsequent retry enumerates remaining two versions and finishes under a fresh budget.
