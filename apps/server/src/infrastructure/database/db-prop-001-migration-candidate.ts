@@ -68,7 +68,7 @@ export async function installBackgroundJobCandidateSchema(db: Kysely<unknown>) {
  intent_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin
    GENERATED ALWAYS AS (
      CASE
-       WHEN type = 'ORIGINAL_SETTLEMENT'
+       WHEN type = _ascii'ORIGINAL_SETTLEMENT'
          AND JSON_TYPE(JSON_EXTRACT(payload, '$.intentId')) = 'STRING'
          AND CHAR_LENGTH(JSON_UNQUOTE(JSON_EXTRACT(payload, '$.intentId'))) = 36
          AND OCTET_LENGTH(JSON_UNQUOTE(JSON_EXTRACT(payload, '$.intentId'))) = 36
@@ -83,9 +83,9 @@ export async function installBackgroundJobCandidateSchema(db: Kysely<unknown>) {
  INDEX job_due_idx (state,run_at,id), INDEX job_lease_idx (state,lease_until,id),
  INDEX job_document_idx (document_id,state), INDEX job_type_intent_idx (type,intent_id,id),
  CONSTRAINT chk_job_intent_uuid CHECK (
-   (type <> 'ORIGINAL_SETTLEMENT' AND intent_id IS NULL)
+   (type <> _ascii'ORIGINAL_SETTLEMENT' AND intent_id IS NULL)
    OR (
-     type = 'ORIGINAL_SETTLEMENT'
+     type = _ascii'ORIGINAL_SETTLEMENT'
      AND JSON_TYPE(JSON_EXTRACT(payload, '$.intentId')) = 'STRING'
      AND CHAR_LENGTH(JSON_UNQUOTE(JSON_EXTRACT(payload, '$.intentId'))) = 36
      AND OCTET_LENGTH(JSON_UNQUOTE(JSON_EXTRACT(payload, '$.intentId'))) = 36
