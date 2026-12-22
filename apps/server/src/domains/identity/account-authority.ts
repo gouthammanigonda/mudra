@@ -37,13 +37,17 @@ export async function lockUnfencedAccount(
 
 export async function withAccountTransaction<T>(
   pool: Pool,
-  account: { userId: string; googleAccountLock?: true },
+  account: { userId: string; googleAccountLock?: true; isolationLevel?: 'READ COMMITTED' },
   work: (scope: AccountAuthorityScope) => Promise<T>,
 ): Promise<T> {
   return withPinnedIdentityConnection(pool, async (scope) => {
     const { connection, lock } = scope;
     if (account.googleAccountLock) await lock('mudra-google-accounts');
     await lock('mudra-identity-recovery:' + account.userId);
+    // DB-06 Phase 1: set next-transaction isolation strictly before beginTransaction().
+    if (account.isolationLevel === 'READ COMMITTED') {
+      await connection.query('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
+    }
     await connection.beginTransaction();
     try {
       const value = await work(scope);
@@ -58,7 +62,12 @@ export async function withAccountTransaction<T>(
 
 export async function withAccountAuthority<T>(
   pool: Pool,
-  account: { userId: string; session?: SessionIdentity; googleAccountLock?: true },
+  account: {
+    userId: string;
+    session?: SessionIdentity;
+    googleAccountLock?: true;
+    isolationLevel?: 'READ COMMITTED';
+  },
   work: (scope: AccountAuthorityScope) => Promise<T>,
 ): Promise<{ kind: 'denied' } | { kind: 'authorized'; value: T }> {
   return withAccountTransaction(pool, account, async (scope) => {

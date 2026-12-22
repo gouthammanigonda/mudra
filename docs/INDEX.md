@@ -51,7 +51,7 @@
 | ADR-006–016 | [Technology decisions](03-architecture/decisions/ADR-006-016-technology-stack.md) | Approved with recorded conditions |
 | ADR-017–023 | [Frontend decisions](03-architecture/decisions/ADR-017-023-frontend-architecture.md) | Approved |
 
-[Project status](04-planning/PROJECT_STATUS.md) · [Planning graph](04-planning/graph.json)
+[Project status](04-planning/PROJECT_STATUS.md) · [Planning graph](04-planning/graph.json) · [Database decision proposal (`DB-PROP-001 v0.1`)](04-planning/DATABASE_DECISION_PROPOSAL.md) · [Hosted acceptance runbook](04-planning/HOSTED_ACCEPTANCE_RUNBOOK.md)
 
 [WP-0401 design-system follow-up](04-planning/PROJECT_STATUS.md#task-001) · [component review evidence](04-planning/PROJECT_STATUS.md#test-001)
 
@@ -185,6 +185,18 @@ Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b
 
 [UP-IDEM v0.1 — owner-approved upload retry contract](03-architecture/database/CONSISTENCY_CONTRACTS.md#up-idem-v01--exact-owner-approval) — exact `c812f21e546eef8cd730455c460bccca1967e1f6`, UP-I01–04; coordinated implementation and verification, no hosted activation.
 
+[THEME-PAR v0.1 — approved early theme sequencing; THEME-HTTP v0.1 approved contract decisions](04-planning/THEME_API_PARALLEL_SLICE.md). Owner approved THEME-PAR-01–04 at exact `b9a46a07b65c2d69224ef3e86f31b985e5ec8fe2`, 2026-12-17 IST. No new approved wire or schema revision.
+
+### THEME-HTTP approval — 2026-12-17 IST
+
+Owner explicitly approved THEME-HTTP v0.1, THEME-HTTP-01–06, on 2026-12-17 IST at exact `3c8dab522ce05754ba9a66e4ecd5c173a80f2196` ([approval](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7783848092)). The approved choices authorize eligible implementation; exact migration registration, shared idempotency provider/retention, deletion cleanup, integration and public release remain gated.
+
+### THEME-DB approval and isolated persistence — 2026-12-17 IST
+
+Owner approved THEME-DB v0.1 at exact `8baccc6e13e850b249323b5d9d1835a49a7b0e2f`, THEME-DB-01–04, 2026-12-17 IST ([approval](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7784588610)). All four standard workflows passed on the approved revision. No permanent registration, shared replay provider or recovery release approval inferred.
+
+Added unregistered two-table DDL, guarded account-scoped collection read, preference change and theme update services, and a disposable MySQL fixture for passive defaults, cross-account FK, exclusive mode, stale concurrent rename and fence denial. No route, create/delete command, permanent key or default CLI change. Shared UP-IDEM v0.1 approval is reconciled from develop `7369b63303bf390f06b86c353bd3b0ba2c1c013d`; coordinate the common provider and actor-scope cleanup, not a second ledger. Remaining fixtures include both fence commit orders, Unicode boundary/collation, cap race, rollback, cleanup/recovery and coordinated migration upgrade/repeat. Local pinned environment unavailable; draft-only pinned formatter/full preflight and ordinary CI required.
+
 [MULTIPART-01 v0.1 approved](04-planning/WP_0403_PDF_INGRESS.md#multipart-01-v01--exact-owner-approval) — exact `621c7011c23ee987fc40f3ab90845d00428e6185`; conditional streaming decoder dependency and verification.
 
 [Verified P0 shared development handoff](04-planning/API_EXECUTION_PLAN.md#verified-integration-and-return-to-owning-teams) — PR #146 merged; disposable migrations and shared authority available to BE-A/BE-B. [Exact verification](04-planning/PROJECT_STATUS.md#wp-0403-p0-shared-development-handoff--verified-2026-12-17-ist). Permanent migration registration and hosted release gates remain open.
@@ -193,4 +205,30 @@ Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b
 
 [BE-FOUNDATION BFR-01–05 approved execution](04-planning/API_EXECUTION_PLAN.md#exact-owner-approval--bfr-0105) — exact owner approval; no material contract or release waiver.
 
-[BFR-01-ALLOC v0.1 — numbering only approved](04-planning/API_EXECUTION_PLAN.md#bfr-01-alloc-v01--owner-approval-of-numbering-only--2026-12-20-ist) — Approved exact 20-key prefix and reserved theme suffix; permanent registration, hosted evidence and release gates remain open. [Original review](04-planning/API_EXECUTION_PLAN.md#bfr-01-coordinated-migration-closeout-candidate--2026-12-19-ist).
+[BFR-01-ALLOC v0.1 — numbering only approved](04-planning/API_EXECUTION_PLAN.md#bfr-01-alloc-v01--owner-approval-of-numbering-only--2026-12-20-ist) — Approved exact 20-key prefix and reserved theme suffix; see the subsequent development registration decision below. [Original review](04-planning/API_EXECUTION_PLAN.md#bfr-01-coordinated-migration-closeout-candidate--2026-12-19-ist).
+
+[BFR-01-REC v0.1 — Option 1 approved](04-planning/API_EXECUTION_PLAN.md#bfr-01-oracle-recovery-sequencing) — Oracle managed recovery must pass before any hosted migration.
+
+[BFR-01-ALLOC-C v0.1 approved](04-planning/API_EXECUTION_PLAN.md#bfr-01-development-registration-approved) — Development registration of 0001–0020 only. Hosted migration and release remain blocked.
+
+[BFR-02 draft object evidence and proposed rehearsal decisions](04-planning/API_EXECUTION_PLAN.md#bfr-02-draft-object-evidence-and-remaining-decisions)
+
+[BFR-02 synthetic recovery and BFR-02-SETTLE v0.1 proposal](04-planning/API_EXECUTION_PLAN.md#bfr-02-synthetic-recovery-and-next-decision)
+
+[BFR-02-SETTLE v0.1 approved for development](04-planning/API_EXECUTION_PLAN.md#bfr-02-settle-development-approval) — isolated original-object cleanup worker, no live authority.
+
+[BFR-02 worker lease checks and BFR-02-JOB v0.1 proposal](04-planning/API_EXECUTION_PLAN.md#bfr-02-lease-and-restart-verification)
+
+[BFR-02-JOB v0.1 approved disposable trial](04-planning/API_EXECUTION_PLAN.md#bfr-02-job-development-approval) — no permanent migration or hosted activation.
+
+[BFR-02-INTEGRATION v0.1 — preparation approved](04-planning/API_EXECUTION_PLAN.md#bfr-02-integration-v01--owner-approval-for-implementation-preparation) — migration candidate and integration verification preparation only; permanent registration, live authority and release gates preserved.
+
+[BFR-02 conditional allocation and parallel coordination approval](04-planning/API_EXECUTION_PLAN.md#bfr-02-conditional-allocation-and-parallel-coordination-approval--2026-12-22-ist) — conditional 0023 allocation, OCI evaluation only, independent workstreams; permanent registration and live authority remain gated.
+
+[BFR-02 ownership transfer and 15-item reconciliation](04-planning/API_EXECUTION_PLAN.md#bfr-02-ownership-transfer-and-consolidated-reconciliation--2026-12-22-ist) — Antigravity primary BFR-02 implementation agent (from Codex), `#195`/`#196` merged, read-only account readiness & MySQL+TLS integration prep, [OCI scoped verification runbook](04-planning/WP_0403_PRIVATE_OBJECT_BOUNDARY.md#oci-object-storage-scoped-verification-runbook--unverified-live); BFR-02 remains open for owner-gated items.
+
+- 2026-12-22 IST: Owner approved [BFR-01–04 consolidated acceptance sequencing](04-planning/API_EXECUTION_PLAN.md#bfr-0104-consolidated-acceptance-sequencing--owner-approved-2026-12-22-ist). Development integration precedes combined hosted acceptance; no package closure or release waiver. PR #197 remains in review.
+
+[BFR-03 development completion reconciliation](04-planning/API_EXECUTION_PLAN.md#bfr-03-development-completion-reconciliation--2026-12-22-ist) — `DOC-018` CON-02 `withDeadlockRetry`, `submit-upload.ts` pre-PUT quota release fix, real MySQL deadlock/timeout/fence/admission smoke; BFR-03 remains open pending `#194`/`#199` and consolidated hosted acceptance.
+
+[BFR-04 development completion and FE handoff contract](04-planning/API_EXECUTION_PLAN.md#bfr-04-development-completion-and-fe-handoff-contract--2026-12-22-ist) — common safe header envelope, single-DB check across v2/admin/upload, CI-runnable positive composition + conflict + budget + shutdown smoke; BFR-04 remains open pending review/merge, FE integration, and consolidated hosted acceptance.

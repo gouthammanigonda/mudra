@@ -11743,7 +11743,7 @@
                   },
                   "schemaVersion": {
                     "type": "integer",
-                    "minimum": 1
+                    "const": 1
                   },
                   "tokens": {
                     "$ref": "#/components/schemas/ThemeTokens"
@@ -11762,7 +11762,26 @@
                   "tokens",
                   "apply"
                 ],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "apply": {
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "apply"
+                      ]
+                    },
+                    "then": {
+                      "required": [
+                        "expectedPreferenceRevision"
+                      ]
+                    }
+                  }
+                ]
               }
             }
           }
@@ -12057,7 +12076,26 @@
                   "tokens",
                   "apply"
                 ],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "apply": {
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "apply"
+                      ]
+                    },
+                    "then": {
+                      "required": [
+                        "expectedPreferenceRevision"
+                      ]
+                    }
+                  }
+                ]
               }
             }
           }
@@ -15303,7 +15341,7 @@
           },
           "schemaVersion": {
             "type": "integer",
-            "minimum": 1
+            "const": 1
           },
           "revision": {
             "$ref": "#/components/schemas/Revision"
@@ -15337,7 +15375,7 @@
           },
           "schemaVersion": {
             "type": "integer",
-            "minimum": 1
+            "const": 1
           }
         },
         "required": [

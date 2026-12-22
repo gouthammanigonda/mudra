@@ -40,7 +40,11 @@ export async function createConfiguredServer(options: Options) {
   if (options.controlledUpload && options.configurationVersion !== 2) {
     throw new Error('Controlled uploads require configuration v2');
   }
-  if (options.controlledUpload) {
+  if (
+    options.controlledUpload ||
+    options.ownerId !== undefined ||
+    options.configurationVersion === 2
+  ) {
     // Confirm identity, configuration and upload authority use one installed database.
     const statement = 'SELECT DATABASE() AS db_name, @@server_uuid AS server_id';
     const [identityTarget] = await options.database.query<RowDataPacket[]>(statement);
@@ -56,6 +60,8 @@ export async function createConfiguredServer(options: Options) {
       )
     )
       throw new Error('Controlled upload database mismatch');
+  }
+  if (options.controlledUpload) {
     // Read installed tables only; do not migrate or use an alternate upload database.
     for (const table of [
       'identity_delete_fence',
