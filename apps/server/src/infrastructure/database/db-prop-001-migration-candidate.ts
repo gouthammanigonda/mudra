@@ -56,17 +56,22 @@ export const dbProp001ThemeTableDdl = {
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci`,
 } as const;
 
-// Shared 0023_background_job candidate DDL implementing DB-03, DB-04 (indexed STORED intent_id)
-// and DB-05 (case-sensitive canonical lowercase RFC 4122 UUIDv4 CHECK constraint).
+// Shared 0023_background_job DDL implementing DB-03, DB-04 (indexed STORED intent_id)
+// and DB-05 (SQL-mode-independent canonical lowercase RFC 4122 UUIDv4 JSON validation).
 export async function installBackgroundJobCandidateSchema(db: Kysely<unknown>) {
   await sql`CREATE TABLE job (
  id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
  document_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NULL,
- type VARCHAR(32) NOT NULL, logical_key VARCHAR(191) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
+ type VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+ logical_key VARCHAR(191) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
  payload JSON NOT NULL,
  intent_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin
    GENERATED ALWAYS AS (
-     CASE WHEN type = 'ORIGINAL_SETTLEMENT'
+     CASE
+       WHEN type = _ascii'ORIGINAL_SETTLEMENT'
+         AND JSON_TYPE(JSON_EXTRACT(payload, '$.intentId')) = 'STRING'
+         AND CHAR_LENGTH(JSON_UNQUOTE(JSON_EXTRACT(payload, '$.intentId'))) = 36
+         AND OCTET_LENGTH(JSON_UNQUOTE(JSON_EXTRACT(payload, '$.intentId'))) = 36
        THEN CAST(JSON_UNQUOTE(JSON_EXTRACT(payload, '$.intentId')) AS CHAR(36) CHARACTER SET ascii)
        ELSE NULL
      END
@@ -78,12 +83,19 @@ export async function installBackgroundJobCandidateSchema(db: Kysely<unknown>) {
  INDEX job_due_idx (state,run_at,id), INDEX job_lease_idx (state,lease_until,id),
  INDEX job_document_idx (document_id,state), INDEX job_type_intent_idx (type,intent_id,id),
  CONSTRAINT chk_job_intent_uuid CHECK (
-   (type <> 'ORIGINAL_SETTLEMENT' OR intent_id IS NOT NULL)
-   AND (intent_id IS NULL OR REGEXP_LIKE(
-     intent_id,
-     '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
-     'c'
-   ))
+   (type <> _ascii'ORIGINAL_SETTLEMENT' AND intent_id IS NULL)
+   OR (
+     type = _ascii'ORIGINAL_SETTLEMENT'
+     AND JSON_TYPE(JSON_EXTRACT(payload, '$.intentId')) = 'STRING'
+     AND CHAR_LENGTH(JSON_UNQUOTE(JSON_EXTRACT(payload, '$.intentId'))) = 36
+     AND OCTET_LENGTH(JSON_UNQUOTE(JSON_EXTRACT(payload, '$.intentId'))) = 36
+     AND intent_id IS NOT NULL
+     AND REGEXP_LIKE(
+       JSON_UNQUOTE(JSON_EXTRACT(payload, '$.intentId')),
+       '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+       'c'
+     )
+   )
  ),
  FOREIGN KEY (document_id) REFERENCES document(id)
  ) ENGINE=InnoDB`.execute(db);
@@ -121,7 +133,7 @@ export async function rehearseDbProp001Migrations(
   options: { stopAfter?: '0022_theme_preference' | '0023_background_job' } = {},
 ) {
   requireDbProp001Trial(config);
-  const expectedPrefix = await combinedDevelopmentKeys();
+  const expectedPrefix = (await combinedDevelopmentKeys()).slice(0, 20);
   const stopAfter = options.stopAfter ?? '0023_background_job';
   const targetKeys =
     stopAfter === '0022_theme_preference'
@@ -163,6 +175,9 @@ export async function rehearseDbProp001Migrations(
         : [];
 
     const before = await readLedger();
+    if (before.length > keyTablePairs.length) {
+      throw new Error('Unexpected extra entries in DB-PROP-001 candidate ledger');
+    }
     // Fail closed if the candidate ledger and physical tables disagree (e.g. interrupted DDL).
     for (let i = 0; i < keyTablePairs.length; i++) {
       const [key, table] = keyTablePairs[i]!;

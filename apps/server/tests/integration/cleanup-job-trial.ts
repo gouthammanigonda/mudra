@@ -31,6 +31,7 @@ export function requireJobTrial(config: Config) {
       'mudra_bfr02_job_restore_test',
       'mudra_bfr02_e2e_test',
       'mudra_bfr02_e2e_restore_test',
+      'mudra_db_prop_001_test',
     ].includes(config.DB_NAME)
   )
     throw Error('Disposable job trial required');

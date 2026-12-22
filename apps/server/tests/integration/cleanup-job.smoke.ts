@@ -12,7 +12,6 @@ import {
   type SettlementClaim,
 } from '../../src/infrastructure/cleanup/object-settlement.js';
 import { createSettlementJobRunner } from '../../src/infrastructure/cleanup/run-settlement-job.js';
-import { rehearseCleanupJobMigration } from './cleanup-job-schema.js';
 import { createJobTrial, requireJobTrial } from './cleanup-job-trial.js';
 
 const config = loadConfig();
@@ -65,19 +64,13 @@ const expire = async (id: string) =>
   sql`UPDATE job SET lease_until=UTC_TIMESTAMP(3)-INTERVAL 1 SECOND WHERE id=${id}`.execute(db);
 try {
   if (config.DB_NAME === 'mudra_combined_fresh_test') {
-    // Explicit trial, after the normal 20-entry baseline and recovery checks.
-    const migrations = await Promise.all([
-      rehearseCleanupJobMigration(config),
-      rehearseCleanupJobMigration(config),
-    ]);
-    assert.deepEqual(migrations.sort(), [0, 1]);
-    assert.equal(await rehearseCleanupJobMigration(config), 0);
-    console.info('BFR02_JOB_CANDIDATE_CONCURRENT_APPLICATION_PASS');
+    // Registered 23-key baseline (0021-0023 already applied by migrate --combined-development).
     const prefix = await sql<{
       name: string;
     }>`SELECT name FROM kysely_migration ORDER BY name`.execute(db);
-    assert.equal(prefix.rows.length, 20);
-    assert.equal(prefix.rows.at(-1)?.name, '0020_upload_idempotency_record');
+    assert.equal(prefix.rows.length, 23);
+    assert.equal(prefix.rows.at(-1)?.name, '0023_background_job');
+    console.info('BFR02_JOB_REGISTERED_23_BASELINE_PASS');
     const original = newObjectIdentity('ORIGINAL');
     const objectId = original.id;
     await sql`INSERT INTO storage_object(id,object_key,kind,state,created_at,delete_after)

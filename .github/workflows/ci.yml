@@ -423,7 +423,7 @@ jobs:
           docker exec --env MYSQL_PWD "${{ job.services.mysql.id }}" mysqldump --user=root \
             --single-transaction --skip-lock-tables --no-tablespaces --set-gtid-purged=OFF \
             --skip-add-drop-table mudra_combined_identity_test > "$RUNNER_TEMP/bfr01-identity-before.sql"
-          for entry in fresh:20 identity:14 config:11; do
+          for entry in fresh:23 identity:17 config:14; do
             baseline="${entry%:*}"
             expected="${entry#*:}"
             export DB_NAME="mudra_combined_${baseline}_test"
@@ -441,12 +441,12 @@ jobs:
             fi
             docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root --batch --skip-column-names "$DB_NAME" > "$RUNNER_TEMP/combined-readback.log" <<'SQL'
             SELECT COUNT(*) FROM kysely_migration;
-            SELECT COUNT(*) FROM kysely_migration WHERE name = '0020_upload_idempotency_record';
+            SELECT COUNT(*) FROM kysely_migration WHERE name = '0023_background_job';
             SELECT COUNT(*) FROM runtime_product_config WHERE schema_version=2 AND revision=2;
             SELECT COUNT(*) FROM runtime_product_config_history WHERE schema_version=1 AND revision=1 AND actor_user_id IS NULL;
             SELECT COUNT(*) FROM runtime_product_config_history WHERE schema_version=2 AND revision=2 AND actor_user_id IS NULL;
           SQL
-            printf '20\n1\n1\n1\n1\n' > "$RUNNER_TEMP/combined-expected.log"
+            printf '23\n1\n1\n1\n1\n' > "$RUNNER_TEMP/combined-expected.log"
             diff -u "$RUNNER_TEMP/combined-expected.log" "$RUNNER_TEMP/combined-readback.log"
             echo "MIG_SAFE_COMBINED_CLI_${baseline^^}_PASS"
             readback > "$RUNNER_TEMP/bfr01-$baseline-combined.json"
@@ -461,16 +461,16 @@ jobs:
           import json, pathlib, sys
           receipts = [json.loads((pathlib.Path(sys.argv[1]) / f'bfr01-{baseline}-combined.json').read_text())
                       for baseline in ('fresh', 'identity', 'config')]
-          assert all(r['classification'] == 'combined-disposable' and r['ledgerCount'] == 20
+          assert all(r['classification'] == 'background-job-development' and r['ledgerCount'] == 23
                      and r['migrationAuthorized'] is False for r in receipts)
           assert len({r['schemaSha256'] for r in receipts}) == len({r['ledgerSha256'] for r in receipts}) == 1
           print('BFR01_COMBINED_READBACK_PARITY_PASS', receipts[0]['ledgerSha256'], receipts[0]['schemaSha256'])
           PY_READBACK
-          # Capture a pristine 20-key approved-policy baseline before synthetic mutations/smokes.
+          # Capture a pristine 23-key approved-policy baseline before synthetic mutations/smokes.
           docker exec --env MYSQL_PWD "${{ job.services.mysql.id }}" mysqldump --user=root \
             --single-transaction --skip-lock-tables --no-tablespaces --set-gtid-purged=OFF \
             --skip-comments --skip-dump-date --order-by-primary --skip-extended-insert \
-            --skip-add-locks mudra_combined_fresh_test > "$RUNNER_TEMP/bfr02-clean-20key.sql"
+            --skip-add-locks mudra_combined_fresh_test > "$RUNNER_TEMP/bfr02-clean-23key.sql"
           export DB_NAME=mudra_combined_config_test
           docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root "$DB_NAME" <<'SQL'
           START TRANSACTION;
@@ -493,7 +493,7 @@ jobs:
           SELECT COUNT(*) FROM runtime_product_config_history WHERE revision=3 AND actor_user_id='synthetic-operator';
           SELECT COUNT(*) FROM runtime_product_config_history;
           SQL
-          printf '20\n1\n1\n3\n' > "$RUNNER_TEMP/combined-updated-expected.log"
+          printf '23\n1\n1\n3\n' > "$RUNNER_TEMP/combined-updated-expected.log"
           diff -u "$RUNNER_TEMP/combined-updated-expected.log" "$RUNNER_TEMP/combined-updated-readback.log"
           echo MIG_SAFE_COMBINED_UPDATED_POLICY_PASS
           echo BFR01_SCOPED_FORWARD_MIGRATION_PASS
@@ -516,7 +516,7 @@ jobs:
           set -euo pipefail
           umask 077
           scratch="$(mktemp -d "$RUNNER_TEMP/bfr01-restore.XXXXXX")"
-          trap 'rm -rf "$scratch"; rm -f "$RUNNER_TEMP/bfr02-clean-20key.sql" "$RUNNER_TEMP/bfr02-upload-fixture.json.job" "$RUNNER_TEMP/bfr02-upload-fixture.json.provider" "$RUNNER_TEMP/bfr02-upload-fixture.json" "$RUNNER_TEMP/bfr01-identity-before.sql"' EXIT
+          trap 'rm -rf "$scratch"; rm -f "$RUNNER_TEMP/bfr02-clean-23key.sql" "$RUNNER_TEMP/bfr02-upload-fixture.json.job" "$RUNNER_TEMP/bfr02-upload-fixture.json.provider" "$RUNNER_TEMP/bfr02-upload-fixture.json" "$RUNNER_TEMP/bfr01-identity-before.sql"' EXIT
           mysql_root() {
             docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root "$@"
           }
@@ -559,8 +559,8 @@ jobs:
           with open(sys.argv[2]) as f:
               restored = json.load(f)
           for receipt in (source, restored):
-              assert receipt['classification'] == 'combined-disposable'
-              assert receipt['ledgerCount'] == 20 and receipt['migrationAuthorized'] is False
+              assert receipt['classification'] == 'background-job-development'
+              assert receipt['ledgerCount'] == 23 and receipt['migrationAuthorized'] is False
           for key in ('ledgerSha256', 'schemaSha256'):
               assert source[key] == restored[key]
           PY_READBACK
@@ -587,18 +587,9 @@ jobs:
           printf '1\n1\n3\n' > "$scratch/expected.log"
           cmp -s "$scratch/policy.log" "$scratch/expected.log"
           echo BFR01_COMBINED_RESTORED_POLICY_PASS
-          # The approved job trial is separate from the 20-key migration/restore baseline.
+          # Run settlement job smoke against the registered 23-key schema and restored copy.
           BFR_UPLOAD_RESTORE_FIXTURE="$RUNNER_TEMP/bfr02-upload-fixture.json" \
             DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/cleanup-job.smoke.ts
-          for baseline in identity config; do
-            DB_NAME="mudra_combined_${baseline}_test" pnpm --filter @mudra/server exec tsx tests/integration/cleanup-job-migration.smoke.ts
-            dump_root --no-data "mudra_combined_${baseline}_test" job > "$scratch/job-${baseline}.sql"
-          done
-          dump_root --no-data mudra_combined_fresh_test job > "$scratch/job-fresh.sql"
-          cmp -s "$scratch/job-fresh.sql" "$scratch/job-identity.sql"
-          cmp -s "$scratch/job-fresh.sql" "$scratch/job-config.sql"
-          echo BFR02_JOB_CANDIDATE_SCHEMA_PARITY_PASS
-          DB_NAME=mudra_combined_fresh_restore_test pnpm --filter @mudra/server exec tsx tests/integration/cleanup-job-migration.smoke.ts
           mysql_root <<'SQL'
           CREATE DATABASE mudra_bfr02_job_restore_test;
           GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_bfr02_job_restore_test.* TO 'mudra_test'@'%';
@@ -617,7 +608,7 @@ jobs:
           GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_bfr02_e2e_test.* TO 'mudra_test'@'%';
           GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_bfr02_e2e_restore_test.* TO 'mudra_test'@'%';
           SQL
-          mysql_root mudra_bfr02_e2e_test < "$RUNNER_TEMP/bfr02-clean-20key.sql"
+          mysql_root mudra_bfr02_e2e_test < "$RUNNER_TEMP/bfr02-clean-23key.sql"
           NODE_EXTRA_CA_CERTS="$scratch/bfr02-cert.pem" \
             BFR02_TLS_CERT="$scratch/bfr02-cert.pem" \
             BFR02_TLS_KEY="$scratch/bfr02-key.pem" \
@@ -637,25 +628,49 @@ jobs:
             BFR02_TLS_KEY="$scratch/bfr02-key.pem" \
             DB_NAME=mudra_bfr02_e2e_test \
             pnpm --filter @mudra/server exec tsx tests/integration/bfr04-configured-composition.smoke.ts
-          # Isolated DB-PROP-001 v0.1 candidate rehearsal (0021-0023, DB-04/05/06) on MySQL 8.4.
+          # Registered 23-key DB-PROP-001 v0.1 verification (DB-04/05/06, sql_mode='', Finding #3).
           mysql_root <<'SQL'
           CREATE DATABASE mudra_db_prop_001_test;
-          CREATE DATABASE mudra_db_prop_001_fresh_test;
-          CREATE DATABASE mudra_db_prop_001_partial_test;
           CREATE DATABASE mudra_db_prop_001_restore_test;
+          CREATE DATABASE mudra_combined_upgrade_20_test;
+          CREATE DATABASE mudra_combined_upgrade_22_test;
+          CREATE DATABASE mudra_combined_unrecorded_test;
           GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_db_prop_001_test.* TO 'mudra_test'@'%';
-          GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_db_prop_001_fresh_test.* TO 'mudra_test'@'%';
-          GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_db_prop_001_partial_test.* TO 'mudra_test'@'%';
           GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_db_prop_001_restore_test.* TO 'mudra_test'@'%';
+          GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_combined_upgrade_20_test.* TO 'mudra_test'@'%';
+          GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_combined_upgrade_22_test.* TO 'mudra_test'@'%';
+          GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_combined_unrecorded_test.* TO 'mudra_test'@'%';
           SQL
-          for target in mudra_db_prop_001_test mudra_db_prop_001_fresh_test mudra_db_prop_001_partial_test; do
-            mysql_root "$target" < "$RUNNER_TEMP/bfr02-clean-20key.sql"
-            DB_NAME="$target" pnpm --filter @mudra/server exec tsx tests/integration/db-prop-001-candidate.smoke.ts
-          done
-          dump_root --no-data mudra_db_prop_001_test custom_theme theme_preference job > "$scratch/db-prop-stepwise.sql"
-          dump_root --no-data mudra_db_prop_001_fresh_test custom_theme theme_preference job > "$scratch/db-prop-direct.sql"
-          cmp -s "$scratch/db-prop-stepwise.sql" "$scratch/db-prop-direct.sql"
-          echo DB_PROP_001_SCHEMA_PARITY_PASS
+          # Explicit upgrade evidence from authentic historical 20-key and 22-key baselines,
+          # unrecorded DDL denial, and old-20 provider rejection after 23.
+          DB_NAME=mudra_combined_upgrade_20_test pnpm --filter @mudra/server exec tsx tests/integration/registered-23-upgrade.smoke.ts seed-20
+          DB_NAME=mudra_combined_upgrade_20_test readback > "$scratch/pre-20.json"
+          python3 - "$scratch/pre-20.json" <<'PY'
+          import json, sys
+          r = json.load(open(sys.argv[1]))
+          assert r['classification'] == 'combined-disposable' and r['ledgerCount'] == 20 and r['migrationAuthorized'] is False
+          PY
+          DB_NAME=mudra_combined_upgrade_20_test pnpm --filter @mudra/server exec tsx tests/integration/registered-23-upgrade.smoke.ts upgrade-20
+          DB_NAME=mudra_combined_upgrade_20_test readback > "$scratch/post-20.json"
+          DB_NAME=mudra_combined_upgrade_22_test pnpm --filter @mudra/server exec tsx tests/integration/registered-23-upgrade.smoke.ts seed-22
+          DB_NAME=mudra_combined_upgrade_22_test readback > "$scratch/pre-22.json"
+          python3 - "$scratch/pre-22.json" <<'PY'
+          import json, sys
+          r = json.load(open(sys.argv[1]))
+          assert r['classification'] == 'theme-disposable' and r['ledgerCount'] == 22 and r['migrationAuthorized'] is False
+          PY
+          DB_NAME=mudra_combined_upgrade_22_test pnpm --filter @mudra/server exec tsx tests/integration/registered-23-upgrade.smoke.ts upgrade-22
+          DB_NAME=mudra_combined_upgrade_22_test readback > "$scratch/post-22.json"
+          python3 - "$RUNNER_TEMP/bfr01-fresh-combined.json" "$scratch/post-20.json" "$scratch/post-22.json" <<'PY'
+          import json, sys
+          receipts = [json.load(open(p)) for p in sys.argv[1:]]
+          assert all(r['classification'] == 'background-job-development' and r['ledgerCount'] == 23 and r['migrationAuthorized'] is False for r in receipts)
+          assert len({r['ledgerSha256'] for r in receipts}) == len({r['schemaSha256'] for r in receipts}) == 1
+          print('REGISTERED_23_HISTORICAL_UPGRADE_PARITY_PASS')
+          PY
+          DB_NAME=mudra_combined_unrecorded_test pnpm --filter @mudra/server exec tsx tests/integration/registered-23-upgrade.smoke.ts unrecorded
+          mysql_root mudra_db_prop_001_test < "$RUNNER_TEMP/bfr02-clean-23key.sql"
+          DB_NAME=mudra_db_prop_001_test pnpm --filter @mudra/server exec tsx tests/integration/db-prop-001-candidate.smoke.ts
           dump_root mudra_db_prop_001_test > "$scratch/db-prop-restore.sql"
           mysql_root mudra_db_prop_001_restore_test < "$scratch/db-prop-restore.sql"
           DB_NAME=mudra_db_prop_001_restore_test pnpm --filter @mudra/server exec tsx tests/integration/db-prop-001-candidate.smoke.ts
