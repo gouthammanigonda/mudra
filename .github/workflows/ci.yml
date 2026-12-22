@@ -504,6 +504,7 @@ jobs:
           BFR_UPLOAD_RESTORE_FIXTURE="$RUNNER_TEMP/bfr02-upload-fixture.json" \
           DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-idempotency.smoke.ts
           DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/upload-http-denial.smoke.ts
+          DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/bfr03-concurrency-and-recovery.smoke.ts
       - name: BFR-01 combined logical recovery (disposable MySQL only)
         env:
           MYSQL_PWD: synthetic-root-only
