@@ -25,7 +25,12 @@ export function requireJobTrial(config: Config) {
     config.DB_HOST !== '127.0.0.1' ||
     config.DB_USER !== 'mudra_test' ||
     config.DB_PASSWORD !== 'synthetic-test-only' ||
-    !['mudra_combined_fresh_test', 'mudra_bfr02_job_restore_test'].includes(config.DB_NAME)
+    ![
+      'mudra_combined_fresh_test',
+      'mudra_bfr02_job_restore_test',
+      'mudra_bfr02_e2e_test',
+      'mudra_bfr02_e2e_restore_test',
+    ].includes(config.DB_NAME)
   )
     throw Error('Disposable job trial required');
 }
