@@ -277,32 +277,48 @@ export async function inspectAccountUploadCleanupReadiness(
              OR document_id IN (${sql.join(ownedDocIds)})
            ORDER BY id FOR UPDATE`.execute(db);
 
-  // Lock owned document_file rows first, then all referencing document_file rows
-  // BEFORE locking any storage_object row to preserve DOC-018 lock order.
-  const fileObjectIds = new Set<string>();
+  // Read owned document_file object IDs without FOR UPDATE first so we never hold
+  // an owned subset before acquiring the global (object_id, id) document_file locks.
+  // Owned document rows are already locked and fenced, preventing owned inserts/deletes.
+  const initialOwnedObjectIds = new Set<string>();
   if (ownedDocIds.length > 0) {
     const ownedFiles = await sql<{ object_id: string }>`SELECT object_id FROM document_file
       WHERE document_id IN (${sql.join(ownedDocIds)})
-      ORDER BY id FOR UPDATE`.execute(db);
-    for (const row of ownedFiles.rows) fileObjectIds.add(row.object_id);
+      ORDER BY id`.execute(db);
+    for (const row of ownedFiles.rows) initialOwnedObjectIds.add(row.object_id);
   }
 
   const allObjectIds = [
-    ...new Set([...fileObjectIds, ...reservationRows.rows.map((row) => row.object_id)]),
+    ...new Set([...initialOwnedObjectIds, ...reservationRows.rows.map((row) => row.object_id)]),
   ].sort();
 
+  // Single globally ordered pass prevents AB-BA cycles between two fenced cleanups
+  // sharing an object, and completes strictly BEFORE any storage_object lock.
   const fileRefsByObject = new Map<string, string[]>();
+  const fileObjectIds = new Set<string>();
   if (allObjectIds.length > 0) {
     const allFileRefs = await sql<{
       object_id: string;
       document_id: string;
     }>`SELECT object_id, document_id FROM document_file
       WHERE object_id IN (${sql.join(allObjectIds)})
-      ORDER BY id FOR UPDATE`.execute(db);
+      ORDER BY object_id, id FOR UPDATE`.execute(db);
     for (const ref of allFileRefs.rows) {
       const list = fileRefsByObject.get(ref.object_id) ?? [];
       list.push(ref.document_id);
       fileRefsByObject.set(ref.object_id, list);
+      if (ownedDocSet.has(ref.document_id)) fileObjectIds.add(ref.object_id);
+    }
+  }
+  if (ownedDocIds.length > 0) {
+    const verifiedOwned = await sql<{ object_id: string }>`SELECT object_id FROM document_file
+      WHERE document_id IN (${sql.join(ownedDocIds)})
+      ORDER BY id`.execute(db);
+    for (const row of verifiedOwned.rows) {
+      if (!allObjectIds.includes(row.object_id)) {
+        throw new Error('Owned document file set changed during cleanup inspection');
+      }
+      fileObjectIds.add(row.object_id);
     }
   }
 

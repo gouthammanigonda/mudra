@@ -16,6 +16,10 @@ import {
   composeCleanupReadiness,
   inspectAccountUploadCleanupReadiness,
 } from '../../src/infrastructure/database/account-cleanup-readiness.js';
+import {
+  inspectFencedDraftCleanup,
+  inspectFencedUploadReservation,
+} from '../../src/infrastructure/database/document-cleanup-inspection.js';
 import { combinedDevelopmentKeys } from '../../src/infrastructure/database/combined-migration-candidate.js';
 import { createDatabase, databasePoolOptions } from '../../src/infrastructure/database/database.js';
 import {
@@ -495,6 +499,87 @@ try {
       assert.deepEqual(afterRollback.objectInventory.exclusiveObjectIds, [exclusiveObj.id]);
       assert.deepEqual(afterRollback.objectInventory.sharedObjectIds, [sharedObj.id]);
     });
+
+    // Simultaneous fenced account cleanups referencing the same shared object must not deadlock.
+    const otherFence = await prepareDeletionFence(pool, otherSession, async () => true);
+    assert.ok(otherFence);
+    const verifiedEmpty = async () => ({
+      kind: 'verified' as const,
+      unresolvedObjectIds: [] as const,
+      unresolvedJobIds: [] as const,
+    });
+    for (let round = 0; round < 10; round++) {
+      const [reportA, reportB] = await Promise.all([
+        withAccountTransaction(pool, { userId: ownerSession.userId }, (scope) =>
+          inspectAccountUploadCleanupReadiness(scope, ownerFence, [fingerprint], {
+            cleanupObligations: verifiedEmpty,
+          }),
+        ),
+        withAccountTransaction(pool, { userId: otherSession.userId }, (scope) =>
+          inspectAccountUploadCleanupReadiness(scope, otherFence, [fingerprint], {
+            cleanupObligations: verifiedEmpty,
+          }),
+        ),
+      ]);
+      assert.deepEqual(reportA.objectInventory.sharedObjectIds, [sharedObj.id]);
+      assert.deepEqual(reportB.objectInventory.sharedObjectIds, [sharedObj.id]);
+
+      const [draftA, draftB] = await Promise.all([
+        withAccountTransaction(pool, { userId: ownerSession.userId }, (scope) =>
+          inspectFencedDraftCleanup(scope, ownerFence, ownerDoc),
+        ),
+        withAccountTransaction(pool, { userId: otherSession.userId }, (scope) =>
+          inspectFencedDraftCleanup(scope, otherFence, otherDoc),
+        ),
+      ]);
+      assert.equal(draftA.kind, 'inspected');
+      assert.equal(draftB.kind, 'inspected');
+      assert.deepEqual(draftA.shared, [sharedObj.id]);
+      assert.deepEqual(draftB.shared, [sharedObj.id]);
+    }
+
+    // inspectFencedUploadReservation must lock document_file BEFORE storage_object (no deadlock).
+    const resCheckConn = await pool.promise().getConnection();
+    const resFileId = randomUUID();
+    await sql`INSERT INTO document_file (id, document_id, object_id, filename, position, page_count, created_at)
+      VALUES (${resFileId}, ${otherDoc}, ${staged.identity.id}, 'conflict.pdf', 1, 1, UTC_TIMESTAMP(3))`.execute(
+      db,
+    );
+    let resInspect: Promise<Awaited<ReturnType<typeof inspectFencedUploadReservation>>> | null =
+      null;
+    try {
+      await resCheckConn.beginTransaction();
+      await resCheckConn.execute('SELECT id FROM document_file WHERE id = ? FOR UPDATE', [
+        resFileId,
+      ]);
+      let resSettled = false;
+      resInspect = withAccountTransaction(pool, { userId: ownerSession.userId }, (scope) =>
+        inspectFencedUploadReservation(scope, ownerFence, {
+          reservationId: staged.reservationId,
+          documentId: null,
+        }),
+      ).finally(() => {
+        resSettled = true;
+      });
+      void resInspect.catch(() => {});
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      assert.equal(resSettled, false);
+      // Succeeds immediately only because inspectFencedUploadReservation has not locked storage_object yet.
+      await resCheckConn.execute('SELECT id FROM storage_object WHERE id = ? FOR UPDATE', [
+        staged.identity.id,
+      ]);
+      await resCheckConn.commit();
+    } finally {
+      await resCheckConn.rollback();
+      resCheckConn.release();
+    }
+    const resOutcome = await resInspect;
+    assert.equal(resOutcome.kind, 'inspected');
+    assert.equal(resOutcome.hasFileReference, true);
+    assert.equal(resOutcome.evidence, 'inconsistent');
+    await sql`DELETE FROM document_file WHERE id = ${resFileId}`.execute(db);
+
+    console.info('BFR02_E2E_SIMULTANEOUS_FENCED_CLEANUP_NO_DEADLOCK_PASS');
     console.info('BFR02_E2E_LOCK_ORDER_AND_ROLLBACK_PASS');
     console.info('BFR02_E2E_ACCOUNT_READINESS_INVENTORY_PASS');
 
