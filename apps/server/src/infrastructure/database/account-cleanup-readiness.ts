@@ -1,4 +1,5 @@
 import { sql } from 'kysely';
+import { z } from 'zod';
 import type { createUploadFingerprinter } from '../../domains/documents/upload-idempotency.js';
 import {
   verifyObjectIdentity,
@@ -35,6 +36,23 @@ export type ReadinessParticipant = (
   intent: AccountDeletionIntent,
 ) => Promise<boolean>;
 
+export type CleanupObligationResult =
+  | Readonly<{
+      kind: 'verified';
+      unresolvedObjectIds: readonly string[];
+      unresolvedJobIds: readonly string[];
+    }>
+  | Readonly<{ kind: 'unavailable' }>;
+
+/**
+ * Independent durable evidence check for objects whose document/reservation rows were
+ * already detached. Must be read-only and perform no external I/O inside locks.
+ */
+export type CleanupObligationCheck = (
+  scope: AccountAuthorityScope,
+  intent: AccountDeletionIntent,
+) => Promise<CleanupObligationResult>;
+
 export type PendingReservationSummary = Readonly<{
   reservationId: string;
   documentId: string | null;
@@ -58,10 +76,27 @@ export type AccountUploadCleanupReadiness = Readonly<{
     unresolvedObjectIds: readonly string[];
     pendingReservations: readonly PendingReservationSummary[];
   }>;
+  detachedObligations: Readonly<{
+    status: 'verified' | 'unavailable';
+    jobTablePresent: boolean;
+    unresolvedObjectIds: readonly string[];
+    unresolvedJobIds: readonly string[];
+  }>;
   unmountedReferenceTables: readonly string[];
+  attachedUploadClear: boolean;
   inventoryComplete: boolean;
   uploadReady: boolean;
 }>;
+
+const uuidV4Schema = z.uuidv4();
+const obligationResultSchema = z.discriminatedUnion('kind', [
+  z.strictObject({
+    kind: z.literal('verified'),
+    unresolvedObjectIds: z.array(uuidV4Schema),
+    unresolvedJobIds: z.array(uuidV4Schema),
+  }),
+  z.strictObject({ kind: z.literal('unavailable') }),
+]);
 
 /**
  * Fail-closed read-only aggregator compatible with PR #92's createIdentityCleanup
@@ -96,16 +131,98 @@ export function detectUnmountedReferenceTables(
   return unmountedReferenceTableNames.filter((name) => installed.has(name) && !covered.has(name));
 }
 
+function classifyReservationEvidence(
+  reservation: { state: string; reserved_bytes: number },
+  object: {
+    kind: ObjectKind;
+    state: string;
+    bytes: string | null;
+    sha: string | null;
+    content_type: string | null;
+    verified: number;
+    scheduled: number;
+  },
+  hasFileReference: boolean,
+): PendingReservationSummary['evidence'] {
+  if (
+    reservation.state !== 'RESERVED' ||
+    object.kind !== 'ORIGINAL' ||
+    object.state !== 'STAGED' ||
+    object.verified !== 0 ||
+    object.scheduled !== 0 ||
+    hasFileReference
+  ) {
+    return 'inconsistent';
+  }
+  if (object.bytes === null && object.sha === null && object.content_type === null) {
+    return 'receipt-not-recorded';
+  }
+  if (
+    object.bytes !== null &&
+    object.sha !== null &&
+    object.content_type === 'application/pdf' &&
+    /^[1-9][0-9]*$/.test(object.bytes)
+  ) {
+    try {
+      const receipt = verifyObjectReceipt(
+        { byteLength: Number(object.bytes), sha256: object.sha },
+        reservation.reserved_bytes,
+      );
+      if (receipt.byteLength >= 5) return 'provider-settlement-required';
+    } catch {
+      return 'inconsistent';
+    }
+  }
+  return 'inconsistent';
+}
+
+function isValidVerifiedOriginal(object: {
+  kind: ObjectKind;
+  state: string;
+  bytes: string | null;
+  sha: string | null;
+  content_type: string | null;
+  verified: number;
+  scheduled: number;
+}): boolean {
+  if (
+    object.kind !== 'ORIGINAL' ||
+    object.state !== 'VERIFIED' ||
+    object.verified !== 1 ||
+    object.scheduled !== 0 ||
+    object.content_type !== 'application/pdf' ||
+    object.bytes === null ||
+    object.sha === null ||
+    !/^[1-9][0-9]*$/.test(object.bytes)
+  ) {
+    return false;
+  }
+  try {
+    const receipt = verifyObjectReceipt(
+      { byteLength: Number(object.bytes), sha256: object.sha },
+      Number.MAX_SAFE_INTEGER,
+    );
+    return receipt.byteLength >= 5;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Read-only account-level upload and object cleanup inventory under the existing
- * account fence and approved lock order: fence -> document -> upload_reservation
- * -> idempotency_record -> document_file -> storage_object. Never mutates rows.
+ * account fence and DOC-018 lock order: fence -> document -> upload_reservation ->
+ * idempotency_record -> document_file (all refs ordered by id) -> storage_object
+ * (ordered by id) -> job (ordered by id). Never mutates rows or does external I/O.
+ * Fails closed when the job table or independent detached-obligation check is absent.
  */
 export async function inspectAccountUploadCleanupReadiness(
   scope: AccountAuthorityScope,
   record: AccountDeletionIntent,
   retainedUploadKeys: readonly ScopeDeriver[],
-  coveredExternalTables: readonly string[] = [],
+  options: {
+    coveredExternalTables?: readonly string[];
+    cleanupObligations?: CleanupObligationCheck;
+  } = {},
 ): Promise<AccountUploadCleanupReadiness> {
   const intent = accountDeletionIntentSchema.parse(record);
   const { db } = scope;
@@ -118,19 +235,20 @@ export async function inspectAccountUploadCleanupReadiness(
   const tables = await sql<{ name: string }>`SELECT TABLE_NAME AS name
     FROM information_schema.TABLES
     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE'`.execute(db);
+  const tableNames = tables.rows.map((row) => row.name);
+  const jobTablePresent = tableNames.includes('job');
   const unmountedReferenceTables = detectUnmountedReferenceTables(
-    tables.rows.map((row) => row.name),
-    coveredExternalTables,
+    tableNames,
+    options.coveredExternalTables ?? [],
   );
 
-  // Lock still-attached documents in stable ID order (already locked by replay inspect).
+  // Documents are already locked in ID order by replayCleanup.inspect().
   const ownedDocs = await sql<{ id: string }>`SELECT id FROM document
     WHERE owner_id = ${accountId} AND BINARY owner_id = BINARY ${accountId}
     ORDER BY id FOR UPDATE`.execute(db);
   const ownedDocIds = ownedDocs.rows.map((row) => row.id);
   const ownedDocSet = new Set(ownedDocIds);
 
-  // Collect all reservations owned by the account or attached to its documents.
   const reservationRows =
     ownedDocIds.length === 0
       ? await sql<{
@@ -159,6 +277,8 @@ export async function inspectAccountUploadCleanupReadiness(
              OR document_id IN (${sql.join(ownedDocIds)})
            ORDER BY id FOR UPDATE`.execute(db);
 
+  // Lock owned document_file rows first, then all referencing document_file rows
+  // BEFORE locking any storage_object row to preserve DOC-018 lock order.
   const fileObjectIds = new Set<string>();
   if (ownedDocIds.length > 0) {
     const ownedFiles = await sql<{ object_id: string }>`SELECT object_id FROM document_file
@@ -171,6 +291,22 @@ export async function inspectAccountUploadCleanupReadiness(
     ...new Set([...fileObjectIds, ...reservationRows.rows.map((row) => row.object_id)]),
   ].sort();
 
+  const fileRefsByObject = new Map<string, string[]>();
+  if (allObjectIds.length > 0) {
+    const allFileRefs = await sql<{
+      object_id: string;
+      document_id: string;
+    }>`SELECT object_id, document_id FROM document_file
+      WHERE object_id IN (${sql.join(allObjectIds)})
+      ORDER BY id FOR UPDATE`.execute(db);
+    for (const ref of allFileRefs.rows) {
+      const list = fileRefsByObject.get(ref.object_id) ?? [];
+      list.push(ref.document_id);
+      fileRefsByObject.set(ref.object_id, list);
+    }
+  }
+
+  // Acquire all storage_object locks strictly AFTER all document_file locks.
   const objectById = new Map<
     string,
     {
@@ -185,14 +321,8 @@ export async function inspectAccountUploadCleanupReadiness(
       scheduled: number;
     }
   >();
-  const sharedObjectIds: string[] = [];
-  const exclusiveObjectIds: string[] = [];
-  const deletingObjectIds: string[] = [];
-  const unresolvedObjectIds: string[] = [];
-  const reservedObjectIds = new Set(reservationRows.rows.map((row) => row.object_id));
-
-  for (const objectId of allObjectIds) {
-    const result = await sql<{
+  if (allObjectIds.length > 0) {
+    const objects = await sql<{
       id: string;
       object_key: string;
       kind: ObjectKind;
@@ -206,52 +336,35 @@ export async function inspectAccountUploadCleanupReadiness(
          LOWER(HEX(sha256)) AS sha, content_type,
          verified_at IS NOT NULL AS verified,
          delete_after IS NOT NULL AS scheduled
-       FROM storage_object WHERE id = ${objectId} FOR UPDATE`.execute(db);
-    const object = result.rows[0];
-    if (!object) throw new Error('Missing referenced storage object');
-    verifyObjectIdentity({ id: object.id, key: object.object_key, kind: object.kind });
-    objectById.set(objectId, object);
-
-    const fileRefs = await sql<{ document_id: string }>`SELECT document_id FROM document_file
-      WHERE object_id = ${objectId} ORDER BY id FOR UPDATE`.execute(db);
-    const hasExternalRef = fileRefs.rows.some((row) => !ownedDocSet.has(row.document_id));
-
-    if (!fileObjectIds.has(objectId)) {
-      // Reservation-only object classified below inside pendingReservations.
-      continue;
+       FROM storage_object
+       WHERE id IN (${sql.join(allObjectIds)})
+       ORDER BY id FOR UPDATE`.execute(db);
+    for (const object of objects.rows) {
+      verifyObjectIdentity({ id: object.id, key: object.object_key, kind: object.kind });
+      objectById.set(object.id, object);
     }
+  }
+
+  const sharedObjectIds: string[] = [];
+  const exclusiveObjectIds: string[] = [];
+  const deletingObjectIds: string[] = [];
+  const unresolvedObjectIds: string[] = [];
+  const reservedObjectIds = new Set(reservationRows.rows.map((row) => row.object_id));
+
+  for (const objectId of allObjectIds) {
+    const object = objectById.get(objectId);
+    if (!object) throw new Error('Missing referenced storage object');
+    if (!fileObjectIds.has(objectId)) continue;
     if (object.state === 'DELETING') {
       deletingObjectIds.push(objectId);
       continue;
     }
-    const validVerifiedReceipt = (() => {
-      if (
-        object.kind !== 'ORIGINAL' ||
-        object.state !== 'VERIFIED' ||
-        object.verified !== 1 ||
-        object.scheduled !== 0 ||
-        object.content_type !== 'application/pdf' ||
-        object.bytes === null ||
-        object.sha === null ||
-        !/^[1-9][0-9]*$/.test(object.bytes)
-      ) {
-        return false;
-      }
-      try {
-        const receipt = verifyObjectReceipt(
-          { byteLength: Number(object.bytes), sha256: object.sha },
-          Number.MAX_SAFE_INTEGER,
-        );
-        return receipt.byteLength >= 5;
-      } catch {
-        return false;
-      }
-    })();
-
-    if (!validVerifiedReceipt || reservedObjectIds.has(objectId)) {
+    if (!isValidVerifiedOriginal(object) || reservedObjectIds.has(objectId)) {
       unresolvedObjectIds.push(objectId);
       continue;
     }
+    const refs = fileRefsByObject.get(objectId) ?? [];
+    const hasExternalRef = refs.some((docId) => !ownedDocSet.has(docId));
     // shared = referenced outside the owner's attached docs; exclusive = attached docs only.
     if (hasExternalRef) {
       sharedObjectIds.push(objectId);
@@ -260,55 +373,58 @@ export async function inspectAccountUploadCleanupReadiness(
     }
   }
 
-  const pendingReservations: PendingReservationSummary[] = [];
-  for (const row of reservationRows.rows) {
+  const pendingReservations: PendingReservationSummary[] = reservationRows.rows.map((row) => {
     const object = objectById.get(row.object_id);
     if (!object) throw new Error('Missing reservation storage object');
-    const anyFileRef = await sql`SELECT id FROM document_file
-      WHERE object_id = ${row.object_id} LIMIT 1 FOR UPDATE`.execute(db);
-    const hasFileReference = anyFileRef.rows.length !== 0;
-
-    let evidence: PendingReservationSummary['evidence'] = 'inconsistent';
-    if (
-      row.state === 'RESERVED' &&
-      object.kind === 'ORIGINAL' &&
-      object.state === 'STAGED' &&
-      object.verified === 0 &&
-      object.scheduled === 0 &&
-      !hasFileReference
-    ) {
-      if (object.bytes === null && object.sha === null && object.content_type === null) {
-        evidence = 'receipt-not-recorded';
-      } else if (
-        object.bytes !== null &&
-        object.sha !== null &&
-        object.content_type === 'application/pdf' &&
-        /^[1-9][0-9]*$/.test(object.bytes)
-      ) {
-        try {
-          const receipt = verifyObjectReceipt(
-            { byteLength: Number(object.bytes), sha256: object.sha },
-            row.reserved_bytes,
-          );
-          if (receipt.byteLength >= 5) evidence = 'provider-settlement-required';
-        } catch {
-          evidence = 'inconsistent';
-        }
-      }
-    }
-    pendingReservations.push({
+    const hasFileReference = (fileRefsByObject.get(row.object_id)?.length ?? 0) > 0;
+    return {
       reservationId: row.id,
       documentId: row.document_id,
       objectId: row.object_id,
       expired: row.expired === 1,
       hasFileReference,
-      evidence,
-    });
+      evidence: classifyReservationEvidence(row, object, hasFileReference),
+    };
+  });
+
+  // Discover detached cleanup obligations from durable job rows (after object locks).
+  const unresolvedJobIds = new Set<string>();
+  const unresolvedObligationObjects = new Set<string>();
+  if (jobTablePresent) {
+    const jobRows = await sql<{
+      id: string;
+      state: string;
+      object_id: string | null;
+    }>`SELECT id, state, JSON_UNQUOTE(JSON_EXTRACT(payload, '$.objectId')) AS object_id
+      FROM job
+      WHERE type = 'ORIGINAL_SETTLEMENT'
+        AND BINARY JSON_UNQUOTE(JSON_EXTRACT(payload, '$.intentId')) = BINARY ${intent.intentId}
+      ORDER BY id FOR UPDATE`.execute(db);
+    for (const row of jobRows.rows) {
+      if (row.state !== 'SUCCEEDED') {
+        unresolvedJobIds.add(row.id);
+        if (typeof row.object_id === 'string' && uuidV4Schema.safeParse(row.object_id).success) {
+          unresolvedObligationObjects.add(row.object_id);
+        }
+      }
+    }
   }
 
-  const inventoryComplete = unmountedReferenceTables.length === 0;
-  const uploadReady =
-    inventoryComplete &&
+  let obligationsStatus: 'verified' | 'unavailable' = 'unavailable';
+  if (jobTablePresent && options.cleanupObligations) {
+    try {
+      const checked = obligationResultSchema.parse(await options.cleanupObligations(scope, intent));
+      if (checked.kind === 'verified') {
+        obligationsStatus = 'verified';
+        for (const id of checked.unresolvedJobIds) unresolvedJobIds.add(id);
+        for (const id of checked.unresolvedObjectIds) unresolvedObligationObjects.add(id);
+      }
+    } catch {
+      obligationsStatus = 'unavailable';
+    }
+  }
+
+  const attachedUploadClear =
     !uploadBlockers.hasAttachedDocuments &&
     !uploadBlockers.hasPendingReservations &&
     !uploadBlockers.hasScopedReplayRecords &&
@@ -319,6 +435,14 @@ export async function inspectAccountUploadCleanupReadiness(
     unresolvedObjectIds.length === 0 &&
     pendingReservations.length === 0;
 
+  const inventoryComplete =
+    unmountedReferenceTables.length === 0 && obligationsStatus === 'verified';
+  const uploadReady =
+    inventoryComplete &&
+    attachedUploadClear &&
+    unresolvedJobIds.size === 0 &&
+    unresolvedObligationObjects.size === 0;
+
   return {
     uploadBlockers,
     objectInventory: {
@@ -328,7 +452,14 @@ export async function inspectAccountUploadCleanupReadiness(
       unresolvedObjectIds,
       pendingReservations,
     },
+    detachedObligations: {
+      status: obligationsStatus,
+      jobTablePresent,
+      unresolvedObjectIds: [...unresolvedObligationObjects].sort(),
+      unresolvedJobIds: [...unresolvedJobIds].sort(),
+    },
     unmountedReferenceTables,
+    attachedUploadClear,
     inventoryComplete,
     uploadReady,
   };

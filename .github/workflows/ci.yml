@@ -466,6 +466,11 @@ jobs:
           assert len({r['schemaSha256'] for r in receipts}) == len({r['ledgerSha256'] for r in receipts}) == 1
           print('BFR01_COMBINED_READBACK_PARITY_PASS', receipts[0]['ledgerSha256'], receipts[0]['schemaSha256'])
           PY_READBACK
+          # Capture a pristine 20-key approved-policy baseline before synthetic mutations/smokes.
+          docker exec --env MYSQL_PWD "${{ job.services.mysql.id }}" mysqldump --user=root \
+            --single-transaction --skip-lock-tables --no-tablespaces --set-gtid-purged=OFF \
+            --skip-comments --skip-dump-date --order-by-primary --skip-extended-insert \
+            --skip-add-locks mudra_combined_fresh_test > "$RUNNER_TEMP/bfr02-clean-20key.sql"
           export DB_NAME=mudra_combined_config_test
           docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root "$DB_NAME" <<'SQL'
           START TRANSACTION;
@@ -510,7 +515,7 @@ jobs:
           set -euo pipefail
           umask 077
           scratch="$(mktemp -d "$RUNNER_TEMP/bfr01-restore.XXXXXX")"
-          trap 'rm -rf "$scratch"; rm -f "$RUNNER_TEMP/bfr02-upload-fixture.json.job" "$RUNNER_TEMP/bfr02-upload-fixture.json.provider" "$RUNNER_TEMP/bfr02-upload-fixture.json" "$RUNNER_TEMP/bfr01-identity-before.sql"' EXIT
+          trap 'rm -rf "$scratch"; rm -f "$RUNNER_TEMP/bfr02-clean-20key.sql" "$RUNNER_TEMP/bfr02-upload-fixture.json.job" "$RUNNER_TEMP/bfr02-upload-fixture.json.provider" "$RUNNER_TEMP/bfr02-upload-fixture.json" "$RUNNER_TEMP/bfr01-identity-before.sql"' EXIT
           mysql_root() {
             docker exec -i --env MYSQL_PWD "${{ job.services.mysql.id }}" mysql --user=root "$@"
           }
@@ -611,8 +616,7 @@ jobs:
           GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_bfr02_e2e_test.* TO 'mudra_test'@'%';
           GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_bfr02_e2e_restore_test.* TO 'mudra_test'@'%';
           SQL
-          dump_root mudra_combined_config_restore_test > "$scratch/e2e-base.sql"
-          mysql_root mudra_bfr02_e2e_test < "$scratch/e2e-base.sql"
+          mysql_root mudra_bfr02_e2e_test < "$RUNNER_TEMP/bfr02-clean-20key.sql"
           NODE_EXTRA_CA_CERTS="$scratch/bfr02-cert.pem" \
             BFR02_TLS_CERT="$scratch/bfr02-cert.pem" \
             BFR02_TLS_KEY="$scratch/bfr02-key.pem" \

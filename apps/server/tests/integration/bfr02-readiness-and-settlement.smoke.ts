@@ -226,20 +226,116 @@ try {
       { kind: 'denied' },
     );
     await withAccountTransaction(pool, { userId: cleanSession.userId }, async (scope) => {
-      const readiness = await inspectAccountUploadCleanupReadiness(scope, cleanFence, [
+      const okObligations = async () => ({
+        kind: 'verified' as const,
+        unresolvedObjectIds: [] as const,
+        unresolvedJobIds: [] as const,
+      });
+
+      // Missing obligation check must fail closed even when attached state is clean.
+      const withoutObligations = await inspectAccountUploadCleanupReadiness(scope, cleanFence, [
         fingerprint,
       ]);
+      assert.equal(withoutObligations.attachedUploadClear, true);
+      assert.equal(withoutObligations.detachedObligations.status, 'unavailable');
+      assert.equal(withoutObligations.inventoryComplete, false);
+      assert.equal(withoutObligations.uploadReady, false);
+
+      // Throwing obligation check must fail closed.
+      const failedObligations = await inspectAccountUploadCleanupReadiness(
+        scope,
+        cleanFence,
+        [fingerprint],
+        {
+          async cleanupObligations() {
+            throw new Error('Synthetic obligation store unavailable');
+          },
+        },
+      );
+      assert.equal(failedObligations.inventoryComplete, false);
+      assert.equal(failedObligations.uploadReady, false);
+
+      // Detached unresolved object reported by independent evidence blocks readiness.
+      const reportedDetached = randomUUID();
+      const blockedByEvidence = await inspectAccountUploadCleanupReadiness(
+        scope,
+        cleanFence,
+        [fingerprint],
+        {
+          async cleanupObligations() {
+            return {
+              kind: 'verified',
+              unresolvedObjectIds: [reportedDetached],
+              unresolvedJobIds: [],
+            };
+          },
+        },
+      );
+      assert.equal(blockedByEvidence.attachedUploadClear, true);
+      assert.equal(blockedByEvidence.inventoryComplete, true);
+      assert.equal(blockedByEvidence.uploadReady, false);
+      assert.deepEqual(blockedByEvidence.detachedObligations.unresolvedObjectIds, [
+        reportedDetached,
+      ]);
+
+      // Clean attached state + zero detached obligations passes readiness.
+      const readiness = await inspectAccountUploadCleanupReadiness(
+        scope,
+        cleanFence,
+        [fingerprint],
+        { cleanupObligations: okObligations },
+      );
       assert.equal(readiness.inventoryComplete, true);
       assert.deepEqual(readiness.unmountedReferenceTables, []);
       assert.equal(readiness.uploadReady, true);
       const composed = composeCleanupReadiness([
         async (s, i) =>
-          (await inspectAccountUploadCleanupReadiness(s, i, [fingerprint])).uploadReady,
+          (
+            await inspectAccountUploadCleanupReadiness(s, i, [fingerprint], {
+              cleanupObligations: okObligations,
+            })
+          ).uploadReady,
         async () => false,
       ]);
       assert.equal(await composed(scope, cleanFence), false);
     });
+
+    // Detached object with an unresolved durable job blocks readiness even with zero attached rows.
+    const detachedObj = newObjectIdentity('ORIGINAL');
+    const detachedJobId = randomUUID();
+    await sql`INSERT INTO storage_object (id, object_key, kind, state, created_at, delete_after)
+      VALUES (${detachedObj.id}, ${detachedObj.key}, 'ORIGINAL', 'DELETING', UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))`.execute(
+      db,
+    );
+    await sql`INSERT INTO job
+      (id, document_id, type, logical_key, payload, state, run_at, fence, attempt, max_attempts, created_at, updated_at)
+      VALUES (${detachedJobId}, NULL, 'ORIGINAL_SETTLEMENT',
+        ${'original-settlement:' + cleanFence.intentId + ':' + detachedObj.id},
+        ${JSON.stringify({ version: 1, intentId: cleanFence.intentId, objectId: detachedObj.id })},
+        'PENDING', UTC_TIMESTAMP(3), 0, 0, 3, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))`.execute(db);
+    await withAccountTransaction(pool, { userId: cleanSession.userId }, async (scope) => {
+      const blocked = await inspectAccountUploadCleanupReadiness(scope, cleanFence, [fingerprint], {
+        async cleanupObligations() {
+          return { kind: 'verified', unresolvedObjectIds: [], unresolvedJobIds: [] };
+        },
+      });
+      assert.equal(blocked.attachedUploadClear, true);
+      assert.equal(blocked.uploadReady, false);
+      assert.deepEqual(blocked.detachedObligations.unresolvedJobIds, [detachedJobId]);
+      assert.deepEqual(blocked.detachedObligations.unresolvedObjectIds, [detachedObj.id]);
+    });
+    await sql`UPDATE job SET state = 'SUCCEEDED', updated_at = UTC_TIMESTAMP(3)
+      WHERE id = ${detachedJobId}`.execute(db);
+    await withAccountTransaction(pool, { userId: cleanSession.userId }, async (scope) => {
+      const cleared = await inspectAccountUploadCleanupReadiness(scope, cleanFence, [fingerprint], {
+        async cleanupObligations() {
+          return { kind: 'verified', unresolvedObjectIds: [], unresolvedJobIds: [] };
+        },
+      });
+      assert.equal(cleared.uploadReady, true);
+    });
     console.info('BFR02_E2E_CLEAN_ACCOUNT_FENCE_AND_READINESS_PASS');
+    console.info('BFR02_E2E_DETACHED_JOB_OBLIGATION_PASS');
 
     // Order B: upload reservation committed before fence stays visible in read-only inventory.
     const ownerSession = await seedUser(randomUUID());
@@ -309,7 +405,11 @@ try {
         ]),
         /Matching account deletion fence required/,
       );
-      const report = await inspectAccountUploadCleanupReadiness(scope, ownerFence, [fingerprint]);
+      const report = await inspectAccountUploadCleanupReadiness(scope, ownerFence, [fingerprint], {
+        async cleanupObligations() {
+          return { kind: 'verified', unresolvedObjectIds: [], unresolvedJobIds: [] };
+        },
+      });
       assert.equal(report.uploadReady, false);
       assert.equal(report.inventoryComplete, true);
       assert.equal(report.uploadBlockers.hasAttachedDocuments, true);
@@ -329,6 +429,73 @@ try {
       )
     ).rows[0]?.c;
     assert.equal(afterCount, beforeCount);
+
+    // REV-BFR02-14: competing cross-account lock order (document -> document_file -> storage_object)
+    // must not deadlock when Account B holds otherDoc + otherFile before locking sharedObj.
+    const competing = await pool.promise().getConnection();
+    let inspectPromise: Promise<
+      Awaited<ReturnType<typeof inspectAccountUploadCleanupReadiness>>
+    > | null = null;
+    try {
+      await competing.beginTransaction();
+      await competing.execute('SELECT id FROM document WHERE id = ? FOR UPDATE', [otherDoc]);
+      await competing.execute(
+        'SELECT id FROM document_file WHERE document_id = ? ORDER BY id FOR UPDATE',
+        [otherDoc],
+      );
+      let inspectSettled = false;
+      inspectPromise = withAccountTransaction(pool, { userId: ownerSession.userId }, (scope) =>
+        inspectAccountUploadCleanupReadiness(scope, ownerFence, [fingerprint], {
+          async cleanupObligations() {
+            return { kind: 'verified', unresolvedObjectIds: [], unresolvedJobIds: [] };
+          },
+        }),
+      ).finally(() => {
+        inspectSettled = true;
+      });
+      void inspectPromise.catch(() => {});
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      assert.equal(inspectSettled, false);
+      // Must succeed immediately without ER_LOCK_DEADLOCK since Account A has not locked sharedObj yet.
+      await competing.execute('SELECT id FROM storage_object WHERE id = ? FOR UPDATE', [
+        sharedObj.id,
+      ]);
+      await competing.commit();
+    } finally {
+      await competing.rollback();
+      competing.release();
+    }
+    const afterRace = await inspectPromise;
+    assert.deepEqual(afterRace.objectInventory.sharedObjectIds, [sharedObj.id]);
+
+    // Rollback of a competing cross-account file reference leaves exclusiveObj exclusive.
+    const rollbackConn = await pool.promise().getConnection();
+    try {
+      await rollbackConn.beginTransaction();
+      await rollbackConn.execute(
+        `INSERT INTO document_file (id, document_id, object_id, filename, position, page_count, created_at)
+         VALUES (?, ?, ?, 'rolled-back.pdf', 1, 1, UTC_TIMESTAMP(3))`,
+        [randomUUID(), otherDoc, exclusiveObj.id],
+      );
+      await rollbackConn.rollback();
+    } finally {
+      rollbackConn.release();
+    }
+    await withAccountTransaction(pool, { userId: ownerSession.userId }, async (scope) => {
+      const afterRollback = await inspectAccountUploadCleanupReadiness(
+        scope,
+        ownerFence,
+        [fingerprint],
+        {
+          async cleanupObligations() {
+            return { kind: 'verified', unresolvedObjectIds: [], unresolvedJobIds: [] };
+          },
+        },
+      );
+      assert.deepEqual(afterRollback.objectInventory.exclusiveObjectIds, [exclusiveObj.id]);
+      assert.deepEqual(afterRollback.objectInventory.sharedObjectIds, [sharedObj.id]);
+    });
+    console.info('BFR02_E2E_LOCK_ORDER_AND_ROLLBACK_PASS');
     console.info('BFR02_E2E_ACCOUNT_READINESS_INVENTORY_PASS');
 
     // Wire real MySQL job store + real createS3CleanupProvider over loopback HTTPS TLS.
