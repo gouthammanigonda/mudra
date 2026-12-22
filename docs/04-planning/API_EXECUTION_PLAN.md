@@ -577,4 +577,13 @@ Reuses the existing `createApp`, `createConfiguredServer`, `createRuntimeConfigR
 
 All responses carry `X-Request-Id`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, and `Cache-Control: no-store` (or `private, no-store` on authenticated/config/upload routes). Existing entrypoints do **not** mount `controlledUpload` in production.
 
-**BFR-04 remains OPEN (not formally closed)** pending independent PR review/merge (`#194`, `#199`, `#200`, and the BFR-04 PR), FE integration against the controlled development backend, and consolidated hosted BFR-01–04 acceptance (Oracle runtime, real QPDF sandbox, live storage provider, and `BFR-01-REC Option 1` restore).
+**BFR-04 remains OPEN (not formally closed)** pending FE integration against the controlled development backend and consolidated hosted BFR-01–04 acceptance (Oracle runtime, real QPDF sandbox, live storage provider, and `BFR-01-REC Option 1` restore).
+
+### BFR-03 and BFR-04 integration closeout — 2026-12-22 IST
+
+- **Integrated merge commits on `develop`:**
+  - PR `#194` merged at `22c9aa6e0be50057e862c7d9c156be201d9e5b62` ([develop CI 51102690860](https://github.com/gouthammanigonda/mudra/actions/runs/51102690860) `success`; PR head `ee5234cf` 6/6 CI `success`).
+  - PR `#200` (BFR-03) merged at `3670c29b4838c582bf9c13ee72359a2bf845ffcd` ([develop CI 51104459603](https://github.com/gouthammanigonda/mudra/actions/runs/51104459603) `success`; PR head `cb24499c` 6/6 CI `success`).
+  - PR `#201` (BFR-04, retargeted to `develop`) merged at `ea00caf71118ae41a5f64383cceb219fed4432cf` ([develop CI 51106188552](https://github.com/gouthammanigonda/mudra/actions/runs/51106188552) triggered on merge; PR head `f4f3862c` 6/6 CI `success`).
+- **Combined local verification on `ea00caf7`:** `pnpm install --frozen-lockfile`, `pnpm preflight && pnpm build` (`exit 0`), 30/30 focused unit tests (`createApp`, `configured-process`, `runtime-config-lifecycle`, `transaction-retry`, `submit-upload`, `expensive-operation-admission`), `pnpm audit` `0/0/0/0/0`, docs/graph `250 nodes, 1197 edges`, and disposable Homebrew MySQL `9.7.1` passing all 13/13 markers across `upload-account-authority.smoke.ts`, `bfr03-concurrency-and-recovery.smoke.ts`, and `bfr04-configured-composition.smoke.ts`.
+- **Remaining hosted acceptance & development prerequisites (BFR-01–04 remain OPEN for formal closure):** Oracle single-host cgroup/resource budgets and shared private scratch volume; live isolated QPDF container verification; live scoped OCI Object Storage probe (`WP_0403_PRIVATE_OBJECT_BOUNDARY.md`) and authoritative write-fence continuity; `0021`–`0023` migration registration (including BFR-02 `F1` indexed `intent_id` / `F5` canonical UUID and `READ COMMITTED` policy decision); `#92`/`#111`/`#145` domain integration and real guest lifecycle; FE integration; and `BFR-01-REC Option 1` Oracle managed restore before hosted migration or release.
