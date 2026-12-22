@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { sql } from 'kysely';
 import { createPool, type RowDataPacket } from 'mysql2';
 import { loadConfig } from '../../src/app/config.js';
 import { createUploadFingerprinter } from '../../src/domains/documents/upload-idempotency.js';
@@ -152,6 +153,38 @@ try {
     composeCleanupReadiness([
       themeCleanup.ready,
       async (scope, record) => {
+        const { accountId, intentId } = accountDeletionIntentSchema.parse(record);
+        const userRows = await sql<{ id: string }>`SELECT id
+          FROM \`user\`
+          WHERE id = ${accountId} AND BINARY id = BINARY ${accountId}
+          FOR UPDATE`.execute(scope.db);
+        const fenceRows = await sql<{ intent_id: string }>`SELECT intent_id
+          FROM identity_delete_fence
+          WHERE user_id = ${accountId} AND BINARY user_id = BINARY ${accountId}
+          FOR UPDATE`.execute(scope.db);
+        // Active/fenced accounts use strict fenced inspection; idempotent replay after both
+        // user and fence rows were removed still verifies obligations and zero residual rows.
+        if (userRows.rows.length === 0 && fenceRows.rows.length === 0) {
+          const obligations = await cleanupObligations();
+          if (
+            obligations.kind !== 'verified' ||
+            obligations.unresolvedObjectIds.length > 0 ||
+            obligations.unresolvedJobIds.length > 0
+          ) {
+            return false;
+          }
+          const docs = await sql`SELECT id FROM document
+            WHERE owner_id = ${accountId} AND BINARY owner_id = BINARY ${accountId}
+            LIMIT 1 FOR UPDATE`.execute(scope.db);
+          const reservations = await sql`SELECT id FROM upload_reservation
+            WHERE owner_id = ${accountId} AND BINARY owner_id = BINARY ${accountId}
+            LIMIT 1 FOR UPDATE`.execute(scope.db);
+          const jobs = await sql`SELECT id FROM job
+            WHERE type = 'ORIGINAL_SETTLEMENT' AND intent_id = ${intentId}
+              AND state <> 'SUCCEEDED'
+            LIMIT 1 FOR UPDATE`.execute(scope.db);
+          return docs.rows.length === 0 && reservations.rows.length === 0 && jobs.rows.length === 0;
+        }
         const readiness = await inspectAccountUploadCleanupReadiness(scope, record, uploadKeys, {
           coveredExternalTables: ['custom_theme', 'theme_preference'],
           cleanupObligations,
