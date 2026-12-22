@@ -2,10 +2,10 @@
 
 - **Proposal ID:** `DB-PROP-001`
 - **Version:** `v0.1`
-- **Status:** **Conditionally approved for isolated development preparation only** (`2026-12-22 IST`, owner, against `origin/develop` `92253cd76dd752a62b7e62fd442d3cee3d47db62`). Permanent registration in `combined-migration-candidate.ts`, global pool isolation change, hosted migration, live OCI ops, paid provisioning, and deployment remain separately gated.
-- **Prepared against `origin/develop`:** `92253cd76dd752a62b7e62fd442d3cee3d47db62` (post-PR `#194`, `#197`, `#199`, `#200`, `#201`, `#202`)
+- **Status:** **Approved for permanent development registration only (`DB-01`–`DB-06`, `2026-12-22 IST`)** against `origin/develop` `d93f92cb745511082e319bd08d105d05039601d0` (following conditional prep approval against `92253cd76dd752a62b7e62fd442d3cee3d47db62` and merged PR `#203`). **No hosted migration, global pool isolation change, live OCI operation, worker activation, paid provisioning, or deployment is approved.**
+- **Prepared against `origin/develop`:** `92253cd76dd752a62b7e62fd442d3cee3d47db62` (post-PR `#194`, `#197`, `#199`, `#200`, `#201`, `#202`); permanent development registration baseline: `d93f92cb745511082e319bd08d105d05039601d0` (post-PR `#203`)
 - **Date:** 2026-12-22 IST
-- **Scope boundary:** Approved development preparation covers isolated candidate migrations `0021`–`0023` (preserving the registered 20-key prefix), `STORED` generated `intent_id` + `job_type_intent_idx` (`DB-04`), canonical lowercase UUIDv4 validation (`DB-05`), Phase 1 scoped `READ COMMITTED` (`DB-06`), PR `#92`/`#111`/`#145` reconciliation, and the consolidated hosted acceptance runbook. **No migrations are permanently registered, no global isolation level is changed, no hosted schema DDL is applied, and no deployment or production mutation is authorized by this document.**
+- **Scope boundary:** Authorizes permanent **development** registration of `0021_custom_theme`, `0022_theme_preference`, and `0023_background_job` in the disposable CI-only `combined-migration-candidate.ts` provider with `DB-04`–`DB-06` Phase 1 refinements (`job.type ascii_bin`, SQL-mode-independent original-JSON UUIDv4 `CHECK`, `_ascii` literal introducer for dump/restore parity, 23-key `migration-readback.mjs`, and explicit `0/6/9/20/22 -> 23` upgrade evidence). **No hosted schema DDL, no global isolation default change in `database.ts`, no live OCI deletion, no worker enablement, no `#92`/`#145` merge, and no production deployment is authorized.**
 
 ---
 
@@ -211,4 +211,17 @@ Owner conditionally approved `DB-01` through `DB-06` under `DB-PROP-001 v0.1` ag
 - [x] **`DB-05` (approved for candidate & validation):** `chk_job_intent_uuid` case-sensitive lowercase UUIDv4 `CHECK` constraint + non-null `ORIGINAL_SETTLEMENT` guard + strict lowercase validation in `recovery-ledger.ts`, `account-cleanup-readiness.ts`, and `cleanup-job-trial.ts`.
 - [x] **`DB-06` (Phase 1 approved):** Scoped `READ COMMITTED` applied strictly before `beginTransaction()` on individually verified explicit-lock callers (matching `google-link.ts:242`). **Global pool default (`REPEATABLE-READ`) remains unchanged pending a separate WP-0402-audited PR.**
 
-*Explicitly excluded from this approval: permanent migration registration in `combined-migration-candidate.ts`, modifying `main`, changing global isolation in `database.ts`, hosted Oracle migrations, live OCI storage deletion/permission changes, paid provisioning, and production deployment.*
+*Explicitly excluded from the conditional preparation approval: modifying `main`, changing global isolation in `database.ts`, hosted Oracle migrations, live OCI storage deletion/permission changes, paid provisioning, and production deployment.*
+
+---
+
+## 6. Permanent Development Registration Approval Record (`2026-12-22 IST`)
+
+Following independent review and merge of PR `#203` (`2968b27ad92475a7253a9087e08d2eabeae58782` → `develop` `d93f92cb745511082e319bd08d105d05039601d0`), the owner authorized **permanent development registration only** (CI-only `combined-migration-candidate.ts` provider) on `2026-12-22 IST` under PR `#204` (`antigravity/db-prop-001-registration`), subject to all six conditions:
+
+1. **Exact baseline & order (`DB-01`–`DB-03`):** Register `0021_custom_theme` → `0022_theme_preference` → `0023_background_job` strictly after `0020_upload_idempotency_record` against `origin/develop` `d93f92cb745511082e319bd08d105d05039601d0`, keeping frozen `migrations.ts` (6-key) and `runtime-config-migrations.ts` (9-key) untouched.
+2. **Exact theme DDL (`DB-01`/`DB-02`):** Use exact PR `#111` `theme-table-ddl.ts` DDL; PR `#111` remains a separately coordinated theme integration (conflict resolution + `theme-cleanup.ts` readiness participant).
+3. **Final `0023_background_job` DDL (`DB-03`–`DB-05`):** Retain `STORED` generated `intent_id CHAR(36) ascii_bin` + `INDEX job_type_intent_idx (type, intent_id, id)`; pin `job.type` to `CHARACTER SET ascii COLLATE ascii_bin`; validate original JSON `payload.intentId` (`JSON_TYPE = 'STRING'`, `CHAR_LENGTH = 36`, `OCTET_LENGTH = 36`, case-sensitive `REGEXP_LIKE(..., 'c')`) independent of `sql_mode`; pin `_ascii'ORIGINAL_SETTLEMENT'` for dump/restore `schemaSha256` parity; enforce `before.length > keyTablePairs.length` guard in candidate helper.
+4. **23-key readback & malformed-payload fail-closed:** Extend `scripts/deployment/migration-readback.mjs` with `0023_background_job` / `background-job-development` (`migrationAuthorized: false`, read-only) and reject malformed `payload.objectId` even on `SUCCEEDED` `ORIGINAL_SETTLEMENT` rows.
+5. **Upgrade, parity & concurrency evidence (MySQL `8.4` CI):** Verify `0→23`, `6→23`, `9→23`, `20→23` (`3` applied), `22→23` (`1` applied), repeat `0`, preserved prefix timestamps and domain rows, `schemaSha256`/`ledgerSha256` parity, unrecorded DDL denial, old-20-provider rejection after 23, dump/import restore, and deterministic both-order same-intent enqueue vs readiness barriers with independent obligation authority. Retire obsolete trial ledgers once equivalent registered-provider evidence passes.
+6. **Deferred gates remain closed (`DB-06` Phase 2 & hosted/release):** **No hosted approval is implied.** Global pool isolation default (`REPEATABLE-READ` in `database.ts`), hosted `BFR-01-REC Option 1` Oracle restore and live migration execution, live 4-principal OCI Object Storage canary probe, production cleanup worker activation, PR `#92`/`#145` merges, `main` promotion, paid provisioning, and production deployment all remain separately gated.

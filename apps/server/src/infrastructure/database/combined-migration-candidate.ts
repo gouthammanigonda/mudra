@@ -59,6 +59,8 @@ const candidate: MigrationProvider = {
   },
 };
 
+export const combinedCandidateProvider = candidate;
+
 export async function combinedDevelopmentKeys() {
   return Object.keys(await candidate.getMigrations()).sort();
 }
@@ -115,6 +117,9 @@ const rehearsalDatabases = [
   'mudra_combined_fresh_test',
   'mudra_combined_identity_test',
   'mudra_combined_config_test',
+  'mudra_combined_upgrade_20_test',
+  'mudra_combined_upgrade_22_test',
+  'mudra_combined_unrecorded_test',
 ];
 
 // Explicitly restricted to disposable CI. No hosted use or permanent registration.
@@ -149,6 +154,21 @@ export async function runCombinedMigrationRehearsal(config: Config) {
     requirePrefix(initial, keys);
     if (![0, 6, 8, 9, 18, 19, 20, 22, 23].includes(initial.length)) {
       throw new Error('Partial DDL requires reconciliation');
+    }
+    // Fail closed before running any phase DDL if a later target table already exists unrecorded.
+    const futureTables: ReadonlyArray<readonly [number, string]> = [
+      [20, 'custom_theme'],
+      [21, 'theme_preference'],
+      [22, 'job'],
+    ];
+    for (const [index, table] of futureTables) {
+      if (initial.length <= index) {
+        const exists = await sql`SELECT TABLE_NAME FROM information_schema.TABLES
+          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ${table}`.execute(db);
+        if (exists.rows.length !== 0) {
+          throw new Error('Unrecorded future schema table requires reconciliation');
+        }
+      }
     }
     let applied = 0;
     if (initial.length < 9) {

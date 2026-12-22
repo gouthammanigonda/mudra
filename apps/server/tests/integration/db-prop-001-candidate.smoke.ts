@@ -304,8 +304,25 @@ try {
     assert.equal(afterIso, 'REPEATABLE-READ');
     console.info('DB_PROP_001_INDEXED_LOCK_AND_ISOLATION_PASS');
 
-    // ChatGPT #203 Finding #3:
-    // (a) Real guarded concurrent same-intent enqueue vs readiness under READ COMMITTED.
+    // ChatGPT #203 Finding #3 + #204 review:
+    // Deterministic barrier tests for BOTH lock-acquisition orders with an independent
+    // obligation ledger (proving zero false-ready results while an obligation is outstanding).
+    // Note: final account-deletion completion composition remains PR #92 gated.
+    const deferred = () => {
+      let resolve!: () => void;
+      const promise = new Promise<void>((r) => {
+        resolve = r;
+      });
+      return { promise, resolve };
+    };
+    const makeObligationAuthority = (outstanding: Set<string>) => async () => ({
+      kind: 'verified' as const,
+      unresolvedObjectIds: [...outstanding].sort(),
+      unresolvedJobIds: [] as const,
+    });
+
+    // Order A: enqueue acquires account lock FIRST, writes job row + commits;
+    // concurrent readiness waits deterministically, then MUST observe the job row.
     const userC = await seedUser(randomUUID());
     const fenceC = await prepareDeletionFence(pool, userC, async () => true);
     assert.ok(fenceC);
@@ -314,46 +331,114 @@ try {
       VALUES (${detachedC.id}, ${detachedC.key}, 'ORIGINAL', 'DELETING', UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))`.execute(
       db,
     );
-    const trialC = createJobTrial(
+    const outstandingC = new Set<string>([detachedC.id]);
+    const orderAEnqLocked = deferred();
+    const orderAAllowCommit = deferred();
+    let orderAReadyEntered = false;
+    const orderAEnqJobId = randomUUID();
+    const orderAEnqueue = withAccountTransaction(
+      pool,
+      { userId: userC.userId, isolationLevel: 'READ COMMITTED' },
+      async (scope) => {
+        orderAEnqLocked.resolve();
+        await orderAAllowCommit.promise;
+        await sql`INSERT INTO job
+          (id, document_id, type, logical_key, payload, state, run_at, fence, attempt, max_attempts, created_at, updated_at)
+          VALUES (${orderAEnqJobId}, NULL, 'ORIGINAL_SETTLEMENT',
+            ${'original-settlement:' + fenceC.intentId + ':' + detachedC.id},
+            ${JSON.stringify({ version: 1, intentId: fenceC.intentId, objectId: detachedC.id })},
+            'PENDING', UTC_TIMESTAMP(3), 0, 0, 3, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))`.execute(
+          scope.db,
+        );
+      },
+    );
+    await orderAEnqLocked.promise;
+    const orderAReadiness = withAccountTransaction(
+      pool,
+      { userId: userC.userId, isolationLevel: 'READ COMMITTED' },
+      async (scope) => {
+        orderAReadyEntered = true;
+        return inspectAccountUploadCleanupReadiness(scope, fenceC, [fingerprint], {
+          coveredExternalTables: ['custom_theme', 'theme_preference'],
+          cleanupObligations: makeObligationAuthority(outstandingC),
+        });
+      },
+    );
+    await new Promise((r) => setTimeout(r, 150));
+    assert.equal(orderAReadyEntered, false, 'Readiness must wait on account lock held by enqueue');
+    orderAAllowCommit.resolve();
+    const [, orderAResult] = await Promise.all([orderAEnqueue, orderAReadiness]);
+    assert.equal(orderAResult.uploadReady, false);
+    assert.deepEqual(orderAResult.detachedObligations.unresolvedJobIds, [orderAEnqJobId]);
+    assert.deepEqual(orderAResult.detachedObligations.unresolvedObjectIds, [detachedC.id]);
+    const enqueuedJobId = orderAEnqJobId;
+
+    // Order B: readiness acquires account lock FIRST while independent obligation is already
+    // recorded (before enqueue writes its job row). Must NOT return a false-ready result.
+    const userD = await seedUser(randomUUID());
+    const fenceD = await prepareDeletionFence(pool, userD, async () => true);
+    assert.ok(fenceD);
+    const detachedD = newObjectIdentity('ORIGINAL');
+    await sql`INSERT INTO storage_object (id, object_key, kind, state, created_at, delete_after)
+      VALUES (${detachedD.id}, ${detachedD.key}, 'ORIGINAL', 'DELETING', UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))`.execute(
+      db,
+    );
+    const outstandingD = new Set<string>([detachedD.id]);
+    const trialD = createJobTrial(
       config,
       pool,
       {
         async readDurableAccountIntent(id: string) {
-          return id === fenceC.intentId ? fenceC : null;
+          return id === fenceD.intentId ? fenceD : null;
         },
       },
-      (intentId, objId) => intentId === fenceC.intentId && objId === detachedC.id,
+      (intentId, objId) => intentId === fenceD.intentId && objId === detachedD.id,
     );
-    const okObligations = async () => ({
-      kind: 'verified' as const,
-      unresolvedObjectIds: [] as const,
-      unresolvedJobIds: [] as const,
-    });
-    const [enqueuedJobId] = await Promise.all([
-      trialC.enqueue(fenceC.intentId, detachedC.id),
-      withAccountTransaction(
-        pool,
-        { userId: userC.userId, isolationLevel: 'READ COMMITTED' },
-        (scope) =>
-          inspectAccountUploadCleanupReadiness(scope, fenceC, [fingerprint], {
-            coveredExternalTables: ['custom_theme', 'theme_preference'],
-            cleanupObligations: okObligations,
-          }),
-      ),
-    ]);
-    await withAccountTransaction(
+    const orderBReadyLocked = deferred();
+    const orderBAllowReady = deferred();
+    let orderBEnqSettled = false;
+    const orderBReadiness = withAccountTransaction(
       pool,
-      { userId: userC.userId, isolationLevel: 'READ COMMITTED' },
+      { userId: userD.userId, isolationLevel: 'READ COMMITTED' },
       async (scope) => {
-        const afterRace = await inspectAccountUploadCleanupReadiness(scope, fenceC, [fingerprint], {
+        orderBReadyLocked.resolve();
+        await orderBAllowReady.promise;
+        return inspectAccountUploadCleanupReadiness(scope, fenceD, [fingerprint], {
           coveredExternalTables: ['custom_theme', 'theme_preference'],
-          cleanupObligations: okObligations,
+          cleanupObligations: makeObligationAuthority(outstandingD),
         });
-        assert.equal(afterRace.uploadReady, false);
-        assert.deepEqual(afterRace.detachedObligations.unresolvedJobIds, [enqueuedJobId]);
-        assert.deepEqual(afterRace.detachedObligations.unresolvedObjectIds, [detachedC.id]);
       },
     );
+    await orderBReadyLocked.promise;
+    const orderBEnqueue = trialD.enqueue(fenceD.intentId, detachedD.id).finally(() => {
+      orderBEnqSettled = true;
+    });
+    await new Promise((r) => setTimeout(r, 150));
+    assert.equal(orderBEnqSettled, false, 'Enqueue must wait on account lock held by readiness');
+    orderBAllowReady.resolve();
+    const [orderBResult, orderBJobId] = await Promise.all([orderBReadiness, orderBEnqueue]);
+    assert.equal(orderBResult.uploadReady, false);
+    assert.deepEqual(orderBResult.detachedObligations.unresolvedObjectIds, [detachedD.id]);
+    assert.deepEqual(orderBResult.detachedObligations.unresolvedJobIds, []);
+    await withAccountTransaction(
+      pool,
+      { userId: userD.userId, isolationLevel: 'READ COMMITTED' },
+      async (scope) => {
+        const afterOrderB = await inspectAccountUploadCleanupReadiness(
+          scope,
+          fenceD,
+          [fingerprint],
+          {
+            coveredExternalTables: ['custom_theme', 'theme_preference'],
+            cleanupObligations: makeObligationAuthority(outstandingD),
+          },
+        );
+        assert.equal(afterOrderB.uploadReady, false);
+        assert.deepEqual(afterOrderB.detachedObligations.unresolvedJobIds, [orderBJobId]);
+      },
+    );
+
+    const okObligations = makeObligationAuthority(new Set());
 
     // (b) Malformed SUCCEEDED job payload (invalid, uppercase, non-string objectId) must fail closed.
     for (const badObjectId of ['NOT-A-UUID', randomUUID().toUpperCase(), 12345] as const) {

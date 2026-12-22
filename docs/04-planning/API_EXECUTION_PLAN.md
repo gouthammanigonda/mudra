@@ -602,3 +602,10 @@ All responses carry `X-Request-Id`, `X-Content-Type-Options: nosniff`, `Referrer
   - **PR `#92` (`fee394f1`, account deletion):** no new MySQL migration keys. Next: compose `inspectAccountUploadCleanupReadiness` (with `isolationLevel: 'READ COMMITTED'`) and `#111`'s `theme-cleanup.ts` into `#92`'s readiness callback via `composeCleanupReadiness`.
   - **PR `#145` (`152bce2a`, `REC-02` recovery ledger):** no new MySQL migration keys; depends on `#92`. Next: tighten live ledger writer/reader to enforce `canonicalUuidV4Schema` (`DB-05`) and complete live independent ledger proof (`REC-C01/02`).
 - **Consolidated hosted acceptance runbook:** [HOSTED_ACCEPTANCE_RUNBOOK.md](HOSTED_ACCEPTANCE_RUNBOOK.md) (no live operations executed).
+
+### DB-PROP-001 v0.1 permanent development registration — 2026-12-22 IST
+
+- **Approval recorded (`2026-12-22 IST`, `d93f92cb745511082e319bd08d105d05039601d0`, all 6 conditions):** See [DATABASE_DECISION_PROPOSAL.md §6](DATABASE_DECISION_PROPOSAL.md#6-permanent-development-registration-approval-record-2026-12-22-ist), [ADR-038–044](../03-architecture/decisions/ADR-038-044-physical-schema.md), and [ADR-045–051](../03-architecture/decisions/ADR-045-051-consistency-contracts.md). **No hosted approval, global isolation change, live OCI op, worker enablement, or `#92`/`#145` merge is implied.**
+- **PR `#204` (`antigravity/db-prop-001-registration`) verification additions:**
+  - Authentic historical `20→23` (`3` applied) and `22→23` (`1` applied) upgrades, repeat `0`, preserved prefix timestamps/domain rows, `schemaSha256`/`ledgerSha256` parity, unrecorded `job` DDL denial, and old-20-provider rejection after 23 (`registered-23-upgrade.smoke.ts`).
+  - Deterministic both-order same-intent enqueue vs readiness lock barriers with independent obligation authority (Order A: enqueue first → readiness observes job row; Order B: readiness first with pre-recorded independent obligation → `uploadReady: false`, zero false-ready result). Final account-deletion completion composition remains PR `#92` gated.
