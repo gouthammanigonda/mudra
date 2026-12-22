@@ -126,6 +126,19 @@ const server = createServer(
           );
           return;
         }
+        if (faultMode === 'skip-version-marker') {
+          res.writeHead(200, { 'content-type': 'application/xml' });
+          res.end(
+            renderVersionsXml(
+              prefix,
+              [{ key: target.key, versionId: 'v1', kind: 'version' }],
+              true,
+              target.key,
+              'unseen-v99',
+            ),
+          );
+          return;
+        }
         const matching = versions
           .filter((item) => item.key.startsWith(prefix))
           .sort((a, b) =>
@@ -291,8 +304,12 @@ try {
   assert.equal(await worker(attempt, claim, signal), 'pending');
   assert.equal(deleteCalls, 0);
 
-  // 5. Out-of-prefix continuation marker denies removal.
+  // 5. Out-of-prefix and forward-skipping continuation markers deny removal.
   faultMode = 'out-of-prefix-marker';
+  assert.equal(await worker(attempt, claim, signal), 'pending');
+  assert.equal(deleteCalls, 0);
+
+  faultMode = 'skip-version-marker';
   assert.equal(await worker(attempt, claim, signal), 'pending');
   assert.equal(deleteCalls, 0);
 

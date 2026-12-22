@@ -209,12 +209,12 @@ function createOperationBudget(callerSignal: AbortSignal, bounds: Bounds): Opera
     async run<T>(
       operation: (signal: AbortSignal) => Promise<T>,
     ): Promise<{ ok: true; value: T } | { ok: false }> {
-      const remainingMs = Math.floor(deadlineAt - performance.now());
+      const startedAt = performance.now();
+      const remainingMs = Math.floor(deadlineAt - startedAt);
       if (overall.signal.aborted || remainingMs <= 0) return { ok: false };
-      const request = createTimeoutSignal(
-        overall.signal,
-        Math.min(bounds.requestTimeoutMs, remainingMs),
-      );
+      const requestBudgetMs = Math.min(bounds.requestTimeoutMs, remainingMs);
+      const requestDeadlineAt = startedAt + requestBudgetMs;
+      const request = createTimeoutSignal(overall.signal, requestBudgetMs);
       let onAbort: (() => void) | undefined;
       try {
         // Race against abort so callbacks/clients that ignore cancellation cannot hang.
@@ -230,7 +230,15 @@ function createOperationBudget(callerSignal: AbortSignal, bounds: Bounds): Opera
             () => ({ ok: false as const }),
           );
         const outcome = await Promise.race([workPromise, abortPromise]);
-        if (!outcome.ok || request.signal.aborted || overall.signal.aborted) {
+        // Recheck monotonic elapsed time even if timer callbacks have been delayed.
+        const finishedAt = performance.now();
+        if (
+          !outcome.ok ||
+          request.signal.aborted ||
+          overall.signal.aborted ||
+          finishedAt >= requestDeadlineAt ||
+          finishedAt >= deadlineAt
+        ) {
           return { ok: false };
         }
         return outcome;
@@ -265,6 +273,7 @@ function validateNextMarkerPair(
   prefix: string,
   previousKeyMarker: string | undefined,
   maxKeyOnPage: string | undefined,
+  allowedSecondaryMarkers: ReadonlySet<string>,
   nextKeyMarker: unknown,
   nextSecondaryMarker: unknown,
   seenMarkers: Set<string>,
@@ -273,7 +282,9 @@ function validateNextMarkerPair(
   if (typeof nextSecondaryMarker !== 'string' || nextSecondaryMarker.length === 0) return null;
   if (!nextKeyMarker.startsWith(prefix)) return null;
   if (previousKeyMarker !== undefined && nextKeyMarker < previousKeyMarker) return null;
-  if (maxKeyOnPage !== undefined && nextKeyMarker < maxKeyOnPage) return null;
+  // Require exact boundary key and a returned secondary ID (no ordering assumption on opaque IDs).
+  if (maxKeyOnPage === undefined || nextKeyMarker !== maxKeyOnPage) return null;
+  if (!allowedSecondaryMarkers.has(nextSecondaryMarker)) return null;
   const token = markerToken(nextKeyMarker, nextSecondaryMarker);
   if (seenMarkers.has(token)) return null;
   seenMarkers.add(token);
@@ -368,6 +379,7 @@ export function createS3CleanupProvider(
       ];
       let entriesOnPage = 0;
       let maxKeyOnPage: string | undefined;
+      const versionIdsAtMaxKey = new Set<string>();
       for (const list of lists) {
         for (const entry of list.entries) {
           entriesOnPage += 1;
@@ -383,6 +395,14 @@ export function createS3CleanupProvider(
           }
           if (maxKeyOnPage === undefined || record.Key > maxKeyOnPage) {
             maxKeyOnPage = record.Key;
+            versionIdsAtMaxKey.clear();
+          }
+          if (
+            record.Key === maxKeyOnPage &&
+            typeof record.VersionId === 'string' &&
+            record.VersionId.length > 0
+          ) {
+            versionIdsAtMaxKey.add(record.VersionId);
           }
           // Preserve prefix-similar siblings and out-of-scope objects untouched.
           if (record.Key !== key) continue;
@@ -409,6 +429,7 @@ export function createS3CleanupProvider(
         key,
         keyMarker,
         maxKeyOnPage,
+        versionIdsAtMaxKey,
         response.NextKeyMarker,
         response.NextVersionIdMarker,
         seenMarkers,
@@ -456,6 +477,7 @@ export function createS3CleanupProvider(
 
       let entriesOnPage = 0;
       let maxKeyOnPage: string | undefined;
+      let lastUploadId: string | undefined;
       for (const entry of response.Uploads ?? []) {
         entriesOnPage += 1;
         scanned += 1;
@@ -464,11 +486,14 @@ export function createS3CleanupProvider(
         const upload = entry as { Key?: unknown; UploadId?: unknown };
         if (typeof upload.Key !== 'string' || !upload.Key.startsWith(key)) return 'unknown';
         if (keyMarker !== undefined && upload.Key < keyMarker) return 'unknown';
-        if (maxKeyOnPage === undefined || upload.Key > maxKeyOnPage) {
-          maxKeyOnPage = upload.Key;
-        }
+        if (maxKeyOnPage !== undefined && upload.Key < maxKeyOnPage) return 'unknown';
+        maxKeyOnPage = upload.Key;
+        lastUploadId =
+          typeof upload.UploadId === 'string' && upload.UploadId.length > 0
+            ? upload.UploadId
+            : undefined;
         if (upload.Key !== key) continue;
-        if (typeof upload.UploadId !== 'string' || upload.UploadId.length === 0) return 'unknown';
+        if (lastUploadId === undefined) return 'unknown';
         return 'unknown';
       }
 
@@ -479,10 +504,13 @@ export function createS3CleanupProvider(
         return 'none';
       }
       if (entriesOnPage === 0) return 'unknown';
+      const allowedUploadIds =
+        lastUploadId === undefined ? new Set<string>() : new Set([lastUploadId]);
       const next = validateNextMarkerPair(
         key,
         keyMarker,
         maxKeyOnPage,
+        allowedUploadIds,
         response.NextKeyMarker,
         response.NextUploadIdMarker,
         seenMarkers,

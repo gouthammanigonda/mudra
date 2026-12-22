@@ -90,6 +90,7 @@ describe('isolated S3 CleanupProvider', () => {
 
   afterEach(() => {
     provider?.close();
+    vi.restoreAllMocks();
   });
 
   test('REV-BFR02-02: enforces distinct cleanup, verification and forbidden principals', () => {
@@ -448,7 +449,7 @@ describe('isolated S3 CleanupProvider', () => {
           IsTruncated: true,
           NextKeyMarker: `${object.key}-sibling`,
           NextVersionIdMarker: 'm1',
-          Versions: [{ Key: `${object.key}-sibling`, VersionId: 'sib-1' }],
+          Versions: [{ Key: `${object.key}-sibling`, VersionId: 'm1' }],
         }),
       )
       .mockResolvedValueOnce(
@@ -456,7 +457,7 @@ describe('isolated S3 CleanupProvider', () => {
           IsTruncated: true,
           NextKeyMarker: `${object.key}-sibling`,
           NextVersionIdMarker: 'm1',
-          Versions: [{ Key: `${object.key}-sibling`, VersionId: 'sib-2' }],
+          Versions: [{ Key: `${object.key}-sibling`, VersionId: 'm1' }],
         }),
       );
     expect(await provider.verify(object, attemptId, signal())).toBe('unknown');
@@ -497,7 +498,7 @@ describe('isolated S3 CleanupProvider', () => {
           IsTruncated: true,
           NextKeyMarker: object.key,
           NextVersionIdMarker: `m${i}`,
-          Versions: [{ Key: object.key, VersionId: `v${i}` }],
+          Versions: [{ Key: object.key, VersionId: `m${i}` }],
         }),
       );
     }
@@ -609,7 +610,7 @@ describe('isolated S3 CleanupProvider', () => {
       return okResponse({
         IsTruncated: true,
         NextKeyMarker: `${object.key}-sibling`,
-        NextVersionIdMarker: `m${listCalls}`,
+        NextVersionIdMarker: `sib-${listCalls}`,
         Versions: [{ Key: `${object.key}-sibling`, VersionId: `sib-${listCalls}` }],
       });
     });
@@ -657,5 +658,137 @@ describe('isolated S3 CleanupProvider', () => {
     controller.abort();
     expect(await provider.verify(object, attemptId, controller.signal)).toBe('unknown');
     expect(verifyClient().send).toHaveBeenCalledTimes(4);
+  });
+
+  test('REV-BFR02-10: rejects results after monotonic deadline even if timer callback is delayed', async () => {
+    let clock = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => clock);
+    const delayedOracle = vi.fn<WriteSettlementOracle>(async () => {
+      // Simulate event-loop stall where AbortSignal timer has not fired yet.
+      clock += 60;
+      return 'settled';
+    });
+    const requestProvider = createS3CleanupProvider(
+      baseSettings({ requestTimeoutMs: 50, operationTimeoutMs: 200 }),
+      delayedOracle,
+    );
+    expect(await requestProvider.writes(object, attemptId, signal())).toBe('unknown');
+    expect(verifyClient().send).not.toHaveBeenCalled();
+    requestProvider.close();
+
+    // Overall deadline exceeded across multiple calls without any timer firing.
+    clock = 2000;
+    const stepOracle = vi.fn<WriteSettlementOracle>(async () => {
+      clock += 40;
+      return 'settled';
+    });
+    const overallProvider = createS3CleanupProvider(
+      baseSettings({ requestTimeoutMs: 100, operationTimeoutMs: 110 }),
+      stepOracle,
+    );
+    verifyClient().send.mockImplementationOnce(async () => {
+      clock += 40;
+      return okResponse({ IsTruncated: false, Versions: [] });
+    });
+    // Elapsed: 40 (oracle) + 40 (list) + 40 (post-enum oracle) = 120 >= 110 overall deadline.
+    expect(await overallProvider.verify(object, attemptId, signal())).toBe('unknown');
+    overallProvider.close();
+  });
+
+  test('REV-BFR02-11: rejects forward-skipping markers and supports opaque non-ordered version IDs', async () => {
+    provider = createS3CleanupProvider(baseSettings(), oracle);
+
+    // Forward-skipping NextKeyMarker on ListObjectVersions fails closed.
+    const skipKeyVersions = okResponse({
+      IsTruncated: true,
+      NextKeyMarker: `${object.key}-zzz`,
+      NextVersionIdMarker: 'v1',
+      Versions: [{ Key: object.key, VersionId: 'v1' }],
+    });
+    verifyClient().send.mockResolvedValueOnce(skipKeyVersions);
+    expect(await provider.remove(object, attemptId, signal())).toBe('unknown');
+    verifyClient().send.mockResolvedValueOnce(skipKeyVersions);
+    expect(await provider.verify(object, attemptId, signal())).toBe('unknown');
+    expect(cleanupClient().send).not.toHaveBeenCalled();
+
+    // Forward-skipping NextVersionIdMarker not present on the page fails closed.
+    const skipVersionId = okResponse({
+      IsTruncated: true,
+      NextKeyMarker: object.key,
+      NextVersionIdMarker: 'unseen-v99',
+      Versions: [
+        { Key: object.key, VersionId: 'v1' },
+        { Key: object.key, VersionId: 'v2' },
+      ],
+    });
+    verifyClient().send.mockResolvedValueOnce(skipVersionId);
+    expect(await provider.remove(object, attemptId, signal())).toBe('unknown');
+    verifyClient().send.mockResolvedValueOnce(skipVersionId);
+    expect(await provider.verify(object, attemptId, signal())).toBe('unknown');
+    expect(cleanupClient().send).not.toHaveBeenCalled();
+
+    // Opaque non-lexicographically-ordered version IDs succeed when marker matches returned page.
+    verifyClient()
+      .send.mockResolvedValueOnce(
+        okResponse({
+          IsTruncated: true,
+          NextKeyMarker: object.key,
+          NextVersionIdMarker: 'aaa-opaque-2',
+          Versions: [
+            { Key: object.key, VersionId: 'zzz-opaque-1' },
+            { Key: object.key, VersionId: 'aaa-opaque-2' },
+          ],
+        }),
+      )
+      .mockResolvedValueOnce(
+        okResponse({
+          IsTruncated: false,
+          Versions: [{ Key: object.key, VersionId: 'mmm-opaque-3' }],
+        }),
+      );
+    cleanupClient().send.mockResolvedValue(okResponse({}, 204));
+    expect(await provider.remove(object, attemptId, signal())).toBe('acknowledged');
+    expect(cleanupClient().send).toHaveBeenCalledTimes(3);
+
+    // Forward-skipping NextKeyMarker on ListMultipartUploads fails closed.
+    verifyClient().send.mockResolvedValueOnce(
+      okResponse({
+        IsTruncated: true,
+        NextKeyMarker: `${object.key}-zzz`,
+        NextUploadIdMarker: 'sib-u1',
+        Uploads: [{ Key: `${object.key}-a`, UploadId: 'sib-u1' }],
+      }),
+    );
+    expect(await provider.writes(object, attemptId, signal())).toBe('unknown');
+
+    // Forward-skipping NextUploadIdMarker (not last returned upload) fails closed.
+    verifyClient().send.mockResolvedValueOnce(
+      okResponse({
+        IsTruncated: true,
+        NextKeyMarker: `${object.key}-a`,
+        NextUploadIdMarker: 'u1',
+        Uploads: [
+          { Key: `${object.key}-a`, UploadId: 'u1' },
+          { Key: `${object.key}-a`, UploadId: 'u2' },
+        ],
+      }),
+    );
+    expect(await provider.writes(object, attemptId, signal())).toBe('unknown');
+
+    // Opaque non-ordered UploadId matching the last returned upload continues cleanly.
+    verifyClient()
+      .send.mockResolvedValueOnce(
+        okResponse({
+          IsTruncated: true,
+          NextKeyMarker: `${object.key}-a`,
+          NextUploadIdMarker: 'aaa-u2',
+          Uploads: [
+            { Key: `${object.key}-a`, UploadId: 'zzz-u1' },
+            { Key: `${object.key}-a`, UploadId: 'aaa-u2' },
+          ],
+        }),
+      )
+      .mockResolvedValueOnce(okResponse({ IsTruncated: false, Uploads: [] }));
+    expect(await provider.writes(object, attemptId, signal())).toBe('settled');
   });
 });
