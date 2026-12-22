@@ -167,6 +167,18 @@ Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b
 
 [UP-IDEM v0.1 — owner-approved upload retry contract](03-architecture/database/CONSISTENCY_CONTRACTS.md#up-idem-v01--exact-owner-approval) — exact `c812f21e546eef8cd730455c460bccca1967e1f6`, UP-I01–04; coordinated implementation and verification, no hosted activation.
 
+[THEME-PAR v0.1 — approved early theme sequencing; THEME-HTTP v0.1 approved contract decisions](04-planning/THEME_API_PARALLEL_SLICE.md). Owner approved THEME-PAR-01–04 at exact `b9a46a07b65c2d69224ef3e86f31b985e5ec8fe2`, 2026-12-17 IST. No new approved wire or schema revision.
+
+### THEME-HTTP approval — 2026-12-17 IST
+
+Owner explicitly approved THEME-HTTP v0.1, THEME-HTTP-01–06, on 2026-12-17 IST at exact `3c8dab522ce05754ba9a66e4ecd5c173a80f2196` ([approval](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7783848092)). The approved choices authorize eligible implementation; exact migration registration, shared idempotency provider/retention, deletion cleanup, integration and public release remain gated.
+
+### THEME-DB approval and isolated persistence — 2026-12-17 IST
+
+Owner approved THEME-DB v0.1 at exact `8baccc6e13e850b249323b5d9d1835a49a7b0e2f`, THEME-DB-01–04, 2026-12-17 IST ([approval](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7784588610)). All four standard workflows passed on the approved revision. No permanent registration, shared replay provider or recovery release approval inferred.
+
+Added unregistered two-table DDL, guarded account-scoped collection read, preference change and theme update services, and a disposable MySQL fixture for passive defaults, cross-account FK, exclusive mode, stale concurrent rename and fence denial. No route, create/delete command, permanent key or default CLI change. Shared UP-IDEM v0.1 approval is reconciled from develop `7369b63303bf390f06b86c353bd3b0ba2c1c013d`; coordinate the common provider and actor-scope cleanup, not a second ledger. Remaining fixtures include both fence commit orders, Unicode boundary/collation, cap race, rollback, cleanup/recovery and coordinated migration upgrade/repeat. Local pinned environment unavailable; draft-only pinned formatter/full preflight and ordinary CI required.
+
 [MULTIPART-01 v0.1 approved](04-planning/WP_0403_PDF_INGRESS.md#multipart-01-v01--exact-owner-approval) — exact `621c7011c23ee987fc40f3ab90845d00428e6185`; conditional streaming decoder dependency and verification.
 
 [Verified P0 shared development handoff](04-planning/API_EXECUTION_PLAN.md#verified-integration-and-return-to-owning-teams) — PR #146 merged; disposable migrations and shared authority available to BE-A/BE-B. [Exact verification](04-planning/PROJECT_STATUS.md#wp-0403-p0-shared-development-handoff--verified-2026-12-17-ist). Permanent migration registration and hosted release gates remain open.

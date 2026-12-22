@@ -598,6 +598,9 @@ jobs:
           mysql_root mudra_bfr02_job_restore_test < "$scratch/job-source.sql"
           BFR_UPLOAD_RESTORE_FIXTURE="$RUNNER_TEMP/bfr02-upload-fixture.json" \
             DB_NAME=mudra_bfr02_job_restore_test pnpm --filter @mudra/server exec tsx tests/integration/cleanup-job.smoke.ts
+          # Registered 23-key theme repository, fenced cleanup composition & real-session HTTP smoke (PR #111).
+          DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/theme-repository.smoke.ts
+          DB_NAME=mudra_combined_fresh_test pnpm --filter @mudra/server exec tsx tests/integration/theme-http.smoke.ts
           # Isolated BFR-02 account readiness + wired MySQL/S3-TLS settlement & restore smoke.
           openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' \
             -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' \
