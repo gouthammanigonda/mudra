@@ -13,6 +13,8 @@ import { prepareDeletionFence } from '../../src/domains/identity/deletion-fence.
 import {
   composeCleanupReadiness,
   inspectAccountUploadCleanupReadiness,
+  inspectAccountUploadReplayReadiness,
+  type CleanupObligationResult,
 } from '../../src/infrastructure/database/account-cleanup-readiness.js';
 import { createThemeCleanup } from '../../src/infrastructure/database/theme-cleanup.js';
 import { createDatabase, databasePoolOptions } from '../../src/infrastructure/database/database.js';
@@ -403,6 +405,221 @@ try {
   assert.deepEqual(await readThemes(pool, other), unrelatedBefore);
   assert.deepEqual(await replayRows(otherId), unrelatedReplay);
   console.log('THEME_DB_IDENTITY_DELETION_COMPOSITION_PASS');
+
+  // Post-deletion idempotent replay readiness verification (shared helper, zero bespoke test logic).
+  const legacyUploadKey = createUploadFingerprinter(Buffer.alloc(32, 0x44));
+  const replayUploadKeys = [uploadKey, legacyUploadKey];
+  const okPostObligations = async (): Promise<CleanupObligationResult> => ({
+    kind: 'verified',
+    unresolvedObjectIds: [],
+    unresolvedJobIds: [],
+  });
+  // Existing unfenced account must still be rejected by inspectAccountUploadReplayReadiness.
+  await withAccountTransaction(pool, { userId: otherId }, async (scope) => {
+    await assert.rejects(
+      inspectAccountUploadReplayReadiness(
+        scope,
+        { ...intent, accountId: otherId },
+        replayUploadKeys,
+        {
+          coveredExternalTables: ['custom_theme', 'theme_preference'],
+          cleanupObligations: okPostObligations,
+        },
+      ),
+      /Matching account deletion fence required/,
+    );
+  });
+  // Mismatched fence intentId must still be rejected for an existing fenced account.
+  const mismatchAccount = { userId: randomUUID(), sessionId: randomUUID() };
+  await sql`INSERT INTO \`user\` (id,name,email,emailVerified)
+    VALUES (${mismatchAccount.userId},'Synthetic',${mismatchAccount.userId + '@example.invalid'},1)`.execute(
+    db,
+  );
+  await sql`INSERT INTO session (id,userId,expiresAt,updatedAt,token)
+    VALUES (${mismatchAccount.sessionId},${mismatchAccount.userId},UTC_TIMESTAMP(3) + INTERVAL 1 DAY,
+    UTC_TIMESTAMP(3),${randomUUID()})`.execute(db);
+  const mismatchFence = await prepareDeletionFence(pool, mismatchAccount, async () => true);
+  assert.ok(mismatchFence);
+  await withAccountTransaction(pool, { userId: mismatchAccount.userId }, async (scope) => {
+    await assert.rejects(
+      inspectAccountUploadReplayReadiness(
+        scope,
+        { ...mismatchFence, intentId: randomUUID() },
+        replayUploadKeys,
+        {
+          coveredExternalTables: ['custom_theme', 'theme_preference'],
+          cleanupObligations: okPostObligations,
+        },
+      ),
+      /Matching account deletion fence required/,
+    );
+  });
+  // Strict fenced helper remains fail-closed after user and fence rows are removed.
+  await withAccountTransaction(pool, { userId }, async (scope) => {
+    await assert.rejects(
+      inspectAccountUploadCleanupReadiness(scope, intent, replayUploadKeys, {
+        coveredExternalTables: ['custom_theme', 'theme_preference'],
+        cleanupObligations: okPostObligations,
+      }),
+      /Matching account deletion fence required/,
+    );
+  });
+  // Unavailable, mismatched, or malformed independent durable intent authority fails closed before ready().
+  let readyInvoked = 0;
+  const countingReady = composeCleanupReadiness([
+    async (s, i) => {
+      readyInvoked++;
+      const r = await inspectAccountUploadReplayReadiness(s, i, replayUploadKeys, {
+        coveredExternalTables: ['custom_theme', 'theme_preference'],
+        cleanupObligations: okPostObligations,
+      });
+      return r.authorityState === 'post-deletion-absent' && r.uploadReady;
+    },
+    cleanup.ready,
+  ]);
+  for (const badLedger of [
+    { readDurableAccountIntent: async () => undefined },
+    { readDurableAccountIntent: async () => ({ ...intent, accountId: otherId }) },
+    {
+      readDurableAccountIntent: async () => ({
+        ...intent,
+        intentId: intent.intentId.toUpperCase(),
+      }),
+    },
+    {
+      readDurableAccountIntent: async () => {
+        throw new Error('Ledger unavailable');
+      },
+    },
+  ]) {
+    const guarded = createIdentityCleanup(pool, badLedger, countingReady);
+    assert.equal(await guarded(intent), 'pending');
+  }
+  assert.equal(readyInvoked, 0);
+
+  // Post-deletion fail-closed checks: omitted coverage, missing/outstanding/unavailable/malformed obligations.
+  await withAccountTransaction(pool, { userId }, async (scope) => {
+    const unguarded = await inspectAccountUploadReplayReadiness(scope, intent, replayUploadKeys, {
+      cleanupObligations: okPostObligations,
+    });
+    assert.equal(unguarded.authorityState, 'post-deletion-absent');
+    assert.deepEqual(unguarded.unmountedReferenceTables, ['custom_theme', 'theme_preference']);
+    assert.equal(unguarded.uploadReady, false);
+
+    const missingObligations = await inspectAccountUploadReplayReadiness(
+      scope,
+      intent,
+      replayUploadKeys,
+      { coveredExternalTables: ['custom_theme', 'theme_preference'] },
+    );
+    assert.equal(missingObligations.detachedObligations.status, 'unavailable');
+    assert.equal(missingObligations.uploadReady, false);
+
+    const outstanding = await inspectAccountUploadReplayReadiness(scope, intent, replayUploadKeys, {
+      coveredExternalTables: ['custom_theme', 'theme_preference'],
+      cleanupObligations: async () => ({
+        kind: 'verified',
+        unresolvedObjectIds: [],
+        unresolvedJobIds: [randomUUID()],
+      }),
+    });
+    assert.equal(outstanding.uploadReady, false);
+
+    const unavailable = await inspectAccountUploadReplayReadiness(scope, intent, replayUploadKeys, {
+      coveredExternalTables: ['custom_theme', 'theme_preference'],
+      cleanupObligations: async () => ({ kind: 'unavailable' }),
+    });
+    assert.equal(unavailable.detachedObligations.status, 'unavailable');
+    assert.equal(unavailable.uploadReady, false);
+
+    const malformed = await inspectAccountUploadReplayReadiness(scope, intent, replayUploadKeys, {
+      coveredExternalTables: ['custom_theme', 'theme_preference'],
+      cleanupObligations: async () => ({
+        kind: 'verified',
+        unresolvedObjectIds: [randomUUID().toUpperCase()],
+        unresolvedJobIds: [],
+      }),
+    });
+    assert.equal(malformed.detachedObligations.status, 'unavailable');
+    assert.equal(malformed.uploadReady, false);
+  });
+
+  // Malformed SUCCEEDED job payload blocks post-deletion replay.
+  const badJobId = randomUUID();
+  await sql`INSERT INTO job
+    (id, document_id, type, logical_key, payload, state, run_at, fence, attempt, max_attempts, created_at, updated_at)
+    VALUES (${badJobId}, NULL, 'ORIGINAL_SETTLEMENT', ${'bad-replay:' + randomUUID()},
+      ${JSON.stringify({ version: 1, intentId: intent.intentId, objectId: 'not-a-uuid' })},
+      'SUCCEEDED', UTC_TIMESTAMP(3), 1, 1, 3, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))`.execute(db);
+  const replayDeleteIdentity = createIdentityCleanup(
+    pool,
+    { readDurableAccountIntent: async (id) => (id === intent.intentId ? intent : null) },
+    countingReady,
+  );
+  try {
+    assert.equal(await replayDeleteIdentity(intent), 'pending');
+  } finally {
+    await sql`DELETE FROM job WHERE id = ${badJobId}`.execute(db);
+  }
+
+  // Residual upload-first replay record keyed by an older rotated key blocks post-deletion replay.
+  const residualDocId = randomUUID();
+  const residualUploadReplayId = randomUUID();
+  const residualUploadScope = legacyUploadKey.scopeDigest(userId, null);
+  await sql`INSERT INTO document
+    (id, owner_id, title, message, status, revision, resume_step, purge_generation, finalization_generation, last_meaningful_at, created_at, updated_at)
+    VALUES (${residualDocId}, NULL, 'Residual', NULL, 'DRAFT', 1, 1, 0, 0, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))`.execute(
+    db,
+  );
+  await sql`INSERT INTO idempotency_record
+    (id, document_id, scope_digest, operation, key_digest, request_fingerprint, result_ref, created_at, expires_at)
+    VALUES (${residualUploadReplayId}, ${residualDocId}, UNHEX(${residualUploadScope}), 'upload-first',
+      UNHEX(${'a'.repeat(64)}), UNHEX(${'b'.repeat(64)}),
+      ${JSON.stringify({ fileId: randomUUID(), revision: '1', duplicateWarning: false })},
+      UTC_TIMESTAMP(3), UTC_TIMESTAMP(3) + INTERVAL 1 DAY)`.execute(db);
+  try {
+    await withAccountTransaction(pool, { userId }, async (scope) => {
+      const residual = await inspectAccountUploadReplayReadiness(scope, intent, replayUploadKeys, {
+        coveredExternalTables: ['custom_theme', 'theme_preference'],
+        cleanupObligations: okPostObligations,
+      });
+      assert.equal(residual.authorityState, 'post-deletion-absent');
+      assert.equal(residual.uploadBlockers.hasScopedReplayRecords, true);
+      assert.equal(residual.uploadReady, false);
+    });
+    assert.equal(await replayDeleteIdentity(intent), 'pending');
+  } finally {
+    await sql`DELETE FROM idempotency_record WHERE id = ${residualUploadReplayId}`.execute(db);
+    await sql`DELETE FROM document WHERE id = ${residualDocId}`.execute(db);
+  }
+
+  // Residual theme replay record keyed by a retained theme key blocks post-deletion replay.
+  const residualThemeReplayId = randomUUID();
+  const residualThemeScope = fingerprinter.scopeDigest(userId);
+  await sql`INSERT INTO idempotency_record
+    (id, document_id, scope_digest, operation, key_digest, request_fingerprint, result_ref, created_at, expires_at)
+    VALUES (${residualThemeReplayId}, NULL, UNHEX(${residualThemeScope}), 'theme-create',
+      UNHEX(${'c'.repeat(64)}), UNHEX(${'d'.repeat(64)}), NULL,
+      UTC_TIMESTAMP(3), UTC_TIMESTAMP(3) + INTERVAL 1 DAY)`.execute(db);
+  try {
+    assert.equal(await replayDeleteIdentity(intent), 'pending');
+  } finally {
+    await sql`DELETE FROM idempotency_record WHERE id = ${residualThemeReplayId}`.execute(db);
+  }
+
+  // Successful repeated deletion after clearing all residuals; unrelated account remains untouched.
+  assert.equal(await replayDeleteIdentity(intent), 'identity-rows-removed');
+  assert.deepEqual(await readThemes(pool, other), unrelatedBefore);
+  assert.deepEqual(await replayRows(otherId), unrelatedReplay);
+  assert.equal(
+    (await sql`SELECT id FROM \`user\` WHERE id = ${otherId}`.execute(db)).rows.length,
+    1,
+  );
+  assert.equal(
+    (await sql`SELECT id FROM session WHERE id = ${other.sessionId}`.execute(db)).rows.length,
+    1,
+  );
+  console.log('THEME_DB_POST_DELETION_REPLAY_READINESS_PASS');
 
   // Exercise both commit orders through the actual create command and shared fence.
   for (const first of ['fence', 'mutation'] as const) {

@@ -60,6 +60,11 @@ VAL-01–04 supersede earlier candidates: use nullable-document owner-scoped fir
 ## Security reconciliation v0.3
 [DOC-025](../security/SECURITY_CONSOLIDATION.md) governs atomic secret creation with notification/grant, restricted decrypt and bounded expiry, monotonic qualifying session activity, durable HMAC counters and purge fencing. Persist external purge record durably before irreversible deletion; fail closed on incomplete recovery ledger. No distributed atomicity claim. Owner rolling quotas unchanged. Exact ledger provider and restore/key drills pending WP-0304/G3.
 
+### Post-deletion idempotent replay readiness contract — 2026-12-23 IST
+
+- `inspectAccountUploadCleanupReadiness` remains strictly fenced (`requireFencedDocumentCleanup` mandatory) for all existing/active fenced inspections.
+- `inspectAccountUploadReplayReadiness` is the reusable fail-closed companion for `createIdentityCleanup` idempotent replay: the caller must verify independent durable intent authority (`readDurableAccountIntent`) **outside** all database locks first. Inside the transaction it locks `user` → `identity_delete_fence`, rejects any existing unfenced account or mismatched fence, and returns `authorityState: 'fenced' | 'post-deletion-absent'`. When both `user` and `identity_delete_fence` are absent it still executes the full DOC-018 read-only inventory (`document` → `upload_reservation` → `idempotency_record` across all retained keys → `document_file` → `storage_object` → `job` → validated `cleanupObligations` and `unmountedReferenceTables`), failing closed on any residual record, unmounted table, malformed `job.payload.objectId`, or missing/unavailable/malformed obligation authority. Zero external network IO inside database locks.
+
 
 ## CR-001 — Owner-approved overlap amendment (2026-12-06 IST)
 Stable final layer order must be based on immutable configuration and stable field identity, never signer submission arrival order. Exact comparator and visual fixtures to be verified before WP-0406; no new persisted z-index or public contract authorized.

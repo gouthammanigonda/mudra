@@ -5,6 +5,7 @@ import type { AccountDeletionIntent } from '../recovery/recovery-ledger.js';
 import {
   composeCleanupReadiness,
   detectUnmountedReferenceTables,
+  inspectAccountUploadReplayReadiness,
   unmountedReferenceTableNames,
 } from './account-cleanup-readiness.js';
 
@@ -61,6 +62,20 @@ describe('account cleanup readiness composition', () => {
         intentId: intent.intentId.toUpperCase(),
       }),
     ).rejects.toThrow();
+  });
+
+  test('rejects malformed intent and empty retained upload keys before DB locks', async () => {
+    await expect(
+      inspectAccountUploadReplayReadiness(
+        scope,
+        { ...intent, intentId: intent.intentId.toUpperCase() },
+        [{ scopeDigest: () => 'a'.repeat(64) }],
+      ),
+    ).rejects.toThrow();
+
+    await expect(inspectAccountUploadReplayReadiness(scope, intent, [])).rejects.toThrow(
+      /Upload replay scope inventory unavailable/,
+    );
   });
 
   test('flags every uncovered schema reference table present in the database', () => {
