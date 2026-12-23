@@ -719,6 +719,8 @@ jobs:
           /tmp/mudra-contracts/bin/openapi-spec-validator docs/03-architecture/auth-core.openapi.json
           /tmp/mudra-contracts/bin/openapi-spec-validator docs/03-architecture/auth-google.openapi.json
           /tmp/mudra-contracts/bin/openapi-spec-validator docs/03-architecture/runtime-configuration.openapi.yaml
+          /tmp/mudra-contracts/bin/python scripts/api-docs/test_validate_contracts.py
+          /tmp/mudra-contracts/bin/python scripts/api-docs/validate_contracts.py --strict-yaml --baseline HEAD^1
       - run: python3 scripts/test_markdown_paths.py
       - run: python3 scripts/generate_graph.py --check
       - run: python3 scripts/test_graph.py
