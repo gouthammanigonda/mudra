@@ -83,6 +83,7 @@ export async function createConfiguredServer(options: Options) {
     csrfKey: options.csrfKey,
     rateKey: options.rateKey,
     accountCsrf: identity.csrf,
+    ...(options.deletionRecovery ? { deletionFenceEnabled: true } : {}),
     ...(options.configurationVersion === undefined
       ? {}
       : { configurationVersion: options.configurationVersion }),

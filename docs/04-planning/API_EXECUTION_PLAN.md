@@ -632,3 +632,11 @@ All responses carry `X-Request-Id`, `X-Content-Type-Options: nosniff`, `Referrer
 - **Downstream compatibility (`#92` & `#145`, untouched & unmerged):**
   - **PR `#92` (`feature/account-deletion`):** compose `createThemeCleanup(retainedThemeKeys).ready` + `inspectAccountUploadCleanupReadiness(..., { coveredExternalTables: ['custom_theme', 'theme_preference'], cleanupObligations })` inside `#92`'s readiness callback via `composeCleanupReadiness`, and invoke `themeCleanup.remove(scope, intent)` before deleting `user` (since `theme_preference` and `custom_theme` use `ON DELETE RESTRICT`).
   - **PR `#145` (`REC-02` recovery ledger):** no new MySQL migration keys; preserve `canonicalUuidV4Schema` (`DB-05`) on live ledger writes/reads and supply the independent `cleanupObligations` authority to `inspectAccountUploadCleanupReadiness`.
+
+### PR #92 account deletion integration against `develop` (`f12ab85e`) — 2026-12-23 IST
+
+- **Baseline:** `origin/develop` `f12ab85e75dc4ad30e2c9560bcfc020d863c616f` (PR `#111` merged).
+- **Composition verified:** `createIdentityCleanup` composes actual `createThemeCleanup.ready` + `inspectAccountUploadCleanupReadiness(..., { coveredExternalTables: ['custom_theme', 'theme_preference'], cleanupObligations })` via `composeCleanupReadiness` in both `theme-repository.smoke.ts` (end-to-end obligation-blocked → cleared → identity-rows-removed while preserving unrelated accounts) and `upload-restored-evidence.smoke.ts` (restored 23-key DB blocked with retained sent document preserved and unguarded omission failing closed).
+- **Canonical cursor check:** `deletion-reconciler.ts` rejects non-lowercase UUIDv4 cursors (`DB-05`).
+- **Post-deletion replay readiness (`2026-12-23 IST`):** Added reusable fail-closed `inspectAccountUploadReplayReadiness` in `account-cleanup-readiness.ts` (keeping `inspectAccountUploadCleanupReadiness` strictly fenced). Verifies independent durable intent authority outside locks, retained replay keys, residual references, unmounted tables, malformed job payloads, and independent obligations (`THEME_DB_POST_DELETION_REPLAY_READINESS_PASS` on real MySQL `8.4`).
+- **Kept draft & unmerged:** downstream `#145` stacks on this branch.

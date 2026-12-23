@@ -89,6 +89,16 @@ export type AccountUploadCleanupReadiness = Readonly<{
   uploadReady: boolean;
 }>;
 
+export type AccountUploadReplayReadiness = AccountUploadCleanupReadiness &
+  Readonly<{
+    authorityState: 'fenced' | 'post-deletion-absent';
+  }>;
+
+export type AccountUploadReadinessOptions = Readonly<{
+  coveredExternalTables?: readonly string[];
+  cleanupObligations?: CleanupObligationCheck;
+}>;
+
 const uuidV4Schema = canonicalUuidV4Schema;
 const obligationResultSchema = z.discriminatedUnion('kind', [
   z.strictObject({
@@ -210,6 +220,36 @@ function isValidVerifiedOriginal(object: {
 }
 
 /**
+ * Strict fenced check for account deletion replay callers.
+ * Rejects any existing unfenced account or mismatched fence. Returns
+ * 'post-deletion-absent' only when both `user` and `identity_delete_fence` are absent.
+ */
+async function requireAccountDeletionReplayAuthority(
+  scope: AccountAuthorityScope,
+  intent: AccountDeletionIntent,
+): Promise<'fenced' | 'post-deletion-absent'> {
+  const { db } = scope;
+  const { accountId } = intent;
+  const userRows = await sql<{ id: string }>`SELECT id FROM \`user\`
+    WHERE id = ${accountId} AND BINARY id = BINARY ${accountId}
+    FOR UPDATE`.execute(db);
+  const fenceRows = await sql<{ intent_id: string; prepared_at: string }>`SELECT intent_id,
+    CONCAT(LEFT(DATE_FORMAT(prepared_at, '%Y-%m-%dT%H:%i:%s.%f'), 23), 'Z') AS prepared_at
+    FROM identity_delete_fence
+    WHERE user_id = ${accountId} AND BINARY user_id = BINARY ${accountId}
+    FOR UPDATE`.execute(db);
+  const hasUser = userRows.rows.length === 1;
+  const fence = fenceRows.rows[0];
+  if (
+    (hasUser && !fence) ||
+    (fence && (fence.intent_id !== intent.intentId || fence.prepared_at !== intent.preparedAt))
+  ) {
+    throw new Error('Matching account deletion fence required');
+  }
+  return fence ? 'fenced' : 'post-deletion-absent';
+}
+
+/**
  * Read-only account-level upload and object cleanup inventory under the existing
  * account fence and DOC-018 lock order: fence -> document -> upload_reservation ->
  * idempotency_record -> document_file (all refs ordered by id) -> storage_object
@@ -220,15 +260,43 @@ export async function inspectAccountUploadCleanupReadiness(
   scope: AccountAuthorityScope,
   record: AccountDeletionIntent,
   retainedUploadKeys: readonly ScopeDeriver[],
-  options: {
-    coveredExternalTables?: readonly string[];
-    cleanupObligations?: CleanupObligationCheck;
-  } = {},
+  options: AccountUploadReadinessOptions = {},
 ): Promise<AccountUploadCleanupReadiness> {
   const intent = accountDeletionIntentSchema.parse(record);
+  await requireFencedDocumentCleanup(scope, intent);
+  return inspectAccountUploadInventory(scope, intent, retainedUploadKeys, options);
+}
+
+/**
+ * Replay-safe companion to `inspectAccountUploadCleanupReadiness` for `createIdentityCleanup`.
+ * Caller MUST verify independent durable intent authority outside all database locks first.
+ * Preserves strict fence checks for existing accounts; when both `user` and
+ * `identity_delete_fence` are absent, still verifies retained replay keys, residual
+ * references, unmounted tables, durable job rows and independent obligations.
+ */
+export async function inspectAccountUploadReplayReadiness(
+  scope: AccountAuthorityScope,
+  record: AccountDeletionIntent,
+  retainedUploadKeys: readonly ScopeDeriver[],
+  options: AccountUploadReadinessOptions = {},
+): Promise<AccountUploadReplayReadiness> {
+  const intent = accountDeletionIntentSchema.parse(record);
+  if (retainedUploadKeys.length === 0) {
+    throw new Error('Upload replay scope inventory unavailable');
+  }
+  const authorityState = await requireAccountDeletionReplayAuthority(scope, intent);
+  const readiness = await inspectAccountUploadInventory(scope, intent, retainedUploadKeys, options);
+  return { ...readiness, authorityState };
+}
+
+async function inspectAccountUploadInventory(
+  scope: AccountAuthorityScope,
+  intent: AccountDeletionIntent,
+  retainedUploadKeys: readonly ScopeDeriver[],
+  options: AccountUploadReadinessOptions,
+): Promise<AccountUploadCleanupReadiness> {
   const { db } = scope;
   const { accountId } = intent;
-  await requireFencedDocumentCleanup(scope, intent);
   if (retainedUploadKeys.length === 0) {
     throw new Error('Upload replay scope inventory unavailable');
   }

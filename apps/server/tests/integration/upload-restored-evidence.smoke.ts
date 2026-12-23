@@ -4,13 +4,20 @@ import { sql } from 'kysely';
 import { createPool } from 'mysql2';
 import { rehearseCleanup, type CleanupFixture } from './cleanup-rehearsal.js';
 import { loadConfig } from '../../src/app/config.js';
+import { createThemeFingerprinter } from '../../src/domains/themes/theme-idempotency.js';
 import { createUploadFingerprinter } from '../../src/domains/documents/upload-idempotency.js';
 import { withAccountTransaction } from '../../src/domains/identity/account-authority.js';
+import { createIdentityCleanup } from '../../src/domains/identity/deletion-cleanup.js';
+import {
+  composeCleanupReadiness,
+  inspectAccountUploadCleanupReadiness,
+} from '../../src/infrastructure/database/account-cleanup-readiness.js';
 import { databasePoolOptions } from '../../src/infrastructure/database/database.js';
 import {
   inspectFencedDraftCleanup,
   inspectFencedUploadReservation,
 } from '../../src/infrastructure/database/document-cleanup-inspection.js';
+import { createThemeCleanup } from '../../src/infrastructure/database/theme-cleanup.js';
 import { resolveOwnerDraftOriginal } from '../../src/infrastructure/database/owner-original-read.js';
 import { replayUploadCommand } from '../../src/infrastructure/database/upload-idempotency-command.js';
 import { createUploadReplayCleanup } from '../../src/infrastructure/database/upload-replay-cleanup.js';
@@ -119,6 +126,59 @@ try {
     assert.equal(evidence.evidence, expected);
     assert.equal(evidence.hasFileReference, expected === 'inconsistent');
   }
+  // Exercise the actual identity cleanup callback composed with theme cleanup,
+  // upload readiness and independent obligation authority on the restored 23-key DB.
+  const themeCleanup = createThemeCleanup([createThemeFingerprinter(Buffer.alloc(32, 9))]);
+  let readinessCalls = 0;
+  let lastUploadReadiness:
+    | Awaited<ReturnType<typeof inspectAccountUploadCleanupReadiness>>
+    | undefined;
+  const composedReady = composeCleanupReadiness([
+    themeCleanup.ready,
+    async (scope, intent) => {
+      readinessCalls++;
+      lastUploadReadiness = await inspectAccountUploadCleanupReadiness(
+        scope,
+        intent,
+        [fingerprint, createUploadFingerprinter(Buffer.alloc(32, 6))],
+        {
+          coveredExternalTables: ['custom_theme', 'theme_preference'],
+          cleanupObligations: async () => ({
+            kind: 'verified',
+            unresolvedObjectIds: [],
+            unresolvedJobIds: [],
+          }),
+        },
+      );
+      return lastUploadReadiness.uploadReady;
+    },
+  ]);
+  const cleanIdentity = createIdentityCleanup(
+    pool,
+    { readDurableAccountIntent: async () => fence },
+    composedReady,
+  );
+  assert.equal(await cleanIdentity(fence), 'pending');
+  assert.equal(readinessCalls, 1);
+  assert.ok(lastUploadReadiness);
+  assert.equal(lastUploadReadiness.uploadBlockers.hasAttachedDocuments, true);
+  assert.equal(lastUploadReadiness.uploadBlockers.hasPendingReservations, true);
+  assert.equal(lastUploadReadiness.uploadBlockers.hasResidualDocumentReplayReferences, true);
+  assert.equal(lastUploadReadiness.uploadReady, false);
+  // Confirm omitting theme coverage still fails closed on the restored 23-key schema.
+  await withAccountTransaction(pool, { userId: fence.accountId }, async (scope) => {
+    const unguarded = await inspectAccountUploadCleanupReadiness(scope, fence, [fingerprint], {
+      cleanupObligations: async () => ({
+        kind: 'verified',
+        unresolvedObjectIds: [],
+        unresolvedJobIds: [],
+      }),
+    });
+    assert.deepEqual(unguarded.unmountedReferenceTables, ['custom_theme', 'theme_preference']);
+    assert.equal(unguarded.inventoryComplete, false);
+    assert.equal(unguarded.uploadReady, false);
+  });
+  console.info('BFR02_RESTORED_IDENTITY_CLEANUP_BLOCKED_PASS');
   console.info('BFR02_RESTORED_UPLOAD_REFERENCE_AND_REPLAY_DENIAL_PASS');
   console.info('BFR02_RESTORED_RETAINED_SENT_REFERENCE_PASS');
 } finally {
