@@ -207,6 +207,8 @@ Added unregistered two-table DDL, guarded account-scoped collection read, prefer
 
 [BFR-01-ALLOC v0.1 — numbering only approved](04-planning/API_EXECUTION_PLAN.md#bfr-01-alloc-v01--owner-approval-of-numbering-only--2026-12-20-ist) — Approved exact 20-key prefix and reserved theme suffix; see the subsequent development registration decision below. [Original review](04-planning/API_EXECUTION_PLAN.md#bfr-01-coordinated-migration-closeout-candidate--2026-12-19-ist).
 
+[REC-02 development recovery acceptance checkpoint](03-architecture/security/SECURITY_CONSOLIDATION.md#rec-02-development-acceptance-checkpoint--verified-2026-12-17-ist) — 2026-12-17 IST, verified disposable logical backup/import identity replay; operational completeness, real cross-domain cleanup and release remain gated.
+
 [BFR-01-REC v0.1 — Option 1 approved](04-planning/API_EXECUTION_PLAN.md#bfr-01-oracle-recovery-sequencing) — Oracle managed recovery must pass before any hosted migration.
 
 [BFR-01-ALLOC-C v0.1 approved](04-planning/API_EXECUTION_PLAN.md#bfr-01-development-registration-approved) — Development registration of 0001–0020 only. Hosted migration and release remain blocked.
