@@ -290,7 +290,7 @@ try {
     await expectError(await put(body), 403, 'FORBIDDEN');
     await sql`UPDATE \`user\` SET emailVerified = 1 WHERE id = ${userId}`.execute(db);
     await expectError(await put('{'), 400, 'INVALID_REQUEST');
-    await expectError(await put(body, {}, url + '?extra=1'), 404, 'RESOURCE_UNAVAILABLE');
+    await expectError(await put(body, {}, url + '?extra=1'), 400, 'INVALID_REQUEST');
     await expectError(await put(body, { 'content-type': 'text/plain' }), 415, 'UNSUPPORTED_MEDIA');
     await expectError(await put(' '.repeat(4097)), 413, 'REQUEST_TOO_LARGE');
     await expectError(await put(JSON.stringify({ ...input, extra: true })), 400, 'INVALID_REQUEST');
