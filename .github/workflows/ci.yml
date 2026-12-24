@@ -196,7 +196,20 @@ jobs:
           kill "$runner"
           wait "$runner"
       - name: Install pinned Chromium for identity browser acceptance
-        run: pnpm --filter @mudra/web exec playwright install --with-deps chromium
+        timeout-minutes: 5
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          set -euo pipefail
+          # Fail fast and retry stalled Ubuntu mirror connections during Playwright's apt step.
+          apt_conf=$(mktemp)
+          trap 'rm -f "$apt_conf"' EXIT
+          printf '%s\n' \
+            'Acquire::Retries "3";' \
+            'Acquire::http::Timeout "20";' \
+            'Acquire::https::Timeout "20";' > "$apt_conf"
+          APT_CONFIG="$apt_conf" pnpm --filter @mudra/web exec playwright install-deps chromium
+          pnpm --filter @mudra/web exec playwright install chromium
       - name: Credential-free local identity smoke
         working-directory: apps/server
         env:
@@ -635,6 +648,12 @@ jobs:
             BFR02_TLS_KEY="$scratch/bfr02-key.pem" \
             DB_NAME=mudra_bfr02_e2e_test \
             pnpm --filter @mudra/server exec tsx tests/integration/bfr04-configured-composition.smoke.ts
+          # Registered 23-key WP-0403 owner original PDF streaming, single-range 206/416 & security headers smoke.
+          NODE_EXTRA_CA_CERTS="$scratch/bfr02-cert.pem" \
+            BFR02_TLS_CERT="$scratch/bfr02-cert.pem" \
+            BFR02_TLS_KEY="$scratch/bfr02-key.pem" \
+            DB_NAME=mudra_bfr02_e2e_test \
+            pnpm --filter @mudra/server exec tsx tests/integration/file-content.smoke.ts
           # Registered 23-key DB-PROP-001 v0.1 verification (DB-04/05/06, sql_mode='', Finding #3).
           mysql_root <<'SQL'
           CREATE DATABASE mudra_db_prop_001_test;
