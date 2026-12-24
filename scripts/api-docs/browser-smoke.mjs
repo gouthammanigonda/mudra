@@ -63,7 +63,7 @@ try {
   await roContext.close();
   console.log('API_DOCS_SCALAR_BROWSER_PASS');
 
-  // 2. DEV interactive mode: execute actual GET /api/v1/health/live via Scalar UI -> loopback proxy -> local backend.
+  // 2. DEV interactive mode: execute GET /api/v1/health/live strictly via Scalar UI Send button.
   const devContext = await browser.newContext({ serviceWorkers: 'block' });
   const devUnexpected = [];
   await devContext.route('**/*', (route) => {
@@ -77,56 +77,55 @@ try {
   const devPage = await devContext.newPage();
   const devErrors = [];
   devPage.on('pageerror', (error) => devErrors.push(error.message));
-  const navResp = await devPage.goto(devOrigin + '/api-docs?spec=domain');
+  const navResp = await devPage.goto(devOrigin + '/api-docs?spec=domain#GET/health/live');
   assert.equal(navResp.status(), 200);
-  await devPage.waitForFunction(() =>
-    document.querySelector('#reference')?.innerText.includes('MOUNTED-DEV') ||
-    document.querySelector('#reference')?.innerText.includes('/health/live'),
-  { timeout: 30000 }).catch(async (err) => {
+  const testButton = devPage.getByRole('button', { name: /Test Request \(get \/health\/live\)/i });
+  await testButton.waitFor({ timeout: 30000 }).catch(async (err) => {
     console.error('DEV_ERRORS:', devErrors);
     console.error('DEV_UNEXPECTED:', devUnexpected);
     console.error('REF_TEXT_HEAD:', (await devPage.locator('#reference').innerText()).slice(0, 800));
     throw err;
   });
-  // Expand /health/live inside Scalar and exercise the Test Request -> Send flow when rendered.
-  const healthNav = devPage.getByText('/health/live').first();
-  if (await healthNav.isVisible().catch(() => false)) {
-    await healthNav.click();
-  }
-  const healthBadge = devPage.locator('#reference').getByText('[MOUNTED-DEV]').first();
-  await healthBadge.waitFor({ timeout: 15000 });
-  let executedViaButton = false;
-  const testButton = devPage.getByRole('button', { name: /test request/i }).first();
-  if (await testButton.isVisible({ timeout: 5000 }).catch(() => false)) {
-    await testButton.click();
-    const sendButton = devPage.getByRole('button', { name: /^send$/i }).first();
-    if (await sendButton.isVisible({ timeout: 5000 }).catch(() => false)) {
-      await sendButton.click();
-      await devPage.waitForFunction(() =>
-        document.body.innerText.includes('"status": "OK"') || document.body.innerText.includes('"status":"OK"'),
-      { timeout: 10000 }).catch(() => {});
-      executedViaButton = liveHits > 0;
-    }
-  }
-  const pageResult = await devPage.evaluate(async () => {
-    const live = await fetch('/api/v1/health/live');
+  assert.equal(liveHits, 0, 'Backend must not be hit before clicking Send');
+  await testButton.click();
+
+  // Target the API client Send button (not ask-agent-scalar-send, which shares aria-label="Send").
+  // Scalar concatenates button text without whitespace ("SendSend get request to ...").
+  const sendButton = devPage
+    .locator('button.scalar-button')
+    .filter({ hasText: new RegExp(`Send get request to ${devOrigin}/api/v1/health/live`, 'i') })
+    .locator('visible=true')
+    .first();
+  await sendButton.waitFor({ state: 'visible', timeout: 10000 });
+  const [proxyResponse] = await Promise.all([
+    devPage.waitForResponse(
+      (res) => res.url() === devOrigin + '/api/v1/health/live' && res.request().method() === 'GET',
+      { timeout: 10000 },
+    ),
+    sendButton.click(),
+  ]);
+  assert.equal(proxyResponse.status(), 200);
+  assert.deepEqual(await proxyResponse.json(), { status: 'OK' });
+  await devPage.waitForFunction(
+    () =>
+      document.body.innerText.includes('"status": "OK"') ||
+      document.body.innerText.includes('"status":"OK"'),
+    { timeout: 10000 },
+  );
+  assert.equal(liveHits, 1, 'Expected exactly one backend hit triggered by Scalar UI Send button');
+
+  // Negative check: unavailable endpoint remains blocked locally by the DEV proxy.
+  const blockedResult = await devPage.evaluate(async () => {
     const blocked = await fetch('/api/v1/dashboard');
-    return {
-      liveStatus: live.status,
-      liveBody: await live.json(),
-      blockedStatus: blocked.status,
-      blockedBody: await blocked.json(),
-    };
+    return { status: blocked.status, body: await blocked.json() };
   });
-  assert.equal(pageResult.liveStatus, 200);
-  assert.deepEqual(pageResult.liveBody, { status: 'OK' });
-  assert.equal(pageResult.blockedStatus, 403);
-  assert.equal(pageResult.blockedBody.error.code, 'OPERATION_NOT_AVAILABLE');
-  assert.ok(liveHits >= 1, 'Expected local backend health hit via DEV proxy');
+  assert.equal(blockedResult.status, 403);
+  assert.equal(blockedResult.body.error.code, 'OPERATION_NOT_AVAILABLE');
+  assert.equal(liveHits, 1, 'Blocked endpoint must not reach the backend');
   assert.deepEqual(devErrors, [], 'Scalar DEV browser errors');
   assert.deepEqual(devUnexpected, [], 'Unexpected external requests in DEV Scalar');
   await devContext.close();
-  console.log('API_DOCS_DEV_HEALTH_EXECUTION_PASS button=' + executedViaButton + ' hits=' + liveHits);
+  console.log('API_DOCS_DEV_HEALTH_EXECUTION_PASS via=scalar-ui-send hits=' + liveHits);
 } finally {
   await browser?.close();
   await new Promise((resolve) => readOnlyServer.close(resolve));

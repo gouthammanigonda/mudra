@@ -8,7 +8,7 @@ services:
       MYSQL_USER: mudra_dev
       MYSQL_PASSWORD: replace-local-password
     ports:
-      - '127.0.0.1:3306:3306'
+      - '127.0.0.1:${MUDRA_MYSQL_PORT:-3306}:3306'
     volumes:
       - mysql-dev:/var/lib/mysql
     healthcheck:

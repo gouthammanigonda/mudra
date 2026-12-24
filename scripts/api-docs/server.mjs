@@ -355,9 +355,14 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
   }
   if (!bundleArg) throw new Error('Usage: node scripts/api-docs/server.mjs [--dev] /path/to/scalar.js');
   const devProxyTarget = devMode ? (process.env.MUDRA_DOCS_API_TARGET ?? 'http://127.0.0.1:3000') : undefined;
+  const rawDocsPort = process.env.MUDRA_DOCS_PORT;
+  const listenPort = rawDocsPort === undefined ? port : Number(rawDocsPort);
+  if (!Number.isInteger(listenPort) || listenPort < 1 || listenPort > 65535) {
+    throw new Error('Invalid MUDRA_DOCS_PORT');
+  }
   const server = await documentationServer(resolve(bundleArg), devProxyTarget ? { devProxyTarget } : {});
-  server.listen(port, '127.0.0.1', () => {
+  server.listen(listenPort, '127.0.0.1', () => {
     const label = devProxyTarget ? ' (DEV proxy -> ' + devProxyTarget + ')' : ' (read-only)';
-    console.log('Mudra API reference: http://127.0.0.1:' + port + '/api-docs' + label);
+    console.log('Mudra API reference: http://127.0.0.1:' + listenPort + '/api-docs' + label);
   });
 }
