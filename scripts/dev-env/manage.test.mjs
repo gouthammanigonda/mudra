@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import {
   acquireStartLock,
   assertServerEnvFileSafe,
+  buildWebArgs,
   isProcessAlive,
   rollbackStarted,
   stopOwnedService,
@@ -180,6 +181,11 @@ test('rollbackStarted stops services in reverse order on partial startup failure
   );
   assert.deepEqual(order, ['web', 'api']);
   assert.equal(results.length, 2);
+});
+
+test('buildWebArgs passes custom port flags without literal double-dash', () => {
+  assert.deepEqual(buildWebArgs(5173), ['dev:web']);
+  assert.deepEqual(buildWebArgs(5174), ['dev:web', '--port', '5174', '--strictPort']);
 });
 
 test('summarizeOperations reports mounted-dev executable and blocked counts from catalog', async () => {

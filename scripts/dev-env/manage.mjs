@@ -328,6 +328,12 @@ function stripTransientFields(entry) {
   return persisted;
 }
 
+export function buildWebArgs(webPort) {
+  return webPort === DEFAULTS.webPort
+    ? ['dev:web']
+    : ['dev:web', '--port', String(webPort), '--strictPort'];
+}
+
 function defaultSpawnService(name, args, env, port) {
   const child = spawn('pnpm', args, {
     cwd: repoRoot,
@@ -437,6 +443,7 @@ async function cmdStart() {
   const releaseLock = await acquireStartLock(lockFile);
 
   const started = [];
+  let didMutate = false;
   let mysqlStartedByTool = false;
   let state = {
     services: {},
@@ -474,6 +481,7 @@ async function cmdStart() {
     if (!(await checkTcpPort(cfg.dbHost, cfg.dbPort))) {
       ensureDockerMysql(cfg);
       mysqlStartedByTool = true;
+      didMutate = true;
       state.mysqlStartedByTool = true;
       await saveState(state, stateFile);
     } else {
@@ -493,6 +501,7 @@ async function cmdStart() {
       DB_USER: process.env.DB_USER ?? 'mudra_dev',
       DB_PASSWORD: process.env.DB_PASSWORD ?? 'replace-local-password',
     }, cfg.apiPort);
+    didMutate = true;
     started.push(api);
     state.services.api = stripTransientFields(api);
     await saveState(state, stateFile);
@@ -501,10 +510,7 @@ async function cmdStart() {
     }
     if (interrupted) throw new Error('Startup interrupted by signal');
 
-    const webArgs =
-      cfg.webPort === DEFAULTS.webPort
-        ? ['dev:web']
-        : ['dev:web', '--', '--port', String(cfg.webPort), '--strictPort'];
+    const webArgs = buildWebArgs(cfg.webPort);
     const web = defaultSpawnService('web', webArgs, {
       NODE_ENV: 'development',
       MUDRA_API_PROXY_TARGET: `http://127.0.0.1:${cfg.apiPort}`,
@@ -531,27 +537,30 @@ async function cmdStart() {
 
     printSummary(cfg, catalog);
   } catch (error) {
-    console.error('DEV startup failed; rolling back services started by this command...');
-    const rollbackResults = await rollbackStarted(started);
-    const failedServices = {};
-    for (const r of rollbackResults) {
-      if (r.outcome === 'failed') failedServices[r.name] = state.services[r.name];
-    }
-    let mysqlStopFailed = false;
-    if (mysqlStartedByTool) {
-      try {
-        stopComposeMysql(cfg.composeProject, cfg.dbPort);
-      } catch {
-        mysqlStopFailed = true;
+    // Only roll back or touch state.json if this invocation actually started something.
+    if (didMutate) {
+      console.error('DEV startup failed; rolling back services started by this command...');
+      const rollbackResults = await rollbackStarted(started);
+      const failedServices = {};
+      for (const r of rollbackResults) {
+        if (r.outcome === 'failed') failedServices[r.name] = state.services[r.name];
       }
-    }
-    if (Object.keys(failedServices).length > 0 || mysqlStopFailed) {
-      await saveState(
-        { ...state, services: failedServices, mysqlStartedByTool: mysqlStopFailed },
-        stateFile,
-      );
-    } else {
-      await rm(stateFile, { force: true });
+      let mysqlStopFailed = false;
+      if (mysqlStartedByTool) {
+        try {
+          stopComposeMysql(cfg.composeProject, cfg.dbPort);
+        } catch {
+          mysqlStopFailed = true;
+        }
+      }
+      if (Object.keys(failedServices).length > 0 || mysqlStopFailed) {
+        await saveState(
+          { ...state, services: failedServices, mysqlStartedByTool: mysqlStopFailed },
+          stateFile,
+        );
+      } else {
+        await rm(stateFile, { force: true });
+      }
     }
     throw error;
   } finally {
@@ -608,12 +617,16 @@ async function cmdStatus() {
     const owned = entry
       ? verifyOwnedProcess(entry.pid, entry.marker, defaultReadCommand, entry.lstart)
       : false;
+    const managedMysql =
+      name === 'mysql' && state.mysqlStartedByTool === true && state.mysqlPort === port;
     const openState = await checkTcpPort(name === 'mysql' ? cfg.dbHost : '127.0.0.1', port);
     const label = owned
       ? `RUNNING (owned pid ${entry.pid}, port ${port})`
-      : openState
-        ? `PORT_OPEN_EXTERNAL (port ${port}, not managed by dev:start)`
-        : `STOPPED (port ${port})`;
+      : managedMysql && openState
+        ? `RUNNING (managed Compose mysql, project=${state.mysqlProject ?? 'default'}, port ${port})`
+        : openState
+          ? `PORT_OPEN_EXTERNAL (port ${port}, not managed by dev:start)`
+          : `STOPPED (port ${port})`;
     console.log(`  ${name.padEnd(6)}: ${label}`);
   }
   printSummary(cfg, catalog);
