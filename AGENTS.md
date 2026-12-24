@@ -164,3 +164,19 @@ Retain the owner-approved incremental hosted delivery direction from 2026-12-15 
 Owner directed a permanent `develop` integration branch on 2026-12-15 IST (15:45:11 UTC, conversation), initialized from the verified DEP-AUTO PR #64 merge `62508d6339c5a397d5bd861253c76f84b3f5ec81`. Keep `main` as the default stable release branch and `develop` as the permanent FE/BE integration branch. New feature branches start from `develop`, target `develop` for integration and pass applicable tests. Promote a tested, coherent integration revision through a `develop` → `main` release PR (merge commit, preserving ancestry). Test the release PR against current main and verify post-merge main before an exact-revision authorized deployment. Never delete, force-push or directly commit feature changes to either permanent branch. Deployment/tooling-only changes may target main in dedicated reviewed PRs, then merge main back into develop before the next promotion. Keep active feature branches synchronized with develop; preserve existing stacked PR relationships. No auto-deploy, new environment, provider change, public-route activation, paid use or waiver of existing gates.
 
 Owner enabled [ruleset 29598361](https://github.com/gouthammanigonda/mudra/rules/29598361) on 2026-12-15 IST. Exact API readback confirmed active enforcement for `refs/heads/main` and `refs/heads/develop`, empty bypass actors, deletion and non-fast-forward restrictions, PR-only merge method, zero required approvals, conversation resolution and strict `foundation` check from GitHub Actions. Both permanent branches remain writable through compliant PRs; no direct pushes or bypass. PR #71 passed engineering and frontend CI and merged at `ad89d2f0d967e7179da81c0775a6f6386b7f0df5`. Synchronization PR #73 targets develop. Path-filtered checks remain applicable release requirements.
+
+## Credit-saving CI workflow — 2026-12-24 IST
+
+Owner direction, effective immediately for all Mudra tasks:
+
+1. Complete implementation and local verification.
+2. Commit, push and create or update the PR.
+3. Confirm that GitHub CI has been triggered.
+4. Return the PR URL, exact commit SHA, local test results and CI run URLs.
+5. End the agent execution immediately.
+
+Rules:
+- Do not poll GitHub CI, schedule check-ins, use sleep timers, watch workflows or remain active waiting for CI completion.
+- GitHub CI must continue independently after the agent stops.
+- Resume CI investigation only when the owner explicitly requests it.
+- Never report pending CI as passed. Do not merge unverified changes or bypass required checks.
