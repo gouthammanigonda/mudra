@@ -57,7 +57,7 @@
 
 Additional product, design, architecture, quality and release documents will be created when their phases begin. No empty placeholder documents are required.
 
-[Machine-readable OpenAPI proposal](03-architecture/openapi.json) — 46 operations, independently standards-validated; semantic verification required before each implementation.
+[Machine-readable OpenAPI proposal](03-architecture/openapi.json) — 48 operations, independently standards-validated; semantic verification required before each implementation. [API documentation environments (`API-DOC-01` DEV / deferred `API-DOC-02` PROD)](03-architecture/API_DOCUMENTATION.md).
 
 [Feasibility evidence](03-architecture/FEASIBILITY_EVIDENCE.md) · [Isolated pre-G3 CI](../.github/workflows/pre-g3-feasibility.yml)
 

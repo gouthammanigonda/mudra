@@ -3,8 +3,8 @@ set -euo pipefail
 umask 077
 cd "$(dirname "$0")/../.."
 mode="${1:-serve}"
-if [[ "$#" -gt 1 || ( "$mode" != serve && "$mode" != --smoke ) ]]; then
-  echo 'Usage: bash scripts/api-docs/start.sh [--smoke]' >&2
+if [[ "$#" -gt 1 || ( "$mode" != serve && "$mode" != --dev && "$mode" != --smoke ) ]]; then
+  echo 'Usage: bash scripts/api-docs/start.sh [--dev|--smoke]' >&2
   exit 2
 fi
 version=1.88.0
@@ -35,6 +35,8 @@ tar -xOf "$archive" "package/$entry" > "$fixture/scalar.js"
 test -s "$fixture/scalar.js"
 if [[ "$mode" == --smoke ]]; then
   node scripts/api-docs/browser-smoke.mjs "$fixture/scalar.js"
+elif [[ "$mode" == --dev ]]; then
+  node scripts/api-docs/server.mjs --dev "$fixture/scalar.js"
 else
   node scripts/api-docs/server.mjs "$fixture/scalar.js"
 fi
