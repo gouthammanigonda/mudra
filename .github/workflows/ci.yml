@@ -701,8 +701,10 @@ jobs:
             mudra_combined_identity_test | \
             docker exec -i --env MYSQL_PWD "$RECOVERY_FIXTURE_CONTAINER_ID" mysql --user=root "$DB_NAME"
           pnpm --filter @mudra/server exec tsx tests/integration/recovery-dump-import.smoke.ts
-      - name: Verify loopback-only API documentation boundary
-        run: node --test scripts/api-docs/server.test.mjs
+      - name: Verify loopback-only API documentation boundary and DEV orchestrator
+        run: |
+          node --test scripts/api-docs/server.test.mjs
+          node --test scripts/dev-env/manage.test.mjs
       - name: Render pinned Scalar documentation when reference inputs change
         if: github.event_name == 'pull_request'
         run: |
@@ -713,7 +715,7 @@ jobs:
       - name: Independently validate API specifications
         run: |
           python3 -m venv /tmp/mudra-contracts
-          /tmp/mudra-contracts/bin/pip install openapi-spec-validator==0.7.2
+          /tmp/mudra-contracts/bin/pip install -r scripts/api-docs/requirements.txt
           /tmp/mudra-contracts/bin/openapi-spec-validator docs/03-architecture/openapi.json
           /tmp/mudra-contracts/bin/openapi-spec-validator docs/03-architecture/auth-recovery.openapi.json
           /tmp/mudra-contracts/bin/openapi-spec-validator docs/03-architecture/auth-core.openapi.json

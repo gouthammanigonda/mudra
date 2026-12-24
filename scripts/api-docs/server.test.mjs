@@ -62,11 +62,13 @@ test('local documentation serves only allowlisted contracts and renderer assets'
   assert.equal(wrongHost, 403);
 });
 
-test('DEV interactive mode proxies mounted-dev routes only and blocks unavailable operations', async (t) => {
+test('DEV interactive mode enforces loopback, bounds responses, and blocks unavailable operations', async (t) => {
   assert.equal(validateLoopbackTarget('http://127.0.0.1:3000'), 'http://127.0.0.1:3000');
   assert.equal(validateLoopbackTarget('http://localhost:3000/'), 'http://localhost:3000');
+  assert.equal(validateLoopbackTarget('http://[::1]:3000'), 'http://[::1]:3000');
   for (const bad of [
     'https://api.example.com',
+    'http://0.0.0.0:3000',
     'http://192.168.1.5:3000',
     'http://user:pass@127.0.0.1:3000',
     'http://127.0.0.1:3000/api',
@@ -76,8 +78,14 @@ test('DEV interactive mode proxies mounted-dev routes only and blocks unavailabl
   }
 
   let backendHits = 0;
+  let mode = 'ok';
   const backend = createServer((req, res) => {
     backendHits++;
+    if (mode === 'oversize') {
+      res.writeHead(200, { 'Content-Type': 'application/octet-stream' });
+      res.end(Buffer.alloc(1024 * 1024 + 16, 'x'));
+      return;
+    }
     res.writeHead(200, { 'Content-Type': 'application/json', 'X-Request-Id': 'req-synthetic-1' });
     res.end(JSON.stringify({ status: 'OK', path: req.url }));
   });
@@ -132,6 +140,13 @@ test('DEV interactive mode proxies mounted-dev routes only and blocks unavailabl
   assert.deepEqual(await live.json(), { status: 'OK', path: '/api/v1/health/live' });
   assert.equal(backendHits, 1);
 
+  // Oversize backend response is aborted and rejected with 502 RESPONSE_TOO_LARGE.
+  mode = 'oversize';
+  const tooBig = await fetch(base + '/api/v1/health/live');
+  assert.equal(tooBig.status, 502);
+  assert.equal((await tooBig.json()).error.code, 'RESPONSE_TOO_LARGE');
+  mode = 'ok';
+
   // Cross-origin requests to the DEV proxy are denied before reaching the backend.
   const badOrigin = await fetch(base + '/api/v1/health/live', {
     headers: { Origin: 'https://evil.example' },
@@ -153,7 +168,71 @@ test('DEV interactive mode proxies mounted-dev routes only and blocks unavailabl
     assert.equal(blocked.status, 403, method + ' ' + path);
     assert.equal((await blocked.json()).error.code, 'OPERATION_NOT_AVAILABLE');
   }
-  assert.equal(backendHits, 1);
+  assert.equal(backendHits, 2);
+});
+
+test('DEV proxy preserves auth/CSRF/idempotency headers and refuses redirects for future routes', async (t) => {
+  let received = null;
+  const backend = createServer((req, res) => {
+    received = {
+      cookie: req.headers.cookie,
+      csrf: req.headers['x-mudra-csrf'],
+      origin: req.headers.origin,
+      idem: req.headers['idempotency-key'],
+      auth: req.headers.authorization,
+    };
+    if (req.url === '/api/v1/redirect') {
+      res.writeHead(302, { Location: 'https://evil.example/' });
+      res.end();
+      return;
+    }
+    res.writeHead(200, {
+      'Content-Type': 'application/json',
+      'Set-Cookie': '__Host-mudra=synthetic; Path=/; HttpOnly; SameSite=Lax',
+    });
+    res.end(JSON.stringify({ ok: true }));
+  });
+  backend.listen(0, '127.0.0.1');
+  await once(backend, 'listening');
+
+  const directory = await mkdtemp(join(tmpdir(), 'mudra-docs-auth-'));
+  const bundle = join(directory, 'scalar.js');
+  await writeFile(bundle, '/* synthetic renderer */');
+  const docs = await documentationServer(bundle, {
+    devProxyTarget: 'http://127.0.0.1:' + backend.address().port,
+    allowlistOverride: ['POST /api/v1/synthetic-auth', 'GET /api/v1/redirect'],
+  });
+  docs.listen(0, '127.0.0.1');
+  await once(docs, 'listening');
+  t.after(async () => {
+    await new Promise((resolve) => docs.close(resolve));
+    await new Promise((resolve) => backend.close(resolve));
+    await rm(directory, { recursive: true, force: true });
+  });
+  const base = 'http://127.0.0.1:' + docs.address().port;
+
+  const res = await fetch(base + '/api/v1/synthetic-auth', {
+    method: 'POST',
+    headers: {
+      Origin: base,
+      Cookie: 'session=synthetic-cookie',
+      'X-Mudra-Csrf': 'synthetic-csrf',
+      'Idempotency-Key': 'synthetic-idem-123456',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ synthetic: true }),
+  });
+  assert.equal(res.status, 200);
+  assert.equal(received.cookie, 'session=synthetic-cookie');
+  assert.equal(received.csrf, 'synthetic-csrf');
+  assert.equal(received.origin, base);
+  assert.equal(received.idem, 'synthetic-idem-123456');
+  assert.equal(received.auth, undefined);
+  assert.equal(res.headers.get('access-control-allow-origin'), null);
+  assert.match(res.headers.get('set-cookie') ?? '', /__Host-mudra=synthetic/);
+
+  const redir = await fetch(base + '/api/v1/redirect', { redirect: 'manual' });
+  assert.equal(redir.status, 302);
 });
 
 test('empty renderer refuses startup', async () => {

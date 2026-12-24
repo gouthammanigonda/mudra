@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Validate Mudra OpenAPI contracts, catalog coverage, breaking changes, and secret hygiene.
+"""Validate Mudra OpenAPI contracts, method+path route coverage, breaking changes, and secret hygiene.
 
-Zero external packages are required for JSON specs. When PyYAML / openapi-spec-validator
-are installed (as in CI via /tmp/mudra-contracts), YAML specs are also parsed and validated.
+Uses Python stdlib for JSON specs and pinned PyYAML (scripts/api-docs/requirements.txt) for YAML.
 """
 from __future__ import annotations
 
@@ -45,19 +44,36 @@ SECRET_PATTERNS = (
 )
 EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})\b")
 
-# Static route source extraction rules tied to actual server routers/boundaries.
-SERVER_ROUTE_SOURCES = (
-    ("apps/server/src/app/createApp.ts", re.compile(r"['\"](/api/v1/health/(?:live|ready))['\"]")),
-    ("apps/server/src/app/upload-router.ts", re.compile(r"['\"](/api/v1/documents/uploads)['\"]")),
-    ("apps/server/src/domains/identity/http-router.ts", re.compile(r"['\"](/api/auth/[a-z0-9/-]+)['\"]")),
-    ("apps/server/src/domains/identity/profile-http-boundary.ts", re.compile(r"['\"](/api/v1/me)['\"]")),
-    ("apps/server/src/domains/identity/deletion-http-boundary.ts", re.compile(r"['\"](/api/v1/me/deletion/confirmation)['\"]")),
-    ("apps/server/src/domains/identity/google-http-boundary.ts", re.compile(r"['\"](/api/auth/(?:google|callback)/[a-z0-9/-]+)['\"]")),
-    ("apps/server/src/domains/runtime-config/admin-router.ts", re.compile(r"['\"](/api/v1/admin/config/[a-z0-9/-]+)['\"]")),
-    ("apps/server/src/domains/themes/theme-http-boundary.ts", re.compile(r"['\"](/api/v1/themes)['\"]")),
+# Expected HTTP methods verified directly from actual server router/boundary code.
+SERVER_METHOD_ROUTE_SOURCES = (
+    # Express direct route registrations (method + literal path)
+    ("apps/server/src/app/createApp.ts", "express-direct", None),
+    # Upload router uses router.post([firstPath, additionalPath])
+    ("apps/server/src/app/upload-router.ts", "upload-router", None),
+    # Identity router defines exact methods per path
+    ("apps/server/src/domains/identity/http-router.ts", "identity-router", None),
+    # Profile boundary supports GET, PATCH on /api/v1/me
+    ("apps/server/src/domains/identity/profile-http-boundary.ts", "fixed", [
+        ("GET", "/api/v1/me"),
+        ("PATCH", "/api/v1/me"),
+    ]),
+    # Deletion boundary supports DELETE /api/v1/me and POST /api/v1/me/deletion/confirmation
+    ("apps/server/src/domains/identity/deletion-http-boundary.ts", "fixed", [
+        ("DELETE", "/api/v1/me"),
+        ("POST", "/api/v1/me/deletion/confirmation"),
+    ]),
+    # Google boundary defines start (POST), link/start (POST), callback (GET)
+    ("apps/server/src/domains/identity/google-http-boundary.ts", "fixed", [
+        ("POST", "/api/auth/google/start"),
+        ("POST", "/api/auth/google/link/start"),
+        ("GET", "/api/auth/callback/google"),
+    ]),
+    # Runtime config read/admin routers
+    ("apps/server/src/domains/runtime-config/read-router.ts", "read-router", None),
+    ("apps/server/src/domains/runtime-config/admin-router.ts", "admin-router", None),
+    # Isolated theme handler
+    ("apps/server/src/domains/themes/theme-http-boundary.ts", "theme-handler", None),
 )
-# Internal Better Auth callback targets invoked inside server boundaries, not public routes.
-IGNORED_INTERNAL_PATHS = {"/api/auth/sign-in/social"}
 
 
 def load_spec_text(path: str, text: str) -> dict[str, Any] | None:
@@ -76,11 +92,27 @@ def load_spec_text(path: str, text: str) -> dict[str, Any] | None:
 
 def join_server_path(base_url: str, path: str) -> str:
     base = base_url.rstrip("/")
-    if not base or base == "":
-        return path
-    if base.startswith(("http://", "https://")):
-        return base + path
-    return base + path
+    return path if not base else base + path
+
+
+def dereference(doc: dict[str, Any], node: Any, _seen: set[str] | None = None) -> Any:
+    """Resolve local JSON Pointer $ref chains safely with cycle detection."""
+    seen = set() if _seen is None else set(_seen)
+    cur = node
+    while isinstance(cur, dict) and isinstance(cur.get("$ref"), str):
+        ref = cur["$ref"]
+        if not ref.startswith("#/") or ref in seen:
+            return cur
+        seen.add(ref)
+        target: Any = doc
+        for part in ref[2:].split("/"):
+            key = part.replace("~1", "/").replace("~0", "~")
+            if isinstance(target, dict) and key in target:
+                target = target[key]
+            else:
+                return cur
+        cur = target
+    return cur
 
 
 def resolve_ref(doc: dict[str, Any], ref: str) -> bool:
@@ -168,14 +200,9 @@ def validate_doc(spec_id: str, filename: str, doc: dict[str, Any], raw_text: str
             errors.append(f"{filename}: {key} missing operationId")
         declared_path_params: set[str] = set()
         for param in op["parameters"]:
-            if not isinstance(param, dict):
+            target = dereference(doc, param)
+            if not isinstance(target, dict):
                 continue
-            target = param
-            if "$ref" in param and resolve_ref(doc, param["$ref"]):
-                cur: Any = doc
-                for part in param["$ref"][2:].split("/"):
-                    cur = cur[part.replace("~1", "/").replace("~0", "~")]
-                target = cur
             if target.get("in") == "path":
                 name = target.get("name")
                 if name:
@@ -187,8 +214,8 @@ def validate_doc(spec_id: str, filename: str, doc: dict[str, Any], raw_text: str
         if missing:
             errors.append(f"{filename}: {key} missing path parameter declarations: {sorted(missing)}")
 
-        req_body = op["requestBody"]
-        if isinstance(req_body, dict) and "$ref" not in req_body:
+        req_body = dereference(doc, op["requestBody"])
+        if isinstance(req_body, dict):
             content = req_body.get("content")
             if not isinstance(content, dict) or not content:
                 errors.append(f"{filename}: {key} requestBody missing content")
@@ -204,11 +231,10 @@ def validate_doc(spec_id: str, filename: str, doc: dict[str, Any], raw_text: str
             for code, resp in responses.items():
                 if not STATUS_CODE_RE.match(str(code)):
                     errors.append(f"{filename}: {key} invalid HTTP status code {code!r}")
-                if not isinstance(resp, dict) or "$ref" in resp:
+                target_resp = dereference(doc, resp)
+                if not isinstance(target_resp, dict) or str(code) in {"204", "302", "304"}:
                     continue
-                if str(code) in {"204", "302", "304"}:
-                    continue
-                content = resp.get("content")
+                content = target_resp.get("content")
                 if isinstance(content, dict):
                     json_media = content.get("application/json")
                     if isinstance(json_media, dict) and "schema" not in json_media:
@@ -217,15 +243,99 @@ def validate_doc(spec_id: str, filename: str, doc: dict[str, Any], raw_text: str
     return errors
 
 
+def _normalize_types(schema: dict[str, Any]) -> set[str] | None:
+    raw = schema.get("type")
+    if isinstance(raw, str):
+        return {raw}
+    if isinstance(raw, list) and all(isinstance(t, str) for t in raw):
+        return set(raw)
+    return None
+
+
+def check_schema_breaking(
+    old_doc: dict[str, Any],
+    new_doc: dict[str, Any],
+    old_raw: Any,
+    new_raw: Any,
+    direction: str,
+    location: str,
+    depth: int = 0,
+) -> list[str]:
+    """Compare resolved request or response schemas for backward-incompatible changes."""
+    if depth > 12:
+        return []
+    old = dereference(old_doc, old_raw)
+    new = dereference(new_doc, new_raw)
+    if not isinstance(old, dict) or not isinstance(new, dict):
+        return []
+    errors: list[str] = []
+
+    old_types = _normalize_types(old)
+    new_types = _normalize_types(new)
+    if old_types is not None and new_types is not None:
+        if direction == "request" and not old_types.issubset(new_types):
+            errors.append(f"{location}: narrowed type {sorted(old_types)} -> {sorted(new_types)}")
+        elif direction == "response" and not new_types.issubset(old_types):
+            errors.append(f"{location}: broadened/changed response type {sorted(old_types)} -> {sorted(new_types)}")
+
+    if "const" in old and ("const" not in new or old["const"] != new["const"]):
+        errors.append(f"{location}: changed const {old['const']!r} -> {new.get('const')!r}")
+
+    if "format" in old and old.get("format") != new.get("format"):
+        errors.append(f"{location}: changed format {old.get('format')!r} -> {new.get('format')!r}")
+
+    if isinstance(old.get("enum"), list) and isinstance(new.get("enum"), list):
+        old_enum = {json.dumps(v, sort_keys=True) for v in old["enum"]}
+        new_enum = {json.dumps(v, sort_keys=True) for v in new["enum"]}
+        if direction == "request" and not old_enum.issubset(new_enum):
+            errors.append(f"{location}: narrowed request enum values")
+        elif direction == "response" and not new_enum.issubset(old_enum):
+            errors.append(f"{location}: expanded/changed response enum values")
+
+    if direction == "request":
+        for key in ("minLength", "minimum"):
+            if isinstance(old.get(key), (int, float)) and isinstance(new.get(key), (int, float)):
+                if new[key] > old[key]:
+                    errors.append(f"{location}: tightened {key} {old[key]} -> {new[key]}")
+        for key in ("maxLength", "maximum"):
+            if isinstance(old.get(key), (int, float)) and isinstance(new.get(key), (int, float)):
+                if new[key] < old[key]:
+                    errors.append(f"{location}: tightened {key} {old[key]} -> {new[key]}")
+
+    old_props = old.get("properties") if isinstance(old.get("properties"), dict) else {}
+    new_props = new.get("properties") if isinstance(new.get("properties"), dict) else {}
+    old_req = set(old.get("required") or [])
+    new_req = set(new.get("required") or [])
+
+    if direction == "request":
+        for prop in sorted(new_req - old_req):
+            errors.append(f"{location}: newly required request property {prop!r}")
+    else:
+        for prop in sorted(set(old_props.keys()) - set(new_props.keys())):
+            errors.append(f"{location}: removed response property {prop!r}")
+        for prop in sorted(old_req - new_req):
+            errors.append(f"{location}: response property {prop!r} is no longer required")
+
+    for prop in sorted(set(old_props.keys()) & set(new_props.keys())):
+        errors.extend(
+            check_schema_breaking(
+                old_doc, new_doc, old_props[prop], new_props[prop], direction, f"{location}.{prop}", depth + 1
+            )
+        )
+
+    if "items" in old and "items" in new:
+        errors.extend(
+            check_schema_breaking(
+                old_doc, new_doc, old["items"], new["items"], direction, f"{location}[]", depth + 1
+            )
+        )
+    return errors
+
+
 def param_signature(doc: dict[str, Any], param: dict[str, Any]) -> tuple[str, str, bool] | None:
-    target = param
-    if "$ref" in param:
-        if not resolve_ref(doc, param["$ref"]):
-            return None
-        cur: Any = doc
-        for part in param["$ref"][2:].split("/"):
-            cur = cur[part.replace("~1", "/").replace("~0", "~")]
-        target = cur
+    target = dereference(doc, param)
+    if not isinstance(target, dict):
+        return None
     name = target.get("name")
     location = target.get("in")
     if not isinstance(name, str) or not isinstance(location, str):
@@ -255,10 +365,6 @@ def check_breaking_changes(
                     f"breaking[{spec_id}]: operationId changed for {key} "
                     f"({old_op['operationId']!r} -> {new_op['operationId']!r})"
                 )
-            old_2xx = {c for c in old_op["responses"] if str(c).startswith("2")}
-            new_2xx = {c for c in new_op["responses"] if str(c).startswith("2")}
-            for code in sorted(old_2xx - new_2xx):
-                errors.append(f"breaking[{spec_id}]: removed 2xx response {code} on {key}")
             old_req_params = {
                 (loc, name)
                 for p in old_op["parameters"]
@@ -275,11 +381,116 @@ def check_breaking_changes(
             }
             for loc, name in sorted(new_req_params - old_req_params):
                 errors.append(f"breaking[{spec_id}]: newly required {loc} parameter {name!r} on {key}")
-            old_body_req = bool((old_op["requestBody"] or {}).get("required")) if isinstance(old_op["requestBody"], dict) else False
-            new_body_req = bool((new_op["requestBody"] or {}).get("required")) if isinstance(new_op["requestBody"], dict) else False
-            if new_body_req and not old_body_req:
-                errors.append(f"breaking[{spec_id}]: requestBody became required on {key}")
+
+            old_body = dereference(old_doc, old_op["requestBody"]) or {}
+            new_body = dereference(new_doc, new_op["requestBody"]) or {}
+            if isinstance(old_body, dict) and isinstance(new_body, dict):
+                if bool(new_body.get("required")) and not bool(old_body.get("required")):
+                    errors.append(f"breaking[{spec_id}]: requestBody became required on {key}")
+                old_content = old_body.get("content") if isinstance(old_body.get("content"), dict) else {}
+                new_content = new_body.get("content") if isinstance(new_body.get("content"), dict) else {}
+                for media_type in sorted(set(old_content.keys()) - set(new_content.keys())):
+                    errors.append(f"breaking[{spec_id}]: removed request media type {media_type!r} on {key}")
+                for media_type in sorted(set(old_content.keys()) & set(new_content.keys())):
+                    errors.extend(
+                        check_schema_breaking(
+                            old_doc,
+                            new_doc,
+                            old_content[media_type].get("schema"),
+                            new_content[media_type].get("schema"),
+                            "request",
+                            f"breaking[{spec_id}]: {key} request[{media_type}]",
+                        )
+                    )
+
+            old_2xx = {str(c) for c in old_op["responses"] if str(c).startswith("2")}
+            new_2xx = {str(c) for c in new_op["responses"] if str(c).startswith("2")}
+            for code in sorted(old_2xx - new_2xx):
+                errors.append(f"breaking[{spec_id}]: removed 2xx response {code} on {key}")
+            for code in sorted(old_2xx & new_2xx):
+                old_resp = dereference(old_doc, old_op["responses"][code]) or {}
+                new_resp = dereference(new_doc, new_op["responses"][code]) or {}
+                if not isinstance(old_resp, dict) or not isinstance(new_resp, dict):
+                    continue
+                old_content = old_resp.get("content") if isinstance(old_resp.get("content"), dict) else {}
+                new_content = new_resp.get("content") if isinstance(new_resp.get("content"), dict) else {}
+                for media_type in sorted(set(old_content.keys()) - set(new_content.keys())):
+                    errors.append(f"breaking[{spec_id}]: removed response {code} media type {media_type!r} on {key}")
+                for media_type in sorted(set(old_content.keys()) & set(new_content.keys())):
+                    errors.extend(
+                        check_schema_breaking(
+                            old_doc,
+                            new_doc,
+                            old_content[media_type].get("schema"),
+                            new_content[media_type].get("schema"),
+                            "response",
+                            f"breaking[{spec_id}]: {key} response[{code}][{media_type}]",
+                        )
+                    )
     return errors
+
+
+def extract_server_routes(repo_root: pathlib.Path) -> tuple[list[tuple[str, str, str]], list[str]]:
+    """Extract actual (method, path, source_file) registrations from server routers."""
+    routes: list[tuple[str, str, str]] = []
+    errors: list[str] = []
+
+    for rel_path, kind, fixed_routes in SERVER_METHOD_ROUTE_SOURCES:
+        file_path = repo_root / rel_path
+        if not file_path.is_file():
+            errors.append(f"route-coverage: expected server route file missing: {rel_path}")
+            continue
+        text = file_path.read_text(encoding="utf-8")
+
+        if kind == "fixed":
+            for method, path in fixed_routes or []:
+                routes.append((method, path, rel_path))
+        elif kind == "express-direct":
+            for m in re.finditer(r"app\.(get|post|put|patch|delete)\(\s*['\"](/api/[^'\"]+)['\"]", text):
+                routes.append((m.group(1).upper(), m.group(2), rel_path))
+        elif kind == "upload-router":
+            if "const firstPath = '/api/v1/documents/uploads'" in text and "router.post([firstPath, additionalPath]" in text:
+                routes.append(("POST", "/api/v1/documents/uploads", rel_path))
+                routes.append(("POST", "/api/v1/documents/{id}/uploads", rel_path))
+            else:
+                errors.append(f"route-coverage: unable to parse upload-router methods in {rel_path}")
+        elif kind == "identity-router":
+            for block_name in ("baseCorePaths", "recoveryPaths"):
+                m = re.search(rf"{block_name}\s*=\s*(?:new Set\()?\[([^\]]+)\]", text)
+                if not m:
+                    errors.append(f"route-coverage: missing {block_name} in {rel_path}")
+                    continue
+                for path in re.findall(r"['\"](/api/auth/[^'\"]+)['\"]", m.group(1)):
+                    method = "GET" if path == "/api/auth/get-session" else "POST"
+                    routes.append((method, path, rel_path))
+            if "'/api/auth/change-password'" in text:
+                routes.append(("POST", "/api/auth/change-password", rel_path))
+        elif kind == "read-router":
+            pm = re.search(r"const path = ['\"](/api/[^'\"]+)['\"]", text)
+            if pm and "req.method !== 'GET'" in text:
+                routes.append(("GET", pm.group(1), rel_path))
+            else:
+                errors.append(f"route-coverage: unable to parse read-router in {rel_path}")
+        elif kind == "admin-router":
+            up = re.search(r"const updatePath = ['\"](/api/[^'\"]+)['\"]", text)
+            hp = re.search(r"const historyPath = ['\"](/api/[^'\"]+)['\"]", text)
+            if up and hp:
+                routes.append(("PATCH", up.group(1), rel_path))
+                routes.append(("GET", hp.group(1), rel_path))
+            else:
+                errors.append(f"route-coverage: unable to parse admin-router in {rel_path}")
+        elif kind == "theme-handler":
+            if "const collection = '/api/v1/themes'" in text:
+                routes.extend([
+                    ("GET", "/api/v1/themes", rel_path),
+                    ("POST", "/api/v1/themes", rel_path),
+                    ("PUT", "/api/v1/themes/{id}", rel_path),
+                    ("DELETE", "/api/v1/themes/{id}", rel_path),
+                    ("PUT", "/api/v1/themes/preference", rel_path),
+                ])
+            else:
+                errors.append(f"route-coverage: unable to parse theme-http-boundary in {rel_path}")
+    return routes, errors
 
 
 def check_catalog_and_routes(
@@ -287,6 +498,8 @@ def check_catalog_and_routes(
     catalog: dict[str, Any],
     all_ops: dict[str, dict[str, Any]],
     loaded_specs: set[str],
+    *,
+    strict_routes: bool = True,
 ) -> list[str]:
     errors: list[str] = []
     if catalog.get("schemaVersion") != 1:
@@ -327,29 +540,41 @@ def check_catalog_and_routes(
         if entry.get("spec") in loaded_specs and op_id not in seen_ids:
             errors.append(f"catalog.json: stale entry {op_id} not found in OpenAPI spec {entry.get('spec')!r}")
 
-    # Verify every static API path in actual server router files is documented in catalog/OpenAPI.
-    catalog_paths = {entry.get("path") for entry in entries.values()}
-    for rel_path, pattern in SERVER_ROUTE_SOURCES:
-        file_path = repo_root / rel_path
-        if not file_path.is_file():
-            errors.append(f"route-coverage: expected server route file missing: {rel_path}")
-            continue
-        text = file_path.read_text(encoding="utf-8")
-        for match in pattern.finditer(text):
-            route = match.group(1)
-            if route in IGNORED_INTERNAL_PATHS:
-                continue
-            if route not in catalog_paths:
-                errors.append(f"route-coverage: undocumented server route {route} found in {rel_path}")
+    # Verify exact (method, path) coverage for all server router registrations.
+    catalog_method_paths = {(entry.get("method"), entry.get("path")): op_id for op_id, entry in entries.items()}
+    if strict_routes:
+        extracted, route_errors = extract_server_routes(repo_root)
+        errors.extend(route_errors)
+        for method, route, rel_path in extracted:
+            if (method, route) not in catalog_method_paths:
+                errors.append(f"route-coverage: undocumented server route {method} {route} found in {rel_path}")
+            else:
+                op_id = catalog_method_paths[(method, route)]
+                if entries[op_id].get("status") == "planned":
+                    errors.append(
+                        f"route-coverage: implemented route {method} {route} ({rel_path}) is still marked 'planned' in catalog.json"
+                    )
     return errors
 
 
-def load_baseline_from_git(repo_root: pathlib.Path, git_ref: str) -> dict[str, dict[str, Any]]:
+def resolve_git_sha(repo_root: pathlib.Path, git_ref: str) -> str | None:
+    proc = subprocess.run(
+        ["git", "-C", str(repo_root), "rev-parse", "--verify", git_ref],
+        capture_output=True,
+        text=True,
+    )
+    return proc.stdout.strip() if proc.returncode == 0 else None
+
+
+def load_baseline_from_git(repo_root: pathlib.Path, git_ref: str) -> tuple[dict[str, dict[str, Any]], str | None]:
+    sha = resolve_git_sha(repo_root, git_ref)
+    if not sha:
+        return {}, None
     docs: dict[str, dict[str, Any]] = {}
     for spec_id, filename in SPEC_FILES:
         rel = f"docs/03-architecture/{filename}"
         proc = subprocess.run(
-            ["git", "-C", str(repo_root), "show", f"{git_ref}:{rel}"],
+            ["git", "-C", str(repo_root), "show", f"{sha}:{rel}"],
             capture_output=True,
             text=True,
         )
@@ -358,7 +583,7 @@ def load_baseline_from_git(repo_root: pathlib.Path, git_ref: str) -> dict[str, d
         doc = load_spec_text(filename, proc.stdout)
         if doc is not None:
             docs[spec_id] = doc
-    return docs
+    return docs, sha
 
 
 def validate_repository(
@@ -367,7 +592,7 @@ def validate_repository(
     strict_yaml: bool = False,
     baseline_ref: str | None = None,
     allow_breaking: bool = False,
-) -> tuple[list[str], dict[str, int]]:
+) -> tuple[list[str], dict[str, Any]]:
     spec_dir = repo_root / "docs" / "03-architecture"
     catalog_path = repo_root / "scripts" / "api-docs" / "catalog.json"
     catalog_text = catalog_path.read_text(encoding="utf-8")
@@ -408,17 +633,19 @@ def validate_repository(
 
     errors.extend(check_catalog_and_routes(repo_root, catalog, all_ops, set(current_docs.keys())))
 
+    baseline_sha: str | None = None
     if baseline_ref and not allow_breaking:
-        baseline_docs = load_baseline_from_git(repo_root, baseline_ref)
+        baseline_docs, baseline_sha = load_baseline_from_git(repo_root, baseline_ref)
         if not baseline_docs:
             errors.append(f"breaking-check: unable to read baseline specs from git ref {baseline_ref!r}")
         else:
             errors.extend(check_breaking_changes(baseline_docs, current_docs))
 
-    summary = {
+    summary: dict[str, Any] = {
         "specsLoaded": len(current_docs),
         "operationsValidated": len(all_ops),
         "catalogEntries": len(catalog.get("operations", {})),
+        "baselineSha": baseline_sha,
     }
     return errors, summary
 
@@ -442,9 +669,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"FAIL: {err}", file=sys.stderr)
         print(f"Contract validation failed with {len(errors)} error(s).", file=sys.stderr)
         return 1
+    baseline_note = f" baseline={summary['baselineSha'][:12]}" if summary["baselineSha"] else ""
     print(
         f"API_DOC_CONTRACTS_PASS: specs={summary['specsLoaded']} "
-        f"ops={summary['operationsValidated']} catalog={summary['catalogEntries']}"
+        f"ops={summary['operationsValidated']} catalog={summary['catalogEntries']}{baseline_note}"
     )
     return 0
 

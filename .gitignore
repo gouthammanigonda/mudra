@@ -10,3 +10,6 @@ storybook-static/
 playwright-report/
 test-results/
 apps/web/public/font-licenses/
+.mudra-dev/
+.cache/
+__pycache__/

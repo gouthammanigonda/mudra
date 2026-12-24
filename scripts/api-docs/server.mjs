@@ -16,9 +16,11 @@ const specRoot = new URL('../../docs/03-architecture/', import.meta.url);
 const catalogUrl = new URL('./catalog.json', import.meta.url);
 const port = 4174;
 const maxProxyBodyBytes = 64 * 1024;
+const maxProxyResponseBytes = 1024 * 1024;
 const proxyTimeoutMs = 10_000;
+const singletonRequestHeaders = new Set(['cookie', 'origin', 'authorization', 'x-mudra-csrf', 'content-length', 'transfer-encoding']);
 const forwardedRequestHeaders = ['accept', 'content-type', 'origin', 'cookie', 'x-mudra-csrf', 'idempotency-key', 'x-request-id'];
-const forwardedResponseHeaders = ['content-type', 'x-request-id', 'retry-after', 'allow'];
+const forwardedResponseHeaders = ['content-type', 'x-request-id', 'retry-after', 'allow', 'set-cookie'];
 const httpMethods = new Set(['get', 'post', 'put', 'patch', 'delete', 'head', 'options']);
 const csp = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
@@ -39,7 +41,10 @@ export function validateLoopbackTarget(raw) {
   } catch {
     throw new Error('Invalid local API target');
   }
-  const loopbackHost = url.hostname === '127.0.0.1' || url.hostname === 'localhost';
+  const loopbackHost =
+    url.hostname === '127.0.0.1' ||
+    url.hostname === 'localhost' ||
+    url.hostname === '[::1]';
   if (
     url.protocol !== 'http:' ||
     !loopbackHost ||
@@ -66,7 +71,7 @@ function buildDevSpec(rawBytes, catalog, docsOrigin) {
     description: banner + (doc.info?.description ? '\n\n' + doc.info.description : ''),
   };
   doc.servers = [{ url: docsOrigin + basePath, description: 'Local DEV loopback proxy (mounted-dev only)' }];
-  for (const [path, pathItem] of Object.entries(doc.paths ?? {})) {
+  for (const [, pathItem] of Object.entries(doc.paths ?? {})) {
     for (const [method, operation] of Object.entries(pathItem ?? {})) {
       if (!httpMethods.has(method.toLowerCase()) || !operation || typeof operation !== 'object') continue;
       const entry = catalog.operations[operation.operationId];
@@ -80,7 +85,6 @@ function buildDevSpec(rawBytes, catalog, docsOrigin) {
         meta.description + (operation.description ? '\n\n' + operation.description : '');
       operation['x-mudra-availability'] = entry.status;
       operation['x-mudra-interactive'] = meta.interactive;
-      // Disable Scalar's target server on unavailable operations to prevent accidental calls.
       if (!meta.interactive) operation.servers = [];
     }
   }
@@ -121,6 +125,47 @@ async function readBoundedBody(req, maxBytes) {
   return Buffer.concat(chunks);
 }
 
+async function readBoundedResponse(upstream, maxBytes) {
+  const declared = upstream.headers.get('content-length');
+  if (declared !== null) {
+    const parsed = Number(declared);
+    if (Number.isFinite(parsed) && parsed > maxBytes) {
+      await upstream.body?.cancel();
+      throw new Error('RESPONSE_TOO_LARGE');
+    }
+  }
+  if (!upstream.body) return Buffer.alloc(0);
+  const reader = upstream.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error('RESPONSE_TOO_LARGE');
+      }
+      chunks.push(Buffer.from(value));
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  return Buffer.concat(chunks);
+}
+
+function hasDuplicateSingletonHeaders(rawHeaders) {
+  const seen = new Set();
+  for (let i = 0; i < rawHeaders.length; i += 2) {
+    const name = (rawHeaders[i] ?? '').toLowerCase();
+    if (!singletonRequestHeaders.has(name)) continue;
+    if (seen.has(name)) return true;
+    seen.add(name);
+  }
+  return false;
+}
+
 function sendJson(res, status, body, extraHeaders = {}) {
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
@@ -141,10 +186,13 @@ export async function documentationServer(bundlePath, options = {}) {
   const catalog = JSON.parse(await readFile(catalogUrl, 'utf8'));
   const specs = new Map(await Promise.all(sources.map(async (source) =>
     [source.id, await readFile(new URL(source.file, specRoot))])));
+  // Only mounted-dev routes are allowed in production/CLI usage. The optional
+  // allowlistOverride parameter is used solely by automated header-forwarding tests.
   const allowedDevProxy = new Set(
-    Object.values(catalog.operations)
-      .filter((entry) => catalog.statuses[entry.status]?.interactive === true)
-      .map((entry) => entry.method.toUpperCase() + ' ' + entry.path),
+    options.allowlistOverride ??
+      Object.values(catalog.operations)
+        .filter((entry) => catalog.statuses[entry.status]?.interactive === true)
+        .map((entry) => entry.method.toUpperCase() + ' ' + entry.path),
   );
 
   return createServer(async (req, res) => {
@@ -175,6 +223,9 @@ export async function documentationServer(bundlePath, options = {}) {
     // DEV-only loopback proxy for explicitly allowlisted [MOUNTED-DEV] operations.
     if (devProxyTarget && url.pathname.startsWith('/api/')) {
       const requestId = randomUUID();
+      if (hasDuplicateSingletonHeaders(req.rawHeaders) || req.headers['transfer-encoding'] !== undefined) {
+        return sendJson(res, 400, { error: { code: 'INVALID_REQUEST', message: 'Ambiguous DEV proxy request headers', requestId } });
+      }
       const originHeader = req.headers.origin;
       if (originHeader !== undefined && originHeader !== docsOrigin) {
         return sendJson(res, 403, { error: { code: 'INVALID_ORIGIN', message: 'Loopback DEV documentation origin required', requestId } });
@@ -204,7 +255,7 @@ export async function documentationServer(bundlePath, options = {}) {
           redirect: 'manual',
           signal: AbortSignal.timeout(proxyTimeoutMs),
         });
-        const responseBytes = Buffer.from(await upstream.arrayBuffer());
+        const responseBytes = await readBoundedResponse(upstream, maxProxyResponseBytes);
         const outHeaders = {
           'Content-Type': upstream.headers.get('content-type') ?? 'application/octet-stream',
           'Cache-Control': 'no-store',
@@ -215,6 +266,11 @@ export async function documentationServer(bundlePath, options = {}) {
         };
         for (const name of forwardedResponseHeaders) {
           if (name === 'content-type') continue;
+          if (name === 'set-cookie') {
+            const cookies = upstream.headers.getSetCookie?.() ?? [];
+            if (cookies.length > 0) outHeaders['set-cookie'] = cookies;
+            continue;
+          }
           const value = upstream.headers.get(name);
           if (value !== null) outHeaders[name] = value;
         }
@@ -224,6 +280,9 @@ export async function documentationServer(bundlePath, options = {}) {
       } catch (error) {
         if (error instanceof Error && error.message === 'BODY_TOO_LARGE') {
           return sendJson(res, 413, { error: { code: 'REQUEST_TOO_LARGE', message: 'DEV proxy body exceeds 64 KiB limit', requestId } });
+        }
+        if (error instanceof Error && error.message === 'RESPONSE_TOO_LARGE') {
+          return sendJson(res, 502, { error: { code: 'RESPONSE_TOO_LARGE', message: 'DEV backend response exceeds 1 MiB limit', requestId } });
         }
         return sendJson(res, 502, {
           error: {

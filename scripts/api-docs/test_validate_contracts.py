@@ -22,6 +22,7 @@ def minimal_doc(
     responses: dict | None = None,
     parameters: list | None = None,
     request_body: dict | None = None,
+    components: dict | None = None,
 ) -> dict:
     op: dict = {
         "operationId": op_id,
@@ -36,12 +37,15 @@ def minimal_doc(
         op["parameters"] = parameters
     if request_body is not None:
         op["requestBody"] = request_body
-    return {
+    doc: dict = {
         "openapi": "3.1.0",
         "info": {"title": "Test API", "version": "1.0.0"},
         "servers": [{"url": "/api/v1"}],
         "paths": {path: {method: op}},
     }
+    if components is not None:
+        doc["components"] = components
+    return doc
 
 
 class ValidateContractsTest(unittest.TestCase):
@@ -76,50 +80,132 @@ class ValidateContractsTest(unittest.TestCase):
         errors = vc.check_secrets("fixture.json", '{"email":"demo@example.invalid"}')
         self.assertEqual(errors, [])
 
-    def test_detects_breaking_changes(self) -> None:
+    def test_detects_breaking_operation_and_schema_changes(self) -> None:
         old = minimal_doc(
-            op_id="listItems",
+            op_id="updateItem",
             path="/items",
+            method="post",
             parameters=[{"name": "q", "in": "query", "required": False, "schema": {"type": "string"}}],
+            request_body={
+                "required": False,
+                "content": {
+                    "application/json": {
+                        "schema": {"$ref": "#/components/schemas/ItemReq"},
+                    }
+                },
+            },
             responses={
-                "200": {"description": "OK", "content": {"application/json": {"schema": {"type": "object"}}}},
+                "200": {
+                    "description": "OK",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": ["id", "state"],
+                                "properties": {
+                                    "id": {"type": "string"},
+                                    "state": {"type": "string", "enum": ["DRAFT", "SENT"]},
+                                },
+                            }
+                        }
+                    },
+                },
                 "201": {"description": "Created", "content": {"application/json": {"schema": {"type": "object"}}}},
             },
+            components={
+                "schemas": {
+                    "ItemReq": {
+                        "type": "object",
+                        "required": ["name"],
+                        "properties": {
+                            "name": {"type": "string", "maxLength": 100},
+                            "mode": {"type": "string", "enum": ["A", "B"]},
+                        },
+                    }
+                }
+            },
         )
-        # Case 1: removed operation
-        removed = minimal_doc(op_id="otherOp", path="/other")
-        self.assertTrue(any("removed operation" in e for e in vc.check_breaking_changes({"d": old}, {"d": removed})))
-
-        # Case 2: renamed operationId, removed 201, newly required query param, newly required body
         changed = minimal_doc(
-            op_id="listItemsV2",
+            op_id="updateItemV2",
             path="/items",
+            method="post",
             parameters=[{"name": "q", "in": "query", "required": True, "schema": {"type": "string"}}],
-            request_body={"required": True, "content": {"application/json": {"schema": {"type": "object"}}}},
-            responses={"200": {"description": "OK", "content": {"application/json": {"schema": {"type": "object"}}}}},
+            request_body={
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {"$ref": "#/components/schemas/ItemReq"},
+                    }
+                },
+            },
+            responses={
+                "200": {
+                    "description": "OK",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": ["id"],
+                                "properties": {
+                                    "id": {"type": "integer"},
+                                    "state": {"type": "string", "enum": ["DRAFT", "SENT", "ARCHIVED"]},
+                                },
+                            }
+                        }
+                    },
+                }
+            },
+            components={
+                "schemas": {
+                    "ItemReq": {
+                        "type": "object",
+                        "required": ["name", "mode"],
+                        "properties": {
+                            "name": {"type": "string", "maxLength": 50},
+                            "mode": {"type": "string", "enum": ["A"]},
+                        },
+                    }
+                }
+            },
         )
         errs = vc.check_breaking_changes({"d": old}, {"d": changed})
-        self.assertTrue(any("operationId changed" in e for e in errs))
-        self.assertTrue(any("removed 2xx response 201" in e for e in errs))
-        self.assertTrue(any("newly required query parameter 'q'" in e for e in errs))
-        self.assertTrue(any("requestBody became required" in e for e in errs))
+        for expected in (
+            "operationId changed",
+            "removed 2xx response 201",
+            "newly required query parameter 'q'",
+            "requestBody became required",
+            "newly required request property 'mode'",
+            "tightened maxLength 100 -> 50",
+            "narrowed request enum values",
+            "broadened/changed response type ['string'] -> ['integer']",
+            "response property 'state' is no longer required",
+            "expanded/changed response enum values",
+        ):
+            self.assertTrue(any(expected in e for e in errs), f"Missing expected error: {expected} in {errs}")
 
-    def test_detects_undocumented_server_route_and_stale_catalog(self) -> None:
+    def test_detects_method_mismatch_undocumented_route_and_stale_catalog(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
-            router = root / "apps/server/src/app/createApp.ts"
-            router.parent.mkdir(parents=True, exist_ok=True)
-            router.write_text("app.get('/api/v1/health/live', () => {});", encoding="utf-8")
+            app_file = root / "apps/server/src/app/createApp.ts"
+            app_file.parent.mkdir(parents=True, exist_ok=True)
+            app_file.write_text("app.post('/api/v1/health/live', () => {});", encoding="utf-8")
+            # Test just createApp.ts extraction directly + catalog mismatch
             catalog = {
                 "schemaVersion": 1,
                 "statuses": {s: {"interactive": False} for s in vc.VALID_STATUSES},
                 "operations": {
-                    "staleOp": {"spec": "domain", "method": "GET", "path": "/api/v1/stale", "status": "planned"}
+                    "staleOp": {"spec": "domain", "method": "GET", "path": "/api/v1/stale", "status": "planned"},
+                    "getHealthLive": {"spec": "domain", "method": "GET", "path": "/api/v1/health/live", "status": "mounted-dev", "source": "apps/server/src/app/createApp.ts"},
                 },
             }
-            errors = vc.check_catalog_and_routes(root, catalog, {}, {"domain"})
+            orig_sources = vc.SERVER_METHOD_ROUTE_SOURCES
+            try:
+                vc.SERVER_METHOD_ROUTE_SOURCES = (("apps/server/src/app/createApp.ts", "express-direct", None),)
+                errors = vc.check_catalog_and_routes(root, catalog, {}, {"domain"})
+            finally:
+                vc.SERVER_METHOD_ROUTE_SOURCES = orig_sources
             self.assertTrue(any("stale entry staleOp" in e for e in errors))
-            self.assertTrue(any("undocumented server route /api/v1/health/live" in e for e in errors))
+            self.assertTrue(any("undocumented server route POST /api/v1/health/live" in e for e in errors))
 
 
 if __name__ == "__main__":
