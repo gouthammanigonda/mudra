@@ -19,7 +19,18 @@ type StorageSettings = Readonly<{
 }>;
 
 // Trusted server configuration only; never accept these settings from a request.
+export type ObjectByteRange = Readonly<{
+  start: number;
+  end: number;
+  expectedTotal: number;
+}>;
+
 export function createS3Storage(settings: StorageSettings): PrivateObjectStorage & {
+  openRange(
+    identity: Parameters<PrivateObjectStorage['open']>[0],
+    range: ObjectByteRange,
+    signal: AbortSignal,
+  ): Promise<Readable>;
   close(): void;
 } {
   const { endpoint, region, bucket, accessKeyId, secretAccessKey, maxBytes, timeoutMs } = settings;
@@ -148,6 +159,59 @@ export function createS3Storage(settings: StorageSettings): PrivateObjectStorage
           },
         });
         // Keep the deadline active through the body, not just response headers.
+        void pipeline(body, bounded, { signal: abort }).catch(() => {});
+        return bounded;
+      } catch {
+        throw new Error('Private storage unavailable');
+      }
+    },
+
+    async openRange(identity, range, signal) {
+      const { key } = verifyObjectIdentity(identity);
+      const { start, end, expectedTotal } = range;
+      if (
+        !Number.isSafeInteger(start) ||
+        !Number.isSafeInteger(end) ||
+        !Number.isSafeInteger(expectedTotal) ||
+        start < 0 ||
+        end < start ||
+        end >= expectedTotal ||
+        expectedTotal > maxBytes
+      ) {
+        throw new RangeError('Invalid storage byte range');
+      }
+      const expectedLength = end - start + 1;
+      const expectedHeader = `bytes ${start}-${end}/${expectedTotal}`;
+      const abort = AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]);
+      try {
+        const response = await client.send(
+          new GetObjectCommand({ Bucket: bucket, Key: key, Range: `bytes=${start}-${end}` }),
+          { abortSignal: abort },
+        );
+        if (!(response.Body instanceof Readable)) throw new Error('Unavailable body');
+        const body = response.Body;
+        if (
+          response.ContentRange !== expectedHeader ||
+          response.ContentLength !== expectedLength ||
+          abort.aborted
+        ) {
+          body.destroy();
+          throw new Error('Invalid object range');
+        }
+        let count = 0;
+        const bounded = new Transform({
+          transform(chunk: unknown, _encoding, callback) {
+            if (!Buffer.isBuffer(chunk) || chunk.length > expectedLength - count) {
+              callback(new Error('Invalid storage stream'));
+              return;
+            }
+            count += chunk.length;
+            callback(null, chunk);
+          },
+          flush(callback) {
+            callback(count === expectedLength ? undefined : new Error('Invalid storage length'));
+          },
+        });
         void pipeline(body, bounded, { signal: abort }).catch(() => {});
         return bounded;
       } catch {
