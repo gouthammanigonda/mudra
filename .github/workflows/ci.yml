@@ -196,7 +196,20 @@ jobs:
           kill "$runner"
           wait "$runner"
       - name: Install pinned Chromium for identity browser acceptance
-        run: pnpm --filter @mudra/web exec playwright install --with-deps chromium
+        timeout-minutes: 5
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          set -euo pipefail
+          # Fail fast and retry stalled Ubuntu mirror connections during Playwright's apt step.
+          apt_conf=$(mktemp)
+          trap 'rm -f "$apt_conf"' EXIT
+          printf '%s\n' \
+            'Acquire::Retries "3";' \
+            'Acquire::http::Timeout "20";' \
+            'Acquire::https::Timeout "20";' > "$apt_conf"
+          APT_CONFIG="$apt_conf" pnpm --filter @mudra/web exec playwright install-deps chromium
+          pnpm --filter @mudra/web exec playwright install chromium
       - name: Credential-free local identity smoke
         working-directory: apps/server
         env:
