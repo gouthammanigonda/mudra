@@ -12,6 +12,7 @@ import { createAccountCsrf } from '../../src/domains/identity/account-csrf.js';
 import { prepareDeletionFence } from '../../src/domains/identity/deletion-fence.js';
 import { createIdentity } from '../../src/domains/identity/identity.js';
 import { createDatabase, databasePoolOptions } from '../../src/infrastructure/database/database.js';
+import { resolveOwnerDraftOriginal } from '../../src/infrastructure/database/owner-original-read.js';
 import { createS3Storage } from '../../src/infrastructure/storage/s3-storage.js';
 
 assert.equal(process.env.CI, 'true');
@@ -289,14 +290,23 @@ try {
         async () => true,
       ),
     );
-    assert.equal(
-      (
-        await get(
-          { cookie: fenceOwner.cookie },
-          `${base}/api/v1/documents/${fencedDraft.documentId}/files/${fencedDraft.fileId}/content`,
-        )
-      ).status,
-      404,
+    // prepareDeletionFence revokes all account sessions, so HTTP rejects with 401 AUTHENTICATION_REQUIRED.
+    const fencedResponse = await get(
+      { cookie: fenceOwner.cookie },
+      `${base}/api/v1/documents/${fencedDraft.documentId}/files/${fencedDraft.fileId}/content`,
+    );
+    assert.equal(fencedResponse.status, 401);
+    const fencedBody = (await fencedResponse.json()) as { error?: { code?: string } };
+    assert.equal(fencedBody.error?.code, 'AUTHENTICATION_REQUIRED');
+    // Independently verify the deletion fence denies file resolution even if called directly.
+    assert.deepEqual(
+      await resolveOwnerDraftOriginal(
+        pool,
+        { userId: fenceOwner.userId, sessionId: fenceSession.id },
+        fencedDraft.documentId,
+        fencedDraft.fileId,
+      ),
+      { kind: 'denied' },
     );
 
     assert.equal(await composition.stopAndDrain(1000), true);
