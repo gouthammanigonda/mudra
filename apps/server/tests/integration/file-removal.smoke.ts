@@ -475,8 +475,8 @@ try {
     );
     await expectError(
       await del(url(httpDraft.fileIds[0]!) + '?extra=1', body),
-      404,
-      'RESOURCE_UNAVAILABLE',
+      400,
+      'INVALID_REQUEST',
     );
     await expectError(
       await del(url(draft.fileIds[0]!, draft.documentId), body),
