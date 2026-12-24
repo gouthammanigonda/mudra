@@ -263,10 +263,10 @@ try {
     });
     corruptMode = 'none';
 
-    // delete_after, non-DRAFT lifecycle and deletion fence all deny access (404).
+    // delete_after returns 503 (storage object unavailable), while non-DRAFT lifecycle and deletion fence return 404.
     await sql`UPDATE storage_object SET delete_after = UTC_TIMESTAMP(3)
       WHERE id = ${draft.objectId}`.execute(db);
-    assert.equal((await get({ cookie: owner.cookie })).status, 404);
+    assert.equal((await get({ cookie: owner.cookie })).status, 503);
     await sql`UPDATE storage_object SET delete_after = NULL WHERE id = ${draft.objectId}`.execute(
       db,
     );
