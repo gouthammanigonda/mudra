@@ -29,6 +29,7 @@ type Props = NativeProps & {
   label: string;
   size?: ButtonSize;
   pendingLabel?: string;
+  iconPosition?: 'start' | 'end';
 } & ({ variant?: TextVariant; icon?: IconName } | { variant: 'icon'; icon: IconName });
 
 /** Preserve the feature contract; AntD owns the control and loading states. */
@@ -37,6 +38,7 @@ export function Button({
   size = 'medium',
   label,
   icon,
+  iconPosition = 'start',
   pendingLabel,
   disabled = false,
   type = 'button',
@@ -60,6 +62,7 @@ export function Button({
       disabled={disabled || pending}
       loading={pending}
       icon={icon ? <Icon name={icon} size={16} /> : undefined}
+      iconPlacement={iconPosition}
       aria-busy={pending || undefined}
       aria-label={pendingLabel ?? label}
       ref={(instance) => {

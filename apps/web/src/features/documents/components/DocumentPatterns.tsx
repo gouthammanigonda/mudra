@@ -174,7 +174,7 @@ export function DashboardSummary({
     <ConfigProvider
       theme={{
         cssVar: { key: `mudra-dashboard-${id}` },
-        components: { Button: { defaultBg: 'var(--canvas)', defaultColor: 'var(--text)' } },
+        components: { Button: { defaultBg: 'var(--surface)', defaultColor: 'var(--text)' } },
       }}
     >
       <div className="mudra-dashboard-metrics" role="group" aria-label="Dashboard summary">
