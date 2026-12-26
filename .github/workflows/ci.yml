@@ -724,6 +724,12 @@ jobs:
             mudra_combined_identity_test | \
             docker exec -i --env MYSQL_PWD "$RECOVERY_FIXTURE_CONTAINER_ID" mysql --user=root "$DB_NAME"
           pnpm --filter @mudra/server exec tsx tests/integration/recovery-dump-import.smoke.ts
+          mysql_root <<'SQL'
+          CREATE DATABASE mudra_draft_candidate_test;
+          GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_draft_candidate_test.* TO 'mudra_test'@'%';
+          SQL
+          mysql_root mudra_draft_candidate_test < "$RUNNER_TEMP/bfr02-clean-23key.sql"
+          DB_NAME=mudra_draft_candidate_test pnpm --filter @mudra/server exec tsx tests/integration/draft-migration.smoke.ts
       - name: Verify loopback-only API documentation boundary
         run: node --test scripts/api-docs/server.test.mjs
       - name: Render pinned Scalar documentation when reference inputs change
