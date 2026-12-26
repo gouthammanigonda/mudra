@@ -1,5 +1,8 @@
+import { Checkbox, Select } from 'antd';
 import { useId, type ReactNode } from 'react';
-import { Button, Checkbox, Icon, Notice, Select, TextInput, Typography } from '../ui';
+import { Field } from '../ui/fields/Field';
+import { labelSelectPopup } from '../ui/fields/labelSelectPopup';
+import { Button, Icon, Notice, TextInput, Typography } from '../ui';
 import './pdf-patterns.scss';
 
 export const fieldTypes = [
@@ -242,20 +245,38 @@ export function FieldProperties({
   disabled = false,
   overlap = false,
 }: PropertyProps) {
+  for (const options of [recipients, radioGroups]) {
+    const values = new Set(options.map((option) => option.value));
+    if (values.size !== options.length || values.has('')) {
+      throw new Error('Select options require unique non-empty values');
+    }
+  }
+
   return (
     <fieldset className="mudra-field-properties" disabled={disabled}>
       <legend>Field properties</legend>
       <Typography as="h3" role="card-title">
         {value.type}
       </Typography>
-      <Select
-        label="Recipient"
-        options={recipients}
-        placeholder="Unassigned"
-        value={value.recipientId}
-        onValueChange={(recipientId) => onChange({ ...value, recipientId })}
-        disabled={disabled}
-      />
+      <Field label="Recipient" disabled={disabled}>
+        {(attributes) => (
+          <Select<string>
+            id={attributes.id}
+            aria-label="Recipient"
+            popupRender={labelSelectPopup('Recipient')}
+            aria-required={attributes.required}
+            aria-invalid={attributes['aria-invalid']}
+            aria-describedby={attributes['aria-describedby']}
+            disabled={attributes.disabled}
+            className="mudra-field-control mudra-antd-field"
+            virtual={false}
+            options={[{ value: '', label: 'Unassigned' }, ...recipients]}
+            placeholder="Unassigned"
+            value={value.recipientId}
+            onChange={(recipientId) => onChange({ ...value, recipientId })}
+          />
+        )}
+      </Field>
       <TextInput
         label="Label"
         value={value.label}
@@ -263,11 +284,13 @@ export function FieldProperties({
         disabled={disabled}
       />
       <Checkbox
-        label="Required"
+        className="mudra-choice"
         checked={value.required}
-        onCheckedChange={(required) => onChange({ ...value, required })}
-        disabled={disabled}
-      />
+        onChange={(event) => onChange({ ...value, required: event.target.checked })}
+        disabled={Boolean(disabled)}
+      >
+        Required
+      </Checkbox>
       {value.type === 'Text' && (
         <TextInput
           label="Placeholder"
@@ -278,14 +301,25 @@ export function FieldProperties({
         />
       )}
       {value.type === 'Radio' && (
-        <Select
-          label="Radio group"
-          value={value.radioGroup}
-          options={radioGroups}
-          placeholder="Choose a group"
-          onValueChange={(radioGroup) => onChange({ ...value, radioGroup })}
-          disabled={disabled}
-        />
+        <Field label="Radio group" disabled={disabled}>
+          {(attributes) => (
+            <Select<string>
+              id={attributes.id}
+              aria-label="Radio group"
+              popupRender={labelSelectPopup('Radio group')}
+              aria-required={attributes.required}
+              aria-invalid={attributes['aria-invalid']}
+              aria-describedby={attributes['aria-describedby']}
+              disabled={attributes.disabled}
+              className="mudra-field-control mudra-antd-field"
+              virtual={false}
+              value={value.radioGroup}
+              options={[{ value: '', label: 'Choose a group' }, ...radioGroups]}
+              placeholder="Choose a group"
+              onChange={(radioGroup) => onChange({ ...value, radioGroup })}
+            />
+          )}
+        </Field>
       )}
       {overlap && (
         <Notice

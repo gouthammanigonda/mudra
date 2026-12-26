@@ -1,8 +1,30 @@
-import { presetNames } from '@mudra/design-tokens';
+import { getPresetEditableTheme, presetNames } from '@mudra/design-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { ListSpecimens } from './ListsSpecimen';
+import { ThemeScope } from '../../theme/ThemeScope';
+import { Typography } from '../index';
+import { DocumentListExamples } from './DocumentListExamples';
+import type { CoreSpecimenProps } from './CoreSpecimens';
+import './specimens.scss';
 
-export { ListSpecimens } from './ListsSpecimen';
+export function ListSpecimens({ preset, density }: CoreSpecimenProps) {
+  return (
+    <ThemeScope
+      mode="preview"
+      selection={{
+        kind: 'custom',
+        preset,
+        editable: { ...getPresetEditableTheme(preset), density },
+      }}
+    >
+      <main className="mudra-specimens">
+        <Typography as="h1" role="page-title">
+          Documents
+        </Typography>
+        <DocumentListExamples />
+      </main>
+    </ThemeScope>
+  );
+}
 
 const meta = {
   title: 'Display/Lists and filters',

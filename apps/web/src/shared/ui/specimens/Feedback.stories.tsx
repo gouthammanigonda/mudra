@@ -1,8 +1,30 @@
-import { presetNames } from '@mudra/design-tokens';
+import { getPresetEditableTheme, presetNames } from '@mudra/design-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { FeedbackSpecimens } from './FeedbackSpecimen';
+import { ThemeScope } from '../../theme/ThemeScope';
+import { Typography } from '../index';
+import { FeedbackExamples } from './FeedbackExamples';
+import type { CoreSpecimenProps } from './CoreSpecimens';
+import './specimens.scss';
 
-export { FeedbackSpecimens } from './FeedbackSpecimen';
+export function FeedbackSpecimens({ preset, density }: CoreSpecimenProps) {
+  return (
+    <ThemeScope
+      mode="preview"
+      selection={{
+        kind: 'custom',
+        preset,
+        editable: { ...getPresetEditableTheme(preset), density },
+      }}
+    >
+      <main className="mudra-specimens">
+        <Typography as="h1" role="page-title">
+          Feedback and states
+        </Typography>
+        <FeedbackExamples />
+      </main>
+    </ThemeScope>
+  );
+}
 
 const meta = {
   title: 'Feedback/States',

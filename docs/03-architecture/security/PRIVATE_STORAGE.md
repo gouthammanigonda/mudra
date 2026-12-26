@@ -138,3 +138,16 @@ STOR-01 private S3-compatible storage and conditional R2 candidate; STOR-02 auth
   }
 ]
 -->
+
+## PDF-VAL-01 v0.1 — approved conditional structural validation
+
+Owner explicitly approved PDF-VAL-01 v0.1 on 2026-12-16 IST (11:40:11 UTC), exactly at `9a4f58266fb488eedf70f24f5e9a2d9f2e1025b2`. QPDF 12.4.3 is the conditional independent structural validation candidate; retain separate encryption/content and geometry gates, immutable original bytes, pinned provenance, security review, isolated non-root/no-network execution, shared admission and measured resource acceptance. No production installation or exact operational budget approval. P0 authority/migration prerequisites unchanged.
+See [ADR-012](../decisions/ADR-006-016-technology-stack.md#adr-012) and [feasibility](../../04-planning/WP_0403_PDF_PARSER_PROBE.md). No sanitizer claim.
+
+## STOR-SDK-01 v0.1 — approved conditional implementation
+
+Owner explicitly approved STOR-SDK-01 v0.1 on 2026-12-16 IST (14:43:22 UTC, conversation), exactly at `35e13e4076975452726bb91a65a73d089220b12f`. Authorizes pinned `@aws-sdk/client-s3` 3.1191.0 in the server workspace and development adapter verification only. Conditional create-once, known-length streams, independent stored-byte SHA-256, safe uncertainty/cancellation and all existing provider, security, shared authority and release conditions remain binding. No R2 provisioning, production activation, exact operational budget, public API/schema change or paid resource approved.
+
+### STOR-06 development worker
+
+[Option A approval](../../04-planning/API_EXECUTION_PLAN.md#bfr-02-settle-development-approval) covers the isolated original-object worker. Require independent intent, an immutable attempt binding, locked complete reference checks and durable exclusion of new references before external deletion. Provider settlement and absence across versions must be authoritative. Separate cleanup capabilities from upload credentials. No production storage permissions are granted.

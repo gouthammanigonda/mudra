@@ -206,6 +206,14 @@ WP-0301 Batch 02; owner approved TECH-01–11 with no requested changes, exact [
     "anchor": "adr-012",
     "edges": [
       {
+        "to": "DOC-023",
+        "type": "relates_to"
+      },
+      {
+        "to": "REQ-004",
+        "type": "relates_to"
+      },
+      {
         "to": "DOC-013",
         "type": "relates_to"
       }
@@ -261,3 +269,16 @@ WP-0301 Batch 02; owner approved TECH-01–11 with no requested changes, exact [
   }
 ]
 -->
+
+### PDF-VAL-01 v0.1 — ADR-012 / TECH-07 amendment
+
+Owner explicitly approved PDF-VAL-01 v0.1 on 2026-12-16 IST (11:40:11 UTC), exactly at `9a4f58266fb488eedf70f24f5e9a2d9f2e1025b2`. QPDF 12.4.3 is the conditional independent structural validation candidate; retain separate encryption/content and geometry gates, immutable original bytes, pinned provenance, security review, isolated non-root/no-network execution, shared admission and measured resource acceptance. No production installation or exact operational budget approval. P0 authority/migration prerequisites unchanged.
+TECH-08 reference in proposal corrected to TECH-07, no decision change. [Evidence](../../04-planning/WP_0403_PDF_PARSER_PROBE.md).
+
+## STOR-SDK-01 v0.1 — approved conditional implementation
+
+Owner explicitly approved STOR-SDK-01 v0.1 on 2026-12-16 IST (14:43:22 UTC, conversation), exactly at `35e13e4076975452726bb91a65a73d089220b12f`. Authorizes pinned `@aws-sdk/client-s3` 3.1191.0 in the server workspace and development adapter verification only. Conditional create-once, known-length streams, independent stored-byte SHA-256, safe uncertainty/cancellation and all existing provider, security, shared authority and release conditions remain binding. No R2 provisioning, production activation, exact operational budget, public API/schema change or paid resource approved.
+
+### MULTIPART-01 v0.1 — ADR-009 amendment approved
+
+Owner approved exact revision `621c7011c23ee987fc40f3ab90845d00428e6185` on 2026-12-17 IST: pinned @fastify/busboy 3.2.7 for controlled streaming multipart implementation, independent of Express framework. [Exact scope and acceptance](../../04-planning/WP_0403_PDF_INGRESS.md#multipart-01-v01--exact-owner-approval). No public upload activation or additional production resource approval.

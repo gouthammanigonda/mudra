@@ -41,6 +41,7 @@ const paths: Readonly<Record<string, AuthAction | 'change-password'>> = {
 interface Config {
   origin: string;
   auth: ReturnType<typeof createIdentity>;
+  guardedLogin?: (request: Request) => Promise<Response>;
   csrf: ReturnType<typeof createAccountCsrf>;
   signupVerification: ReturnType<typeof createSignupVerification>;
   admit: ReturnType<typeof createCoreAdmission>;
@@ -167,13 +168,15 @@ export function createCoreHttpBoundary(config: Config) {
       // Only logout forwards ambient cookie. Login/signup establish a fresh library session.
       const cookie = request.headers.get('cookie');
       if (action === 'sign-out' && cookie) headers.set('cookie', cookie);
-      const raw = await config.auth.handler(
-        new Request(config.origin + url.pathname, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify(body),
-        }),
-      );
+      const upstream = new Request(config.origin + url.pathname, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(body),
+      });
+      const raw =
+        action === 'sign-in/email' && config.guardedLogin
+          ? await config.guardedLogin(upstream)
+          : await config.auth.handler(upstream);
       if (!raw.ok) {
         if (raw.status === 429) {
           const retry = Number(raw.headers.get('retry-after'));

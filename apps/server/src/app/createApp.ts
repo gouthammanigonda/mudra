@@ -5,11 +5,14 @@ export function createApp(
   checkReady: () => Promise<void>,
   identityRouter?: Router,
   runtimeConfigReadRouter?: Router,
+  runtimeConfigAdminRouter?: Router,
+  documentUploadRouter?: Router,
 ) {
   const app = express();
   app.disable('x-powered-by');
   app.use((_req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Request-Id', randomUUID());
     next();
@@ -35,6 +38,13 @@ export function createApp(
   if (identityRouter) app.use(['/api/auth', '/api/v1/me'], identityRouter);
   // Controlled injection only. No existing startup entry point mounts configuration routes.
   if (runtimeConfigReadRouter) app.use('/api/v1/config/limits', runtimeConfigReadRouter);
+  if (runtimeConfigAdminRouter)
+    app.use(
+      ['/api/v1/admin/config/limits', '/api/v1/admin/config/history'],
+      runtimeConfigAdminRouter,
+    );
+  // Explicit controlled injection only; no startup path enables document uploads.
+  if (documentUploadRouter) app.use(documentUploadRouter);
   app.use((_req, res) => {
     res.status(404).json({
       error: {

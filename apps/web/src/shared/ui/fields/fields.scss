@@ -36,69 +36,27 @@
     gap: var(--space-8);
     min-width: 0;
 
-    &.mudra-field-control-row--reveal {
-      position: relative;
-
-      .mudra-field-control {
-        padding-inline-end: 3.25rem;
-      }
-
-      > .mudra-button {
-        position: absolute;
-        inset-inline-end: 2px;
-        inset-block: 2px;
-        width: 44px;
-        min-height: 0;
-        background: transparent;
-        border-color: transparent;
-        padding: 0;
-
-        .mudra-icon {
-          width: 20px;
-          height: 20px;
-        }
-      }
-    }
-
     .mudra-field-control {
       flex: 1 1 8rem;
     }
   }
 
+  // Geometry only. AntD owns input appearance and interaction states.
   .mudra-field-control {
     width: 100%;
     min-width: 0;
     max-width: 100%;
     min-height: max(2rem, var(--field-min));
-    padding: var(--space-8) var(--control-padding);
-    border: 1px solid var(--input-border);
-    border-radius: var(--radius);
-    background: var(--input-bg);
-    color: var(--text);
-    font-size: var(--type-body-size);
-    font-weight: var(--type-body-weight);
-    line-height: var(--type-body-line-height);
+  }
 
-    &::placeholder {
-      color: var(--muted);
-      opacity: 1;
-    }
-
-    &:read-only {
-      background: var(--canvas);
-    }
-
-    &[aria-invalid='true']:not(:disabled) {
-      border-color: var(--error);
-    }
-
-    &:disabled {
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px dashed var(--control-border);
-      opacity: 1;
-      cursor: default;
-    }
+  // AntD uses disabled-text color for selectable dates outside the displayed month.
+  // Keep the muted role for enabled adjacent-month dates; leave disabled/selected cells alone.
+  .mudra-date-panel
+    .ant-picker-cell:not(.ant-picker-cell-in-view):not(.ant-picker-cell-disabled):not(
+      .ant-picker-cell-selected
+    )
+    > .ant-picker-cell-inner {
+    color: var(--muted);
   }
 
   .mudra-textarea {

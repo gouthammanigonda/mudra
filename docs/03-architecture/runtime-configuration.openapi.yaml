@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
-  title: Mudra runtime product configuration (proposed)
-  version: 0.1.0
+  title: Mudra runtime product configuration
+  version: 0.2.0
   description: >
-    DOC-029 v0.1 review contract. All responses use private, no-store,
+    DOC-029 v0.2 approved contract for the controlled v2 composition. All responses use private, no-store,
     no-referrer, nosniff and X-Request-Id. Only the declared method is
     supported at each path. Other methods receive 405 INVALID_METHOD
     with Allow set to that method. Credentialed cross-origin access
@@ -70,9 +70,10 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/LimitsPatch'
+            example: {"expectedRevision":"2","currentPassword":"Synthetic-example-123","changes":{"maxPdfFilesPerRequest":10}}
       responses:
         '200':
-          $ref: '#/components/responses/Limits'
+          $ref: '#/components/responses/Policy'
         '400':
           $ref: '#/components/responses/InvalidRequest'
         '401':
@@ -136,6 +137,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HistoryPage'
+              example: {"data":[{"revision":"2","schemaVersion":2,"previousSchemaVersion":1,"actorUserId":null,"changedAt":"2026-12-16T00:00:00.000Z","previousLimits":{"maxPdfBytesPerRequest":25000000,"maxPdfFilesPerRequest":10,"maxPdfPagesPerRequest":50,"maxRecipientsPerRequest":10,"maxUploadedMarkBytes":2000000},"newLimits":{"maxPdfBytesPerRequest":25000000,"maxPdfFilesPerRequest":10,"maxPdfPagesPerRequest":50,"maxRecipientsPerRequest":10,"maxUploadedMarkBytes":2000000,"inactiveDraftRetentionDays":30,"completedRetentionDays":90,"cancelledRetentionDays":90,"expiredRetentionDays":90,"failedRetentionDays":90}}],"meta":{"oldestRetainedRevision":"1","nextBeforeRevision":"2"}}
         '400':
           $ref: '#/components/responses/InvalidRequest'
         '401':
@@ -170,6 +172,15 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/LimitsEnvelope'
+          example: {"data":{"revision":"2","limits":{"maxPdfBytesPerRequest":25000000,"maxPdfFilesPerRequest":10,"maxPdfPagesPerRequest":50,"maxRecipientsPerRequest":10,"maxUploadedMarkBytes":2000000}}}
+    Policy:
+      description: Full ten-key policy and revision after a restricted update.
+      headers: *protectedHeaders
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PolicyEnvelope'
+          example: {"data":{"revision":"2","limits":{"maxPdfBytesPerRequest":25000000,"maxPdfFilesPerRequest":10,"maxPdfPagesPerRequest":50,"maxRecipientsPerRequest":10,"maxUploadedMarkBytes":2000000,"inactiveDraftRetentionDays":30,"completedRetentionDays":90,"cancelledRetentionDays":90,"expiredRetentionDays":90,"failedRetentionDays":90}}}
     InvalidRequest:
       description: INVALID_REQUEST for malformed JSON, invalid structural shape, unsupported parameters or ambiguous transport headers.
       headers: *protectedHeaders
@@ -213,6 +224,48 @@ components:
         - maxRecipientsPerRequest
         - maxUploadedMarkBytes
       description: PDF file count cannot exceed total pages. Product limits policy is enforced by the service.
+    PolicyProperties:
+      type: object
+      additionalProperties: false
+      properties:
+        maxPdfBytesPerRequest: { type: integer, minimum: 1, maximum: 25000000 }
+        maxPdfFilesPerRequest: { type: integer, minimum: 1, maximum: 10 }
+        maxPdfPagesPerRequest: { type: integer, minimum: 1, maximum: 50 }
+        maxRecipientsPerRequest: { type: integer, minimum: 1, maximum: 10 }
+        maxUploadedMarkBytes: { type: integer, minimum: 1, maximum: 2000000 }
+        inactiveDraftRetentionDays: { type: integer, minimum: 1, maximum: 30 }
+        completedRetentionDays: { type: integer, minimum: 1, maximum: 90 }
+        cancelledRetentionDays: { type: integer, minimum: 1, maximum: 90 }
+        expiredRetentionDays: { type: integer, minimum: 1, maximum: 90 }
+        failedRetentionDays: { type: integer, minimum: 1, maximum: 90 }
+    PolicySnapshot:
+      $ref: '#/components/schemas/PolicyProperties'
+      required:
+        - maxPdfBytesPerRequest
+        - maxPdfFilesPerRequest
+        - maxPdfPagesPerRequest
+        - maxRecipientsPerRequest
+        - maxUploadedMarkBytes
+        - inactiveDraftRetentionDays
+        - completedRetentionDays
+        - cancelledRetentionDays
+        - expiredRetentionDays
+        - failedRetentionDays
+      description: All ten approved policy values; the server enforces effective policy and cross-field constraints.
+    PolicyEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [revision, limits]
+          properties:
+            revision:
+              $ref: '#/components/schemas/Revision'
+            limits:
+              $ref: '#/components/schemas/PolicySnapshot'
     LimitsPatch:
       type: object
       additionalProperties: false
@@ -227,7 +280,7 @@ components:
           writeOnly: true
           description: Count Unicode code points and preserve the supplied value exactly.
         changes:
-          $ref: '#/components/schemas/LimitProperties'
+          $ref: '#/components/schemas/PolicyProperties'
           minProperties: 1
           description: The proposed changes are merged before checking cross-field constraints and approved product policy.
     LimitsEnvelope:
@@ -247,30 +300,60 @@ components:
     HistoryEntry:
       type: object
       additionalProperties: false
-      required: [revision, actorUserId, changedAt, previousLimits, newLimits]
+      required: [revision, schemaVersion, previousSchemaVersion, actorUserId, changedAt, previousLimits, newLimits]
       properties:
         revision:
           $ref: '#/components/schemas/Revision'
+        schemaVersion: { enum: [1, 2] }
+        previousSchemaVersion: { enum: [1, 2, null] }
         actorUserId: { type: [string, 'null'], minLength: 1, maxLength: 36 }
         changedAt:
           $ref: '#/components/schemas/UtcInstant'
         previousLimits:
           anyOf:
             - $ref: '#/components/schemas/LimitsSnapshot'
+            - $ref: '#/components/schemas/PolicySnapshot'
             - type: 'null'
         newLimits:
-          $ref: '#/components/schemas/LimitsSnapshot'
-      if:
-        properties:
-          revision: { const: '1' }
-      then:
-        properties:
-          actorUserId: { type: 'null' }
-          previousLimits: { type: 'null' }
-      else:
-        properties:
-          actorUserId: { type: string }
-          previousLimits: { type: object }
+          anyOf:
+            - $ref: '#/components/schemas/LimitsSnapshot'
+            - $ref: '#/components/schemas/PolicySnapshot'
+      oneOf:
+        - properties:
+            revision: { const: '1' }
+            schemaVersion: { const: 1 }
+            previousSchemaVersion: { type: 'null' }
+            actorUserId: { type: 'null' }
+            previousLimits: { type: 'null' }
+            newLimits:
+              $ref: '#/components/schemas/LimitsSnapshot'
+        - properties:
+            revision: { not: { const: '1' } }
+            schemaVersion: { const: 2 }
+            previousSchemaVersion: { const: 1 }
+            actorUserId: { type: 'null' }
+            previousLimits:
+              $ref: '#/components/schemas/LimitsSnapshot'
+            newLimits:
+              $ref: '#/components/schemas/PolicySnapshot'
+        - properties:
+            revision: { not: { const: '1' } }
+            schemaVersion: { const: 1 }
+            previousSchemaVersion: { const: 1 }
+            actorUserId: { type: string }
+            previousLimits:
+              $ref: '#/components/schemas/LimitsSnapshot'
+            newLimits:
+              $ref: '#/components/schemas/LimitsSnapshot'
+        - properties:
+            revision: { not: { const: '1' } }
+            schemaVersion: { const: 2 }
+            previousSchemaVersion: { const: 2 }
+            actorUserId: { type: string }
+            previousLimits:
+              $ref: '#/components/schemas/PolicySnapshot'
+            newLimits:
+              $ref: '#/components/schemas/PolicySnapshot'
     HistoryPage:
       type: object
       additionalProperties: false

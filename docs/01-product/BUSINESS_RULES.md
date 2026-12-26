@@ -984,3 +984,20 @@ Owner-approved [CFG-01–10 direction](../03-architecture/DEPLOYMENT_STRATEGY.md
   }
 ]
 -->
+
+## DEL v0.1 — approved account lifecycle amendment
+
+Owner approved the account-deletion and account-bound recipient authorization direction in conversation, 2026-12-16 IST (2026-12-15 19:25:13 UTC). This approves product direction, not an exact technical contract revision, implementation acceptance or deployment.
+
+- DEL-01 (REQ-001, REQ-020): permit permanent deletion regardless of owned or received document status, with explicit irreversible warning and fresh identity verification. Remove account identity, credentials, all account sessions/recovery access, personal preferences/reusable marks and unsent drafts; distinguish pending durable cleanup from completed deletion. Retain only necessary bounded deletion/security evidence and disclosed backup/provider copies subject to existing policies. Re-registration creates a new immutable account ID.
+- DEL-03/05 (REQ-002, REQ-003, REQ-020): email is for communication and initial recipient identification, not sufficient for persistent registered-recipient authorization. Bind registered access to the specific verified account ID; a deleted account's old associations must never be automatically inherited by a new account with the same email. Existing email-only matching statements are superseded for future recipient access, listings, counts and direct endpoints. Initial association and ordinary guest-to-account behavior require exact contract review; historical reassociation on resend is deferred.
+- DEL-04 (REQ-003, REQ-015–021): retain sent requests, original recipient records, document-bound values/marks, immutable submissions and final PDFs, independent valid guest grants and lifecycle/retention processing. Delete only personal copies, never another user's document or evidence. Existing recipients retain only their scoped valid access. Owner deletion removes owner-management privileges permanently, stops owner-directed notifications, and does not cancel sent requests; workers continue authorized finalization, expiry and purge. Ownerless failed requests follow existing bounded retention; no replacement owner or new admin feature. If the deleted owner is also an unsigned required signer, do not waive required fields or sign on their behalf; normal expiry applies. Draft deletion and unfinished upload cleanup use fenced, reference-safe cleanup. No automatic restoration of former ownership.
+- DEL-06/07: resend follows existing state, expiry, role and quota rules and does not alter signed PDFs or automatically attach detached account history. Guest links remain bearer access, not proof of real-world identity. Same-origin architecture and separate account/guest contexts retained.
+
+The [technical candidate](../03-architecture/security/IDENTITY_AND_SESSIONS.md#del-v01--technical-contract-candidate) must be reviewed before executable changes. These amendments do not change existing document retention durations or waive release gates.
+
+## Approved retention configuration amendment — REQ-020
+
+Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b12d74273368b61277c5d066` (PR #100), 2026-12-16 IST (2026-12-15 21:18:57 UTC, conversation). Implementation and verification authorized within owning work packages and existing release gates. No change to effective defaults or numeric policy; no production migration, public activation or gate waiver.
+
+The five durations retain 30/90-day defaults and become independently centralized product policy. Later changes require separate approval and apply prospectively under RET-02; pinned draft duration survives meaningful edits, and existing terminal/failure deadlines do not change. Archive, retry and owner detachment never extend retention. See [DOC-029 v0.2](../03-architecture/RUNTIME_CONFIGURATION.md#retention-configuration-amendment--doc-029-v02-proposed-scope-approved).

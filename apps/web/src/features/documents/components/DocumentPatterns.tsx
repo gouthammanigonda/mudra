@@ -1,9 +1,11 @@
+import { Button as AntButton, ConfigProvider, Select } from 'antd';
 import { useId } from 'react';
+import { Field } from '../../../shared/ui/fields/Field';
+import { labelSelectPopup } from '../../../shared/ui/fields/labelSelectPopup';
 import {
   Button,
   DocumentIllustration,
   Icon,
-  Select,
   StatusIndicator,
   TextInput,
   Typography,
@@ -64,20 +66,31 @@ export function RecipientEditor({
           disabled={disabled}
           required
         />
-        <Select
-          label="Role"
-          options={[
-            { value: 'signer', label: 'Signer' },
-            { value: 'viewer', label: 'Viewer' },
-          ]}
-          value={recipient.role}
-          onValueChange={(value) => {
-            if (value === 'signer' || value === 'viewer') onRoleRequest(value);
-          }}
-          error={errors?.role}
-          disabled={disabled}
-          required
-        />
+        <Field label="Role" required error={errors?.role} disabled={disabled}>
+          {(attributes) => (
+            <Select<string>
+              id={attributes.id}
+              aria-label="Role"
+              popupRender={labelSelectPopup('Role')}
+              transitionName=""
+              aria-required={attributes.required}
+              aria-invalid={attributes['aria-invalid']}
+              aria-describedby={attributes['aria-describedby']}
+              disabled={attributes.disabled}
+              className="mudra-field-control mudra-antd-field"
+              virtual={false}
+              status={errors?.role ? 'error' : ''}
+              options={[
+                { value: 'signer', label: 'Signer' },
+                { value: 'viewer', label: 'Viewer' },
+              ]}
+              value={recipient.role}
+              onChange={(value) => {
+                if (value === 'signer' || value === 'viewer') onRoleRequest(value);
+              }}
+            />
+          )}
+        </Field>
       </div>
       <div className="mudra-recipient-footer">
         <Typography as="span" role="metadata" id={id}>
@@ -156,50 +169,64 @@ export function DashboardSummary({
   counts: DashboardCounts;
   onSelect: (key: SummaryKey) => void;
 }) {
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   return (
-    <div className="mudra-dashboard-metrics" role="group" aria-label="Dashboard summary">
-      <button
-        type="button"
-        className="mudra-dashboard-metric mudra-dashboard-metric--action"
-        onClick={() => onSelect('actionRequired')}
-      >
-        <span className="mudra-dashboard-action-copy">
-          <Typography as="span" role="eyebrow">
-            ACTION REQUIRED
-          </Typography>
-          <Typography as="span" role="metric">
-            {countText(counts.actionRequired)}
-          </Typography>
-          <span className="mudra-dashboard-description">Documents waiting for your signature.</span>
-        </span>
-        <strong className="mudra-dashboard-review">
-          Review documents <Icon name="arrow" size={20} />
-        </strong>
-        <span className="mudra-dashboard-art">
-          <DocumentIllustration variant="workspace" />
-        </span>
-      </button>
-      <div className="mudra-dashboard-small-metrics">
-        {(['drafts', 'active', 'completed'] as const).map((key) => (
-          <button
-            type="button"
-            key={key}
-            className="mudra-dashboard-metric"
-            onClick={() => onSelect(key)}
+    <ConfigProvider
+      theme={{
+        cssVar: { key: `mudra-dashboard-${id}` },
+        components: { Button: { defaultBg: 'var(--canvas)', defaultColor: 'var(--text)' } },
+      }}
+    >
+      <div className="mudra-dashboard-metrics" role="group" aria-label="Dashboard summary">
+        <ConfigProvider
+          theme={{
+            cssVar: { key: `mudra-dashboard-action-${id}` },
+            components: {
+              Button: { defaultBg: 'var(--accent-soft)', defaultColor: 'var(--text)' },
+            },
+          }}
+        >
+          <AntButton
+            htmlType="button"
+            color="default"
+            variant="outlined"
+            className="mudra-dashboard-metric mudra-dashboard-metric--action"
+            onClick={() => onSelect('actionRequired')}
           >
             <Typography as="span" role="eyebrow">
-              {summaryLabels[key]}
+              ACTION REQUIRED
             </Typography>
             <Typography as="span" role="metric">
-              {countText(counts[key])}
+              {countText(counts.actionRequired)}
             </Typography>
-            <span className="mudra-dashboard-metric-note">
-              View documents <Icon name="chevron" size={16} />
+            <span>Documents to sign</span>
+            <span className="mudra-dashboard-review">
+              Review documents <Icon name="arrow" size={16} />
             </span>
-          </button>
-        ))}
+            <span className="mudra-dashboard-art">
+              <DocumentIllustration />
+            </span>
+          </AntButton>
+        </ConfigProvider>
+        <div className="mudra-dashboard-small-metrics">
+          {(['drafts', 'active', 'completed'] as const).map((key) => (
+            <AntButton
+              htmlType="button"
+              color="default"
+              variant="outlined"
+              key={key}
+              className="mudra-dashboard-metric"
+              onClick={() => onSelect(key)}
+            >
+              <span>{summaryLabels[key]}</span>
+              <Typography as="span" role="metric">
+                {countText(counts[key])}
+              </Typography>
+            </AntButton>
+          ))}
+        </div>
       </div>
-    </div>
+    </ConfigProvider>
   );
 }
 

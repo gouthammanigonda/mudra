@@ -7,6 +7,8 @@ import { Kysely, MysqlDialect, sql } from 'kysely';
 import { createPool } from 'mysql2';
 import { loadConfig } from '../../src/app/config.js';
 import { createConfiguredServer } from '../../src/app/configured-server.js';
+import { stopConfiguredProcess } from '../../src/app/configured-process.js';
+import { databasePoolOptions } from '../../src/infrastructure/database/database.js';
 import { createRuntimeConfigPrototype } from '../../src/app/runtime-config-prototype.js';
 import { verifyAdminHttp } from './runtime-config-admin-http.js';
 import { createAccountCsrf } from '../../src/domains/identity/account-csrf.js';
@@ -351,6 +353,125 @@ try {
     });
   }
   assert.equal(await configured.stopAndDrain(5000), true);
+  // Rebinding is a new composition only after the previous operator is drained.
+  // Keep separate synthetic users so existing rate and revision tests are unaffected.
+  const previousOperator = await fixture('cfg-bind-old');
+  const nextOperator = await fixture('cfg-bind-new');
+  await assert.rejects(createConfiguredServer({ ...serverOptions, ownerId: ' invalid' }));
+  async function verifyBinding(bound: typeof owner, deniedOperator: typeof owner) {
+    const composed = await createConfiguredServer({
+      ...serverOptions,
+      ownerId: bound.session.userId,
+    });
+    const listener = composed.app.listen(0, '127.0.0.1');
+    await once(listener, 'listening');
+    try {
+      const address = listener.address();
+      assert.ok(address && typeof address !== 'string');
+      const base = 'http://127.0.0.1:' + address.port;
+      const send = (path: string, account: typeof owner, write = false) =>
+        fetch(base + path, {
+          method: write ? 'PATCH' : 'GET',
+          headers: {
+            cookie: account.cookie,
+            'x-mudra-ingress-peer': '192.0.2.20',
+            ...(write
+              ? { origin, 'content-type': 'application/json', 'x-mudra-csrf': account.proof }
+              : {}),
+          },
+          ...(write
+            ? {
+                body: JSON.stringify({
+                  expectedRevision: '1',
+                  currentPassword: password,
+                  changes: { maxPdfFilesPerRequest: 10 },
+                }),
+              }
+            : {}),
+        });
+      await denied(await send(history, deniedOperator), 404, 'RESOURCE_UNAVAILABLE');
+      await denied(await send(update, deniedOperator, true), 404, 'RESOURCE_UNAVAILABLE');
+      const allowed = await send(history, bound);
+      assert.equal(allowed.status, 200);
+      assert.equal((await allowed.json()).data[0].revision, '1');
+      const write = await send(update, bound, true);
+      assert.equal(write.status, 200);
+      assert.deepEqual(await write.json(), { data: initial });
+      assert.equal(await composed.stopAndDrain(5000), true);
+      await denied(await send(history, bound), 503, 'TEMPORARY_UNAVAILABLE');
+      await denied(await send(update, bound, true), 503, 'TEMPORARY_UNAVAILABLE');
+    } finally {
+      listener.closeAllConnections();
+      await new Promise<void>((resolve, reject) => {
+        listener.close((error) => (error ? reject(error) : resolve()));
+      });
+    }
+  }
+  await verifyBinding(previousOperator, nextOperator);
+  await verifyBinding(nextOperator, previousOperator);
+  console.info('CFG_OPERATOR_REBIND_LIFECYCLE_PASS');
+  // Exercise real pool ownership with the same two-pool layout as the candidate process.
+  const normalPool = createPool(databasePoolOptions(config));
+  const processDatabase = normalPool.promise();
+  const processLocks = createPool(databasePoolOptions(config));
+  const processDb = new Kysely<Record<string, never>>({
+    dialect: new MysqlDialect({ pool: normalPool }),
+  });
+  let poolsClosed = false;
+  let processListener: ReturnType<typeof configured.app.listen> | undefined;
+  try {
+    const processApp = await createConfiguredServer({
+      ...serverOptions,
+      database: processDatabase,
+      locks: processLocks,
+      db: processDb,
+    });
+    processListener = processApp.app.listen(0, '127.0.0.1');
+    await once(processListener, 'listening');
+    const address = processListener.address();
+    assert.ok(address && typeof address !== 'string');
+    const ready = await fetch('http://127.0.0.1:' + address.port + '/api/v1/health/ready');
+    assert.equal(ready.status, 200);
+    await ready.arrayBuffer();
+    assert.equal(
+      await stopConfiguredProcess(
+        {
+          server: processListener,
+          stopAndDrain: processApp.stopAndDrain,
+          async closePools() {
+            assert.equal(processListener?.listening, false);
+            await Promise.all([
+              processDb.destroy(),
+              new Promise<void>((resolve, reject) =>
+                processLocks.end((error) => (error ? reject(error) : resolve())),
+              ),
+            ]);
+            poolsClosed = true;
+          },
+        },
+        5000,
+      ),
+      true,
+    );
+    assert.equal(poolsClosed, true);
+    await assert.rejects(processDatabase.query('SELECT 1'));
+    await assert.rejects(processLocks.promise().query('SELECT 1'));
+    console.info('CFG_PROCESS_POOL_SHUTDOWN_PASS');
+  } finally {
+    if (processListener?.listening) {
+      processListener.closeAllConnections();
+      await new Promise<void>((resolve) => processListener?.close(() => resolve()));
+    }
+    if (!poolsClosed) {
+      await Promise.allSettled([
+        processDb.destroy(),
+        new Promise<void>((resolve, reject) =>
+          processLocks.end((error) => (error ? reject(error) : resolve())),
+        ),
+      ]);
+    }
+  }
+
   assert.deepEqual(await (await get(advisory, regular.cookie)).json(), { data: initial });
   await denied(await get(advisory, 'guest=synthetic'), 401, 'AUTHENTICATION_REQUIRED');
   await denied(await get(advisory, unverified.cookie), 403, 'VERIFICATION_REQUIRED');

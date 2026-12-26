@@ -95,6 +95,7 @@ test('React identity routes verify email, edit profile, rotate credentials, sign
   await expect(page.getByRole('link', { name: 'Continue to dashboard' })).toBeVisible();
   await page.getByRole('link', { name: 'Continue to dashboard' }).click();
   await page.getByRole('link', { name: 'Profile settings' }).click();
+  await expect(page.locator('.mudra-profile-panel .ant-avatar')).toBeVisible();
 
   const name = page.getByLabel('Full name');
   await expect(name).toHaveValue('Frontend Fixture');
@@ -152,7 +153,7 @@ test('React identity routes verify email, edit profile, rotate credentials, sign
   await expect(name).toHaveValue('Updated Frontend Fixture');
 
   await page.getByRole('button', { name: /^Account menu/ }).click();
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByRole('menuitem', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(origin + '/sign-in');
   await signIn(page, changed);
   await expect(page).toHaveURL(origin + '/dashboard');

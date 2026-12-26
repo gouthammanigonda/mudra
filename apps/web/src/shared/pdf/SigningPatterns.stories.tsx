@@ -1,8 +1,31 @@
-import { presetNames } from '@mudra/design-tokens';
+import { getPresetEditableTheme, presetNames } from '@mudra/design-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { SigningPatterns } from './SigningPatternsSpecimen';
+import { ThemeScope } from '../theme/ThemeScope';
+import type { CoreSpecimenProps } from '../ui/specimens/CoreSpecimens';
+import '../ui/specimens/specimens.scss';
+import { Typography } from '../ui';
+import { SigningExamples } from './SigningExamples';
 
-export { SigningPatterns } from './SigningPatternsSpecimen';
+export function SigningPatterns({ preset, density }: CoreSpecimenProps) {
+  return (
+    <ThemeScope
+      mode="preview"
+      selection={{
+        kind: 'custom',
+        preset,
+        editable: { ...getPresetEditableTheme(preset), density },
+      }}
+    >
+      <main className="mudra-specimens">
+        <Typography as="h1" role="page-title">
+          Signing presentation patterns
+        </Typography>
+        <p>Synthetic states only. No signature creation, upload or submission.</p>
+        <SigningExamples />
+      </main>
+    </ThemeScope>
+  );
+}
 
 const meta = {
   title: 'PDF/Signing presentation',

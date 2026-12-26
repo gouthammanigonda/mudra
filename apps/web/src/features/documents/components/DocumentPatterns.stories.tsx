@@ -1,8 +1,30 @@
-import { presetNames } from '@mudra/design-tokens';
+import { getPresetEditableTheme, presetNames } from '@mudra/design-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { DocumentPatterns } from './DocumentPatternsSpecimen';
+import { ThemeScope } from '../../../shared/theme/ThemeScope';
+import type { CoreSpecimenProps } from '../../../shared/ui/specimens/CoreSpecimens';
+import '../../../shared/ui/specimens/specimens.scss';
+import { Typography } from '../../../shared/ui';
+import { DocumentExamples } from './DocumentExamples';
 
-export { DocumentPatterns } from './DocumentPatternsSpecimen';
+export function DocumentPatterns({ preset, density }: CoreSpecimenProps) {
+  return (
+    <ThemeScope
+      mode="preview"
+      selection={{
+        kind: 'custom',
+        preset,
+        editable: { ...getPresetEditableTheme(preset), density },
+      }}
+    >
+      <main className="mudra-specimens">
+        <Typography as="h1" role="page-title">
+          Document patterns
+        </Typography>
+        <DocumentExamples />
+      </main>
+    </ThemeScope>
+  );
+}
 
 const meta = {
   title: 'Documents/Patterns',

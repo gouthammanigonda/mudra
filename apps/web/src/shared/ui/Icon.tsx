@@ -174,3 +174,13 @@ export function DocumentIllustration({
     </svg>
   );
 }
+
+export const iconNames = [...(Object.keys(paths) as (keyof typeof paths)[]), 'google'] as const;
+export const iconSizes = [16, 20, 24] as const;
+export const iconExamples = iconNames.flatMap((name) =>
+  iconSizes.map((size) => ({
+    id: name + '-' + size,
+    label: name + ' · ' + size,
+    props: { name, size, label: name } satisfies Props,
+  })),
+);

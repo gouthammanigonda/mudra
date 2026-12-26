@@ -21,6 +21,14 @@ import { createGoogleHttpBoundary } from './google-http-boundary.js';
 import { createGoogleLink } from './google-link.js';
 import type { GoogleCredentials } from './google-provider.js';
 import { withPinnedIdentityConnection } from './pinned-identity-connection.js';
+import { createDeletionAdmission } from './deletion-admission.js';
+import { createDeletionChallengeStore } from './deletion-challenge-store.js';
+import { createDeletionDelivery } from './deletion-delivery.js';
+import { createDeletionHttpBoundary } from './deletion-http-boundary.js';
+import type { createDeletionRecovery } from './deletion-recovery.js';
+import { createDeletionService } from './deletion-service.js';
+import { createGuardedCredentialLogin } from './guarded-credential-login.js';
+import { lockUnfencedAccount } from './account-authority.js';
 
 interface Config {
   database: Pool;
@@ -34,6 +42,8 @@ interface Config {
   reservationMs?: number;
   google?: GoogleCredentials;
   peerMode?: IdentityPeerMode;
+  // Controlled integration only; no startup entrypoint supplies this dependency.
+  deletionRecovery?: Pick<ReturnType<typeof createDeletionRecovery>, 'settleFence'>;
 }
 
 // Internal composition only. No startup environment loading, paid transport or public
@@ -58,14 +68,20 @@ export function createIdentityComposition(config: Config) {
     origin: config.origin,
     auth,
     key: config.csrfKey,
+    ...(config.deletionRecovery ? { authorityPool: config.locks } : {}),
   });
-  const gate = createIdentityTokenGate(config.database, config.gateKey);
+  const gate = createIdentityTokenGate(
+    config.database,
+    config.gateKey,
+    Boolean(config.deletionRecovery),
+  );
   const bridge = createRecoveryBridge({
     database: config.database,
     locks: config.locks,
     origin: config.origin,
     secret: config.secret,
     gateKey: config.gateKey,
+    deletionFenceEnabled: Boolean(config.deletionRecovery),
   });
   const limiter = createRateLimiter(config.database, config.rateKey);
   const admission = createCoreAdmission(limiter);
@@ -89,6 +105,9 @@ export function createIdentityComposition(config: Config) {
   });
   const core = createCoreHttpBoundary({
     auth,
+    ...(config.deletionRecovery
+      ? { guardedLogin: createGuardedCredentialLogin(config.locks, identityConfig) }
+      : {}),
     origin: config.origin,
     csrf,
     signupVerification,
@@ -145,6 +164,7 @@ export function createIdentityComposition(config: Config) {
         identity: { ...identityConfig, google: config.google },
         locks: config.locks,
         proofKey: config.gateKey,
+        deletionFenceEnabled: Boolean(config.deletionRecovery),
         csrf,
         limiter,
       }),
@@ -156,15 +176,50 @@ export function createIdentityComposition(config: Config) {
             db,
             connection,
             lockAccounts: () => lock('mudra-google-accounts'),
+            ...(config.deletionRecovery
+              ? {
+                  async checkAccountAuthority(userId: string) {
+                    // Provider resolution has already acquired the global Google lock.
+                    // Retain both named locks until the library callback finishes.
+                    await lock('mudra-identity-recovery:' + userId);
+                    await connection.beginTransaction();
+                    try {
+                      const allowed = await lockUnfencedAccount(connection, userId);
+                      await connection.commit();
+                      return allowed;
+                    } catch (error) {
+                      await connection.rollback();
+                      throw error;
+                    }
+                  },
+                }
+              : {}),
           });
           return callbackAuth.handler(request);
         }),
     });
   const profile = createProfileHttpBoundary({
     csrf,
-    profile: createAccountProfile(config.database),
+    profile: createAccountProfile(
+      config.database,
+      config.deletionRecovery ? config.locks : undefined,
+    ),
     limiter,
   });
+  const deletion = config.deletionRecovery
+    ? createDeletionHttpBoundary({
+        origin: config.origin,
+        csrf,
+        service: createDeletionService({
+          pool: config.locks,
+          identity: identityConfig,
+          admission: createDeletionAdmission(limiter),
+          challenges: createDeletionChallengeStore(config.gateKey),
+          recovery: config.deletionRecovery,
+          sendCode: createDeletionDelivery(config.transport),
+        }),
+      })
+    : undefined;
   const router = createIdentityRouter(
     config.origin,
     guard(core),
@@ -173,6 +228,7 @@ export function createIdentityComposition(config: Config) {
     google && guard(google),
     guard(profile),
     config.peerMode,
+    deletion && guard(deletion),
   );
   return {
     router,
