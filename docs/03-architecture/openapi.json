@@ -4013,6 +4013,7 @@
     },
     "/documents/{id}/draft": {
       "get": {
+        "x-mudra-implementation-status": "planned-unmounted",
         "operationId": "getDocumentsByIdDraft",
         "summary": "none",
         "description": "none -> editable config, files/pages, recipients, fields, confirmed revision/resume step",
@@ -4252,6 +4253,7 @@
         ]
       },
       "put": {
+        "x-mudra-implementation-status": "planned-unmounted",
         "operationId": "putDocumentsByIdDraft",
         "summary": "rev, title/message, resumeStep, recipients, radioGroups, fields, explicit removal/reassign intent",
         "description": "rev, title/message, resumeStep, recipients, radioGroups, fields, explicit removal/reassign intent -> confirmed revision + config",

@@ -1919,3 +1919,7 @@ The owner approved retaining the last-PDF guard reviewed at `05da47686a76413195a
 ### PDF-READ-01 — owner direction approved (2026-12-26 IST)
 
 Owner approved whole-file-first transport against PR #208 head `89952c28e530468873aebd297a339ce8df99a578`. Retain tested range implementation as controlled candidate only; initial FE uses full GET (PDF.js disableRange). Exact whole-file-only wire enforcement, resource/provider reconciliation and browser/Nginx acceptance remain outstanding; no public activation or WP-0404 entry. LAST-PDF-01 merged in #212; post-merge CI 51971774831 passed. Reconcile both branches without runtime changes; fresh combined CI required.
+
+### WP-0404 draft retrieval and persistence entry review
+
+[WP-0404-DRAFT v0.1](API_EXECUTION_PLAN.md#wp-0404-draft-v01--entry-and-contract-proposal) is proposed against `76be1f22acbe6f83d310153dae7f14a66ac71fd9`. PR #208 integrated controlled PDF content delivery. Whole-file transport acceptance and WP-0404 entry approval remain open. The 23-entry provider has no recipient, radio-group or field tables. Draft GET/PUT remain unmounted. **OWNER ACTION REQUIRED** for entry and contract direction. Exact migration registration is a separate review.
