@@ -13,7 +13,7 @@
 | DOC-005 | [Task & Approval Protocol](00-governance/TASK_APPROVAL_PROTOCOL.md) | Approved |
 | DOC-006 | [Product Vision](01-product/PRODUCT_VISION.md) | Approved |
 | DOC-007 | [Feature Catalog](01-product/FEATURE_CATALOG.md) | Approved |
-| DOC-008 | [Business Rules](01-product/BUSINESS_RULES.md) | Approved v0.12 (CR-001) |
+| DOC-008 | [Business Rules](01-product/BUSINESS_RULES.md) | Approved v0.12 (CR-001) + [LAST-PDF-01 v0.1](01-product/BUSINESS_RULES.md#req-005) |
 | DOC-009 | [Product Requirements & Acceptance](01-product/PRD.md) | Approved v0.3 (CR-001) |
 | DOC-010 | [User Flows and Sitemap](02-design/USER_FLOWS_AND_SITEMAP.md) | Approved |
 | DOC-011 | [Wireframes](02-design/WIREFRAMES.md) | Approved |
