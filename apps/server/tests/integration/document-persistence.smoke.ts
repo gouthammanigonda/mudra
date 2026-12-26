@@ -92,6 +92,7 @@ async function interruptMigration(
   statement: string,
 ) {
   let operation: Promise<boolean> | undefined;
+  let killedId: number | undefined;
   try {
     await db
       .transaction()
@@ -110,6 +111,7 @@ async function interruptMigration(
           if (holder?.info?.includes(statement)) {
             const id = Number(holder.id);
             assert.ok(Number.isSafeInteger(id) && id > 0);
+            killedId = id;
             await sql.raw('KILL CONNECTION ' + id).execute(db);
             return;
           }
@@ -120,9 +122,19 @@ async function interruptMigration(
   } finally {
     if (operation) assert.equal(await operation, true, 'Interrupted migration must fail');
   }
-  const lock = await sql<{ holder: number | null }>`SELECT
-    IS_USED_LOCK(${migrationLock}) AS holder`.execute(db);
-  assert.equal(lock.rows[0]?.holder, null);
+  // MySQL releases advisory locks asynchronously during KILL CONNECTION teardown.
+  let holder: number | null = null;
+  for (let i = 0; i < 100; i++) {
+    const lock = await sql<{ holder: number | null }>`SELECT
+      IS_USED_LOCK(${migrationLock}) AS holder`.execute(db);
+    holder =
+      lock.rows[0]?.holder === null || lock.rows[0]?.holder === undefined
+        ? null
+        : Number(lock.rows[0].holder);
+    if (holder === null || holder !== killedId) break;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  assert.equal(holder, null);
 }
 
 async function insertOwner() {
