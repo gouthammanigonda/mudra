@@ -1037,6 +1037,10 @@ Apply [MICRO-01–07](../03-architecture/DEPLOYMENT_STRATEGY.md#micro-resource-p
       {
         "to": "WP-0401",
         "type": "depends_on"
+      },
+      {
+        "to": "DEL-IDENTITY",
+        "type": "contains"
       }
     ]
   },
@@ -1053,6 +1057,10 @@ Apply [MICRO-01–07](../03-architecture/DEPLOYMENT_STRATEGY.md#micro-resource-p
       {
         "to": "WP-0402",
         "type": "depends_on"
+      },
+      {
+        "to": "DEL-DOCUMENT",
+        "type": "contains"
       }
     ]
   },
@@ -1302,6 +1310,14 @@ Owner directed a permanent `develop` integration branch on 2026-12-15 IST (15:45
 
 This is an integration/release workflow change, not a new phase or change to graph dependencies.
 
+### DEL v0.1 — priority identity follow-up (2026-12-16 IST)
+
+Owner approved the account-deletion and account-bound recipient authorization direction in conversation, 2026-12-16 IST (2026-12-15 19:25:13 UTC). This approves product direction, not an exact technical contract revision, implementation acceptance or deployment. Sequence: approved direction record → exact technical contract review → identity backend → minimal Profile frontend → focused acceptance → develop integration → exact-revision release approval. Document-specific recipient binding, ownerless handling and reference-safe cleanup are mandatory within existing document work packages before public document activation; no historical reassociation. Preserve ongoing WP-0403 and existing gates, costs, and release prerequisites. See [current status](PROJECT_STATUS.md#del-v01--owner-approved-account-deletion-direction-2026-12-16-ist).
+
+### DEL v0.2 — exact approval
+
+Owner explicitly approved DEL v0.2, DEL-P01–06 at `7dd09817f21e615cb82eb7d9b593af81bda2a054` on 2026-12-16 IST (2026-12-15 19:42:03 UTC, conversation). Prior proposal status superseded by exact direction approval; implementation and release acceptance remain separate. Identity follow-up remains P0; document-specific authorization and ownership changes remain mandatory before public document activation. No separate origin, historical reassociation, or new paid service.
+
 ### WP-0403 approved upload schema reconciliation — 2026-12-16 IST
 
 Owner explicitly approved UPLOAD-SCHEMA v0.2 UP-S01–06 at `4661a1ae401b31749b1e540fac18fc1d543fd98e` on 2026-12-16 IST (2026-12-15 20:06:46 UTC, conversation). Retain approved DEL v0.2; nullable live owner only for activated retained documents, non-null reservation owner, immutable pinned policy, five-table initial slice, explicit RESTRICT and coordinated migration order. No public activation or deletion release waiver. The approved amendment is in DOC-017. [DOC-017 amendment](../03-architecture/database/PHYSICAL_SCHEMA.md#wp-0403-upload-persistence-reconciliation--upload-schema-v02-approved-2026-12-16-ist). Parallel DEL identity work continues; complete document-specific binding, authority and cleanup before public document activation. Existing work-package graph and dependencies unchanged.
@@ -1311,3 +1327,17 @@ Owner explicitly approved UPLOAD-SCHEMA v0.2 UP-S01–06 at `4661a1ae401b31749b1
 Owner explicitly approved DOC-029 v0.2 RET-01–06 exactly at `b1e7b22bcaf2a663b12d74273368b61277c5d066` (PR #100), 2026-12-16 IST (2026-12-15 21:18:57 UTC, conversation). Implementation and verification authorized within owning work packages and existing release gates. No change to effective defaults or numeric policy; no production migration, public activation or gate waiver.
 
 Configuration and draft pin foundation belongs to WP-0403; terminal and cleanup consumers in owning packages before applicable release. No phase, release gate or account-deletion sequencing change. [DOC-029 v0.2](../03-architecture/RUNTIME_CONFIGURATION.md#retention-configuration-amendment--doc-029-v02-proposed-scope-approved).
+
+### WP-0403 deletion recovery refinement — approved
+
+Owner explicitly approved the fence-first execution and shared recovery-ledger direction in conversation on 2026-12-16 IST (00:40:58 UTC), against the review of DEL v0.2 and DOC-018 at PR #92 head `8400f8dcfeb4a010134bc81c2dc8609ed5c6ccd3`. This amendment supersedes the prior DEL-P03 ordering only; DEL-P01/02/04/05/06, UP-S05, RET-02 and existing gates remain binding.
+
+Fence-first account blocking and shared independent recovery-ledger infrastructure are approved; exact schema/provider and operational verification remain open. DEL-P03/UP-S05/RET-02 shared authority and recovery verification remain prerequisites for conflicting upload writes and permanent migration registration. No change to work-package graph, retention values, release gates or public scope. [Contract](../03-architecture/security/IDENTITY_AND_SESSIONS.md#del-v02--approved-fence-first-recovery-amendment).
+
+### Early isolated WP-0407 theme sequencing — 2026-12-17 IST
+
+Owner explicitly approved THEME-PAR v0.1, THEME-PAR-01–04, on 2026-12-17 IST (conversation), at exact `b9a46a07b65c2d69224ef3e86f31b985e5ec8fe2`; [approval record](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7783752295). This authorizes early isolated theme implementation only; exact wire/schema/security changes and guarded integration remain gated. [THEME-PAR](THEME_API_PARALLEL_SLICE.md) permits eligible theme work in parallel with WP-0403. WP-0405/0406 dependencies, WP-0407 acceptance, graph topology and release gates remain unchanged. This is not early acceptance of WP-0407.
+
+### THEME-HTTP approval — 2026-12-17 IST
+
+Owner explicitly approved THEME-HTTP v0.1, THEME-HTTP-01–06, on 2026-12-17 IST at exact `3c8dab522ce05754ba9a66e4ecd5c173a80f2196` ([approval](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7783848092)). The approved choices authorize eligible implementation; exact migration registration, shared idempotency provider/retention, deletion cleanup, integration and public release remain gated.

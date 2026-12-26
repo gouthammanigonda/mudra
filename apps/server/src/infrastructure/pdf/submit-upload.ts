@@ -102,6 +102,7 @@ export async function submitUpload(
       // consumed the last slot between probe and reservation. Recheck before
       // returning an admission failure; the source has not been consumed.
       if (admission.kind !== 'denied') {
+        if (signal.aborted) return { kind: 'unavailable' as const };
         const current = await probe();
         if (current.kind === 'authorized' && current.value.kind === 'present') {
           return { kind: 'command' as const, outcome: await replay() };
@@ -127,14 +128,31 @@ export async function submitUpload(
         inspectPdf(directory, admission.snapshot.limits.maxPdfPagesPerRequest, workerSignal),
     );
     if (staged.kind !== 'inspected') {
-      if (staged.kind === 'ingress-rejected') await releaseRejected();
+      // stageAndInspectUpload returns 'unavailable' only before storage.createOnce starts
+      // and after scratch cleanup succeeds; retain reservation on any reconciliation-required.
+      if (staged.kind === 'ingress-rejected' || staged.kind === 'unavailable') {
+        try {
+          await releaseRejected();
+        } catch {
+          // Preserve the primary failure; the durable reservation still expires via leaseMs.
+        }
+      }
       return { ...staged, reservationId };
     }
     if (staged.inspection.kind !== 'inspection-verified') {
-      await releaseRejected();
+      try {
+        await releaseRejected();
+      } catch {
+        // Preserve the PDF rejection verdict if quota release cannot complete.
+      }
       return { ...staged.inspection, reservationId };
     }
     if (staged.inspection.pageCount !== staged.inspection.pages.length || signal.aborted) {
+      try {
+        await releaseRejected();
+      } catch {
+        // Preserve unavailable outcome if release fails after cancellation.
+      }
       return { kind: 'unavailable' as const, reservationId };
     }
     const outcome = await commitUploadCommand(

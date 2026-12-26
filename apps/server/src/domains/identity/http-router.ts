@@ -3,6 +3,10 @@ import { isIP } from 'node:net';
 import { randomUUID } from 'node:crypto';
 import type { createRecoveryHttpBoundary } from './recovery-http-boundary.js';
 import type { createCoreHttpBoundary } from './core-http-boundary.js';
+import {
+  deletionConfirmationPath,
+  type createDeletionHttpBoundary,
+} from './deletion-http-boundary.js';
 import { profilePath, type createProfileHttpBoundary } from './profile-http-boundary.js';
 import {
   googleCallbackPath,
@@ -95,6 +99,7 @@ export function createIdentityRouter(
   google?: ReturnType<typeof createGoogleHttpBoundary>,
   profile?: ReturnType<typeof createProfileHttpBoundary>,
   peerMode: IdentityPeerMode = 'direct',
+  deletion?: ReturnType<typeof createDeletionHttpBoundary>,
 ) {
   const corePaths = new Set(baseCorePaths);
   if (allowPasswordChange) corePaths.add('/api/auth/change-password');
@@ -105,7 +110,8 @@ export function createIdentityRouter(
     corePaths.has(path) ||
     recoveryPaths.has(path) ||
     googlePaths.has(path) ||
-    (path === profilePath && profile);
+    (path === profilePath && (profile || deletion)) ||
+    (path === deletionConfirmationPath && deletion);
   const router = express.Router({ caseSensitive: true, strict: true });
   router.use((_req, res, next) => {
     res.setHeader('Cache-Control', 'private, no-store');
@@ -154,7 +160,7 @@ export function createIdentityRouter(
     }
     const methods =
       rawPath === profilePath
-        ? ['GET', 'PATCH']
+        ? [...(profile ? ['GET', 'PATCH'] : []), ...(deletion ? ['DELETE'] : [])]
         : [rawPath === '/api/auth/get-session' || googleCallback ? 'GET' : 'POST'];
     if (!methods.includes(req.method)) {
       res.setHeader('Allow', methods.join(', '));
@@ -215,7 +221,12 @@ export function createIdentityRouter(
         }
       }
       let handler: ((request: Request, ip: string) => Promise<Response>) | undefined = boundary;
-      if (rawPath === profilePath) handler = profile;
+      if (
+        rawPath === deletionConfirmationPath ||
+        (rawPath === profilePath && req.method === 'DELETE')
+      )
+        handler = deletion;
+      else if (rawPath === profilePath) handler = profile;
       else if (googlePaths.has(rawPath)) handler = google;
       else if (recoveryPaths.has(rawPath)) handler = recovery;
       if (!handler) {

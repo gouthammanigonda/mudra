@@ -799,3 +799,7 @@ Preserve canonical screen layout; CMP-30 and UI-013 wording only updated to advi
   }
 ]
 -->
+
+## DEL v0.1 — UI-009 Profile extension
+
+Owner approved the account-deletion and account-bound recipient authorization direction in conversation, 2026-12-16 IST (2026-12-15 19:25:13 UTC). This approves product direction, not an exact technical contract revision, implementation acceptance or deployment. Supersedes the prior exclusion of account deletion only. Candidate: reuse the existing Profile panels and accessible destructive confirmation dialog; show accurate irreversible warning, fresh identity proof, cancel/pending/error/success states and sign-in return only after verified deletion. Warn that personal data/drafts and account access are removed, sent documents and signature evidence remain subject to retention, management privileges are lost and independent valid recipient links remain usable. Do not promise immediate erasure of every backup/provider copy. No new screen, redesign or new dependency. Exact UI copy/layout and canonical HTML delta remain pending review; canonical HTML remains unchanged at this checkpoint.

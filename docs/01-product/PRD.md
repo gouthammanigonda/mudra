@@ -195,3 +195,9 @@ CR-001 acceptance: test partial/full overlaps, same/different recipients, adjace
   }
 ]
 -->
+
+## DEL v0.1 — acceptance amendment
+
+Owner approved the account-deletion and account-bound recipient authorization direction in conversation, 2026-12-16 IST (2026-12-15 19:25:13 UTC). This approves product direction, not an exact technical contract revision, implementation acceptance or deployment.
+
+P0 acceptance extension to REQ-001/002/003/015–021: password-only, Google-only and linked accounts can delete after fresh proof, including eligible unverified identities with valid proof; no document-status blocker. Verify all sessions and old recovery links fail, same email can register a new account without inheriting historical owner/recipient permissions, unrelated documents and submitted marks remain unchanged, valid independent guest access continues within lifecycle bounds, owned drafts and temporary uploads are safely cleaned, and worker finalization/expiry/purge continues after owner deletion. Verify rollback, repeated requests, login/activation/deletion races, backup-restore deletion replay, scoped cache clearing, accessible confirmation and accurate privacy copy. Identity preview tests precede its incremental release; document-specific acceptance is mandatory before public document activation. No test is claimed executed.

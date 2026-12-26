@@ -24,6 +24,7 @@ const options = {
   connectionLimit: 8,
 };
 const database = createPool(options);
+const rateLimitDatabase = createPool({ ...options, connectionLimit: 1 });
 const locks = createLockPool({ ...options, connectionLimit: 4 });
 const origin = 'https://mudra.example.invalid';
 const secret = randomBytes(32).toString('hex');
@@ -31,7 +32,7 @@ const gateKey = randomBytes(32);
 const auth = createIdentity({ database, origin, secret });
 const bridge = createRecoveryBridge({ database, locks, origin, secret, gateKey });
 const gate = createIdentityTokenGate(database, gateKey);
-const admit = createRecoveryAdmission(createRateLimiter(database, randomBytes(32)));
+const admit = createRecoveryAdmission(createRateLimiter(rateLimitDatabase, randomBytes(32)));
 const email = 'generic-recovery@example.invalid';
 const unknown = 'unknown-generic-recovery@example.invalid';
 const password = 'Synthetic-only-passphrase-123';
@@ -69,6 +70,10 @@ async function idle() {
   assert.equal(request.pending(), 0);
 }
 try {
+  // Keep quota checks in one window without changing the clock used by recovery tokens.
+  await rateLimitDatabase.query('SET SESSION timestamp = ?', [
+    Date.UTC(2026, 0, 1, 12, 30) / 1_000,
+  ]);
   const signup = await auth.handler(
     new Request(origin + '/api/auth/sign-up/email', {
       method: 'POST',
@@ -134,5 +139,6 @@ try {
   await new Promise<void>((resolve, reject) =>
     locks.end((error) => (error ? reject(error) : resolve())),
   );
+  await rateLimitDatabase.end();
   await database.end();
 }

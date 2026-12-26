@@ -12,6 +12,7 @@ export function createApp(
   app.disable('x-powered-by');
   app.use((_req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Request-Id', randomUUID());
     next();

@@ -1,8 +1,10 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import type { Pool as LockPool } from 'mysql2';
 import type { Pool } from 'mysql2/promise';
 import { z } from 'zod';
 import type { createIdentity } from './identity.js';
 import { checkSessionActivity } from './session-activity.js';
+import { withAccountAuthority } from './account-authority.js';
 
 const sessionData = z.object({
   user: z.object({
@@ -31,6 +33,7 @@ interface Config {
   database: Pool;
   auth: ReturnType<typeof createIdentity>;
   key: Buffer;
+  authorityPool?: LockPool;
 }
 
 // Account-only CSRF proof, independent of guest sessions. The HMAC is not authentication;
@@ -76,6 +79,14 @@ export function createAccountCsrf(config: Config) {
       name: parsed.user.name,
       expiresAt: new Date(parsed.session.expiresAt).toISOString(),
     };
+    if (config.authorityPool) {
+      const authority = await withAccountAuthority(
+        config.authorityPool,
+        { userId: account.userId, session: account },
+        async () => account,
+      );
+      return authority.kind === 'authorized' ? authority.value : null;
+    }
     return (await checkSessionActivity(config.database, account, false)) ? account : null;
   }
 

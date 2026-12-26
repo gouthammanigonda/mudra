@@ -9,6 +9,7 @@ import type { Pool, RowDataPacket } from 'mysql2/promise';
 import type { Pool as LockPool } from 'mysql2';
 import type { Kysely } from 'kysely';
 import { withPinnedIdentityConnection } from './pinned-identity-connection.js';
+import { lockUnfencedAccount } from './account-authority.js';
 import {
   createIdentityTokenGate,
   tokenGateClock,
@@ -23,6 +24,7 @@ interface RecoveryConfig {
   origin: string;
   secret: string;
   gateKey: Buffer;
+  deletionFenceEnabled?: boolean;
 }
 
 interface Capture {
@@ -113,6 +115,13 @@ export function createRecoveryBridge(config: RecoveryConfig) {
       await connection.rollback();
       throw error;
     }
+  }
+
+  // The caller already owns the existing per-account named lock. The short
+  // check transaction ends before gate.issue/claim opens its own transaction.
+  async function admitUnfenced(connection: TokenGateConnection, userId: string) {
+    if (!config.deletionFenceEnabled) return true;
+    return atomic(connection, () => lockUnfencedAccount(connection, userId));
   }
 
   async function account(connection: TokenGateConnection, userId: string) {
@@ -212,6 +221,12 @@ export function createRecoveryBridge(config: RecoveryConfig) {
           scope,
         );
         if (active.length !== 1) return { kind: 'unauthenticated' };
+        if (
+          config.deletionFenceEnabled &&
+          !(await lockUnfencedAccount(connection, identity.userId, identity))
+        ) {
+          return { kind: 'unauthenticated' };
+        }
         const auth = makeAuth(db);
         const readSession = async (sessionCookie: string) => {
           const response = await auth.handler(
@@ -318,6 +333,7 @@ export function createRecoveryBridge(config: RecoveryConfig) {
       cookie?: string,
     ): Promise<string | null> {
       return locked(userId, async (connection, db) => {
+        if (!(await admitUnfenced(connection, userId))) return null;
         const current = await account(connection, userId);
         if (purpose === 'VERIFY_EMAIL' && current.verified) return null;
         const auth = makeAuth(db);
@@ -345,6 +361,7 @@ export function createRecoveryBridge(config: RecoveryConfig) {
     async reset(userId: string, token: string, password: string): Promise<boolean> {
       if (!newPasswordSchema.safeParse(password).success) return false;
       return locked(userId, async (connection, db) => {
+        if (!(await admitUnfenced(connection, userId))) return false;
         if (!(await gate.claim(userId, 'RESET_PASSWORD', token, connection))) return false;
         // Claim committed first. Library password change + session revocation share a transaction
         // on the lock-owning connection. A rejected or interrupted operation cannot commit partial writes.
@@ -366,6 +383,7 @@ export function createRecoveryBridge(config: RecoveryConfig) {
 
     async verify(userId: string, token: string): Promise<boolean> {
       return locked(userId, async (connection, db) => {
+        if (!(await admitUnfenced(connection, userId))) return false;
         if (!(await gate.claim(userId, 'VERIFY_EMAIL', token, connection))) return false;
         // Internal library call only. Never expose a GET mutation to a browser/link scanner.
         const url = new URL('/api/auth/verify-email', config.origin);

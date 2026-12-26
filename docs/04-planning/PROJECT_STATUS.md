@@ -1358,6 +1358,78 @@ PR #87 passed all three workflows and CFG_ADMIN_HTTP_AUTH_PASS at `6f380db194189
 
 PR #88 merged into develop at `e19b2b2288773662416a15ab3ac538465cb24329` after three green workflows; engineering CI 49615614977 contains CFG_OPERATOR_REBIND_LIFECYCLE_PASS. Next candidate adds explicit configured-preview entrypoint, single-deadline listener/drain/pool shutdown helper, unit coverage and disposable MySQL two-pool smoke. Pinned preflight 49621838817 passed 215 unit tests, formatting, typecheck, lint, boundaries and build; standard integration CI required. PR #89 remains separate (engineering CI 49615985224 failed during pinned Chromium installation); reconcile latest develop before merging. No deployment invocation changes, hosted migration, public activation, operator assignment or main promotion. See [DOC-029](../03-architecture/RUNTIME_CONFIGURATION.md#controlled-configured-process-candidate--2026-12-16-ist).
 
+### DEL v0.1 — owner-approved account deletion direction (2026-12-16 IST)
+
+Owner approved the account-deletion and account-bound recipient authorization direction in conversation, 2026-12-16 IST (2026-12-15 19:25:13 UTC). This approves product direction, not an exact technical contract revision, implementation acceptance or deployment. P0 identity follow-up to accepted WP-0402, not reopening its historical acceptance. WP-0403 continues in parallel; document-specific binding/ownership/cleanup contracts mandatory before document activation. Approved: unrestricted permanent deletion; fresh proof; persistent verified account-ID authorization; preserve sent requests, signatures and valid independent guest access; fresh re-registration without historical permissions; defer historical reassociation; no new origin or infrastructure. Exact technical candidate DEL-C01–06 in [DOC-021](../03-architecture/security/IDENTITY_AND_SESSIONS.md#del-v01--technical-contract-candidate) remains proposed. Current live manual support route unchanged. Next: review actual identity migrations and Better Auth reauth support, exact schema/API/proof/ledger contracts, minimal UI-009 amendment, then implementation, targeted verification, develop integration and separately approved release. Main checkpoint 63418e2; feature base e19b2b2. No code, migration, public route, deployment or test pass claimed. Existing graph declarations unchanged in this direction checkpoint; formal task/contract graph additions and generated validation remain required with exact contract batch.
+
+### DEL v0.2 — contract review checkpoint (2026-12-16 IST)
+
+Owner approved the DEL-C01–06 direction as presented at PR #92 commit 902e27128ec7a08a8910bc7fe2b8d0f14a153cd1 on 2026-12-16 IST (2026-12-15 19:31:20 UTC, conversation). This is not approval of the newly specified v0.2 contract or the Google confirmation adjustment below. Reviewed develop 70be7ff0a5a71c8c6f9f37c46d3adbb69e986799, pinned identity schema, password proof, token gate, Google link locks and runtime configuration operator. Google forced reauth unsupported per official documentation; recommend existing Resend session-bound email challenge for Google-only, current password for credential accounts. Exact candidate [DEL-P01–06](../03-architecture/security/IDENTITY_AND_SESSIONS.md#del-v02--exact-identity-release-candidate-proposed) is proposed, including ordinary NEVER_LINKED guest-only simplification. Restore ledger location/durability and exact concurrency/cleanup validation are mandatory blockers; no bypass. Current feature branch is behind develop; synchronize before executable changes. Local git ls-remote failed DNS resolution; graph generation, exact declarations, OpenAPI and preflight pending. No source, schema migration, canonical HTML, host or deployment changed. Next: exact approval then feasibility and isolated identity implementation, with document gates retained.
+
+
+### DEL v0.2 — exact approval (2026-12-16 IST)
+
+Owner explicitly approved DEL v0.2, DEL-P01–06, exact commit `7dd09817f21e615cb82eb7d9b593af81bda2a054`, 2026-12-16 IST (2026-12-15 19:42:03 UTC, conversation), including current password or Google-only session-bound email confirmation, NEVER_LINKED guest-only behavior and independent restore ledger. Feasibility and implementation authorized; no public release or gate waiver. Reconciled develop `70be7ff0a5a71c8c6f9f37c46d3adbb69e986799`. No executable deletion route authorized until mandatory ledger and concurrency checks pass.
+
+### DEL v0.2 batch 01 — unmounted implementation candidate
+
+Owner explicitly approved DEL v0.2, DEL-P01–06 at `7dd09817f21e615cb82eb7d9b593af81bda2a054` on 2026-12-16 IST (2026-12-15 19:42:03 UTC, conversation). Prior proposal status superseded by exact direction approval; implementation and release acceptance remain separate. Reconciled develop without overwriting WP-0403 code. Added pure confirmation-code primitives, strict input schemas, unit-test cases and unregistered DDL. No runtime endpoint, migration, provider send, deletion, ledger, restore or host test executed. Source inspection confirms existing password proof, identity locks, token gate and bounded Resend transport are reusable. Actual backup/export inventory and independent ledger location, crash/replay semantics, stale login/signup/Google callback fencing and exact cleanup remain blocking. Local checkout unavailable (GitHub DNS resolution failed; pnpm absent); remote CI required. Continue with durable ledger/fence feasibility and disposable MySQL integration, not public activation.
+
+<a id="del-identity"></a>
+#### DEL-IDENTITY — identity deletion follow-up
+
+Approved DEL v0.2. Isolated confirmation primitives and unregistered DDL implemented; ledger, transactional service, UI and acceptance remain pending.
+
+<a id="del-document"></a>
+#### DEL-DOCUMENT — document lifecycle gate
+
+Approved DEL-P04/05. Complete association, ownership, evidence and cleanup changes before public document activation.
+
+<!-- mudra-graph
+[
+  {
+    "id": "DEL-IDENTITY",
+    "type": "task",
+    "title": "Self-service identity deletion",
+    "anchor": "del-identity",
+    "edges": [
+      {
+        "to": "REQ-001",
+        "type": "implements"
+      },
+      {
+        "to": "DOC-021",
+        "type": "relates_to"
+      },
+      {
+        "to": "UI-009",
+        "type": "relates_to"
+      }
+    ]
+  },
+  {
+    "id": "DEL-DOCUMENT",
+    "type": "task",
+    "title": "Deletion-safe document ownership and recipient authorization",
+    "anchor": "del-document",
+    "edges": [
+      {
+        "to": "REQ-003",
+        "type": "implements"
+      },
+      {
+        "to": "DOC-022",
+        "type": "relates_to"
+      },
+      {
+        "to": "DEL-IDENTITY",
+        "type": "relates_to"
+      }
+    ]
+  }
+]
+-->
+
 ### DEP-AUTO signature verifier integration and develop synchronization — 2026-12-16 IST
 
 PR #93 passed [engineering CI](https://github.com/gouthammanigonda/mudra/actions/runs/49627651489) and [authentication rehearsal](https://github.com/gouthammanigonda/mudra/actions/runs/49627651492); merged into main at `587d13dea23bfde7455df5d65ad7f30d18dd05f2`. The owner approved the separate owner-controlled signing-key approach at 01:05 IST, [recorded in PR #93](https://github.com/gouthammanigonda/mudra/pull/93#issuecomment-7747353745). Actual signer enrollment, trust-anchor and revocation review, one-time consumption and current host/COST-01 evidence remain pending. No public release authorized. Reconciliation preserves all independent WP-0403 changes on develop `70be7ff0a5a71c8c6f9f37c46d3adbb69e986799` and main deployment code byte-for-byte. Both status histories retained. Fresh combined CI required.
@@ -1404,12 +1476,27 @@ Added guarded legacy backfill in the same quiesced transaction as v1-to-v2 data 
 
 Added explicit v2 controlled composition using the existing identity/password/CSRF boundary and a disposable real-MySQL authenticated HTTP fixture for the unchanged quota GET, full policy no-op, denied unapproved change, invalid input, conflict and version-aware history. Existing entrypoints continue selecting v1; no new environment flag or hosted switch. Standard CI has not yet passed the new source. Next: exact formatting and full preflight, run existing document rehearsal with the new fixture, reconcile provider registration and retain downstream lifecycle/purge gates.
 
-
 ### WP-0403 upload quota calculation — 2026-12-16 IST
 
 PR #100 merged at `450d2f8a87a53978cc12027dace5be8407e5e927` following exact-head `cfa43946f5bb39163e7e9ded009f1b899493d364` engineering CI 49654465434, staging 49654465496 and authentication rehearsal 49654465470. Disposable fresh/upgrade fixtures emitted RETENTION_CONFIG_V2_REHEARSAL_PASS and RETENTION_CONFIG_V2_HTTP_PASS. This supersedes historical preflight-pending statements above; no permanent migration or hosted activation. Post-merge check not independently verified.
 
-Next isolated batch: CON-07 / CFG-T05 pure upload quota arithmetic and unit fixtures. Count accepted bytes/files plus active reservations during admission; acceptance replaces its own reservation with actual verified bytes/pages under the pinned five-key snapshot, not the latest effective policy. Reject invalid inputs, oversize reservation and aggregate limits. No permission, expiry, transaction, object-write or storage admission claim is made by these pure helpers. A future transaction must obtain authoritative scoped counts and enforce the complete lock/authority/state protocol. UP-S05 and RET-02 explicitly block conflicting service writes until DEL-P03/account guard and configuration/document ordering reconcile; PR #92 remains open/conflicting. No public API, migration ID, provider, dependency or numeric policy change. Pinned formatter/full preflight and exact-head standard CI pending. Next: reconcile DEL-P03 with current develop, then guarded reservation/acceptance, first-draft creation and idempotency, real concurrent MySQL and failure recovery.
+[PR #103](https://github.com/gouthammanigonda/mudra/pull/103) merged into `develop` at `9bcf6bfd43d7c8e698640f83dbf931cb50311eaa`. Exact head `0b7ee8739bb94f0aadf3dd095fbb7180fc694308` passed pinned local full preflight, [engineering foundation CI](https://github.com/gouthammanigonda/mudra/actions/runs/49682217167), [private staging image](https://github.com/gouthammanigonda/mudra/actions/runs/49682217132) and [authentication preview rehearsal](https://github.com/gouthammanigonda/mudra/actions/runs/49682217200). The candidate removed its temporary formatter workflow. The seven unit cases verify CON-07 / CFG-T05 quota arithmetic, including reservation counts, pinned limits and replacing the attempt's reservation with verified usage. Transactional admission and acceptance still require authoritative scoped counts, a shared deletion fence and the full lock order.
+
+### WP-0403 deletion and document ledger rehearsal — 2026-12-16 IST
+
+PR #92 reconciles `develop` and records the transaction order across DEL-P03, UP-S05 and RET-02 in [DOC-018](../03-architecture/database/CONSISTENCY_CONTRACTS.md#del-p03--up-s05--ret-02-reconciliation). Disposable MySQL 8.4.13 fresh and nine-entry upgrade runs passed `COORDINATED_LEDGER_FRESH_PASS`, `COORDINATED_LEDGER_UPGRADE_PASS`, both document-schema checks and both retention configuration checks. The test verifies the exact ledger, repeat no-op, incompatible-provider denial, challenge uniqueness and foreign-key restrictions. Local pinned full preflight passed 228 tests at the preceding deletion reconciliation before the quota merge. The CLI providers are unchanged. The external restore ledger, shared authority fence across login/session creation and both deletion/upload commit orders remain unverified. Those gates block permanent migration registration and conflicting document writes. No hosted migration, public route, storage provider or parser is enabled.
+
+### WP-0403 account deletion recovery direction — owner approved
+
+Owner explicitly approved the fence-first execution and shared recovery-ledger direction in conversation on 2026-12-16 IST (00:40:58 UTC), against the review of DEL v0.2 and DOC-018 at PR #92 head `8400f8dcfeb4a010134bc81c2dc8609ed5c6ccd3`. This amendment supersedes the prior DEL-P03 ordering only; DEL-P01/02/04/05/06, UP-S05, RET-02 and existing gates remain binding.
+
+Record approved direction, not implementation or acceptance. Next on PR #92: review the exact fence schema and shared authority integration with current identity entrypoints; implement an isolated idempotent ledger/restore candidate with distinct record types, then verify fence/login/session and deletion/upload concurrency and crash/recovery tests. Independent zero-cost durable storage and operational recovery remain unverified. Do not claim accepted deletion before independent durable intent; a crash before ledger confirmation is an unresolved preparatory request, not accepted deletion. Preserve coordinated ledger rehearsal evidence and existing migration/route gates. No provider, schema, API, production change or gate closure in this checkpoint. [Contract](../03-architecture/security/IDENTITY_AND_SESSIONS.md#del-v02--approved-fence-first-recovery-amendment).
+
+### DEL-P03 fence and recovery rehearsal — 2026-12-16 IST
+
+PR #92 adds an isolated [fence schema candidate](../03-architecture/database/PHYSICAL_SCHEMA.md#del-p03-fence-schema-candidate), the pinned MySQL account guard, atomic preparatory fence/session revocation, and the restore fence application. The recovery coordinator uses separate account-deletion and document-purge record kinds and requires matching independent readback before returning accepted cleanup status. The test ledger simulates unavailable or lost replies, conflicting records, cleanup interruption and independently confirmed replay. External persistence and restore completeness remain obligations of the provider adapter.
+
+Fresh and upgrade MySQL 8.4.13 rehearsals passed `DELETION_FENCE_AUTHORITY_REHEARSAL_PASS` and `DELETION_FENCE_RESTORE_REHEARSAL_PASS` alongside the existing document and retention checks. The tests exercise both commit orders in real transactions with pinned Better Auth password sign-in and a guarded draft mutation, and reapply the fence to simulated pre-fence rows. Pinned full preflight passed 241 tests for the fence implementation. After replacing direct session creation in the fixture with Better Auth sign-in, preflight and both disposable MySQL runs passed again. The normal identity and OAuth entrypoints, private upload service and hosted backup restores remain outside this evidence. This candidate has no production provider, applied migration key, mounted deletion route, or personal-data cleanup. The next integration gate is exact fence schema review and durable ledger provider feasibility under REC-02, followed by session-hook, cleanup, backup restore and upload acceptance verification.
 
 
 ### Local API documentation — 2026-12-16 IST
@@ -1426,13 +1513,49 @@ Owner approved API execution plan v0.2 contract-only scope (2026-12-16 IST, 09:2
 
 Owner approved dropping mock API development (09:37:52 UTC, conversation) against develop `e85ac7438df2dae3136d2ce86569ec5203d8c4c7`. [API execution plan v0.3](API_EXECUTION_PLAN.md) supersedes mock-first sequencing. PR #106 passed engineering CI [49763775754](https://github.com/gouthammanigonda/mudra/actions/runs/49763775754) and merged; existing 14 static mock operation examples are frozen optional test aids only. No mandatory mock integration, mock expansion or hosted mock deployment. A/B own real implementation and integration tests, FE integrates real APIs against isolated development data. Preserve existing OpenAPI/Scalar, operation ownership, shared locks/migrations, DEL-P03/UP-S05/RET-02 and release gates. No phase, scope, database, actual API acceptance or production change. Docs-only candidate pending CI and merge.
 
+### DEL-P02 persistent challenge candidate — 2026-12-16 IST
+
+Track B P0 only: real MySQL-backed deletion challenge store, transactional proof consumption, rollback on session expiry, and authored disposable MySQL regression cases. See [identity contract evidence](../03-architecture/security/IDENTITY_AND_SESSIONS.md#del-p02-persistent-confirmation-candidate--2026-12-16-ist). No new public endpoint, migration registration, mock tooling or production change. Exact-head CI pending. Next: credential eligibility, durable admission, delivery and guarded HTTP integration; independent ledger and cleanup gates remain binding.
+
+### DEL-P01/02 guarded deletion service candidate — 2026-12-16 IST
+
+Track B P0: exact credential eligibility, pinned password proof, durable account/IP issue and proof quotas, and actual domain-service orchestration committed. [Identity evidence](../03-architecture/security/IDENTITY_AND_SESSIONS.md#del-p0102-guarded-deletion-service-candidate--2026-12-16-ist). Fresh CI and newly authored unit/MySQL regression execution pending; concurrent develop documentation changes require reconciliation before merge. Next: existing email provider adapter and controlled HTTP boundary, then independent recovery provider and cleanup acceptance. No mock changes or production activation.
+
+### DEL-P02 controlled HTTP and delivery candidate — 2026-12-16 IST
+
+Track B P0: integrated the actual deletion service with bounded existing email transport and explicit controlled identity router/composition; two approved OpenAPI operations documented (48 domain/63 total on this branch). Added boundary/delivery unit cases and actual Express/disposable-MySQL cases covering password, synthetic Google-only credential state, rejected proof, CSRF, accepted/pending, unknown durable intent and session revocation. The test-only mail/ledger adapters do not establish external delivery, recovery durability or actual cleanup. [Contract evidence](../03-architecture/API_CONTRACTS.md#del-p02-controlled-http-candidate--2026-12-16-ist). PR #112 synchronized the real-first develop ancestry (`3c6fdffdcceceed3712ae3b1caf8801fc9c92e99`) into feature/account-deletion; no permanent branch or mock cleanup changes. Exact-head CI pending. Remaining P0 gates: independently durable recovery provider and backup horizon, permanent cleanup, normal identity/session creation fencing and coordinated document authority verification. No public activation or owner approval inferred.
+
 ### Coordinated mock-tooling retirement — 2026-12-16 IST
 
 Owner directed removal of unused mock tooling (09:41:41 UTC, conversation) against PR #108 head `08db171c2e8f93ee2353d6b2f0e553e08d9b970d`. [API execution plan v0.4](API_EXECUTION_PLAN.md) supersedes optional retention. Cleanup candidate removes only the five standalone utility files and their two dedicated CI invocations, plus reconciles planning docs. No OpenAPI/Scalar/real API test, application, dependency, schema, provider or deployment changes. Active FE and BE branches remain independent; reconcile overlapping shared documentation on integration and do not restore the retired mock tooling. No additional mock functionality. CI and merge pending; prior mock CI evidence remains historical.
 
+### DEL-P03 persisted-fence recovery checkpoint — 2026-12-16 IST
+
+Track B P0: added bounded private MySQL fence reconciliation and authored real-DB regression cases for unavailable ledger, stable intent replay and paginated recovery. See [identity evidence](../03-architecture/security/IDENTITY_AND_SESSIONS.md#del-p03-persisted-fence-reconciliation-candidate--2026-12-16-ist). Foundation CI #759 failed formatting before the new tests; staging and authentication rehearsal passed at `7b24baaf`. Corrected the assertion, no CI bypass. PR #109 merged into develop `48cf91bb9b67984df4f26493b0b1a9f530fbf974`; feature-only sync PR #115 merged at `f19aba26593d14d43834d82cdacb67440f0900ed`, verified no restored mock paths or mock CI invocations. New exact-head checks pending. Independent provider, backup horizon, permanent cleanup and complete normal-session fencing remain open; do not release or register permanent migrations. No additional owner decision or deployment action in this batch.
+
 ### Engineering execution discipline and P0 correction — 2026-12-16 IST
 
 Owner approved ENG-01–10 at 10:40:19 UTC. [Rules](../../AGENTS.md#engineering-execution-discipline--eng-0110-owner-approved-2026-12-16-ist) and [P0 migration/authority coordination](API_EXECUTION_PLAN.md#p0-shared-backend-foundation--2026-12-16-ist). PR #109 passed candidate CI 49766990420 and merged at `48cf91bb9b67984df4f26493b0b1a9f530fbf974`; post-merge CI 49777567784 pending at review. PR #92 exact 7b24baaf has formatting failure, independent ledger/cleanup and guarded composition still pending. Track A isolated PDF work continues; theme #111 held. No new API/schema/phase/deployment change, no future migration allocation. Rules/coordination docs candidate pending integration.
+
+### DEL-P03 actual HTTP evidence and credential authority candidate — 2026-12-16 IST
+
+Track B P0: [foundation CI #768](https://github.com/gouthammanigonda/mudra/actions/runs/49778292655) at `20996392cfbacdc6d52dd95ab5216223d3e7baa9` passed preflight and emitted `DELETION_FENCE_RESTORE_REHEARSAL_PASS`, `DELETION_CHALLENGE_PERSISTENCE_REHEARSAL_PASS`, `DELETION_PASSWORD_PROOF_REHEARSAL_PASS`, `DELETION_FENCE_AUTHORITY_REHEARSAL_PASS` and `DELETION_CONTROLLED_HTTP_REHEARSAL_PASS` on the first disposable database before recovery pagination failed with MySQL ER_WRONG_ARGUMENTS. Corrected the LIMIT binding with a strictly validated bounded integer; rerun required for both database histories. Staging image and authentication rehearsal passed on that earlier head. Added controlled credential-login authority using the existing account transaction and exact identity recheck before publishing a session, with early denial password hashing and HTTP regression cases for successful login, incorrect password, unknown identity and post-fence denial. No change to current public startup. Guarded login, timing behavior and reconciliation fixes require exact-head verification. PR #117 synchronized approved ENG-01–10/P0 baseline (`2c0068e828c063244428a0ab57ebc97ee8b6d61a`) into the feature branch. Remaining critical path: all other session-producing and recovery entrypoints, coordinated migration and document write authority, independent provider/backup horizon and reference-safe cleanup; no permanent migration, provider selection, release or owner approval inferred.
+
+### DEL-P03 recovery and Google authority checkpoint — 2026-12-16 IST
+
+Track B P0: foundation CI #778 failed formatting in guarded credential login and its HTTP rehearsal; staging and auth rehearsal passed at `9bef540`. Simplified both flagged statements; [CI #780](https://github.com/gouthammanigonda/mudra/actions/runs/49785200079) on `3b304689` passed preflight and the existing reviewed identity smoke step at inspection, remaining integration in progress. Reused shared authority check in recovery issue/reset/verification/password rotation and Google linking/returning callback paths, enabled only in controlled deletion composition. Added pre-fence real library token rejection cases and a signed synthetic Google callback deletion-race probe restricted to disposable local CI. See [identity evidence](../03-architecture/security/IDENTITY_AND_SESSIONS.md#del-p03-recovery-and-google-entrypoint-candidate--2026-12-16-ist). New exact-head CI pending; no complete authority acceptance, combined migration registration, external recovery provider, cleanup or production activation. Preserve Track A ownership and coordinator review of combined migration order.
+
+### DEL-P03 owner-confirmed ordering and cleanup regression — 2026-12-16 IST
+
+Track B P0, conditional G3 / WP-0403. Owner rejected global OAuth invalidation and confirmed account-specific ordering at 14:22:02 UTC and 14:33:38 UTC. [DEL-P03-OAUTH v0.2](../03-architecture/security/IDENTITY_AND_SESSIONS.md#del-p03-oauth-v02--owner-confirmed-account-specific-ordering) supersedes the rejected proposal in #128. Test both login-first and physical-removal-first on original/new immutable IDs and unrelated-user continuity. Existing fence remains fail-closed pending confirmed cleanup. PR #123 merged at `1ffa31496e5da6f17ad1619a7add7f8af27bde1f` with exact prior foundation CI 49797754995 green; identity cleanup at `b5a063020cb7331dde2b0b4394ca52c2f371d2de` not yet independently verified. Earlier #128 foundation 49812698120 stopped at formatting before database execution. Revised candidate f816b97 pending exact-head CI; no new runtime OAuth mechanism. Provider durability, cross-domain cleanup, explicit-link proof sanitation, restore acceptance and coordinator-owned migration registration remain open. Owner escalation instruction at 14:37:52 UTC recorded in AGENTS.md. No public activation.
+
+### DEL-P03 operator and restore integration — 2026-12-16 IST
+
+PR #133 (foundation 49833574401) and PR #134 (foundation 49834803701) passed all three exact-head workflows and merged into feature/account-deletion at `4e881a92b8995f1fa59a880a8a9d6d8d818b3df0`; exact changed-file readback matched and #130 preserved. Verified configuration operator isolation and identity replay on fresh/upgrade disposable MySQL; no live backup or external ledger verified. Combined-head CI pending. Next scoped deferred recovery mail guard candidate, then coordinated REC-02 and DEL-P04/05 document/storage cleanup. No new production activation or migration registration.
+
+### DEL-P03 deferred mail verification and HTTP completion candidate — 2026-12-16 IST
+
+PR #140 passed all three exact-head workflows (foundation 49856463619) and merged at `0c710a893913e6033f780c70018172d68bba6612` with identical tested tree; combined operator, restore, deferred-mail and atomic migration rehearsals passed. Next test-only candidate covers real HTTP 204 identity-only fixture completion and 202 when a draft reference blocks cleanup. Independent REC-02 provider, actual backup restore, BE-A document cleanup and permanent migrations remain pending. No production activation.
 
 ### WP-0403 BE-A — PDF-VAL-01 approved
 
@@ -1445,11 +1568,20 @@ Owner explicitly approved STOR-SDK-01 v0.1 on 2026-12-16 IST (14:43:22 UTC, conv
 
 ### MIG-SAFE v0.1 approved — 2026-12-16 IST
 
-Owner approved MIG-SAFE-01–04 at 13:52:06 UTC, exact `183dbb1fed4f66dcde1fe6946499dfa20be9f1bb` (PR #127). [DOC-029](../03-architecture/RUNTIME_CONFIGURATION.md#mig-safe-v01--approved-controlled-migration-completion-p0-2026-12-16-ist). PR #123 verified the 19-entry disposable ledger, atomic retention rollback/lost acknowledgement, lock exclusion, single winner and interrupted DDL fixture; merged into deletion feature `1ffa31496e5da6f17ad1619a7add7f8af27bde1f` only. Apply narrow atomic data completion to 0009 and proposed 0019; preserve stock DDL and explicit repair, existing IDs, provider/target validation and release gates. Implementation/actual acceptance pending. No hosted migration, new API or phase change. 
+Owner approved MIG-SAFE-01–04 at 13:52:06 UTC, exact `183dbb1fed4f66dcde1fe6946499dfa20be9f1bb` (PR #127). [DOC-029](../03-architecture/RUNTIME_CONFIGURATION.md#mig-safe-v01--approved-controlled-migration-completion-p0-2026-12-16-ist). PR #123 verified the 19-entry disposable ledger, atomic retention rollback/lost acknowledgement, lock exclusion, single winner and interrupted DDL fixture; merged into deletion feature `1ffa31496e5da6f17ad1619a7add7f8af27bde1f` only. Apply narrow atomic data completion to 0009 and proposed 0019; preserve stock DDL and explicit repair, existing IDs, provider/target validation and release gates. Implementation/actual acceptance pending. No hosted migration, new API or phase change.
 
 ### WP-0403 BE-A integrated storage evidence and parser release hold
 
-PR #132 merged develop a6f309e4866ff5b399517ae69cbd4644eab17194, PR #135 merged `1fca6a4d38b3973ca23e37af500db5fdbf045a58`; actual SDK/staging synthetic TLS integration passed 49856150378 at `5aa529c28f843311c25aeac22c7eeae1a58a58a6` (PR #139). [Storage evidence](WP_0403_PRIVATE_OBJECT_BOUNDARY.md). Live provider acceptance and shared DEL-P03/UP-S05/RET-02 authority/migration registration remain open. Upstream QPDF main at 004d625cca66c7686d732b153e8f116c84753b02 identifies a recovery-disabled security fix in unreleased 12.4.4; latest release still 12.4.3. Hold production parser installation under existing PDF-VAL-01 security conditions; no change to approved version or gates. [Parser security review](WP_0403_PDF_PARSER_PROBE.md#upstream-security-recheck--production-qpdf-hold-2026-12-16-ist). No real upload route, provider provisioning or release authorized. 
+PR #132 merged develop a6f309e4866ff5b399517ae69cbd4644eab17194, PR #135 merged `1fca6a4d38b3973ca23e37af500db5fdbf045a58`; actual SDK/staging synthetic TLS integration passed 49856150378 at `5aa529c28f843311c25aeac22c7eeae1a58a58a6` (PR #139). [Storage evidence](WP_0403_PRIVATE_OBJECT_BOUNDARY.md). Live provider acceptance and shared DEL-P03/UP-S05/RET-02 authority/migration registration remain open. Upstream QPDF main at 004d625cca66c7686d732b153e8f116c84753b02 identifies a recovery-disabled security fix in unreleased 12.4.4; latest release still 12.4.3. Hold production parser installation under existing PDF-VAL-01 security conditions; no change to approved version or gates. [Parser security review](WP_0403_PDF_PARSER_PROBE.md#upstream-security-recheck--production-qpdf-hold-2026-12-16-ist). No real upload route, provider provisioning or release authorized.
+
+### DEL-P03 HTTP completion verified and develop synchronization — 2026-12-16 IST
+
+PR #141 exact `e89563c62a1fe82a426557c4d412b33b5d4c4b0e` passed all three workflows; engineering foundation 49858332948 (job 153635992018) emitted DELETION_HTTP_COMPLETION_BOUNDARY_PASS on both disposable MySQL histories. Merged at `95872c6b788f4081bdd2132b8d4362bc8b3890f5`. This verifies the identity-only controlled HTTP completion boundary, not actual document cleanup, external ledger or backup restore. Reconcile feature with develop `4d385fdf5f3156525d6d307186d4de94bed7e03d`: retain all BE-A parser/storage implementation and approvals, MIG-SAFE approval and DEL records. Merge only independently changed files and append-only documentation deltas; combine graph edges. Combined exact-head CI pending. No deployment, new migration keys, provider choice or scope waiver.
+
+### WP-0403 P0 shared migration and authority rehearsal — 2026-12-17 IST
+
+PR #136 resumed at `4e089fbaa63c8e0fec7b53c0a44ae4ded5da53db`. Exact foundation run 49870082373 stopped at formatting before running MySQL. Pinned formatting preserved numeric ordering on the underlying revision column. Local full preflight passed 309 Vitest tests after resolving a macOS temporary-directory alias in the test environment. The fixed disposable MySQL runs passed real pruning through revision 1003, target/engine/ledger rejection, connection loss, rollback, lost acknowledgement, interrupted DDL repair fixture, combined fresh/six/nine baseline parity, repeat zero, legacy provider denial and a later-policy no-op. The new authority rehearsal passed deletion-first denial, acceptance-first visibility, rollback and stale-session rejection using the existing pinned guard, quota and retention repositories. The fixture uses synthetic existing-draft writes and no external I/O. Standard exact-head CI and integration are pending. Permanent registration still needs exact schema/key and target/readiness review under MIG-SAFE-04. [Independent BE-A and BE-B handoff](API_EXECUTION_PLAN.md#disposable-p0-development-handoff).
+PR #132 merged develop a6f309e4866ff5b399517ae69cbd4644eab17194, PR #135 merged `1fca6a4d38b3973ca23e37af500db5fdbf045a58`; actual SDK/staging synthetic TLS integration passed 49856150378 at `5aa529c28f843311c25aeac22c7eeae1a58a58a6` (PR #139). [Storage evidence](WP_0403_PRIVATE_OBJECT_BOUNDARY.md). Live provider acceptance and shared DEL-P03/UP-S05/RET-02 authority/migration registration remain open. Upstream QPDF main at 004d625cca66c7686d732b153e8f116c84753b02 identifies a recovery-disabled security fix in unreleased 12.4.4; latest release still 12.4.3. Hold production parser installation under existing PDF-VAL-01 security conditions; no change to approved version or gates. [Parser security review](WP_0403_PDF_PARSER_PROBE.md#upstream-security-recheck--production-qpdf-hold-2026-12-16-ist). No real upload route, provider provisioning or release authorized.
 
 ### WP-0403 P0 shared development slice — 2026-12-17 IST
 
@@ -1483,6 +1615,195 @@ Docker recovery #155 merged into develop `b0857ea6541ab803b1e92f334b809e7d7d9a28
 
 PR #156 exact candidate `d54525c0ac242003ef7df38802d358f37a23d8c5` passed engineering and isolated ARM [50128776771](https://github.com/gouthammanigonda/mudra/actions/runs/50128776771), private staging 50128776765 and auth 50128776710. Actual first/additional HTTP upload, rejection and replay passed using known synthetic PDFs, real Better Auth/MySQL, QPDF/geometry/content probes and synthetic S3 TLS peer. [Detailed evidence](WP_0403_PDF_INGRESS.md#controlled-firstadditional-upload-and-replay--verified-2026-12-18-ist). Temporary job removed; final normal CI and develop integration pending. Next BE-A increment: shared expensive-operation admission and reference-safe cleanup, production content-policy worker and patched QPDF verification; actual provider, permanent migration registration and F-03/release gates remain open. Controlled test lease is not production admission. No public activation or new approval inferred.
 
+### WP-0403 P0 shared development handoff — verified 2026-12-17 IST
+
+Supersedes the preceding proposal status. PR #136 exact `f0c7b9edff0e40a2ba8daa164f7090a7fe34c0b8` merged into account deletion at `6be6a05b4bc92865e223c95f97a2c9db06643123`; [foundation 49874641924](https://github.com/gouthammanigonda/mudra/actions/runs/49874641924) logs verify pruned history, both atomic DML interruption/replay cases, target drift rejection, reviewed disposable DDL repair, three CLI baselines, schema parity, later-policy repeat and shared authority. PR #146 exact `4ce50380f88a7753e6ef06190d898edff4fc1b9f` passed [foundation 49875016706](https://github.com/gouthammanigonda/mudra/actions/runs/49875016706), staging 49875017061 and auth rehearsal 49875016585; merged into develop `fae6e04326b885aef4d0d754477163ae09807ad1`. Merge tree `ae709838c764f5f3b8661efe9fb50e5e966c6491` exactly matches the tested PR head; no separate post-merge workflow observed at verification. Foundation log confirms DEL_UP_RET_SHARED_AUTHORITY_PASS and combined CLI three baselines/schema parity/later-policy repeat. Both teams may resume eligible real service implementation on the shared disposable baseline; fixture uses an existing draft, not a real upload or deletion endpoint. Keep permanent registration/target ledger, grants, backups, compatible release composition, REC-02, live storage, PDF-VAL-01 and other release gates open. No hosted DDL or public route activation. See [operation handoff](API_EXECUTION_PLAN.md#disposable-p0-development-handoff).
+
+### BE-FOUNDATION v0.1 consolidated review — 2026-12-18 IST
+
+Owner approved review scope, not material architecture or release changes. Current exact develop 40f18d02b4b9179cb658fe4d219ac025158aecaa includes shared guard and 20-entry disposable provider/replay; controlled upload #156 and isolated recovery #145 have verified development evidence; theme #111 is an approved early isolated slice, not planning-only. Critical path is coordinated migration registration and actual cross-domain cleanup/restore; no new framework. See [review and proposed batches](API_EXECUTION_PLAN.md#be-foundation-v01--owner-approved-review-scope-findings-and-proposed-execution-order-2026-12-18-ist). No phase/gate or production change.
+
+### BE-FOUNDATION v0.1 execution approval — 2026-12-18 IST
+
+Owner explicitly approved BE-FOUNDATION v0.1 BFR-01–05 on 2026-12-18 IST against exact review `e945d2a5c5a7180f72f85c72688b94157f0b163f` ([approval record](https://github.com/gouthammanigonda/mudra/pull/147#issuecomment-7817836401)); review CI 50133805876 passed. Prioritize BFR-01–03, then coherent development integration and eligible features. Existing owners and branches retained; no redundant approvals for routine work, no new public contracts, permanent migration/schema/security decisions, work-package closure or release approval. Shared disposable guard/provider already verified, no rebuild. BFR-01–04 remain open. [Execution plan](API_EXECUTION_PLAN.md#exact-owner-approval--bfr-0105).
+
+### Foundation-first integration checkpoint — 2026-12-18 IST
+
+BEF catalog accepted and recorded in API_EXECUTION_PLAN.md; BFR-01–05 approval unchanged. Controlled upload #156 merged at 2da12ce0b5838aaafd666c4020270c36969eedbc. Theme cleanup and cross-domain recovery remain open. No new phase or release change.
+
+### BFR-04 controlled composition candidate — 2026-12-18 IST
+
+Opt-in development server composition connects the existing identity, config v2 and upload HTTP components to one verified installed database and private scratch admission. Shutdown stops new upload admission and drains active handler/scratch work. Adapted combined disposable smoke covers mounted negative HTTP acceptance, contention and in-flight drain; actual MySQL CI pending at candidate publication. Positive mounted upload, isolated worker/provider integration and resource evidence remain open. No production entrypoint, permanent migration or main/release change.
+
+### Shared resource admission — controlled candidate, 2026-12-18 IST
+
+BFR-03 / MICRO-03: implemented a private shared scratch-root single-operation admission primitive and connected the existing controlled negative HTTP fixture. Four focused tests passed locally; standard real MySQL/HTTP/CI evidence pending. An unresolved marker or scratch entry intentionally blocks new work; no automatic lease stealing, provider settlement, production wiring or capacity claim. BFR-01–04 remain open; see [execution plan](API_EXECUTION_PLAN.md#bfr-03-controlled-shared-resource-admission-candidate--2026-12-18-ist). Existing #159 owns reference-safe draft/replay cleanup, not physical deletion; #111/#145 preserve their existing ownership and gates.
+
+BFR-03 update: #163 passed all standard workflows and actual UPLOAD_SHARED_RESOURCE_ADMISSION_PASS; merged `f7c60e1cf74f91f360bbf68d6a45fb726135a260`, exact tested tree verified. BFR-01 disposable 22-entry theme rehearsal verified on #111; no permanent allocation. #159 cleanup synchronization remains in review; no physical deletion or owner detachment. BFR-04 full controlled composition remains pending. No main/release change.
+
+### Fenced cleanup integration checkpoint — 2026-12-18 IST
+
+#159 merged `9f38714533e387c33e13c7a39f983591d1ee9878`: standard engineering/staging/auth CI passed, actual scoped rollback, shared reference and resource admission markers verified. Pending-reservation inspection candidate adds exact first/additional attempt evidence without physical deletion. BFR-01–04 remain open. See [API execution plan](API_EXECUTION_PLAN.md#bfr-02-fenced-cleanup-integrated-pending-reservation-evidence-candidate--2026-12-18-ist). No main/release change.
+
+BFR-02 update: #164 passed engineering foundation 50310251938, staging 50310251989 and authentication 50310251940; actual `UPLOAD_FENCED_PENDING_RESERVATION_EVIDENCE_PASS` verified. Merged `32494b3941d44224e25e4f5563a4decc19323665`; exact tested tree verified. Read-only reservation evidence, not provider settlement or physical deletion. #165 synchronized on this checkpoint; fresh combined CI required.
+
+### BFR-04 drain regression checkpoint — 2026-12-19 IST
+
+#165 exact `34f71a60a10becba7b8e6c37fa5aa279834e2667`: staging 50311601841 and authentication 50311601826 passed; engineering [50311601953](https://github.com/gouthammanigonda/mudra/actions/runs/50311601953) failed the whole-server 10-second drain assertion after all combined migration, fenced-reservation, negative HTTP and admission markers passed. The mounted sign-up reserves a 12-second minimum identity delivery slot before response; this can outlast the assertion independent of upload cancellation. Preserve the actual identity reservation, wait its minimum interval before starting the upload drain fixture, require an open multipart spool, deny admission during drain, assert scratch is empty within the short independent poll and prove a new shared lease can acquire after completion. New local actual Busboy/partial-file cancellation test with the shared admission primitive passed, along with existing focused tests (19 total); the corrected disposable MySQL run is required to confirm the diagnosis. No production timing, authority, contract, schema or release change.
+
+BFR-04 positive acceptance candidate: stacked on corrected #165; adapts the existing synthetic PDF/storage probe to the actual configured server rather than standalone upload router and uses the shared admission primitive. Temporary same-repository isolated CI job reuses previous #156 QPDF checksum and worker isolation. Syntax/readback only locally; actual MySQL, isolated worker and TLS peer CI pending. No new provider or public exposure; remove temporary CI job after evidence, synchronize and integrate only after #165 and fresh standard CI.
+
+BFR-04 positive isolated execution verified: #166 exact `06333b5bf2b8e3bf410fc87a4c2c9fbe1e898b4f`, engineering [50507669556](https://github.com/gouthammanigonda/mudra/actions/runs/50507669556), synthetic-http job 155844730820 passed, emitted `UPLOAD_HTTP_NEGATIVE_ACCEPTANCE_PASS`, `UPLOAD_SHARED_RESOURCE_ADMISSION_PASS`, `BFR_CONTROLLED_UPLOAD_COMPOSITION_DRAIN_PASS`, `UPLOAD_HTTP_SYNTHETIC_FIRST_ADDITIONAL_REPLAY_PASS`, `BFR_CONFIGURED_UPLOAD_SYNTHETIC_POSITIVE_PASS`. Actual disposable MySQL + mounted identity/config/upload, isolated synthetic QPDF/geometry, real S3 SDK against synthetic TLS peer, replay, contention and resource release. Temporary workflow removed after evidence; standard CI required for the cleaned revision. No live provider, production capacity, permanent schema, account deletion or release claim.
+
+#165 verified integration: corrected `44c2d3e4a8947a85c086922980a5df467565bd9e` passed engineering 50507467810 (actual job 155844114999 `BFR_CONTROLLED_UPLOAD_COMPOSITION_DRAIN_PASS`), staging 50507467816 and authentication 50507467813. Merged `4fa8d626b469c32fcabac8cf2a917212aec8201f`; readback tree `d99151a555090d2ce185416a4275f926ea9a5097` equals the tested tree. #166 synchronized with this checkpoint after removing temporary CI job. No permanent schema or release change.
+
+### BFR-04 integration / BFR-05 owner original read candidate — 2026-12-19 IST
+
+#166 exact `27a6f91cce97d892824e0c6ebdd9c84f083c7942` passed both engineering workflows 50508081834/50508081694; actual controlled drain marker verified. Merged `ca7a762dec26740524db6c54e60df06547627a97`, identical tested tree. Positive synthetic worker/storage evidence retained; temporary runner removed, no application exposure/release. BFR-04 controlled integration verified; FE handoff and operational prerequisites remain open.
+
+Distinct WP-0403 Track A owner draft original read preparation under BFR-05: internal locked metadata resolution using existing account authority, exact verified owner and file relationship, retained DRAFT and verified ORIGINAL identity/receipt only, current session and retention rechecked after locks. New disposable MySQL cases cover denies, corrupt metadata and post-wait expiry/fence. Local full preflight and graph passed; real MySQL pending. Operation wire contract remains pending reconciliation, no HTTP route or byte delivery yet; no BE-A1/A2, account deletion or unrelated read projection duplication. See [execution plan](API_EXECUTION_PLAN.md#bfr-05--wp-0403-owner-original-read-authorization-candidate--2026-12-19-ist).
+
+### BFR-01 coordinated migration allocation/readback candidate — 2026-12-19 IST
+
+BFR-01 only: exact migrations of #92/#145 match current develop; #111 adds the coordinated theme suffix without changing the shared DDL sources. Re-read actual 20/22-entry and atomic interruption/lock/rollback CI evidence. [BFR-01-ALLOC v0.1 proposed exact order, operator readback, and approval gate](API_EXECUTION_PLAN.md#bfr-01-coordinated-migration-closeout-candidate--2026-12-19-ist). Implemented non-mutating review-only ledger/schema fingerprint collector with local classifier checks and existing real MySQL rehearsal integration; CI pending. Hosted target credentials/access, ledger/schema/grants/backup evidence and exact permanent allocation approval remain required. No provider changes, live DDL, release or feature scope expansion. BFR-01 remains open, not marked Done.
+
+### BFR-02 scoped cleanup blocker candidate
+
+#169 merged; actual BFR-01 readback/parity and unrecorded-schema denial evidence confirmed. Hosted target evidence and permanent allocation remain gated. BFR-02 adds read-only `inspect` on the existing scoped upload cleanup participant (attached documents, reservations including first-only, retained-key scoped replay and residual FK references); no overall readiness, provider settlement or identity deletion. Actual theme cleanup and REC-C03 dump/import isolated markers reread; existing #111/#92/#145 owners preserved. Local full preflight (315 workspace tests) and graph passed; real MySQL CI pending. [Execution and remaining gates](API_EXECUTION_PLAN.md#bfr-02-scoped-upload-cleanup-blockers--current-coordination-checkpoint).
+
+### BFR-01 numbering approval — 2026-12-20 IST
+
+Owner explicitly approved BFR-01-ALLOC-A/B v0.1 numbering only against #169 exact head `1859b66e28a5cd4aab36ffcf44960d0e13c5aec0`: preserve 0001–0009, allocate 0010–0020, reserve theme 0021–0022 without registration. [Exact approval and gates](API_EXECUTION_PLAN.md#bfr-01-alloc-v01--owner-approval-of-numbering-only--2026-12-20-ist). BFR-01-ALLOC-C, hosted ledger/schema/grants/backup/restore and compatibility evidence remain outstanding; no production migration or release approved. **OWNER ACTION REQUIRED:** authorized Oracle read-only evidence, no credentials. BFR-01 remains open. #170 merged `2c569530c519c3936ca04d9efe480f15315b7a97`; engineering 50524282898, staging 50524282904 and auth 50524282965 passed; actual UPLOAD_FENCED_CLEANUP_BLOCKERS_PASS verified, exact tree read back. BFR-02 cross-domain integration remains open. No release change.
+
+### BFR-01 hosted readback verified — 2026-12-20 IST
+
+Owner-supplied runtime readback succeeded: identity classification, six ledger entries, both hashes exactly match real MySQL CI baseline (engineering 50520978597, job 155886040181), TLS active, migrationAuthorized false. [Exact sanitized evidence and remaining gates](API_EXECUTION_PLAN.md#bfr-01-hosted-identity-readback--2026-12-20-ist). No repeat needed absent drift. **OWNER ACTION REQUIRED:** scoped target migrator grants and current backup/restore evidence only; compatibility/quiescence and ALLOC-C remain pending. No DDL or release authorized.
+
+### BFR-01 scoped migrator grant readback verified — 2026-12-20 IST
+
+Owner-supplied current ARM-host-specific migrator CLI login and readback: USAGE globally only, scoped SELECT/INSERT/UPDATE/DELETE/CREATE/REFERENCES/INDEX/ALTER, no DROP or global admin grant, REQUIRE SSL, unlocked/unexpired account, TLS_AES_128_GCM_SHA256, managed 26.10.0-cloud. Matches prior exact approved policy; no credential or grant change. [Evidence and remaining gates](API_EXECUTION_PLAN.md#bfr-01-hosted-migrator-grant-readback--2026-12-20-ist). **OWNER ACTION REQUIRED:** automatic backup status and applicable restore evidence; no production restore or paid resources. Exact candidate scoped compatibility, quiescence, ALLOC-C and release gates remain open.
+
+### BFR-01 hosted backup availability verified — 2026-12-20 IST
+
+Owner screenshot confirms active Always Free Mudra-DB backup, 1 GiB, created 2026-12-20 07:46:52 UTC, expires 2026-12-21 07:46:52 UTC, one-day retention and soft delete disabled. [Evidence and remaining gates](API_EXECUTION_PLAN.md#bfr-01-hosted-backup-availability-verified--2026-12-20-ist). Actual REC-C03 disposable MySQL dump/import identity replay markers reconfirmed from #145 engineering job 154061702219; provider-specific restore remains unverified and must not be attempted on live DB or by paid provisioning. Recheck fresh backup before any eventual authorized migration. Next engineering: exact scoped disposable migration/recovery rehearsal and compatibility review; ALLOC-C/production gates remain open. Current owner readbacks complete; no owner action for next independent step.
+
+### BFR-01 scoped forward migration evidence — 2026-12-20 IST
+
+#173 integrated on develop `627ee5339c8add6cbe2878872000bfae97f7c106`. Exact candidate CI [50658300392](https://github.com/gouthammanigonda/mudra/actions/runs/50658300392) verified BFR01_SCOPED_FORWARD_MIGRATION_PASS, baseline/parity and upload fences; tested tree matches integration. Combined logical recovery candidate adds separate restored synthetic configuration and upload schemas using existing CI. [Evidence and limits](API_EXECUTION_PLAN.md#bfr-01-scoped-forward-rehearsal-verified-combined-recovery-candidate--2026-12-20-ist). No routine owner action. BFR-01 remains open at ALLOC-C and managed recovery/compatibility/quiescence/production gates; BFR-02 existing cross-domain PR coordination remains open. No BE-A1/A2, account deletion, theme ownership or release change.
+
+### BFR-01 logical restore verified; BFR-02 restored behavior candidate — 2026-12-20 IST
+
+#174 merged `b2f2d8c4d9c299d6631f3266a9c23a6f2ba72565`, actual engineering 50659363615 verified combined logical restore and policy markers, exact tested tree. [Evidence and next scoped candidate](API_EXECUTION_PLAN.md#bfr-02-restored-upload-behavior-candidate--2026-12-20-ist). BFR-02 candidate checks old upload replay and retained-reference inspection after actual disposable import with no writes. No duplicated deletion/REC/theme implementation; their cross-domain integration still gated. BFR-03 shared admission and BFR-04 controlled synthetic composition already verified; operational and security gates remain. No Oracle restore proof, permanent registration, release or owner approval inferred. No routine owner action for this test.
+
+### BFR-02 existing deletion branch synchronization — 2026-12-20 IST
+
+Draft #92 reconciliation only: preserve latest develop `a91c5cb419ebe4e12c16e91365a3d7f5e955e830` and existing deletion head `9692eee7219201f8021bd7b81550b6671789085b` as merge parents, including owner alert rules, controlled upload/configured-server composition and both status/index histories. Actual #175 engineering 50660684862 (job 156322542980) demonstrated restored-reference/replay denial and no writes; staging/auth also passed. Extend the existing synthetic restored upload smoke on this owning branch to call createIdentityCleanup with the actual scoped upload readiness inspection. Confirm the callback sees attached documents, pending reservations and residual replay and returns pending, without any row changes. Expected BFR02_RESTORED_IDENTITY_CLEANUP_BLOCKED_PASS requires actual synchronized CI. This is a test, not overall cross-domain readiness, provider settlement, theme composition, ALLOC-C or release approval. Preserve #145 stacked relationship and #111 draft ownership; no public activation.
+
+### WP-0403 BE-B — REC-02 development rehearsal verified
+
+2026-12-17 IST: account-deletion #92 at 9692eee7219201f8021bd7b81550b6671789085b and stacked #145 at d50b7e91aa6740de983cc6cadb6912135b131e70 synchronized with develop 40f18d02; all six workflows passed. REC-02 engineering 49980972868 verified 356 workspace tests, both existing MySQL histories and actual separate-database logical dump/import identity replay (REC_C03_MYSQL_DUMP_IMPORT_IDENTITY_REPLAY_PASS). OCI synthetic write/read and scoped negative permission evidence remains valid for unchanged bytes. This closes the isolated development rehearsal increment only. Independent operational completeness/backup coverage, IAM/cost/retention policy, BE-A reference-safe document/storage/idempotency cleanup, permanent migration/release and real recovery admission remain open. No public deletion activation, automatic expiry or additional identity-only batches. [Evidence and outstanding gates](../03-architecture/security/SECURITY_CONSOLIDATION.md#rec-02-development-acceptance-checkpoint--verified-2026-12-17-ist).
+
+### BFR-02 stacked recovery draft synchronization — 2026-12-20 IST
+
+#145 draft synchronized with reconciled #92 `fee394f1cde4b2fa101e8f8e0a22020320edc300`, preserving existing REC-02 isolated logical backup/import test and latest combined recovery and upload-readiness checks, with both prior branch and updated parent history. Exact new CI pending. No operational recovery, provider settlement, permanent schema registration, cross-domain deletion readiness or release claim. No additional provider access or resources.
+
+### BFR-02 joint recovery evidence and BFR-03 scratch path check — 2026-12-21 IST
+
+[Joint draft #176](https://github.com/gouthammanigonda/mudra/pull/176#issuecomment-7892256483) at `29b4cc446dcd29f41edea119df287a0829b88938` passed all four workflows. [Engineering job 156330679176](https://github.com/gouthammanigonda/mudra/actions/runs/50663290358/job/156330679176) verified same-account theme and upload blockers after logical restore, identity cleanup pending and unchanged restored rows. Existing #92, #111 and #145 remain drafts. Managed restore, provider settlement, retained sent and guest evidence, ALLOC-C and release remain open.
+
+BFR-03 found that retargeting a configured scratch symlink could admit work against the old directory. Recheck the resolved path when acquiring and releasing. A mismatch denies admission or leaves the original marker for supervised recovery. The new regression failed before the fix and all five focused tests passed afterward with Node 24 and Vitest 4.1.12. A stable trusted local volume remains required throughout processing. No new mount, dependency, schema or operational permission.
+
+### BFR-01 recovery sequencing approved — 2026-12-21 IST
+
+[Option 1 · BFR-01-REC v0.1](API_EXECUTION_PLAN.md#bfr-01-oracle-recovery-sequencing) moves Oracle managed restore verification to before the first hosted migration, including preview. Development may use verified disposable recovery. BFR-01 remains open for managed compatibility, writer quiescence, release/rollback compatibility, exact candidate CI and separate ALLOC-C approval. Hosted migration and release remain blocked. No Oracle action is due now.
+
+### BFR-01 migration ownership and rollback rehearsal — 2026-12-21 IST
+
+The unchanged 20-key provider now holds one pinned MySQL migration lock through initial ledger read, DDL, atomic data steps and final readback. Local disposable MySQL 8.4 passed the three baselines, second migrator denial, writer drain rollback, v1 denial against v2, separate six-entry pre-migration restore, and the existing combined logical recoveries. Pinned local full preflight passed 316 tests. Standard CI and exact ALLOC-C candidate review are tracked separately. The [writer quiescence and rollback sequence](API_EXECUTION_PLAN.md#bfr-01-migration-ownership-and-rollback-evidence) keeps any actual hosted operation behind managed restore, compatible release and operator evidence.
+
+### BFR-01 development registration complete — 2026-12-21 IST
+
+[Owner-approved BFR-01-ALLOC-C v0.1](API_EXECUTION_PLAN.md#bfr-01-development-registration-approved) at `20d90739278e6dced885fecc0567da66aa2aea7d` merged in #180. All three workflows passed. Only disposable CI may select the combined 0001–0020 provider. Hosted compatibility, Oracle restore, writer shutdown and release gates remain open. Next is BFR-02 reference-safe cleanup. Keep joint rehearsal #176 isolated and preserve existing feature ownership.
+
+### BFR-02 retained sent references verified in disposable recovery — 2026-12-21 IST
+
+Fenced draft inspection leaves an activated sent document, its file and page, and their shared verified object intact. Actual MySQL dump/import preserved the references, denied stale upload replay/content access and left all restored rows unchanged. [Execution evidence and limits](API_EXECUTION_PLAN.md#bfr-02-retained-sent-reference-and-recovery-verification--2026-12-21-ist). Evidence-only #176 remains a draft with theme migrations 0021–0022 isolated. Provider settlement, guest lifecycle evidence and overall deletion completion remain open.
+
+[PR #182](https://github.com/gouthammanigonda/mudra/pull/182) integrated at `25a60ae373d4e4c70b313c4e594e2e7bc1fe41a5` with the exact tree that passed its required checks. [The first develop CI attempt](https://github.com/gouthammanigonda/mudra/actions/runs/50795356941/attempts/1) crossed an hourly quota boundary during the pre-existing recovery request smoke, which caused the fourth request to fall in a fresh window. The fixture now pins only the MySQL quota connection's clock and retains the same acceptance and denial assertions. The focused test passed against disposable MySQL 8.4.
+
+### BFR-02 draft inventory — 2026-12-21 IST
+
+[Draft object checks and remaining decisions](API_EXECUTION_PLAN.md#bfr-02-draft-object-evidence-and-remaining-decisions) extend read-only inspection to reject incomplete or scheduled objects. BFR-02 remains open. Synthetic rehearsals can proceed independently. **OWNER ACTION REQUIRED** before changing provider permissions, durable schema or guest access rules. No live deletion, schema or release authority.
+
+### BFR-02 synthetic cleanup recovery — 2026-12-21 IST
+
+[Guest binding, provider interruption scenarios and proposed worker boundary](API_EXECUTION_PLAN.md#bfr-02-synthetic-recovery-and-next-decision) extend the existing disposable MySQL fixture. Keep #176 isolated and preserve #92, #111 and #145 ownership. **OWNER ACTION REQUIRED** for BFR-02-SETTLE v0.1 before adding worker authority. BFR-02 remains open for durable provider reconciliation, real guest verification and composed cleanup.
+
+### BFR-02-SETTLE v0.1 development approval — 2026-12-21 IST
+
+[Owner approved Option A](API_EXECUTION_PLAN.md#bfr-02-settle-development-approval) at `d5846348a7f25042a1f54af501f63212aa5c15e9`. Development worker logic replaces the rehearsal-only retry loop. Seventeen focused tests passed locally. No live storage, identity completion or schema change. BFR-02 remains open for durable integration and real guest verification.
+
+### BFR-02 worker restart and stale claims — 2026-12-21 IST
+
+[Lease validation and proposed job binding](API_EXECUTION_PLAN.md#bfr-02-lease-and-restart-verification) retain the original attempt across disposable recovery and reject superseded workers. **OWNER ACTION REQUIRED** for BFR-02-JOB v0.1 only before mounting a disposable job schema. Provider settlement, guest access integration, account completion and release remain separate. Preserve #92, #111 and #145 ownership and isolated #176.
+
+### BFR-02-JOB disposable trial — 2026-12-21 IST
+
+[Owner approval](API_EXECUTION_PLAN.md#bfr-02-job-development-approval) at `bf7b10e650e852abbf1e913df789d0bdb850f8c7` authorizes the isolated job-table trial only. No registry, runtime scheduler or provider permissions change. Exact CI required; guest and account cleanup integration remain open.
+
+### BFR-02 bounded job execution and registration review — 2026-12-22 IST
+
+The disposable runner executes one exact durable claim and rejects a different fenced account, cancellation and stale claim ownership before further work. The 20-entry development registration and theme reservation stand. [Consolidated integration review](API_EXECUTION_PLAN.md#bfr-02-integration-v01--consolidated-review-proposal) covers exact registration, provider authority, guest and deletion composition, and operational recovery. BFR-02 remains open pending those requirements. Keep #176 isolated.
+
+### BFR-02-INTEGRATION v0.1 preparation approved — 2026-12-22 IST
+
+[Owner approval and scope](API_EXECUTION_PLAN.md#bfr-02-integration-v01--owner-approval-for-implementation-preparation) at `20cc2a7b586671e086cb64f1fc2fdf0df8ed5de8`. Proceed with migration candidate preparation, eligible isolated verification and existing-owner coordination. BFR-02 remains open. **OWNER ACTION REQUIRED** only when the exact numbered candidate, scoped live test permissions or other material decisions are ready; no new migration, hosted change or provider permission is approved now. No immediate owner terminal action is needed.
+
+### BFR-02 proposed numbered job candidate — 2026-12-22 IST
+
+[Numbered job and provider verification preparation](API_EXECUTION_PLAN.md#bfr-02-numbered-job-migration-candidate-and-provider-verification-preparation) proposes `0023_background_job` contingent on the 0021–0022 theme sequence. The candidate uses a disposable ledger under the existing migration lock. The registered 20-entry provider, existing cleanup owners and release gates remain in force. **OWNER ACTION REQUIRED** for exact permanent allocation and registration, an authorized private synthetic provider rehearsal, and operational recovery evidence.
+
+### BFR-02 conditional allocation and coordination approved — 2026-12-22 IST
+
+[Exact owner approval](API_EXECUTION_PLAN.md#bfr-02-conditional-allocation-and-parallel-coordination-approval--2026-12-22-ist) against `b124a56959e40e728f07b569fac663c60efececd` and #191: conditional 0023 allocation only after theme disposition, OCI zero-cost evaluation and scoped verification preparation only, Codex BFR-02 and independent BFR-03/04 workstream. Permanent registration, live deletion, permissions, operational recovery and release remain gated. No schema or production change. BFR-02/03/04 remain open.
+
+### BFR-02 ownership transfer and development completion checkpoint — 2026-12-22 IST
+
+PR #196 (`mysql2@3.25.0`, `GHSA-f763-mv98-7rv9` resolved) merged at `b099fe2e819dae8be88618e094b7ef1b417bf8ce`. PR #195 (isolated `S3 CleanupProvider` adapter + loopback TLS probe) merged at `c1e4ec05d70b691a121b6561ff11ffebbf596007`. Owner transferred primary BFR-02 implementation responsibility from Codex to Antigravity; ChatGPT remains independent reviewer. Existing `#92`, `#111`, `#145`, isolated `#176`, and `BFR-03`/`BFR-04` ownership and all approval gates are preserved.
+
+Added read-only `account-cleanup-readiness.ts` (locked account-wide upload/object/reservation inventory, unmounted-table fail-closed detection, and `composeCleanupReadiness` aggregator compatible with `#92`), unit tests, and `bfr02-readiness-and-settlement.smoke.ts` wiring real disposable MySQL backup/import with the real `createS3CleanupProvider` over loopback HTTPS TLS. [15-item reconciliation matrix and migration compatibility matrix](API_EXECUTION_PLAN.md#bfr-02-ownership-transfer-and-consolidated-reconciliation--2026-12-22-ist) · [OCI scoped verification runbook](WP_0403_PRIVATE_OBJECT_BOUNDARY.md#oci-object-storage-scoped-verification-runbook--unverified-live). **BFR-02 remains OPEN** for permanent `0021`–`0023` registration, `#92`/`#111`/`#145` integration, live scoped OCI verification, authoritative provider write-fence continuity, real guest lifecycle, and `BFR-01-REC Option 1` Oracle managed restore.
+
+- 2026-12-22 IST: Owner approved [BFR-01–04 consolidated acceptance sequencing](API_EXECUTION_PLAN.md#bfr-0104-consolidated-acceptance-sequencing--owner-approved-2026-12-22-ist). Development integration precedes combined hosted acceptance; no package closure or release waiver. PR #197 remains in review.
+
+### BFR-03 development completion checkpoint — 2026-12-22 IST
+
+Reconciled against `origin/develop` `dd1a1125b7ed383f5a91e157bb0a69d1fa563575` (PR #197 merged; PR #194 and draft PR #199 remain open, mergeable, 6/6 CI green). Hardened `DOC-018` CON-02 `withDeadlockRetry` (`transaction-retry.ts` + tests) to require explicit `markRollbackConfirmed()` before retrying, added `withRetryableAccountTransaction` / `withRetryableAccountAuthority`, and integrated it into all 7 eligible pure-DB upload/document transaction paths (`reserveUpload`, `recordUploadReceipt`, `expireRejectedUpload`, `resolveOwnerDraftOriginal`, `probeUploadRetry`, `replayUploadCommand`, `commitUploadCommand`). Fixed pre-PUT/post-inspection quota release in `submit-upload.ts` (`submit-upload.test.ts`), and added real disposable MySQL `bfr03-concurrency-and-recovery.smoke.ts` wired into `ci.yml` covering real `1213` deadlock recovery, `1205` bounded lock-wait timeout, `withRetryableAccountAuthority` deadlock recovery, pre-PUT quota release, post-lock session expiry/fence on upload reservation paths, and multi-process admission contention. [11-item BFR-03 reconciliation matrix](API_EXECUTION_PLAN.md#bfr-03-development-completion-reconciliation--2026-12-22-ist). BFR-02 audit `F1`–`F5` preserved without reopening BFR-02. **BFR-03 remains OPEN** pending PR #194/#199/#200 merge and consolidated hosted BFR-01–04 acceptance.
+
+### BFR-04 development completion checkpoint — 2026-12-22 IST
+
+Extended the common safe header envelope (`Referrer-Policy: no-referrer` in `createApp.ts` + `createApp.test.ts`), extended single-database identity verification in `configured-server.ts` to `ownerId` / `configurationVersion === 2`, and added permanent CI-runnable `bfr04-configured-composition.smoke.ts` covering real MySQL + loopback HTTPS TLS `createS3Storage`, config v2/admin boundary, positive first/additional/replay uploads, duplicate/revision/idempotency conflicts, `413` body budget, shared-slot `503`, and `stopConfiguredProcess` shutdown. [FE handoff contract summary](API_EXECUTION_PLAN.md#bfr-04-development-completion-and-fe-handoff-contract--2026-12-22-ist).
+
+- **BFR-03 & BFR-04 integrated onto `develop` (2026-12-22 IST):** Merged PR `#194` (`22c9aa6e`), PR `#200` (`3670c29b`), and retargeted PR `#201` (`ea00caf7`); combined preflight, build, 30/30 focused unit tests, audit (`0/0/0/0/0`), docs/graph, and 13/13 disposable MySQL smokes verified on `ea00caf7`. [Integration closeout & remaining hosted prerequisites](API_EXECUTION_PLAN.md#bfr-03-and-bfr-04-integration-closeout--2026-12-22-ist). BFR-03 and BFR-04 remain **OPEN** pending FE integration, `#92`/`#111`/`#145` integration, `0021`–`0023` approval, and consolidated hosted BFR-01–04 acceptance.
+
+### DB-PROP-001 v0.1 conditional preparation checkpoint — 2026-12-22 IST
+
+Owner conditionally approved `DB-01`–`DB-06` under [DB-PROP-001 v0.1](DATABASE_DECISION_PROPOSAL.md) against `92253cd76dd752a62b7e62fd442d3cee3d47db62` for isolated development preparation only (permanent registration in `combined-migration-candidate.ts`, global isolation default flip, hosted migrations, live OCI ops, paid provisioning, and deployment remain separately gated). Implemented isolated `0021`–`0023` candidate ledger (`db-prop-001-migration-candidate.ts`), `DB-04` indexed `STORED` `intent_id`, `DB-05` lowercase UUIDv4 `CHECK` + Zod validation, `DB-06` Phase 1 per-transaction `READ COMMITTED` opt-in on verified explicit-lock callers (preserving `database.ts` `REPEATABLE-READ` default), `db-prop-001-candidate.smoke.ts` wired into `ci.yml`, ADR updates, and [HOSTED_ACCEPTANCE_RUNBOOK.md](HOSTED_ACCEPTANCE_RUNBOOK.md). [Summary & PR `#92`/`#111`/`#145` integration matrix](API_EXECUTION_PLAN.md#db-prop-001-v01-conditional-preparation--pr-reconciliation--2026-12-22-ist).
+
+- **PR `#203` merged & registration batch (`2026-12-22 IST`):** PR `#203` (`2968b27ad`) merged into `develop` at `d93f92cb745511082e319bd08d105d05039601d0`. Owner authorized **permanent development registration only** (all 6 conditions recorded in [DATABASE_DECISION_PROPOSAL.md §6](DATABASE_DECISION_PROPOSAL.md#6-permanent-development-registration-approval-record-2026-12-22-ist), ADRs, and execution plan). PR `#204` (`antigravity/db-prop-001-registration`) registers `0021_custom_theme`, `0022_theme_preference`, and `0023_background_job` in the disposable CI-only `combined-migration-candidate.ts` provider and incorporates all PR `#203` & PR `#204` review findings: 23-key `migration-readback.mjs` classification + tests, SQL-mode-independent original-JSON UUIDv4 `CHECK` + `job.type ascii_bin` + `_ascii` introducer dump/restore parity, fail-closed malformed `SUCCEEDED` `job.payload.objectId` handling, explicit `20→23` / `22→23` / unrecorded-DDL / old-20-rejection evidence (`registered-23-upgrade.smoke.ts`), deterministic both-order same-intent enqueue vs readiness barriers, and `HOSTED_ACCEPTANCE_RUNBOOK.md` corrections. Global isolation default, hosted migration, live OCI ops, worker activation, `#111` conflict sync, and `#92`/`#145` merges remain separately gated.
+
+### PR #111 theme integration batch synced with registered 23-key `develop` — 2026-12-22 IST
+
+PR `#204` merged into `develop` at `80e187da34420db87329d1805377b4baeed1da5b`. Synchronized PR `#111` (`backend/theme-api-planning`) with `origin/develop` (`80e187da`) and resolved all 4 merge conflicts in favor of the registered 23-key provider (`combined-migration-candidate.ts`, `atomic-config-data-migration.ts`, `ci.yml`, `PROJECT_STATUS.md`). Reused the registered `0021`–`0023` definitions directly (`theme-table-ddl.ts` re-exports `dbProp001ThemeTableDdl`; `theme-cleanup.ts` reuses `requireFencedDocumentCleanup`; `theme-idempotency.ts` enforces canonical lowercase UUIDv4 without cross-layer import), retired obsolete `theme-migration.smoke.ts` and `mudra_combined_theme_upgrade_test` (with its extra `DROP` grant), and verified `createThemeCleanup.ready` composed with `inspectAccountUploadCleanupReadiness` while keeping `unmountedReferenceTableNames` fail-closed when theme coverage is omitted. Downstream `#92` and `#145` remain unmerged and separately gated. No global isolation change, hosted migration, live OCI op, worker activation, `main` promotion, or production deployment.
+
+### PR #92 account deletion batch synced with `develop` (`f12ab85e`) — 2026-12-23 IST
+
+PR `#111` merged into `develop` at `f12ab85e75dc4ad30e2c9560bcfc020d863c616f`. Synchronized `feature/account-deletion` (PR `#92`) with `origin/develop` (`f12ab85e`), resolving the two doc conflicts (`MASTER_ROADMAP.md`, `PROJECT_STATUS.md`) while preserving all prior DEL code and history. Tightened `deletion-reconciler.ts` cursor check to canonical lowercase UUIDv4 (`DB-05`), composed actual `createThemeCleanup.ready` + `inspectAccountUploadCleanupReadiness` + independent obligation authority inside `createIdentityCleanup` (`theme-repository.smoke.ts`: `THEME_DB_IDENTITY_DELETION_COMPOSITION_PASS`, plus `upload-restored-evidence.smoke.ts` restored 23-key verification keeping `unmountedReferenceTableNames` fail-closed when coverage is omitted). No merge, global isolation change, hosted migration, live OCI op, worker activation, or deployment.
+
+- **Post-deletion replay review fix (`2026-12-23 IST`):** Added reusable fail-closed `inspectAccountUploadReplayReadiness` in `account-cleanup-readiness.ts` (extracting shared `inspectAccountUploadInventory` and preserving strict `requireFencedDocumentCleanup` on `inspectAccountUploadCleanupReadiness`). Verified existing unfenced/mismatched fence denial, unavailable/mismatched/malformed durable intent rejection outside locks, post-deletion residual rotated upload/theme replay keys, malformed `SUCCEEDED` job payload, missing/outstanding/unavailable/malformed obligations, successful repeated deletion, and unrelated-account preservation (`THEME_DB_POST_DELETION_REPLAY_READINESS_PASS`).
+
+### PR #145 recovery ledger batch synced with PR #92 (`e68c9500`) — 2026-12-23 IST
+
+Synchronized stacked `backend/rec02-recovery-storage-review` (PR `#145`) with updated `feature/account-deletion` (`e68c95006fc2c0b0f6b130fdd457d4b4dafc1056`), preserving the `REC-02` isolated logical backup/import rehearsal against the cloned 23-key `mudra_combined_identity_test` fixture and keeping both PR `#92` and PR `#145` draft and unmerged. Removed the bespoke post-deletion branch in `recovery-dump-import.smoke.ts` and replaced it directly with shared `inspectAccountUploadReplayReadiness`, verifying strict fenced denial after removal, post-deletion blocking on outstanding/unavailable obligations, `authorityState: 'post-deletion-absent'` replay success, and unrelated-account preservation (`REC_C03_MYSQL_DUMP_IMPORT_IDENTITY_REPLAY_PASS`). No global isolation change, hosted migration, live OCI op, worker activation, `main` promotion, paid provisioning, or deployment.
 
 ### FE-ANTD-01 verified cleanup / FE-ANTD-02 source preview candidate — 2026-12-17 IST
 
@@ -1521,3 +1842,4 @@ CMP-34–36 / DOC-012 v0.21 / DOC-014 v0.2. Extract actual card and studio speci
 Added actual Chromium clipboard grant/read verification and explicit denied-write fallback regression to the existing source catalog suite. Results not yet executed. Human clipboard behavior on other supported browsers and consolidated visual acceptance remain open.
 
 DatePicker corrective evidence: 755cd696 browser run 50140019997 verified the month/year accessible names but the newly explicit open-calendar scan found 15 adjacent-month contrast failures (245/260 passed). The candidate uses a scoped styling gap only for enabled, nonselected outside-month cells and existing approved muted text; no vendor-wide disabled token override. Require settled open-calendar axe across all five themes/three densities. New candidate unverified.
+

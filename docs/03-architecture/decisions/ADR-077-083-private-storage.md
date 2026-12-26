@@ -34,6 +34,8 @@ Require owner initiation and consent for external processing. Validate suggestio
 
 Fence access before deletion, protect shared references and replay purges before restored service resumes.
 
+[BFR-02-SETTLE v0.1](../../04-planning/API_EXECUTION_PLAN.md#bfr-02-settle-development-approval) applies this decision to development-only cleanup retries. Worker absence evidence cannot authorize identity completion or live deletion.
+
 <a id="adr-083"></a>
 ## ADR-083 — STOR-07 — Storage and privacy verification
 

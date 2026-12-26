@@ -153,3 +153,17 @@ Owner-approved direction: [CFG-01–10](../DEPLOYMENT_STRATEGY.md#runtime-produc
   }
 ]
 -->
+
+## DEL v0.1 — recipient authorization amendment
+
+Owner approved the account-deletion and account-bound recipient authorization direction in conversation, 2026-12-16 IST (2026-12-15 19:25:13 UTC). This approves product direction, not an exact technical contract revision, implementation acceptance or deployment. Supersedes verified-email-only account-recipient authorization in AUTHZ-01/02 and related lookup/test statements. Resolve verified account context, require exact persistent account-ID binding for requested recipient and document, then enforce existing role, lifecycle, revision and retention. Apply before counts, list filters and all direct reads/writes; never fall back to email-only access. Email remains delivery and initial identification data. On deletion detach former bindings, retain recipient records and document-bound evidence; re-registration never restores old rights. Candidate initial binding at activation to an already verified matching account; exact treatment of never-linked guests who later register remains proposed. Detached history remains guest-link-only; no automatic relink on resend. Guest grants, scopes, expiry and independent sessions unchanged; a current mailbox holder receiving a valid link remains a residual bearer-link risk. Ownerless sent requests have no owner-management actor; worker lifecycle processing continues. Same-origin architecture unchanged. Exact schema, association transitions and concurrency review pending.
+
+## DEL v0.2 — proposed association transition refinement
+
+Owner approved the DEL-C01–06 direction as presented at PR #92 commit 902e27128ec7a08a8910bc7fe2b8d0f14a153cd1 on 2026-12-16 IST (2026-12-15 19:31:20 UTC, conversation). This is not approval of the newly specified v0.2 contract or the Google confirmation adjustment below.
+
+See DEL-P04/05 in [identity contract candidate](IDENTITY_AND_SESSIONS.md#del-v02--exact-identity-release-candidate-proposed). Bind existing verified recipient at activation, NEVER_LINKED remains guest-only for that request even if later registered, LINKED requires exact account ID, DETACHED remains guest-only after deletion. This simplifies historical and ordinary post-invitation account reassociation; it is a new explicit proposal, not an approved change to ordinary guest registration behavior. New invitations bind normally. No email fallback. Document-specific schema and ownerless handling required before activation.
+
+## DEL v0.2 — exact approval
+
+Owner explicitly approved DEL v0.2, DEL-P01–06 at `7dd09817f21e615cb82eb7d9b593af81bda2a054` on 2026-12-16 IST (2026-12-15 19:42:03 UTC, conversation). Prior proposal status superseded by exact direction approval; implementation and release acceptance remain separate. DEL-P04/05 association and ownerless lifecycle direction approved, including NEVER_LINKED guest-only for an existing request. No document migration or runtime access change in identity batch.
