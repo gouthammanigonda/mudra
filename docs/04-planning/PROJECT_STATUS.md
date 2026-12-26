@@ -1979,3 +1979,21 @@ Hardened `Save & exit`, `Back`, browser unload (`beforeunload`), and async uploa
 1. **In-app browser Back/Forward (`popstate`) blocking:** `AppProviders.tsx` currently uses `<BrowserRouter>`, which does not support React Router's `useBlocker`. Blocking in-app browser Back/Forward cleanly requires migrating to a data router (`createBrowserRouter`), an architectural change outside FE-010-04A.1 scope (AI-004). Standard `beforeunload` protects tab close/reload/external navigation today.
 2. **Header action wording:** Canonical HTML (`design-reference/index.html` `010`) uses a single `Save & exit` button, whereas `WIREFRAMES.md` describes separate `Save as draft` and `Exit` controls. Leaving label unchanged pending explicit owner decision.
 3. **Discard semantics for `Discard & leave`:** Leaving clears unconfirmed local queue entries while preserving already server-confirmed files; deleting an entire server draft (`DELETE /api/v1/documents/:id`) remains a separate unimplemented lifecycle action.
+
+### FE-010-04A.2 — Shared navigation protection (FE-NAV-01 v0.1, 2026-12-26 IST)
+
+Owner explicitly approved **FE-NAV-01 v0.1** on 2026-12-26 against commit `dcda89c7019c0d8971e01616cf9cdf8640fdb49e` on [PR #77](https://github.com/gouthammanigonda/mudra/pull/77) (`frontend/wp0403-local-pdf-engine`). Recorded in [DOC-014 v0.3](../03-architecture/FRONTEND_ARCHITECTURE.md#v03--fe-nav-01-routing-amendment-2026-12-26-ist) and [ADR-018 v0.2](../03-architecture/decisions/ADR-017-023-frontend-architecture.md#adr-018).
+
+**Changes implemented:**
+
+- Migrated `BrowserRouter` to `createBrowserRouter` + `RouterProvider` (`apps/web/src/app/routing/createAppRouter.tsx`, `IdentityLinkContext.tsx`, `App.tsx`, `AppProviders.tsx`, `IdentityAcceptanceRoutes.tsx`) with zero route loaders and zero new dependencies. Router instance stays stable across `hashchange` updates; existing providers, error boundary, `SessionProvider`, `RouteGuard`, React Query ownership, and scoped Zustand ownership are preserved.
+- Added reusable `apps/web/src/shared/hooks/useNavigationGuard.ts` combining React Router `useBlocker` (in-app navigation and browser Back/Forward) with `beforeunload` (refresh, tab closure, external navigation), no-op same-location filtering, auto-reset when danger clears, and `bypassAndRun`.
+- Added `uncertainOutcome` tracking in `uploadQueueStore.ts`, `useDocumentFileMutations.ts` (for `NETWORK_ERROR`, `TEMPORARY_UNAVAILABLE`, and `INVALID_API_RESPONSE` on non-idempotent reorder/removal), and `uploadExitGuard.ts`, requiring reconciliation before further edits or assuming saved state.
+- Connected `UploadDocumentsPage.tsx` to `useNavigationGuard` and existing `LeaveUploadDialog`: `Stay on page` / `Escape` preserves pending work and returns focus; `Discard & leave` cancels local operations and resets transient queue without deleting server-confirmed documents; session expiry unmounts `UploadRoute` via `RouteGuard` and redirects cleanly to `/sign-in`.
+
+**Verification:**
+
+- Added `createAppRouter.test.tsx` (anonymous + identity data-router rendering) and `apps/web/tests/identity-browser/navigation-guard.spec.ts` (real HTTPS identity fixture, empty exit, browser Back blocking, Escape/Stay focus return, Discard & leave, and session-expiry redirect without trapping).
+- Extended `uploadExitGuard.test.ts` and `uploadQueueStore.test.ts` for uncertain server outcome handling.
+- Local `pnpm preflight`, `@mudra/web test`, `@mudra/web build`, graph/markdown checks, and full PR #77 CI (including `Isolated HTTPS browser identity acceptance` running `navigation-guard.spec.ts`) tracked on PR #77.
+- Remaining blockers unchanged: backend mounting for upload/reorder/removal, PR #208 content streaming, draft read/save routes, open header wording decision (`Save & exit` vs `Save as draft` + `Exit`), and deferred macOS VoiceOver / Safari clipboard checks.

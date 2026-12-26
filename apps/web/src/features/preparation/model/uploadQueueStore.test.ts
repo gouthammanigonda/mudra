@@ -230,4 +230,26 @@ describe('uploadQueueStore', () => {
     expect(store.getState().entries[0]?.state).toEqual({ kind: 'cancelled' });
     expect(store.getState().entries[1]?.state).toEqual({ kind: 'queued' });
   });
+
+  test('uncertain server outcome blocks retry until cleared or reset', () => {
+    const store = createUploadQueueStore();
+    store.getState().enqueue({
+      id: 'row-1',
+      name: 'a.pdf',
+      bytes: 10,
+      allowDuplicate: false,
+      idempotencyKey: 'idem-row-1-1234567890',
+      file: sampleFile('a.pdf'),
+    });
+    store.getState().markFailed('row-1', 'Network error.');
+    store.getState().markUncertainOutcome('Server confirmation lost.');
+    expect(store.getState().prepareRetry('row-1')).toBeUndefined();
+
+    store.getState().clearUncertainOutcome();
+    expect(store.getState().prepareRetry('row-1')?.state).toEqual({ kind: 'queued' });
+
+    store.getState().markUncertainOutcome('Lost again.');
+    store.getState().reset();
+    expect(store.getState().uncertainOutcome).toBeNull();
+  });
 });

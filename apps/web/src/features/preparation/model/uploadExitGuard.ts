@@ -8,6 +8,7 @@ export type ExitRiskSnapshot = {
   mutatingFiles: boolean;
   hasRevisionConflict: boolean;
   currentRevision: string | null;
+  uncertainOutcome?: string | null;
 };
 
 export type ExitDecision =
@@ -57,6 +58,9 @@ export function assessUploadExit(snapshot: ExitRiskSnapshot): ExitDecision {
         : 'This draft changed on the server. Unconfirmed changes cannot be saved until refreshed.',
     );
   }
+  if (snapshot.uncertainOutcome) {
+    reasons.push(snapshot.uncertainOutcome);
+  }
   if (snapshot.inspecting) {
     reasons.push('Local PDF inspection is still in progress.');
   }
@@ -90,7 +94,9 @@ export function assessUploadExit(snapshot: ExitRiskSnapshot): ExitDecision {
     kind: 'confirm',
     title: snapshot.hasRevisionConflict
       ? 'Leave draft with conflict?'
-      : 'Leave with unconfirmed changes?',
+      : snapshot.uncertainOutcome
+        ? 'Leave draft needing reconciliation?'
+        : 'Leave with unconfirmed changes?',
     reasons,
     confirmedCount,
     unconfirmedCount,

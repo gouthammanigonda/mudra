@@ -28,6 +28,8 @@ export interface UploadQueueState {
   revision: string | null;
   lastUpdatedAt: string | null;
   revisionConflict: RevisionConflictState | null;
+  /** Set when a non-idempotent server mutation ends ambiguously and requires reconciliation. */
+  uncertainOutcome: string | null;
   entries: UploadQueueEntry[];
   enqueue: (entry: Omit<UploadQueueEntry, 'serverFileId' | 'serverPages' | 'state'>) => void;
   markUploading: (id: string) => void;
@@ -47,6 +49,8 @@ export interface UploadQueueState {
   applyFileRemoval: (id: string, revision: string, updatedAt: string) => void;
   markRevisionConflict: (currentRevision: string | null) => void;
   clearRevisionConflict: () => void;
+  markUncertainOutcome: (message: string) => void;
+  clearUncertainOutcome: () => void;
   remove: (id: string) => void;
   moveLocal: (id: string, direction: 'up' | 'down') => boolean;
   reset: () => void;
@@ -95,6 +99,7 @@ export function createUploadQueueStore() {
     revision: null,
     lastUpdatedAt: null,
     revisionConflict: null,
+    uncertainOutcome: null,
     entries: [],
     enqueue(entry) {
       set((current) => ({
@@ -150,6 +155,7 @@ export function createUploadQueueStore() {
           documentId,
           revision,
           revisionConflict: null,
+          uncertainOutcome: null,
           entries: [...getPersistedEntries(rest), confirmed, ...getLocalEntries(rest)],
         };
       });
@@ -173,7 +179,13 @@ export function createUploadQueueStore() {
     },
     prepareRetry(id) {
       const target = get().entries.find((entry) => entry.id === id);
-      if (!target || !target.file || get().revisionConflict !== null) return undefined;
+      if (
+        !target ||
+        !target.file ||
+        get().revisionConflict !== null ||
+        get().uncertainOutcome !== null
+      )
+        return undefined;
       if (target.state.kind !== 'failed' && target.state.kind !== 'cancelled') return undefined;
       set((current) => ({
         entries: updateEntry(current.entries, id, (entry) => ({
@@ -198,6 +210,7 @@ export function createUploadQueueStore() {
           revision,
           lastUpdatedAt: updatedAt,
           revisionConflict: null,
+          uncertainOutcome: null,
           entries: [...reordered, ...getLocalEntries(current.entries)],
         };
       });
@@ -207,6 +220,7 @@ export function createUploadQueueStore() {
         revision,
         lastUpdatedAt: updatedAt,
         revisionConflict: null,
+        uncertainOutcome: null,
         entries: current.entries.filter((entry) => entry.id !== id),
       }));
     },
@@ -215,6 +229,12 @@ export function createUploadQueueStore() {
     },
     clearRevisionConflict() {
       set({ revisionConflict: null });
+    },
+    markUncertainOutcome(message) {
+      set({ uncertainOutcome: message });
+    },
+    clearUncertainOutcome() {
+      set({ uncertainOutcome: null });
     },
     remove(id) {
       set((current) => ({
@@ -245,6 +265,7 @@ export function createUploadQueueStore() {
         revision: null,
         lastUpdatedAt: null,
         revisionConflict: null,
+        uncertainOutcome: null,
         entries: [],
       });
     },

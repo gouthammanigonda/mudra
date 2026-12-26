@@ -4,11 +4,11 @@
 
 - ID: DOC-014
 - Work package: WP-0301, Batch 03
-- Revision: v0.2
-- Approval: v0.1 approved 2026-12-01 IST; v0.2 centralized API structure approved by owner 2026-12-09 IST (conversation, 05:28:25 UTC). Remaining v0.1 decisions unchanged.
+- Revision: v0.3
+- Approval: v0.1 approved 2026-12-01 IST; v0.2 centralized API structure approved by owner 2026-12-09 IST (conversation, 05:28:25 UTC); v0.3 FE-NAV-01 v0.1 routing amendment approved by owner 2026-12-26 IST against commit `dcda89c7019c0d8971e01616cf9cdf8640fdb49e`. Remaining decisions unchanged.
 - Execution: Done (architecture direction; implementation/contract verification deferred)
 - Accountable role: Product owner
-- Updated: 2026-12-09 IST
+- Updated: 2026-12-26 IST
 - Canonical location: docs/03-architecture/FRONTEND_ARCHITECTURE.md
 - Governing: [HLD](HLD.md), [system-shape ADRs](decisions/ADR-001-005-system-shape.md), [technology ADRs](decisions/ADR-006-016-technology-stack.md), [PRD](../01-product/PRD.md), [business rules](../01-product/BUSINESS_RULES.md), [screen inventory](../02-design/USER_FLOWS_AND_SITEMAP.md), [wireframes](../02-design/WIREFRAMES.md), [design system](../02-design/DESIGN_SYSTEM.md).
 
@@ -203,6 +203,10 @@ Owner approved FE-01–07 without changes for exact v0.1 at `f259af9b514309fffd9
 
 Owner approved the centralized `src/api/` structure described in conversation at 05:28:25 UTC: one transport, module subdirectories, screen/use-case files and shared operations without duplication. React Query hooks stay in features; no new dependency, public API, schema, security or deployment change. G3 is conditionally approved and WP-0402 remains subject to F-01/F-02. Implementation and CI verification are tracked in PROJECT_STATUS.md.
 
+
+### v0.3 — FE-NAV-01 routing amendment (2026-12-26 IST)
+
+Owner explicitly approved FE-NAV-01 v0.1 on 2026-12-26 against commit `dcda89c7019c0d8971e01616cf9cdf8640fdb49e`: migrate `BrowserRouter` to `createBrowserRouter` and `RouterProvider` with zero route loaders or new dependencies so shared navigation protection (`apps/web/src/shared/hooks/useNavigationGuard.ts`) can use React Router's `useBlocker` alongside `beforeunload`. Preserves existing providers, error boundaries, `SessionProvider`, `RouteGuard`, React Query server state ownership, and scoped Zustand client state ownership. Uncertain server outcomes require reconciliation and `Discard & leave` cancels local operations without deleting server-confirmed documents. See [ADR-018 v0.2](decisions/ADR-017-023-frontend-architecture.md#adr-018).
 
 ## Resource-conscious frontend supplement — 2026-12-11 IST
 Owner-approved MICRO-01/06: [Micro resource and portability direction](DEPLOYMENT_STRATEGY.md#micro-resource-portability). Browser PDF.js visible/nearby rendering, cancellation/disposal and lazy loading; compact client-side marks with preview, fidelity and independent server validation. Consume centralized product quotas; no host-specific component logic or visual changes. Verify memory, accessibility and PDF geometry; further optimization only when evidence warrants.

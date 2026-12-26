@@ -23,6 +23,15 @@ function isAbortError(error: unknown): boolean {
   return error instanceof DOMException && error.name === 'AbortError';
 }
 
+function isUncertainOutcome(error: unknown): boolean {
+  return (
+    error instanceof ApiError &&
+    (error.code === 'NETWORK_ERROR' ||
+      error.code === 'TEMPORARY_UNAVAILABLE' ||
+      error.code === 'INVALID_API_RESPONSE')
+  );
+}
+
 /** Coordinates server-persisted reorder and removal mutations against the draft revision. */
 export function useDocumentFileMutations(store: UploadQueueStore, csrfToken: string) {
   const controllerRef = useRef<AbortController | null>(null);
@@ -70,6 +79,9 @@ export function useDocumentFileMutations(store: UploadQueueStore, csrfToken: str
       if (state.revisionConflict !== null) {
         return { ok: false, message: 'This draft changed. Refresh before reordering files.' };
       }
+      if (state.uncertainOutcome !== null) {
+        return { ok: false, message: state.uncertainOutcome };
+      }
       if (!state.documentId || !state.revision) {
         return { ok: false, message: 'No server draft exists yet.' };
       }
@@ -94,6 +106,12 @@ export function useDocumentFileMutations(store: UploadQueueStore, csrfToken: str
         if (unmountedRef.current || controller.signal.aborted || isAbortError(error)) return null;
         if (error instanceof ApiError && error.code === 'REVISION_CONFLICT') {
           store.getState().markRevisionConflict(error.currentRevision);
+        } else if (isUncertainOutcome(error)) {
+          store
+            .getState()
+            .markUncertainOutcome(
+              'Server confirmation for reordering was lost. Refresh the draft to reconcile state.',
+            );
         }
         return { ok: false, message: mapFileOrderErrorMessage(error) };
       } finally {
@@ -113,6 +131,9 @@ export function useDocumentFileMutations(store: UploadQueueStore, csrfToken: str
       const state = store.getState();
       if (state.revisionConflict !== null) {
         return { ok: false, message: 'This draft changed. Refresh before removing files.' };
+      }
+      if (state.uncertainOutcome !== null) {
+        return { ok: false, message: state.uncertainOutcome };
       }
       const target = state.entries.find((entry) => entry.id === entryId);
       if (!target || !target.serverFileId) return null;
@@ -145,6 +166,12 @@ export function useDocumentFileMutations(store: UploadQueueStore, csrfToken: str
         if (unmountedRef.current || controller.signal.aborted || isAbortError(error)) return null;
         if (error instanceof ApiError && error.code === 'REVISION_CONFLICT') {
           store.getState().markRevisionConflict(error.currentRevision);
+        } else if (isUncertainOutcome(error)) {
+          store
+            .getState()
+            .markUncertainOutcome(
+              'Server confirmation for file removal was lost. Refresh the draft to reconcile state.',
+            );
         }
         return { ok: false, message: mapFileRemovalErrorMessage(error) };
       } finally {

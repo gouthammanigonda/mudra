@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useStore } from 'zustand';
 import type { RuntimeLimits } from '../../../api/configuration';
+import { useNavigationGuard } from '../../../shared/hooks/useNavigationGuard';
 import { LocalPdfCanvas } from '../../../shared/pdf/LocalPdfCanvas';
 import { Button, Dialog, LoadingState, Notice, type UploadItem } from '../../../shared/ui';
 import { checkFiles, totals, type LocalFile } from '../model/localDraft';
@@ -79,6 +80,8 @@ export function UploadDocumentsPage({
 
   const hasConfirmedDraft = queue.documentId !== null && queue.revision !== null;
   const hasRevisionConflict = queue.revisionConflict !== null;
+  const hasUncertainOutcome = queue.uncertainOutcome !== null;
+  const blockedByServerSync = hasRevisionConflict || hasUncertainOutcome;
   const pendingUploads = queue.entries.filter(
     (entry) =>
       entry.state.kind === 'queued' ||
@@ -96,17 +99,16 @@ export function UploadDocumentsPage({
     mutatingFiles: fileMutations.isMutating,
     hasRevisionConflict,
     currentRevision: queue.revisionConflict?.currentRevision ?? null,
+    uncertainOutcome: queue.uncertainOutcome,
   });
 
-  useEffect(() => {
-    if (exitDecision.kind !== 'confirm') return;
-    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = '';
-    };
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [exitDecision.kind]);
+  // Protect browser Back/Forward, in-app navigation and tab close/reload uniformly via useBlocker + beforeunload.
+  const navigationGuard = useNavigationGuard({
+    when: exitDecision.kind === 'confirm',
+  });
+  const activeExitDialog =
+    pendingExit ??
+    (navigationGuard.isBlocked && exitDecision.kind === 'confirm' ? exitDecision : null);
 
   if (loadingLimits) return <LoadingState label="Loading upload limits…" />;
 
@@ -134,29 +136,40 @@ export function UploadDocumentsPage({
   const allUploaded =
     queue.entries.length > 0 && queue.entries.every((entry) => entry.state.kind === 'ready');
   const partiallyConfirmed =
-    hasConfirmedDraft && exitDecision.kind === 'confirm' && !hasRevisionConflict;
+    hasConfirmedDraft && exitDecision.kind === 'confirm' && !blockedByServerSync;
 
   function requestExit() {
     if (exitDecision.kind === 'allow') {
-      onExit();
+      navigationGuard.bypassAndRun(onExit);
       return;
     }
     setPendingExit(exitDecision);
   }
 
+  function stayOnPage() {
+    setPendingExit(null);
+    navigationGuard.reset();
+  }
+
   function discardAndLeave() {
+    const wasBlocked = navigationGuard.isBlocked;
     setPendingExit(null);
     uploads.cancelAll();
     fileMutations.cancelPending();
     engine.clear();
     queueStore.getState().reset();
-    onExit();
+    if (wasBlocked) {
+      navigationGuard.proceed();
+    } else {
+      navigationGuard.bypassAndRun(onExit);
+    }
   }
 
   function retryFailedEntries() {
     setPendingExit(null);
-    if (hasRevisionConflict) {
-      setMessage('This draft changed. Refresh before retrying uploads.');
+    navigationGuard.reset();
+    if (blockedByServerSync) {
+      setMessage(queue.uncertainOutcome ?? 'This draft changed. Refresh before retrying uploads.');
       return;
     }
     const retryable = queueStore
@@ -203,6 +216,12 @@ export function UploadDocumentsPage({
               : 'This draft changed on the server. Changes are paused to avoid overwriting newer edits.'
           }
         />
+      ) : hasUncertainOutcome ? (
+        <Notice
+          tone="warning"
+          title="Server state needs reconciliation"
+          message={queue.uncertainOutcome ?? 'Refresh the draft before making further changes.'}
+        />
       ) : partiallyConfirmed ? (
         <Notice
           tone="warning"
@@ -244,18 +263,20 @@ export function UploadDocumentsPage({
         preview={
           document ? <LocalPdfCanvas document={document} pageNumber={page} zoom={zoom} /> : null
         }
-        busy={mutationBusy || hasRevisionConflict}
+        busy={mutationBusy || blockedByServerSync}
         canContinue={
           !mutationBusy &&
-          !hasRevisionConflict &&
+          !blockedByServerSync &&
           limits !== null &&
           allUploaded &&
           hasConfirmedDraft &&
           !checkFiles(orderedFiles, limits)
         }
         onFiles={(selection) => {
-          if (hasRevisionConflict) {
-            setMessage('This draft changed. Refresh before uploading more files.');
+          if (blockedByServerSync) {
+            setMessage(
+              queue.uncertainOutcome ?? 'This draft changed. Refresh before uploading more files.',
+            );
             return;
           }
           void engine.admit(
@@ -279,8 +300,10 @@ export function UploadDocumentsPage({
         }}
         onCancel={(id) => uploads.cancelUpload(id)}
         onRetry={(id) => {
-          if (hasRevisionConflict) {
-            setMessage('This draft changed. Refresh before retrying uploads.');
+          if (blockedByServerSync) {
+            setMessage(
+              queue.uncertainOutcome ?? 'This draft changed. Refresh before retrying uploads.',
+            );
             return;
           }
           uploads.retryUpload(id, setMessage);
@@ -303,8 +326,10 @@ export function UploadDocumentsPage({
             setMessage('Wait for the current operation to finish before removing files.');
             return;
           }
-          if (hasRevisionConflict) {
-            setMessage('This draft changed. Refresh before removing files.');
+          if (blockedByServerSync) {
+            setMessage(
+              queue.uncertainOutcome ?? 'This draft changed. Refresh before removing files.',
+            );
             return;
           }
           if (persistedEntries.length <= 1) {
@@ -329,8 +354,10 @@ export function UploadDocumentsPage({
             setMessage('Wait for the current operation to finish before reordering files.');
             return;
           }
-          if (hasRevisionConflict) {
-            setMessage('This draft changed. Refresh before reordering files.');
+          if (blockedByServerSync) {
+            setMessage(
+              queue.uncertainOutcome ?? 'This draft changed. Refresh before reordering files.',
+            );
             return;
           }
           void fileMutations.reorderFile(id, direction).then((outcome) => {
@@ -339,7 +366,7 @@ export function UploadDocumentsPage({
           });
         }}
         isMoveAllowed={(id, direction) => {
-          if (mutationBusy || hasRevisionConflict) return false;
+          if (mutationBusy || blockedByServerSync) return false;
           const entry = queue.entries.find((item) => item.id === id);
           if (!entry) return false;
           if (entry.serverFileId !== null) {
@@ -359,13 +386,13 @@ export function UploadDocumentsPage({
       />
       <DuplicatePdfDialog name={engine.duplicateName} onDecision={engine.decideDuplicate} />
       <LeaveUploadDialog
-        decision={pendingExit}
+        decision={activeExitDialog}
         canRetryFailed={
-          Boolean(pendingExit && pendingExit.retryableCount > 0) &&
-          !hasRevisionConflict &&
+          Boolean(activeExitDialog && activeExitDialog.retryableCount > 0) &&
+          !blockedByServerSync &&
           !mutationBusy
         }
-        onStay={() => setPendingExit(null)}
+        onStay={stayOnPage}
         onRetryFailed={retryFailedEntries}
         onDiscardAndLeave={discardAndLeave}
       />
@@ -378,7 +405,7 @@ export function UploadDocumentsPage({
             <Button label="Keep" variant="secondary" onClick={() => setPendingRemoval(null)} />
             <Button
               label="Remove file"
-              disabled={mutationBusy || hasRevisionConflict}
+              disabled={mutationBusy || blockedByServerSync}
               onClick={() => {
                 if (!pendingRemoval) return;
                 const target = pendingRemoval;

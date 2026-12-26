@@ -7,6 +7,7 @@ import { UploadDocumentsPage } from '../../features/preparation';
 import { Link } from '../../shared/ui';
 import { SessionProvider, useSession } from '../providers/SessionProvider';
 import { AppRoutes } from './AppRoutes';
+import { useIdentityLink } from './IdentityLinkContext';
 import type { IdentityLink } from './identityLink';
 import { RegisterRoute } from './RegisterRoute';
 import { RouteGuard } from './RouteGuard';
@@ -103,7 +104,13 @@ function UploadRoute() {
   );
 }
 
-export function IdentityAcceptanceRoutes({ identityLink }: { identityLink: IdentityLink | null }) {
+export function IdentityAcceptanceRoutes({
+  identityLink: explicitLink,
+}: {
+  identityLink?: IdentityLink | null;
+}) {
+  const contextLink = useIdentityLink();
+  const identityLink = explicitLink === undefined ? contextLink : explicitLink;
   const { pathname } = useLocation();
   const [profileOutcome, setProfileOutcome] = useState<ProfileOutcome>();
   const recovery =

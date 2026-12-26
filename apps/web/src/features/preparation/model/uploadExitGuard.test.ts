@@ -159,4 +159,23 @@ describe('assessUploadExit', () => {
       expect(withoutRev.reasons[0]).toContain('changed on the server');
     }
   });
+
+  test('requires confirmation when server outcome is uncertain and needs reconciliation', () => {
+    const decision = assessUploadExit({
+      entries: [entry({ id: 'a', serverFileId: 'srv-a', state: { kind: 'ready' } })],
+      hasConfirmedDraft: true,
+      inspecting: false,
+      uploading: false,
+      mutatingFiles: false,
+      hasRevisionConflict: false,
+      currentRevision: null,
+      uncertainOutcome: 'Server confirmation for reordering was lost. Refresh to reconcile.',
+    });
+    expect(decision.kind).toBe('confirm');
+    if (decision.kind !== 'confirm') return;
+    expect(decision.title).toBe('Leave draft needing reconciliation?');
+    expect(decision.reasons).toEqual([
+      'Server confirmation for reordering was lost. Refresh to reconcile.',
+    ]);
+  });
 });
