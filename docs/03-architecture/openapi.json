@@ -4252,7 +4252,7 @@
         "x-mudra-implementation-status": "planned-unmounted",
         "operationId": "putDocumentsByIdDraft",
         "summary": "Save complete draft configuration",
-        "description": "Save configuration with automatic cleanup of removed recipients' fields. Incomplete radio groups allowed in drafts; minimum two options before sending. Exact role-change wire reconciliation pending.",
+        "description": "Save configuration with automatic cleanup of fields assigned to removed recipients or signers converted to viewers. Incomplete radio groups allowed in drafts; minimum two options before sending. Isolated implementation approved; public mount gated.",
         "x-actor-policy": "O",
         "x-requirements": "005–007",
         "x-contract-status": "proposed",
@@ -14039,13 +14039,15 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RadioGroup"
-            }
+            },
+            "maxItems": 250
           },
           "fields": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Field"
-            }
+            },
+            "maxItems": 500
           }
         },
         "required": [

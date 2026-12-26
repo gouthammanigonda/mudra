@@ -1922,10 +1922,14 @@ Owner approved whole-file-first transport against PR #208 head `89952c28e5304688
 
 ### WP-0404 draft retrieval and persistence entry review
 
-[WP-0404-DRAFT v0.2](API_EXECUTION_PLAN.md#wp-0404-draft-v02--entry-and-contract-proposal) is proposed against `76be1f22acbe6f83d310153dae7f14a66ac71fd9`. PR #208 integrated controlled PDF content delivery. Whole-file transport acceptance and WP-0404 entry approval remain open. The 23-entry provider has no recipient, radio-group or field tables. Draft GET/PUT remain unmounted. **OWNER ACTION REQUIRED** for entry and contract direction. Exact migration registration is a separate review.
+[WP-0404-DRAFT v0.2](API_EXECUTION_PLAN.md#wp-0404-draft-v02--entry-and-contract-proposal) is proposed against `76be1f22acbe6f83d310153dae7f14a66ac71fd9`. PR #208 integrated controlled PDF content delivery. Whole-file transport acceptance remains open; isolated WP-0404 entry approved. The 23-entry provider has no recipient, radio-group or field tables. Draft GET/PUT remain unmounted. Isolated entry and contract direction approved. Exact migration registration is a separate review.
 
 ## WP-0404-DRAFT v0.2
 
 WP-0404-DRAFT v0.2 — owner-approved business amendment, 2026-12-27 IST. Remove PDFs and their associated fields atomically without additional confirmation; remove recipients and their assigned fields automatically. Allow incomplete radio groups in drafts; enforce at least two options before sending. Preserve LAST-PDF-01 and canonical HTML designs. No entry, migration registration, resource-limit or release approval inferred.
 
-[Numbered DDL proposal](../03-architecture/database/PHYSICAL_SCHEMA.md#wp-0404-draft-v02--numbered-ddl-proposal) and [implementation readiness](API_EXECUTION_PLAN.md#wp-0404-draft-v02--implementation-readiness-review) are ready for review in #213. WP-0404 entry, resource limits, demotion handling and exact allocation/registration remain open. Draft routes and migration providers are unchanged.
+[Numbered DDL proposal](../03-architecture/database/PHYSICAL_SCHEMA.md#wp-0404-draft-v02--numbered-ddl-proposal) and [implementation readiness](API_EXECUTION_PLAN.md#wp-0404-draft-v02--implementation-readiness-review) are ready for review in #213. Isolated entry, provisional limits and automatic demotion cleanup approved; exact permanent allocation/registration remains open. Draft routes and migration providers are unchanged.
+
+### WP-0404-DRAFT v0.2 — isolated implementation approval
+
+Owner explicitly approved WP-0404-DRAFT v0.2 against `ee5ae39165ddcdb2659953a3183f207413c33a65` on 2026-12-27 IST: isolated backend implementation; DRAFT-01–03 retrieval, persistence and revision handling; provisional limits of 1,048,576 UTF-8 bytes, 500 fields, 250 radio groups and 10 recipients subject to performance validation; automatic removal of assigned fields on signer-to-viewer conversion; disposable testing of 0024–0026 only. Preserve LAST-PDF-01, canonical HTML, WP-0403 acceptance and F-03, account fences and all release gates. Permanent allocation/registration, hosted migration and public activation remain unapproved.

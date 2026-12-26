@@ -345,7 +345,7 @@ The disposable combined CLI appends `0020_upload_idempotency_record` after the e
 
 ### WP-0404-DRAFT v0.2 — numbered DDL proposal
 
-**Review only.** These three forward steps follow the registered 23-entry development provider. The numbers are proposed and require exact allocation and registration approval. Follow the existing migration lock, fresh/upgrade/repeat and unrecorded-DDL checks. Keep each CREATE TABLE in its own step. No executable provider or CLI change accompanies this proposal.
+**Disposable implementation and testing authorized; permanent registration pending.** These three forward steps follow the registered 23-entry development provider. The numbers are proposed and require exact allocation and registration approval. Follow the existing migration lock, fresh/upgrade/repeat and unrecorded-DDL checks. Keep each CREATE TABLE in its own step. No executable provider or CLI change accompanies this proposal.
 
 #### 0024_recipient
 
@@ -434,3 +434,7 @@ CREATE TABLE field (
 ```
 
 Validate signer roles, radio-only group membership, field properties and page geometry in the transaction. The composite keys prevent cross-document bindings and cross-recipient radio membership. Empty or one-option groups are allowed while drafting. Two options are required before sending. No cascades. Remove dependent fields before groups and recipients or pages. Rehearse same-document reassignment with the restrictive keys before registration.
+
+### WP-0404-DRAFT v0.2 — isolated implementation approval
+
+Owner explicitly approved WP-0404-DRAFT v0.2 against `ee5ae39165ddcdb2659953a3183f207413c33a65` on 2026-12-27 IST: isolated backend implementation; DRAFT-01–03 retrieval, persistence and revision handling; provisional limits of 1,048,576 UTF-8 bytes, 500 fields, 250 radio groups and 10 recipients subject to performance validation; automatic removal of assigned fields on signer-to-viewer conversion; disposable testing of 0024–0026 only. Preserve LAST-PDF-01, canonical HTML, WP-0403 acceptance and F-03, account fences and all release gates. Permanent allocation/registration, hosted migration and public activation remain unapproved.
