@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Link as RouterLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { ProfilePage, type PasswordOutcome } from '../../features/account';
 import { ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from '../../features/auth';
 import { useRuntimeLimits } from '../../features/documents';
@@ -137,6 +137,9 @@ export function IdentityAcceptanceRoutes({
                 <main className="foundation-page">
                   <h1>Signed in and verified</h1>
                   <Link href="/settings/profile" label="Profile settings" background="canvas" />
+                  <RouterLink to="/documents/new" className="mudra-link mudra-link--canvas">
+                    Upload documents
+                  </RouterLink>
                 </main>
               </RouteGuard>
             }

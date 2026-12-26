@@ -29,11 +29,8 @@ function minimalPdf(): Buffer {
 }
 
 async function enterUploadRoute(page: import('@playwright/test').Page) {
-  // The minimal identity fixture dashboard has no /documents/new link yet (no dashboard changes here).
-  await page.evaluate(() => {
-    window.history.pushState(null, '', '/documents/new');
-    window.dispatchEvent(new PopStateEvent('popstate'));
-  });
+  await page.getByRole('link', { name: 'Upload documents' }).click();
+  await expect(page).toHaveURL(origin + '/documents/new');
   await expect(page.getByRole('heading', { name: 'Add your documents' })).toBeVisible();
 }
 
