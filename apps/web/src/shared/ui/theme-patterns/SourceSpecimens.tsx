@@ -1,41 +1,28 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Button, buttonExamples } from '../Button';
 import { Typography, typographyExamples } from '../Typography';
 import { Icon, DocumentIllustration, iconExamples } from '../Icon';
-import { Link, linkExamples } from '../Link';
-import { TextInput, textInputExamples } from '../fields/TextInput';
-import { Textarea, textareaExamples } from '../fields/Textarea';
-import { Card, cardExamples } from '../display/Card';
-import { StatusIndicator, statusExamples } from '../display/StatusIndicator';
+import { Card, SummaryCard, cardExamples, summaryCardExamples } from '../display/Card';
+import { DialogExample, dialogExampleVariants } from '../overlays/DialogExample';
+import dialogSource from '../overlays/DialogExample.tsx?raw';
 import { PreviewGrid, type PreviewExample } from './PreviewGrid';
-import { controlledSnippet, exampleSnippet } from './exampleJsx';
-import { getSelectionSpecimens } from '../specimens/SelectionExamples';
-import { getNavigationSpecimens } from '../specimens/NavigationCatalog';
-import { getFeedbackSpecimens } from '../specimens/FeedbackCatalog';
-import { getUploadSpecimens } from '../specimens/UploadCatalog';
-import { getPdfSpecimens } from '../../pdf/PdfCatalog';
+import { callbackSnippet, exampleSnippet } from './exampleJsx';
+import { sourceModuleExample } from './sourceModuleExample';
 
-function InputExample({ example }: { example: (typeof textInputExamples)[number] }) {
-  const [value, setValue] = useState(example.props.value);
-  return <TextInput {...example.props} value={value} onValueChange={setValue} />;
+function grid(name: string, examples: readonly PreviewExample[], wide = false) {
+  return <PreviewGrid key={name} name={name} examples={examples} wide={wide} />;
 }
 
-function TextareaExample({ example }: { example: (typeof textareaExamples)[number] }) {
-  const [value, setValue] = useState(example.props.value);
-  return <Textarea {...example.props} value={value} onValueChange={setValue} />;
-}
+const dialogVariantLabels: Record<(typeof dialogExampleVariants)[number], string> = {
+  default: 'Default',
+  wide: 'Wide',
+  pending: 'Pending',
+  'no-footer': 'Without footer',
+};
 
-function grid(name: string, examples: readonly PreviewExample[]) {
-  return <PreviewGrid key={name} name={name} examples={examples} />;
-}
-
+/** Owner-approved catalog scope (2026-12-26): Typography, Icon, Button, Card and Dialog (Modal). */
 export function getSourceSpecimens(): Record<string, ReactNode> {
   return {
-    ...getSelectionSpecimens(),
-    ...getNavigationSpecimens(),
-    ...getFeedbackSpecimens(),
-    ...getUploadSpecimens(),
-    ...getPdfSpecimens(),
     'CMP-01': grid(
       'Typography',
       typographyExamples.map((example) => ({
@@ -44,12 +31,18 @@ export function getSourceSpecimens(): Record<string, ReactNode> {
         render: () => <Typography {...example.props} />,
       })),
     ),
-    'CMP-02': grid('Icon and illustration', [
+    'CMP-02': grid('Icon', [
       ...iconExamples.map((example) => ({
         ...example,
         code: exampleSnippet('Icon', example.props),
         render: () => <Icon {...example.props} />,
       })),
+      {
+        id: 'decorative-file-20',
+        label: 'decorative · file · 20',
+        code: exampleSnippet('Icon', { name: 'file', size: 20 }),
+        render: () => <Icon name="file" size={20} />,
+      },
       {
         id: 'illustration',
         label: 'Document illustration',
@@ -67,54 +60,37 @@ export function getSourceSpecimens(): Record<string, ReactNode> {
         ),
       })),
     ),
-    'CMP-04': (
-      <>
-        {grid(
-          'Link',
-          linkExamples.map((example) => ({
-            ...example,
-            code: exampleSnippet('Link', example.props),
-            render: () => (
-              <div style={{ background: 'var(--' + example.props.background + ')' }}>
-                <Link {...example.props} />
-              </div>
-            ),
-          })),
-        )}
-        <p id="catalog-link-target">Synthetic link destination.</p>
-      </>
-    ),
-    'CMP-05': grid(
-      'Text input',
-      textInputExamples.map((example) => ({
-        ...example,
-        code: controlledSnippet('TextInput', example.props),
-        render: () => <InputExample example={example} />,
-      })),
-    ),
-    'CMP-06': grid(
-      'Textarea',
-      textareaExamples.map((example) => ({
-        ...example,
-        code: controlledSnippet('Textarea', example.props),
-        render: () => <TextareaExample example={example} />,
-      })),
-    ),
-    'CMP-16': grid(
-      'Card',
-      cardExamples.map((example) => ({
+    'CMP-16': grid('Card', [
+      ...cardExamples.map((example) => ({
         ...example,
         code: exampleSnippet('Card', example.props),
         render: () => <Card {...example.props} />,
       })),
-    ),
-    'CMP-17': grid(
-      'Status indicator',
-      statusExamples.map((example) => ({
+      ...summaryCardExamples.map((example) => ({
         ...example,
-        code: exampleSnippet('StatusIndicator', example.props),
-        render: () => <StatusIndicator {...example.props} />,
+        code: callbackSnippet('SummaryCard', example.props, 'onSelect'),
+        render: (copy: () => void) => (
+          <SummaryCard
+            {...example.props}
+            onSelect={example.copyOnActivate ? copy : () => undefined}
+          />
+        ),
       })),
+    ]),
+    'CMP-21': grid(
+      'Dialog (Modal)',
+      dialogExampleVariants.map((variant) =>
+        sourceModuleExample(
+          variant,
+          dialogVariantLabels[variant],
+          'DialogExample',
+          { variant },
+          dialogSource,
+          (props) => <DialogExample {...props} />,
+          'shared/ui/overlays/DialogExample.tsx',
+        ),
+      ),
+      true,
     ),
   };
 }

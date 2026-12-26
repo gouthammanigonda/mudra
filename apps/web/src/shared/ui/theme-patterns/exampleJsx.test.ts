@@ -1,10 +1,12 @@
 import { expect, test } from 'vitest';
 import { buttonExamples, buttonSizes, buttonStates, buttonVariants } from '../Button';
+import { iconExamples, iconNames, iconSizes } from '../Icon';
 import { typographyExamples, typographyRoles, typographySizes } from '../Typography';
+import { cardExamples, cardVariants, summaryCardExamples } from '../display/Card';
 import { textInputExamples, inputKinds } from '../fields/TextInput';
 import { textareaExamples } from '../fields/Textarea';
 import { fieldExampleStates, fieldSizes } from '../fields/Field';
-import { controlledSnippet, exampleJsx, exampleSnippet } from './exampleJsx';
+import { callbackSnippet, controlledSnippet, exampleJsx, exampleSnippet } from './exampleJsx';
 
 test('button examples cover every supported size, variant and state including icons', () => {
   expect(buttonExamples).toHaveLength(81);
@@ -55,4 +57,27 @@ test('JSX serializer safely escapes text and rejects unsupported props', () => {
     '<Typography>{"<sample>"}</Typography>',
   );
   expect(() => exampleJsx('Button', { onClick: () => undefined })).toThrow();
+});
+
+test('icon and card examples cover all supported names, sizes, variants and summary states', () => {
+  expect(iconExamples).toHaveLength(iconNames.length * iconSizes.length);
+  expect(new Set(iconExamples.map(({ id }) => id)).size).toBe(iconExamples.length);
+  expect(cardExamples.map(({ id }) => id)).toEqual([...cardVariants]);
+  expect(summaryCardExamples.map(({ id }) => id)).toEqual([
+    'summary-default',
+    'summary-emphasis',
+    'summary-disabled',
+  ]);
+  expect(summaryCardExamples.find(({ id }) => id === 'summary-disabled')!.copyOnActivate).toBe(
+    false,
+  );
+  const code = callbackSnippet(
+    'SummaryCard',
+    summaryCardExamples.find(({ id }) => id === 'summary-emphasis')!.props,
+    'onSelect',
+  );
+  expect(code).toContain("import { SummaryCard } from './shared/ui';");
+  expect(code).toContain(
+    '<SummaryCard label="Action required" value={2} emphasis onSelect={() => undefined} />',
+  );
 });

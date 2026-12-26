@@ -9,16 +9,9 @@ import { getSourceSpecimens } from '../shared/ui/theme-patterns/SourceSpecimens'
 import { getCatalogEntries } from '../shared/ui/theme-patterns/catalogEntries';
 import { ThemeCardSpecimen } from '../shared/ui/theme-patterns/ThemeCardSpecimen';
 import { StudioSpecimen } from '../shared/ui/theme-patterns/StudioSpecimen';
-import { getThemeSpecimens } from '../shared/ui/theme-patterns/ThemeCatalog';
-
-import { getDocumentSpecimens } from '../features/documents';
 
 function CatalogSpecimen({ preset, density }: CoreSpecimenProps) {
-  const specimens = {
-    ...getSourceSpecimens(),
-    ...getDocumentSpecimens(),
-    ...getThemeSpecimens({ preset, density }),
-  };
+  const specimens = getSourceSpecimens();
   const entries = getCatalogEntries(preset, density).map((entry) => ({
     ...entry,
     specimen: specimens[entry.id],

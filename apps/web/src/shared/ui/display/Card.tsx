@@ -109,3 +109,29 @@ export const cardExamples = cardVariants.map((variant) => ({
     children: 'Synthetic document details.',
   } satisfies CardProps,
 }));
+
+export const summaryCardExamples: readonly {
+  id: string;
+  label: string;
+  props: Omit<SummaryCardProps, 'onSelect'>;
+  copyOnActivate: boolean;
+}[] = [
+  {
+    id: 'summary-default',
+    label: 'Summary · default',
+    props: { label: 'Drafts', value: 12 },
+    copyOnActivate: true,
+  },
+  {
+    id: 'summary-emphasis',
+    label: 'Summary · emphasis',
+    props: { label: 'Action required', value: 2, emphasis: true },
+    copyOnActivate: true,
+  },
+  {
+    id: 'summary-disabled',
+    label: 'Summary · disabled',
+    props: { label: 'Archived', value: 0, disabled: true },
+    copyOnActivate: false,
+  },
+];

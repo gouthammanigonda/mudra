@@ -43,6 +43,12 @@ export function exampleSnippet(component: string, props: object): string {
   return 'import { ' + component + " } from './shared/ui';\n\n" + exampleJsx(component, props);
 }
 
+/** Append a placeholder callback prop for action-only specimens such as SummaryCard. */
+export function callbackSnippet(component: string, props: object, callbackName: string): string {
+  const jsx = exampleJsx(component, props).replace(' />', ` ${callbackName}={() => undefined} />`);
+  return 'import { ' + component + " } from './shared/ui';\n\n" + jsx;
+}
+
 export function controlledSnippet(component: string, props: { value: string }): string {
   const { value, ...rest } = props;
   const jsx = exampleJsx(component, rest).replace(

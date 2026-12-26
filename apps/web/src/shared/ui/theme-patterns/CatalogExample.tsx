@@ -1,4 +1,4 @@
-import { Button, Typography, Notice } from '../index';
+import { Button, Card, Typography } from '../index';
 import type { CoreSpecimenProps } from '../specimens/CoreSpecimens';
 import { ComponentCatalog } from './ComponentCatalog';
 import { getCatalogEntries } from './catalogEntries';
@@ -6,7 +6,7 @@ import { getCatalogEntries } from './catalogEntries';
 /** A finite nested specimen: never recursively embed the complete developer catalog. */
 export function CatalogExample({ preset, density }: CoreSpecimenProps) {
   const entries = getCatalogEntries(preset, density)
-    .filter((entry) => ['CMP-01', 'CMP-03', 'CMP-22'].includes(entry.id))
+    .filter((entry) => ['CMP-01', 'CMP-03', 'CMP-16'].includes(entry.id))
     .map((entry) => ({
       ...entry,
       specimen:
@@ -17,7 +17,9 @@ export function CatalogExample({ preset, density }: CoreSpecimenProps) {
         ) : entry.id === 'CMP-03' ? (
           <Button label="Example action" />
         ) : (
-          <Notice tone="info" title="Sample notice" message="Synthetic example." />
+          <Card title="Example card" headingAs="h4">
+            Synthetic example.
+          </Card>
         ),
     }));
   return <ComponentCatalog entries={entries} />;

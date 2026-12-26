@@ -631,3 +631,15 @@ Product owner explicitly approved: “I approve G2 and DOC-012 v0.21, including 
 Owner confirmed in the frontend conversation the source-owned preview/copy direction and size naming (recorded against [PR #138](https://github.com/gouthammanigonda/mudra/pull/138), DOC-012 v0.21). Existing visual approval and canonical HTML remain unchanged. Control sizes are small/medium/large; typography desktop aliases xs=12, s=13, m=14, l=16, xl=20, 2xl=32, 3xl=48, 4xl=56. Keep responsive/theme scaling, role typography and semantic elements separate. Existing role-only calls remain compatible; explicit size+role must match the approved mapping.
 
 FE-ANTD-02: colocate typed example props with the real source component or actual direct AntD consumer configuration. Render all applicable combinations using those exports; derive copyable JSX and imports from the same props. Enabled action specimens copy on activation; disabled/pending and stateful controls have a separate accessible copy action. Preserve interaction, keyboard and responsive behavior and give copy success/failure feedback. No separate simulated widget implementations, private data or new visual values. Five themes and three densities remain required; new success/warning button variants are not approved merely by preview. Complete cleanup verification before preview; owner visual acceptance before screen reconciliation.
+
+### Owner-approved catalog scope — 2026-12-26 IST
+
+For FE-FND-02–04 and FE-ANTD-02 reconciliation on [PR #138](https://github.com/gouthammanigonda/mudra/pull/138), the owner scoped the developer `ComponentCatalog` strictly to **five component families**:
+
+1. **Typography (`CMP-01`)** — all 11 visual roles across 8 desktop size aliases (`xs`–`4xl`), semantic elements (`h1`–`h6`, `p`, `span`, `div`, `label`), and `--text` / `--muted` color roles.
+2. **Icon (`CMP-02`)** — all 16 outline icons plus the multicolor `google` mark in 3 sizes (`16`, `20`, `24`), informative and decorative modes, and `DocumentIllustration`.
+3. **Button (`CMP-03`)** — all 5 variants (`primary`, `secondary`, `tertiary`, `destructive`, `icon`), 3 sizes (`small`, `medium`, `large`), 3 states (`default`, `disabled`, `pending`), and icon/plain combinations (81 specimens).
+4. **Card (`CMP-16`)** — `Card` (`neutral`, `emphasis`; `headingAs`: `h2`–`h4`) and `SummaryCard` (`default`, `emphasis`, `disabled`).
+5. **Dialog (Modal) (`CMP-21`)** — scoped AntD `Modal` variants (`default`, `wide`, `pending`, `no-footer`) via source-owned `DialogExample`, excluding `Sheet` (`Drawer`) from the catalog.
+
+All other component families are removed from the developer **catalog only**. Their production implementations, `apps/web/src/shared/ui` exports, individual Storybook stories, unit tests, and browser acceptance specs remain preserved. Existing JSX generation, clipboard feedback, theme/density infrastructure, and canonical design HTML (`design-reference/design-system.html`, `design-reference/index.html`) remain unchanged. Prior 36-family showcase notes represent historical candidate state superseded for catalog scope only.
