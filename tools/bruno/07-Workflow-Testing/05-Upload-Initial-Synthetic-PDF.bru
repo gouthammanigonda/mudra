@@ -1,0 +1,39 @@
+meta {
+  name: 05 Upload Initial Synthetic PDF [CONTROLLED]
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/v1/documents/uploads
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  X-Mudra-CSRF: {{csrfToken}}
+  Idempotency-Key: {{idempotencyKey}}
+}
+
+body:multipart-form {
+  metadata: {"filename":"synthetic-sample.pdf","allowDuplicate":false,"byteLength":602}
+  file: @file(fixtures/synthetic-sample.pdf)
+}
+
+script:pre-request {
+  // Generate a fresh Idempotency-Key for this upload attempt.
+  bru.setVar("idempotencyKey", "bruno-wf-" + Date.now() + "-" + Math.random().toString(16).slice(2, 10));
+}
+
+script:post-response {
+  const data = res.body?.data;
+  if (data?.documentId) bru.setVar("documentId", String(data.documentId));
+  if (data?.file?.id) bru.setVar("fileId", String(data.file.id));
+  if (data?.revision !== undefined) bru.setVar("revision", String(data.revision));
+}
+
+docs {
+  Workflow Step 5: Upload synthetic-sample.pdf (602 bytes) and chain documentId, fileId, and revision.
+  Requires controlled composition server with `controlledUpload` enabled (configuration v2).
+}

@@ -1,0 +1,28 @@
+meta {
+  name: 01-Start-Google-Sign-In [IMPLEMENTED (CONTROLLED)]
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/auth/google/start
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  X-Mudra-CSRF: {{csrfToken}}
+}
+
+body:json {
+  {}
+}
+
+docs {
+  Status: IMPLEMENTED (CONTROLLED)
+  Screens: UI-001
+  Source: apps/server/src/domains/identity/google-http-boundary.ts
+  OpenAPI: docs/03-architecture/auth-google.openapi.json (startGoogleSignIn)
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}

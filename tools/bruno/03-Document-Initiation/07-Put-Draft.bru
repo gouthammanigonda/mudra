@@ -1,0 +1,29 @@
+meta {
+  name: 07-Put-Draft [PLANNED]
+  type: http
+  seq: 7
+}
+
+put {
+  url: {{baseUrl}}/api/v1/documents/{{documentId}}/draft
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  X-Mudra-CSRF: {{csrfToken}}
+}
+
+body:json {
+  {}
+}
+
+docs {
+  Status: PLANNED
+  Screens: UI-011
+  Source: docs/03-architecture/openapi.json
+  OpenAPI: docs/03-architecture/openapi.json (putDocumentsByIdDraft)
+  Summary: rev, title/message, resumeStep, recipients, radioGroups, fields, explicit removal/reassign intent
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}

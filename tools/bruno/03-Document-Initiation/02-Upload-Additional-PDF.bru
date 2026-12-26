@@ -1,0 +1,43 @@
+meta {
+  name: 02-Upload-Additional-PDF [IMPLEMENTED (CONTROLLED)]
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/documents/{{documentId}}/uploads
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  X-Mudra-CSRF: {{csrfToken}}
+  Idempotency-Key: {{idempotencyKey}}
+}
+
+body:multipart-form {
+  metadata: {"filename":"synthetic-sample.pdf","allowDuplicate":true,"byteLength":602,"expectedRevision":"{{revision}}"}
+  file: @file(fixtures/synthetic-sample.pdf)
+}
+
+script:pre-request {
+  // Generate a fresh Idempotency-Key per attempt (override manually when testing replay).
+  bru.setVar("idempotencyKey", "bruno-" + Date.now() + "-" + Math.random().toString(16).slice(2, 10));
+}
+
+script:post-response {
+  const data = res.body?.data;
+  if (data?.documentId) bru.setVar("documentId", String(data.documentId));
+  if (data?.file?.id) bru.setVar("fileId", String(data.file.id));
+  if (data?.revision !== undefined) bru.setVar("revision", String(data.revision));
+}
+
+docs {
+  Status: IMPLEMENTED (CONTROLLED)
+  Screens: UI-010
+  Source: apps/server/src/app/upload-router.ts
+  OpenAPI: docs/03-architecture/openapi.json (postDocumentsByIdUploads)
+  Summary: multipart PDF, rev
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}

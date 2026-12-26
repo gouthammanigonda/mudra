@@ -1,0 +1,25 @@
+meta {
+  name: 04 Get Runtime Limits [CONTROLLED]
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/config/limits
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+}
+
+script:post-response {
+  const rev = res.body?.data?.revision;
+  if (rev !== undefined) bru.setVar("configRevision", String(rev));
+}
+
+docs {
+  Workflow Step 4: Verify verified-account read of advisory runtime product limits.
+  Status: IMPLEMENTED (CONTROLLED)
+}

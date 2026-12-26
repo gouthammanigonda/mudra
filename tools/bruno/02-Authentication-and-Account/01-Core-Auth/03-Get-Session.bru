@@ -1,0 +1,31 @@
+meta {
+  name: 03-Get-Session [IMPLEMENTED (CONTROLLED)]
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/auth/get-session
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  X-Mudra-CSRF: {{csrfToken}}
+}
+
+script:post-response {
+  const csrf = res.body?.data?.csrfToken;
+  if (typeof csrf === "string" && csrf.length > 0) {
+    bru.setVar("csrfToken", csrf);
+  }
+}
+
+docs {
+  Status: IMPLEMENTED (CONTROLLED)
+  Screens: UI-001, Global Session
+  Source: apps/server/src/domains/identity/http-router.ts
+  OpenAPI: docs/03-architecture/auth-core.openapi.json (getAccountSession)
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}

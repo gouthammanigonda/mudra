@@ -1,0 +1,37 @@
+meta {
+  name: 06 Upload Additional Synthetic PDF [CONTROLLED]
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/v1/documents/{{documentId}}/uploads
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  X-Mudra-CSRF: {{csrfToken}}
+  Idempotency-Key: {{idempotencyKey}}
+}
+
+body:multipart-form {
+  metadata: {"filename":"synthetic-sample.pdf","allowDuplicate":true,"byteLength":602,"expectedRevision":"{{revision}}"}
+  file: @file(fixtures/synthetic-sample.pdf)
+}
+
+script:pre-request {
+  bru.setVar("idempotencyKey", "bruno-wf-add-" + Date.now() + "-" + Math.random().toString(16).slice(2, 10));
+}
+
+script:post-response {
+  const data = res.body?.data;
+  if (data?.file?.id) bru.setVar("fileId", String(data.file.id));
+  if (data?.revision !== undefined) bru.setVar("revision", String(data.revision));
+}
+
+docs {
+  Workflow Step 6: Append synthetic-sample.pdf to the chained documentId using expectedRevision.
+  Demonstrates allowDuplicate=true, optimistic concurrency revision, CSRF, and Idempotency-Key.
+}
