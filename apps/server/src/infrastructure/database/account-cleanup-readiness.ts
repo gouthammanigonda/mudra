@@ -12,6 +12,7 @@ import {
   canonicalUuidV4Schema,
   type AccountDeletionIntent,
 } from '../recovery/recovery-ledger.js';
+import { draftCleanupTables } from './draft-account-cleanup.js';
 import { requireFencedDocumentCleanup } from './document-cleanup-inspection.js';
 import { inspectLockedUploadReplayReferences } from './upload-replay-cleanup.js';
 
@@ -23,9 +24,7 @@ type ScopeDeriver = Pick<ReturnType<typeof createUploadFingerprinter>, 'scopeDig
  * until its owning domain registers a dedicated readiness participant.
  */
 export const unmountedReferenceTableNames = [
-  'recipient',
-  'radio_group',
-  'field',
+  ...draftCleanupTables,
   'recipient_grant',
   'recipient_session',
   'signing_mark',

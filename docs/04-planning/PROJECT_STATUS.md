@@ -1938,3 +1938,7 @@ Owner explicitly approved WP-0404-DRAFT v0.2 against `ee5ae39165ddcdb2659953a318
 ### WP-0404 BE-A4/5/6 — controlled draft and field cleanup candidate
 
 [Implementation evidence and remaining gates](API_EXECUTION_PLAN.md#wp-0404-draft-v02--controlled-implementation-checkpoint). PR #213 contains the three disposable migrations, guarded GET/PUT composition and BE-A2 automatic attached-field cleanup. The registered 23-entry provider remains unchanged. Local MySQL verified schema parity, both concurrency orders, rollback, maximum snapshot HTTP readback and fail-closed account cleanup. Permanent registration, account/guest cleanup integration and existing WP-0403/F-03 and release gates remain open.
+
+### WP-0404 draft cleanup registration review
+
+PR #213 adds the scoped owned-draft cleanup and exact linked-recipient detachment participants under the existing deletion fence. Disposable MySQL verified rollback, retries, foreign-key integrity, concurrent saves and the existing identity cleanup path while preserving retained document evidence. [Registration candidate and outstanding prerequisites](API_EXECUTION_PLAN.md#wp-0404-draft-cleanup-and-permanent-registration-readiness). Permanent registration and operational cleanup remain gated.

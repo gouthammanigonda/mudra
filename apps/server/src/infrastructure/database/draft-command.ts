@@ -160,7 +160,7 @@ export async function writeDraft(
     await sql<RecipientRow>`SELECT id,name,email,role,slot,linked_user_id AS linkedUser,
     account_binding_state AS bindingState,progress,CAST(viewed_at AS CHAR) AS viewed,
     CAST(started_at AS CHAR) AS started,CAST(signed_at AS CHAR) AS signed,CAST(created_at AS CHAR) AS created
-    FROM recipient WHERE document_id=${documentId} ORDER BY slot LIMIT 11`.execute(db)
+    FROM recipient WHERE document_id=${documentId} ORDER BY slot LIMIT 11 FOR UPDATE`.execute(db)
   ).rows;
   const groups = (
     await sql<

@@ -4,7 +4,20 @@ import { once } from 'node:events';
 import { request as httpRequest } from 'node:http';
 import { sql } from 'kysely';
 import { createPool } from 'mysql2';
-import { inspectAccountUploadCleanupReadiness } from '../../src/infrastructure/database/account-cleanup-readiness.js';
+import { createIdentityCleanup } from '../../src/domains/identity/deletion-cleanup.js';
+import { createThemeCleanup } from '../../src/infrastructure/database/theme-cleanup.js';
+import { createThemeFingerprinter } from '../../src/domains/themes/theme-idempotency.js';
+import {
+  detachFencedRecipientBindings,
+  draftAccountCleanupReady,
+  draftCleanupTables,
+  removeFencedDraftConfiguration,
+} from '../../src/infrastructure/database/draft-account-cleanup.js';
+import {
+  composeCleanupReadiness,
+  inspectAccountUploadCleanupReadiness,
+  inspectAccountUploadReplayReadiness,
+} from '../../src/infrastructure/database/account-cleanup-readiness.js';
 import { createUploadFingerprinter } from '../../src/domains/documents/upload-idempotency.js';
 import { withAccountTransaction } from '../../src/domains/identity/account-authority.js';
 import { loadConfig } from '../../src/app/config.js';
@@ -285,6 +298,180 @@ async function draftTransactionCases() {
   assert.equal((await documentDraft(pool, owner, doc.documentId)).kind, 'denied');
   assert.equal((await documentDraft(pool, owner, doc.documentId, cleanup)).kind, 'denied');
   console.info('WP0404_DRAFT_TRANSACTION_AND_BOTH_ORDER_RACES_PASS');
+
+  const ownedBefore = await snapshot(doc.documentId);
+  await assert.rejects(sql`DELETE FROM document_page WHERE id=${pageB}`.execute(db), {
+    code: 'ER_ROW_IS_REFERENCED_2',
+  });
+  await assert.rejects(
+    withAccountTransaction(pool, { userId: owner.userId }, async (scope) => {
+      assert.equal(await removeFencedDraftConfiguration(scope, fence, doc.documentId), 'cleared');
+      throw rollback;
+    }),
+    (error: unknown) => error === rollback,
+  );
+  assert.equal((await sql`SELECT id FROM field WHERE id=${radio.id}`.execute(db)).rows.length, 1);
+  await withAccountTransaction(pool, { userId: owner.userId }, async (scope) => {
+    assert.equal(
+      await removeFencedDraftConfiguration(scope, fence, other.documentId),
+      'unavailable',
+    );
+    assert.equal(await removeFencedDraftConfiguration(scope, fence, doc.documentId), 'cleared');
+    assert.equal(await removeFencedDraftConfiguration(scope, fence, doc.documentId), 'cleared');
+    assert.equal(await draftAccountCleanupReady(scope, fence), true);
+  });
+  for (const table of draftCleanupTables) {
+    assert.equal(
+      (
+        await sql`SELECT id FROM ${sql.table(table)} WHERE document_id=${doc.documentId}`.execute(
+          db,
+        )
+      ).rows.length,
+      0,
+    );
+  }
+  assert.deepEqual(await snapshot(doc.documentId), ownedBefore);
+  console.info('WP0404_OWNED_DRAFT_CONFIGURATION_CLEANUP_PASS');
+
+  const linked = await account();
+  const retained = await createDraft(foreign.userId, [await createObject()]);
+  const retainedDraft = await documentDraft(pool, foreign, retained.documentId);
+  if (retainedDraft.kind !== 'written') assert.fail('Expected retained fixture draft');
+  const retainedPage = retainedDraft.draft.files[0]!.pages[0]!.id;
+  const alternate = { ...recipients[0]!, id: randomUUID() };
+  const affected = { ...recipients[1]!, id: randomUUID() };
+  const retainedGroup = { ...group, id: randomUUID(), recipientId: affected.id };
+  const retainedFields = [
+    {
+      ...radio,
+      id: randomUUID(),
+      recipientId: affected.id,
+      pageId: retainedPage,
+      radioGroupId: retainedGroup.id,
+    },
+    field(alternate.id, retainedPage),
+  ];
+  assert.equal(
+    (
+      await documentDraft(pool, foreign, retained.documentId, {
+        ...input,
+        recipients: [alternate, affected],
+        radioGroups: [retainedGroup],
+        fields: retainedFields,
+      })
+    ).kind,
+    'written',
+  );
+  await sql`UPDATE recipient SET linked_user_id=${linked.userId},account_binding_state='LINKED',
+    progress='SIGNED',signed_at=UTC_TIMESTAMP(3) WHERE id=${affected.id}`.execute(db);
+  await sql`UPDATE document SET status='AWAITING',activated_at=UTC_TIMESTAMP(3) WHERE id=${retained.documentId}`.execute(
+    db,
+  );
+  const binding = () =>
+    sql<{
+      linked_user_id: string | null;
+      account_binding_state: string;
+      progress: string;
+      signed_at: Date | null;
+    }>`
+    SELECT linked_user_id,account_binding_state,progress,signed_at FROM recipient WHERE id=${affected.id}`.execute(
+      db,
+    );
+  const prior = (await binding()).rows[0]!;
+  const retainedBefore = await snapshot(retained.documentId);
+  const racingDraft = await createDraft(foreign.userId, [await createObject()]);
+  const racingRecipient = { ...affected, id: randomUUID() };
+  const racingInput = { ...input, recipients: [racingRecipient], radioGroups: [], fields: [] };
+  assert.equal(
+    (await documentDraft(pool, foreign, racingDraft.documentId, racingInput)).kind,
+    'written',
+  );
+  await sql`UPDATE recipient SET linked_user_id=${linked.userId},account_binding_state='LINKED'
+    WHERE id=${racingRecipient.id}`.execute(db);
+  const linkedFence = await prepareDeletionFence(pool, linked, async () => true);
+  assert.ok(linkedFence);
+  const theme = createThemeCleanup([createThemeFingerprinter(Buffer.alloc(32, 8))]);
+  const clean = createIdentityCleanup(
+    pool,
+    {
+      async readDurableAccountIntent() {
+        return linkedFence;
+      },
+    },
+    composeCleanupReadiness([
+      draftAccountCleanupReady,
+      theme.ready,
+      async (scope, intent) =>
+        (
+          await inspectAccountUploadReplayReadiness(
+            scope,
+            intent,
+            [createUploadFingerprinter(Buffer.alloc(32, 7))],
+            {
+              coveredExternalTables: [...draftCleanupTables, 'custom_theme', 'theme_preference'],
+              async cleanupObligations() {
+                return { kind: 'verified', unresolvedObjectIds: [], unresolvedJobIds: [] };
+              },
+            },
+          )
+        ).uploadReady,
+    ]),
+  );
+  assert.equal(await clean(linkedFence), 'pending');
+  await assert.rejects(
+    withAccountTransaction(pool, { userId: linked.userId }, async (scope) => {
+      await detachFencedRecipientBindings(scope, linkedFence);
+      throw rollback;
+    }),
+    (error: unknown) => error === rollback,
+  );
+  assert.deepEqual((await binding()).rows, [prior]);
+  const racing = await withAccountTransaction(pool, { userId: linked.userId }, async (scope) => {
+    await detachFencedRecipientBindings(scope, linkedFence);
+    await detachFencedRecipientBindings(scope, linkedFence);
+    return {
+      pending: documentDraft(pool, foreign, racingDraft.documentId, {
+        ...racingInput,
+        expectedRevision: '6',
+        title: 'Saved concurrently',
+      }),
+    };
+  });
+  assert.equal((await racing.pending).kind, 'written');
+  assert.deepEqual(
+    (
+      await sql`SELECT linked_user_id,account_binding_state FROM recipient
+    WHERE id=${racingRecipient.id}`.execute(db)
+    ).rows,
+    [{ linked_user_id: null, account_binding_state: 'DETACHED' }],
+  );
+  assert.equal(await clean(linkedFence), 'identity-rows-removed');
+  assert.equal(await clean(linkedFence), 'identity-rows-removed');
+  assert.deepEqual((await binding()).rows, [
+    { ...prior, linked_user_id: null, account_binding_state: 'DETACHED' },
+  ]);
+  assert.deepEqual(await snapshot(retained.documentId), retainedBefore);
+  assert.deepEqual(
+    (
+      await sql<{
+        id: string;
+      }>`SELECT id FROM field WHERE document_id=${retained.documentId} ORDER BY id`.execute(db)
+    ).rows.map(({ id }) => id),
+    retainedFields.map(({ id }) => id).sort(),
+  );
+  assert.equal(
+    (await sql`SELECT id FROM radio_group WHERE id=${retainedGroup.id}`.execute(db)).rows.length,
+    1,
+  );
+  assert.equal(
+    (
+      await sql`SELECT id FROM recipient WHERE id=${alternate.id} AND account_binding_state='NEVER_LINKED'`.execute(
+        db,
+      )
+    ).rows.length,
+    1,
+  );
+  console.info('WP0404_LINKED_RECIPIENT_IDENTITY_CLEANUP_PASS');
 }
 
 try {
