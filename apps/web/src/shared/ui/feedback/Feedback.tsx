@@ -1,5 +1,5 @@
+import { Alert } from 'antd';
 import { Button } from '../Button';
-import { Icon } from '../Icon';
 
 export type FeedbackTone = 'success' | 'warning' | 'error' | 'info';
 type Props = {
@@ -9,27 +9,35 @@ type Props = {
   onDismiss?: () => void;
 };
 
-const symbols = { warning: '!', info: 'i' } as const;
-
 /** Persistent feedback is not automatically announced on every render. */
 export function Notice({ title, message, tone, onDismiss }: Props) {
   return (
-    <div className={`mudra-notice mudra-notice--${tone}`}>
-      <span className="mudra-notice-symbol" aria-hidden="true">
-        {tone === 'success' || tone === 'error' ? (
-          <Icon name={tone === 'success' ? 'check' : 'close'} size={20} />
-        ) : (
-          symbols[tone]
-        )}
-      </span>
-      <div className="mudra-notice-copy">
-        <strong>{title}</strong>
-        <p>{message}</p>
-      </div>
-      {onDismiss && (
-        <Button label={`Dismiss ${title}`} variant="icon" icon="close" onClick={onDismiss} />
-      )}
-    </div>
+    <Alert
+      className="mudra-notice"
+      type={tone}
+      variant="filled"
+      role="group"
+      aria-live="off"
+      showIcon
+      title={title}
+      description={message}
+      styles={{
+        root: {
+          backgroundColor: `var(--${tone}-tint)`,
+          borderInlineStart: `3px solid var(--${tone})`,
+          overflowWrap: 'anywhere',
+          minWidth: 0,
+        },
+        icon: { color: `var(--${tone})` },
+        title: { color: `var(--${tone})` },
+        description: { color: `var(--${tone})` },
+      }}
+      action={
+        onDismiss ? (
+          <Button label={`Dismiss ${title}`} variant="icon" icon="close" onClick={onDismiss} />
+        ) : undefined
+      }
+    />
   );
 }
 

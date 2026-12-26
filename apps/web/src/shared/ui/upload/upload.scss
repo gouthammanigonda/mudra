@@ -54,10 +54,14 @@
     flex: 1 1 10rem;
     min-width: 0;
 
-    progress {
+    progress,
+    .ant-progress {
       display: block;
       width: 100%;
       max-width: 100%;
+    }
+
+    progress {
       accent-color: var(--primary);
     }
   }

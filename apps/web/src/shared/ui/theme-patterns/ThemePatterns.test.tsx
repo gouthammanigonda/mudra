@@ -15,7 +15,7 @@ test('active preset cannot be applied again', () => {
     />,
   );
   expect(html).toContain('Active');
-  expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Apply"/);
+  expect(html).toMatch(/<button(?=[^>]*\bdisabled="")(?=[^>]*\baria-label="Apply")[^>]*>/);
 });
 
 test('draft colors preserve all editable keys and reject incomplete hex', () => {

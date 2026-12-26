@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Modal, Select } from 'antd';
 import { useState } from 'react';
 import { ThemeScope, useThemeScope } from '../../theme/ThemeScope';
+import { labelSelectPopup } from '../fields/labelSelectPopup';
 import { Button, Typography } from '../index';
 
 // A vendor feasibility specimen only; not the future Mudra Select/Dialog wrappers.
@@ -15,6 +16,7 @@ function PreviewControls() {
       </Typography>
       <Select
         aria-label="Preview selection"
+        popupRender={labelSelectPopup('Preview selection')}
         virtual={false}
         options={[{ label: 'Sample choice', value: 'sample' }]}
       />

@@ -1,4 +1,4 @@
-import { Icon } from '../Icon';
+import { Steps } from 'antd';
 
 export type StepState = 'completed' | 'active' | 'upcoming' | 'error';
 export type StepItem = {
@@ -7,7 +7,6 @@ export type StepItem = {
   state: StepState;
   canVisit?: boolean;
 };
-
 type Props = {
   label: string;
   steps: readonly StepItem[];
@@ -21,11 +20,19 @@ const descriptions: Record<StepState, string> = {
   error: 'Needs attention',
 };
 
-/** Workflow eligibility is explicitly supplied by the owner of the flow. */
+const statuses = {
+  completed: 'finish',
+  active: 'process',
+  upcoming: 'wait',
+  error: 'error',
+} as const;
+
+/** Domain composition: AntD renders progress; the feature decides eligibility. */
 export function Stepper({ label, steps, onStepChange }: Props) {
+  const current = steps.findIndex((step) => step.state === 'active');
   if (
     !label.trim() ||
-    steps.length === 0 ||
+    current < 0 ||
     steps.filter((step) => step.state === 'active').length !== 1 ||
     new Set(steps.map((step) => step.id)).size !== steps.length
   ) {
@@ -34,36 +41,23 @@ export function Stepper({ label, steps, onStepChange }: Props) {
 
   return (
     <nav aria-label={label} className="mudra-stepper">
-      <ol>
-        {steps.map((step, index) => {
-          const content = (
-            <>
-              <span className="mudra-step-number" aria-hidden="true">
-                {step.state === 'completed' ? <Icon name="check" size={16} /> : index + 1}
-              </span>
-              <span>{step.label}</span>
+      <Steps
+        current={current}
+        items={steps.map((step) => ({
+          key: step.id,
+          status: statuses[step.state],
+          title: (
+            <span aria-current={step.state === 'active' ? 'step' : undefined}>
+              {step.label}
               <span className="mudra-visually-hidden">, {descriptions[step.state]}</span>
-              {step.state === 'error' && <span className="mudra-step-error">Needs attention</span>}
-            </>
-          );
-          return (
-            <li key={step.id} data-state={step.state}>
-              {step.canVisit && onStepChange && step.state !== 'active' ? (
-                <button type="button" onClick={() => onStepChange(step.id)}>
-                  {content}
-                </button>
-              ) : (
-                <span
-                  className="mudra-step-label"
-                  aria-current={step.state === 'active' ? 'step' : undefined}
-                >
-                  {content}
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ol>
+            </span>
+          ),
+          ...(step.state === 'error' ? { content: descriptions.error } : {}),
+          ...(step.canVisit && onStepChange && step.state !== 'active'
+            ? { onClick: () => onStepChange(step.id) }
+            : {}),
+        }))}
+      />
     </nav>
   );
 }

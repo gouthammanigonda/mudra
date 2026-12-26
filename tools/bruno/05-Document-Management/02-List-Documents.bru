@@ -1,0 +1,20 @@
+meta {
+  name: 02-List-Documents [PLANNED]
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/documents
+  body: none
+  auth: none
+}
+
+docs {
+  Status: PLANNED
+  Screens: UI-007
+  Source: docs/03-architecture/openapi.json
+  OpenAPI: docs/03-architecture/openapi.json (getDocuments)
+  Summary: scope all/owned/received, search,status,archive,from,to,sort,page,pageSize
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}

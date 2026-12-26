@@ -22,7 +22,7 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await expect(page.getByRole('button', { name: 'Choose unavailable file' })).toBeDisabled();
 
       const contract = page.getByRole('group', { name: 'Contract.pdf' });
-      await expect(contract.getByRole('progressbar')).toHaveAttribute('value', '65');
+      await expect(contract.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '65');
       await contract.getByRole('button', { name: 'Cancel' }).click();
       await expect(contract.getByText('Cancelled', { exact: true })).toBeVisible();
       await contract.getByRole('button', { name: 'Retry' }).click();

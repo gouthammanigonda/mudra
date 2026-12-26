@@ -34,8 +34,9 @@ test('upload progress is explicit and not confused with ready', () => {
       onPreview={() => undefined}
     />,
   );
-  expect(html).toContain('max="100"');
-  expect(html).toContain('value="100"');
+  expect(html).toContain('ant-progress');
+  expect(html).toContain('aria-valuemax="100"');
+  expect(html).toContain('aria-valuenow="100"');
   expect(html).toContain('Uploading');
   expect(html).toContain('Cancel');
   expect(html).not.toContain('Preview');
@@ -55,4 +56,20 @@ test('invalid progress cannot be rendered as valid', () => {
       />,
     ),
   ).toThrow('Upload progress must be between 0 and 100');
+});
+
+test('unknown upload totals remain indeterminate', () => {
+  const html = renderToStaticMarkup(
+    <UploadRow
+      item={{
+        id: '1',
+        name: 'Contract.pdf',
+        format: 'PDF',
+        state: { kind: 'uploading' },
+      }}
+    />,
+  );
+  expect(html).toContain('<progress');
+  expect(html).not.toContain('aria-valuenow=');
+  expect(html).not.toContain('value="0"');
 });

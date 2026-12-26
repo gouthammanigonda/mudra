@@ -19,6 +19,7 @@ test('input has a visible label and stable required, hint and error associations
   );
   expect(html).toContain('for="email"');
   expect(html).toContain('id="email"');
+  expect(html).toContain('ant-input');
   expect(html).toContain('type="email"');
   expect(html).toContain('required=""');
   expect(html).toContain('aria-invalid="true"');
@@ -46,7 +47,8 @@ test('disabled, read-only and password controls retain native semantics', () => 
   );
   expect(password).toContain('type="password"');
   expect(password).toContain('aria-label="Show password"');
-  expect(password).toContain('type="button"');
+  expect(password).toContain('role="button"');
+  expect(password).toContain('tabindex="0"');
 });
 
 test('hex is editable text and bounded textarea count is associated without truncating', () => {
@@ -58,7 +60,8 @@ test('hex is editable text and bounded textarea count is associated without trun
   const message = renderToStaticMarkup(
     <Textarea id="message" label="Message" value="Sample" onValueChange={noop} maxLength={10} />,
   );
-  expect(message).toContain('maxLength="10"');
+  expect(message).toContain('ant-input');
+  expect(message).toMatch(/maxlength="10"/i);
   expect(message).toContain('aria-describedby="message-count"');
   expect(message).toContain('6 / 10');
 });

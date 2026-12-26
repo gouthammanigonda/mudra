@@ -1,0 +1,35 @@
+meta {
+  name: 06-Cancel-Document [PLANNED]
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/v1/documents/{{documentId}}/cancel
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  X-Mudra-CSRF: {{csrfToken}}
+  Idempotency-Key: {{idempotencyKey}}
+}
+
+body:json {
+  {}
+}
+
+script:pre-request {
+  // Generate a fresh Idempotency-Key per attempt (override manually when testing replay).
+  bru.setVar("idempotencyKey", "bruno-" + Date.now() + "-" + Math.random().toString(16).slice(2, 10));
+}
+
+docs {
+  Status: PLANNED
+  Screens: UI-008
+  Source: docs/03-architecture/openapi.json
+  OpenAPI: docs/03-architecture/openapi.json (postDocumentsByIdCancel)
+  Summary: optional reason <=500
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}

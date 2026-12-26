@@ -1,3 +1,5 @@
+import { Button as AntButton, ConfigProvider } from 'antd';
+import { useId } from 'react';
 import { Button, StatusIndicator, Typography } from '../ui';
 import './signing-patterns.scss';
 
@@ -18,6 +20,7 @@ type Props = {
 };
 
 export function SigningNavigator({ fields, currentId, onSelect, onReview, onOpenFields }: Props) {
+  const id = useId();
   const requiredFields = fields.filter((field) => field.required);
   const completedCount = requiredFields.filter((field) => field.state === 'complete').length;
   const currentIndex = fields.findIndex((field) => field.id === currentId);
@@ -48,42 +51,58 @@ export function SigningNavigator({ fields, currentId, onSelect, onReview, onOpen
           value={completedCount}
         />
       )}
-      <ul className="mudra-signing-list" role="list">
-        {fields.map((field) => (
-          <li key={field.id}>
-            <button
-              className="mudra-signing-row"
-              type="button"
-              aria-current={field.id === currentId ? 'true' : undefined}
-              onClick={() => onSelect(field.id)}
-            >
-              <span>
-                {field.label} · {field.pageLabel}
-              </span>
-              <StatusIndicator
-                label={
-                  field.state === 'complete'
-                    ? 'Done'
-                    : field.state === 'invalid'
-                      ? 'Invalid'
-                      : field.required
-                        ? 'Required'
-                        : 'Optional'
-                }
-                tone={
-                  field.state === 'complete'
-                    ? 'success'
-                    : field.state === 'invalid'
-                      ? 'error'
-                      : field.required
-                        ? 'warning'
-                        : 'neutral'
-                }
-              />
-            </button>
-          </li>
-        ))}
-      </ul>
+      <ConfigProvider
+        theme={{
+          cssVar: { key: `mudra-signing-${id.replace(/[^a-zA-Z0-9_-]/g, '')}` },
+          components: {
+            Button: {
+              defaultBg: 'var(--surface)',
+              defaultColor: 'var(--text)',
+              defaultBorderColor: 'var(--control-border)',
+              colorFillTertiary: 'var(--accent-soft)',
+            },
+          },
+        }}
+      >
+        <ul className="mudra-signing-list" role="list">
+          {fields.map((field) => (
+            <li key={field.id}>
+              <AntButton
+                className="mudra-signing-row"
+                htmlType="button"
+                color="default"
+                variant={field.id === currentId ? 'filled' : 'outlined'}
+                aria-current={field.id === currentId ? 'true' : undefined}
+                onClick={() => onSelect(field.id)}
+              >
+                <span>
+                  {field.label} · {field.pageLabel}
+                </span>
+                <StatusIndicator
+                  label={
+                    field.state === 'complete'
+                      ? 'Done'
+                      : field.state === 'invalid'
+                        ? 'Invalid'
+                        : field.required
+                          ? 'Required'
+                          : 'Optional'
+                  }
+                  tone={
+                    field.state === 'complete'
+                      ? 'success'
+                      : field.state === 'invalid'
+                        ? 'error'
+                        : field.required
+                          ? 'warning'
+                          : 'neutral'
+                  }
+                />
+              </AntButton>
+            </li>
+          ))}
+        </ul>
+      </ConfigProvider>
       <div className="mudra-signing-actions">
         <Button
           label="Previous"

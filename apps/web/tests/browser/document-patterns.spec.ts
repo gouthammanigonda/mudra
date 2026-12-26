@@ -13,8 +13,25 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await expect(editor.getByRole('textbox', { name: 'Recipient name' })).toHaveValue(
         'Taylor Example',
       );
-      await editor.getByRole('combobox', { name: 'Role' }).selectOption('viewer');
-      await expect(editor.getByRole('combobox', { name: 'Role' })).toHaveValue('viewer');
+      const role = editor.getByRole('combobox', { name: 'Role' });
+      await role.click();
+      await page.getByRole('option', { name: 'Viewer', exact: true }).click();
+      await role.click();
+      await expect(role).toHaveAttribute('aria-expanded', 'true');
+      await expect(page.getByRole('option', { name: 'Viewer', exact: true })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+      const openPopupScan = await new AxeBuilder({ page })
+        .include('.mudra-preview')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze();
+      expect(openPopupScan.violations).toEqual([]);
+      await role.press('Escape');
+      await expect(role).toHaveAttribute('aria-expanded', 'false');
+      await expect(page.getByRole('listbox', { name: 'Role', exact: true })).toBeHidden();
+      // Wait for the visible popup to finish closing, not just its ARIA state.
+      await expect(page.locator('.ant-select-dropdown:visible')).toHaveCount(0);
       await editor.getByRole('button', { name: 'Remove' }).press('Enter');
       await expect(page.getByRole('status')).toContainText('Removal requested');
       await page.getByRole('button', { name: 'Resend invitation' }).click();

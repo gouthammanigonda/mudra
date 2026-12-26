@@ -1,0 +1,29 @@
+meta {
+  name: 01-Exchange-Access-Token [PLANNED]
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/recipient/access/exchange
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  X-Mudra-CSRF: {{csrfToken}}
+}
+
+body:json {
+  {}
+}
+
+docs {
+  Status: PLANNED
+  Screens: UI-013
+  Source: docs/03-architecture/openapi.json
+  OpenAPI: docs/03-architecture/openapi.json (postRecipientAccessExchange)
+  Summary: opaque invitation/final token in body
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}

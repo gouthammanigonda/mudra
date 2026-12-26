@@ -34,6 +34,14 @@ export function Dialog({
       getContainer={() => portalHost}
       className="mudra-dialog"
       width={wide ? 760 : 440}
+      styles={{
+        root: { maxWidth: 'calc(100% - 2rem)' },
+        container: {
+          border: '1px solid var(--control-border)',
+          borderRadius: 'var(--major-radius)',
+          overflowWrap: 'anywhere',
+        },
+      }}
       maskClosable={false}
       closable={!pending}
       keyboard={!pending}

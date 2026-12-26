@@ -1,0 +1,24 @@
+meta {
+  name: 05-List-Runtime-Config-History [IMPLEMENTED (CONTROLLED)]
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/v1/admin/config/history
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+}
+
+docs {
+  Status: IMPLEMENTED (CONTROLLED)
+  Screens: Operator Admin
+  Source: apps/server/src/domains/runtime-config/admin-router.ts
+  OpenAPI: docs/03-architecture/runtime-configuration.openapi.yaml (listRuntimeProductConfigHistory)
+  Summary: Read the retained audit history as the bound project operator
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}

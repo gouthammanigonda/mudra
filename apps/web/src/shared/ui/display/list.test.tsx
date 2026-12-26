@@ -1,8 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { DataList, Pagination } from '../index';
+import { DataList } from '../index';
+import { getPageRange } from './paginationValues';
 
-test('list renders a named native table and a responsive list with the same row data', () => {
+test('AntD table and responsive cards use the same named row data', () => {
   const html = renderToStaticMarkup(
     <DataList
       label="Documents"
@@ -12,21 +13,15 @@ test('list renders a named native table and a responsive list with the same row 
       emptyMessage="No matching documents"
     />,
   );
-  expect(html).toContain('<table aria-label="Documents">');
-  expect(html).toContain('scope="col"');
+  expect(html).toContain('ant-table');
+  expect(html).toMatch(/<table[^>]*aria-label="Documents"/);
   expect(html).toContain('mudra-mobile-list');
+  expect(html).toContain('ant-card');
   expect(html.match(/Agreement/g)).toHaveLength(2);
 });
 
 test('empty list and page boundaries do not invent records', () => {
-  const html = renderToStaticMarkup(
-    <Pagination page={1} pageSize={10} total={0} onPageChange={() => undefined} />,
-  );
-  expect(html).toContain('0–0 of 0');
-  expect(html.match(/disabled=""/g)).toHaveLength(2);
-  expect(() =>
-    renderToStaticMarkup(
-      <Pagination page={3} pageSize={10} total={5} onPageChange={() => undefined} />,
-    ),
-  ).toThrow();
+  expect(getPageRange(1, 10, 0)).toEqual({ start: 0, end: 0, pages: 1 });
+  expect(getPageRange(2, 2, 3)).toEqual({ start: 3, end: 3, pages: 2 });
+  expect(() => getPageRange(3, 10, 5)).toThrow();
 });

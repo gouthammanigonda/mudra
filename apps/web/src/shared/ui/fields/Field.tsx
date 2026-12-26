@@ -1,6 +1,9 @@
 import { useId, type ReactNode } from 'react';
 
-export type FieldSize = 'small' | 'medium' | 'large';
+export const fieldSizes = ['small', 'medium', 'large'] as const;
+export type FieldSize = (typeof fieldSizes)[number];
+
+export const fieldExampleStates = ['default', 'error', 'read-only', 'disabled'] as const;
 
 export type FieldProps = {
   label: string;

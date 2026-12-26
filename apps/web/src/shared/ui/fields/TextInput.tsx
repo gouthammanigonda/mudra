@@ -1,8 +1,15 @@
-import { useState, type ComponentPropsWithRef } from 'react';
-import { Button } from '../Button';
-import { Field, type FieldProps } from './Field';
+import { ConfigProvider, Input, type InputProps, type InputRef } from 'antd';
+import enUS from 'antd/locale/en_US';
+import type { ComponentPropsWithRef } from 'react';
+import { Field, fieldExampleStates, fieldSizes, type FieldProps } from './Field';
 
-export type InputKind = 'text' | 'email' | 'password' | 'search' | 'number' | 'hex';
+export const inputKinds = ['text', 'email', 'password', 'search', 'number', 'hex'] as const;
+export type InputKind = (typeof inputKinds)[number];
+
+const passwordLocale = {
+  ...enUS,
+  global: { ...enUS.global, show: 'Show password', hide: 'Hide password' },
+};
 
 type NativeProps = Pick<
   ComponentPropsWithRef<'input'>,
@@ -46,47 +53,78 @@ export function TextInput({
   allowPasswordReveal = false,
   passwordRevealStyle = 'text',
   labelAction,
+  ref,
+  autoComplete,
   ...native
 }: Props) {
-  const [revealed, setRevealed] = useState(false);
-  const canReveal = kind === 'password' && allowPasswordReveal && !disabled;
-  const visible = canReveal && revealed;
-  const type = kind === 'hex' || visible ? 'text' : kind;
   const fieldProps = { label, id, hint, error, required, disabled, size, labelAction };
-  const iconReveal = canReveal && passwordRevealStyle === 'icon';
+
   return (
     <Field {...fieldProps}>
-      {(attributes) => (
-        <div
-          className={
-            iconReveal
-              ? 'mudra-field-control-row mudra-field-control-row--reveal'
-              : 'mudra-field-control-row'
-          }
-        >
-          <input
-            {...native}
-            {...attributes}
-            className="mudra-field-control"
-            type={type}
-            value={value}
-            readOnly={readOnly}
-            spellCheck={kind === 'password' || kind === 'hex' ? false : undefined}
-            onChange={(event) => onValueChange(event.currentTarget.value)}
-          />
-          {canReveal && (
-            <Button
-              {...(iconReveal
-                ? { variant: 'icon' as const, icon: 'eye' as const }
-                : { variant: 'secondary' as const })}
-              label={visible ? 'Hide password' : 'Show password'}
-              aria-pressed={visible}
-              aria-controls={attributes.id}
-              onClick={() => setRevealed((current) => !current)}
-            />
-          )}
-        </div>
-      )}
+      {(attributes) => {
+        const props: InputProps = {
+          ...native,
+          ...(autoComplete === undefined ? {} : { autoComplete }),
+          ...attributes,
+          className: 'mudra-field-control mudra-antd-field',
+          size: size ?? 'medium',
+          status: error ? 'error' : '',
+          value,
+          readOnly,
+          spellCheck: kind === 'password' || kind === 'hex' ? false : undefined,
+          onChange: (event) => onValueChange(event.currentTarget.value),
+        };
+        const bindRef = (instance: InputRef | null) => {
+          const element = instance?.input ?? null;
+          if (typeof ref === 'function') return ref(element);
+          if (ref) ref.current = element;
+        };
+
+        if (kind === 'password') {
+          return (
+            <ConfigProvider locale={passwordLocale}>
+              <Input.Password
+                {...props}
+                ref={bindRef}
+                visibilityToggle={allowPasswordReveal}
+                {...(passwordRevealStyle === 'text'
+                  ? { iconRender: (visible: boolean) => (visible ? 'Hide' : 'Show') }
+                  : {})}
+              />
+            </ConfigProvider>
+          );
+        }
+
+        return <Input {...props} ref={bindRef} type={kind === 'hex' ? 'text' : kind} />;
+      }}
     </Field>
   );
 }
+
+const inputExampleValues = {
+  text: 'Example agreement',
+  email: 'example@example.invalid',
+  password: 'Synthetic-password',
+  search: 'Agreement',
+  number: '12',
+  hex: '#AABBCC',
+} satisfies Record<InputKind, string>;
+
+export const textInputExamples = inputKinds.flatMap((kind) =>
+  fieldSizes.flatMap((size) =>
+    fieldExampleStates.map((state) => ({
+      id: [kind, size, state].join('-'),
+      label: [kind, size, state].join(' · '),
+      props: {
+        label: kind + ' example',
+        kind,
+        size,
+        value: inputExampleValues[kind],
+        ...(kind === 'password' ? { allowPasswordReveal: true } : {}),
+        ...(state === 'error' ? { error: 'Check this example value.' } : {}),
+        ...(state === 'read-only' ? { readOnly: true } : {}),
+        ...(state === 'disabled' ? { disabled: true } : {}),
+      } satisfies Omit<Props, 'onValueChange'>,
+    })),
+  ),
+);

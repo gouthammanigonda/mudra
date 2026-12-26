@@ -1,0 +1,31 @@
+meta {
+  name: 07-Archive-Document [PLANNED]
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/v1/documents/{{documentId}}/archive
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  X-Mudra-CSRF: {{csrfToken}}
+  Idempotency-Key: {{idempotencyKey}}
+}
+
+script:pre-request {
+  // Generate a fresh Idempotency-Key per attempt (override manually when testing replay).
+  bru.setVar("idempotencyKey", "bruno-" + Date.now() + "-" + Math.random().toString(16).slice(2, 10));
+}
+
+docs {
+  Status: PLANNED
+  Screens: UI-008
+  Source: docs/03-architecture/openapi.json
+  OpenAPI: docs/03-architecture/openapi.json (postDocumentsByIdArchive)
+  Summary: none
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}

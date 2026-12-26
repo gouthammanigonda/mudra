@@ -1,0 +1,50 @@
+meta {
+  name: 05 Upload Initial Synthetic PDF [CONTROLLED]
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/v1/documents/uploads
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  X-Mudra-CSRF: {{csrfToken}}
+  Idempotency-Key: {{idempotencyKey}}
+}
+
+body:multipart-form {
+  allowDuplicate: false
+  file: @file(fixtures/synthetic-sample.pdf) @contentType(application/pdf)
+}
+
+script:pre-request {
+  // Generate a fresh Idempotency-Key for this upload attempt.
+  bru.setVar("idempotencyKey", "bruno-wf-" + Date.now() + "-" + Math.random().toString(16).slice(2, 10));
+}
+
+script:post-response {
+  const data = res.body?.data;
+  if (data?.documentId) bru.setVar("documentId", String(data.documentId));
+  if (data?.file?.id) bru.setVar("fileId", String(data.file.id));
+  if (data?.revision !== undefined) bru.setVar("revision", String(data.revision));
+}
+
+tests {
+  test("returns 201 Created with private no-store and revision 1", function() {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getHeader("cache-control")).to.equal("private, no-store");
+    expect(res.getBody().data.revision).to.equal("1");
+    expect(res.getBody().data.file.position).to.equal(0);
+    expect(res.getBody().data.documentId).to.be.a("string");
+  });
+}
+
+docs {
+  Workflow Step 5: Upload synthetic-sample.pdf (602 bytes) and chain documentId, fileId, and revision.
+  Matches apps/server/src/infrastructure/pdf/decode-multipart.ts (accepts only file, allowDuplicate, expectedRevision).
+  Requires controlled composition server with `controlledUpload` enabled (configuration v2).
+}

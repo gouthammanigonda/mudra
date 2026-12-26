@@ -1,0 +1,28 @@
+meta {
+  name: 14-Email-Webhook [PLANNED]
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/api/v1/webhooks/email
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+}
+
+body:json {
+  {}
+}
+
+docs {
+  Status: PLANNED
+  Screens: System Webhook
+  Source: docs/03-architecture/openapi.json
+  OpenAPI: docs/03-architecture/openapi.json (postWebhooksEmail)
+  Summary: verified provider raw payload
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}

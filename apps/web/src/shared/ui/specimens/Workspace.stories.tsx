@@ -1,9 +1,16 @@
+import { DatePicker, Select } from 'antd';
+import dayjs from 'dayjs';
+import { labelDatePanel } from '../fields/labelDatePanel';
 import { getPresetEditableTheme, presetNames } from '@mudra/design-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { Field } from '../fields/Field';
+import { labelSelectPopup } from '../fields/labelSelectPopup';
+import { isDateOnly } from '../fields/dateOnly';
 import { ThemeScope } from '../../theme/ThemeScope';
-import { DateControl, ResponsiveFilters, Select, Typography, WorkspaceShell } from '../index';
+import { ResponsiveFilters, Typography, WorkspaceShell } from '../index';
 import type { CoreSpecimenProps } from './CoreSpecimens';
+import { workspaceNavigationItems } from './NavigationExamples';
 import './specimens.scss';
 
 function WorkspaceExamples() {
@@ -17,11 +24,7 @@ function WorkspaceExamples() {
       initials="AM"
       homeHref="#dashboard"
       activeId="documents"
-      items={[
-        { id: 'dashboard', label: 'Dashboard', href: '#dashboard', icon: 'grid' },
-        { id: 'documents', label: 'Documents', href: '#documents', icon: 'file' },
-        { id: 'settings', label: 'Settings', href: '#settings', icon: 'settings' },
-      ]}
+      items={workspaceNavigationItems}
       accountActions={[
         { id: 'profile', label: 'Profile', onSelect: () => setAction('Profile') },
         { id: 'appearance', label: 'Appearance', onSelect: () => setAction('Appearance') },
@@ -42,17 +45,44 @@ function WorkspaceExamples() {
           setFrom('');
         }}
       >
-        <Select
-          label="Status"
-          value={status}
-          onValueChange={setStatus}
-          options={[
-            { value: 'all', label: 'All statuses' },
-            { value: 'draft', label: 'Draft' },
-            { value: 'completed', label: 'Completed' },
-          ]}
-        />
-        <DateControl label="Updated from" value={from} onValueChange={setFrom} />
+        <Field label="Status">
+          {(attributes) => (
+            <Select<string>
+              id={attributes.id}
+              aria-label="Status"
+              popupRender={labelSelectPopup('Status')}
+              aria-required={attributes.required}
+              aria-invalid={attributes['aria-invalid']}
+              aria-describedby={attributes['aria-describedby']}
+              disabled={attributes.disabled}
+              className="mudra-field-control mudra-antd-field"
+              virtual={false}
+              value={status}
+              onChange={setStatus}
+              options={[
+                { value: 'all', label: 'All statuses' },
+                { value: 'draft', label: 'Draft' },
+                { value: 'completed', label: 'Completed' },
+              ]}
+            />
+          )}
+        </Field>
+        <Field label="Updated from">
+          {(attributes) => (
+            <DatePicker
+              panelRender={labelDatePanel}
+              id={attributes.id}
+              aria-label="Updated from"
+              className="mudra-field-control mudra-antd-field"
+              format="DD/MM/YYYY"
+              value={from ? dayjs(from) : null}
+              onChange={(next) => {
+                const value = next?.format('YYYY-MM-DD') ?? '';
+                if (value === '' || isDateOnly(value)) setFrom(value);
+              }}
+            />
+          )}
+        </Field>
       </ResponsiveFilters>
       <p role="status">Account action: {action}</p>
       <p>Filter: {status}</p>

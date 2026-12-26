@@ -17,21 +17,31 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await appearance.press('ArrowRight');
       await expect(profile).toBeFocused();
       await expect(profile).toHaveAttribute('aria-selected', 'true');
+      await expect(profile).toHaveClass(/ant-tabs-tab-btn/);
       await expect(page.getByRole('tab', { name: 'Unavailable tab' })).toBeDisabled();
       const group = page.getByRole('group', { name: 'Document scope' });
       await group.getByRole('radio', { name: 'All', exact: true }).press('ArrowRight');
       await expect(group.getByRole('radio', { name: 'Owned' })).toBeChecked();
-      await page.getByRole('button', { name: 'Collapse sidebar' }).click();
       const navigation = page.getByRole('navigation', { name: 'Workspace' });
+      const documents = navigation.getByRole('link', { name: 'Documents' });
+      await expect(documents).toHaveAttribute('href', '#documents');
+      await expect(documents).toHaveClass(/ant-btn-variant-filled/);
+      await expect(navigation.getByRole('link', { name: 'Dashboard' })).toHaveClass(
+        /ant-btn-variant-text/,
+      );
+      await page.getByRole('button', { name: 'Collapse sidebar' }).click();
       await expect(navigation).toHaveAttribute('data-collapsed', 'true');
       await expect(navigation.getByRole('link', { name: 'Documents' })).toHaveAttribute(
         'aria-current',
         'page',
       );
+      await documents.press('Enter');
+      await expect(page).toHaveURL(/#documents$/);
       const steps = page.getByRole('navigation', { name: 'Preparation steps' });
       await expect(steps.locator('[aria-current="step"]')).toContainText('Prepare');
       await expect(steps.getByRole('button', { name: /Send/ })).toHaveCount(0);
-      await steps.getByRole('button', { name: /Upload/ }).click();
+      await expect(steps.locator('.ant-steps')).toBeVisible();
+      await steps.getByRole('button', { name: /Upload/ }).press('Enter');
       await expect(page.getByRole('status')).toHaveText('Requested step: upload');
       const results = await new AxeBuilder({ page })
         .include('.mudra-scope')

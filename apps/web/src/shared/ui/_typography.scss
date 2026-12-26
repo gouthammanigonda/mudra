@@ -1,0 +1,59 @@
+// Mudra's approved visual roles supplement AntD's semantic Typography elements.
+.mudra-scope {
+  .mudra-type,
+  .mudra-type.ant-typography {
+    margin: 0;
+    font-family: var(--ui);
+    font-synthesis: none;
+    overflow-wrap: anywhere;
+    color: var(--text);
+  }
+
+  @each $role in hero, page-title, metric, section-title, card-title, body, long-reading, label,
+    supporting, metadata, eyebrow
+  {
+    .mudra-type--#{$role},
+    .mudra-type--#{$role}.ant-typography {
+      font-size: var(--type-#{$role}-size);
+      line-height: var(--type-#{$role}-line-height);
+      font-weight: var(--type-#{$role}-weight);
+    }
+  }
+
+  @each $role, $tracking in (hero: -0.035em, page-title: -0.025em, metric: -0.04em) {
+    .mudra-type--#{$role},
+    .mudra-type--#{$role}.ant-typography {
+      font-family: var(--display);
+      letter-spacing: $tracking;
+    }
+  }
+
+  .mudra-type--section-title,
+  .mudra-type--section-title.ant-typography {
+    letter-spacing: -0.015em;
+  }
+
+  .mudra-type--eyebrow,
+  .mudra-type--eyebrow.ant-typography {
+    letter-spacing: 0.08em;
+  }
+
+  .mudra-type--supporting,
+  .mudra-type--metadata,
+  .mudra-type--supporting.ant-typography,
+  .mudra-type--metadata.ant-typography {
+    color: var(--muted);
+  }
+}
+
+@media (max-width: 767px) {
+  .mudra-scope {
+    @each $role in hero, page-title, metric {
+      .mudra-type--#{$role},
+      .mudra-type--#{$role}.ant-typography {
+        font-size: var(--type-#{$role}-mobile-size);
+        line-height: var(--type-#{$role}-mobile-line-height);
+      }
+    }
+  }
+}

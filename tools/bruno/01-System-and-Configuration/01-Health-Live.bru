@@ -1,0 +1,20 @@
+meta {
+  name: 01-Health-Live [IMPLEMENTED (MOUNTED-DEV)]
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/health/live
+  body: none
+  auth: none
+}
+
+docs {
+  Status: IMPLEMENTED (MOUNTED-DEV)
+  Screens: System / Readiness
+  Source: apps/server/src/app/createApp.ts
+  OpenAPI: docs/03-architecture/openapi.json (getHealthLive)
+  Summary: none
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}

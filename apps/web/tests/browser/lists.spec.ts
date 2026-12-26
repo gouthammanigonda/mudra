@@ -10,11 +10,16 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await expect(page.locator('.mudra-scope')).toHaveAttribute('data-theme', preset);
       const table = page.getByRole('table', { name: 'Document results' });
       await expect(table.getByRole('row')).toHaveCount(3);
-      await expect(page.getByRole('button', { name: 'Previous page' })).toBeDisabled();
-      await page.getByRole('button', { name: 'Next page' }).click();
+      const pagination = page.getByRole('navigation', { name: 'Pagination' });
+      const previous = pagination.getByRole('button', { name: 'Previous page' });
+      const next = pagination.getByRole('button', { name: 'Next page' });
+      await expect(previous).toBeDisabled();
+      await expect(pagination).toContainText('1–2 of 3');
+      await next.click();
       await expect(table.getByRole('row')).toHaveCount(2);
-      await expect(page.getByRole('button', { name: 'Next page' })).toBeDisabled();
-      await table.getByRole('button', { name: 'Updated' }).click();
+      await expect(pagination).toContainText('3–3 of 3');
+      await expect(next).toBeDisabled();
+      await table.getByRole('columnheader', { name: 'Updated' }).press('Enter');
       await expect(table.getByRole('columnheader', { name: 'Updated' })).toHaveAttribute(
         'aria-sort',
         'ascending',
@@ -30,7 +35,11 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       ).toBeVisible();
       await page.getByRole('button', { name: 'Clear filters' }).click();
       await expect(table.getByRole('row')).toHaveCount(3);
-      await page.getByRole('combobox', { name: 'Status', exact: true }).selectOption('Completed');
+      await page.getByRole('combobox', { name: 'Status', exact: true }).click();
+      const statusOptions = page.getByRole('listbox', { name: 'Status', exact: true });
+      await statusOptions.getByRole('option', { name: 'Completed', exact: true }).click();
+      await expect(statusOptions).toBeHidden();
+      await expect(page.locator('.ant-select-dropdown:visible')).toHaveCount(0);
       await expect(table.getByRole('row')).toHaveCount(2);
       const results = await new AxeBuilder({ page })
         .include('.mudra-scope')

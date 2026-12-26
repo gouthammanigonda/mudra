@@ -1,0 +1,30 @@
+meta {
+  name: 03-Start-Google-Account-Link [IMPLEMENTED (CONTROLLED)]
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/auth/google/link/start
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+}
+
+body:json {
+  {
+    "currentPassword": "Synthetic-example-123"
+  }
+}
+
+docs {
+  Status: IMPLEMENTED (CONTROLLED)
+  Screens: UI-016
+  Source: apps/server/src/domains/identity/google-http-boundary.ts
+  OpenAPI: docs/03-architecture/auth-google.openapi.json (startGoogleAccountLink)
+  Summary: Start explicit Google linking for the signed-in account
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}

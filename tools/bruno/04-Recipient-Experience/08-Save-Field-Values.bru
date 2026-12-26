@@ -1,0 +1,29 @@
+meta {
+  name: 08-Save-Field-Values [PLANNED]
+  type: http
+  seq: 8
+}
+
+put {
+  url: {{baseUrl}}/api/v1/recipient/documents/{{documentId}}/values
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  X-Mudra-CSRF: {{csrfToken}}
+}
+
+body:json {
+  {}
+}
+
+docs {
+  Status: PLANNED
+  Screens: UI-014
+  Source: docs/03-architecture/openapi.json
+  OpenAPI: docs/03-architecture/openapi.json (putRecipientDocumentsByIdValues)
+  Summary: rev, own field values and mark references
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}

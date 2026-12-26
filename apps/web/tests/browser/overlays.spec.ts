@@ -12,8 +12,11 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       const menu = preview.getByRole('button', { name: 'More actions' });
       await menu.press('Enter');
       await expect(menu).toHaveAttribute('aria-expanded', 'true');
-      await expect(preview.getByRole('button', { name: 'Archive', exact: true })).toBeDisabled();
-      await preview.getByRole('button', { name: 'Rename', exact: true }).press('Enter');
+      const popup = preview.getByRole('menu');
+      await expect(popup).toBeVisible();
+      await expect(menu).toHaveAttribute('aria-haspopup', 'menu');
+      await expect(popup.getByRole('menuitem', { name: 'Archive', exact: true })).toBeDisabled();
+      await popup.getByRole('menuitem', { name: 'Rename', exact: true }).press('Enter');
       await expect(preview.getByRole('status')).toHaveText('Selected: Rename');
       await expect(menu).toBeFocused();
       await menu.press('Enter');
@@ -24,15 +27,32 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await expect(
         preview.getByText('Final PDF availability depends on completion.'),
       ).toBeVisible();
+      await expect(preview.locator('.ant-popover')).toBeVisible();
       await info.press('Escape');
+      await expect(info).toHaveAttribute('aria-expanded', 'false');
+      await expect(preview.locator('.ant-popover')).not.toBeVisible();
       const help = preview.getByRole('button', { name: 'Help', exact: true });
       await help.focus();
       await expect(help).toHaveAccessibleDescription(
         'The final PDF is available after completion.',
       );
-      await expect(preview.locator('.mudra-tooltip-visible')).toBeVisible();
+      const tooltip = preview.getByRole('tooltip', {
+        name: 'The final PDF is available after completion.',
+        exact: true,
+      });
+      await expect(tooltip).toBeVisible();
       await help.press('Escape');
-      await expect(preview.locator('.mudra-tooltip-visible')).toHaveCount(0);
+      await expect(tooltip).not.toBeVisible();
+      await expect(help).toBeFocused();
+      await expect(help).toHaveAccessibleDescription(
+        'The final PDF is available after completion.',
+      );
+      // A fresh focus can reopen help, but Escape must dismiss it again.
+      await info.focus();
+      await help.focus();
+      await expect(tooltip).toBeVisible();
+      await help.press('Escape');
+      await expect(tooltip).not.toBeVisible();
 
       const trigger = preview.getByRole('button', { name: 'Open confirmation' });
       await trigger.click();

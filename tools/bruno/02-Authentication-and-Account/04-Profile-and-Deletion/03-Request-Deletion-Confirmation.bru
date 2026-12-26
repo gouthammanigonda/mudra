@@ -1,0 +1,28 @@
+meta {
+  name: 03-Request-Deletion-Confirmation [IMPLEMENTED (CONTROLLED)]
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/me/deletion/confirmation
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+}
+
+body:json {
+  {}
+}
+
+docs {
+  Status: IMPLEMENTED (CONTROLLED)
+  Screens: UI-016
+  Source: apps/server/src/domains/identity/deletion-http-boundary.ts
+  OpenAPI: docs/03-architecture/openapi.json (requestAccountDeletionConfirmation)
+  Summary: Request account deletion confirmation
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}

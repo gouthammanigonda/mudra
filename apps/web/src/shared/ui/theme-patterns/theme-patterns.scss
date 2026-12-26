@@ -37,24 +37,55 @@
     padding: var(--space-8);
   }
 
-  .mudra-catalog-playground {
+  .mudra-source-preview,
+  .mudra-source-grid,
+  .mudra-source-example {
     display: grid;
     gap: var(--space-12);
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
-  .mudra-catalog-preview {
-    display: grid;
-    place-items: center;
-    padding: var(--space-24);
+  .mudra-source-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    align-items: start;
+  }
+
+  .mudra-source-grid--wide {
+    grid-template-columns: minmax(0, 1fr);
+
+    .mudra-source-control {
+      gap: var(--space-12);
+      justify-items: stretch;
+    }
+  }
+
+  .mudra-source-example {
+    padding: var(--space-12);
     border: 1px solid var(--separator);
     border-radius: var(--card-radius);
-    background: var(--canvas);
+    background: var(--surface);
   }
 
-  .mudra-catalog-controls {
+  .mudra-source-control {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-    gap: var(--space-12);
+    justify-items: start;
+    min-width: 0;
+
+    > * {
+      max-width: 100%;
+    }
+
+    > .mudra-field {
+      width: 100%;
+    }
+  }
+
+  .mudra-source-code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    min-width: 0;
+    margin: 0;
   }
 
   .mudra-theme-grid {

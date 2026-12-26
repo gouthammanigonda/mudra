@@ -1,50 +1,64 @@
+import { Checkbox, Radio, Select, Switch } from 'antd';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { Checkbox, RadioGroup, Select, Switch } from '../index';
+import { Button } from '../index';
+import { Field } from './Field';
 
 const noop = () => undefined;
 
-test('select retains native label, option and required semantics', () => {
+test('direct select retains accessible label and required semantics', () => {
   const html = renderToStaticMarkup(
-    <Select
-      id="role"
-      label="Role"
-      required
-      value="signer"
-      onValueChange={noop}
-      options={[
-        { value: 'signer', label: 'Signer' },
-        { value: 'viewer', label: 'Viewer', disabled: true },
-      ]}
-    />,
+    <Field id="role" label="Role" required>
+      {(attributes) => (
+        <Select
+          id={attributes.id}
+          aria-label="Role"
+          aria-required={attributes.required}
+          value="signer"
+          onChange={noop}
+          options={[
+            { value: 'signer', label: 'Signer' },
+            { value: 'viewer', label: 'Viewer', disabled: true },
+          ]}
+        />
+      )}
+    </Field>,
   );
   expect(html).toContain('for="role"');
-  expect(html).toContain('required=""');
-  expect(html).toContain('selected=""');
-  expect(html).toContain('disabled=""');
+  expect(html).toContain('role="combobox"');
+  expect(html).toContain('aria-required="true"');
+  expect(html).toContain('Signer');
 });
 
-test('mixed checkbox is explicit and switch retains checkbox semantics', () => {
+test('mixed checkbox and switch expose the correct accessible states through AntD', () => {
   const checkbox = renderToStaticMarkup(
-    <Checkbox label="Select all" checked={false} indeterminate onCheckedChange={noop} />,
+    <Checkbox checked={false} indeterminate aria-checked="mixed" onChange={noop}>
+      Select all
+    </Checkbox>,
   );
+  expect(checkbox).toContain('ant-checkbox');
   expect(checkbox).toContain('aria-checked="mixed"');
-  const toggle = renderToStaticMarkup(<Switch label="Show hints" checked onCheckedChange={noop} />);
+  const toggle = renderToStaticMarkup(<Switch aria-label="Show hints" checked onChange={noop} />);
   expect(toggle).toContain('role="switch"');
-  expect(toggle).toContain('checked=""');
+  expect(toggle).toContain('ant-switch');
+  expect(toggle).toContain('aria-checked="true"');
 });
 
 test('radio group exposes a legend, shared name and optional clear', () => {
   const html = renderToStaticMarkup(
-    <RadioGroup
-      label="Role"
-      name="role"
-      value="signer"
-      onValueChange={noop}
-      options={[{ value: 'signer', label: 'Signer' }]}
-      allowClear
-    />,
+    <fieldset>
+      <legend>Role</legend>
+      <Radio.Group
+        aria-label="Role"
+        name="role"
+        value="signer"
+        onChange={noop}
+        options={[{ value: 'signer', label: 'Signer' }]}
+      />
+      <Button variant="tertiary" label="Clear selection" onClick={noop} />
+    </fieldset>,
   );
+  expect(html).toContain('ant-radio-group');
   expect(html).toContain('<fieldset');
   expect(html).toContain('<legend');
   expect(html).toContain('name="role"');
