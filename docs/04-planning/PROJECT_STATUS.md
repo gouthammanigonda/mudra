@@ -1869,7 +1869,25 @@ Source-level audit of `ComponentCatalog.tsx`, `PreviewGrid.tsx`, and `DialogExam
 
 PR #138 is **conditionally eligible** for FE-FND-06 integration pending owner disposition on those two manual checks and passing required CI on this doc-only update. No merge, UI-010, PR #77, backend, or Scalar changes performed.
 
+### FE-FND-06 — PR #138 integrated into `develop` (2026-12-26 IST)
 
+Product owner authorized merging PR #138 (`frontend/antd-cleanup-status`, head `03b40e94ec112d3a23586e25035553e05e5904cc`) into `develop` (`2ac4b160c6ca324fcb2882506dcb1f64f4c8d577`) and explicitly deferred manual **VoiceOver** and **Safari clipboard** checks to consolidated frontend acceptance ([comment 8088158247](https://github.com/gouthammanigonda/mudra/pull/138#issuecomment-8088158247)). Merged via standard merge commit `94648f20cae54d55602f1983d23a1825482d0c51` (at `2026-12-26T07:59:55Z`, full ancestry preserved; no bypass, no `main` promotion, no deployment).
+
+- Pre-merge PR CI (`03b40e94`): engineering [`51917903882`](https://github.com/gouthammanigonda/mudra/actions/runs/51917903882), frontend [`51917903867`](https://github.com/gouthammanigonda/mudra/actions/runs/51917903867), staging [`51917903865`](https://github.com/gouthammanigonda/mudra/actions/runs/51917903865), auth [`51917903857`](https://github.com/gouthammanigonda/mudra/actions/runs/51917903857) — all **success**.
+- Post-merge `develop` CI (`94648f20`): engineering [`51918797478`](https://github.com/gouthammanigonda/mudra/actions/runs/51918797478) (6m52s), frontend [`51918797479`](https://github.com/gouthammanigonda/mudra/actions/runs/51918797479) — both **success**.
+
+### FE-FND-07 — Application architecture foundation verification (2026-12-26 IST)
+
+Inspected latest `develop` (`94648f20cae54d55602f1983d23a1825482d0c51`) against DOC-014 v0.2 and existing CI evidence (reusing passing engineering `51918797478` and frontend `51918797479` without redundant re-runs):
+
+- **API client, auth, CSRF & errors:** **Ready (JSON).** `apiClient.ts` enforces literal `/api/(auth|v1)/...` paths, mandatory `X-Mudra-CSRF` on non-GET methods, same-origin credentials/mode, `redirect: 'error'`, `cache: 'no-store'`, `referrerPolicy: 'no-referrer'`, `AbortSignal`, and runtime decoders. `ApiError.ts` hides raw backend errors. `apiProxy.ts` defaults safely to `http://127.0.0.1:3000`.
+- **React Query:** **Ready.** `createScopeQueryClient()` disables retries (`retry: false`). `sessionController.ts` creates a fresh disposable `QueryClient` per scope and cancels/clears prior caches on refresh, logout, expiry, and unmount. Query keys exclude tokens/CSRF/PII (`['account', 'profile']`, `['configuration', 'limits', accountId]`). `useRuntimeLimits` fails closed (`staleTime: 0`, hides stale limits on refetch error). Minor non-blocking note: `useAccountProfile` uses imperative `saveName()` rather than `useMutation`.
+- **Zustand / client state separation:** **Verified (no stores yet, by design).** `zustand@5.1.0` is pinned; no global catch-all store or server-cache mirror exists. Ready for a transient, non-persisted upload/editor store when UI-010/editor starts.
+- **React Router & session handling:** **Ready.** `AppProviders` composes `AppErrorBoundary`, `ThemeScope`, `QueryClientProvider`, and `BrowserRouter`. `RouteGuard` (`entry`/`account`/`verified`) and `sessionController.ts` enforce presentation-only guards, expiry scheduling, visibility/focus/online revalidation, and fail-closed `logoutUnconfirmed`. `AppRoutes.tsx` mounts only `/` and `*` until product routes are added.
+- **Layer boundaries:** **Ready.** ESLint `mudra/module-boundaries` and `scripts/module-boundaries.test.mjs` pass in CI; `shared/ui/` has no API/feature imports and `api/` has no app/feature/UI imports.
+- **Shared UI, AntD & tokens:** **Ready.** `ThemeScope` + `antTheme.ts` derive AntD tokens from `@mudra/design-tokens` with scoped `getPopupContainer` and zero `document.body` static overlays. Five-family catalog (`CMP-01`, `CMP-02`, `CMP-03`, `CMP-16`, `CMP-21`) and upload primitives (`Dropzone`, `UploadRow` in `apps/web/src/shared/ui/upload/Upload.tsx`) are in place.
+
+**No blocking foundation defects found.** Expected UI-010-scoped work (not foundation defects): `apps/web/src/api/documents/` with runtime decoders and `Idempotency-Key`, narrow multipart upload adapter (with `X-Mudra-CSRF`, `AbortSignal`, progress reporting), transient upload queue state, and a `verified`-guarded route under `SessionProvider`. Backend PRs `#206`–`#208` remain subject to their own gates before end-to-end integration. Manual VoiceOver and Safari clipboard checks remain deferred to consolidated frontend acceptance. No application code, backend, Scalar, canonical HTML, or PR #77 modified.
 
 ### BE-TOOL-01 Bruno adoption checkpoint — 2026-12-26 IST
 
