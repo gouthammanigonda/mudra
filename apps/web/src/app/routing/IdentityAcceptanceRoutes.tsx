@@ -97,6 +97,7 @@ function UploadRoute() {
     <UploadDocumentsPage
       limits={snapshot?.limits ?? null}
       loadingLimits={query.isPending}
+      csrfToken={state.kind === 'verified' ? state.account.csrfToken : ''}
       onExit={() => void navigate('/dashboard')}
     />
   );

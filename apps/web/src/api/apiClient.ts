@@ -6,8 +6,16 @@ type RequestOptions = { signal?: AbortSignal } & (
   | { method: 'POST' | 'PATCH' | 'PUT' | 'DELETE'; csrf: CsrfProof; json?: unknown }
 );
 
+export type MultipartRequestOptions = {
+  formData: FormData;
+  csrf: CsrfProof;
+  idempotencyKey: string;
+  signal?: AbortSignal;
+  onProgress?: (percent: number | undefined) => void;
+};
+
 function requestPath(path: string): string {
-  // Only approved API namespaces and literal path segments can reach fetch.
+  // Only approved API namespaces and literal path segments can reach transport.
   if (!/^\/api\/(auth|v1)(\/[A-Za-z0-9_-]+)+$/.test(path)) {
     throw new ApiError('INVALID_API_PATH');
   }
@@ -22,6 +30,17 @@ function csrfHeader(proof: CsrfProof): string {
   return proof.token;
 }
 
+function idempotencyHeader(key: string): string {
+  if (
+    key.length < 16 ||
+    key.length > 128 ||
+    [...key].some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)
+  ) {
+    throw new ApiError('INVALID_IDEMPOTENCY_KEY');
+  }
+  return key;
+}
+
 function responseError(status: number, body: unknown): ApiError {
   const error = isRecord(body) && isRecord(body.error) ? body.error : {};
   const code =
@@ -33,7 +52,23 @@ function responseError(status: number, body: unknown): ApiError {
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(error.requestId)
       ? error.requestId
       : null;
-  return new ApiError(code, status, requestId);
+  const currentRevision =
+    typeof error.currentRevision === 'string' &&
+    /^(0|[1-9][0-9]{0,19})$/.test(error.currentRevision)
+      ? error.currentRevision
+      : null;
+  return new ApiError(code, status, requestId, currentRevision);
+}
+
+function parseJsonBody(contentType: string | null, rawText: string): unknown {
+  if (contentType?.split(';')[0]?.trim().toLowerCase() !== 'application/json') {
+    return undefined;
+  }
+  try {
+    return JSON.parse(rawText) as unknown;
+  } catch {
+    return undefined;
+  }
 }
 
 export function readData(body: unknown): unknown {
@@ -93,4 +128,81 @@ export async function requestJson<T>(
   if (!response.ok) throw responseError(response.status, payload);
   if (payload === undefined) throw new ApiError('INVALID_API_RESPONSE', response.status);
   return decode(payload);
+}
+
+/** Narrow XHR adapter for same-origin multipart uploads requiring real byte progress. */
+export function requestMultipart<T>(
+  path: string,
+  options: MultipartRequestOptions,
+  decode: (body: unknown) => T,
+): Promise<T> {
+  const url = requestPath(path);
+  const csrf = csrfHeader(options.csrf);
+  const key = idempotencyHeader(options.idempotencyKey);
+  if (options.signal?.aborted) {
+    return Promise.reject(new DOMException('Upload aborted.', 'AbortError'));
+  }
+
+  return new Promise<T>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    let settled = false;
+
+    const cleanup = () => {
+      options.signal?.removeEventListener('abort', onAbort);
+    };
+    const fail = (error: unknown) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(error);
+    };
+    const onAbort = () => {
+      xhr.abort();
+      fail(new DOMException('Upload aborted.', 'AbortError'));
+    };
+
+    xhr.open('POST', url, true);
+    xhr.responseType = 'text';
+    xhr.setRequestHeader('Accept', 'application/json');
+    xhr.setRequestHeader('X-Mudra-CSRF', csrf);
+    xhr.setRequestHeader('Idempotency-Key', key);
+
+    xhr.upload.addEventListener('progress', (event) => {
+      if (!options.onProgress || settled) return;
+      if (event.lengthComputable && event.total > 0) {
+        options.onProgress(
+          Math.min(100, Math.max(0, Math.round((event.loaded / event.total) * 100))),
+        );
+      } else {
+        options.onProgress(undefined);
+      }
+    });
+
+    xhr.addEventListener('load', () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      const payload = parseJsonBody(xhr.getResponseHeader('content-type'), xhr.responseText ?? '');
+      if (xhr.status < 200 || xhr.status >= 300) {
+        reject(responseError(xhr.status, payload));
+        return;
+      }
+      if (payload === undefined) {
+        reject(new ApiError('INVALID_API_RESPONSE', xhr.status));
+        return;
+      }
+      try {
+        resolve(decode(payload));
+      } catch (error) {
+        reject(error);
+      }
+    });
+
+    xhr.addEventListener('error', () => fail(new ApiError('NETWORK_ERROR')));
+    xhr.addEventListener('timeout', () => fail(new ApiError('NETWORK_ERROR')));
+    xhr.addEventListener('abort', () => fail(new DOMException('Upload aborted.', 'AbortError')));
+
+    options.signal?.addEventListener('abort', onAbort, { once: true });
+    xhr.send(options.formData);
+  });
 }

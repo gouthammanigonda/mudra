@@ -63,7 +63,7 @@ export function useLocalPdfImport() {
     files: readonly File[],
     existing: readonly LocalFile[],
     limits: RuntimeLimits | null,
-    onAccepted: (file: LocalFile) => void,
+    onAccepted: (file: LocalFile, allowDuplicate: boolean, source: File) => void,
     onNotice: (message: string) => void,
   ) {
     if (active.current) return;
@@ -103,16 +103,18 @@ export function useLocalPdfImport() {
           const error = checkFiles([...accepted, row], limits);
           if (error) throw new Error(error);
           // Identical bytes may be separate ordered file instances, but only with consent.
+          let allowDuplicate = false;
           if ([...documents.current.values()].some((old) => old.digest === resource?.digest)) {
             const allow = await confirmDuplicate(file.name, controller);
             if (!allow || controller.signal.aborted) {
               await resource.close();
               continue;
             }
+            allowDuplicate = true;
           }
           documents.current.set(row.id, resource);
           accepted.push(row);
-          onAccepted(row);
+          onAccepted(row, allowDuplicate, file);
         } catch {
           if (resource) await resource.close().catch(() => undefined);
           if (!controller.signal.aborted)
