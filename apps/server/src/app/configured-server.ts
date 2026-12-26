@@ -4,6 +4,7 @@ import type { RuntimeConfigDb } from '../infrastructure/database/runtime-config-
 import { createIdentityComposition } from '../domains/identity/identity-composition.js';
 import { operatorIdSchema } from '../domains/runtime-config/limits.js';
 import { createApp } from './createApp.js';
+import { createDraftComposition } from './draft-router.js';
 import { createFileContentComposition, type ContentObjectStorage } from './file-content-router.js';
 import { createFileOrderComposition } from './file-order-router.js';
 import { createFileRemovalComposition } from './file-removal-router.js';
@@ -25,6 +26,8 @@ type Options = Parameters<typeof createIdentityComposition>[0] & {
     service: Omit<UploadOptions['service'], 'pool'>;
     multipartMaxBodyBytes: number;
   };
+  // Only the disposable draft candidate enables this binding.
+  controlledDraft?: Pick<Parameters<typeof createDraftComposition>[0], 'admit'>;
   // Explicit development-only binding for reorder, removal and content streaming.
   controlledDocumentFiles?: {
     storage: ContentObjectStorage;
@@ -49,6 +52,13 @@ export async function createConfiguredServer(options: Options) {
     'identity_token_gate',
   ]) {
     await options.database.query('SELECT 1 FROM ?? LIMIT 0', [table]);
+  }
+  if (options.controlledDraft) {
+    if (options.configurationVersion !== 2)
+      throw new Error('Controlled drafts require configuration v2');
+    for (const table of ['recipient', 'radio_group', 'field']) {
+      await options.locks.promise().query('SELECT 1 FROM ?? LIMIT 0', [table]);
+    }
   }
   if (options.controlledUpload && options.configurationVersion !== 2) {
     throw new Error('Controlled uploads require configuration v2');
@@ -120,6 +130,17 @@ export async function createConfiguredServer(options: Options) {
     router: ReturnType<typeof createFileOrderComposition>['router'];
     stopAndDrain: (timeoutMs: number) => Promise<boolean>;
   }> = [];
+  if (options.controlledDraft) {
+    documentFileCompositions.push(
+      createDraftComposition({
+        origin: options.origin,
+        csrf: identity.csrf,
+        peerMode: options.peerMode ?? 'direct',
+        pool: options.locks,
+        admit: options.controlledDraft.admit,
+      }),
+    );
+  }
   if (options.controlledDocumentFiles) {
     const peerMode = options.peerMode ?? 'direct';
     const { storage, streamTimeoutMs, maxConcurrentStreams, admitMutation } =
