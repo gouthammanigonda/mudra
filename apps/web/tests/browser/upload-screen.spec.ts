@@ -64,6 +64,7 @@ test('UI-010 passes accessibility across remaining themes, states and 320px refl
 
   for (const scenario of ['transfers', 'empty', 'unavailable']) {
     await page.goto(route + scenario);
+    await expect(page.locator('.mudra-preview')).toBeVisible();
     const results = await new AxeBuilder({ page })
       .include('.mudra-preview')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
