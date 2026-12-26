@@ -1,7 +1,16 @@
 import { contrastRatio, presetNames, resolveTheme } from '@mudra/design-tokens';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { Button, DocumentIllustration, Icon, Link, Typography } from './index';
+import {
+  Button,
+  DocumentIllustration,
+  Icon,
+  Link,
+  Typography,
+  typographyRoles,
+  typographyRoleSizes,
+  typographySizes,
+} from './index';
 
 test('typography separates visual role from semantic heading level', () => {
   const html = renderToStaticMarkup(
@@ -9,7 +18,42 @@ test('typography separates visual role from semantic heading level', () => {
       Documents
     </Typography>,
   );
-  expect(html).toContain('<h3 class="mudra-type mudra-type--page-title">Documents</h3>');
+  expect(html).toMatch(/<h3[^>]*mudra-type--page-title[^>]*>Documents<\/h3>/);
+  expect(html).toContain('ant-typography');
+});
+
+test('typography size aliases reuse approved roles without changing semantic elements', () => {
+  expect(Object.keys(typographyRoleSizes).sort()).toEqual([...typographyRoles].sort());
+  for (const [size, role] of Object.entries(typographySizes)) {
+    expect(typographyRoleSizes[role]).toBe(size);
+  }
+  expect(
+    renderToStaticMarkup(
+      <Typography size="xl" as="h2">
+        Documents
+      </Typography>,
+    ),
+  ).toBe(
+    renderToStaticMarkup(
+      <Typography role="section-title" as="h2">
+        Documents
+      </Typography>,
+    ),
+  );
+  expect(
+    renderToStaticMarkup(
+      <Typography size="xs" role="eyebrow" as="span">
+        Workspace
+      </Typography>,
+    ),
+  ).toContain('mudra-type--eyebrow');
+  expect(() =>
+    renderToStaticMarkup(
+      <Typography size="xs" role="hero" as="h1">
+        Mudra
+      </Typography>,
+    ),
+  ).toThrow('Typography size must match its approved visual role');
 });
 
 test('icons and illustrations distinguish decorative from informative artwork', () => {
@@ -23,6 +67,7 @@ test('icons and illustrations distinguish decorative from informative artwork', 
 
 test('buttons default to non-submit, icon-only actions have names, pending prevents activation', () => {
   const normal = renderToStaticMarkup(<Button label="Continue" />);
+  expect(normal).toContain('ant-btn');
   expect(normal).toContain('type="button"');
   expect(normal).toContain('aria-label="Continue"');
   const icon = renderToStaticMarkup(<Button variant="icon" icon="more" label="Document actions" />);
@@ -31,8 +76,8 @@ test('buttons default to non-submit, icon-only actions have names, pending preve
   expect(pending).toContain('disabled=""');
   expect(pending).toContain('aria-busy="true"');
   expect(pending).toContain('aria-label="Sending..."');
-  expect(pending).toContain('mudra-button-content');
-  expect(pending).toContain('mudra-button-pending');
+  expect(pending).toContain('ant-btn-loading');
+  expect(pending).toContain('Sending...');
   expect(() => renderToStaticMarkup(<Button label=" " />)).toThrow();
 });
 

@@ -1,3 +1,4 @@
+import { Skeleton } from 'antd';
 import type { ReactNode } from 'react';
 import { Button } from '../Button';
 import { DocumentIllustration } from '../Icon';
@@ -53,10 +54,8 @@ export function LoadingState({
       <div role="status">{label}</div>
       <div aria-busy="true">
         {children}
-        <div className="mudra-skeleton-lines" aria-hidden="true">
-          <span />
-          <span />
-          <span />
+        <div aria-hidden="true">
+          <Skeleton active title={false} paragraph={{ rows: 3, width: ['100%', '70%', '85%'] }} />
         </div>
       </div>
     </div>

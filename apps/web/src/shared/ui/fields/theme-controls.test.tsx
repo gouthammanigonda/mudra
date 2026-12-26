@@ -1,6 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { ColorPicker, DateControl, Slider } from '../index';
+import { ColorPicker, DatePicker, Slider } from 'antd';
+import dayjs from 'dayjs';
+import { TextInput } from '../index';
+import { assertSliderValue, isOpaqueHex } from './themeControlValues';
 import { formatDateOnly, isDateOnly } from './dateOnly';
 
 const noop = () => undefined;
@@ -13,30 +16,36 @@ test('calendar validation handles leap years and date-only formatting', () => {
   expect(formatDateOnly('2026-12-07')).toBe('07/12/2026');
 });
 
-test('date input is native and optional clear is absent for required dates', () => {
-  const optional = renderToStaticMarkup(
-    <DateControl label="Date" value="2026-12-07" onValueChange={noop} />,
+test('direct date picker preserves date-only display and required label', () => {
+  const html = renderToStaticMarkup(
+    <DatePicker
+      aria-label="Date"
+      aria-required
+      value={dayjs('2026-12-07')}
+      format="DD/MM/YYYY"
+      allowClear={false}
+    />,
   );
-  expect(optional).toContain('type="date"');
-  expect(optional).toContain('07/12/2026');
-  expect(optional).toContain('aria-label="Clear date"');
-  const required = renderToStaticMarkup(
-    <DateControl label="Date" value="" required onValueChange={noop} />,
-  );
-  expect(required).toContain('required=""');
-  expect(required).not.toContain('Clear date');
+  expect(html).toContain('ant-picker');
+  expect(html).toContain('07/12/2026');
+  expect(html).toContain('aria-required="true"');
+  expect(html).not.toContain('ant-picker-clear');
 });
 
 test('slider validates exact bounds and color separates invalid draft', () => {
-  expect(() =>
-    renderToStaticMarkup(
-      <Slider label="Radius" value={7} min={4} max={16} step={2} onValueChange={noop} />,
-    ),
-  ).toThrow();
+  expect(() => assertSliderValue(7, 4, 16, 2)).toThrow();
+  expect(() => assertSliderValue(8, 4, 16, 2)).not.toThrow();
+  expect(isOpaqueHex('#12')).toBe(false);
+  expect(isOpaqueHex('#A34630')).toBe(true);
   const html = renderToStaticMarkup(
-    <ColorPicker label="Primary" color="#A34630" hexDraft="#12" onHexChange={noop} />,
+    <>
+      <Slider ariaLabelForHandle="Radius" value={8} min={4} max={16} step={2} />
+      <ColorPicker value="#A34630" format="hex" disabledAlpha />
+      <TextInput label="Primary hex" value="#12" onValueChange={noop} />
+    </>,
   );
-  expect(html).toContain('type="color"');
-  expect(html).toContain('value="#a34630"');
+  expect(html).toContain('role="slider"');
+  expect(html).toContain('aria-valuenow="8"');
+  expect(html).toContain('ant-color-picker');
   expect(html).toContain('value="#12"');
 });

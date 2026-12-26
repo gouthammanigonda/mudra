@@ -48,6 +48,8 @@ All five canonical OpenAPI 3.1.0 specification files passed import via `openApiT
 
 ## Verification status
 
+- **Develop reconciliation (`94648f2`):** All five OpenAPI files are byte-identical to the earlier review. Regeneration changed no requests. An independent scratch check imported all 63 operations with `@usebruno/converters` 0.26.0 and parsed all 69 request files with `@usebruno/lang` 0.42.0.
+
 - **OpenAPI 3.1.0 import compatibility (`@usebruno/converters` 4.4.0):** **PASS** (63/63 operations across all 5 specs).
 - **Reproducible regeneration:** **PASS** (`node tools/bruno/generate-collection.mjs` run twice produces zero diff).
 - **Bruno CLI parsing (`@usebruno/lang` / `@usebruno/cli` 4.4.0):** **PASS** (0 parse warnings across all 69 `.bru` request files, and re-verified on all 14 modified `.bru` files after contract fixes below).
@@ -56,11 +58,9 @@ All five canonical OpenAPI 3.1.0 specification files passed import via `openApiT
   1. **Bootstrap CSRF header:** Added `X-Mudra-CSRF: bootstrap` to the 7 bootstrap auth operations (`registerAccount`, `signInAccount`, `getAccountSession`, `requestPasswordRecovery`, `confirmPasswordRecovery`, `confirmEmailVerification`, `startGoogleSignIn`) and workflow steps 2–3 (`02-Sign-In.bru`, `03-Get-Session-CSRF.bru`), keeping session-bound `{{csrfToken}}` on mutating endpoints.
   2. **Multipart PDF upload fields:** Removed the unsupported `metadata` JSON form part that `apps/server/src/infrastructure/pdf/decode-multipart.ts` rejects with `400 INVALID_REQUEST`. Upload requests now send only `allowDuplicate`, `file` (`@contentType(application/pdf)`), and `expectedRevision` (for additional uploads), with response assertions on status `201`, `cache-control: private, no-store`, `revision`, and `file.position`.
   3. **Verified-account prerequisite:** Documented `emailVerified=1` requirement on `04-Get-Config-Limits.bru`.
-- **Live 6-step execution against `createConfiguredServer`:** **Blocked / Unverified** — no existing managed local development entrypoint on `develop` (`2ac4b160`) starts `createConfiguredServer` with `configurationVersion: 2` and `controlledUpload`:
-  - `apps/server/src/entrypoints/api.ts` (`pnpm dev:api`) mounts only `/api/v1/health/live` and `/api/v1/health/ready`.
-  - `apps/server/src/entrypoints/configured-preview.ts` requires `loadIdentityPreviewConfig()` (Resend, `MUDRA_CONFIG_OWNER_USER_ID`) and omits `configurationVersion: 2` and `controlledUpload`.
-  - `scripts/feasibility/upload-http-positive-probe.mjs` is CI-only (`assert.equal(process.env.CI, 'true')`, requires `RUNNER_TEMP`, `qpdf`, pinned `node@sha256:...` Docker image, TLS cert/key, and `mudra_combined_fresh_test`).
-  - Docker daemon is not running on this host, no `.env` exists in this worktree, and local Homebrew `mysqld` denies passwordless root login (`ERROR 1045 (28000)`).
+- **Controlled backend fixture:** **PASS** at `6bbe2b041df84551795b9d9d5288887c7cffb280`. Disposable Docker MySQL 8.4 applied all 23 migrations. The existing `bfr04-configured-composition.smoke.ts` verified session and CSRF, configuration and admin boundaries, uploads and replay, conflict and resource limits, and shutdown. [PR #210 evidence](https://github.com/gouthammanigonda/mudra/pull/210#issuecomment-8088334549)
+- **Six-request Bruno workflow:** **Unverified**. The backend fixture starts and drives its own temporary server. The prior Bruno health smoke verified a single request against a loopback health endpoint.
+
 
 ## Tooling prerequisites
 
