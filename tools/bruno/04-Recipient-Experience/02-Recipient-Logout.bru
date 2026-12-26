@@ -1,0 +1,25 @@
+meta {
+  name: 02-Recipient-Logout [PLANNED]
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/recipient/access/logout
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  X-Mudra-CSRF: {{csrfToken}}
+}
+
+docs {
+  Status: PLANNED
+  Screens: UI-013
+  Source: docs/03-architecture/openapi.json
+  OpenAPI: docs/03-architecture/openapi.json (postRecipientAccessLogout)
+  Summary: Revoke current guest session only
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}

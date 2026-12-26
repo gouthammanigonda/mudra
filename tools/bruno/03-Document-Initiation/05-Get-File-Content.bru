@@ -1,0 +1,20 @@
+meta {
+  name: 05-Get-File-Content [UNMERGED CANDIDATE (PR #208)]
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/v1/documents/{{documentId}}/files/{{fileId}}/content
+  body: none
+  auth: none
+}
+
+docs {
+  Status: UNMERGED CANDIDATE (PR #208)
+  Screens: UI-011
+  Source: PR #208 antigravity/wp0403-file-content
+  OpenAPI: docs/03-architecture/openapi.json (getDocumentsByIdFilesByFileIdContent)
+  Summary: none
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}

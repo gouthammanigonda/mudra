@@ -16,7 +16,10 @@ test('required progress excludes optional fields', () => {
     />,
   );
   expect(html).toContain('1 of 1 completed');
-  expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Next required"/);
+  expect(html).toContain('aria-current="true"');
+  expect(html).toContain('ant-btn-variant-filled');
+  expect(html).toContain('ant-btn-variant-outlined');
+  expect(html).toMatch(/<button(?=[^>]*\bdisabled="")(?=[^>]*\baria-label="Next required")[^>]*>/);
 });
 
 test('review cannot finish when an optional populated value is invalid', () => {
@@ -30,7 +33,7 @@ test('review cannot finish when an optional populated value is invalid', () => {
       onFinish={() => undefined}
     />,
   );
-  expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Finish signing"/);
+  expect(html).toMatch(/<button(?=[^>]*\bdisabled="")(?=[^>]*\baria-label="Finish signing")[^>]*>/);
 });
 
 test('waiting state never offers final PDF access', () => {
@@ -58,6 +61,6 @@ test('pending review disables submission and editing', () => {
       onFinish={() => undefined}
     />,
   );
-  expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Submitting…"/);
-  expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Edit Name"/);
+  expect(html).toMatch(/<button(?=[^>]*\bdisabled="")(?=[^>]*\baria-label="Submitting…")[^>]*>/);
+  expect(html).toMatch(/<button(?=[^>]*\bdisabled="")(?=[^>]*\baria-label="Edit Name")[^>]*>/);
 });

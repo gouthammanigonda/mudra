@@ -1,0 +1,35 @@
+meta {
+  name: 04-Delete-Theme [IMPLEMENTED (UNMOUNTED)]
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/themes/{{documentId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  X-Mudra-CSRF: {{csrfToken}}
+  Idempotency-Key: {{idempotencyKey}}
+}
+
+body:json {
+  {}
+}
+
+script:pre-request {
+  // Generate a fresh Idempotency-Key per attempt (override manually when testing replay).
+  bru.setVar("idempotencyKey", "bruno-" + Date.now() + "-" + Math.random().toString(16).slice(2, 10));
+}
+
+docs {
+  Status: IMPLEMENTED (UNMOUNTED)
+  Screens: UI-017, UI-024
+  Source: apps/server/src/domains/themes/theme-http-boundary.ts
+  OpenAPI: docs/03-architecture/openapi.json (deleteThemesById)
+  Summary: rev, expectedPreferenceRevision
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}

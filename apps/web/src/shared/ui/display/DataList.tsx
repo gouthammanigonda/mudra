@@ -1,5 +1,5 @@
+import { Card, Empty, Table, type TableColumnsType } from 'antd';
 import type { ReactNode } from 'react';
-import { Button } from '../Button';
 
 export type SortDirection = 'ascending' | 'descending';
 export type Column<Row> = {
@@ -20,8 +20,8 @@ type Props<Row> = {
   emptyMessage: string;
 };
 
-/** Caller owns ordering, fetching and actions. Mobile view uses the same column definitions. */
-export function DataList<Row>({
+/** Responsive document-list composition; the caller owns sorting and fetching. */
+export function DataList<Row extends object>({
   label,
   rows,
   rowKey,
@@ -38,124 +38,63 @@ export function DataList<Row>({
   ) {
     throw new Error('Data list requires a name, unique columns and unique rows');
   }
-  if (rows.length === 0) return <p className="mudra-list-empty">{emptyMessage}</p>;
+  if (rows.length === 0) return <Empty description={emptyMessage} />;
+
+  const tableColumns: TableColumnsType<Row> = columns.map((column) => ({
+    key: column.key,
+    title: column.label,
+    render: (_value: unknown, row: Row) => column.render(row),
+    ...(column.sortable && onSortChange
+      ? {
+          sorter: true,
+          sortOrder:
+            sort?.key === column.key
+              ? sort.direction === 'ascending'
+                ? 'ascend'
+                : 'descend'
+              : null,
+        }
+      : {}),
+  }));
+
   return (
     <div className="mudra-data-list">
       <div className="mudra-desktop-list">
-        <table aria-label={label}>
-          <thead>
-            <tr>
-              {columns.map((column) => (
-                <th
-                  key={column.key}
-                  scope="col"
-                  aria-sort={sort?.key === column.key ? sort.direction : undefined}
-                >
-                  {column.sortable && onSortChange ? (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onSortChange({
-                          key: column.key,
-                          direction:
-                            sort?.key === column.key && sort.direction === 'ascending'
-                              ? 'descending'
-                              : 'ascending',
-                        })
-                      }
-                    >
-                      {column.label}
-                      {sort?.key === column.key && (
-                        <span aria-hidden="true">
-                          {sort.direction === 'ascending' ? ' ↑' : ' ↓'}
-                        </span>
-                      )}
-                    </button>
-                  ) : (
-                    column.label
-                  )}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={rowKey(row)}>
-                {columns.map((column) => (
-                  <td key={column.key}>{column.render(row)}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <Table<Row>
+          aria-label={label}
+          rowKey={rowKey}
+          columns={tableColumns}
+          dataSource={rows}
+          tableLayout="fixed"
+          pagination={false}
+          sortDirections={['ascend', 'descend', 'ascend']}
+          showSorterTooltip={false}
+          onChange={(_pagination, _filters, sorter, extra) => {
+            if (extra.action !== 'sort' || Array.isArray(sorter) || !sorter.order) return;
+            if (typeof sorter.columnKey !== 'string') return;
+            onSortChange?.({
+              key: sorter.columnKey,
+              direction: sorter.order === 'ascend' ? 'ascending' : 'descending',
+            });
+          }}
+        />
       </div>
       <ul className="mudra-mobile-list" aria-label={label}>
         {rows.map((row) => (
           <li key={rowKey(row)}>
-            <dl>
-              {columns.map((column) => (
-                <div key={column.key}>
-                  <dt>{column.label}</dt>
-                  <dd>{column.render(row)}</dd>
-                </div>
-              ))}
-            </dl>
+            <Card>
+              <dl>
+                {columns.map((column) => (
+                  <div key={column.key}>
+                    <dt>{column.label}</dt>
+                    <dd>{column.render(row)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Card>
           </li>
         ))}
       </ul>
     </div>
-  );
-}
-
-type PaginationProps = {
-  page: number;
-  pageSize: number;
-  total: number;
-  onPageChange: (page: number) => void;
-  pending?: boolean;
-};
-
-export function Pagination({
-  page,
-  pageSize,
-  total,
-  onPageChange,
-  pending = false,
-}: PaginationProps) {
-  const pages = Math.max(1, Math.ceil(total / pageSize));
-  if (
-    ![page, pageSize, total].every(Number.isSafeInteger) ||
-    pageSize < 1 ||
-    total < 0 ||
-    page < 1 ||
-    page > pages
-  ) {
-    throw new Error('Invalid pagination bounds');
-  }
-  const start = total === 0 ? 0 : (page - 1) * pageSize + 1;
-  const end = Math.min(page * pageSize, total);
-  return (
-    <nav className="mudra-pagination" aria-label="Pagination">
-      <span>
-        {start}–{end} of {total}
-      </span>
-      <div className="mudra-pagination-actions">
-        <Button
-          label="Previous page"
-          variant="secondary"
-          disabled={pending || page === 1}
-          onClick={() => onPageChange(page - 1)}
-        />
-        <span>
-          Page {page} of {pages}
-        </span>
-        <Button
-          label="Next page"
-          variant="secondary"
-          disabled={pending || page === pages}
-          onClick={() => onPageChange(page + 1)}
-        />
-      </div>
-    </nav>
   );
 }

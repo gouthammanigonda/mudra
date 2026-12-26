@@ -10,6 +10,11 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       );
       const shell = page.locator('.mudra-workspace-body');
       await expect(shell).toHaveAttribute('data-layout', 'expanded');
+      const expandedResults = await new AxeBuilder({ page })
+        .include('.mudra-workspace-sidebar')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze();
+      expect(expandedResults.violations).toEqual([]);
       await page.getByRole('button', { name: 'Collapse sidebar' }).click();
       await expect(shell).toHaveAttribute('data-layout', 'collapsed');
       await expect(page.getByRole('link', { name: 'Documents' })).toHaveAttribute(
@@ -18,10 +23,12 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       );
       const account = page.getByRole('button', { name: 'Account menu AM' });
       await account.press('Enter');
-      await page.getByRole('button', { name: 'Appearance', exact: true }).press('Enter');
+      await expect(account.locator('.ant-avatar')).toBeVisible();
+      await page.getByRole('menuitem', { name: 'Appearance', exact: true }).press('Enter');
       await expect(page.getByRole('status')).toHaveText('Account action: Appearance');
       await expect(account).toBeFocused();
-      await page.getByRole('combobox', { name: 'Status' }).selectOption('draft');
+      await page.getByRole('combobox', { name: 'Status' }).click();
+      await page.getByRole('option', { name: 'Draft', exact: true }).click();
       await page.setViewportSize({ width: 320, height: 900 });
       await expect(shell).toHaveAttribute('data-layout', 'mobile');
       await expect(page.getByRole('navigation', { name: 'Workspace' })).toHaveCount(0);
@@ -36,9 +43,19 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
       await filters.click();
       const filterDrawer = page.getByRole('dialog', { name: 'Filters', exact: true });
       const status = filterDrawer.getByRole('combobox', { name: 'Status' });
-      await expect(status).toHaveValue('draft');
+      await status.click();
+      await expect(page.getByRole('option', { name: 'Draft', exact: true })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+      await status.press('Escape');
       await filterDrawer.getByRole('button', { name: 'Clear filters' }).click();
-      await expect(status).toHaveValue('all');
+      await status.click();
+      await expect(page.getByRole('option', { name: 'All statuses', exact: true })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+      await status.press('Escape');
       await filterDrawer.getByRole('button', { name: 'Done' }).click();
       await expect(filterDrawer).not.toBeVisible();
       await expect(filters).toBeFocused();

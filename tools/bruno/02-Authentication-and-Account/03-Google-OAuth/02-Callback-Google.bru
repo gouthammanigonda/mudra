@@ -1,0 +1,19 @@
+meta {
+  name: 02-Callback-Google [IMPLEMENTED (CONTROLLED)]
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/auth/callback/google
+  body: none
+  auth: none
+}
+
+docs {
+  Status: IMPLEMENTED (CONTROLLED)
+  Screens: UI-001
+  Source: apps/server/src/domains/identity/google-http-boundary.ts
+  OpenAPI: docs/03-architecture/auth-google.openapi.json (finishGoogleSignIn)
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}

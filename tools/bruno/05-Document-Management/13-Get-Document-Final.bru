@@ -1,0 +1,20 @@
+meta {
+  name: 13-Get-Document-Final [PLANNED]
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{baseUrl}}/api/v1/documents/{{documentId}}/final
+  body: none
+  auth: none
+}
+
+docs {
+  Status: PLANNED
+  Screens: UI-008
+  Source: docs/03-architecture/openapi.json
+  OpenAPI: docs/03-architecture/openapi.json (getDocumentsByIdFinal)
+  Summary: none
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}

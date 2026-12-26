@@ -1,0 +1,36 @@
+meta {
+  name: 02 Sign In [CONTROLLED]
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/auth/sign-in/email
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  X-Mudra-CSRF: bootstrap
+}
+
+body:json {
+  {
+    "email": "{{testUserEmail}}",
+    "password": "{{testUserPassword}}"
+  }
+}
+
+script:post-response {
+  const csrf = res.body?.data?.csrfToken;
+  if (typeof csrf === "string" && csrf.length > 0) {
+    bru.setVar("csrfToken", csrf);
+  }
+}
+
+docs {
+  Workflow Step 2: Sign in with a synthetic test account configured locally in Bruno (never committed).
+  Requires controlled composition server (`createConfiguredServer`).
+  Bruno's cookie jar retains the session cookie automatically for subsequent steps.
+}

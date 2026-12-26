@@ -1,29 +1,9 @@
 import { getPresetEditableTheme, type Density, type Preset } from '@mudra/design-tokens';
 import { useState } from 'react';
 import { ThemeScope } from '../../theme/ThemeScope';
-import {
-  Button,
-  DocumentIllustration,
-  Icon,
-  Link,
-  Typography,
-  type TypographyRole,
-} from '../index';
+import { Button, DocumentIllustration, Icon, Link, Typography } from '../index';
+import { typographySpecimens } from '../Typography';
 import './specimens.scss';
-
-export const typographySpecimens: readonly { role: TypographyRole; text: string }[] = [
-  { role: 'hero', text: 'Make your mark.' },
-  { role: 'page-title', text: 'Documents' },
-  { role: 'metric', text: '24' },
-  { role: 'section-title', text: 'Recent documents' },
-  { role: 'card-title', text: 'Service agreement' },
-  { role: 'body', text: 'Manage documents and signatures.' },
-  { role: 'long-reading', text: 'Sample document content for component review.' },
-  { role: 'label', text: 'Document title' },
-  { role: 'supporting', text: 'Choose a document to continue.' },
-  { role: 'metadata', text: 'Updated today · 2 recipients' },
-  { role: 'eyebrow', text: 'DOCUMENT WORKSPACE' },
-];
 
 export type CoreSpecimenProps = { preset: Preset; density: Density };
 
