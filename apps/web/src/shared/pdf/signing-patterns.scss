@@ -32,7 +32,7 @@
     min-width: 0;
   }
 
-  .mudra-signing-row,
+  .mudra-signing-row.ant-btn,
   .mudra-review-row {
     display: flex;
     align-items: center;
@@ -43,21 +43,24 @@
     min-width: 0;
     min-height: var(--control);
     padding: var(--space-12);
-    border: 1px solid var(--control-border);
-    border-radius: var(--radius);
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
     text-align: start;
     overflow-wrap: anywhere;
   }
 
-  .mudra-signing-row {
-    cursor: pointer;
+  .mudra-review-row {
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+  }
 
+  .mudra-signing-row.ant-btn {
+    height: auto;
+    white-space: normal;
+
+    // Current field is a persistent selection, not a hover or press state.
     &[aria-current='true'] {
       border-color: var(--primary);
-      background: var(--accent-soft);
       text-decoration: underline;
     }
   }
@@ -81,7 +84,7 @@
 }
 
 @media (max-width: 767px), (pointer: coarse) {
-  .mudra-scope .mudra-signing-row {
+  .mudra-scope .mudra-signing-row.ant-btn {
     min-height: 44px;
   }
 }

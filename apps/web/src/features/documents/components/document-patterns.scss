@@ -56,7 +56,7 @@
     min-width: 0;
   }
 
-  .mudra-dashboard-metric {
+  .mudra-dashboard-metric.ant-btn {
     display: grid;
     align-content: start;
     justify-items: start;
@@ -64,26 +64,11 @@
     min-width: 0;
     width: 100%;
     padding: var(--space-20);
-    border: 1px solid var(--control-border);
     border-radius: var(--card-radius);
-    background: var(--canvas);
-    color: var(--text);
-    font: inherit;
+    height: auto;
+    white-space: normal;
     text-align: start;
     overflow-wrap: anywhere;
-    cursor: pointer;
-
-    &:hover {
-      background: var(--secondary-hover);
-    }
-
-    &:active {
-      background: var(--secondary-pressed);
-    }
-  }
-
-  .mudra-dashboard-metric--action {
-    background: var(--accent-soft);
   }
 
   .mudra-dashboard-small-metrics .mudra-dashboard-metric:last-child {
@@ -139,7 +124,7 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .mudra-dashboard-metric {
+    .mudra-dashboard-metric.ant-btn {
       padding: var(--space-12);
     }
   }

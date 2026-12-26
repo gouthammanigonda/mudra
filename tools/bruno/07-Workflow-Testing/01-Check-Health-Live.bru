@@ -1,0 +1,24 @@
+meta {
+  name: 01 Check Health Live [MOUNTED-DEV]
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/health/live
+  body: none
+  auth: none
+}
+
+tests {
+  test("returns 200 OK", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().status).to.equal("OK");
+  });
+}
+
+docs {
+  Workflow Step 1: Verify the local Mudra API process is reachable before running auth/upload checks.
+  Status: IMPLEMENTED (MOUNTED-DEV)
+  OpenAPI: docs/03-architecture/openapi.json (getHealthLive)
+}

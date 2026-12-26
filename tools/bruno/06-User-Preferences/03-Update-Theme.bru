@@ -1,0 +1,29 @@
+meta {
+  name: 03-Update-Theme [IMPLEMENTED (UNMOUNTED)]
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/api/v1/themes/{{documentId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  X-Mudra-CSRF: {{csrfToken}}
+}
+
+body:json {
+  {}
+}
+
+docs {
+  Status: IMPLEMENTED (UNMOUNTED)
+  Screens: UI-017, UI-024
+  Source: apps/server/src/domains/themes/theme-http-boundary.ts
+  OpenAPI: docs/03-architecture/openapi.json (putThemesById)
+  Summary: rev,name,tokens,apply,expectedPreferenceRevision when active/apply
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}

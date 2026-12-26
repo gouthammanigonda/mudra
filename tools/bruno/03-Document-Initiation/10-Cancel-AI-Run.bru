@@ -1,0 +1,31 @@
+meta {
+  name: 10-Cancel-AI-Run [PLANNED]
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/api/v1/documents/{{documentId}}/ai-runs/{{runId}}/cancel
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  X-Mudra-CSRF: {{csrfToken}}
+  Idempotency-Key: {{idempotencyKey}}
+}
+
+script:pre-request {
+  // Generate a fresh Idempotency-Key per attempt (override manually when testing replay).
+  bru.setVar("idempotencyKey", "bruno-" + Date.now() + "-" + Math.random().toString(16).slice(2, 10));
+}
+
+docs {
+  Status: PLANNED
+  Screens: UI-011
+  Source: docs/03-architecture/openapi.json
+  OpenAPI: docs/03-architecture/openapi.json (postDocumentsByIdAiRunsByRunIdCancel)
+  Summary: none
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}

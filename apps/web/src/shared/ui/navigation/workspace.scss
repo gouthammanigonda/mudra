@@ -42,25 +42,11 @@
     overflow-wrap: anywhere;
   }
 
-  .mudra-avatar {
-    display: grid;
-    place-items: center;
+  .mudra-account-trigger.ant-btn {
+    width: 38px;
+    height: 38px;
     min-width: 38px;
-    min-height: 38px;
-    padding: var(--space-4);
-    border: 1px solid var(--control-border);
-    border-radius: 50%;
-    background: var(--accent-soft);
-    color: var(--text);
-    font-weight: var(--type-label-weight);
-    cursor: pointer;
-  }
-
-  .mudra-workspace-header .mudra-disclosure-panel {
-    position: absolute;
-    inset-inline-end: 0;
-    z-index: 15;
-    min-width: min(11.25rem, 85vw);
+    padding: 0;
   }
 
   .mudra-workspace-body {
@@ -154,9 +140,10 @@
       display: none;
     }
 
-    .mudra-avatar {
+    .mudra-account-trigger.ant-btn {
+      width: 44px;
+      height: 44px;
       min-width: 44px;
-      min-height: 44px;
     }
 
     .mudra-workspace-main {

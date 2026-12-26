@@ -1,0 +1,34 @@
+meta {
+  name: 03-Reorder-Files [UNMERGED CANDIDATE (PR #206)]
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/api/v1/documents/{{documentId}}/files/order
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  X-Mudra-CSRF: {{csrfToken}}
+}
+
+body:json {
+  {
+    "expectedRevision": "{{revision}}",
+    "fileIds": [
+      "{{fileId}}"
+    ]
+  }
+}
+
+docs {
+  Status: UNMERGED CANDIDATE (PR #206)
+  Screens: UI-010
+  Source: PR #206 antigravity/wp0403-file-reorder
+  OpenAPI: docs/03-architecture/openapi.json (putDocumentsByIdFilesOrder)
+  Summary: rev, ordered file IDs
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}

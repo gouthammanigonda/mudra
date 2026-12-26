@@ -1,0 +1,30 @@
+meta {
+  name: 02-Patch-Me [IMPLEMENTED (CONTROLLED)]
+  type: http
+  seq: 2
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/me
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+}
+
+body:json {
+  {
+    "name": "Updated Example"
+  }
+}
+
+docs {
+  Status: IMPLEMENTED (CONTROLLED)
+  Screens: UI-016
+  Source: apps/server/src/domains/identity/profile-http-boundary.ts
+  OpenAPI: docs/03-architecture/openapi.json (patchMe)
+  Summary: Update own display name
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}
