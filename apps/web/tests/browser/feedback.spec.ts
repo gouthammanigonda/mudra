@@ -38,7 +38,7 @@ test('feedback reflows and removes skeleton animation with reduced motion', asyn
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/iframe.html?id=feedback-states--specimens');
   await expect(page.getByRole('heading', { name: 'Feedback and states' })).toBeVisible();
-  await expect(page.locator('.mudra-skeleton-lines span').first()).toHaveCSS(
+  await expect(page.locator('.ant-skeleton-paragraph > li').first()).toHaveCSS(
     'animation-name',
     'none',
   );

@@ -6,6 +6,7 @@ test('persistent notices do not automatically create live announcements', () => 
   const html = renderToStaticMarkup(
     <Notice title="Saved" message="Changes saved." tone="success" />,
   );
+  expect(html).toContain('ant-alert');
   expect(html).toContain('Saved');
   expect(html).toContain('Changes saved.');
   expect(html).not.toContain('role="alert"');
@@ -37,5 +38,6 @@ test('loading skeleton is decorative and exposes a loading status', () => {
   const html = renderToStaticMarkup(<LoadingState label="Loading documents" />);
   expect(html).toContain('role="status"');
   expect(html).toContain('aria-busy="true"');
+  expect(html).toContain('ant-skeleton');
   expect(html).toContain('aria-hidden="true"');
 });

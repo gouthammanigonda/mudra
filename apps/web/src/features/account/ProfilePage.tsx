@@ -1,3 +1,4 @@
+import { Avatar } from 'antd';
 import { useRef, useState, type FormEvent } from 'react';
 import { ApiError } from '../../api/ApiError';
 import type { AccountSession } from '../../api/auth';
@@ -134,9 +135,19 @@ export function ProfilePage({
           <section className="mudra-profile-panel" aria-labelledby="profile-heading">
             <h2 id="profile-heading">Your profile</h2>
             <div className="mudra-profile-actions">
-              <span className="mudra-avatar" aria-hidden="true">
+              <Avatar
+                size={64}
+                aria-hidden="true"
+                style={{
+                  backgroundColor: 'var(--accent-soft)',
+                  color: 'var(--text)',
+                  borderColor: 'var(--control-border)',
+                  fontSize: '1.5rem',
+                  fontWeight: 'var(--type-label-weight)',
+                }}
+              >
                 {initials}
-              </span>
+              </Avatar>
               <div>
                 <strong>{profile.name}</strong>
                 <div>Personal account</div>

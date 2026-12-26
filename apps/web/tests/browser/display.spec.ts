@@ -8,9 +8,12 @@ for (const preset of ['Light', 'Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
         `/iframe.html?id=display-cards-and-status--specimens&args=preset:${preset};density:${density}`,
       );
       await expect(page.locator('.mudra-scope')).toHaveAttribute('data-theme', preset);
-      await expect(page.getByRole('region', { name: 'Document details' })).toBeVisible();
+      const details = page.getByRole('region', { name: 'Document details' });
+      await expect(details).toBeVisible();
+      await expect(details.locator('.ant-card')).toBeVisible();
       const action = page.getByRole('button', { name: /Action required/ });
       await expect(action).toHaveAccessibleName(/Action required\s*2\s*View documents/);
+      await expect(action).toHaveClass(/ant-btn/);
       await action.press('Enter');
       await expect(page.getByRole('status')).toHaveText('Selected: Action required');
       const drafts = page.getByRole('button', { name: /Drafts/ });

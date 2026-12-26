@@ -14,23 +14,23 @@ body {
   font-weight: var(--type-body-weight);
   line-height: var(--type-body-line-height);
 
-  button,
-  input,
-  textarea,
-  select {
-    color: inherit;
-    font: inherit;
-  }
-
-  a {
+  // Anchor-backed AntD controls own their foreground and interaction colors.
+  a:where(:not(.ant-btn)) {
     color: var(--link-canvas);
     text-underline-offset: 3px;
   }
+}
 
-  :focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
-  }
+// Temporary zero-specificity inheritance for remaining native controls.
+:where(.mudra-scope button, .mudra-scope input, .mudra-scope textarea, .mudra-scope select) {
+  color: inherit;
+  font: inherit;
+}
+
+// Fallback for native elements; vendor focus rules take precedence.
+:where(.mudra-scope :focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .mudra-app-scope {

@@ -1,3 +1,4 @@
+import { Progress } from 'antd';
 import { useId, useRef, type DragEvent } from 'react';
 import { Button } from '../Button';
 import { Icon } from '../Icon';
@@ -141,8 +142,16 @@ export function UploadRow({
         <StatusIndicator {...status[state.kind]} />
         {state.kind === 'uploading' && (
           <>
-            <progress aria-label={`Upload progress for ${item.name}`} max={100} value={progress} />
-            {progress !== undefined && <span>{progress}%</span>}
+            {progress === undefined ? (
+              // Native progress represents unknown totals without announcing a false percentage.
+              <progress aria-label={`Upload progress for ${item.name}`} max={100} />
+            ) : (
+              <Progress
+                aria-label={`Upload progress for ${item.name}`}
+                percent={progress}
+                status="normal"
+              />
+            )}
           </>
         )}
         {state.kind === 'failed' && <p className="mudra-upload-error">{state.message}</p>}

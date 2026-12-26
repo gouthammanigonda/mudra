@@ -1,22 +1,40 @@
 import { getPresetEditableTheme, presetNames } from '@mudra/design-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Button, ColorPicker, DatePicker, Slider } from 'antd';
+import dayjs from 'dayjs';
+import { labelDatePanel } from '../fields/labelDatePanel';
 import { useState } from 'react';
 import { ThemeScope } from '../../theme/ThemeScope';
-import { ColorPicker, DateControl, Slider, Typography } from '../index';
-import { isOpaqueHex } from '../fields/ThemeControls';
+import { TextInput, Typography } from '../index';
+import { Field } from '../fields/Field';
+import { formatDateOnly, isDateOnly } from '../fields/dateOnly';
+import { assertSliderValue, isOpaqueHex } from '../fields/themeControlValues';
 import type { CoreSpecimenProps } from './CoreSpecimens';
+import { initialColor, initialDate, sliderSettings } from './selectionConfig';
 import './specimens.scss';
 
 export function DateThemeSpecimens({ preset, density }: CoreSpecimenProps) {
-  const [date, setDate] = useState('2026-12-01');
-  const [radius, setRadius] = useState(8);
-  const [fontSize, setFontSize] = useState(14);
-  const [color, setColor] = useState('#A34630');
-  const [draft, setDraft] = useState('#A34630');
+  const [date, setDate] = useState(initialDate);
+  const [radius, setRadius] = useState(sliderSettings.radius.initial);
+  const [fontSize, setFontSize] = useState(sliderSettings.fontSize.initial);
+  const [color, setColor] = useState(initialColor);
+  const [draft, setDraft] = useState(initialColor);
   function updateColor(next: string) {
     setDraft(next);
     if (isOpaqueHex(next)) setColor(next);
   }
+  assertSliderValue(
+    radius,
+    sliderSettings.radius.min,
+    sliderSettings.radius.max,
+    sliderSettings.radius.step,
+  );
+  assertSliderValue(
+    fontSize,
+    sliderSettings.fontSize.min,
+    sliderSettings.fontSize.max,
+    sliderSettings.fontSize.step,
+  );
   return (
     <ThemeScope
       mode="preview"
@@ -34,43 +52,98 @@ export function DateThemeSpecimens({ preset, density }: CoreSpecimenProps) {
           <Typography as="h2" role="section-title">
             CMP-11 Date
           </Typography>
-          <DateControl label="Signing date" value={date} onValueChange={setDate} />
-          <DateControl
-            label="Unavailable date"
-            value="2026-12-01"
-            disabled
-            onValueChange={() => undefined}
-          />
+          <Field
+            label="Signing date"
+            hint={date ? 'Date: ' + formatDateOnly(date) : 'Date format: DD/MM/YYYY.'}
+          >
+            {(attributes) => (
+              <div className="mudra-field-control-row">
+                <DatePicker
+                  panelRender={labelDatePanel}
+                  id={attributes.id}
+                  aria-label="Signing date"
+                  aria-describedby={attributes['aria-describedby']}
+                  className="mudra-field-control mudra-antd-field"
+                  format="DD/MM/YYYY"
+                  value={date ? dayjs(date) : null}
+                  allowClear={false}
+                  onChange={(next) => {
+                    const value = next?.format('YYYY-MM-DD') ?? '';
+                    if (value === '' || isDateOnly(value)) setDate(value);
+                  }}
+                />
+                <Button disabled={!date} onClick={() => setDate('')}>
+                  Clear signing date
+                </Button>
+              </div>
+            )}
+          </Field>
+          <Field label="Unavailable date" disabled>
+            {(attributes) => (
+              <div className="mudra-field-control-row">
+                <DatePicker
+                  panelRender={labelDatePanel}
+                  id={attributes.id}
+                  aria-label="Unavailable date"
+                  className="mudra-field-control mudra-antd-field"
+                  format="DD/MM/YYYY"
+                  value={dayjs(initialDate)}
+                  allowClear={false}
+                  disabled
+                />
+                <Button disabled>Clear unavailable date</Button>
+              </div>
+            )}
+          </Field>
         </section>
         <section className="mudra-specimen-panel">
           <Typography as="h2" role="section-title">
             CMP-12 Slider and color
           </Typography>
-          <Slider
-            label="Radius"
-            value={radius}
-            min={4}
-            max={16}
-            step={2}
-            unit="px"
-            onValueChange={setRadius}
-          />
-          <Slider
-            label="Font size"
-            value={fontSize}
-            min={14}
-            max={18}
-            step={1}
-            unit="px"
-            onValueChange={setFontSize}
-          />
-          <ColorPicker
-            label="Primary color"
-            color={color}
-            hexDraft={draft}
-            onHexChange={updateColor}
-            error={isOpaqueHex(draft) ? undefined : 'Enter a six-digit hex color.'}
-          />
+          <div>
+            <span>Radius: {radius} px</span>
+            <Slider
+              ariaLabelForHandle="Radius"
+              ariaValueTextFormatterForHandle={(value) => value + ' px'}
+              value={radius}
+              min={sliderSettings.radius.min}
+              max={sliderSettings.radius.max}
+              step={sliderSettings.radius.step}
+              onChange={setRadius}
+            />
+          </div>
+          <div>
+            <span>Font size: {fontSize} px</span>
+            <Slider
+              ariaLabelForHandle="Font size"
+              ariaValueTextFormatterForHandle={(value) => value + ' px'}
+              value={fontSize}
+              min={sliderSettings.fontSize.min}
+              max={sliderSettings.fontSize.max}
+              step={sliderSettings.fontSize.step}
+              onChange={setFontSize}
+            />
+          </div>
+          <div className="mudra-color-pair">
+            <ColorPicker
+              value={color}
+              format="hex"
+              disabledAlpha
+              onChange={(next) => updateColor(next.toHexString())}
+            >
+              <Button aria-label={'Primary color ' + color.toLowerCase()}>
+                {color.toLowerCase()}
+              </Button>
+            </ColorPicker>
+            <TextInput
+              label="Primary color hex"
+              kind="hex"
+              value={draft}
+              onValueChange={updateColor}
+              error={isOpaqueHex(draft) ? undefined : 'Enter a six-digit hex color.'}
+              hint="Use #RRGGBB."
+            />
+          </div>
         </section>
       </main>
     </ThemeScope>
