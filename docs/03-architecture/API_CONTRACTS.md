@@ -27,7 +27,7 @@ Rows specify method/path, caller, request -> successful response, and main requi
 | GET /documents/:id | O | none -> owner detail, lifecycle, recipient progress/delivery, permitted actions, no submitted values before completion | 002,018 |
 | POST /documents/uploads | O/K | multipart first PDF + client operation key -> draft created only on accepted upload, file/page metadata, revision (201); stage/reservation reconciled on failure | 004,005 |
 | POST /documents/:id/uploads | O/K | multipart PDF, rev -> accepted file/pages + revision (201); reservation and validation outside lock, conflict recheck | 004,005 |
-| DELETE /documents/:id/files/:fileId | O | rev, confirmFieldRemoval -> new revision; remove attached fields atomically after confirmation | 005,007 |
+| DELETE /documents/:id/files/:fileId | O | LAST-PDF-01 v0.1 (REQ-005) rejects removal of the last accepted PDF with 409 INVALID_STATE and no revision change, even with confirmation. Otherwise rev, confirmFieldRemoval -> new revision; remove attached fields atomically after confirmation | 005,007 |
 | PUT /documents/:id/files/order | O | rev, ordered file IDs -> revision, updatedAt, fileIds (BE-A1-HTTP v0.1) | 005 |
 | GET /documents/:id/draft | O | none -> editable config, files/pages, recipients, fields, confirmed revision/resume step | 005 |
 | PUT /documents/:id/draft | O | rev, title/message, resumeStep, recipients, radioGroups, fields, explicit removal/reassign intent -> confirmed revision + config | 005–007 |
