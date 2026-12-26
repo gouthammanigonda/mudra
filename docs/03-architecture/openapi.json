@@ -4009,7 +4009,7 @@
     },
     "/documents/{id}/draft": {
       "get": {
-        "x-mudra-implementation-status": "planned-unmounted",
+        "x-mudra-implementation-status": "controlled-disposable-only",
         "operationId": "getDocumentsByIdDraft",
         "summary": "none",
         "description": "none -> editable config, files/pages, recipients, fields, confirmed revision/resume step",
@@ -4249,8 +4249,9 @@
         ]
       },
       "put": {
-        "x-mudra-implementation-status": "planned-unmounted",
+        "x-mudra-implementation-status": "controlled-disposable-only",
         "operationId": "putDocumentsByIdDraft",
+        "x-mudra-max-request-bytes": 1048576,
         "summary": "Save complete draft configuration",
         "description": "Save configuration with automatic cleanup of fields assigned to removed recipients or signers converted to viewers. Incomplete radio groups allowed in drafts; minimum two options before sending. Isolated implementation approved; public mount gated.",
         "x-actor-policy": "O",

@@ -700,6 +700,23 @@ jobs:
           dump_root mudra_db_prop_001_test > "$scratch/db-prop-restore.sql"
           mysql_root mudra_db_prop_001_restore_test < "$scratch/db-prop-restore.sql"
           DB_NAME=mudra_db_prop_001_restore_test pnpm --filter @mudra/server exec tsx tests/integration/db-prop-001-candidate.smoke.ts
+          mysql_root <<'SQL'
+          CREATE DATABASE mudra_draft_candidate_test;
+          CREATE DATABASE mudra_draft_candidate_upgrade_test;
+          GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_draft_candidate_test.* TO 'mudra_test'@'%';
+          GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_draft_candidate_upgrade_test.* TO 'mudra_test'@'%';
+          SQL
+          mysql_root mudra_draft_candidate_test < "$RUNNER_TEMP/bfr02-clean-23key.sql"
+          DB_NAME=mudra_draft_candidate_test pnpm --filter @mudra/server exec tsx tests/integration/draft-migration.smoke.ts
+          dump_root mudra_combined_config_test > "$scratch/draft-upgrade.sql"
+          mysql_root mudra_draft_candidate_upgrade_test < "$scratch/draft-upgrade.sql"
+          DB_NAME=mudra_draft_candidate_upgrade_test pnpm --filter @mudra/server exec tsx tests/integration/draft-migration.smoke.ts
+          for target in mudra_draft_candidate_test mudra_draft_candidate_upgrade_test; do
+            dump_root --no-data "$target" recipient radio_group field > "$scratch/$target.sql"
+          done
+          cmp "$scratch/mudra_draft_candidate_test.sql" "$scratch/mudra_draft_candidate_upgrade_test.sql"
+          echo WP0404_DRAFT_MIGRATION_SCHEMA_PARITY_PASS
+          DB_NAME=mudra_draft_candidate_test pnpm --filter @mudra/server exec tsx tests/integration/file-removal.smoke.ts
       - name: REC-02 isolated logical backup and restore rehearsal
         env:
           MYSQL_PWD: synthetic-root-only
@@ -724,12 +741,6 @@ jobs:
             mudra_combined_identity_test | \
             docker exec -i --env MYSQL_PWD "$RECOVERY_FIXTURE_CONTAINER_ID" mysql --user=root "$DB_NAME"
           pnpm --filter @mudra/server exec tsx tests/integration/recovery-dump-import.smoke.ts
-          mysql_root <<'SQL'
-          CREATE DATABASE mudra_draft_candidate_test;
-          GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON mudra_draft_candidate_test.* TO 'mudra_test'@'%';
-          SQL
-          mysql_root mudra_draft_candidate_test < "$RUNNER_TEMP/bfr02-clean-23key.sql"
-          DB_NAME=mudra_draft_candidate_test pnpm --filter @mudra/server exec tsx tests/integration/draft-migration.smoke.ts
       - name: Verify loopback-only API documentation boundary
         run: node --test scripts/api-docs/server.test.mjs
       - name: Render pinned Scalar documentation when reference inputs change

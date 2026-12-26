@@ -1933,3 +1933,8 @@ WP-0404-DRAFT v0.2 — owner-approved business amendment, 2026-12-27 IST. Remove
 ### WP-0404-DRAFT v0.2 — isolated implementation approval
 
 Owner explicitly approved WP-0404-DRAFT v0.2 against `ee5ae39165ddcdb2659953a3183f207413c33a65` on 2026-12-27 IST: isolated backend implementation; DRAFT-01–03 retrieval, persistence and revision handling; provisional limits of 1,048,576 UTF-8 bytes, 500 fields, 250 radio groups and 10 recipients subject to performance validation; automatic removal of assigned fields on signer-to-viewer conversion; disposable testing of 0024–0026 only. Preserve LAST-PDF-01, canonical HTML, WP-0403 acceptance and F-03, account fences and all release gates. Permanent allocation/registration, hosted migration and public activation remain unapproved.
+
+
+### WP-0404 BE-A4/5/6 — controlled draft and field cleanup candidate
+
+[Implementation evidence and remaining gates](API_EXECUTION_PLAN.md#wp-0404-draft-v02--controlled-implementation-checkpoint). PR #213 contains the three disposable migrations, guarded GET/PUT composition and BE-A2 automatic attached-field cleanup. The registered 23-entry provider remains unchanged. Local MySQL verified schema parity, both concurrency orders, rollback, maximum snapshot HTTP readback and fail-closed account cleanup. Permanent registration, account/guest cleanup integration and existing WP-0403/F-03 and release gates remain open.

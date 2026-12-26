@@ -23,6 +23,9 @@ type ScopeDeriver = Pick<ReturnType<typeof createUploadFingerprinter>, 'scopeDig
  * until its owning domain registers a dedicated readiness participant.
  */
 export const unmountedReferenceTableNames = [
+  'recipient',
+  'radio_group',
+  'field',
   'recipient_grant',
   'recipient_session',
   'signing_mark',

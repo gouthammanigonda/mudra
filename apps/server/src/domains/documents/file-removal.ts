@@ -14,7 +14,6 @@ export const fileRemovalInput = z.strictObject({
   documentId: id,
   fileId: id,
   expectedRevision: revision,
-  confirmFieldRemoval: z.boolean(),
 });
 
 export type FileRemovalCommand = z.infer<typeof fileRemovalInput>;

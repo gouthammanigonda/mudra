@@ -29,15 +29,8 @@ export type RemovalOutcome =
   | { kind: 'revision-conflict'; currentRevision: string }
   | { kind: 'denied' | 'invalid-request' | 'invalid-state' | 'dependency-unavailable' };
 
-// Tables outside the registered 23-key baseline that could own attached fields
-// or storage_object references. Fail closed until their handlers participate.
-const unintegratedTables = [
-  'field',
-  'radio_group',
-  'signing_mark',
-  'final_artifact',
-  'finalization_attempt',
-] as const;
+// Later tables can own additional storage references. Fail closed until integrated.
+const unintegratedTables = ['signing_mark', 'final_artifact', 'finalization_attempt'] as const;
 
 const mysqlTime = (instant: string) => instant.slice(0, -1).replace('T', ' ');
 
@@ -53,13 +46,17 @@ export async function writeFileRemoval(
   if (!parsed.success) return { kind: 'invalid-request' };
   const { documentId, fileId, expectedRevision } = parsed.data;
 
-  // On the 23-key baseline there is no field table (0 persisted attached fields).
-  // Fail closed if field or extra reference tables appear before wiring them here.
+  // Unintegrated storage references still prevent mutation.
   const externalTables = await sql<{ name: string }>`SELECT TABLE_NAME AS name
     FROM information_schema.TABLES
     WHERE TABLE_SCHEMA = DATABASE()
       AND TABLE_NAME IN (${sql.join(unintegratedTables)})`.execute(db);
   if (externalTables.rows.length > 0) return { kind: 'dependency-unavailable' };
+  const draftTables = await sql`SELECT TABLE_NAME FROM information_schema.TABLES
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE'
+      AND TABLE_NAME IN ('recipient', 'field', 'radio_group')`.execute(db);
+  if (draftTables.rows.length !== 0 && draftTables.rows.length !== 3)
+    return { kind: 'dependency-unavailable' };
 
   const verified = await sql`SELECT id FROM \`user\` WHERE id = ${session.userId}
     AND BINARY id = BINARY ${session.userId} AND emailVerified = 1 FOR UPDATE`.execute(db);
@@ -156,8 +153,12 @@ export async function writeFileRemoval(
     effectiveNow,
   );
 
-  // Atomic attached-field deletion (gated on confirmFieldRemoval === true) plugs in here
-  // once the field/radio_group migration is registered.
+  if (draftTables.rows.length === 3) {
+    // A radio group can remain incomplete in a draft; only fields on these pages are removed.
+    await sql`DELETE f FROM field f JOIN document_page p
+      ON p.document_id=f.document_id AND p.id=f.page_id
+      WHERE f.document_id=${documentId} AND p.file_id=${fileId}`.execute(db);
+  }
   const removedPages = await sql`DELETE FROM document_page
     WHERE document_id = ${documentId} AND file_id = ${fileId}`.execute(db);
   if (removedPages.numAffectedRows !== BigInt(file.page_count)) {

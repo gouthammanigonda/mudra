@@ -682,3 +682,14 @@ The [numbered DDL proposal](../03-architecture/database/PHYSICAL_SCHEMA.md#wp-04
 ### WP-0404-DRAFT v0.2 — isolated implementation approval
 
 Owner explicitly approved WP-0404-DRAFT v0.2 against `ee5ae39165ddcdb2659953a3183f207413c33a65` on 2026-12-27 IST: isolated backend implementation; DRAFT-01–03 retrieval, persistence and revision handling; provisional limits of 1,048,576 UTF-8 bytes, 500 fields, 250 radio groups and 10 recipients subject to performance validation; automatic removal of assigned fields on signer-to-viewer conversion; disposable testing of 0024–0026 only. Preserve LAST-PDF-01, canonical HTML, WP-0403 acceptance and F-03, account fences and all release gates. Permanent allocation/registration, hosted migration and public activation remain unapproved.
+
+
+### WP-0404-DRAFT v0.2 — controlled implementation checkpoint
+
+The isolated provider in `draft-migration-candidate.ts` contains 0024–0026 in recipient, radio group and field order. The disposable test applies the reviewed suffix to the registered 23-entry ledger under the same pinned migration lock, preserves the prefix timestamps, denies unexpected ledger or table state, and checks a repeat has no effect. The original provider and its CLI still stop at 0023. This suffix is the exact code candidate for subsequent registration review, subject to applicable integration and release gates.
+
+The controlled GET/PUT composition uses the existing session, CSRF, owner/fence and transaction helpers. A locked draft row serializes saves with file commands. Autosave writes the complete bounded configuration, preserves file order and stable IDs, returns the same revision on no-op, and removes saved assignments for removed or demoted signers. BE-A2 accepts the revised request body and deletes only fields on the removed PDF's pages in the same transaction. It retains LAST-PDF-01 and keeps incomplete groups editable. Activation and send validation are outside this slice.
+
+Disposable Docker MySQL passed exact fresh/config-upgrade suffix application, repeat and schema parity. Both execution orders of autosave vs removal, reorder and competing autosave passed, along with rollback, stale revisions, unauthorized scope, foreign page and deletion-fence denial. The controlled HTTP fixture accepted a 1,048,576-byte snapshot with 10 recipients, 250 groups and 500 fields, and read it back. Two local save-plus-readback samples took 163 ms and 326 ms. The fixture rejected one byte over the ceiling. This is a local measurement, and hosted resource acceptance remains open.
+
+Account cleanup remains fail-closed when recipient, radio group and field tables are installed. The new readiness regression checks that these references prevent identity completion. Before registration and release, reconcile recipient binding and actual account/draft/guest cleanup with the owning implementation, and verify WP-0403 acceptance and F-03. No public mounting or hosted migration is authorized.

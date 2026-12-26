@@ -12,7 +12,9 @@ import {
 const config = loadConfig();
 assert.equal(process.env.CI, 'true');
 assert.equal(config.DB_HOST, '127.0.0.1');
-assert.equal(config.DB_NAME, 'mudra_draft_candidate_test');
+assert.ok(
+  ['mudra_draft_candidate_test', 'mudra_draft_candidate_upgrade_test'].includes(config.DB_NAME),
+);
 assert.equal(config.DB_USER, 'mudra_test');
 assert.equal(config.DB_PASSWORD, 'synthetic-test-only');
 

@@ -94,6 +94,9 @@ describe('account cleanup readiness composition', () => {
         'theme_preference',
       ]),
     ).toEqual([
+      'recipient',
+      'radio_group',
+      'field',
       'recipient_grant',
       'recipient_session',
       'signing_mark',

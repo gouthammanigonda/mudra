@@ -134,7 +134,9 @@ export async function writeDraft(
   const files =
     await sql<File>`SELECT f.id,f.filename,f.position,CAST(o.byte_size AS UNSIGNED) AS byteSize,
     f.page_count AS pageCount FROM document_file f JOIN storage_object o ON o.id=f.object_id
-    WHERE f.document_id=${documentId} ORDER BY f.position`.execute(db);
+    WHERE f.document_id=${documentId} AND o.kind='ORIGINAL' AND o.state='VERIFIED' ORDER BY f.position LIMIT 11`.execute(
+      db,
+    );
   const pages = await sql<{
     id: string;
     fileId: string;
@@ -151,27 +153,40 @@ export async function writeDraft(
     userUnit: string;
   }>`SELECT id,file_id AS fileId,source_page_index AS sourcePageIndex,media_x,media_y,media_width,
     media_height,crop_x,crop_y,crop_width,crop_height,rotation,user_unit AS userUnit
-    FROM document_page WHERE document_id=${documentId} ORDER BY file_id,source_page_index`.execute(
+    FROM document_page WHERE document_id=${documentId} ORDER BY file_id,source_page_index LIMIT 51`.execute(
     db,
   );
   const recipients = (
     await sql<RecipientRow>`SELECT id,name,email,role,slot,linked_user_id AS linkedUser,
     account_binding_state AS bindingState,progress,CAST(viewed_at AS CHAR) AS viewed,
     CAST(started_at AS CHAR) AS started,CAST(signed_at AS CHAR) AS signed,CAST(created_at AS CHAR) AS created
-    FROM recipient WHERE document_id=${documentId} ORDER BY slot`.execute(db)
+    FROM recipient WHERE document_id=${documentId} ORDER BY slot LIMIT 11`.execute(db)
   ).rows;
   const groups = (
     await sql<
       Omit<Group, 'required'> & { required: number }
     >`SELECT id,recipient_id AS recipientId,label,required
-    FROM radio_group WHERE document_id=${documentId} ORDER BY id`.execute(db)
+    FROM radio_group WHERE document_id=${documentId} ORDER BY id LIMIT 251`.execute(db)
   ).rows;
   const fields = (
     await sql<FieldRow>`SELECT id,page_id AS pageId,recipient_id AS recipientId,radio_group_id AS radioGroupId,
     type,x,y,width,height,required,label,CAST(properties AS CHAR) AS properties,
     CAST(created_at AS CHAR) AS created,CAST(updated_at AS CHAR) AS updated
-    FROM field WHERE document_id=${documentId} ORDER BY id`.execute(db)
+    FROM field WHERE document_id=${documentId} ORDER BY id LIMIT 501`.execute(db)
   ).rows;
+
+  if (
+    files.rows.length === 0 ||
+    files.rows.length > 10 ||
+    recipients.length > 10 ||
+    pages.rows.length > 50 ||
+    groups.length > 250 ||
+    fields.length > 500 ||
+    files.rows.some(({ position }, index) => position !== index) ||
+    files.rows.reduce((sum, file) => sum + file.pageCount, 0) !== pages.rows.length
+  ) {
+    throw Error('Draft inventory requires reconciliation');
+  }
 
   const draft: Draft = {
     id: documentId,
