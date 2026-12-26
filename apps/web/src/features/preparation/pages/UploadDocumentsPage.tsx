@@ -2,40 +2,86 @@ import { useEffect, useState } from 'react';
 import { useStore } from 'zustand';
 import type { RuntimeLimits } from '../../../api/configuration';
 import { LocalPdfCanvas } from '../../../shared/pdf/LocalPdfCanvas';
-import { Button, LoadingState, Notice, type UploadItem } from '../../../shared/ui';
+import { Button, Dialog, LoadingState, Notice, type UploadItem } from '../../../shared/ui';
 import { checkFiles, totals, type LocalFile } from '../model/localDraft';
 import { useLocalPdfImport } from '../model/useLocalPdfImport';
-import { createUploadQueueStore } from '../model/uploadQueueStore';
+import {
+  createUploadQueueStore,
+  getPersistedEntries,
+  type UploadQueueEntry,
+} from '../model/uploadQueueStore';
 import { useDocumentUploadMutations } from '../hooks/useDocumentUploadMutations';
+import { useDocumentFileMutations } from '../hooks/useDocumentFileMutations';
 import { DuplicatePdfDialog } from '../components/DuplicatePdfDialog';
 import { UploadContent } from '../components/UploadContent';
+
+export interface AttachedFieldRef {
+  readonly id: string;
+  readonly fileId: string;
+  readonly pageId: string;
+}
+
+type PendingRemovalConfirmation = {
+  entryId: string;
+  name: string;
+  affectedFieldIds: readonly string[];
+};
 
 type Props = {
   limits: RuntimeLimits | null;
   loadingLimits?: boolean;
   csrfToken: string;
+  attachedFields?: readonly AttachedFieldRef[];
+  onAttachedFieldsRemoved?: (removedFieldIds: readonly string[]) => void;
   onExit: () => void;
 };
 
-/** Protected UI-010 route connecting local PDF inspection with real upload mutations. */
-export function UploadDocumentsPage({ limits, loadingLimits = false, csrfToken, onExit }: Props) {
+function findAffectedFieldIds(
+  entry: UploadQueueEntry,
+  attachedFields: readonly AttachedFieldRef[],
+): string[] {
+  if (!entry.serverFileId || attachedFields.length === 0) return [];
+  const pageIds = new Set(entry.serverPages?.map((page) => page.id) ?? []);
+  return attachedFields
+    .filter((field) => field.fileId === entry.serverFileId || pageIds.has(field.pageId))
+    .map((field) => field.id);
+}
+
+/** Protected UI-010 route connecting local PDF inspection with document upload, reorder and removal APIs. */
+export function UploadDocumentsPage({
+  limits,
+  loadingLimits = false,
+  csrfToken,
+  attachedFields = [],
+  onAttachedFieldsRemoved,
+  onExit,
+}: Props) {
   const [queueStore] = useState(createUploadQueueStore);
   const queue = useStore(queueStore);
   const engine = useLocalPdfImport();
   const uploads = useDocumentUploadMutations(queueStore, csrfToken);
+  const fileMutations = useDocumentFileMutations(queueStore, csrfToken);
   const [files, setFiles] = useState<LocalFile[]>([]);
   const [selected, setSelected] = useState('');
   const [page, setPage] = useState(1);
   const [zoom, setZoom] = useState(100);
   const [message, setMessage] = useState('');
+  const [pendingRemoval, setPendingRemoval] = useState<PendingRemovalConfirmation | null>(null);
 
   useEffect(() => () => queueStore.getState().reset(), [queueStore]);
 
   if (loadingLimits) return <LoadingState label="Loading upload limits…" />;
 
-  const current = files.find((file) => file.id === selected) ?? files[0];
+  // Derive display order from queue.entries so local files stay aligned with server-confirmed order.
+  const filesById = new Map(files.map((file) => [file.id, file]));
+  const orderedFiles = queue.entries.flatMap((entry) => {
+    const file = filesById.get(entry.id);
+    return file ? [file] : [];
+  });
+  const current = orderedFiles.find((file) => file.id === selected) ?? orderedFiles[0];
   const document = current ? engine.document(current.id) : undefined;
-  const count = totals(files);
+  const count = totals(orderedFiles);
+  const persistedEntries = getPersistedEntries(queue.entries);
   const pendingUploads = queue.entries.filter(
     (entry) =>
       entry.state.kind === 'queued' ||
@@ -43,6 +89,7 @@ export function UploadDocumentsPage({ limits, loadingLimits = false, csrfToken, 
       entry.state.kind === 'processing',
   ).length;
   const queueBusy = engine.busy || uploads.isUploading || pendingUploads > 0;
+  const mutationBusy = queueBusy || fileMutations.isMutating;
   const pendingCount = (engine.busy ? 1 : 0) + pendingUploads;
 
   const items: UploadItem[] = queue.entries.map((entry) => ({
@@ -55,24 +102,57 @@ export function UploadDocumentsPage({ limits, loadingLimits = false, csrfToken, 
   }));
 
   const hasConfirmedDraft = queue.documentId !== null && queue.revision !== null;
+  const hasRevisionConflict = queue.revisionConflict !== null;
   const allUploaded =
     queue.entries.length > 0 && queue.entries.every((entry) => entry.state.kind === 'ready');
 
+  async function commitServerRemoval(
+    entryId: string,
+    confirmFieldRemoval: boolean,
+    affectedFieldIds: readonly string[],
+  ) {
+    const outcome = await fileMutations.removeFile(entryId, { confirmFieldRemoval });
+    if (!outcome) return;
+    if (!outcome.ok) {
+      setMessage(outcome.message);
+      return;
+    }
+    engine.remove(entryId);
+    setFiles((old) => old.filter((file) => file.id !== entryId));
+    setPage(1);
+    if (affectedFieldIds.length > 0) {
+      onAttachedFieldsRemoved?.(affectedFieldIds);
+    }
+    setMessage('File removed from server draft.');
+  }
+
   return (
     <>
-      <Notice
-        tone={hasConfirmedDraft ? 'success' : 'info'}
-        title={
-          hasConfirmedDraft
-            ? `Draft saved (revision ${queue.revision})`
-            : 'Real upload API client connected'
-        }
-        message={
-          hasConfirmedDraft
-            ? 'Files confirmed by server. Reorder/removal API integration follows backend PRs #206–#208.'
-            : 'Files are inspected locally then posted to /api/v1/documents/uploads. Server draft requires controlled upload mounting.'
-        }
-      />
+      {hasRevisionConflict ? (
+        <Notice
+          tone="warning"
+          title="Draft changed elsewhere"
+          message={
+            queue.revisionConflict?.currentRevision
+              ? `Server is now at revision ${queue.revisionConflict.currentRevision}. Changes are paused to avoid overwriting newer edits.`
+              : 'This draft changed on the server. Changes are paused to avoid overwriting newer edits.'
+          }
+        />
+      ) : (
+        <Notice
+          tone={hasConfirmedDraft ? 'success' : 'info'}
+          title={
+            hasConfirmedDraft
+              ? `Draft saved (revision ${queue.revision})`
+              : 'Document API clients connected'
+          }
+          message={
+            hasConfirmedDraft
+              ? 'Server reorder (PR #206) and removal (PR #207) clients connected. Live execution requires controlled backend mounting.'
+              : 'Files are inspected locally then posted to /api/v1/documents/uploads. Live execution requires controlled backend mounting.'
+          }
+        />
+      )}
       {engine.busy && (
         <Button label="Cancel inspection" variant="secondary" onClick={engine.cancel} />
       )}
@@ -80,7 +160,7 @@ export function UploadDocumentsPage({ limits, loadingLimits = false, csrfToken, 
       <UploadContent
         limits={limits}
         items={items}
-        acceptedTotals={{ files: files.length, bytes: count.bytes, pages: count.pages }}
+        acceptedTotals={{ files: orderedFiles.length, bytes: count.bytes, pages: count.pages }}
         pendingCount={pendingCount}
         controls={{
           page,
@@ -93,18 +173,23 @@ export function UploadDocumentsPage({ limits, loadingLimits = false, csrfToken, 
         preview={
           document ? <LocalPdfCanvas document={document} pageNumber={page} zoom={zoom} /> : null
         }
-        busy={queueBusy}
+        busy={mutationBusy || hasRevisionConflict}
         canContinue={
-          !queueBusy &&
+          !mutationBusy &&
+          !hasRevisionConflict &&
           limits !== null &&
           allUploaded &&
           hasConfirmedDraft &&
-          !checkFiles(files, limits)
+          !checkFiles(orderedFiles, limits)
         }
         onFiles={(selection) => {
+          if (hasRevisionConflict) {
+            setMessage('This draft changed. Refresh before uploading more files.');
+            return;
+          }
           void engine.admit(
             selection,
-            files,
+            orderedFiles,
             limits,
             (file, allowDuplicate, source) => {
               setFiles((old) => [...old, file]);
@@ -132,31 +217,52 @@ export function UploadDocumentsPage({ limits, loadingLimits = false, csrfToken, 
         }}
         onRemove={(id) => {
           const entry = queueStore.getState().entries.find((item) => item.id === id);
-          uploads.removeUpload(id);
-          engine.remove(id);
-          setFiles((old) => old.filter((file) => file.id !== id));
-          setPage(1);
-          if (entry?.serverFileId) {
-            setMessage('Removed from local view only. Server file removal awaits backend PR #207.');
+          if (!entry) return;
+          if (entry.serverFileId === null) {
+            uploads.removeUpload(id);
+            engine.remove(id);
+            setFiles((old) => old.filter((file) => file.id !== id));
+            setPage(1);
+            return;
           }
+          if (mutationBusy) {
+            setMessage('Wait for the current operation to finish before removing files.');
+            return;
+          }
+          if (hasRevisionConflict) {
+            setMessage('This draft changed. Refresh before removing files.');
+            return;
+          }
+          if (persistedEntries.length <= 1) {
+            setMessage('A draft must keep at least one PDF. Delete the draft to start over.');
+            return;
+          }
+          const affectedFieldIds = findAffectedFieldIds(entry, attachedFields);
+          if (affectedFieldIds.length > 0) {
+            setPendingRemoval({ entryId: id, name: entry.name, affectedFieldIds });
+            return;
+          }
+          void commitServerRemoval(id, false, []);
         }}
         onMove={(id, direction) => {
-          if (queueBusy) return;
-          queueStore.getState().move(id, direction);
-          setFiles((old) => {
-            const index = old.findIndex((file) => file.id === id);
-            const target = index + (direction === 'up' ? -1 : 1);
-            const next = [...old];
-            const first = next[index];
-            const second = next[target];
-            if (!first || !second) return old;
-            next[index] = second;
-            next[target] = first;
-            return next;
-          });
-          if (hasConfirmedDraft) {
-            setMessage('Reordered in local view only. Server reorder awaits backend PR #206.');
+          const entry = queueStore.getState().entries.find((item) => item.id === id);
+          if (!entry) return;
+          if (entry.serverFileId === null) {
+            queueStore.getState().moveLocal(id, direction);
+            return;
           }
+          if (mutationBusy) {
+            setMessage('Wait for the current operation to finish before reordering files.');
+            return;
+          }
+          if (hasRevisionConflict) {
+            setMessage('This draft changed. Refresh before reordering files.');
+            return;
+          }
+          void fileMutations.reorderFile(id, direction).then((outcome) => {
+            if (!outcome) return;
+            setMessage(outcome.ok ? 'File order saved.' : outcome.message);
+          });
         }}
         onBack={onExit}
         onSaveExit={() => {
@@ -172,6 +278,32 @@ export function UploadDocumentsPage({ limits, loadingLimits = false, csrfToken, 
         }
       />
       <DuplicatePdfDialog name={engine.duplicateName} onDecision={engine.decideDuplicate} />
+      <Dialog
+        title="Confirm file removal"
+        open={pendingRemoval !== null}
+        onClose={() => setPendingRemoval(null)}
+        footer={
+          <>
+            <Button label="Keep" variant="secondary" onClick={() => setPendingRemoval(null)} />
+            <Button
+              label="Remove file"
+              disabled={mutationBusy || hasRevisionConflict}
+              onClick={() => {
+                if (!pendingRemoval) return;
+                const target = pendingRemoval;
+                setPendingRemoval(null);
+                void commitServerRemoval(target.entryId, true, target.affectedFieldIds);
+              }}
+            />
+          </>
+        }
+      >
+        <p>
+          {pendingRemoval?.affectedFieldIds.length ?? 0} assigned field(s) affected on{' '}
+          {pendingRemoval?.name ?? 'this file'}.
+        </p>
+        <p>Removing the file also removes fields on its pages.</p>
+      </Dialog>
     </>
   );
 }

@@ -63,8 +63,8 @@ export function useDocumentUploadMutations(store: UploadQueueStore, csrfToken: s
 
   const drain = useCallback(async () => {
     // Serialize uploads so multi-file selections create one draft and send fresh expectedRevision values.
-    if (activeId.current !== null || unmounted.current) return;
-    while (!unmounted.current) {
+    if (activeId.current !== null || unmounted.current || store.getState().revisionConflict) return;
+    while (!unmounted.current && !store.getState().revisionConflict) {
       const next = store
         .getState()
         .entries.find((entry) => entry.state.kind === 'queued' && entry.file !== null);
@@ -109,7 +109,15 @@ export function useDocumentUploadMutations(store: UploadQueueStore, csrfToken: s
                 onProgress,
               });
         if (controller.signal.aborted || unmounted.current) return;
-        store.getState().markReady(next.id, result.documentId, result.revision, result.file.id);
+        store
+          .getState()
+          .markReady(
+            next.id,
+            result.documentId,
+            result.revision,
+            result.file.id,
+            result.file.pages,
+          );
         statusHandlers.current.delete(next.id);
         onStatus?.(
           result.duplicateWarning
@@ -123,6 +131,12 @@ export function useDocumentUploadMutations(store: UploadQueueStore, csrfToken: s
           onStatus?.('Upload cancelled.');
         } else {
           const message = mapUploadErrorMessage(error);
+          const isRevisionConflict =
+            error instanceof ApiError && error.code === 'REVISION_CONFLICT';
+          if (isRevisionConflict) {
+            store.getState().markRevisionConflict(error.currentRevision);
+            shouldStop = true;
+          }
           const regenerate = error instanceof ApiError && error.code === 'IDEMPOTENCY_CONFLICT';
           store
             .getState()

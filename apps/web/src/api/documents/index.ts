@@ -11,3 +11,14 @@ export {
   type UploadedPageBox,
   type UploadProgressHandler,
 } from './upload.api';
+
+export {
+  mapFileOrderErrorMessage,
+  mapFileRemovalErrorMessage,
+  removeDocumentFile,
+  reorderDocumentFiles,
+  type RemoveDocumentFileInput,
+  type RemoveDocumentFileResult,
+  type ReorderDocumentFilesInput,
+  type ReorderDocumentFilesResult,
+} from './files.api';

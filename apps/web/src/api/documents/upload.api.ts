@@ -1,8 +1,7 @@
 import { ApiError, isRecord } from '../ApiError';
 import { readData, requestMultipart } from '../apiClient';
+import { assertRevision, assertUuid, invalidResponse, isUuidV4 } from './validators';
 
-const uuidv4Pattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-const revisionPattern = /^(0|[1-9][0-9]{0,19})$/;
 const decimalPattern = /^-?\d+(?:\.\d+)?$/;
 const maxPdfBytes = 25_000_000;
 const maxPdfPages = 50;
@@ -57,10 +56,6 @@ export type AdditionalUploadInput = BaseUploadInput & {
   expectedRevision: string;
 };
 
-function invalidResponse(): never {
-  throw new ApiError('INVALID_API_RESPONSE');
-}
-
 function isValidFilename(name: string): boolean {
   if (name.length < 1 || [...name].length > 255) return false;
   return ![...name].some((char) => {
@@ -74,23 +69,6 @@ function isValidFilename(name: string): boolean {
       char === '\\'
     );
   });
-}
-
-function assertUuid(value: unknown): string {
-  if (typeof value !== 'string' || !uuidv4Pattern.test(value)) invalidResponse();
-  return value;
-}
-
-function assertRevision(value: unknown, allowZero = false): string {
-  if (
-    typeof value !== 'string' ||
-    !revisionPattern.test(value) ||
-    (!allowZero && value === '0') ||
-    BigInt(value) > 18_446_744_073_709_551_615n
-  ) {
-    invalidResponse();
-  }
-  return value;
 }
 
 function decodeBox(value: unknown): UploadedPageBox {
@@ -235,7 +213,7 @@ export function createDocumentUpload(input: InitialUploadInput): Promise<UploadD
 }
 
 export function addDocumentFileUpload(input: AdditionalUploadInput): Promise<UploadDocumentResult> {
-  if (!uuidv4Pattern.test(input.documentId)) {
+  if (!isUuidV4(input.documentId)) {
     throw new ApiError('INVALID_API_PATH');
   }
   const formData = buildUploadFormData(input.file, input.allowDuplicate, input.expectedRevision);

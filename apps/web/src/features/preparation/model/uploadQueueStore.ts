@@ -1,7 +1,12 @@
 import { createStore } from 'zustand/vanilla';
+import type { UploadedPage } from '../../../api/documents';
 import type { UploadItem } from '../../../shared/ui';
 
 export type QueueItemState = UploadItem['state'];
+
+export interface RevisionConflictState {
+  currentRevision: string | null;
+}
 
 export interface UploadQueueEntry {
   id: string;
@@ -13,23 +18,37 @@ export interface UploadQueueEntry {
   /** Held in memory only for failed/cancelled retries; cleared once ready or removed. */
   file: File | null;
   serverFileId: string | null;
+  /** Stable server-issued page IDs and geometry preserved across reorders and removals. */
+  serverPages: readonly UploadedPage[] | null;
   state: QueueItemState;
 }
 
 export interface UploadQueueState {
   documentId: string | null;
   revision: string | null;
+  lastUpdatedAt: string | null;
+  revisionConflict: RevisionConflictState | null;
   entries: UploadQueueEntry[];
-  enqueue: (entry: Omit<UploadQueueEntry, 'serverFileId' | 'state'>) => void;
+  enqueue: (entry: Omit<UploadQueueEntry, 'serverFileId' | 'serverPages' | 'state'>) => void;
   markUploading: (id: string) => void;
   setProgress: (id: string, progress: number | undefined) => void;
   markProcessing: (id: string) => void;
-  markReady: (id: string, documentId: string, revision: string, serverFileId: string) => void;
+  markReady: (
+    id: string,
+    documentId: string,
+    revision: string,
+    serverFileId: string,
+    serverPages?: readonly UploadedPage[],
+  ) => void;
   markFailed: (id: string, message: string, options?: { newIdempotencyKey?: string }) => void;
   markCancelled: (id: string) => void;
   prepareRetry: (id: string) => UploadQueueEntry | undefined;
+  applyFileOrder: (revision: string, updatedAt: string, orderedFileIds: readonly string[]) => void;
+  applyFileRemoval: (id: string, revision: string, updatedAt: string) => void;
+  markRevisionConflict: (currentRevision: string | null) => void;
+  clearRevisionConflict: () => void;
   remove: (id: string) => void;
-  move: (id: string, direction: 'up' | 'down') => void;
+  moveLocal: (id: string, direction: 'up' | 'down') => boolean;
   reset: () => void;
 }
 
@@ -41,15 +60,48 @@ function updateEntry(
   return entries.map((entry) => (entry.id === id ? updater(entry) : entry));
 }
 
+export function getPersistedEntries(entries: readonly UploadQueueEntry[]): UploadQueueEntry[] {
+  return entries.filter((entry) => entry.serverFileId !== null);
+}
+
+export function getLocalEntries(entries: readonly UploadQueueEntry[]): UploadQueueEntry[] {
+  return entries.filter((entry) => entry.serverFileId === null);
+}
+
+/** Computes the server fileIds permutation when moving a persisted file among persisted files. */
+export function computeReorderedServerFileIds(
+  entries: readonly UploadQueueEntry[],
+  id: string,
+  direction: 'up' | 'down',
+): string[] | null {
+  const persisted = getPersistedEntries(entries);
+  const index = persisted.findIndex((entry) => entry.id === id);
+  if (index === -1) return null;
+  const target = index + (direction === 'up' ? -1 : 1);
+  if (target < 0 || target >= persisted.length) return null;
+  const next = [...persisted];
+  const first = next[index];
+  const second = next[target];
+  if (!first || !second) return null;
+  next[index] = second;
+  next[target] = first;
+  return next.map((entry) => entry.serverFileId!);
+}
+
 /** Transient per-session Zustand store; no persistence middleware or server-cache mirror. */
 export function createUploadQueueStore() {
   return createStore<UploadQueueState>((set, get) => ({
     documentId: null,
     revision: null,
+    lastUpdatedAt: null,
+    revisionConflict: null,
     entries: [],
     enqueue(entry) {
       set((current) => ({
-        entries: [...current.entries, { ...entry, serverFileId: null, state: { kind: 'queued' } }],
+        entries: [
+          ...current.entries,
+          { ...entry, serverFileId: null, serverPages: null, state: { kind: 'queued' } },
+        ],
       }));
     },
     markUploading(id) {
@@ -81,17 +133,26 @@ export function createUploadQueueStore() {
         })),
       }));
     },
-    markReady(id, documentId, revision, serverFileId) {
-      set((current) => ({
-        documentId,
-        revision,
-        entries: updateEntry(current.entries, id, (entry) => ({
-          ...entry,
+    markReady(id, documentId, revision, serverFileId, serverPages) {
+      set((current) => {
+        const target = current.entries.find((entry) => entry.id === id);
+        if (!target) return current;
+        const confirmed: UploadQueueEntry = {
+          ...target,
           file: null,
           serverFileId,
+          serverPages: serverPages ? Object.freeze([...serverPages]) : null,
           state: { kind: 'ready' },
-        })),
-      }));
+        };
+        const rest = current.entries.filter((entry) => entry.id !== id);
+        // Keep server-persisted entries grouped in server order ahead of local-only entries.
+        return {
+          documentId,
+          revision,
+          revisionConflict: null,
+          entries: [...getPersistedEntries(rest), confirmed, ...getLocalEntries(rest)],
+        };
+      });
     },
     markFailed(id, message, options) {
       set((current) => ({
@@ -112,7 +173,7 @@ export function createUploadQueueStore() {
     },
     prepareRetry(id) {
       const target = get().entries.find((entry) => entry.id === id);
-      if (!target || !target.file) return undefined;
+      if (!target || !target.file || get().revisionConflict !== null) return undefined;
       if (target.state.kind !== 'failed' && target.state.kind !== 'cancelled') return undefined;
       set((current) => ({
         entries: updateEntry(current.entries, id, (entry) => ({
@@ -122,26 +183,70 @@ export function createUploadQueueStore() {
       }));
       return get().entries.find((entry) => entry.id === id);
     },
+    applyFileOrder(revision, updatedAt, orderedFileIds) {
+      set((current) => {
+        const persisted = getPersistedEntries(current.entries);
+        const byServerId = new Map(persisted.map((entry) => [entry.serverFileId!, entry]));
+        if (
+          orderedFileIds.length !== persisted.length ||
+          orderedFileIds.some((serverId) => !byServerId.has(serverId))
+        ) {
+          return current;
+        }
+        const reordered = orderedFileIds.map((serverId) => byServerId.get(serverId)!);
+        return {
+          revision,
+          lastUpdatedAt: updatedAt,
+          revisionConflict: null,
+          entries: [...reordered, ...getLocalEntries(current.entries)],
+        };
+      });
+    },
+    applyFileRemoval(id, revision, updatedAt) {
+      set((current) => ({
+        revision,
+        lastUpdatedAt: updatedAt,
+        revisionConflict: null,
+        entries: current.entries.filter((entry) => entry.id !== id),
+      }));
+    },
+    markRevisionConflict(currentRevision) {
+      set({ revisionConflict: { currentRevision } });
+    },
+    clearRevisionConflict() {
+      set({ revisionConflict: null });
+    },
     remove(id) {
       set((current) => ({
         entries: current.entries.filter((entry) => entry.id !== id),
       }));
     },
-    move(id, direction) {
+    moveLocal(id, direction) {
+      let moved = false;
       set((current) => {
-        const index = current.entries.findIndex((entry) => entry.id === id);
+        const local = getLocalEntries(current.entries);
+        const index = local.findIndex((entry) => entry.id === id);
+        if (index === -1) return current;
         const target = index + (direction === 'up' ? -1 : 1);
-        const first = current.entries[index];
-        const second = current.entries[target];
+        const first = local[index];
+        const second = local[target];
         if (!first || !second) return current;
-        const next = [...current.entries];
-        next[index] = second;
-        next[target] = first;
-        return { entries: next };
+        const nextLocal = [...local];
+        nextLocal[index] = second;
+        nextLocal[target] = first;
+        moved = true;
+        return { entries: [...getPersistedEntries(current.entries), ...nextLocal] };
       });
+      return moved;
     },
     reset() {
-      set({ documentId: null, revision: null, entries: [] });
+      set({
+        documentId: null,
+        revision: null,
+        lastUpdatedAt: null,
+        revisionConflict: null,
+        entries: [],
+      });
     },
   }));
 }
