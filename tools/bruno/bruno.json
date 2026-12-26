@@ -1,0 +1,11 @@
+{
+  "version": "1",
+  "name": "Mudra API (BE-TOOL-01)",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git",
+    "fixtures/private",
+    "environments/*.local.bru"
+  ]
+}

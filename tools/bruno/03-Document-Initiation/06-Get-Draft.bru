@@ -1,0 +1,20 @@
+meta {
+  name: 06-Get-Draft [PLANNED]
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/v1/documents/{{documentId}}/draft
+  body: none
+  auth: none
+}
+
+docs {
+  Status: PLANNED
+  Screens: UI-011
+  Source: docs/03-architecture/openapi.json
+  OpenAPI: docs/03-architecture/openapi.json (getDocumentsByIdDraft)
+  Summary: none
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}

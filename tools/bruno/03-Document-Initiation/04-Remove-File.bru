@@ -1,0 +1,31 @@
+meta {
+  name: 04-Remove-File [UNMERGED CANDIDATE (PR #207)]
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/documents/{{documentId}}/files/{{fileId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  X-Mudra-CSRF: {{csrfToken}}
+}
+
+body:json {
+  {
+    "expectedRevision": "{{revision}}"
+  }
+}
+
+docs {
+  Status: UNMERGED CANDIDATE (PR #207)
+  Screens: UI-010
+  Source: PR #207 antigravity/wp0403-file-removal
+  OpenAPI: docs/03-architecture/openapi.json (deleteDocumentsByIdFilesByFileId)
+  Summary: rev
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}

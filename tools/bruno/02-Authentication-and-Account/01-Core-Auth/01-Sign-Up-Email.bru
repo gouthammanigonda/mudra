@@ -1,0 +1,32 @@
+meta {
+  name: 01-Sign-Up-Email [IMPLEMENTED (CONTROLLED)]
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/auth/sign-up/email
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  X-Mudra-CSRF: bootstrap
+}
+
+body:json {
+  {
+    "name": "Synthetic Developer",
+    "email": "{{testUserEmail}}",
+    "password": "{{testUserPassword}}"
+  }
+}
+
+docs {
+  Status: IMPLEMENTED (CONTROLLED)
+  Screens: UI-002
+  Source: apps/server/src/domains/identity/http-router.ts
+  OpenAPI: docs/03-architecture/auth-core.openapi.json (registerAccount)
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}
