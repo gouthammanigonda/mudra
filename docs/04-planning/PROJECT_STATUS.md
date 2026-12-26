@@ -2044,3 +2044,23 @@ Implemented eligible whole-file-first (`PDF-READ-01`) PDF content consumption on
 - Added `apps/web/src/api/documents/content.api.test.ts` covering headers/security options, pre-flight rejections, `206`/media-type/magic-byte rejection, oversized `Content-Length` and streaming chunk cancellation, truncated body detection, safe JSON error mapping, pre-aborted and mid-flight abort handling, and error-message mapping.
 - Local `pnpm preflight`, `@mudra/web test`, `@mudra/web build`, and PR #77 CI tracked on the final FE-010-04C commit.
 - Remaining backend dependencies: `file-content-router.ts` remains a controlled composition (not mounted by `entrypoints/api.ts`) and still retains `Range`/`206` handling pending whole-file-only wire enforcement, resource/provider reconciliation, browser/Nginx acceptance (`PDF-READ-01`), and draft read/save routes (`WP-0404`). Deferred macOS VoiceOver and Safari clipboard checks remain tracked.
+
+### FE-010-04C.1 — PDF preview lifecycle and transport hardening (2026-12-27 IST)
+
+Addressed code review findings on [PR #77](https://github.com/gouthammanigonda/mudra/pull/77) (`frontend/wp0403-local-pdf-engine`, starting HEAD `469e3bcbe0e5bc23ef6374c6d1dabd41ca62224c`). No backend edits, new dependencies, speculative draft recovery, temporary UI, Scalar work, redesign, merge, or deployment performed.
+
+**Fixes implemented:**
+
+- Extracted pure `apps/web/src/features/preparation/hooks/previewLifecycle.ts` and updated `useDocumentFilePreview.ts` to key state by `(documentId, fileId, maxBytes, maxPages, retryToken)` so `selectVisiblePreviewState` synchronously returns `loading` (or `idle` when switching to local preview) on the render before `useEffect` cleanup runs — preventing any stale document flash. Uses per-load `ownedResource` + `closed` flag for single-flight `PDF.js` destruction.
+- Hardened `requestBinary` in `apps/web/src/api/apiClient.ts` to explicitly cancel unconsumed response bodies on unexpected success status (`206`), invalid media type, invalid `Content-Length`, excessive declared size, non-JSON errors, and oversized JSON errors; bounded JSON error body reading to 16 KiB (`readBoundedErrorPayload`) instead of unbounded `response.json()`; cancels stream readers when `AbortSignal` fires before/during reads.
+
+**Reachability of persisted PDF preview in UI-010:**
+
+- **Reachable today** only when all three hold in the same browser session: (1) an entry has confirmed `queue.documentId` and `entry.serverFileId` (`201` upload response), (2) its local in-memory `PDFDocumentProxy` is absent (`engine.document(entry.id)` is `undefined`), and (3) `options.controlledUpload` + `options.controlledDocumentFiles` (or production mounts) are active on the server.
+- **Not yet reachable (requires future `WP-0404` draft retrieval — `GET /api/v1/documents/:id/draft`):** resuming persisted drafts after page refresh, tab close/reopen, navigating away and returning from Dashboard/Documents, or viewing drafts uploaded from another tab/device.
+
+**Verification:**
+
+- Added `previewLifecycle.test.ts` (5 tests: A→B synchronous loading state, late completion of A ignored and disposed once, unmount during download, unmount during decoding, persisted→local `idle`, retry after failure, duplicate cleanup guard).
+- Extended `content.api.test.ts` (explicit stream `cancel()` verified across 7 early-rejection and bounded-error cases).
+- Local `pnpm preflight`, `@mudra/web test`, `@mudra/web build`, graph checks, and PR #77 CI tracked on the final FE-010-04C.1 commit.

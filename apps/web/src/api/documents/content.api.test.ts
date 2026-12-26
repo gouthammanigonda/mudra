@@ -194,6 +194,77 @@ describe('document file content API (PDF-READ-01 whole-file-first)', () => {
     await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
   });
 
+  test('cancels unconsumed bodies on early rejection and bounds error bodies', async () => {
+    const openStream = () => {
+      const cancel = vi.fn().mockResolvedValue(undefined);
+      const stream = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d]));
+        },
+        cancel,
+      });
+      return { stream, cancel };
+    };
+
+    const cases = [
+      {
+        status: 206,
+        headers: { 'Content-Type': 'application/pdf', 'Content-Length': '5' },
+        code: 'INVALID_API_RESPONSE',
+      },
+      {
+        status: 200,
+        headers: { 'Content-Type': 'text/html' },
+        code: 'INVALID_API_RESPONSE',
+      },
+      {
+        status: 200,
+        headers: { 'Content-Type': 'application/pdf', 'Content-Length': 'abc' },
+        code: 'INVALID_API_RESPONSE',
+      },
+      {
+        status: 200,
+        headers: { 'Content-Type': 'application/pdf', 'Content-Length': '0' },
+        code: 'INVALID_API_RESPONSE',
+      },
+      {
+        status: 200,
+        headers: { 'Content-Type': 'application/pdf', 'Content-Length': '999999' },
+        code: 'UPLOAD_TOO_LARGE',
+      },
+      {
+        status: 503,
+        headers: { 'Content-Type': 'text/plain' },
+        code: 'HTTP_ERROR',
+      },
+      {
+        status: 503,
+        headers: { 'Content-Type': 'application/json', 'Content-Length': '20000' },
+        code: 'HTTP_ERROR',
+      },
+    ];
+
+    const cancels: Array<ReturnType<typeof vi.fn>> = [];
+    const fetchMock = vi.fn<typeof fetch>();
+    for (const entry of cases) {
+      const { stream, cancel } = openStream();
+      cancels.push(cancel);
+      fetchMock.mockResolvedValueOnce(
+        new Response(stream, { status: entry.status, headers: entry.headers }),
+      );
+    }
+    vi.stubGlobal('fetch', fetchMock);
+
+    for (const entry of cases) {
+      await expect(
+        getDocumentFileContent({ documentId: docId, fileId, maxBytes: 100 }),
+      ).rejects.toMatchObject({ code: entry.code });
+    }
+    for (const cancel of cancels) {
+      expect(cancel).toHaveBeenCalledTimes(1);
+    }
+  });
+
   test('maps content error codes to safe user-facing messages', () => {
     expect(mapFileContentErrorMessage(new ApiError('AUTHENTICATION_REQUIRED', 401))).toBe(
       'Sign in again to preview this PDF.',

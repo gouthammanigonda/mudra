@@ -214,6 +214,12 @@ export function requestMultipart<T>(
   });
 }
 
+const maxErrorBodyBytes = 16_384;
+
+async function cancelBody(response: Response): Promise<void> {
+  await response.body?.cancel().catch(() => undefined);
+}
+
 async function readBoundedBytes(
   response: Response,
   maxBytes: number,
@@ -237,7 +243,10 @@ async function readBoundedBytes(
   let total = 0;
   try {
     for (;;) {
-      signal?.throwIfAborted();
+      if (signal?.aborted) {
+        await reader.cancel().catch(() => undefined);
+        signal.throwIfAborted();
+      }
       const { done, value } = await reader.read();
       if (done) break;
       if (!value || value.byteLength === 0) continue;
@@ -262,6 +271,29 @@ async function readBoundedBytes(
     offset += chunk.byteLength;
   }
   return combined;
+}
+
+async function readBoundedErrorPayload(response: Response, signal?: AbortSignal): Promise<unknown> {
+  const mediaType = response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
+  if (mediaType !== 'application/json') {
+    await cancelBody(response);
+    return undefined;
+  }
+  const lengthHeader = response.headers.get('content-length');
+  if (
+    lengthHeader !== null &&
+    (!/^\d+$/.test(lengthHeader) || Number(lengthHeader) > maxErrorBodyBytes)
+  ) {
+    await cancelBody(response);
+    return undefined;
+  }
+  try {
+    const bytes = await readBoundedBytes(response, maxErrorBodyBytes, null, signal);
+    return JSON.parse(new TextDecoder().decode(bytes)) as unknown;
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    return undefined;
+  }
 }
 
 /** Narrow whole-file same-origin GET transport with strict media-type and byte bounds. */
@@ -295,39 +327,34 @@ export async function requestBinary(
   }
 
   if (!response.ok) {
-    let payload: unknown;
-    try {
-      if (
-        response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() ===
-        'application/json'
-      ) {
-        payload = await response.json();
-      }
-    } catch (error) {
-      if (options.signal?.aborted) throw error;
-    }
+    const payload = await readBoundedErrorPayload(response, options.signal);
     throw responseError(response.status, payload);
   }
 
-  // Whole-file-first transport (PDF-READ-01): reject partial 206 or unexpected status codes.
+  // Whole-file-first transport (PDF-READ-01): cancel body and reject partial 206 or unexpected status.
   if (response.status !== 200) {
+    await cancelBody(response);
     throw new ApiError('INVALID_API_RESPONSE', response.status);
   }
   const mediaType = response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
   if (mediaType !== options.expectedMediaType.toLowerCase()) {
+    await cancelBody(response);
     throw new ApiError('INVALID_API_RESPONSE', response.status);
   }
   const lengthHeader = response.headers.get('content-length');
   let expectedLength: number | null = null;
   if (lengthHeader !== null) {
     if (!/^\d+$/.test(lengthHeader)) {
+      await cancelBody(response);
       throw new ApiError('INVALID_API_RESPONSE', response.status);
     }
     expectedLength = Number(lengthHeader);
     if (!Number.isSafeInteger(expectedLength) || expectedLength < 1) {
+      await cancelBody(response);
       throw new ApiError('INVALID_API_RESPONSE', response.status);
     }
     if (expectedLength > options.maxBytes) {
+      await cancelBody(response);
       throw new ApiError('UPLOAD_TOO_LARGE', response.status);
     }
   }
