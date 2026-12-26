@@ -22,7 +22,8 @@ export function Dialog({
   onClosed,
   pending = false,
   wide = false,
-}: OverlayProps & { wide?: boolean }) {
+  mark = false,
+}: OverlayProps & { wide?: boolean; mark?: boolean }) {
   const { portalHost } = useThemeScope();
   return (
     <Modal
@@ -33,7 +34,7 @@ export function Dialog({
       afterClose={() => onClosed?.()}
       getContainer={() => portalHost}
       className="mudra-dialog"
-      width={wide ? 760 : 440}
+      width={wide ? 760 : mark ? 540 : 440}
       styles={{
         root: { maxWidth: 'calc(100% - 2rem)' },
         container: {

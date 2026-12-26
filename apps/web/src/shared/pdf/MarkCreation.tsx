@@ -16,6 +16,8 @@ type Props = {
   style: MarkStyle;
   ink: MarkInk;
   drawSurface: ReactNode;
+  uploadDescription?: string;
+  uploadDisabled?: boolean;
   preview: ReactNode;
   savedPreview?: ReactNode;
   error?: string;
@@ -40,6 +42,8 @@ export function MarkCreation({
   style,
   ink,
   drawSurface,
+  uploadDescription = 'PNG or JPEG · maximum 2 MB',
+  uploadDisabled = false,
   preview,
   savedPreview,
   error,
@@ -59,9 +63,9 @@ export function MarkCreation({
   const applyEnabled = canApply && !error;
 
   return (
-    <section className="mudra-signing-panel" aria-label={'Create ' + kind}>
-      <Typography as="h3" role="card-title">
-        Create {kind}
+    <section className="mudra-signing-panel mudra-mark-creation" aria-label={'Create ' + kind}>
+      <Typography as="p" role="supporting">
+        Make it yours. Choose how to create your {kind}.
       </Typography>
       {savedPreview && onUseExisting && (
         <div className="mudra-mark-preview">
@@ -105,7 +109,8 @@ export function MarkCreation({
             children: (
               <Dropzone
                 title="Upload mark"
-                description="PNG or JPEG · maximum 2 MB"
+                description={uploadDescription}
+                disabled={uploadDisabled}
                 chooseLabel="Choose mark image"
                 accept="image/png,image/jpeg"
                 onFiles={onFiles}

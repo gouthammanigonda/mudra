@@ -17,12 +17,12 @@ Owner approved FE-01–07 without changes for exact [DOC-014 v0.1](../FRONTEND_A
 <a id="adr-018"></a>
 ## ADR-018 — Routing and layout
 
-- Revision: v0.1; Approval: Approved; Accountable: Product owner; Updated: 2026-12-01 IST.
-- Problem: FE-02 in DOC-014 v0.1.
-- Options: Distinct public, registered, preparation and recipient contexts; lazy route groups; approved screen IDs; alternatives: One universal layout; one route for every contextual state.
-- Decision: Distinct public, registered, preparation and recipient contexts; lazy route groups; approved screen IDs.
-- Rationale and consequences: Keep navigation and roles separate; backend authorization remains authoritative.
-- Supersession: none.
+- Revision: v0.2; Approval: Approved amendment (FE-NAV-01 v0.1); Accountable: Product owner; Updated: 2026-12-26 IST.
+- Problem: FE-02 in DOC-014 v0.1; safe navigation protection for UI-010 and future editing/studio screens requires blocking in-app and browser Back/Forward transitions cleanly without fragile history hacks.
+- Options: `createBrowserRouter` + `RouterProvider` with reusable `useNavigationGuard` (`useBlocker` + `beforeunload`); alternatives: Retain `BrowserRouter` with monkey-patched `history`/`popstate`; adopt full route loaders/actions.
+- Decision: Distinct public, registered, preparation and recipient contexts; lazy route groups; approved screen IDs. Migrate `BrowserRouter` to `createBrowserRouter` + `RouterProvider` without route loaders or new dependencies, and share `useNavigationGuard` (`useBlocker` + `beforeunload`) for dirty/in-flight/conflict exit protection.
+- Rationale and consequences: Keep navigation and roles separate; protect unconfirmed work uniformly across in-app links, browser Back/Forward, refresh, and tab close while letting session expiry redirects proceed unimpeded; backend authorization remains authoritative; React Query owns server state and Zustand owns scoped client state.
+- Supersession: v0.2 amends router API and shared navigation guard only; owner approved FE-NAV-01 v0.1 on 2026-12-26 against commit `dcda89c7019c0d8971e01616cf9cdf8640fdb49e`. See DOC-014 v0.3.
 
 <a id="adr-019"></a>
 ## ADR-019 — State and API ownership

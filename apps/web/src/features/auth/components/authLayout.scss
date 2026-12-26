@@ -17,12 +17,15 @@
     flex-direction: column;
     justify-content: space-between;
     overflow: hidden;
+    position: relative;
   }
 
   .mudra-auth-brand {
     font-family: var(--display);
     font-size: 1.875rem;
     letter-spacing: -0.075em;
+    font-weight: 900;
+    line-height: 1.57;
     color: var(--text);
 
     span {
@@ -38,9 +41,17 @@
   .mudra-auth-art-head {
     margin-top: 36px;
 
+    > .mudra-type--eyebrow {
+      max-width: 350px;
+      font-size: 1rem;
+      line-height: 1.57;
+      margin-bottom: 10px;
+    }
+
     > p:last-child {
       max-width: 350px;
       font-size: 1rem;
+      line-height: 1.57;
     }
   }
 
@@ -55,7 +66,9 @@
   }
 
   .mudra-auth-illustration {
+    display: block;
     width: min(100%, 440px);
+    max-height: 340px;
     align-self: center;
     margin: 0 auto;
   }
@@ -64,11 +77,13 @@
     display: flex;
     justify-content: space-between;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-16);
     color: var(--muted);
     border-top: 1px solid var(--control-border);
     padding-top: var(--space-16);
-    font-size: var(--type-metadata-size);
+    font-size: 0.75rem;
+    line-height: 1.57;
   }
 
   .mudra-auth-main {
@@ -104,11 +119,14 @@
     padding: var(--space-32) 0;
 
     > .mudra-type--eyebrow {
+      display: inline-block;
       color: var(--muted);
     }
 
-    > h1 {
+    > h1,
+    > h1.mudra-type--page-title.ant-typography {
       font-size: 2.25rem;
+      letter-spacing: -0.025em;
       line-height: 1.15;
       margin: 10px 0;
     }
@@ -130,10 +148,30 @@
 
     .mudra-field-control {
       min-height: 48px;
+      padding-inline: var(--space-12);
     }
 
-    .mudra-field-label-row > a {
-      font-size: var(--type-metadata-size);
+    .mudra-field-label-row {
+      gap: var(--space-8);
+      > a {
+        font-size: 0.8125rem;
+        font-weight: 500;
+        line-height: 1.57;
+      }
+    }
+
+    .mudra-field-label {
+      line-height: var(--type-body-line-height);
+    }
+    .mudra-field-label > span[aria-hidden='true'] {
+      display: none;
+    }
+    form > .mudra-button {
+      margin-top: var(--space-4);
+    }
+    form > .mudra-button .mudra-icon {
+      width: 20px;
+      height: 20px;
     }
 
     .mudra-notice {
@@ -144,18 +182,40 @@
   .mudra-auth-status {
     text-align: center;
     border: 1px solid var(--separator);
-    background: var(--surface);
+    background: transparent;
     border-radius: var(--card-radius);
     padding: var(--space-24);
     overflow-wrap: anywhere;
 
+    > h2 {
+      font-size: 1rem;
+      line-height: 24px;
+      margin: 16px 0 8px;
+    }
+
+    > p {
+      color: var(--muted);
+    }
+
     > .mudra-icon {
       color: var(--primary);
+      width: 48px;
+      height: 48px;
+    }
+
+    > .mudra-button {
+      width: 100%;
+      min-height: 48px;
+      margin-top: var(--space-12);
     }
   }
 
   .mudra-auth-return {
     margin-top: var(--space-16);
+  }
+
+  p.mudra-auth-return {
+    margin-bottom: 28px;
   }
 
   .mudra-auth-subtitle {
@@ -168,7 +228,8 @@
     align-items: center;
     gap: var(--space-12);
     color: var(--muted);
-    font-size: var(--type-metadata-size);
+    font-size: 0.75rem;
+    line-height: 1.57;
     margin: 22px 0;
 
     &::before,
@@ -182,7 +243,8 @@
 
   .mudra-auth-bottom {
     color: var(--muted);
-    font-size: var(--type-metadata-size);
+    font-size: 0.75rem;
+    line-height: 1.57;
     text-align: center;
     padding-top: var(--space-16);
   }
@@ -207,17 +269,47 @@
     .mudra-auth-top {
       justify-content: space-between;
 
+      > span:last-child {
+        margin-inline-start: auto;
+      }
       .mudra-auth-brand {
         display: inline-block;
+        font-size: 1.75rem;
       }
+    }
+
+    .mudra-auth-bottom {
+      padding-bottom: var(--space-12);
     }
 
     .mudra-auth-form {
       padding: 36px 0;
 
-      > h1 {
+      > h1,
+      > h1.mudra-type--page-title.ant-typography {
         font-size: 2rem;
       }
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .mudra-scope {
+    .mudra-auth-main {
+      padding: var(--space-20) var(--space-16);
+    }
+    .mudra-auth-form {
+      padding: var(--space-24) 0;
+    }
+    .mudra-auth-form > h1,
+    .mudra-auth-form > h1.mudra-type--page-title.ant-typography {
+      font-size: 1.75rem;
+    }
+    .mudra-auth-top {
+      font-size: var(--type-metadata-size);
+    }
+    .mudra-auth-bottom {
+      font-size: 0.6875rem;
     }
   }
 }
@@ -225,10 +317,11 @@
 @media (max-width: 390px) {
   .mudra-scope {
     .mudra-auth-main {
-      padding: var(--space-16);
+      padding: var(--space-20) var(--space-16);
     }
 
-    .mudra-auth-form > h1 {
+    .mudra-auth-form > h1,
+    .mudra-auth-form > h1.mudra-type--page-title.ant-typography {
       font-size: 1.75rem;
     }
   }

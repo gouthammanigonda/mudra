@@ -20,7 +20,9 @@ function RegisterSpecimen({ fail = false }: { fail?: boolean }) {
         }}
         onAuthenticated={async () => setResult('Synthetic session refresh')}
       />
-      <p role="status">{result}</p>
+      <p role="status" className={result ? undefined : 'mudra-visually-hidden'}>
+        {result}
+      </p>
     </ThemeScope>
   );
 }

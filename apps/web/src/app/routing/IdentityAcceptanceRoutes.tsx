@@ -1,10 +1,13 @@
 import { useState } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Link as RouterLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { ProfilePage, type PasswordOutcome } from '../../features/account';
 import { ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from '../../features/auth';
+import { useRuntimeLimits } from '../../features/documents';
+import { UploadDocumentsPage } from '../../features/preparation';
 import { Link } from '../../shared/ui';
 import { SessionProvider, useSession } from '../providers/SessionProvider';
 import { AppRoutes } from './AppRoutes';
+import { useIdentityLink } from './IdentityLinkContext';
 import type { IdentityLink } from './identityLink';
 import { RegisterRoute } from './RegisterRoute';
 import { RouteGuard } from './RouteGuard';
@@ -82,7 +85,32 @@ function ProfileRoute({
   );
 }
 
-export function IdentityAcceptanceRoutes({ identityLink }: { identityLink: IdentityLink | null }) {
+function UploadRoute() {
+  const { state } = useSession();
+  const navigate = useNavigate();
+  const account =
+    state.kind === 'verified'
+      ? { id: state.account.user.id, emailVerified: state.account.user.emailVerified }
+      : null;
+  const { query, snapshot } = useRuntimeLimits(account);
+  if (!account) return null;
+  return (
+    <UploadDocumentsPage
+      limits={snapshot?.limits ?? null}
+      loadingLimits={query.isPending}
+      csrfToken={state.kind === 'verified' ? state.account.csrfToken : ''}
+      onExit={() => void navigate('/dashboard')}
+    />
+  );
+}
+
+export function IdentityAcceptanceRoutes({
+  identityLink: explicitLink,
+}: {
+  identityLink?: IdentityLink | null;
+}) {
+  const contextLink = useIdentityLink();
+  const identityLink = explicitLink === undefined ? contextLink : explicitLink;
   const { pathname } = useLocation();
   const [profileOutcome, setProfileOutcome] = useState<ProfileOutcome>();
   const recovery =
@@ -109,7 +137,22 @@ export function IdentityAcceptanceRoutes({ identityLink }: { identityLink: Ident
                 <main className="foundation-page">
                   <h1>Signed in and verified</h1>
                   <Link href="/settings/profile" label="Profile settings" background="canvas" />
+                  <RouterLink to="/documents/new" className="mudra-link mudra-link--canvas">
+                    Upload documents
+                  </RouterLink>
                 </main>
+              </RouteGuard>
+            }
+          />
+          <Route
+            path="/documents/new"
+            element={
+              <RouteGuard
+                access="verified"
+                loading={<SessionStatus />}
+                unavailable={<SessionStatus />}
+              >
+                <UploadRoute />
               </RouteGuard>
             }
           />

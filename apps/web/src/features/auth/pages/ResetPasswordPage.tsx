@@ -8,9 +8,11 @@ import { validateNewPassword } from '../../../shared/validation/newPassword';
 export function ResetPasswordPage({
   link,
   refresh,
+  confirmReset = resetPassword,
 }: {
   link: { token: string | null } | null;
   refresh: () => Promise<void>;
+  confirmReset?: typeof resetPassword;
 }) {
   const busy = useRef(false);
   const passwordField = useRef<HTMLInputElement>(null);
@@ -37,7 +39,7 @@ export function ResetPasswordPage({
     setPassword('');
     setConfirmation('');
     try {
-      await resetPassword(token, password);
+      await confirmReset(token, password);
       setResult('success');
       await refresh();
     } catch (error) {
@@ -68,6 +70,7 @@ export function ResetPasswordPage({
             ref={passwordField}
             name="new-password"
             label="New password"
+            placeholder="Enter a new password"
             kind="password"
             autoComplete="new-password"
             value={password}
@@ -86,6 +89,7 @@ export function ResetPasswordPage({
             ref={confirmationField}
             name="confirm-password"
             label="Confirm password"
+            placeholder="Repeat your new password"
             kind="password"
             autoComplete="new-password"
             value={confirmation}
@@ -101,6 +105,8 @@ export function ResetPasswordPage({
           />
           <Button
             type="submit"
+            icon="arrow"
+            iconPosition="end"
             label="Reset password"
             {...(pending ? { pendingLabel: 'Resetting…' } : {})}
           />

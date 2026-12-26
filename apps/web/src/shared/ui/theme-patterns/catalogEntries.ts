@@ -23,7 +23,7 @@ const families = [
     name: 'Icon',
     category: 'Foundations',
     variants:
-      '16 outline icons plus the multicolor Google mark in 3 sizes (16, 20, 24), informative and decorative modes, and DocumentIllustration.',
+      '20 outline icons plus the multicolor Google mark in 3 sizes (16, 20, 24), informative and decorative modes, and DocumentIllustration.',
     tokens: ['--text', '--primary', '--accent-soft'],
     destination: 'core',
   },

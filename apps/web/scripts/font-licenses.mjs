@@ -6,7 +6,7 @@ import { URL } from 'node:url';
 const directory = new URL('../public/font-licenses/', import.meta.url);
 mkdirSync(directory, { recursive: true });
 
-for (const family of ['inter', 'archivo-black']) {
+for (const family of ['inter', 'archivo-black', 'allura', 'dancing-script', 'caveat']) {
   const root = new URL(`../node_modules/@fontsource/${family}/`, import.meta.url);
   const manifest = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'));
   const license = readFileSync(new URL('LICENSE', root), 'utf8');

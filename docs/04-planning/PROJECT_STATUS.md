@@ -1919,3 +1919,148 @@ The owner approved retaining the last-PDF guard reviewed at `05da47686a76413195a
 ### PDF-READ-01 — owner direction approved (2026-12-26 IST)
 
 Owner approved whole-file-first transport against PR #208 head `89952c28e530468873aebd297a339ce8df99a578`. Retain tested range implementation as controlled candidate only; initial FE uses full GET (PDF.js disableRange). Exact whole-file-only wire enforcement, resource/provider reconciliation and browser/Nginx acceptance remain outstanding; no public activation or WP-0404 entry. LAST-PDF-01 merged in #212; post-merge CI 51971774831 passed. Reconcile both branches without runtime changes; fresh combined CI required.
+
+### FE-010-04A — Independent UI-010 frontend acceptance (2026-12-26 IST)
+
+Completed independent frontend acceptance on [PR #77](https://github.com/gouthammanigonda/mudra/pull/77) (`frontend/wp0403-local-pdf-engine`, starting checkpoint `db1f9577a91fd7cca94fde5deaddb07d58eefea8`, reconciled with `origin/develop` `05da47686a76413195a4e975d0b68cf2f15522ad`). PR #77 remains open and unmerged; no mock backend, simulated persistence, backend edits, screen redesign, or Scalar changes were performed.
+
+**Completed implementation (FE-010-01–03):**
+
+- Reconciled UI-010 route `/documents/new` (`UploadDocumentsPage`), `UploadContent`, `PreparationHeader`, `DuplicatePdfDialog`, and existing PDF engine/AntD foundations with `origin/develop` (`d6961e05f6e6f115c236d3256adc93ccfd87ada1` and `05da47686a76413195a4e975d0b68cf2f15522ad`).
+- Added centralized multipart upload client (`requestMultipart`, `apps/web/src/api/documents/upload.api.ts`), reorder/removal clients (`files.api.ts`), shared contract validators (`validators.ts`), partitioned transient queue store (`uploadQueueStore.ts`), serialized upload mutations (`useDocumentUploadMutations.ts`), and revision-guarded file mutations (`useDocumentFileMutations.ts`).
+
+**Confirmed defects fixed in FE-010-04A:**
+
+1. Scoped per-row `onCancel` in `UploadDocumentsPage.tsx` strictly to the row's upload instead of aborting unrelated active local PDF inspection (handled by the dedicated `Cancel inspection` button).
+2. Added explicit `role="status"` feedback when `Retry` is invoked during an active `revisionConflict` instead of a silent no-op.
+3. Added optional `isMoveAllowed` on `UploadContent.tsx` and wired it in `UploadDocumentsPage.tsx` so `Move up` / `Move down` are accurately disabled at the persisted/local partition boundary and while mutations or revision conflicts are active.
+
+**Acceptance matrix & verified evidence (reused where unchanged):**
+
+- **Canonical HTML & visual alignment:** Verified `PreparationHeader` (`aria-current="step"`, 4-step stepper, `Save & exit`), `Add your documents` heading/limits copy, 2-column `Upload PDFs` + `Preview` panels, and footer (`Back`, `Add recipients`) against `design-reference/index.html` (`010`). Known approved variance retained: `Browse files` uses secondary button variant per `Upload.tsx` and existing accepted specs.
+- **Themes, densities & responsive reflow:** Reused `upload.spec.ts` (all 5 presets × 3 densities = 15 combos, Axe WCAG 2.1 AA, 320px & 200% text reflow, keyboard `Enter` activation, dropzone forwarding/disabled drop) and `local-pdf-engine.spec.ts` (duplicate confirmation, inclusive page quota, encrypted/malformed PDF rejection, rapid zoom). Extended `upload-screen.spec.ts` (`3/3` passed locally) to cover `Dark`, `Voltage`, `Ultraviolet`, and `Afterglow` on the full UI-010 screen, `transfers`/`empty`/`unavailable` Axe scans, `aria-current="step"`, and 320px reflow.
+- **Unit/contract & mutation coordination (reused on unchanged files from `db1f9577`):** `54/54` test files, `200/200` tests passed (`upload.api.test.ts`, `files.api.test.ts`, `uploadQueueStore.test.ts`), covering `FormData` fields, CSRF/idempotency headers, `UINT64_MAX` & UUIDv4 bounds, malformed payloads, `409 REVISION_CONFLICT`, persisted vs. local partitioning, `serverPages` stability, and `revisionConflict` gating.
+- **Code audit of hook coordination:** Verified serialized multi-file draining (one draft created, fresh `expectedRevision` chained), pausing queued files on initial upload failure/cancel, `inFlightRef` lock preventing concurrent reorder/removal double-clicks, `AbortController` cleanup and stale-response suppression on unmount, StrictMode remount reset, last-file removal guard before network access, and explicit `Dialog` confirmation gating `confirmFieldRemoval: true` with atomic `onAttachedFieldsRemoved` notification on confirmed `200` only.
+- **Prior CI on `db1f9577a91fd7cca94fde5deaddb07d58eefea8` (all passed):** Foundation [`51946286112`](https://github.com/gouthammanigonda/mudra/actions/runs/51946286112), Component acceptance [`51946286091`](https://github.com/gouthammanigonda/mudra/actions/runs/51946286091), Private staging image [`51946286100`](https://github.com/gouthammanigonda/mudra/actions/runs/51946286100), Auth preview rehearsal [`51946286096`](https://github.com/gouthammanigonda/mudra/actions/runs/51946286096), Legacy FE preflight [`51946278712`](https://github.com/gouthammanigonda/mudra/actions/runs/51946278712). Legacy FE preflight on `2f4eb2025929f023e462f122c50a0219d59d1c6a`: [`51965647458`](https://github.com/gouthammanigonda/mudra/actions/runs/51965647458) — **success**.
+- **Deferred manual checks (owner-approved):** macOS VoiceOver screen-reader review and Safari non-Chromium clipboard verification remain deferred to consolidated frontend acceptance.
+
+**Backend dependencies blocking live integration:**
+
+- `POST /api/v1/documents/uploads` & `POST /api/v1/documents/:id/uploads`: implemented in `upload-router.ts`, gated behind `options.controlledUpload` in `configured-server.ts` (not mounted in default runtime).
+- `PUT /api/v1/documents/:id/files/order`: **PR #206 merged** (`d6961e05`), controlled composition only in `file-order-router.ts` (not mounted in default runtime).
+- `DELETE /api/v1/documents/:id/files/:fileId`: **PR #207 merged** (`05da4768`), controlled composition only in `file-removal-router.ts` (not mounted in default runtime); note generated Bruno `04-Remove-File.bru` omits required boolean `confirmFieldRemoval`.
+- `GET /api/v1/documents/:id/files/:fileId/content`: **PR #208 open** (stacked pending PDF-READ-01).
+- `GET /api/v1/documents/:id/draft` / `PUT /api/v1/documents/:id/draft`: not yet mounted; `409 REVISION_CONFLICT` currently pauses edits until draft reload is integrated.
+
+**Real-backend acceptance checklist (execute once endpoints are mounted):**
+
+1. Verify authenticated session + verified email + `X-Mudra-CSRF` + `Idempotency-Key` upload of first PDF (`201`, draft created, `revision: "1"`, `file.id` and `pages[].id` stored in queue).
+2. Verify multi-file upload batch creates one document and chains fresh `expectedRevision` sequentially; verify duplicate-content PDF requires `DuplicatePdfDialog` consent (`allowDuplicate: true`) and returns `duplicateWarning: true`.
+3. Verify idempotent replay on transient network failure preserves `idempotencyKey` and does not duplicate files; verify `IDEMPOTENCY_CONFLICT` rotates the key cleanly.
+4. Verify `PUT /files/order` updates persisted order, increments `revision`, keeps stable `file.id`/`page.id` associations intact, and ignores local-only rows.
+5. Verify `DELETE /files/:fileId` rejects removing the last persisted PDF (`409 INVALID_STATE` or pre-flight block), sends `confirmFieldRemoval: false` when no fields are attached, and sends `confirmFieldRemoval: true` only after explicit `Dialog` confirmation when fields exist (confirming atomic field cleanup on `200` only).
+6. Verify concurrent external edit returns `409 REVISION_CONFLICT` with `currentRevision`, pauses upload/reorder/removal/retry mutations, and displays warning notice without overwriting server state.
+7. Verify server error responses (`401`, `403`, `413`, `415`, `422`, `429`, `503`) render safe user-facing messages with zero raw backend detail leaks.
+
+### FE-010-04A.1 — UI-010 safe navigation and upload lifecycle hardening (2026-12-26 IST)
+
+Hardened `Save & exit`, `Back`, browser unload (`beforeunload`), and async upload/file mutation cancellation on [PR #77](https://github.com/gouthammanigonda/mudra/pull/77) (`frontend/wp0403-local-pdf-engine`, starting HEAD `b7ad31e9ef306a9a65ce054e0ce2fa696ed88654`). No backend edits, Scalar work, canonical HTML changes, dashboard/recipient work, catalog expansion, merge, or deployment performed.
+
+**Changes implemented:**
+
+- Added pure exit assessment module `apps/web/src/features/preparation/model/uploadExitGuard.ts` (`assessUploadExit`): allows immediate exit only for an empty queue or a fully server-confirmed idle draft; requires confirmation for active local inspection, queued/uploading/processing files, failed/cancelled local-only files, pending reorder/removal mutations, or `409 REVISION_CONFLICT`.
+- Added `apps/web/src/features/preparation/components/LeaveUploadDialog.tsx` reusing shared `Dialog` and `Button`: offers `Stay on page` (default safe close/Escape preserving all work), conditional `Retry failed` (when retryable entries exist with no conflict/active operation), and `Discard & leave` (cancels inspection, aborts uploads/file mutations, clears engine and resets queue store before calling `onExit()`). Never claims unconfirmed files are saved.
+- Added `cancelAll()` to `useDocumentUploadMutations.ts` and `cancelPending()` to `useDocumentFileMutations.ts` to abort in-flight operations cleanly and suppress stale responses on discard/navigation.
+- Updated `UploadDocumentsPage.tsx`: routes both `Back` and `Save & exit` through `requestExit()`, registers `beforeunload` strictly while unconfirmed work/operations/conflicts exist, and renders a truthful `warning` `Notice` (`Draft partially saved`) whenever a draft exists alongside unconfirmed local entries. No PDF binaries are persisted in browser storage.
+
+**Regression evidence:**
+
+- Added `uploadExitGuard.test.ts` (empty, confirmed, partially uploaded, active/queued/inspection, cancelled, pending reorder/removal, revision conflict with/without `currentRevision`).
+- Added `UploadContent.test.tsx` (behavioral SSR regression verifying `isMoveAllowed` disables disallowed move buttons — FE-010-04A defect #3).
+- Extended `uploadQueueStore.test.ts` (per-row `markCancelled` isolation — FE-010-04A defect #1), `upload.api.test.ts` (stale XHR `load` after `AbortSignal` ignored), and `files.api.test.ts` (stale `fetch` resolution after `AbortSignal` ignored).
+- Extended `upload-screen.spec.ts` (`4/4` passed locally) to verify keyboard focus and `Enter` activation on `Save & exit` and `Back` with `role="status"` announcements.
+- Reused `pnpm preflight`, `@mudra/web test`, `@mudra/web build`, and `@mudra/web build:storybook` — all passed locally on this candidate.
+- Earlier failed isolated FE preflight workflow on `b7ad31e9` passed on rerun per owner direction; no unrelated UI-008 code modified.
+- Deferred manual checks (macOS VoiceOver and Safari non-Chromium clipboard) remain tracked for consolidated frontend acceptance.
+
+**Open router / product-policy decisions (owner review required before changing):**
+
+1. **In-app browser Back/Forward (`popstate`) blocking:** `AppProviders.tsx` currently uses `<BrowserRouter>`, which does not support React Router's `useBlocker`. Blocking in-app browser Back/Forward cleanly requires migrating to a data router (`createBrowserRouter`), an architectural change outside FE-010-04A.1 scope (AI-004). Standard `beforeunload` protects tab close/reload/external navigation today.
+2. **Header action wording:** Canonical HTML (`design-reference/index.html` `010`) uses a single `Save & exit` button, whereas `WIREFRAMES.md` describes separate `Save as draft` and `Exit` controls. Leaving label unchanged pending explicit owner decision.
+3. **Discard semantics for `Discard & leave`:** Leaving clears unconfirmed local queue entries while preserving already server-confirmed files; deleting an entire server draft (`DELETE /api/v1/documents/:id`) remains a separate unimplemented lifecycle action.
+
+### FE-010-04A.2 — Shared navigation protection (FE-NAV-01 v0.1, 2026-12-26 IST)
+
+Owner explicitly approved **FE-NAV-01 v0.1** on 2026-12-26 against commit `dcda89c7019c0d8971e01616cf9cdf8640fdb49e` on [PR #77](https://github.com/gouthammanigonda/mudra/pull/77) (`frontend/wp0403-local-pdf-engine`). Recorded in [DOC-014 v0.3](../03-architecture/FRONTEND_ARCHITECTURE.md#v03--fe-nav-01-routing-amendment-2026-12-26-ist) and [ADR-018 v0.2](../03-architecture/decisions/ADR-017-023-frontend-architecture.md#adr-018).
+
+**Changes implemented:**
+
+- Migrated `BrowserRouter` to `createBrowserRouter` + `RouterProvider` (`apps/web/src/app/routing/createAppRouter.tsx`, `IdentityLinkContext.tsx`, `App.tsx`, `AppProviders.tsx`, `IdentityAcceptanceRoutes.tsx`) with zero route loaders and zero new dependencies. Router instance stays stable across `hashchange` updates; existing providers, error boundary, `SessionProvider`, `RouteGuard`, React Query ownership, and scoped Zustand ownership are preserved.
+- Added reusable `apps/web/src/shared/hooks/useNavigationGuard.ts` combining React Router `useBlocker` (in-app navigation and browser Back/Forward) with `beforeunload` (refresh, tab closure, external navigation), no-op same-location filtering, auto-reset when danger clears, and `bypassAndRun`.
+- Added `uncertainOutcome` tracking in `uploadQueueStore.ts`, `useDocumentFileMutations.ts` (for `NETWORK_ERROR`, `TEMPORARY_UNAVAILABLE`, and `INVALID_API_RESPONSE` on non-idempotent reorder/removal), and `uploadExitGuard.ts`, requiring reconciliation before further edits or assuming saved state.
+- Connected `UploadDocumentsPage.tsx` to `useNavigationGuard` and existing `LeaveUploadDialog`: `Stay on page` / `Escape` preserves pending work and returns focus; `Discard & leave` cancels local operations and resets transient queue without deleting server-confirmed documents; session expiry unmounts `UploadRoute` via `RouteGuard` and redirects cleanly to `/sign-in`.
+
+**Verification:**
+
+- Added `createAppRouter.test.tsx` (anonymous + identity data-router rendering) and `apps/web/tests/identity-browser/navigation-guard.spec.ts` (real HTTPS identity fixture, empty exit, browser Back blocking, Escape/Stay focus return, Discard & leave, and session-expiry redirect without trapping).
+- Extended `uploadExitGuard.test.ts` and `uploadQueueStore.test.ts` for uncertain server outcome handling.
+- Local `pnpm preflight`, `@mudra/web test`, `@mudra/web build`, graph/markdown checks, and full PR #77 CI (including `Isolated HTTPS browser identity acceptance` running `navigation-guard.spec.ts`) tracked on PR #77.
+- Remaining blockers unchanged: backend mounting for upload/reorder/removal, PR #208 content streaming, draft read/save routes, open header wording decision (`Save & exit` vs `Save as draft` + `Exit`), and deferred macOS VoiceOver / Safari clipboard checks.
+
+### FE-010-04B — Real API availability audit and remaining navigation acceptance (2026-12-26 IST)
+
+Reconciled [PR #77](https://github.com/gouthammanigonda/mudra/pull/77) (`frontend/wp0403-local-pdf-engine`, starting HEAD `cc6e5337407c28ab619b3e2213c3ccc94c08a7f4`) with `origin/develop` (`76be1f22`, merging PR #208 `GET /api/v1/documents/:id/files/:fileId/content` and `options.controlledDocumentFiles` in `configured-server.ts`). Canonical `Save & exit` wording is settled and preserved.
+
+**Documentation & frontend acceptance gaps closed:**
+
+- Updated [docs/INDEX.md](../INDEX.md) to reflect approved `DOC-014 v0.3` (including `FE-NAV-01 v0.1`).
+- Extended `apps/web/tests/identity-browser/navigation-guard.spec.ts` to verify genuine router-managed history (`Back` button push, browser `goBack()` AND `goForward()` blocking via `useBlocker`), pending work surviving `Escape` and `Stay on page`, confirmed `Discard & leave` following the exact original blocked Back/Forward destination (history length preserved), `Save & exit` focus restoration, and session-expiry redirect without trapping.
+
+**Backend availability & dependency matrix:**
+
+| Endpoint | Availability on `develop` (`76be1f22`) | Missing capability / blocker | Workstream | Affected FE test |
+|---|---|---|---|---|
+| `POST /api/v1/documents/uploads` & `POST /api/v1/documents/:id/uploads` | Implemented in `upload-router.ts` (`options.controlledUpload` in `configured-server.ts`); verified by server CI smokes on MySQL 8.4 | Not mounted by `entrypoints/api.ts`; local host lacks `qpdf`; no browser fixture mounts `configured-server.ts` + `/documents/new` HTML + `/api/v1/config/limits` | Backend composition / dev runtime | Live UI-010 upload, duplicate warning, progress, idempotent replay |
+| `PUT /api/v1/documents/:id/files/order` | PR #206 merged (`d6961e05`), wired under `options.controlledDocumentFiles`; verified by `file-order.smoke.ts` in CI | Controlled composition only; not mounted by `entrypoints/api.ts` or browser fixture | Backend composition / BE-A1 | Live UI-010 reorder persistence & `409 REVISION_CONFLICT` |
+| `DELETE /api/v1/documents/:id/files/:fileId` | PR #207 merged (`05da4768`), `LAST-PDF-01` approved (PR #212), wired under `options.controlledDocumentFiles`; verified by `file-removal.smoke.ts` in CI | Controlled composition only; attached-field atomic deletion awaits WP-0404 field/radio-group migration; generated Bruno `04-Remove-File.bru` omits boolean `confirmFieldRemoval` | Backend composition / BE-A2 / WP-0404 | Live UI-010 removal, `LAST-PDF-01` & confirmed field deletion |
+| `GET /api/v1/documents/:id/files/:fileId/content` | PR #208 merged (`76be1f22`), wired under `options.controlledDocumentFiles`; verified by `file-content.smoke.ts` in CI | Whole-file-first (`PDF-READ-01`) enforcement, resource/provider reconciliation, and real browser/Nginx acceptance pending | Backend PDF-READ-01 | Live UI-010 preview from persisted original PDF |
+| `GET /api/v1/documents/:id/draft` / `PUT /api/v1/documents/:id/draft` / `DELETE /api/v1/documents/:id` | Not implemented on `develop` | Draft read/reload, draft metadata save, and whole-draft deletion routers absent | Backend WP-0404 | Draft recovery after reload, `409 REVISION_CONFLICT` / `uncertainOutcome` reconciliation |
+
+- No mock backend, fake persistence, backend edits, Scalar changes, dashboard/recipient implementation, canonical HTML changes, merge, or deployment performed. Deferred manual checks (macOS VoiceOver and Safari non-Chromium clipboard) remain tracked.
+
+### FE-010-04C — Server-backed PDF content consumption (2026-12-27 IST)
+
+Implemented eligible whole-file-first (`PDF-READ-01`) PDF content consumption on [PR #77](https://github.com/gouthammanigonda/mudra/pull/77) (`frontend/wp0403-local-pdf-engine`, starting HEAD `6b6358bad8295bd9530c1848d61e472b6aaf46f6`, already reconciled with merged PR #208 `76be1f22`). No backend edits, range downloading, duplicate PDF engines, fake draft recovery, new dependencies, Scalar work, canonical HTML changes, merge, or deployment performed.
+
+**Changes implemented:**
+
+- Added narrow `requestBinary` transport in `apps/web/src/api/apiClient.ts`: enforces relative `/api/auth` or `/api/v1` path, same-origin credentials/mode, `redirect: 'error'`, `cache: 'no-store'`, `referrerPolicy: 'no-referrer'`, no `Range` header, `200`-only response status (rejecting `206`), exact `application/pdf` media type, `Content-Length` check, streaming byte cap via `getReader()` (cancelling oversized streams immediately), and `AbortSignal` propagation.
+- Added `apps/web/src/api/documents/content.api.ts` (`getDocumentFileContent`, `mapFileContentErrorMessage`, exported from `api/documents/index.ts`): validates lowercase UUIDv4 IDs and `maxBytes`, checks `%PDF-` magic header, and maps error codes to safe user-facing messages without leaking raw backend text.
+- Refactored `apps/web/src/shared/pdf/localPdfEngine.ts` to share one PDF.js engine (`openPdfBytes`) between `openLocalPdf` and new `openServerPdf` (`disableRange: true`, `disableStream: true` per owner-approved `PDF-READ-01` whole-file-first direction). Retains all security/geometry checks (`isEvalSupported: false`, `stopAtErrors: true`, encryption/JS rejection, page quota, single-flight worker destruction).
+- Added `apps/web/src/features/preparation/hooks/useDocumentFilePreview.ts` and wired it into `UploadDocumentsPage.tsx` (respecting Rules of Hooks): prefers in-memory local `PDFDocumentProxy` with zero network request; fetches persisted originals only when `queue.documentId` and `currentEntry.serverFileId` exist and no local document is held; never retains PDF binaries in `QueryClient` or browser storage; handles cancellation, rapid preview switching, stale response suppression, worker cleanup, loading, and safe retryable errors.
+
+**Verification & remaining backend enforcement dependencies:**
+
+- Added `apps/web/src/api/documents/content.api.test.ts` covering headers/security options, pre-flight rejections, `206`/media-type/magic-byte rejection, oversized `Content-Length` and streaming chunk cancellation, truncated body detection, safe JSON error mapping, pre-aborted and mid-flight abort handling, and error-message mapping.
+- Local `pnpm preflight`, `@mudra/web test`, `@mudra/web build`, and PR #77 CI tracked on the final FE-010-04C commit.
+- Remaining backend dependencies: `file-content-router.ts` remains a controlled composition (not mounted by `entrypoints/api.ts`) and still retains `Range`/`206` handling pending whole-file-only wire enforcement, resource/provider reconciliation, browser/Nginx acceptance (`PDF-READ-01`), and draft read/save routes (`WP-0404`). Deferred macOS VoiceOver and Safari clipboard checks remain tracked.
+
+### FE-010-04C.1 — PDF preview lifecycle and transport hardening (2026-12-27 IST)
+
+Addressed code review findings on [PR #77](https://github.com/gouthammanigonda/mudra/pull/77) (`frontend/wp0403-local-pdf-engine`, starting HEAD `469e3bcbe0e5bc23ef6374c6d1dabd41ca62224c`). No backend edits, new dependencies, speculative draft recovery, temporary UI, Scalar work, redesign, merge, or deployment performed.
+
+**Fixes implemented:**
+
+- Extracted pure `apps/web/src/features/preparation/hooks/previewLifecycle.ts` and updated `useDocumentFilePreview.ts` to key state by `(documentId, fileId, maxBytes, maxPages, retryToken)` so `selectVisiblePreviewState` synchronously returns `loading` (or `idle` when switching to local preview) on the render before `useEffect` cleanup runs — preventing any stale document flash. Uses per-load `ownedResource` + `closed` flag for single-flight `PDF.js` destruction.
+- Hardened `requestBinary` in `apps/web/src/api/apiClient.ts` to explicitly cancel unconsumed response bodies on unexpected success status (`206`), invalid media type, invalid `Content-Length`, excessive declared size, non-JSON errors, and oversized JSON errors; bounded JSON error body reading to 16 KiB (`readBoundedErrorPayload`) instead of unbounded `response.json()`; cancels stream readers when `AbortSignal` fires before/during reads.
+
+**Reachability of persisted PDF preview in UI-010:**
+
+- **Reachable today** only when all three hold in the same browser session: (1) an entry has confirmed `queue.documentId` and `entry.serverFileId` (`201` upload response), (2) its local in-memory `PDFDocumentProxy` is absent (`engine.document(entry.id)` is `undefined`), and (3) `options.controlledUpload` + `options.controlledDocumentFiles` (or production mounts) are active on the server.
+- **Not yet reachable (requires future `WP-0404` draft retrieval — `GET /api/v1/documents/:id/draft`):** resuming persisted drafts after page refresh, tab close/reopen, navigating away and returning from Dashboard/Documents, or viewing drafts uploaded from another tab/device.
+
+**Verification:**
+
+- Added `previewLifecycle.test.ts` (5 tests: A→B synchronous loading state, late completion of A ignored and disposed once, unmount during download, unmount during decoding, persisted→local `idle`, retry after failure, duplicate cleanup guard).
+- Extended `content.api.test.ts` (explicit stream `cancel()` verified across 7 early-rejection and bounded-error cases).
+- Local `pnpm preflight`, `@mudra/web test`, `@mudra/web build`, graph checks, and PR #77 CI tracked on the final FE-010-04C.1 commit.

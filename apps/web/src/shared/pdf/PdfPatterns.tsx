@@ -31,6 +31,7 @@ type WorkspaceProps = {
   onFit: () => void;
   history?: { canUndo: boolean; canRedo: boolean; onUndo: () => void; onRedo: () => void };
   saveLabel?: string;
+  fieldActions?: ReactNode;
 };
 
 /** CMP-28 layout only. Pages, scale, actions and save state are caller-owned. */
@@ -48,6 +49,7 @@ export function PdfWorkspaceFrame({
   onFit,
   history,
   saveLabel,
+  fieldActions,
 }: WorkspaceProps) {
   const id = useId();
   return (
@@ -84,6 +86,11 @@ export function PdfWorkspaceFrame({
           <Button label="Zoom in" variant="secondary" onClick={onZoomIn} />
           <Button label="Fit page width" variant="secondary" onClick={onFit} />
         </div>
+        {fieldActions && (
+          <div className="mudra-pdf-tools" role="group" aria-label="Field editing">
+            {fieldActions}
+          </div>
+        )}
         <Button
           label="Field properties"
           variant="secondary"

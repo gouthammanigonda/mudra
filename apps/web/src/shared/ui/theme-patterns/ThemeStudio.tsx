@@ -5,7 +5,7 @@ import {
   type Preset,
 } from '@mudra/design-tokens';
 import { Button as AntButton, ColorPicker, Slider, Select, Tabs } from 'antd';
-import { type FocusEvent, useId, useRef, useState } from 'react';
+import { type FocusEvent, type ReactNode, useId, useRef, useState } from 'react';
 import { Field } from '../fields/Field';
 import { labelSelectPopup } from '../fields/labelSelectPopup';
 import { ThemeScope } from '../../theme/ThemeScope';
@@ -83,9 +83,11 @@ function options(values: readonly (string | number)[]) {
 
 type Props = {
   preset: Preset;
+  introduction?: ReactNode;
   values: EditableTheme;
   colorDrafts: ColorDrafts;
   hasUnsavedChanges: boolean;
+  saveBlocked?: boolean;
   editingActive?: boolean;
   onChange: (values: EditableTheme) => void;
   onColorChange: (key: ColorKey, value: string) => void;
@@ -97,9 +99,11 @@ type Props = {
 
 export function ThemeStudio({
   preset,
+  introduction,
   values,
   colorDrafts,
   hasUnsavedChanges,
+  saveBlocked = false,
   editingActive = false,
   onChange,
   onColorChange,
@@ -158,6 +162,7 @@ export function ThemeStudio({
 
   const controls = (
     <div className="mudra-theme-panel">
+      {introduction}
       <Typography as="h3" role="card-title">
         Editable values
       </Typography>
@@ -429,10 +434,10 @@ export function ThemeStudio({
           <Button
             label="Save"
             variant="secondary"
-            disabled={!canSave || editingActive}
+            disabled={!canSave || saveBlocked || editingActive}
             onClick={onSave}
           />
-          <Button label="Save & Apply" disabled={!canSave} onClick={onSaveApply} />
+          <Button label="Save & Apply" disabled={!canSave || saveBlocked} onClick={onSaveApply} />
         </div>
       </div>
       <Dialog

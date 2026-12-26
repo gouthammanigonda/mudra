@@ -1,0 +1,138 @@
+.mudra-scope {
+  .mudra-appearance,
+  .mudra-appearance-current {
+    display: grid;
+    gap: var(--space-16);
+    min-width: 0;
+  }
+  .mudra-appearance {
+    padding: var(--space-16);
+  }
+  .mudra-appearance-current {
+    padding: var(--space-16);
+    background: var(--surface);
+    border: 1px solid var(--separator);
+    border-radius: var(--card-radius);
+  }
+  .mudra-appearance-heading,
+  .mudra-appearance-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-12);
+    min-width: 0;
+  }
+  .mudra-appearance-heading {
+    justify-content: space-between;
+  }
+  .mudra-appearance-header {
+    display: grid;
+    gap: var(--space-8);
+  }
+  .mudra-appearance h1,
+  .mudra-appearance h2,
+  .mudra-appearance p {
+    margin: 0;
+  }
+  .mudra-appearance [aria-current='page'] {
+    font-weight: var(--emphasis-weight);
+    color: var(--primary);
+  }
+}
+@media (max-width: 767px) {
+  .mudra-scope .mudra-appearance .mudra-button {
+    min-height: 44px;
+  }
+}
+
+.mudra-scope {
+  .mudra-workspace-main .mudra-appearance {
+    padding: 0;
+    gap: var(--space-24);
+  }
+
+  .mudra-appearance-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-20);
+    border-bottom: 1px solid var(--separator);
+
+    > .mudra-button,
+    > span {
+      padding: 10px 2px;
+      min-height: 44px;
+      border-radius: 0;
+      border-bottom: 2px solid transparent;
+      font-weight: 600;
+    }
+
+    > span[aria-current='page'] {
+      display: flex;
+      align-items: center;
+      color: var(--text);
+      border-bottom-color: var(--primary);
+    }
+  }
+
+  .mudra-appearance-confirmed {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: var(--space-8) 0;
+    background: transparent;
+    border: 0;
+  }
+
+  .mudra-appearance .mudra-theme-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+    gap: var(--space-16);
+  }
+}
+
+.mudra-scope .mudra-studio-introduction {
+  display: grid;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.mudra-scope {
+  .mudra-workspace-main .mudra-appearance[aria-label='Appearance settings'] {
+    gap: var(--space-16);
+  }
+
+  .mudra-appearance-built-in-heading {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .mudra-appearance-built-in-heading .mudra-appearance-confirmed {
+    gap: var(--space-8);
+    padding: 0;
+    font-size: var(--type-metadata-size);
+  }
+
+  .mudra-appearance-confirmed .mudra-notice {
+    flex-basis: 100%;
+  }
+
+  .mudra-studio-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-16);
+    flex-wrap: wrap;
+
+    > div {
+      display: grid;
+      gap: var(--space-8);
+      min-width: 0;
+    }
+  }
+
+  .mudra-studio-heading .mudra-studio-heading-status {
+    font-size: var(--type-metadata-size);
+    color: var(--muted);
+  }
+}

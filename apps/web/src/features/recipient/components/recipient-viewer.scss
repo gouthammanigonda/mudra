@@ -1,0 +1,200 @@
+.mudra-scope {
+  .mudra-viewer-layout {
+    display: grid;
+    gap: 0;
+    min-width: 0;
+    padding: 0;
+    align-items: stretch;
+
+    > .mudra-card {
+      align-content: start;
+      border-radius: 0;
+      box-shadow: none;
+      padding: var(--space-24);
+    }
+  }
+  .mudra-viewer-document,
+  .mudra-viewer-status,
+  .mudra-viewer-canvas-layout {
+    display: grid;
+    gap: var(--space-12);
+    min-width: 0;
+  }
+  .mudra-viewer-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    padding: var(--space-8) var(--space-12);
+    background: var(--surface);
+    border-bottom: 1px solid var(--separator);
+  }
+
+  .mudra-viewer-document,
+  .mudra-viewer-canvas-layout,
+  .mudra-viewer-document .mudra-read-preview {
+    gap: 0;
+  }
+
+  .mudra-viewer-document .mudra-read-preview-stage {
+    min-height: 360px;
+    padding: var(--space-20);
+    border: 0;
+    border-radius: 0;
+    background: var(--secondary-hover);
+  }
+
+  .mudra-viewer-document .mudra-read-preview-tools {
+    justify-content: center;
+    padding: var(--space-12);
+    background: var(--surface);
+    border-top: 1px solid var(--separator);
+  }
+  .mudra-viewer-status p,
+  .mudra-viewer-status h2 {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .mudra-viewer-thumbnails {
+    display: flex;
+    gap: var(--space-8);
+    min-width: 0;
+    overflow: auto;
+    padding: var(--space-8);
+    align-items: start;
+    > button {
+      flex: 0 0 112px;
+      display: grid;
+      justify-items: center;
+      gap: var(--space-8);
+      padding: var(--space-8);
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--control-border);
+      border-radius: var(--card-radius);
+      &[aria-current='page'] {
+        outline: 2px solid var(--primary);
+        outline-offset: -2px;
+      }
+      &:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+      }
+    }
+  }
+  .mudra-viewer-page-frame {
+    width: 100%;
+    min-width: 0;
+    overflow: auto;
+    > .mudra-local-pdf-canvas--geometry {
+      max-width: none;
+      margin-inline: auto;
+    }
+  }
+}
+@media (min-width: 1024px) {
+  .mudra-scope {
+    .mudra-viewer-layout {
+      grid-template-columns: minmax(0, 1fr) 340px;
+
+      > .mudra-card {
+        border-top: 0;
+        border-inline-end: 0;
+      }
+    }
+
+    .mudra-viewer-document .mudra-read-preview-stage {
+      min-height: 540px;
+    }
+    .mudra-viewer-canvas-layout--expanded {
+      grid-template-columns: minmax(0, 132px) minmax(0, 1fr);
+    }
+    .mudra-viewer-thumbnails {
+      flex-direction: column;
+      max-height: 36rem;
+      > button {
+        flex: 0 0 auto;
+        width: 100%;
+      }
+    }
+  }
+}
+@media (max-width: 767px) {
+  .mudra-scope {
+    .mudra-viewer-layout > .mudra-card {
+      padding: var(--space-16);
+    }
+
+    .mudra-viewer-document .mudra-read-preview-stage {
+      padding: var(--space-12);
+    }
+    .mudra-viewer-layout .mudra-button {
+      min-height: 44px;
+    }
+  }
+}
+
+.mudra-scope {
+  .mudra-viewer-head-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    min-width: 0;
+  }
+
+  .mudra-viewer-head-title {
+    font-weight: var(--emphasis-weight);
+    overflow-wrap: anywhere;
+  }
+
+  .mudra-viewer-status {
+    justify-items: start;
+
+    > .mudra-notice {
+      width: 100%;
+    }
+
+    > p {
+      color: var(--muted);
+    }
+  }
+
+  .mudra-viewer-page-frame {
+    padding-block: 2px;
+
+    &:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+    }
+
+    > .mudra-local-pdf-canvas--geometry {
+      box-shadow: 0 2px 12px #0002;
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .mudra-scope {
+    .mudra-recipient-head.mudra-viewer-head {
+      min-height: 56px;
+      padding: var(--space-8) var(--space-16);
+      gap: var(--space-8);
+    }
+
+    .mudra-viewer-head-title {
+      display: none;
+    }
+
+    .mudra-viewer-head .mudra-button {
+      min-height: 44px;
+    }
+
+    .mudra-viewer-document .mudra-read-preview-stage {
+      min-height: 0;
+    }
+
+    .mudra-viewer-page-frame {
+      max-height: clamp(12rem, 42svh, 22rem);
+    }
+  }
+}

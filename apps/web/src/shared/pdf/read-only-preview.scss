@@ -1,0 +1,27 @@
+.mudra-scope {
+  .mudra-read-preview {
+    display: grid;
+    min-width: 0;
+    gap: var(--space-12);
+  }
+
+  .mudra-read-preview-stage {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    min-width: 0;
+    padding: var(--space-16);
+    border: 1px solid var(--separator);
+    border-radius: var(--card-radius);
+    background: var(--canvas);
+    overflow: auto;
+  }
+
+  .mudra-read-preview-tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    min-width: 0;
+  }
+}
