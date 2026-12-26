@@ -2027,3 +2027,20 @@ Reconciled [PR #77](https://github.com/gouthammanigonda/mudra/pull/77) (`fronten
 | `GET /api/v1/documents/:id/draft` / `PUT /api/v1/documents/:id/draft` / `DELETE /api/v1/documents/:id` | Not implemented on `develop` | Draft read/reload, draft metadata save, and whole-draft deletion routers absent | Backend WP-0404 | Draft recovery after reload, `409 REVISION_CONFLICT` / `uncertainOutcome` reconciliation |
 
 - No mock backend, fake persistence, backend edits, Scalar changes, dashboard/recipient implementation, canonical HTML changes, merge, or deployment performed. Deferred manual checks (macOS VoiceOver and Safari non-Chromium clipboard) remain tracked.
+
+### FE-010-04C — Server-backed PDF content consumption (2026-12-27 IST)
+
+Implemented eligible whole-file-first (`PDF-READ-01`) PDF content consumption on [PR #77](https://github.com/gouthammanigonda/mudra/pull/77) (`frontend/wp0403-local-pdf-engine`, starting HEAD `6b6358bad8295bd9530c1848d61e472b6aaf46f6`, already reconciled with merged PR #208 `76be1f22`). No backend edits, range downloading, duplicate PDF engines, fake draft recovery, new dependencies, Scalar work, canonical HTML changes, merge, or deployment performed.
+
+**Changes implemented:**
+
+- Added narrow `requestBinary` transport in `apps/web/src/api/apiClient.ts`: enforces relative `/api/auth` or `/api/v1` path, same-origin credentials/mode, `redirect: 'error'`, `cache: 'no-store'`, `referrerPolicy: 'no-referrer'`, no `Range` header, `200`-only response status (rejecting `206`), exact `application/pdf` media type, `Content-Length` check, streaming byte cap via `getReader()` (cancelling oversized streams immediately), and `AbortSignal` propagation.
+- Added `apps/web/src/api/documents/content.api.ts` (`getDocumentFileContent`, `mapFileContentErrorMessage`, exported from `api/documents/index.ts`): validates lowercase UUIDv4 IDs and `maxBytes`, checks `%PDF-` magic header, and maps error codes to safe user-facing messages without leaking raw backend text.
+- Refactored `apps/web/src/shared/pdf/localPdfEngine.ts` to share one PDF.js engine (`openPdfBytes`) between `openLocalPdf` and new `openServerPdf` (`disableRange: true`, `disableStream: true` per owner-approved `PDF-READ-01` whole-file-first direction). Retains all security/geometry checks (`isEvalSupported: false`, `stopAtErrors: true`, encryption/JS rejection, page quota, single-flight worker destruction).
+- Added `apps/web/src/features/preparation/hooks/useDocumentFilePreview.ts` and wired it into `UploadDocumentsPage.tsx` (respecting Rules of Hooks): prefers in-memory local `PDFDocumentProxy` with zero network request; fetches persisted originals only when `queue.documentId` and `currentEntry.serverFileId` exist and no local document is held; never retains PDF binaries in `QueryClient` or browser storage; handles cancellation, rapid preview switching, stale response suppression, worker cleanup, loading, and safe retryable errors.
+
+**Verification & remaining backend enforcement dependencies:**
+
+- Added `apps/web/src/api/documents/content.api.test.ts` covering headers/security options, pre-flight rejections, `206`/media-type/magic-byte rejection, oversized `Content-Length` and streaming chunk cancellation, truncated body detection, safe JSON error mapping, pre-aborted and mid-flight abort handling, and error-message mapping.
+- Local `pnpm preflight`, `@mudra/web test`, `@mudra/web build`, and PR #77 CI tracked on the final FE-010-04C commit.
+- Remaining backend dependencies: `file-content-router.ts` remains a controlled composition (not mounted by `entrypoints/api.ts`) and still retains `Range`/`206` handling pending whole-file-only wire enforcement, resource/provider reconciliation, browser/Nginx acceptance (`PDF-READ-01`), and draft read/save routes (`WP-0404`). Deferred macOS VoiceOver and Safari clipboard checks remain tracked.

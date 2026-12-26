@@ -14,6 +14,13 @@ export type MultipartRequestOptions = {
   onProgress?: (percent: number | undefined) => void;
 };
 
+export type BinaryRequestOptions = {
+  accept: string;
+  expectedMediaType: string;
+  maxBytes: number;
+  signal?: AbortSignal;
+};
+
 function requestPath(path: string): string {
   // Only approved API namespaces and literal path segments can reach transport.
   if (!/^\/api\/(auth|v1)(\/[A-Za-z0-9_-]+)+$/.test(path)) {
@@ -205,4 +212,124 @@ export function requestMultipart<T>(
     options.signal?.addEventListener('abort', onAbort, { once: true });
     xhr.send(options.formData);
   });
+}
+
+async function readBoundedBytes(
+  response: Response,
+  maxBytes: number,
+  expectedLength: number | null,
+  signal?: AbortSignal,
+): Promise<Uint8Array<ArrayBuffer>> {
+  if (!response.body) {
+    const buffer = new Uint8Array(await response.arrayBuffer());
+    signal?.throwIfAborted();
+    if (buffer.byteLength < 1 || buffer.byteLength > maxBytes) {
+      throw new ApiError('UPLOAD_TOO_LARGE', response.status);
+    }
+    if (expectedLength !== null && buffer.byteLength !== expectedLength) {
+      throw new ApiError('INVALID_API_RESPONSE', response.status);
+    }
+    return buffer;
+  }
+
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    for (;;) {
+      signal?.throwIfAborted();
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value || value.byteLength === 0) continue;
+      if (value.byteLength > maxBytes - total) {
+        await reader.cancel().catch(() => undefined);
+        throw new ApiError('UPLOAD_TOO_LARGE', response.status);
+      }
+      chunks.push(value);
+      total += value.byteLength;
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  signal?.throwIfAborted();
+  if (total < 1 || (expectedLength !== null && total !== expectedLength)) {
+    throw new ApiError('INVALID_API_RESPONSE', response.status);
+  }
+  const combined = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    combined.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return combined;
+}
+
+/** Narrow whole-file same-origin GET transport with strict media-type and byte bounds. */
+export async function requestBinary(
+  path: string,
+  options: BinaryRequestOptions,
+): Promise<Uint8Array<ArrayBuffer>> {
+  const url = requestPath(path);
+  if (!Number.isSafeInteger(options.maxBytes) || options.maxBytes < 1) {
+    throw new ApiError('INVALID_REQUEST');
+  }
+  if (options.signal?.aborted) {
+    throw new DOMException('Request aborted.', 'AbortError');
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: 'GET',
+      headers: new Headers({ Accept: options.accept }),
+      signal: options.signal ?? null,
+      credentials: 'same-origin',
+      mode: 'same-origin',
+      redirect: 'error',
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer',
+    });
+  } catch (error) {
+    if (options.signal?.aborted) throw error;
+    throw new ApiError('NETWORK_ERROR');
+  }
+
+  if (!response.ok) {
+    let payload: unknown;
+    try {
+      if (
+        response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() ===
+        'application/json'
+      ) {
+        payload = await response.json();
+      }
+    } catch (error) {
+      if (options.signal?.aborted) throw error;
+    }
+    throw responseError(response.status, payload);
+  }
+
+  // Whole-file-first transport (PDF-READ-01): reject partial 206 or unexpected status codes.
+  if (response.status !== 200) {
+    throw new ApiError('INVALID_API_RESPONSE', response.status);
+  }
+  const mediaType = response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
+  if (mediaType !== options.expectedMediaType.toLowerCase()) {
+    throw new ApiError('INVALID_API_RESPONSE', response.status);
+  }
+  const lengthHeader = response.headers.get('content-length');
+  let expectedLength: number | null = null;
+  if (lengthHeader !== null) {
+    if (!/^\d+$/.test(lengthHeader)) {
+      throw new ApiError('INVALID_API_RESPONSE', response.status);
+    }
+    expectedLength = Number(lengthHeader);
+    if (!Number.isSafeInteger(expectedLength) || expectedLength < 1) {
+      throw new ApiError('INVALID_API_RESPONSE', response.status);
+    }
+    if (expectedLength > options.maxBytes) {
+      throw new ApiError('UPLOAD_TOO_LARGE', response.status);
+    }
+  }
+  return readBoundedBytes(response, options.maxBytes, expectedLength, options.signal);
 }

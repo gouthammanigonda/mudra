@@ -16,6 +16,7 @@ import {
 } from '../model/uploadQueueStore';
 import { useDocumentUploadMutations } from '../hooks/useDocumentUploadMutations';
 import { useDocumentFileMutations } from '../hooks/useDocumentFileMutations';
+import { useDocumentFilePreview } from '../hooks/useDocumentFilePreview';
 import { DuplicatePdfDialog } from '../components/DuplicatePdfDialog';
 import { LeaveUploadDialog } from '../components/LeaveUploadDialog';
 import { UploadContent } from '../components/UploadContent';
@@ -110,16 +111,28 @@ export function UploadDocumentsPage({
     pendingExit ??
     (navigationGuard.isBlocked && exitDecision.kind === 'confirm' ? exitDecision : null);
 
-  if (loadingLimits) return <LoadingState label="Loading upload limits…" />;
-
   // Derive display order from queue.entries so local files stay aligned with server-confirmed order.
   const filesById = new Map(files.map((file) => [file.id, file]));
+  const currentEntry = queue.entries.find((entry) => entry.id === selected) ?? queue.entries[0];
+  const localDocument = currentEntry ? engine.document(currentEntry.id) : undefined;
+  const serverPreview = useDocumentFilePreview(
+    !loadingLimits && !localDocument && queue.documentId && currentEntry?.serverFileId
+      ? {
+          documentId: queue.documentId,
+          fileId: currentEntry.serverFileId,
+          ...(limits ? { maxBytes: limits.maxPdfBytesPerRequest } : {}),
+          maxPages: limits?.maxPdfPagesPerRequest ?? 50,
+        }
+      : null,
+  );
+
+  if (loadingLimits) return <LoadingState label="Loading upload limits…" />;
+
   const orderedFiles = queue.entries.flatMap((entry) => {
     const file = filesById.get(entry.id);
     return file ? [file] : [];
   });
-  const current = orderedFiles.find((file) => file.id === selected) ?? orderedFiles[0];
-  const document = current ? engine.document(current.id) : undefined;
+  const current = currentEntry ? filesById.get(currentEntry.id) : orderedFiles[0];
   const count = totals(orderedFiles);
   const persistedEntries = getPersistedEntries(queue.entries);
   const pendingCount = (engine.busy ? 1 : 0) + pendingUploads;
@@ -254,14 +267,29 @@ export function UploadDocumentsPage({
         pendingCount={pendingCount}
         controls={{
           page,
-          pageCount: current?.pages ?? 1,
+          pageCount: current?.pages ?? currentEntry?.serverPages?.length ?? 1,
           zoom,
           onPageChange: setPage,
           onZoomChange: setZoom,
           onFit: () => setZoom(100),
         }}
         preview={
-          document ? <LocalPdfCanvas document={document} pageNumber={page} zoom={zoom} /> : null
+          localDocument ? (
+            <LocalPdfCanvas document={localDocument} pageNumber={page} zoom={zoom} />
+          ) : serverPreview.state.kind === 'ready' ? (
+            <LocalPdfCanvas document={serverPreview.state.document} pageNumber={page} zoom={zoom} />
+          ) : serverPreview.state.kind === 'loading' ? (
+            <LoadingState label="Loading PDF preview…" />
+          ) : serverPreview.state.kind === 'error' ? (
+            <>
+              <Notice
+                tone="error"
+                title="Preview unavailable"
+                message={serverPreview.state.message}
+              />
+              <Button label="Retry preview" variant="secondary" onClick={serverPreview.retry} />
+            </>
+          ) : null
         }
         busy={mutationBusy || blockedByServerSync}
         canContinue={

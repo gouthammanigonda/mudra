@@ -13,6 +13,12 @@ export {
 } from './upload.api';
 
 export {
+  getDocumentFileContent,
+  mapFileContentErrorMessage,
+  type DocumentFileContentInput,
+} from './content.api';
+
+export {
   mapFileOrderErrorMessage,
   mapFileRemovalErrorMessage,
   removeDocumentFile,

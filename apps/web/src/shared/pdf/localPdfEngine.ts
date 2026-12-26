@@ -12,14 +12,12 @@ export type OpenedLocalPdf = {
   close: () => Promise<void>;
 };
 
-/** Browser preview only. Server admission and hostile-PDF scanning remain independent. */
-export async function openLocalPdf(
-  file: File,
+async function openPdfBytes(
+  bytes: Uint8Array<ArrayBuffer>,
   maxPages: number,
   signal: AbortSignal,
+  wholeFileOnly: boolean,
 ): Promise<OpenedLocalPdf> {
-  signal.throwIfAborted();
-  const bytes = new Uint8Array(await file.arrayBuffer());
   signal.throwIfAborted();
   if (new TextDecoder().decode(bytes.subarray(0, 5)) !== '%PDF-') {
     throw new Error('Not a PDF');
@@ -33,6 +31,8 @@ export async function openLocalPdf(
     data: bytes,
     isEvalSupported: false,
     stopAtErrors: true,
+    // PDF-READ-01 whole-file-first transport: disable speculative byte-range requests.
+    ...(wholeFileOnly ? { disableRange: true, disableStream: true } : {}),
   });
   let closing: Promise<void> | undefined;
   function close() {
@@ -93,4 +93,24 @@ export async function openLocalPdf(
   } finally {
     signal.removeEventListener('abort', abort);
   }
+}
+
+/** Browser preview only. Server admission and hostile-PDF scanning remain independent. */
+export async function openLocalPdf(
+  file: File,
+  maxPages: number,
+  signal: AbortSignal,
+): Promise<OpenedLocalPdf> {
+  signal.throwIfAborted();
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  return openPdfBytes(bytes, maxPages, signal, false);
+}
+
+/** Opens server-delivered whole-file PDF bytes with range requests disabled (PDF-READ-01). */
+export function openServerPdf(
+  bytes: Uint8Array<ArrayBuffer>,
+  maxPages: number,
+  signal: AbortSignal,
+): Promise<OpenedLocalPdf> {
+  return openPdfBytes(bytes, maxPages, signal, true);
 }
