@@ -1,3 +1,5 @@
+import { Checkbox, DatePicker, Radio } from 'antd';
+import dayjs from 'dayjs';
 import { useEffect, useRef, useState } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { LocalPdfCanvas } from '../../../shared/pdf/LocalPdfCanvas';
@@ -5,17 +7,9 @@ import { ReadOnlyPreview } from '../../../shared/pdf/ReadOnlyPreview';
 import { SigningNavigator } from '../../../shared/pdf/SigningNavigator';
 import { SigningReview } from '../../../shared/pdf/SigningReview';
 import { toViewPercent } from '../../../shared/pdf/pageGeometry';
-import {
-  Button,
-  Checkbox,
-  DateControl,
-  Dialog,
-  Notice,
-  RadioGroup,
-  Textarea,
-  TextInput,
-  Typography,
-} from '../../../shared/ui';
+import { Field } from '../../../shared/ui/fields/Field';
+import { labelDatePanel } from '../../../shared/ui/fields/labelDatePanel';
+import { Button, Dialog, Notice, Textarea, TextInput, Typography } from '../../../shared/ui';
 import { LocalTypedMarkEditor, TypedMarkPreview } from './LocalTypedMarkEditor';
 import { readLocalMark, type MarkKind } from '../model/localTypedMark';
 import { formatDateOnly } from '../../../shared/ui/fields/dateOnly';
@@ -346,31 +340,49 @@ export function LocalSelfSigning({
                     />
                   </>
                 ) : field.type === 'Date' ? (
-                  <DateControl
-                    label={label}
-                    required={active.required}
-                    value={value}
-                    onValueChange={update}
-                  />
+                  <Field label={label} required={active.required}>
+                    {(attributes) => (
+                      <DatePicker
+                        id={attributes.id}
+                        aria-label={label}
+                        aria-required={attributes.required}
+                        format="DD/MM/YYYY"
+                        className="mudra-field-control mudra-antd-field"
+                        panelRender={labelDatePanel}
+                        value={value ? dayjs(value, 'YYYY-MM-DD') : null}
+                        onChange={(date) => update(date ? date.format('YYYY-MM-DD') : '')}
+                      />
+                    )}
+                  </Field>
                 ) : field.type === 'Checkbox' ? (
                   <Checkbox
-                    label={label}
-                    required={active.required}
                     checked={value === 'true'}
-                    onCheckedChange={(checked) => update(checked ? 'true' : '')}
-                  />
+                    aria-required={active.required || undefined}
+                    onChange={(event) => update(event.target.checked ? 'true' : '')}
+                  >
+                    {label}
+                  </Checkbox>
                 ) : field.type === 'Radio' ? (
-                  <RadioGroup
-                    label={label}
-                    required={active.required}
-                    allowClear={!active.required}
-                    value={value}
-                    options={active.options.map((option) => ({
-                      label: option.label || 'Option',
-                      value: option.id,
-                    }))}
-                    onValueChange={update}
-                  />
+                  <fieldset className="mudra-radio-group">
+                    <legend className="mudra-field-label">{label}</legend>
+                    <Radio.Group
+                      aria-label={label}
+                      orientation="vertical"
+                      value={value || undefined}
+                      options={active.options.map((option) => ({
+                        label: option.label || 'Option',
+                        value: option.id,
+                      }))}
+                      onChange={(event) => update(String(event.target.value))}
+                    />
+                    {!active.required && value && (
+                      <Button
+                        label="Clear selection"
+                        variant="tertiary"
+                        onClick={() => update('')}
+                      />
+                    )}
+                  </fieldset>
                 ) : field.type === 'Text' ? (
                   <Textarea
                     label={label}

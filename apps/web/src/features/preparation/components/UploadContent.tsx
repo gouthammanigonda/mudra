@@ -17,9 +17,17 @@ type UploadLimits = {
   maxPdfPagesPerRequest: number;
 };
 
+type UploadTotals = {
+  files: number;
+  bytes: number;
+  pages: number;
+};
+
 type Props = {
   limits: UploadLimits | null;
   items: readonly UploadItem[];
+  acceptedTotals?: UploadTotals;
+  pendingCount?: number;
   controls: PreviewControls;
   preview: ReactNode;
   canContinue: boolean;
@@ -39,6 +47,8 @@ type Props = {
 export function UploadContent({
   limits,
   items,
+  acceptedTotals,
+  pendingCount = 0,
   controls,
   preview,
   canContinue,
@@ -98,6 +108,17 @@ export function UploadContent({
               Files ({items.length}
               {limits ? '/' + limits.maxPdfFilesPerRequest : ''})
             </Typography>
+            {limits && acceptedTotals && (
+              <Typography as="p" role="metadata">
+                Accepted: {acceptedTotals.files} / {limits.maxPdfFilesPerRequest} files ·{' '}
+                {(acceptedTotals.bytes / 1_000_000).toFixed(2)} /{' '}
+                {limits.maxPdfBytesPerRequest / 1_000_000} MB · {acceptedTotals.pages} /{' '}
+                {limits.maxPdfPagesPerRequest} pages
+                {pendingCount > 0
+                  ? ' · ' + pendingCount + ' pending upload(s) reserving capacity'
+                  : ''}
+              </Typography>
+            )}
             {items.length === 0 && <p>No files selected.</p>}
             {items.map((item, index) => (
               <UploadRow

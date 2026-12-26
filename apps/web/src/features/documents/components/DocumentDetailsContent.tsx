@@ -1,12 +1,13 @@
+import { Tabs } from 'antd';
 import { useState, type ReactNode } from 'react';
 import { ReadOnlyPreview, type PreviewControls } from '../../../shared/pdf/ReadOnlyPreview';
+import { namedTabBar } from '../../../shared/ui/navigation/namedTabBar';
 import {
   Button,
   ContentState,
   LoadingState,
   OverflowMenu,
   StatusIndicator,
-  Tabs,
   Typography,
   type StatusTone,
 } from '../../../shared/ui';
@@ -128,14 +129,15 @@ export function DocumentDetailsContent({
         </section>
         <section className="mudra-detail-panel" aria-label="Request information">
           <Tabs
-            label="Document information"
-            value={tab}
-            onValueChange={setTab}
+            renderTabBar={namedTabBar('Document information')}
+            destroyOnHidden
+            activeKey={tab}
+            onChange={setTab}
             items={[
               {
-                value: 'overview',
+                key: 'overview',
                 label: 'Overview',
-                panel: (
+                children: (
                   <div className="mudra-detail-stack">
                     <Typography as="h2" role="section-title">
                       Request overview
@@ -188,9 +190,9 @@ export function DocumentDetailsContent({
                 ),
               },
               {
-                value: 'activity',
+                key: 'activity',
                 label: 'Activity',
-                panel: <ActivityTimeline entries={detail.activity} />,
+                children: <ActivityTimeline entries={detail.activity} />,
               },
             ]}
           />

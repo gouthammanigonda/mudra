@@ -1,3 +1,4 @@
+import { Checkbox, Select } from 'antd';
 import { useRef, useState, type KeyboardEvent } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import type { Rect } from '@mudra/pdf-geometry';
@@ -10,7 +11,9 @@ import {
   type FieldType,
   type RecipientSlot,
 } from '../../../shared/pdf/PdfPatterns';
-import { Button, Checkbox, Select, Typography } from '../../../shared/ui';
+import { Field } from '../../../shared/ui/fields/Field';
+import { labelSelectPopup } from '../../../shared/ui/fields/labelSelectPopup';
+import { Button, Typography } from '../../../shared/ui';
 import { geometryForPage, pageIds, type LocalDraft, type LocalField } from '../model/localDraft';
 import { duplicateFieldBatch, moveFieldBatch } from '../model/fieldBatch';
 import { FieldGesture, type GesturePlacement } from './FieldGesture';
@@ -348,18 +351,34 @@ export function LocalFieldEditor({
                 ))}
               </nav>
             )}
-            <Select
-              label="Assign fields to"
-              value={recipient}
-              onValueChange={setRecipient}
-              options={signers.map((row) => ({ value: row.id, label: row.name }))}
-            />
-            <Select
-              label="Placement page"
-              value={page}
-              onValueChange={jumpToPage}
-              options={pages.map((id, index) => ({ value: id, label: 'Page ' + (index + 1) }))}
-            />
+            <Field label="Assign fields to">
+              {(attributes) => (
+                <Select<string>
+                  id={attributes.id}
+                  aria-label="Assign fields to"
+                  popupRender={labelSelectPopup('Assign fields to')}
+                  className="mudra-field-control mudra-antd-field"
+                  virtual={false}
+                  value={recipient}
+                  onChange={setRecipient}
+                  options={signers.map((row) => ({ value: row.id, label: row.name }))}
+                />
+              )}
+            </Field>
+            <Field label="Placement page">
+              {(attributes) => (
+                <Select<string>
+                  id={attributes.id}
+                  aria-label="Placement page"
+                  popupRender={labelSelectPopup('Placement page')}
+                  className="mudra-field-control mudra-antd-field"
+                  virtual={false}
+                  value={page}
+                  onChange={jumpToPage}
+                  options={pages.map((id, index) => ({ value: id, label: 'Page ' + (index + 1) }))}
+                />
+              )}
+            </Field>
             <PlacementPalette
               selected={type}
               disabled={!signers.some((row) => row.id === recipient)}
@@ -376,17 +395,16 @@ export function LocalFieldEditor({
             {draft.fields.map((field, index) => (
               <Checkbox
                 key={field.id}
-                label={
-                  'Field ' +
+                checked={selection.includes(field.id)}
+                onChange={() => toggle(field.id)}
+              >
+                {'Field ' +
                   (index + 1) +
                   ' · ' +
                   field.type +
                   ' · Page ' +
-                  (pages.indexOf(field.pageId) + 1)
-                }
-                checked={selection.includes(field.id)}
-                onCheckedChange={() => toggle(field.id)}
-              />
+                  (pages.indexOf(field.pageId) + 1)}
+              </Checkbox>
             ))}
           </>
         }
@@ -496,12 +514,23 @@ export function LocalFieldEditor({
                     <dd>{Number(active.height.toFixed(2))}</dd>
                   </div>
                 </dl>
-                <Select
-                  label="Move to page"
-                  value={active.pageId}
-                  options={pages.map((id, index) => ({ value: id, label: 'Page ' + (index + 1) }))}
-                  onValueChange={(pageId) => updateView({}, pageId)}
-                />
+                <Field label="Move to page">
+                  {(attributes) => (
+                    <Select<string>
+                      id={attributes.id}
+                      aria-label="Move to page"
+                      popupRender={labelSelectPopup('Move to page')}
+                      className="mudra-field-control mudra-antd-field"
+                      virtual={false}
+                      value={active.pageId}
+                      options={pages.map((id, index) => ({
+                        value: id,
+                        label: 'Page ' + (index + 1),
+                      }))}
+                      onChange={(pageId) => updateView({}, pageId)}
+                    />
+                  )}
+                </Field>
                 <div className="mudra-local-tools" role="group" aria-label="Position and size">
                   <Button label="Move left" variant="secondary" onClick={() => shiftView(-2)} />
                   <Button label="Move right" variant="secondary" onClick={() => shiftView(2)} />

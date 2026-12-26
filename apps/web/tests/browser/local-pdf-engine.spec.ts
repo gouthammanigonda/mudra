@@ -3,6 +3,16 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { representativePdf } from './fixtures/representative-pdf';
 
+async function selectAntOption(
+  page: import('@playwright/test').Page,
+  combobox: import('@playwright/test').Locator,
+  label: string,
+) {
+  await combobox.click();
+  await page.getByRole('option', { name: label, exact: true }).click();
+  await expect(page.getByRole('option', { name: label, exact: true })).toBeHidden();
+}
+
 function fixturePdf(
   pages: number,
   rotated = false,
@@ -109,7 +119,7 @@ test('real PDF journey preserves native coordinates across zoom and page movemen
   await expect(toolbar.getByRole('group', { name: 'Field editing' })).toBeVisible();
   const header = page.locator('.mudra-preparation-header');
   await expect(header.getByRole('navigation', { name: 'Preparation steps' })).toBeVisible();
-  await expect(header.locator('.mudra-step-number').first()).toHaveCSS('width', '26px');
+  await expect(header.locator('.ant-steps-item')).toHaveCount(4);
   await page.getByRole('button', { name: 'Place field' }).click();
   const field = page.locator('[data-native-rect]');
   await expect(field).toHaveCount(1);
@@ -123,7 +133,7 @@ test('real PDF journey preserves native coordinates across zoom and page movemen
   await expect(field).toHaveAttribute('data-native-rect', original!);
   // These two real fixture pages are 300 and 400pt wide; the wider page fits at the existing 150% cap.
   await expect(toolbar.getByRole('group', { name: 'Document zoom' })).toContainText('150%');
-  await page.getByRole('combobox', { name: 'Move to page' }).selectOption({ label: 'Page 2' });
+  await selectAntOption(page, page.getByRole('combobox', { name: 'Move to page' }), 'Page 2');
   const moved = await field.getAttribute('data-native-rect');
   expect(moved).not.toBe(original);
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
@@ -259,7 +269,7 @@ test('multi-selection shortcuts batch changes and preserve form input behavior',
   await page.getByRole('textbox', { name: 'Email', exact: true }).fill('taylor@example.invalid');
   await page.getByRole('button', { name: 'Prepare PDFs' }).click();
   await page.getByRole('button', { name: 'Place field' }).click();
-  await page.getByRole('combobox', { name: 'Placement page' }).selectOption({ label: 'Page 2' });
+  await selectAntOption(page, page.getByRole('combobox', { name: 'Placement page' }), 'Page 2');
   await page.getByRole('button', { name: 'Place field' }).click();
   const editor = page.getByRole('region', { name: 'PDF field editor' });
   const fields = editor.locator('[data-native-rect]');
@@ -294,7 +304,7 @@ test('multi-selection shortcuts batch changes and preserve form input behavior',
   await editor.getByRole('checkbox', { name: 'Field 1 · Signature · Page 1' }).check();
   const label = editor.getByRole('textbox', { name: 'Label', exact: true });
   await label.fill('Editable label');
-  await label.press('Control+a');
+  await label.press('ControlOrMeta+a');
   await label.press('Backspace');
   await expect(label).toHaveValue('');
   await expect(fields).toHaveCount(2);
@@ -426,7 +436,7 @@ test('self-only review locks configuration and resumes own values without server
   await page.getByRole('button', { name: 'Place field' }).click();
   const palette = page.getByRole('group', { name: 'Field types' });
   await palette.getByRole('button', { name: 'Name', exact: true }).click();
-  await page.getByRole('combobox', { name: 'Placement page' }).selectOption({ label: 'Page 2' });
+  await selectAntOption(page, page.getByRole('combobox', { name: 'Placement page' }), 'Page 2');
   await page.getByRole('button', { name: 'Place field' }).click();
   await page.getByRole('button', { name: 'Review configuration' }).click();
   const review = page.getByRole('region', { name: 'Review configuration' });
@@ -738,7 +748,7 @@ test('typed signature and initials apply separately and cancelled edits preserve
     .getByRole('group', { name: 'Field types' })
     .getByRole('button', { name: 'Initials', exact: true })
     .click();
-  await page.getByRole('combobox', { name: 'Placement page' }).selectOption({ label: 'Page 2' });
+  await selectAntOption(page, page.getByRole('combobox', { name: 'Placement page' }), 'Page 2');
   await page.getByRole('button', { name: 'Place field' }).click();
   await page.getByRole('button', { name: 'Review configuration' }).click();
   const review = page.getByRole('region', { name: 'Review configuration' });
@@ -749,7 +759,9 @@ test('typed signature and initials apply separately and cancelled edits preserve
   const signature = page.getByRole('dialog', { name: 'Create signature' });
   await expect(signature.getByRole('button', { name: 'Apply to this field' })).toBeDisabled();
   await signature.getByRole('textbox', { name: 'Mark text' }).fill('Taylor Example');
-  await expect(signature.locator('.mudra-mark-style')).toHaveCount(3);
+  await expect(
+    signature.getByRole('radiogroup', { name: 'Signature style' }).getByRole('radio'),
+  ).toHaveCount(3);
   await signature.getByRole('radio', { name: 'Dancing Script' }).check();
   await signature.getByRole('radio', { name: 'Blue' }).check();
   const preview = signature
@@ -886,7 +898,7 @@ test('uploaded PNG and JPEG marks require decoded visible content and explicit a
     .getByRole('group', { name: 'Field types' })
     .getByRole('button', { name: 'Initials', exact: true })
     .click();
-  await page.getByRole('combobox', { name: 'Placement page' }).selectOption({ label: 'Page 2' });
+  await selectAntOption(page, page.getByRole('combobox', { name: 'Placement page' }), 'Page 2');
   await page.getByRole('button', { name: 'Place field' }).click();
   await page.getByRole('button', { name: 'Review configuration' }).click();
   const configuration = page.getByRole('region', { name: 'Review configuration' });
@@ -1013,14 +1025,14 @@ test('bulk application confirms empty same-kind targets and preserves existing m
   await page.getByRole('button', { name: 'Prepare PDFs' }).click();
   const placement = page.getByRole('combobox', { name: 'Placement page' });
   for (const number of [1, 2, 3]) {
-    await placement.selectOption({ label: 'Page ' + number });
+    await selectAntOption(page, placement, 'Page ' + number);
     await page.getByRole('button', { name: 'Place field' }).click();
   }
   await page
     .getByRole('group', { name: 'Field types' })
     .getByRole('button', { name: 'Initials', exact: true })
     .click();
-  await placement.selectOption({ label: 'Page 4' });
+  await selectAntOption(page, placement, 'Page 4');
   await page.getByRole('button', { name: 'Place field' }).click();
   await page.getByRole('button', { name: 'Review configuration' }).click();
   const configuration = page.getByRole('region', { name: 'Review configuration' });
@@ -1125,7 +1137,7 @@ test('narrow signing supports real touch initials, draft recoloring, resize and 
     .getByRole('group', { name: 'Field types' })
     .getByRole('button', { name: 'Initials', exact: true })
     .click();
-  await page.getByRole('combobox', { name: 'Placement page' }).selectOption({ label: 'Page 2' });
+  await selectAntOption(page, page.getByRole('combobox', { name: 'Placement page' }), 'Page 2');
   await page.getByRole('button', { name: 'Place field' }).click();
   await page.getByRole('button', { name: 'Review configuration' }).click();
   const configuration = page.getByRole('region', { name: 'Review configuration' });
@@ -1353,7 +1365,7 @@ test('native placement respects an inset crop and UserUnit on rotated pages', as
   expect(JSON.parse(original)).toEqual({ x: 60, y: 269, width: 80, height: 36 });
   await page.getByRole('button', { name: 'Zoom in' }).click();
   await expect(field).toHaveAttribute('data-native-rect', original);
-  await page.getByRole('combobox', { name: 'Move to page' }).selectOption({ label: 'Page 2' });
+  await selectAntOption(page, page.getByRole('combobox', { name: 'Move to page' }), 'Page 2');
   const moved = JSON.parse((await field.getAttribute('data-native-rect'))!);
   expect(moved.x).toBeGreaterThanOrEqual(40);
   expect(moved.y).toBeGreaterThanOrEqual(50);

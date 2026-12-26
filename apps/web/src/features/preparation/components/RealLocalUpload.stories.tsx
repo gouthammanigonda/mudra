@@ -57,6 +57,8 @@ function RealUpload() {
       <UploadContent
         limits={snapshot.limits}
         items={items}
+        acceptedTotals={{ files: files.length, bytes: count.bytes, pages: count.pages }}
+        pendingCount={engine.busy ? 1 : 0}
         controls={{
           page,
           pageCount: current?.pages ?? 1,

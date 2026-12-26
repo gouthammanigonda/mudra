@@ -20,34 +20,9 @@
       white-space: nowrap;
     }
 
+    // Layout only; AntD Steps owns step appearance via antTheme and navigation.scss.
     .mudra-stepper {
       min-width: 0;
-
-      ol {
-        gap: var(--space-4);
-        flex-wrap: nowrap;
-        justify-content: center;
-      }
-
-      li button,
-      li .mudra-step-label {
-        min-height: 40px;
-        padding: 6px 10px;
-        font-size: 13px;
-        white-space: nowrap;
-        color: var(--muted);
-      }
-
-      li[data-state='active'] .mudra-step-label {
-        color: var(--text);
-        background: var(--accent-soft);
-        font-weight: 700;
-      }
-
-      .mudra-step-number {
-        width: 26px;
-        height: 26px;
-      }
     }
   }
 

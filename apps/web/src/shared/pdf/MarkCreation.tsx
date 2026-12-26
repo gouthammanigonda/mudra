@@ -61,7 +61,6 @@ export function MarkCreation({
   onApplyAllRequest,
 }: Props) {
   const applyEnabled = canApply && !error;
-  const styleGroup = useId();
 
   return (
     <section className="mudra-signing-panel mudra-mark-creation" aria-label={'Create ' + kind}>

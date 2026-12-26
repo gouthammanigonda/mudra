@@ -220,7 +220,7 @@ test('five catalog families copy exact JSX and keep interactive states usable', 
 
   await search.fill('CMP-02');
   const iconExamples = catalog.getByRole('group', { name: 'Icon examples' });
-  await expect(iconExamples.locator('.mudra-source-example')).toHaveCount(53);
+  await expect(iconExamples.locator('.mudra-source-example')).toHaveCount(65);
   const decorative = iconExamples.getByRole('group', {
     name: 'decorative · file · 20',
     exact: true,

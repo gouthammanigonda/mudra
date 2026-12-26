@@ -4,8 +4,11 @@ import {
   type EditableTheme,
   type Preset,
 } from '@mudra/design-tokens';
+import { Select } from 'antd';
 import { useState } from 'react';
-import { Button, Dialog, Notice, Select, TextInput, Typography } from '../../shared/ui';
+import { Field } from '../../shared/ui/fields/Field';
+import { labelSelectPopup } from '../../shared/ui/fields/labelSelectPopup';
+import { Button, Dialog, Notice, TextInput, Typography } from '../../shared/ui';
 import {
   ThemeStudio,
   getColorDrafts,
@@ -168,14 +171,22 @@ export function ThemeNameDialog({
         {...(name && error ? { error } : {})}
       />
       {intent.kind === 'create' ? (
-        <Select
-          label="Base preset"
-          value={preset}
-          options={presetNames.map((item) => ({ value: item, label: item }))}
-          onValueChange={(value) => {
-            if (presetNames.includes(value as Preset)) setPreset(value as Preset);
-          }}
-        />
+        <Field label="Base preset">
+          {(attributes) => (
+            <Select<string>
+              id={attributes.id}
+              aria-label="Base preset"
+              popupRender={labelSelectPopup('Base preset')}
+              className="mudra-field-control mudra-antd-field"
+              virtual={false}
+              value={preset}
+              options={presetNames.map((item) => ({ value: item, label: item }))}
+              onChange={(value) => {
+                if (presetNames.includes(value as Preset)) setPreset(value as Preset);
+              }}
+            />
+          )}
+        </Field>
       ) : (
         <p>Base preset: {preset}</p>
       )}

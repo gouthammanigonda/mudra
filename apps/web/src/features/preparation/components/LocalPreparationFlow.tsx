@@ -1,14 +1,15 @@
+import { Checkbox, Select } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import { LocalPdfCanvas } from '../../../shared/pdf/LocalPdfCanvas';
 import { useLocalPdfImport } from '../model/useLocalPdfImport';
 import type { RuntimeLimitsSnapshot } from '../../../api/configuration';
+import { Field } from '../../../shared/ui/fields/Field';
+import { labelSelectPopup } from '../../../shared/ui/fields/labelSelectPopup';
 import {
   Button,
-  Checkbox,
   Dialog,
   Icon,
   Notice,
-  Select,
   TextInput,
   Typography,
   type UploadItem,
@@ -450,11 +451,12 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
                       Recipients
                     </Typography>
                     <Checkbox
-                      label="I am the signer"
                       checked={draft.recipients.some((row) => row.owner)}
                       disabled={!limits}
-                      onCheckedChange={toggleOwner}
-                    />
+                      onChange={(event) => toggleOwner(event.target.checked)}
+                    >
+                      I am the signer
+                    </Checkbox>
                   </div>
                   {draft.recipients.map((row, index) => (
                     <fieldset className="mudra-local-recipient" key={row.id}>
@@ -472,20 +474,28 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
                         disabled={row.owner === true}
                         onValueChange={(email) => updateRecipient(row.id, { email })}
                       />
-                      <Select
-                        label="Role"
-                        value={row.role}
-                        disabled={row.owner === true}
-                        options={[
-                          { value: 'signer', label: 'Signer' },
-                          { value: 'viewer', label: 'Viewer' },
-                        ]}
-                        onValueChange={(role) => {
-                          if (role === 'signer' || role === 'viewer') {
-                            updateRecipient(row.id, { role });
-                          }
-                        }}
-                      />
+                      <Field label="Role">
+                        {(attributes) => (
+                          <Select<string>
+                            id={attributes.id}
+                            aria-label="Role"
+                            popupRender={labelSelectPopup('Role')}
+                            className="mudra-field-control mudra-antd-field"
+                            virtual={false}
+                            value={row.role}
+                            disabled={row.owner === true}
+                            options={[
+                              { value: 'signer', label: 'Signer' },
+                              { value: 'viewer', label: 'Viewer' },
+                            ]}
+                            onChange={(role) => {
+                              if (role === 'signer' || role === 'viewer') {
+                                updateRecipient(row.id, { role });
+                              }
+                            }}
+                          />
+                        )}
+                      </Field>
                       <Button
                         label="Remove recipient"
                         variant="tertiary"
@@ -803,17 +813,25 @@ export function LocalPreparationFlow({ configuration, sampleMode = false }: Prop
           fields affected.
         </p>
         {removal && removal.kind !== 'file' ? (
-          <Select
-            label="Affected fields"
-            value={reassign || 'remove'}
-            options={[
-              { value: 'remove', label: 'Remove affected fields' },
-              ...draft.recipients
-                .filter((row) => row.id !== removal.id && row.role === 'signer')
-                .map((row) => ({ value: row.id, label: 'Reassign to ' + row.name })),
-            ]}
-            onValueChange={(value) => setReassign(value === 'remove' ? '' : value)}
-          />
+          <Field label="Affected fields">
+            {(attributes) => (
+              <Select<string>
+                id={attributes.id}
+                aria-label="Affected fields"
+                popupRender={labelSelectPopup('Affected fields')}
+                className="mudra-field-control mudra-antd-field"
+                virtual={false}
+                value={reassign || 'remove'}
+                options={[
+                  { value: 'remove', label: 'Remove affected fields' },
+                  ...draft.recipients
+                    .filter((row) => row.id !== removal.id && row.role === 'signer')
+                    .map((row) => ({ value: row.id, label: 'Reassign to ' + row.name })),
+                ]}
+                onChange={(value) => setReassign(value === 'remove' ? '' : value)}
+              />
+            )}
+          </Field>
         ) : (
           <p>Removing the file also removes fields on its pages.</p>
         )}

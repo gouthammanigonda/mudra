@@ -42,7 +42,6 @@ export function Button({
   pendingLabel,
   disabled = false,
   type = 'button',
-  iconPosition = 'start',
   ref,
   ...native
 }: Props) {

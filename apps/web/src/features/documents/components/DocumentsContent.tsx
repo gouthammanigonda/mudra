@@ -1,13 +1,13 @@
+import { Checkbox, DatePicker, Pagination, Segmented, Select } from 'antd';
+import dayjs from 'dayjs';
+import { Field } from '../../../shared/ui/fields/Field';
+import { labelDatePanel } from '../../../shared/ui/fields/labelDatePanel';
+import { labelSelectPopup } from '../../../shared/ui/fields/labelSelectPopup';
 import {
   Button,
-  Checkbox,
   ContentState,
-  DateControl,
   LoadingState,
-  Pagination,
   ResponsiveFilters,
-  SegmentedControl,
-  Select,
   Typography,
 } from '../../../shared/ui';
 import { DocumentRows, type DocumentRow } from './DocumentRows';
@@ -97,11 +97,11 @@ export function DocumentsContent({
         <Button label="New document" icon="plus" onClick={onNewDocument} />
       </header>
       <section className="mudra-dashboard-recent mudra-documents-panel" aria-label="Documents">
-        <SegmentedControl
-          label="Document scope"
-          items={options(scopes)}
+        <Segmented<string>
+          aria-label="Document scope"
+          options={options(scopes)}
           value={filters.scope}
-          onValueChange={(value) => {
+          onChange={(value) => {
             if (value === 'All' || value === 'Owned' || value === 'Received') {
               change({ scope: value, archived: value === 'Received' ? false : filters.archived });
             }
@@ -114,43 +114,88 @@ export function DocumentsContent({
           onQueryChange={(search) => change({ search })}
           onReset={() => onFiltersChange(initialDocumentFilters())}
         >
-          <Select
-            label="Status"
-            value={filters.status}
-            options={options(statuses)}
-            onValueChange={(status) => change({ status })}
-          />
-          <Select
-            label="Date"
-            value={filters.date}
-            options={options(['Any time', 'Last 7 days', 'Last 30 days', 'Custom range'])}
-            onValueChange={(date) => change({ date, from: '', to: '' })}
-          />
-          <Select
-            label="Sort"
-            value={filters.sort}
-            options={options(['Recently updated', 'Title A–Z', 'Oldest first'])}
-            onValueChange={(sort) => change({ sort })}
-          />
+          <Field label="Status">
+            {(attributes) => (
+              <Select<string>
+                id={attributes.id}
+                aria-label="Status"
+                popupRender={labelSelectPopup('Status')}
+                className="mudra-field-control mudra-antd-field"
+                virtual={false}
+                value={filters.status}
+                options={options(statuses)}
+                onChange={(status) => change({ status })}
+              />
+            )}
+          </Field>
+          <Field label="Date">
+            {(attributes) => (
+              <Select<string>
+                id={attributes.id}
+                aria-label="Date"
+                popupRender={labelSelectPopup('Date')}
+                className="mudra-field-control mudra-antd-field"
+                virtual={false}
+                value={filters.date}
+                options={options(['Any time', 'Last 7 days', 'Last 30 days', 'Custom range'])}
+                onChange={(date) => change({ date, from: '', to: '' })}
+              />
+            )}
+          </Field>
+          <Field label="Sort">
+            {(attributes) => (
+              <Select<string>
+                id={attributes.id}
+                aria-label="Sort"
+                popupRender={labelSelectPopup('Sort')}
+                className="mudra-field-control mudra-antd-field"
+                virtual={false}
+                value={filters.sort}
+                options={options(['Recently updated', 'Title A–Z', 'Oldest first'])}
+                onChange={(sort) => change({ sort })}
+              />
+            )}
+          </Field>
           <Checkbox
-            label="Archived"
             checked={filters.archived}
             disabled={filters.scope === 'Received'}
-            onCheckedChange={(archived) => change({ archived })}
-          />
+            onChange={(event) => change({ archived: event.target.checked })}
+          >
+            Archived
+          </Checkbox>
           {custom && (
             <>
-              <DateControl
-                label="Created from"
-                value={filters.from}
-                onValueChange={(from) => change({ from })}
-              />
-              <DateControl
+              <Field label="Created from">
+                {(attributes) => (
+                  <DatePicker
+                    id={attributes.id}
+                    aria-label="Created from"
+                    format="DD/MM/YYYY"
+                    className="mudra-field-control mudra-antd-field"
+                    panelRender={labelDatePanel}
+                    value={filters.from ? dayjs(filters.from, 'YYYY-MM-DD') : null}
+                    onChange={(date) => change({ from: date ? date.format('YYYY-MM-DD') : '' })}
+                  />
+                )}
+              </Field>
+              <Field
                 label="Created to"
-                value={filters.to}
-                onValueChange={(to) => change({ to })}
                 {...(invalidDate ? { error: 'End date must not precede start date.' } : {})}
-              />
+              >
+                {(attributes) => (
+                  <DatePicker
+                    id={attributes.id}
+                    aria-label="Created to"
+                    aria-invalid={attributes['aria-invalid']}
+                    aria-describedby={attributes['aria-describedby']}
+                    format="DD/MM/YYYY"
+                    className="mudra-field-control mudra-antd-field"
+                    panelRender={labelDatePanel}
+                    value={filters.to ? dayjs(filters.to, 'YYYY-MM-DD') : null}
+                    onChange={(date) => change({ to: date ? date.format('YYYY-MM-DD') : '' })}
+                  />
+                )}
+              </Field>
             </>
           )}
         </ResponsiveFilters>
@@ -174,17 +219,26 @@ export function DocumentsContent({
               onDocumentAction={onDocumentAction}
             />
             <div className="mudra-documents-pagination">
-              <Select
-                label="Rows per page"
-                options={options(['10', '25', '50'])}
-                value={String(filters.pageSize)}
-                onValueChange={(size) => change({ pageSize: Number(size) })}
-              />
+              <Field label="Rows per page">
+                {(attributes) => (
+                  <Select<string>
+                    id={attributes.id}
+                    aria-label="Rows per page"
+                    popupRender={labelSelectPopup('Rows per page')}
+                    className="mudra-field-control mudra-antd-field"
+                    virtual={false}
+                    options={options(['10', '25', '50'])}
+                    value={String(filters.pageSize)}
+                    onChange={(size) => change({ pageSize: Number(size) })}
+                  />
+                )}
+              </Field>
               <Pagination
-                page={filters.page}
+                current={filters.page}
                 pageSize={filters.pageSize}
                 total={state.total}
-                onPageChange={(page) => onFiltersChange({ ...filters, page })}
+                showSizeChanger={false}
+                onChange={(page) => onFiltersChange({ ...filters, page })}
               />
             </div>
           </>

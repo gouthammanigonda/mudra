@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { ProfilePage, type PasswordOutcome } from '../../features/account';
 import { ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from '../../features/auth';
+import { useRuntimeLimits } from '../../features/documents';
+import { UploadDocumentsPage } from '../../features/preparation';
 import { Link } from '../../shared/ui';
 import { SessionProvider, useSession } from '../providers/SessionProvider';
 import { AppRoutes } from './AppRoutes';
@@ -82,6 +84,24 @@ function ProfileRoute({
   );
 }
 
+function UploadRoute() {
+  const { state } = useSession();
+  const navigate = useNavigate();
+  const account =
+    state.kind === 'verified'
+      ? { id: state.account.user.id, emailVerified: state.account.user.emailVerified }
+      : null;
+  const { query, snapshot } = useRuntimeLimits(account);
+  if (!account) return null;
+  return (
+    <UploadDocumentsPage
+      limits={snapshot?.limits ?? null}
+      loadingLimits={query.isPending}
+      onExit={() => void navigate('/dashboard')}
+    />
+  );
+}
+
 export function IdentityAcceptanceRoutes({ identityLink }: { identityLink: IdentityLink | null }) {
   const { pathname } = useLocation();
   const [profileOutcome, setProfileOutcome] = useState<ProfileOutcome>();
@@ -110,6 +130,18 @@ export function IdentityAcceptanceRoutes({ identityLink }: { identityLink: Ident
                   <h1>Signed in and verified</h1>
                   <Link href="/settings/profile" label="Profile settings" background="canvas" />
                 </main>
+              </RouteGuard>
+            }
+          />
+          <Route
+            path="/documents/new"
+            element={
+              <RouteGuard
+                access="verified"
+                loading={<SessionStatus />}
+                unavailable={<SessionStatus />}
+              >
+                <UploadRoute />
               </RouteGuard>
             }
           />

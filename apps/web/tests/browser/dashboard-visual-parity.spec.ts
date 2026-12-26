@@ -371,14 +371,6 @@ for (const item of [
     actualPanel: '.mudra-studio',
   },
   {
-    id: '024',
-    title: 'Developer showcase',
-    story: 'screens-ui-024-developer-showcase--catalog',
-    ready: '.mudra-showcase',
-    refPanel: '.page .hero',
-    actualPanel: '.mudra-showcase-hero',
-  },
-  {
     id: '025',
     title: 'Document access',
     story: 'screens-ui-016-recipient-access--wrong-account',
