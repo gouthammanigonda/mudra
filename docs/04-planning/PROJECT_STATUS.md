@@ -1923,3 +1923,7 @@ Owner approved whole-file-first transport against PR #208 head `89952c28e5304688
 ### WP-0404 draft retrieval and persistence entry review
 
 [WP-0404-DRAFT v0.1](API_EXECUTION_PLAN.md#wp-0404-draft-v01--entry-and-contract-proposal) is proposed against `76be1f22acbe6f83d310153dae7f14a66ac71fd9`. PR #208 integrated controlled PDF content delivery. Whole-file transport acceptance and WP-0404 entry approval remain open. The 23-entry provider has no recipient, radio-group or field tables. Draft GET/PUT remain unmounted. **OWNER ACTION REQUIRED** for entry and contract direction. Exact migration registration is a separate review.
+
+## WP-0404-DRAFT v0.2
+
+WP-0404-DRAFT v0.2 — owner-approved business amendment, 2026-12-27 IST. Remove PDFs and their associated fields atomically without additional confirmation; remove recipients and their assigned fields automatically. Allow incomplete radio groups in drafts; enforce at least two options before sending. Preserve LAST-PDF-01 and canonical HTML designs. No entry, migration registration, resource-limit or release approval inferred.

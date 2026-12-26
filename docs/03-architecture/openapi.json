@@ -3437,7 +3437,7 @@
       "delete": {
         "operationId": "deleteDocumentsByIdFilesByFileId",
         "summary": "rev",
-        "description": "LAST-PDF-01 v0.1 rejects removal of the last accepted PDF with 409 INVALID_STATE without changing the draft, even with confirmation. Confirm removal of attached fields; delete file/page and attached fields atomically; never transfer fields to other pages.",
+        "description": "LAST-PDF-01 rejects last accepted PDF removal with 409 INVALID_STATE and no revision change. Otherwise atomically remove file, pages and associated fields without additional confirmation; never transfer fields.",
         "x-actor-policy": "O",
         "x-requirements": "005,007",
         "x-contract-status": "proposed",
@@ -3707,14 +3707,10 @@
                 "properties": {
                   "expectedRevision": {
                     "$ref": "#/components/schemas/Revision"
-                  },
-                  "confirmFieldRemoval": {
-                    "type": "boolean"
                   }
                 },
                 "required": [
-                  "expectedRevision",
-                  "confirmFieldRemoval"
+                  "expectedRevision"
                 ],
                 "additionalProperties": false
               }
@@ -4255,8 +4251,8 @@
       "put": {
         "x-mudra-implementation-status": "planned-unmounted",
         "operationId": "putDocumentsByIdDraft",
-        "summary": "rev, title/message, resumeStep, recipients, radioGroups, fields, explicit removal/reassign intent",
-        "description": "rev, title/message, resumeStep, recipients, radioGroups, fields, explicit removal/reassign intent -> confirmed revision + config",
+        "summary": "Save complete draft configuration",
+        "description": "Save configuration with automatic cleanup of removed recipients' fields. Incomplete radio groups allowed in drafts; minimum two options before sending. Exact role-change wire reconciliation pending.",
         "x-actor-policy": "O",
         "x-requirements": "005–007",
         "x-contract-status": "proposed",
@@ -14050,13 +14046,6 @@
             "items": {
               "$ref": "#/components/schemas/Field"
             }
-          },
-          "removalIntent": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RemovalIntent"
-            },
-            "maxItems": 10
           }
         },
         "required": [
@@ -14066,8 +14055,7 @@
           "resumeStep",
           "recipients",
           "radioGroups",
-          "fields",
-          "removalIntent"
+          "fields"
         ],
         "additionalProperties": false
       },

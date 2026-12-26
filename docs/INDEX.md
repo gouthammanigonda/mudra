@@ -234,3 +234,7 @@ Added unregistered two-table DDL, guarded account-scoped collection read, prefer
 [BFR-03 development completion reconciliation](04-planning/API_EXECUTION_PLAN.md#bfr-03-development-completion-reconciliation--2026-12-22-ist) — `DOC-018` CON-02 `withDeadlockRetry`, `submit-upload.ts` pre-PUT quota release fix, real MySQL deadlock/timeout/fence/admission smoke; BFR-03 remains open pending `#194`/`#199` and consolidated hosted acceptance.
 
 [BFR-04 development completion and FE handoff contract](04-planning/API_EXECUTION_PLAN.md#bfr-04-development-completion-and-fe-handoff-contract--2026-12-22-ist) — common safe header envelope, single-DB check across v2/admin/upload, CI-runnable positive composition + conflict + budget + shutdown smoke; BFR-04 remains open pending review/merge, FE integration, and consolidated hosted acceptance.
+
+## WP-0404-DRAFT v0.2
+
+WP-0404-DRAFT v0.2 — owner-approved business amendment, 2026-12-27 IST. Remove PDFs and their associated fields atomically without additional confirmation; remove recipients and their assigned fields automatically. Allow incomplete radio groups in drafts; enforce at least two options before sending. Preserve LAST-PDF-01 and canonical HTML designs. No entry, migration registration, resource-limit or release approval inferred.
