@@ -46,3 +46,33 @@ test('UI-010 prevents advancement with failed, empty or unavailable uploads', as
   await expect(page.getByRole('button', { name: 'Browse files' })).toBeDisabled();
   await expect(next).toBeDisabled();
 });
+
+test('UI-010 passes accessibility across remaining themes, states and 320px reflow', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  for (const preset of ['Dark', 'Voltage', 'Ultraviolet', 'Afterglow']) {
+    await page.goto(`${route}ready&args=preset:${preset};density:Default`);
+    await expect(page.locator('.mudra-preview')).toHaveAttribute('data-theme', preset);
+    await expect(page.locator('[aria-current="step"]')).toContainText('Upload');
+    const results = await new AxeBuilder({ page })
+      .include('.mudra-preview')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+    expect(results.violations).toEqual([]);
+  }
+
+  for (const scenario of ['transfers', 'empty', 'unavailable']) {
+    await page.goto(route + scenario);
+    const results = await new AxeBuilder({ page })
+      .include('.mudra-preview')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+    expect(results.violations).toEqual([]);
+  }
+
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto(`${route}ready&args=preset:Light;density:Compact`);
+  const scope = page.locator('.mudra-preview');
+  expect(await scope.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+});

@@ -38,6 +38,7 @@ type Props = {
   onPreview: (id: string) => void;
   onRemove: (id: string) => void;
   onMove: (id: string, direction: 'up' | 'down') => void;
+  isMoveAllowed?: (id: string, direction: 'up' | 'down') => boolean;
   onBack: () => void;
   onSaveExit: () => void;
   onContinue: () => void;
@@ -59,6 +60,7 @@ export function UploadContent({
   onPreview,
   onRemove,
   onMove,
+  isMoveAllowed,
   onBack,
   onSaveExit,
   onContinue,
@@ -129,8 +131,10 @@ export function UploadContent({
                 onPreview={onPreview}
                 onRemove={onRemove}
                 onMove={onMove}
-                canMoveUp={index > 0}
-                canMoveDown={index < items.length - 1}
+                canMoveUp={isMoveAllowed ? isMoveAllowed(item.id, 'up') : index > 0}
+                canMoveDown={
+                  isMoveAllowed ? isMoveAllowed(item.id, 'down') : index < items.length - 1
+                }
               />
             ))}
           </section>

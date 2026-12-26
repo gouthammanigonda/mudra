@@ -6,7 +6,9 @@ import { Button, Dialog, LoadingState, Notice, type UploadItem } from '../../../
 import { checkFiles, totals, type LocalFile } from '../model/localDraft';
 import { useLocalPdfImport } from '../model/useLocalPdfImport';
 import {
+  computeReorderedServerFileIds,
   createUploadQueueStore,
+  getLocalEntries,
   getPersistedEntries,
   type UploadQueueEntry,
 } from '../model/uploadQueueStore';
@@ -206,11 +208,14 @@ export function UploadDocumentsPage({
             setMessage,
           );
         }}
-        onCancel={(id) => {
-          if (engine.busy) engine.cancel();
-          uploads.cancelUpload(id);
+        onCancel={(id) => uploads.cancelUpload(id)}
+        onRetry={(id) => {
+          if (hasRevisionConflict) {
+            setMessage('This draft changed. Refresh before retrying uploads.');
+            return;
+          }
+          uploads.retryUpload(id, setMessage);
         }}
-        onRetry={(id) => uploads.retryUpload(id, setMessage)}
         onPreview={(id) => {
           setSelected(id);
           setPage(1);
@@ -263,6 +268,19 @@ export function UploadDocumentsPage({
             if (!outcome) return;
             setMessage(outcome.ok ? 'File order saved.' : outcome.message);
           });
+        }}
+        isMoveAllowed={(id, direction) => {
+          if (mutationBusy || hasRevisionConflict) return false;
+          const entry = queue.entries.find((item) => item.id === id);
+          if (!entry) return false;
+          if (entry.serverFileId !== null) {
+            return computeReorderedServerFileIds(queue.entries, id, direction) !== null;
+          }
+          const local = getLocalEntries(queue.entries);
+          const localIndex = local.findIndex((item) => item.id === id);
+          return direction === 'up'
+            ? localIndex > 0
+            : localIndex >= 0 && localIndex < local.length - 1;
         }}
         onBack={onExit}
         onSaveExit={() => {
