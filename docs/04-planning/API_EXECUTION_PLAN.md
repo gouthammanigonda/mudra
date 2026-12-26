@@ -646,3 +646,7 @@ All responses carry `X-Request-Id`, `X-Content-Type-Options: nosniff`, `Referrer
 - **Canonical cursor check:** `deletion-reconciler.ts` rejects non-lowercase UUIDv4 cursors (`DB-05`).
 - **Post-deletion replay readiness (`2026-12-23 IST`):** Added reusable fail-closed `inspectAccountUploadReplayReadiness` in `account-cleanup-readiness.ts` (keeping `inspectAccountUploadCleanupReadiness` strictly fenced). Verifies independent durable intent authority outside locks, retained replay keys, residual references, unmounted tables, malformed job payloads, and independent obligations (`THEME_DB_POST_DELETION_REPLAY_READINESS_PASS` on real MySQL `8.4`).
 - **Kept draft & unmerged:** downstream `#145` stacks on this branch.
+
+### PDF-READ-01 — whole-file-first direction approval (2026-12-26 IST)
+
+Owner approved initial full-file retrieval against #208 head `89952c28e530468873aebd297a339ce8df99a578`; PDF.js should disable range requests initially. Retain existing single-range implementation as controlled candidate, not approved public wire behavior. Exact whole-file-only enforcement and resource/provider/browser acceptance remain gated; no new scope or public mount. See [proposal](https://github.com/gouthammanigonda/mudra/blob/d8d824872fd524eafe2576c0a051a64499d4ca44/docs/04-planning/API_EXECUTION_PLAN.md#pdf-read-01-v01--proposed-owner-draft-content-transport-decision).

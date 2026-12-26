@@ -4,6 +4,9 @@ import type { RuntimeConfigDb } from '../infrastructure/database/runtime-config-
 import { createIdentityComposition } from '../domains/identity/identity-composition.js';
 import { operatorIdSchema } from '../domains/runtime-config/limits.js';
 import { createApp } from './createApp.js';
+import { createFileContentComposition, type ContentObjectStorage } from './file-content-router.js';
+import { createFileOrderComposition } from './file-order-router.js';
+import { createFileRemovalComposition } from './file-removal-router.js';
 import { createUploadComposition } from './upload-router.js';
 import { createExpensiveOperationAdmission } from '../infrastructure/resources/expensive-operation-admission.js';
 import {
@@ -21,6 +24,16 @@ type Options = Parameters<typeof createIdentityComposition>[0] & {
   controlledUpload?: {
     service: Omit<UploadOptions['service'], 'pool'>;
     multipartMaxBodyBytes: number;
+  };
+  // Explicit development-only binding for reorder, removal and content streaming.
+  controlledDocumentFiles?: {
+    storage: ContentObjectStorage;
+    streamTimeoutMs: number;
+    maxConcurrentStreams?: number;
+    admitMutation: (
+      userId: string,
+      peer: string,
+    ) => Promise<{ allowed: true } | { allowed: false; retryAfterSeconds: number }>;
   };
 };
 
@@ -103,6 +116,40 @@ export async function createConfiguredServer(options: Options) {
       acquireAdmission: (_userId, _peer, signal) => acquire(signal),
     });
   }
+  const documentFileCompositions: Array<{
+    router: ReturnType<typeof createFileOrderComposition>['router'];
+    stopAndDrain: (timeoutMs: number) => Promise<boolean>;
+  }> = [];
+  if (options.controlledDocumentFiles) {
+    const peerMode = options.peerMode ?? 'direct';
+    const { storage, streamTimeoutMs, maxConcurrentStreams, admitMutation } =
+      options.controlledDocumentFiles;
+    documentFileCompositions.push(
+      createFileOrderComposition({
+        origin: options.origin,
+        csrf: identity.csrf,
+        peerMode,
+        pool: options.locks,
+        admit: admitMutation,
+      }),
+      createFileRemovalComposition({
+        origin: options.origin,
+        csrf: identity.csrf,
+        peerMode,
+        pool: options.locks,
+        admit: admitMutation,
+      }),
+      createFileContentComposition({
+        origin: options.origin,
+        csrf: identity.csrf,
+        peerMode,
+        pool: options.locks,
+        storage,
+        timeoutMs: streamTimeoutMs,
+        ...(maxConcurrentStreams === undefined ? {} : { maxConcurrentStreams }),
+      }),
+    );
+  }
   // Track the existing identity database readiness probe through the same shutdown deadline.
   const readiness = createReadLifecycle(async () => {});
   const app = createApp(
@@ -115,6 +162,7 @@ export async function createConfiguredServer(options: Options) {
     configuration.router,
     configuration.adminRouter,
     upload?.router,
+    documentFileCompositions.map((entry) => entry.router),
   );
 
   return {
@@ -128,6 +176,7 @@ export async function createConfiguredServer(options: Options) {
         configuration.stopAndDrain(timeoutMs),
         identity.stopAndDrain(timeoutMs),
         ...(upload ? [upload.stopAndDrain(timeoutMs)] : []),
+        ...documentFileCompositions.map((entry) => entry.stopAndDrain(timeoutMs)),
       ]);
       return results.every((result) => result.status === 'fulfilled' && result.value);
     },
