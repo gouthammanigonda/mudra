@@ -352,7 +352,7 @@ for (const item of [
     story: 'screens-ui-021-read-only-viewer--agreement',
     ready: '.mudra-viewer-layout',
     refPanel: '.sign-layout > .panel',
-    actualPanel: '.mudra-viewer-layout > .mudra-card',
+    actualPanel: '.mudra-viewer-layout .mudra-card',
   },
   {
     id: '022',
@@ -384,7 +384,7 @@ for (const item of [
     story: 'screens-ui-026-shared-states--examples',
     ready: '.mudra-shared-states',
     refPanel: '.state-examples > .panel',
-    actualPanel: '.mudra-shared-states > .mudra-card',
+    actualPanel: '.mudra-shared-states .mudra-card',
   },
 ]) {
   for (const width of [390, 1440]) {
@@ -402,7 +402,9 @@ for (const item of [
             await page.getByRole('button', { name: 'Create theme', exact: true }).click();
             const dialog = page.getByRole('dialog', { name: 'Create theme' });
             await dialog.getByRole('textbox', { name: 'Theme name' }).fill('Visual review');
-            await dialog.getByRole('combobox', { name: 'Base preset' }).selectOption('Light');
+            await dialog.getByRole('combobox', { name: 'Base preset' }).click();
+            await page.getByRole('option', { name: 'Light', exact: true }).click();
+            await expect(page.getByRole('option', { name: 'Light', exact: true })).toBeHidden();
             await dialog.getByRole('button', { name: 'Open Theme Studio' }).click();
           }
           await expect(page.locator(item.ready).first()).toBeVisible();

@@ -11,7 +11,9 @@ test('connected studio keeps drafts isolated, saves explicitly and deletes activ
   await dialog.getByRole('textbox', { name: 'Theme name' }).fill('dark');
   await expect(dialog.getByRole('button', { name: 'Open Theme Studio' })).toBeDisabled();
   await dialog.getByRole('textbox', { name: 'Theme name' }).fill('My local theme');
-  await dialog.getByRole('combobox', { name: 'Base preset' }).selectOption('Dark');
+  await dialog.getByRole('combobox', { name: 'Base preset' }).click();
+  await page.getByRole('option', { name: 'Dark', exact: true }).click();
+  await expect(page.getByRole('option', { name: 'Dark', exact: true })).toBeHidden();
   await dialog.getByRole('button', { name: 'Open Theme Studio' }).click();
   const studio = page.getByRole('region', { name: 'Theme Studio screen' });
   await expect(studio).toBeVisible();
@@ -29,7 +31,7 @@ test('connected studio keeps drafts isolated, saves explicitly and deletes activ
     .getByRole('article', { name: 'My local theme theme' })
     .getByRole('button', { name: 'More actions for My local theme' })
     .click();
-  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Delete', exact: true }).click();
   await page
     .getByRole('dialog', { name: 'Delete custom theme?' })
     .getByRole('button', { name: 'Delete theme' })

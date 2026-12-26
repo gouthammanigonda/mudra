@@ -53,7 +53,7 @@ test('full custom theme slots still permit a new preview and retain separate man
     .getByRole('article', { name: 'My Imprint theme' })
     .getByRole('button', { name: 'More actions for My Imprint' })
     .click();
-  await page.getByRole('button', { name: 'Duplicate', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Duplicate', exact: true }).click();
   await expect(page.getByText('Duplicate draft requested: My Imprint')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

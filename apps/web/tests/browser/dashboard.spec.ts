@@ -89,7 +89,7 @@ for (const width of [1440, 1024, 768, 390, 320]) {
         await expect(drawer).not.toBeVisible();
       }
       await header.getByRole('button', { name: /^Account menu/ }).click();
-      await expect(page.getByRole('button', { name: 'Profile', exact: true })).toBeVisible();
+      await expect(page.getByRole('menuitem', { name: 'Profile', exact: true })).toBeVisible();
     },
   );
 }

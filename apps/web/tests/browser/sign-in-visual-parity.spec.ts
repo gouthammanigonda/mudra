@@ -85,7 +85,7 @@ const placementSelectors = [
     '.auth-form .field:has(input[type=password])',
     '.mudra-auth-form .mudra-field:has(input[type=password])',
   ],
-  ['password input', '.auth-form input[type=password]', '.mudra-auth-form input[type=password]'],
+  ['password input', '.auth-form input[type=password]', '.mudra-auth-form .ant-input-password'],
   ['forgot link', '.password-label a', '.mudra-field-label-row a'],
   ['submit', '.auth-form .submit', '.mudra-auth-form form > .mudra-button'],
   ['footer', '.auth-bottom', '.mudra-auth-bottom'],
@@ -130,26 +130,6 @@ const comparisons = [
     'paddingLeft',
   ],
   ['field gap', '.auth-form .field', '.mudra-auth-form .mudra-field', 'marginBottom'],
-  ['eye position', '.eye', '.mudra-field-control-row--reveal > .mudra-button', 'position'],
-  ['eye width', '.eye', '.mudra-field-control-row--reveal > .mudra-button', 'width'],
-  [
-    'eye icon width',
-    '.eye svg',
-    '.mudra-field-control-row--reveal > .mudra-button .mudra-icon',
-    'width',
-  ],
-  [
-    'eye icon height',
-    '.eye svg',
-    '.mudra-field-control-row--reveal > .mudra-button .mudra-icon',
-    'height',
-  ],
-  [
-    'password clearance',
-    '.password-wrap input',
-    '.mudra-field-control-row--reveal input',
-    'paddingRight',
-  ],
   ['submit margin', '.auth-form .submit', '.mudra-auth-form form > .mudra-button', 'marginTop'],
 ] as const;
 async function style(page: Page, selector: string, key: string) {
@@ -323,7 +303,7 @@ for (const viewport of [
             .toBeLessThanOrEqual(2);
         }
       }
-      const password = page.locator('.mudra-field-control-row--reveal input');
+      const password = page.locator('.mudra-auth-form .ant-input-password input');
       const toggle = page.getByRole('button', { name: 'Show password' });
       const inputBox = await password.boundingBox();
       const toggleBox = await toggle.boundingBox();

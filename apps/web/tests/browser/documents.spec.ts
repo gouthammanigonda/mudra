@@ -8,7 +8,10 @@ test('UI-007 filters synthetic rows and preserves owner-only archive scope', asy
   await page.goto(route + 'populated');
   const table = page.getByRole('table', { name: 'Document results' });
   await expect(table.locator('tbody tr')).toHaveCount(6);
-  await page.getByRole('radio', { name: 'Received' }).check();
+  await page
+    .locator('.ant-segmented-item')
+    .filter({ hasText: /^Received$/ })
+    .click();
   await expect(table.locator('tbody tr')).toHaveCount(2);
   await expect(page.getByRole('checkbox', { name: 'Archived' })).toBeDisabled();
   const expired = table.getByRole('row').filter({ hasText: 'Vendor contract' });
@@ -16,12 +19,15 @@ test('UI-007 filters synthetic rows and preserves owner-only archive scope', asy
   await expect(expired.locator('time')).toHaveCount(0);
   await expect(expired).not.toContainText('Received · PDF');
   await expect(expired).not.toContainText('Nov 22, 2026');
-  await page.getByRole('radio', { name: 'Owned' }).check();
+  await page
+    .locator('.ant-segmented-item')
+    .filter({ hasText: /^Owned$/ })
+    .click();
   await expect(table.locator('tbody tr')).toHaveCount(4);
   await page.getByRole('checkbox', { name: 'Archived' }).check();
   await expect(table.locator('tbody tr')).toHaveCount(1);
   await expect(table).toContainText('Archived agreement');
-  await page.getByRole('radio', { name: 'All' }).check();
+  await page.locator('.ant-segmented-item').filter({ hasText: /^All$/ }).click();
   await expect(table.locator('tbody tr')).toHaveCount(3);
   await expect(table).toContainText('Vendor contract');
   await page.getByRole('button', { name: 'Clear filters' }).click();
@@ -38,7 +44,9 @@ test('UI-007 mobile filters and error states stay usable', async ({ page }) => {
   await page.goto(route + 'populated');
   await page.getByRole('button', { name: 'Filters', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Filters' });
-  await dialog.getByRole('combobox', { name: 'Status' }).selectOption('Completed');
+  await dialog.getByRole('combobox', { name: 'Status' }).click();
+  await page.getByRole('option', { name: 'Completed', exact: true }).click();
+  await expect(page.getByRole('option', { name: 'Completed', exact: true })).toBeHidden();
   await dialog.getByRole('button', { name: 'Done' }).click();
   const list = page.getByRole('list', { name: 'Document results' });
   await expect(list.getByRole('listitem')).toHaveCount(1);
@@ -66,7 +74,9 @@ test('UI-007 supports pagination and page-size changes', async ({ page }) => {
   await page.getByRole('button', { name: 'Next page' }).click();
   await expect(table.locator('tbody tr')).toHaveCount(2);
   await expect(page.getByRole('button', { name: 'Next page' })).toBeDisabled();
-  await page.getByRole('combobox', { name: 'Rows per page' }).selectOption('25');
+  await page.getByRole('combobox', { name: 'Rows per page' }).click();
+  await page.getByRole('option', { name: '25', exact: true }).click();
+  await expect(page.getByRole('option', { name: '25', exact: true })).toBeHidden();
   await expect(table.locator('tbody tr')).toHaveCount(12);
   await expect(page.getByRole('button', { name: 'Previous page' })).toBeDisabled();
 });

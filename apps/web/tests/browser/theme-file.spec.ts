@@ -12,7 +12,7 @@ test('export and import round trip requires explicit unique-name save and preser
     .getByRole('button', { name: 'More actions for My Imprint' })
     .click();
   const pending = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Export', exact: true }).click();
   const download = await pending;
   const path = await download.path();
   if (!path) throw new Error('Synthetic download unavailable');

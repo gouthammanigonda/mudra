@@ -17,7 +17,7 @@ test('UI-008 active request exposes placeholders and owner actions', async ({ pa
   await page.getByRole('button', { name: 'Zoom in' }).click();
   await expect(page.getByText('125%')).toBeVisible();
   await page.getByRole('button', { name: 'Document actions' }).click();
-  await page.getByRole('button', { name: 'Cancel request' }).click();
+  await page.getByRole('menuitem', { name: 'Cancel request' }).click();
   const dialog = page.getByRole('dialog', { name: 'Cancel request' });
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: 'Keep document' }).click();
