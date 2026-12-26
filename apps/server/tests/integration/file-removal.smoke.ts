@@ -1,9 +1,29 @@
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
+import { request as httpRequest } from 'node:http';
 import { sql } from 'kysely';
 import { createPool } from 'mysql2';
+import { createIdentityCleanup } from '../../src/domains/identity/deletion-cleanup.js';
+import { createThemeCleanup } from '../../src/infrastructure/database/theme-cleanup.js';
+import { createThemeFingerprinter } from '../../src/domains/themes/theme-idempotency.js';
+import {
+  detachFencedRecipientBindings,
+  draftAccountCleanupReady,
+  draftCleanupTables,
+  removeFencedDraftConfiguration,
+} from '../../src/infrastructure/database/draft-account-cleanup.js';
+import {
+  composeCleanupReadiness,
+  inspectAccountUploadCleanupReadiness,
+  inspectAccountUploadReplayReadiness,
+} from '../../src/infrastructure/database/account-cleanup-readiness.js';
+import { createUploadFingerprinter } from '../../src/domains/documents/upload-idempotency.js';
+import { withAccountTransaction } from '../../src/domains/identity/account-authority.js';
 import { loadConfig } from '../../src/app/config.js';
+import { createDraftComposition } from '../../src/app/draft-router.js';
+import { draftMaxBytes, type DraftUpdate } from '../../src/domains/documents/draft.js';
+import { documentDraft, writeDraft } from '../../src/infrastructure/database/draft-command.js';
 import { createApp } from '../../src/app/createApp.js';
 import { createFileRemovalComposition } from '../../src/app/file-removal-router.js';
 import { withAccountAuthority } from '../../src/domains/identity/account-authority.js';
@@ -11,7 +31,10 @@ import { createAccountCsrf } from '../../src/domains/identity/account-csrf.js';
 import { prepareDeletionFence } from '../../src/domains/identity/deletion-fence.js';
 import { createIdentity } from '../../src/domains/identity/identity.js';
 import { createDatabase, databasePoolOptions } from '../../src/infrastructure/database/database.js';
-import { reorderDocumentFiles } from '../../src/infrastructure/database/file-order-command.js';
+import {
+  reorderDocumentFiles,
+  writeFileOrder,
+} from '../../src/infrastructure/database/file-order-command.js';
 import {
   removeDocumentFile,
   writeFileRemoval,
@@ -20,7 +43,8 @@ import {
 assert.equal(process.env.CI, 'true');
 const config = loadConfig();
 assert.equal(config.DB_HOST, '127.0.0.1');
-assert.equal(config.DB_NAME, 'mudra_combined_fresh_test');
+const draftCandidate = config.DB_NAME === 'mudra_draft_candidate_test';
+assert.ok(draftCandidate || config.DB_NAME === 'mudra_combined_fresh_test');
 assert.equal(config.DB_USER, 'mudra_test');
 assert.equal(config.DB_PASSWORD, 'synthetic-test-only');
 const db = createDatabase(config);
@@ -100,7 +124,358 @@ async function objectState(objectId: string) {
   return rows.rows[0];
 }
 
+async function draftTransactionCases() {
+  const owner = await account();
+  const foreign = await account();
+  const doc = await createDraft(owner.userId, [
+    await createObject(),
+    await createObject(),
+    await createObject(),
+  ]);
+  const other = await createDraft(foreign.userId, [await createObject()]);
+  const read = async () => {
+    const result = await documentDraft(pool, owner, doc.documentId);
+    if (result.kind !== 'written') assert.fail('Draft not available');
+    return result.draft;
+  };
+  const initial = await read();
+  const pageA = initial.files[0]!.pages[0]!.id;
+  const pageB = initial.files[1]!.pages[0]!.id;
+  const recipients: DraftUpdate['recipients'] = Array.from({ length: 3 }, (_, index) => ({
+    id: randomUUID(),
+    name: 'Synthetic signer',
+    email: `draft-${index}@example.invalid`,
+    role: 'SIGNER',
+    slot: index + 1,
+  }));
+  const group = { id: randomUUID(), recipientId: recipients[2]!.id, label: null, required: true };
+  const field = (recipientId: string, pageId: string): DraftUpdate['fields'][number] => ({
+    id: randomUUID(),
+    recipientId,
+    pageId,
+    radioGroupId: null,
+    type: 'TEXT',
+    rect: { x: '0.000000', y: '0.000000', width: '12.000000', height: '8.000000' },
+    required: true,
+    label: null,
+    properties: {},
+  });
+  const radio = {
+    ...field(group.recipientId, pageB),
+    type: 'RADIO' as const,
+    radioGroupId: group.id,
+  };
+  const onA = {
+    ...field(group.recipientId, pageA),
+    type: 'RADIO' as const,
+    radioGroupId: group.id,
+  };
+  const input: DraftUpdate = {
+    title: 'Draft',
+    message: null,
+    resumeStep: 3,
+    expectedRevision: '5',
+    recipients,
+    radioGroups: [group],
+    fields: [field(recipients[0]!.id, pageA), field(recipients[1]!.id, pageB), onA, radio],
+  };
+  assert.equal((await documentDraft(pool, foreign, doc.documentId, input)).kind, 'denied');
+  const foreignDraft = await documentDraft(pool, foreign, other.documentId);
+  if (foreignDraft.kind !== 'written') assert.fail('Expected other draft');
+  assert.equal(
+    (
+      await documentDraft(pool, owner, doc.documentId, {
+        ...input,
+        fields: [field(group.recipientId, foreignDraft.draft.files[0]!.pages[0]!.id)],
+      })
+    ).kind,
+    'invalid-request',
+  );
+  const saved = await documentDraft(pool, owner, doc.documentId, input);
+  if (saved.kind !== 'written') assert.fail('Expected saved draft');
+  assert.equal(saved.draft.revision, '6');
+  assert.deepEqual(saved.draft.files, initial.files);
+  assert.deepEqual(
+    await documentDraft(pool, owner, doc.documentId, { ...input, expectedRevision: '6' }),
+    saved,
+  );
+  assert.deepEqual(await documentDraft(pool, owner, doc.documentId, input), {
+    kind: 'revision-conflict',
+    currentRevision: '6',
+  });
+  const cleanup = {
+    ...input,
+    expectedRevision: '6',
+    recipients: [{ ...recipients[0]!, role: 'VIEWER' as const }, recipients[2]!],
+  };
+  const rollback = new Error('draft rollback');
+  await assert.rejects(
+    withAccountAuthority(pool, { userId: owner.userId, session: owner }, async (scope) => {
+      assert.equal((await writeDraft(scope, owner, doc.documentId, cleanup)).kind, 'written');
+      throw rollback;
+    }),
+    (error: unknown) => error === rollback,
+  );
+  assert.deepEqual(await read(), saved.draft);
+  assert.equal((await documentDraft(pool, owner, doc.documentId, cleanup)).kind, 'written');
+  assert.deepEqual((await read()).fields.map(({ id }) => id).sort(), [radio.id, onA.id].sort());
+
+  // Hold the winner's transaction open while the competing operation starts.
+  for (const kind of ['reorder', 'remove', 'autosave'] as const) {
+    for (const saveFirst of [true, false]) {
+      const race = await createDraft(owner.userId, [await createObject(), await createObject()]);
+      const update = { ...input, recipients: [], radioGroups: [], fields: [] };
+      const order = {
+        documentId: race.documentId,
+        expectedRevision: '5',
+        fileIds: [...race.fileIds].reverse(),
+      };
+      const remove = {
+        documentId: race.documentId,
+        expectedRevision: '5',
+        fileId: race.fileIds[0]!,
+      };
+      const competitor = { ...update, title: 'Competing save' };
+      const external = () =>
+        kind === 'reorder'
+          ? reorderDocumentFiles(pool, owner, order)
+          : kind === 'remove'
+            ? removeDocumentFile(pool, owner, remove)
+            : documentDraft(pool, owner, race.documentId, competitor);
+      const loser = await withAccountAuthority(
+        pool,
+        { userId: owner.userId, session: owner },
+        async (scope) => {
+          const won = saveFirst
+            ? await writeDraft(scope, owner, race.documentId, update)
+            : kind === 'reorder'
+              ? await writeFileOrder(scope, owner, order)
+              : kind === 'remove'
+                ? await writeFileRemoval(scope, owner, remove)
+                : await writeDraft(scope, owner, race.documentId, competitor);
+          assert.equal(won.kind, !saveFirst && kind === 'reorder' ? 'ordered' : 'written');
+          return {
+            pending: saveFirst ? external() : documentDraft(pool, owner, race.documentId, update),
+          };
+        },
+      );
+      assert.equal(loser.kind, 'authorized');
+      if (loser.kind !== 'authorized') assert.fail('Expected competing command');
+      assert.deepEqual(await loser.value.pending, {
+        kind: 'revision-conflict',
+        currentRevision: '6',
+      });
+    }
+  }
+  assert.equal(
+    (
+      await removeDocumentFile(pool, owner, {
+        documentId: doc.documentId,
+        fileId: doc.fileIds[0]!,
+        expectedRevision: '7',
+      })
+    ).kind,
+    'written',
+  );
+  const after = await read();
+  assert.deepEqual(after.fields, [radio]);
+  assert.deepEqual(
+    after.files.flatMap(({ pages }) => pages.map(({ id }) => id)),
+    initial.files.slice(1).flatMap(({ pages }) => pages.map(({ id }) => id)),
+  );
+  assert.deepEqual(after.radioGroups, [group]);
+  const fence = await prepareDeletionFence(pool, owner, async () => true);
+  assert.ok(fence);
+  const readiness = await withAccountTransaction(pool, { userId: owner.userId }, (scope) =>
+    inspectAccountUploadCleanupReadiness(scope, fence, [
+      createUploadFingerprinter(Buffer.alloc(32, 7)),
+    ]),
+  );
+  assert.equal(readiness.uploadReady, false);
+  for (const name of ['recipient', 'field', 'radio_group'])
+    assert.ok(readiness.unmountedReferenceTables.includes(name));
+  console.info('WP0404_ACCOUNT_CLEANUP_REMAINS_FENCED_PASS');
+  assert.equal((await documentDraft(pool, owner, doc.documentId)).kind, 'denied');
+  assert.equal((await documentDraft(pool, owner, doc.documentId, cleanup)).kind, 'denied');
+  console.info('WP0404_DRAFT_TRANSACTION_AND_BOTH_ORDER_RACES_PASS');
+
+  const ownedBefore = await snapshot(doc.documentId);
+  await assert.rejects(sql`DELETE FROM document_page WHERE id=${pageB}`.execute(db), {
+    code: 'ER_ROW_IS_REFERENCED_2',
+  });
+  await assert.rejects(
+    withAccountTransaction(pool, { userId: owner.userId }, async (scope) => {
+      assert.equal(await removeFencedDraftConfiguration(scope, fence, doc.documentId), 'cleared');
+      throw rollback;
+    }),
+    (error: unknown) => error === rollback,
+  );
+  assert.equal((await sql`SELECT id FROM field WHERE id=${radio.id}`.execute(db)).rows.length, 1);
+  await withAccountTransaction(pool, { userId: owner.userId }, async (scope) => {
+    assert.equal(
+      await removeFencedDraftConfiguration(scope, fence, other.documentId),
+      'unavailable',
+    );
+    assert.equal(await removeFencedDraftConfiguration(scope, fence, doc.documentId), 'cleared');
+    assert.equal(await removeFencedDraftConfiguration(scope, fence, doc.documentId), 'cleared');
+    assert.equal(await draftAccountCleanupReady(scope, fence), true);
+  });
+  for (const table of draftCleanupTables) {
+    assert.equal(
+      (
+        await sql`SELECT id FROM ${sql.table(table)} WHERE document_id=${doc.documentId}`.execute(
+          db,
+        )
+      ).rows.length,
+      0,
+    );
+  }
+  assert.deepEqual(await snapshot(doc.documentId), ownedBefore);
+  console.info('WP0404_OWNED_DRAFT_CONFIGURATION_CLEANUP_PASS');
+
+  const linked = await account();
+  const retained = await createDraft(foreign.userId, [await createObject()]);
+  const retainedDraft = await documentDraft(pool, foreign, retained.documentId);
+  if (retainedDraft.kind !== 'written') assert.fail('Expected retained fixture draft');
+  const retainedPage = retainedDraft.draft.files[0]!.pages[0]!.id;
+  const alternate = { ...recipients[0]!, id: randomUUID() };
+  const affected = { ...recipients[1]!, id: randomUUID() };
+  const retainedGroup = { ...group, id: randomUUID(), recipientId: affected.id };
+  const retainedFields = [
+    {
+      ...radio,
+      id: randomUUID(),
+      recipientId: affected.id,
+      pageId: retainedPage,
+      radioGroupId: retainedGroup.id,
+    },
+    field(alternate.id, retainedPage),
+  ];
+  assert.equal(
+    (
+      await documentDraft(pool, foreign, retained.documentId, {
+        ...input,
+        recipients: [alternate, affected],
+        radioGroups: [retainedGroup],
+        fields: retainedFields,
+      })
+    ).kind,
+    'written',
+  );
+  await sql`UPDATE recipient SET linked_user_id=${linked.userId},account_binding_state='LINKED',
+    progress='SIGNED',signed_at=UTC_TIMESTAMP(3) WHERE id=${affected.id}`.execute(db);
+  await sql`UPDATE document SET status='AWAITING',activated_at=UTC_TIMESTAMP(3) WHERE id=${retained.documentId}`.execute(
+    db,
+  );
+  const binding = () =>
+    sql<{
+      linked_user_id: string | null;
+      account_binding_state: string;
+      progress: string;
+      signed_at: Date | null;
+    }>`
+    SELECT linked_user_id,account_binding_state,progress,signed_at FROM recipient WHERE id=${affected.id}`.execute(
+      db,
+    );
+  const prior = (await binding()).rows[0]!;
+  const retainedBefore = await snapshot(retained.documentId);
+  const racingDraft = await createDraft(foreign.userId, [await createObject()]);
+  const racingRecipient = { ...affected, id: randomUUID() };
+  const racingInput = { ...input, recipients: [racingRecipient], radioGroups: [], fields: [] };
+  assert.equal(
+    (await documentDraft(pool, foreign, racingDraft.documentId, racingInput)).kind,
+    'written',
+  );
+  await sql`UPDATE recipient SET linked_user_id=${linked.userId},account_binding_state='LINKED'
+    WHERE id=${racingRecipient.id}`.execute(db);
+  const linkedFence = await prepareDeletionFence(pool, linked, async () => true);
+  assert.ok(linkedFence);
+  const theme = createThemeCleanup([createThemeFingerprinter(Buffer.alloc(32, 8))]);
+  const clean = createIdentityCleanup(
+    pool,
+    {
+      async readDurableAccountIntent() {
+        return linkedFence;
+      },
+    },
+    composeCleanupReadiness([
+      draftAccountCleanupReady,
+      theme.ready,
+      async (scope, intent) =>
+        (
+          await inspectAccountUploadReplayReadiness(
+            scope,
+            intent,
+            [createUploadFingerprinter(Buffer.alloc(32, 7))],
+            {
+              coveredExternalTables: [...draftCleanupTables, 'custom_theme', 'theme_preference'],
+              async cleanupObligations() {
+                return { kind: 'verified', unresolvedObjectIds: [], unresolvedJobIds: [] };
+              },
+            },
+          )
+        ).uploadReady,
+    ]),
+  );
+  assert.equal(await clean(linkedFence), 'pending');
+  await assert.rejects(
+    withAccountTransaction(pool, { userId: linked.userId }, async (scope) => {
+      await detachFencedRecipientBindings(scope, linkedFence);
+      throw rollback;
+    }),
+    (error: unknown) => error === rollback,
+  );
+  assert.deepEqual((await binding()).rows, [prior]);
+  const racing = await withAccountTransaction(pool, { userId: linked.userId }, async (scope) => {
+    await detachFencedRecipientBindings(scope, linkedFence);
+    await detachFencedRecipientBindings(scope, linkedFence);
+    return {
+      pending: documentDraft(pool, foreign, racingDraft.documentId, {
+        ...racingInput,
+        expectedRevision: '6',
+        title: 'Saved concurrently',
+      }),
+    };
+  });
+  assert.equal((await racing.pending).kind, 'written');
+  assert.deepEqual(
+    (
+      await sql`SELECT linked_user_id,account_binding_state FROM recipient
+    WHERE id=${racingRecipient.id}`.execute(db)
+    ).rows,
+    [{ linked_user_id: null, account_binding_state: 'DETACHED' }],
+  );
+  assert.equal(await clean(linkedFence), 'identity-rows-removed');
+  assert.equal(await clean(linkedFence), 'identity-rows-removed');
+  assert.deepEqual((await binding()).rows, [
+    { ...prior, linked_user_id: null, account_binding_state: 'DETACHED' },
+  ]);
+  assert.deepEqual(await snapshot(retained.documentId), retainedBefore);
+  assert.deepEqual(
+    (
+      await sql<{
+        id: string;
+      }>`SELECT id FROM field WHERE document_id=${retained.documentId} ORDER BY id`.execute(db)
+    ).rows.map(({ id }) => id),
+    retainedFields.map(({ id }) => id).sort(),
+  );
+  assert.equal(
+    (await sql`SELECT id FROM radio_group WHERE id=${retainedGroup.id}`.execute(db)).rows.length,
+    1,
+  );
+  assert.equal(
+    (
+      await sql`SELECT id FROM recipient WHERE id=${alternate.id} AND account_binding_state='NEVER_LINKED'`.execute(
+        db,
+      )
+    ).rows.length,
+    1,
+  );
+  console.info('WP0404_LINKED_RECIPIENT_IDENTITY_CLEANUP_PASS');
+}
+
 try {
+  if (draftCandidate) await draftTransactionCases();
   const owner = await account();
   const stranger = await account();
   const unverified = await account(false);
@@ -122,7 +497,6 @@ try {
       documentId: draft.documentId,
       fileId: draft.fileIds[0]!,
       expectedRevision: '5',
-      confirmFieldRemoval: true,
     }),
     { kind: 'denied' },
   );
@@ -131,7 +505,6 @@ try {
       documentId: unverifiedDraft.documentId,
       fileId: unverifiedDraft.fileIds[0]!,
       expectedRevision: '5',
-      confirmFieldRemoval: true,
     }),
     { kind: 'denied' },
   );
@@ -143,7 +516,6 @@ try {
         documentId: draft.documentId,
         fileId: draft.fileIds[0]!,
         expectedRevision: '5',
-        confirmFieldRemoval: true,
       },
     ),
     { kind: 'denied' },
@@ -153,7 +525,6 @@ try {
       documentId: draft.documentId,
       fileId: strangerDraft.fileIds[0]!,
       expectedRevision: '5',
-      confirmFieldRemoval: true,
     }),
     { kind: 'denied' },
   );
@@ -167,7 +538,6 @@ try {
         documentId: draft.documentId,
         fileId: draft.fileIds[0]!,
         expectedRevision: '5',
-        confirmFieldRemoval: true,
       });
       assert.equal(outcome.kind, 'written');
       throw rollbackError;
@@ -182,7 +552,6 @@ try {
     documentId: draft.documentId,
     fileId: draft.fileIds[0]!,
     expectedRevision: '5',
-    confirmFieldRemoval: true,
   });
   assert.equal(removedUnique.kind, 'written');
   if (removedUnique.kind !== 'written') throw new Error('Expected written outcome');
@@ -207,7 +576,6 @@ try {
       documentId: draft.documentId,
       fileId: draft.fileIds[1]!,
       expectedRevision: '5',
-      confirmFieldRemoval: true,
     }),
     { kind: 'revision-conflict', currentRevision: '6' },
   );
@@ -218,7 +586,6 @@ try {
       documentId: draft.documentId,
       fileId: draft.fileIds[1]!,
       expectedRevision: '6',
-      confirmFieldRemoval: true,
     }),
     reorderDocumentFiles(pool, owner, {
       documentId: draft.documentId,
@@ -243,7 +610,6 @@ try {
       documentId: draft.documentId,
       fileId: draft.fileIds[1]!,
       expectedRevision: '7',
-      confirmFieldRemoval: true,
     });
     assert.equal(removedShared.kind, 'written');
     if (removedShared.kind === 'written') {
@@ -256,7 +622,6 @@ try {
         documentId: draft.documentId,
         fileId: draft.fileIds[2]!,
         expectedRevision: '8',
-        confirmFieldRemoval: true,
       }),
       { kind: 'invalid-state' },
     );
@@ -268,7 +633,6 @@ try {
         documentId: draft.documentId,
         fileId: draft.fileIds[2]!,
         expectedRevision: '7',
-        confirmFieldRemoval: true,
       }),
       { kind: 'invalid-state' },
     );
@@ -288,7 +652,6 @@ try {
     documentId: resDraft.documentId,
     fileId: resDraft.fileIds[0]!,
     expectedRevision: '5',
-    confirmFieldRemoval: true,
   });
   assert.equal(removedReservedRef.kind, 'written');
   if (removedReservedRef.kind === 'written') {
@@ -307,13 +670,11 @@ try {
       documentId: draftA.documentId,
       fileId: draftA.fileIds[0]!,
       expectedRevision: '5',
-      confirmFieldRemoval: true,
     }),
     removeDocumentFile(pool, ownerB, {
       documentId: draftB.documentId,
       fileId: draftB.fileIds[0]!,
       expectedRevision: '5',
-      confirmFieldRemoval: true,
     }),
   ]);
   assert.deepEqual(
@@ -335,7 +696,6 @@ try {
       documentId: fencedDraft.documentId,
       fileId: fencedDraft.fileIds[0]!,
       expectedRevision: '5',
-      confirmFieldRemoval: true,
     }),
     { kind: 'denied' },
   );
@@ -353,7 +713,6 @@ try {
       documentId: stateDraft.documentId,
       fileId: stateDraft.fileIds[0]!,
       expectedRevision: '5',
-      confirmFieldRemoval: true,
     }),
     { kind: 'invalid-state' },
   );
@@ -364,7 +723,6 @@ try {
       documentId: stateDraft.documentId,
       fileId: stateDraft.fileIds[0]!,
       expectedRevision: '5',
-      confirmFieldRemoval: true,
     }),
     { kind: 'invalid-state' },
   );
@@ -385,13 +743,19 @@ try {
       return admitted ? { allowed: true } : { allowed: false, retryAfterSeconds: 30 };
     },
   });
-  const server = createApp(
-    async () => {},
-    undefined,
-    undefined,
-    undefined,
+  const draftHttp = createDraftComposition({
+    origin,
+    csrf,
+    pool,
+    peerMode: 'direct',
+    async admit() {
+      return { allowed: true };
+    },
+  });
+  const server = createApp(async () => {}, undefined, undefined, undefined, [
     composition.router,
-  ).listen(0, '127.0.0.1');
+    ...(draftCandidate ? [draftHttp.router] : []),
+  ]).listen(0, '127.0.0.1');
   try {
     await once(server, 'listening');
     const address = server.address();
@@ -444,7 +808,97 @@ try {
       return value.error;
     }
 
-    const body = JSON.stringify({ expectedRevision: '5', confirmFieldRemoval: true });
+    if (draftCandidate) {
+      const draftUrl = `http://127.0.0.1:${address.port}/api/v1/documents/${httpDraft.documentId}/draft`;
+      const put = (body: string, overrides: Record<string, string> = {}) =>
+        fetch(draftUrl, { method: 'PUT', headers: { ...headers, ...overrides }, body });
+      await expectError(await fetch(draftUrl), 401, 'AUTHENTICATION_REQUIRED');
+      await expectError(await fetch(draftUrl, { headers: { cookie } }), 403, 'FORBIDDEN');
+      await sql`UPDATE \`user\` SET emailVerified=1 WHERE id=${userId}`.execute(db);
+      const read = await fetch(draftUrl, { headers: { cookie } });
+      assert.equal(read.status, 200);
+      assert.equal(read.headers.get('cache-control'), 'private, no-store');
+      const original = (await read.json()).data;
+      const target = await createDraft(userId, [await createObject()]);
+      const maxUrl = draftUrl.replace(httpDraft.documentId, target.documentId);
+      const page = (await snapshot(target.documentId)).pages[0]!.id;
+      const recipients = Array.from({ length: 10 }, (_, i) => ({
+        id: randomUUID(),
+        name: '測'.repeat(120),
+        email: `max-${i}@example.invalid`,
+        role: 'SIGNER',
+        slot: i + 1,
+      }));
+      const radioGroups = Array.from({ length: 250 }, (_, i) => ({
+        id: randomUUID(),
+        recipientId: recipients[i % 10]!.id,
+        label: '測'.repeat(120),
+        required: true,
+      }));
+      const fields = Array.from({ length: 500 }, (_, i) => ({
+        id: randomUUID(),
+        pageId: page,
+        recipientId: recipients[i % 10]!.id,
+        type: 'TEXT',
+        radioGroupId: null,
+        label: '測'.repeat(120),
+        required: true,
+        properties: { placeholder: '測'.repeat(240), maxLength: 500 },
+        rect: { x: '0.000000', y: '0.000000', width: '12.000000', height: '8.000000' },
+      }));
+      const payload = JSON.stringify({
+        expectedRevision: '5',
+        title: 'Draft',
+        message: null,
+        resumeStep: 3,
+        recipients,
+        radioGroups,
+        fields,
+      });
+      assert.ok(Buffer.byteLength(payload) < draftMaxBytes);
+      const maxBody = payload + ' '.repeat(draftMaxBytes - Buffer.byteLength(payload));
+      await expectError(await put(payload, { 'x-mudra-csrf': 'invalid' }), 403, 'CSRF_INVALID');
+      // Oversized Content-Length is rejected before the server reads the body.
+      // Send headers alone so the expected early close cannot race a client upload.
+      const oversized = await new Promise<number | undefined>((resolve, reject) => {
+        const req = httpRequest(
+          draftUrl,
+          {
+            method: 'PUT',
+            headers: { ...headers, 'content-length': String(draftMaxBytes + 1) },
+          },
+          (response) => {
+            response.resume();
+            resolve(response.statusCode);
+            req.destroy();
+          },
+        );
+        req.on('error', reject);
+        req.setTimeout(5000, () => req.destroy(new Error('Oversize rejection timed out')));
+        req.flushHeaders();
+      });
+      assert.equal(oversized, 413);
+      const start = performance.now();
+      const accepted = await fetch(maxUrl, { method: 'PUT', headers, body: maxBody });
+      const response = await accepted.json();
+      assert.equal(accepted.status, 200, JSON.stringify(response.error));
+      assert.equal(response.data.fields.length, 500);
+      assert.equal(response.data.radioGroups.length, 250);
+      assert.equal(response.data.recipients.length, 10);
+      const restored = await fetch(maxUrl, { headers: { cookie } });
+      assert.equal(restored.status, 200);
+      assert.deepEqual((await restored.json()).data, response.data);
+      console.info(
+        'WP0404_DRAFT_HTTP_MAX_SNAPSHOT_PASS',
+        JSON.stringify({
+          bytes: Buffer.byteLength(maxBody),
+          elapsedMs: Math.round(performance.now() - start),
+        }),
+      );
+      assert.equal(original.revision, '5');
+      await sql`UPDATE \`user\` SET emailVerified=0 WHERE id=${userId}`.execute(db);
+    }
+    const body = JSON.stringify({ expectedRevision: '5' });
     await expectError(
       await del(url(httpDraft.fileIds[0]!), body, { cookie: '' }),
       401,
@@ -509,14 +963,12 @@ try {
     );
     assert.equal(stale.currentRevision, '6');
     await expectError(
-      await del(
-        url(httpDraft.fileIds[1]!),
-        JSON.stringify({ expectedRevision: '6', confirmFieldRemoval: true }),
-      ),
+      await del(url(httpDraft.fileIds[1]!), JSON.stringify({ expectedRevision: '6' })),
       409,
       'INVALID_STATE',
     );
     assert.equal(await composition.stopAndDrain(1000), true);
+    assert.equal(await draftHttp.stopAndDrain(1000), true);
     console.info('WP0403_FILE_REMOVAL_HTTP_PASS');
   } finally {
     await new Promise<void>((resolve, reject) =>

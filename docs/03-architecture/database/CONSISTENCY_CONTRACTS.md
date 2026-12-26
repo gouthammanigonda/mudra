@@ -54,7 +54,7 @@ Owner approved CON-01–07 at `80bed8754e5a69ddb6d9bcf4aa3ad51c8d74dc98`, no cha
 
 ## Approved reconciliation — 2026-12-02 IST
 
-VAL-01–04 supersede earlier candidates: use nullable-document owner-scoped first-upload reservation, atomic first acceptance, separate last_meaningful_at, persisted finalization_generation allocated under document lock, cancellation reason and approved activity index. File removal confirms and atomically removes fields on its pages, never reassigns them across pages. Inclusive local dates require valid IANA zone and UTC half-open range. Active theme name-only rename may save without Apply; active token changes require Apply. Own applied image mark retrieval authorized by current recipient context; not a global mark library. Security/cleanup details pending. [ADR-059–064](../decisions/ADR-059-064-consolidated-contracts.md).
+VAL-01–04 supersede earlier candidates: use nullable-document owner-scoped first-upload reservation, atomic first acceptance, separate last_meaningful_at, persisted finalization_generation allocated under document lock, cancellation reason and approved activity index. File removal atomically removes fields on its pages without additional confirmation, never reassigns them across pages. Inclusive local dates require valid IANA zone and UTC half-open range. Active theme name-only rename may save without Apply; active token changes require Apply. Own applied image mark retrieval authorized by current recipient context; not a global mark library. Security/cleanup details pending. [ADR-059–064](../decisions/ADR-059-064-consolidated-contracts.md).
 
 
 ## Security reconciliation v0.3
@@ -263,3 +263,11 @@ Owner explicitly approved UP-I01–04 at `c812f21e546eef8cd730455c460bccca1967e1
 Owner approved THEME-DB v0.1 at exact `8baccc6e13e850b249323b5d9d1835a49a7b0e2f`, THEME-DB-01–04, 2026-12-17 IST ([approval](https://github.com/gouthammanigonda/mudra/pull/111#issuecomment-7784588610)). All four standard workflows passed on the approved revision. No permanent registration, shared replay provider or recovery release approval inferred.
 
 Added unregistered two-table DDL, guarded account-scoped collection read, preference change and theme update services, and a disposable MySQL fixture for passive defaults, cross-account FK, exclusive mode, stale concurrent rename and fence denial. No route, create/delete command, permanent key or default CLI change. Shared UP-IDEM v0.1 approval is reconciled from develop `7369b63303bf390f06b86c353bd3b0ba2c1c013d`; coordinate the common provider and actor-scope cleanup, not a second ledger. Remaining fixtures include both fence commit orders, Unicode boundary/collation, cap race, rollback, cleanup/recovery and coordinated migration upgrade/repeat. Local pinned environment unavailable; draft-only pinned formatter/full preflight and ordinary CI required.
+
+## WP-0404-DRAFT v0.2
+
+WP-0404-DRAFT v0.2 — owner-approved business amendment, 2026-12-27 IST. Remove PDFs and their associated fields atomically without additional confirmation; remove recipients and their assigned fields automatically. Allow incomplete radio groups in drafts; enforce at least two options before sending. Preserve LAST-PDF-01 and canonical HTML designs. No entry, migration registration, resource-limit or release approval inferred.
+
+### WP-0404-DRAFT v0.2 — isolated implementation approval
+
+Owner explicitly approved WP-0404-DRAFT v0.2 against `ee5ae39165ddcdb2659953a3183f207413c33a65` on 2026-12-27 IST: isolated backend implementation; DRAFT-01–03 retrieval, persistence and revision handling; provisional limits of 1,048,576 UTF-8 bytes, 500 fields, 250 radio groups and 10 recipients subject to performance validation; automatic removal of assigned fields on signer-to-viewer conversion; disposable testing of 0024–0026 only. Preserve LAST-PDF-01, canonical HTML, WP-0403 acceptance and F-03, account fences and all release gates. Permanent allocation/registration, hosted migration and public activation remain unapproved.

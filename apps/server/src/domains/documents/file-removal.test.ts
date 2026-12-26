@@ -6,10 +6,9 @@ const b = '22222222-2222-4222-8222-222222222222';
 const c = '33333333-3333-4333-8333-333333333333';
 
 describe('WP-0403 file removal', () => {
-  test('validates canonical IDs, strict shape, revision bounds and boolean confirmation', () => {
-    const valid = { documentId: a, fileId: b, expectedRevision: '0', confirmFieldRemoval: true };
+  test('validates canonical IDs, strict shape, revision bounds and rejects legacy confirmation', () => {
+    const valid = { documentId: a, fileId: b, expectedRevision: '0' };
     expect(fileRemovalInput.safeParse(valid).success).toBe(true);
-    expect(fileRemovalInput.safeParse({ ...valid, confirmFieldRemoval: false }).success).toBe(true);
     expect(
       fileRemovalInput.safeParse({ ...valid, expectedRevision: '18446744073709551615' }).success,
     ).toBe(true);
@@ -23,9 +22,7 @@ describe('WP-0403 file removal', () => {
         fileId: 'AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA',
       }).success,
     ).toBe(false);
-    expect(fileRemovalInput.safeParse({ ...valid, confirmFieldRemoval: 'true' }).success).toBe(
-      false,
-    );
+    expect(fileRemovalInput.safeParse({ ...valid, confirmFieldRemoval: true }).success).toBe(false);
     expect(fileRemovalInput.safeParse({ ...valid, extra: true }).success).toBe(false);
   });
 
