@@ -1851,3 +1851,21 @@ Per owner-approved catalog scope dated 2026-12-26 (recorded in [DESIGN_SYSTEM.md
 
 Verification and CI run IDs are tracked on PR #138. No merge, deployment, PR #77 modification, UI-010 implementation, backend branch edit, or Scalar investigation performed. Consolidated owner visual acceptance, manual VoiceOver/non-Chromium clipboard review, and FE-ANTD-03 screen reconciliation remain pending.
 
+### FE-FND-05 — Foundation acceptance reconciliation (2026-12-26 IST)
+
+Verified PR #138 (`frontend/antd-cleanup-status`) remained at exact reviewed candidate `a3f03853da3bbc4f983ec0b69dd5f857f44d0984` (synchronized with `origin/develop` `2ac4b160c6ca324fcb2882506dcb1f64f4c8d577`) against owner continuity record [comment 8087378698](https://github.com/gouthammanigonda/mudra/pull/138#issuecomment-8087378698). Reused verified CI results without repeating passed test suites:
+
+- Engineering foundation CI: [`51914449282`](https://github.com/gouthammanigonda/mudra/actions/runs/51914449282) — **success**
+- Frontend component acceptance CI: [`51914449273`](https://github.com/gouthammanigonda/mudra/actions/runs/51914449273) — **success** (includes Storybook build, full Playwright Chromium suite across all specs, and axe-core checks)
+- Private staging image CI: [`51914449300`](https://github.com/gouthammanigonda/mudra/actions/runs/51914449300) — **success**
+- Authentication preview rehearsal CI: [`51914449245`](https://github.com/gouthammanigonda/mudra/actions/runs/51914449245) — **success**
+- **Product owner visual approval:** Granted on 2026-12-26 for the five-family catalog (`CMP-01` Typography, `CMP-02` Icon, `CMP-03` Button, `CMP-16` Card including `SummaryCard`, `CMP-21` Dialog/Modal without `Sheet`).
+
+Source-level audit of `ComponentCatalog.tsx`, `PreviewGrid.tsx`, and `DialogExample.tsx` confirmed accessible labeling, mounted `role="status"` live regions, focus return on Dialog close, non-dismissible pending Dialog behavior, and graceful `navigator.clipboard` fallback rendering selectable JSX. No confirmed defects found; no application code modified.
+
+**Remaining owner-interactive manual checks (not automatable here):**
+- macOS **VoiceOver** screen-reader walkthrough of the five-family catalog (search/filter live announcements, Button pending/disabled, Dialog focus return and Escape block).
+- **Non-Chromium clipboard** verification (Safari is installed locally; Firefox is not installed; no Playwright WebKit/Firefox binaries cached). Automated Chromium grant/read and denied-write fallback are already passing in CI.
+
+PR #138 is **conditionally eligible** for FE-FND-06 integration pending owner disposition on those two manual checks and passing required CI on this doc-only update. No merge, UI-010, PR #77, backend, or Scalar changes performed.
+
