@@ -1,0 +1,5 @@
+# Never commit local credentials, cookies, tokens, or private documents.
+environments/*.local.bru
+fixtures/private/
+*.cookie
+*.cookies

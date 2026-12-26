@@ -1,0 +1,20 @@
+meta {
+  name: 12-Get-Activity [PLANNED]
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{baseUrl}}/api/v1/documents/{{documentId}}/activity
+  body: none
+  auth: none
+}
+
+docs {
+  Status: PLANNED
+  Screens: UI-008
+  Source: docs/03-architecture/openapi.json
+  OpenAPI: docs/03-architecture/openapi.json (getDocumentsByIdActivity)
+  Summary: page,pageSize
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}

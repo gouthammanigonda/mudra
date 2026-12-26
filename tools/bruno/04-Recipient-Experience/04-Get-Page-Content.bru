@@ -1,0 +1,20 @@
+meta {
+  name: 04-Get-Page-Content [PLANNED]
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/recipient/documents/{{documentId}}/pages/{{pageId}}/content
+  body: none
+  auth: none
+}
+
+docs {
+  Status: PLANNED
+  Screens: UI-014
+  Source: docs/03-architecture/openapi.json
+  OpenAPI: docs/03-architecture/openapi.json (getRecipientDocumentsByIdPagesByPageIdContent)
+  Summary: none
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}

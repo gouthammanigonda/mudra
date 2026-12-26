@@ -1,0 +1,35 @@
+meta {
+  name: 04-Update-Runtime-Limits [IMPLEMENTED (CONTROLLED)]
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/admin/config/limits
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  X-Mudra-CSRF: {{csrfToken}}
+}
+
+body:json {
+  {
+    "expectedRevision": "{{configRevision}}",
+    "currentPassword": "{{operatorPassword}}",
+    "changes": {
+      "maxPdfFilesPerRequest": 10
+    }
+  }
+}
+
+docs {
+  Status: IMPLEMENTED (CONTROLLED)
+  Screens: Operator Admin
+  Source: apps/server/src/domains/runtime-config/admin-router.ts
+  OpenAPI: docs/03-architecture/runtime-configuration.openapi.yaml (updateRuntimeProductLimits)
+  Summary: Update the active limits as the bound project operator
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}

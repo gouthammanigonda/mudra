@@ -1,0 +1,29 @@
+meta {
+  name: 05-Set-Theme-Preference [IMPLEMENTED (UNMOUNTED)]
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/api/v1/themes/preference
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  X-Mudra-CSRF: {{csrfToken}}
+}
+
+body:json {
+  {}
+}
+
+docs {
+  Status: IMPLEMENTED (UNMOUNTED)
+  Screens: UI-017, UI-024
+  Source: apps/server/src/domains/themes/theme-http-boundary.ts
+  OpenAPI: docs/03-architecture/openapi.json (putThemesPreference)
+  Summary: expectedRevision, mode, presetId or customThemeId
+  Note: Never commit real credentials, session cookies, CSRF tokens, or sensitive PDFs.
+}
