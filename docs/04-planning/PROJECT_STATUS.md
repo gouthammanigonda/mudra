@@ -1911,6 +1911,15 @@ Post-merge `develop` run [51937736921](https://github.com/gouthammanigonda/mudra
 
 The owner approved retaining the last-PDF guard reviewed at `05da47686a76413195a4e975d0b68cf2f15522ad` (#207). [REQ-005](../01-product/BUSINESS_RULES.md#req-005) and the [file removal contract](../03-architecture/API_CONTRACTS.md#2-operation-inventory) now document the existing 409 INVALID_STATE response. The HTTP integration case in `apps/server/tests/integration/file-removal.smoke.ts` covers confirmation with one PDF remaining. No runtime change or new test run. Attached-field removal still requires WP-0404 persistence, atomic confirmation handling and a decision on radio groups left with one option. This approval does not close BE-A2 or change any gate.
 
+### WP-0403 BE-A2 integration and PDF content candidate reconciliation — 2026-12-26 IST
+
+- #207 merged into `develop` at `05da47686a76413195a4e975d0b68cf2f15522ad`; exact head `c66b303fce16d0c62a4b4f09678920e874993149` passed [foundation CI](https://github.com/gouthammanigonda/mudra/actions/runs/51945986649), [staging](https://github.com/gouthammanigonda/mudra/actions/runs/51945986641) and [auth rehearsal](https://github.com/gouthammanigonda/mudra/actions/runs/51945986630). Job `160606956968` emitted both MIG-SAFE seed/retention connection-loss markers twice, and reorder/removal transaction and HTTP PASS markers. Merge tree matches the tested tree; post-merge verification pending. Controlled field-free removal only; final DELETE wire contract, attached-field integration and last-file decision remain pending. No public activation.
+- #208 retargeted to `develop` following #207. Original head `3b3121841f8a5503d2107b7c955de3c1afa11f99` passed [foundation CI](https://github.com/gouthammanigonda/mudra/actions/runs/51524786833) (job `159236788218`, `WP0403_FILE_CONTENT_STREAM_HTTP_PASS` plus reorder/removal markers), staging and auth. Reconcile preserving all ten original feature file blobs, including the already integrated identical migration-test correction; no local rerun. The single-range implementation remains a controlled candidate, disabled by default. [PDF-READ-01 v0.1 proposal at #168](https://github.com/gouthammanigonda/mudra/blob/d8d824872fd524eafe2576c0a051a64499d4ca44/docs/04-planning/API_EXECUTION_PLAN.md#pdf-read-01-v01--proposed-owner-draft-content-transport-decision) recommends whole-file GET first; synthetic feasibility does not establish a performance advantage. Exact wire/resource/provider decision, real browser/Nginx acceptance and fresh CI remain outstanding. No new decision, merge of #208, production mount, frontend or Bruno changes; Scalar deferred.
+
+### PDF-READ-01 — owner direction approved (2026-12-26 IST)
+
+Owner approved whole-file-first transport against PR #208 head `89952c28e530468873aebd297a339ce8df99a578`. Retain tested range implementation as controlled candidate only; initial FE uses full GET (PDF.js disableRange). Exact whole-file-only wire enforcement, resource/provider reconciliation and browser/Nginx acceptance remain outstanding; no public activation or WP-0404 entry. LAST-PDF-01 merged in #212; post-merge CI 51971774831 passed. Reconcile both branches without runtime changes; fresh combined CI required.
+
 ### FE-010-04A — Independent UI-010 frontend acceptance (2026-12-26 IST)
 
 Completed independent frontend acceptance on [PR #77](https://github.com/gouthammanigonda/mudra/pull/77) (`frontend/wp0403-local-pdf-engine`, starting checkpoint `db1f9577a91fd7cca94fde5deaddb07d58eefea8`, reconciled with `origin/develop` `05da47686a76413195a4e975d0b68cf2f15522ad`). PR #77 remains open and unmerged; no mock backend, simulated persistence, backend edits, screen redesign, or Scalar changes were performed.
@@ -1997,3 +2006,24 @@ Owner explicitly approved **FE-NAV-01 v0.1** on 2026-12-26 against commit `dcda8
 - Extended `uploadExitGuard.test.ts` and `uploadQueueStore.test.ts` for uncertain server outcome handling.
 - Local `pnpm preflight`, `@mudra/web test`, `@mudra/web build`, graph/markdown checks, and full PR #77 CI (including `Isolated HTTPS browser identity acceptance` running `navigation-guard.spec.ts`) tracked on PR #77.
 - Remaining blockers unchanged: backend mounting for upload/reorder/removal, PR #208 content streaming, draft read/save routes, open header wording decision (`Save & exit` vs `Save as draft` + `Exit`), and deferred macOS VoiceOver / Safari clipboard checks.
+
+### FE-010-04B — Real API availability audit and remaining navigation acceptance (2026-12-26 IST)
+
+Reconciled [PR #77](https://github.com/gouthammanigonda/mudra/pull/77) (`frontend/wp0403-local-pdf-engine`, starting HEAD `cc6e5337407c28ab619b3e2213c3ccc94c08a7f4`) with `origin/develop` (`76be1f22`, merging PR #208 `GET /api/v1/documents/:id/files/:fileId/content` and `options.controlledDocumentFiles` in `configured-server.ts`). Canonical `Save & exit` wording is settled and preserved.
+
+**Documentation & frontend acceptance gaps closed:**
+
+- Updated [docs/INDEX.md](../INDEX.md) to reflect approved `DOC-014 v0.3` (including `FE-NAV-01 v0.1`).
+- Extended `apps/web/tests/identity-browser/navigation-guard.spec.ts` to verify genuine router-managed history (`Back` button push, browser `goBack()` AND `goForward()` blocking via `useBlocker`), pending work surviving `Escape` and `Stay on page`, confirmed `Discard & leave` following the exact original blocked Back/Forward destination (history length preserved), `Save & exit` focus restoration, and session-expiry redirect without trapping.
+
+**Backend availability & dependency matrix:**
+
+| Endpoint | Availability on `develop` (`76be1f22`) | Missing capability / blocker | Workstream | Affected FE test |
+|---|---|---|---|---|
+| `POST /api/v1/documents/uploads` & `POST /api/v1/documents/:id/uploads` | Implemented in `upload-router.ts` (`options.controlledUpload` in `configured-server.ts`); verified by server CI smokes on MySQL 8.4 | Not mounted by `entrypoints/api.ts`; local host lacks `qpdf`; no browser fixture mounts `configured-server.ts` + `/documents/new` HTML + `/api/v1/config/limits` | Backend composition / dev runtime | Live UI-010 upload, duplicate warning, progress, idempotent replay |
+| `PUT /api/v1/documents/:id/files/order` | PR #206 merged (`d6961e05`), wired under `options.controlledDocumentFiles`; verified by `file-order.smoke.ts` in CI | Controlled composition only; not mounted by `entrypoints/api.ts` or browser fixture | Backend composition / BE-A1 | Live UI-010 reorder persistence & `409 REVISION_CONFLICT` |
+| `DELETE /api/v1/documents/:id/files/:fileId` | PR #207 merged (`05da4768`), `LAST-PDF-01` approved (PR #212), wired under `options.controlledDocumentFiles`; verified by `file-removal.smoke.ts` in CI | Controlled composition only; attached-field atomic deletion awaits WP-0404 field/radio-group migration; generated Bruno `04-Remove-File.bru` omits boolean `confirmFieldRemoval` | Backend composition / BE-A2 / WP-0404 | Live UI-010 removal, `LAST-PDF-01` & confirmed field deletion |
+| `GET /api/v1/documents/:id/files/:fileId/content` | PR #208 merged (`76be1f22`), wired under `options.controlledDocumentFiles`; verified by `file-content.smoke.ts` in CI | Whole-file-first (`PDF-READ-01`) enforcement, resource/provider reconciliation, and real browser/Nginx acceptance pending | Backend PDF-READ-01 | Live UI-010 preview from persisted original PDF |
+| `GET /api/v1/documents/:id/draft` / `PUT /api/v1/documents/:id/draft` / `DELETE /api/v1/documents/:id` | Not implemented on `develop` | Draft read/reload, draft metadata save, and whole-draft deletion routers absent | Backend WP-0404 | Draft recovery after reload, `409 REVISION_CONFLICT` / `uncertainOutcome` reconciliation |
+
+- No mock backend, fake persistence, backend edits, Scalar changes, dashboard/recipient implementation, canonical HTML changes, merge, or deployment performed. Deferred manual checks (macOS VoiceOver and Safari non-Chromium clipboard) remain tracked.

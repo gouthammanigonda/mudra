@@ -28,14 +28,16 @@ function minimalPdf(): Buffer {
   return Buffer.from(body, 'ascii');
 }
 
-async function navigateClientSide(page: import('@playwright/test').Page, path: string) {
-  await page.evaluate((nextPath) => {
-    window.history.pushState(null, '', nextPath);
+async function enterUploadRoute(page: import('@playwright/test').Page) {
+  // The minimal identity fixture dashboard has no /documents/new link yet (no dashboard changes here).
+  await page.evaluate(() => {
+    window.history.pushState(null, '', '/documents/new');
     window.dispatchEvent(new PopStateEvent('popstate'));
-  }, path);
+  });
+  await expect(page.getByRole('heading', { name: 'Add your documents' })).toBeVisible();
 }
 
-test('FE-NAV-01 data router blocks Back/in-app navigation with unconfirmed files and lets session expiry redirect', async ({
+test('FE-NAV-01 data router blocks Back and Forward, follows blocked destination on discard and lets session expiry redirect', async ({
   page,
 }) => {
   // Reuse the fixture's verified Google test account to enter /dashboard without extra emails.
@@ -75,15 +77,16 @@ test('FE-NAV-01 data router blocks Back/in-app navigation with unconfirmed files
   );
   await page.route(origin + '/api/v1/documents/uploads', (route) => route.abort('failed'));
 
-  // Empty UI-010 exits immediately without a confirmation dialog.
-  await navigateClientSide(page, '/documents/new');
-  await expect(page.getByRole('heading', { name: 'Add your documents' })).toBeVisible();
+  // Build genuine router-managed history: /dashboard -> /documents/new -> (Back btn) /dashboard.
+  await enterUploadRoute(page);
   await page.getByRole('button', { name: 'Back' }).click();
   await expect(page).toHaveURL(origin + '/dashboard');
 
-  // Enter UI-010 from /dashboard so browser Back targets /dashboard.
-  await navigateClientSide(page, '/documents/new');
+  // Return via browser Back so /documents/new sits between genuine Back and Forward entries.
+  await page.goBack();
+  await expect(page).toHaveURL(origin + '/documents/new');
   await expect(page.getByRole('heading', { name: 'Add your documents' })).toBeVisible();
+  const historyLength = await page.evaluate(() => window.history.length);
 
   const fileInput = page.locator('input[type=file]');
   await fileInput.setInputFiles({
@@ -93,42 +96,62 @@ test('FE-NAV-01 data router blocks Back/in-app navigation with unconfirmed files
   });
   await expect(page.getByRole('group', { name: 'unsaved.pdf' })).toContainText('Failed');
 
-  // Browser Back must be blocked by useBlocker and open LeaveUploadDialog.
+  // Browser Back must be blocked by useBlocker; Escape cancels and preserves pending work.
   await page.goBack();
   const dialog = page.getByRole('dialog', { name: 'Leave with unconfirmed changes?' });
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('1 file failed or cancelled and not saved to the server.');
-
-  // Pressing Escape stays on page and preserves the failed file.
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(page).toHaveURL(origin + '/documents/new');
   await expect(page.getByRole('group', { name: 'unsaved.pdf' })).toBeVisible();
 
-  // Save & exit opens dialog; Stay on page preserves work and returns focus.
-  const saveExit = page.getByRole('button', { name: 'Save & exit' });
-  await saveExit.click();
+  // Browser Forward must also be blocked; Stay on page preserves work.
+  await page.goForward();
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: 'Stay on page' }).click();
   await expect(dialog).toBeHidden();
-  await expect(saveExit).toBeFocused();
+  await expect(page).toHaveURL(origin + '/documents/new');
   await expect(page.getByRole('group', { name: 'unsaved.pdf' })).toBeVisible();
 
-  // Discard & leave clears local work and leaves cleanly to /dashboard.
-  await saveExit.click();
+  // Confirmed discard on Forward follows the original Forward entry without pushing a new one.
+  await page.goForward();
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: 'Discard & leave' }).click();
   await expect(page).toHaveURL(origin + '/dashboard');
+  expect(await page.evaluate(() => window.history.length)).toBe(historyLength);
 
-  // Verify session expiry redirects cleanly without being trapped by useBlocker.
-  await navigateClientSide(page, '/documents/new');
-  await expect(page.getByRole('heading', { name: 'Add your documents' })).toBeVisible();
+  // Return to /documents/new, attach another failed file, and verify Discard on Back follows Back.
+  await page.goBack();
+  await expect(page).toHaveURL(origin + '/documents/new');
+  await fileInput.setInputFiles({
+    name: 'unsaved-back.pdf',
+    mimeType: 'application/pdf',
+    buffer: minimalPdf(),
+  });
+  await expect(page.getByRole('group', { name: 'unsaved-back.pdf' })).toContainText('Failed');
+  await page.goBack();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Discard & leave' }).click();
+  await expect(page).toHaveURL(origin + '/dashboard');
+  // Going Forward from the original Back entry must land back on /documents/new.
+  await page.goForward();
+  await expect(page).toHaveURL(origin + '/documents/new');
+
+  // Verify Save & exit canonical label, dialog Stay focus return, and session-expiry redirect.
+  const saveExit = page.getByRole('button', { name: 'Save & exit' });
   await fileInput.setInputFiles({
     name: 'expired.pdf',
     mimeType: 'application/pdf',
     buffer: minimalPdf(),
   });
   await expect(page.getByRole('group', { name: 'expired.pdf' })).toContainText('Failed');
+  await saveExit.click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Stay on page' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(saveExit).toBeFocused();
+  await expect(page.getByRole('group', { name: 'expired.pdf' })).toBeVisible();
 
   await page.route(origin + '/api/auth/get-session', (route) =>
     route.fulfill({

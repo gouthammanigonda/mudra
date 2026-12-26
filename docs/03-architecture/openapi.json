@@ -7870,7 +7870,7 @@
         "x-actor-policy": "O",
         "x-requirements": "002,004",
         "x-contract-status": "pending-reconciliation",
-        "x-pending": "Protected streaming/range/cache/access policy",
+        "x-pending": "Owner confirmation of PDF-READ-01 single-range 206/416 vs whole-file 200 before public activation",
         "parameters": [
           {
             "name": "id",
@@ -7887,11 +7887,20 @@
             "schema": {
               "$ref": "#/components/schemas/Id"
             }
+          },
+          {
+            "name": "Range",
+            "in": "header",
+            "required": false,
+            "description": "Optional single RFC 9110 byte range (bytes=start-end, bytes=start-, bytes=-suffix). Reauthorized identically to full GET.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response; 202 is accepted, not completed",
+            "description": "Authorized full original PDF stream (owner draft only)",
             "content": {
               "application/pdf": {
                 "schema": {
@@ -7906,6 +7915,79 @@
                   "type": "string",
                   "const": "private, no-store"
                 }
+              },
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string",
+                  "const": "inline; filename=\"document.pdf\""
+                }
+              },
+              "Accept-Ranges": {
+                "schema": {
+                  "type": "string",
+                  "const": "bytes"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              }
+            }
+          },
+          "206": {
+            "description": "Authorized single byte-range original PDF stream (owner draft only)",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "private, no-store"
+                }
+              },
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string",
+                  "const": "inline; filename=\"document.pdf\""
+                }
+              },
+              "Accept-Ranges": {
+                "schema": {
+                  "type": "string",
+                  "const": "bytes"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "Content-Range": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "bytes start-end/total"
               }
             }
           },
@@ -8032,6 +8114,23 @@
                   "type": "string",
                   "const": "private, no-store"
                 }
+              }
+            }
+          },
+          "416": {
+            "description": "Requested byte range is unsatisfiable or malformed (authorized callers only)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "private, no-store"
+                }
+              },
+              "Content-Range": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "bytes */total"
               }
             }
           },

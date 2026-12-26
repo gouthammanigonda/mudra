@@ -44,7 +44,7 @@ Rows specify method/path, caller, request -> successful response, and main requi
 | POST /documents/:id/recipients/:recipientId/final-access | O/K | none -> queued final-link reissue (202) | 003,015 |
 | POST /documents/:id/retry-finalization | O/K | none -> Finalizing (202) | 019 |
 | GET /documents/:id/activity | O | page,pageSize -> safe event list newest first | 021 |
-| GET /documents/:id/files/:fileId/content | O | none -> authorized original PDF stream, owner only | 002,004 |
+| GET /documents/:id/files/:fileId/content | O | none -> authorized original PDF stream, owner only; PDF-READ-01 whole-file-first direction approved, range candidate controlled only, exact wire reconciliation pending | 002,004 |
 | GET /documents/:id/final | O | none -> authorized completed PDF stream/download | 015,019 |
 | POST /recipient/access/exchange | G | opaque invitation/final token in body -> scoped context via secure session, safe route descriptor; never echo token | 003 |
 | POST /recipient/access/logout | G | revoke current guest session, expire cookie, idempotent 204; strict origin and CSRF, account unaffected | 002–003 |
