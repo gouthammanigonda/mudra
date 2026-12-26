@@ -212,4 +212,22 @@ describe('uploadQueueStore', () => {
     store.getState().markReady('row-1', 'doc-1', '1', 'file-1');
     expect(store.getState().prepareRetry('row-1')).toBeUndefined();
   });
+
+  test('cancelling one queued row does not cancel other entries', () => {
+    const store = createUploadQueueStore();
+    for (const id of ['row-1', 'row-2']) {
+      store.getState().enqueue({
+        id,
+        name: `${id}.pdf`,
+        bytes: 10,
+        allowDuplicate: false,
+        idempotencyKey: `idem-${id}-1234567890`,
+        file: sampleFile(`${id}.pdf`),
+      });
+    }
+    store.getState().markUploading('row-1');
+    store.getState().markCancelled('row-1');
+    expect(store.getState().entries[0]?.state).toEqual({ kind: 'cancelled' });
+    expect(store.getState().entries[1]?.state).toEqual({ kind: 'queued' });
+  });
 });

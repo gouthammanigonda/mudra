@@ -329,6 +329,8 @@ describe('document upload API contract', () => {
       signal: active.signal,
     });
     active.abort();
+    // A late response event arriving after abort must be ignored.
+    FakeXhr.instances[0]!.respondJson(201, validResponse());
     await expect(abortedPromise).rejects.toMatchObject({ name: 'AbortError' });
     expect(FakeXhr.instances[0]!.aborted).toBe(true);
 

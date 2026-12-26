@@ -1948,3 +1948,30 @@ Completed independent frontend acceptance on [PR #77](https://github.com/goutham
 5. Verify `DELETE /files/:fileId` rejects removing the last persisted PDF (`409 INVALID_STATE` or pre-flight block), sends `confirmFieldRemoval: false` when no fields are attached, and sends `confirmFieldRemoval: true` only after explicit `Dialog` confirmation when fields exist (confirming atomic field cleanup on `200` only).
 6. Verify concurrent external edit returns `409 REVISION_CONFLICT` with `currentRevision`, pauses upload/reorder/removal/retry mutations, and displays warning notice without overwriting server state.
 7. Verify server error responses (`401`, `403`, `413`, `415`, `422`, `429`, `503`) render safe user-facing messages with zero raw backend detail leaks.
+
+### FE-010-04A.1 — UI-010 safe navigation and upload lifecycle hardening (2026-12-26 IST)
+
+Hardened `Save & exit`, `Back`, browser unload (`beforeunload`), and async upload/file mutation cancellation on [PR #77](https://github.com/gouthammanigonda/mudra/pull/77) (`frontend/wp0403-local-pdf-engine`, starting HEAD `b7ad31e9ef306a9a65ce054e0ce2fa696ed88654`). No backend edits, Scalar work, canonical HTML changes, dashboard/recipient work, catalog expansion, merge, or deployment performed.
+
+**Changes implemented:**
+
+- Added pure exit assessment module `apps/web/src/features/preparation/model/uploadExitGuard.ts` (`assessUploadExit`): allows immediate exit only for an empty queue or a fully server-confirmed idle draft; requires confirmation for active local inspection, queued/uploading/processing files, failed/cancelled local-only files, pending reorder/removal mutations, or `409 REVISION_CONFLICT`.
+- Added `apps/web/src/features/preparation/components/LeaveUploadDialog.tsx` reusing shared `Dialog` and `Button`: offers `Stay on page` (default safe close/Escape preserving all work), conditional `Retry failed` (when retryable entries exist with no conflict/active operation), and `Discard & leave` (cancels inspection, aborts uploads/file mutations, clears engine and resets queue store before calling `onExit()`). Never claims unconfirmed files are saved.
+- Added `cancelAll()` to `useDocumentUploadMutations.ts` and `cancelPending()` to `useDocumentFileMutations.ts` to abort in-flight operations cleanly and suppress stale responses on discard/navigation.
+- Updated `UploadDocumentsPage.tsx`: routes both `Back` and `Save & exit` through `requestExit()`, registers `beforeunload` strictly while unconfirmed work/operations/conflicts exist, and renders a truthful `warning` `Notice` (`Draft partially saved`) whenever a draft exists alongside unconfirmed local entries. No PDF binaries are persisted in browser storage.
+
+**Regression evidence:**
+
+- Added `uploadExitGuard.test.ts` (empty, confirmed, partially uploaded, active/queued/inspection, cancelled, pending reorder/removal, revision conflict with/without `currentRevision`).
+- Added `UploadContent.test.tsx` (behavioral SSR regression verifying `isMoveAllowed` disables disallowed move buttons — FE-010-04A defect #3).
+- Extended `uploadQueueStore.test.ts` (per-row `markCancelled` isolation — FE-010-04A defect #1), `upload.api.test.ts` (stale XHR `load` after `AbortSignal` ignored), and `files.api.test.ts` (stale `fetch` resolution after `AbortSignal` ignored).
+- Extended `upload-screen.spec.ts` (`4/4` passed locally) to verify keyboard focus and `Enter` activation on `Save & exit` and `Back` with `role="status"` announcements.
+- Reused `pnpm preflight`, `@mudra/web test`, `@mudra/web build`, and `@mudra/web build:storybook` — all passed locally on this candidate.
+- Earlier failed isolated FE preflight workflow on `b7ad31e9` passed on rerun per owner direction; no unrelated UI-008 code modified.
+- Deferred manual checks (macOS VoiceOver and Safari non-Chromium clipboard) remain tracked for consolidated frontend acceptance.
+
+**Open router / product-policy decisions (owner review required before changing):**
+
+1. **In-app browser Back/Forward (`popstate`) blocking:** `AppProviders.tsx` currently uses `<BrowserRouter>`, which does not support React Router's `useBlocker`. Blocking in-app browser Back/Forward cleanly requires migrating to a data router (`createBrowserRouter`), an architectural change outside FE-010-04A.1 scope (AI-004). Standard `beforeunload` protects tab close/reload/external navigation today.
+2. **Header action wording:** Canonical HTML (`design-reference/index.html` `010`) uses a single `Save & exit` button, whereas `WIREFRAMES.md` describes separate `Save as draft` and `Exit` controls. Leaving label unchanged pending explicit owner decision.
+3. **Discard semantics for `Discard & leave`:** Leaving clears unconfirmed local queue entries while preserving already server-confirmed files; deleting an entire server draft (`DELETE /api/v1/documents/:id`) remains a separate unimplemented lifecycle action.

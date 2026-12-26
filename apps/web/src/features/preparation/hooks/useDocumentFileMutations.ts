@@ -155,9 +155,16 @@ export function useDocumentFileMutations(store: UploadQueueStore, csrfToken: str
     [csrfToken, removeMutateAsync, store],
   );
 
+  const cancelPending = useCallback(() => {
+    controllerRef.current?.abort();
+    controllerRef.current = null;
+    inFlightRef.current = false;
+  }, []);
+
   return {
     reorderFile,
     removeFile,
+    cancelPending,
     isMutating: reorderMutation.isPending || removeMutation.isPending,
   };
 }

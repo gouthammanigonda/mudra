@@ -5,6 +5,7 @@ import { LocalPdfCanvas } from '../../../shared/pdf/LocalPdfCanvas';
 import { Button, Dialog, LoadingState, Notice, type UploadItem } from '../../../shared/ui';
 import { checkFiles, totals, type LocalFile } from '../model/localDraft';
 import { useLocalPdfImport } from '../model/useLocalPdfImport';
+import { assessUploadExit, type ExitDecision } from '../model/uploadExitGuard';
 import {
   computeReorderedServerFileIds,
   createUploadQueueStore,
@@ -15,6 +16,7 @@ import {
 import { useDocumentUploadMutations } from '../hooks/useDocumentUploadMutations';
 import { useDocumentFileMutations } from '../hooks/useDocumentFileMutations';
 import { DuplicatePdfDialog } from '../components/DuplicatePdfDialog';
+import { LeaveUploadDialog } from '../components/LeaveUploadDialog';
 import { UploadContent } from '../components/UploadContent';
 
 export interface AttachedFieldRef {
@@ -69,8 +71,42 @@ export function UploadDocumentsPage({
   const [zoom, setZoom] = useState(100);
   const [message, setMessage] = useState('');
   const [pendingRemoval, setPendingRemoval] = useState<PendingRemovalConfirmation | null>(null);
+  const [pendingExit, setPendingExit] = useState<Extract<ExitDecision, { kind: 'confirm' }> | null>(
+    null,
+  );
 
   useEffect(() => () => queueStore.getState().reset(), [queueStore]);
+
+  const hasConfirmedDraft = queue.documentId !== null && queue.revision !== null;
+  const hasRevisionConflict = queue.revisionConflict !== null;
+  const pendingUploads = queue.entries.filter(
+    (entry) =>
+      entry.state.kind === 'queued' ||
+      entry.state.kind === 'uploading' ||
+      entry.state.kind === 'processing',
+  ).length;
+  const queueBusy = engine.busy || uploads.isUploading || pendingUploads > 0;
+  const mutationBusy = queueBusy || fileMutations.isMutating;
+
+  const exitDecision = assessUploadExit({
+    entries: queue.entries,
+    hasConfirmedDraft,
+    inspecting: engine.busy,
+    uploading: uploads.isUploading,
+    mutatingFiles: fileMutations.isMutating,
+    hasRevisionConflict,
+    currentRevision: queue.revisionConflict?.currentRevision ?? null,
+  });
+
+  useEffect(() => {
+    if (exitDecision.kind !== 'confirm') return;
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [exitDecision.kind]);
 
   if (loadingLimits) return <LoadingState label="Loading upload limits…" />;
 
@@ -84,14 +120,6 @@ export function UploadDocumentsPage({
   const document = current ? engine.document(current.id) : undefined;
   const count = totals(orderedFiles);
   const persistedEntries = getPersistedEntries(queue.entries);
-  const pendingUploads = queue.entries.filter(
-    (entry) =>
-      entry.state.kind === 'queued' ||
-      entry.state.kind === 'uploading' ||
-      entry.state.kind === 'processing',
-  ).length;
-  const queueBusy = engine.busy || uploads.isUploading || pendingUploads > 0;
-  const mutationBusy = queueBusy || fileMutations.isMutating;
   const pendingCount = (engine.busy ? 1 : 0) + pendingUploads;
 
   const items: UploadItem[] = queue.entries.map((entry) => ({
@@ -103,10 +131,45 @@ export function UploadDocumentsPage({
     state: entry.state,
   }));
 
-  const hasConfirmedDraft = queue.documentId !== null && queue.revision !== null;
-  const hasRevisionConflict = queue.revisionConflict !== null;
   const allUploaded =
     queue.entries.length > 0 && queue.entries.every((entry) => entry.state.kind === 'ready');
+  const partiallyConfirmed =
+    hasConfirmedDraft && exitDecision.kind === 'confirm' && !hasRevisionConflict;
+
+  function requestExit() {
+    if (exitDecision.kind === 'allow') {
+      onExit();
+      return;
+    }
+    setPendingExit(exitDecision);
+  }
+
+  function discardAndLeave() {
+    setPendingExit(null);
+    uploads.cancelAll();
+    fileMutations.cancelPending();
+    engine.clear();
+    queueStore.getState().reset();
+    onExit();
+  }
+
+  function retryFailedEntries() {
+    setPendingExit(null);
+    if (hasRevisionConflict) {
+      setMessage('This draft changed. Refresh before retrying uploads.');
+      return;
+    }
+    const retryable = queueStore
+      .getState()
+      .entries.filter(
+        (entry) =>
+          entry.serverFileId === null &&
+          (entry.state.kind === 'failed' || entry.state.kind === 'cancelled'),
+      );
+    for (const entry of retryable) {
+      uploads.retryUpload(entry.id, setMessage);
+    }
+  }
 
   async function commitServerRemoval(
     entryId: string,
@@ -139,6 +202,12 @@ export function UploadDocumentsPage({
               ? `Server is now at revision ${queue.revisionConflict.currentRevision}. Changes are paused to avoid overwriting newer edits.`
               : 'This draft changed on the server. Changes are paused to avoid overwriting newer edits.'
           }
+        />
+      ) : partiallyConfirmed ? (
+        <Notice
+          tone="warning"
+          title={`Draft partially saved (revision ${queue.revision})`}
+          message="Some files or operations are not yet confirmed on the server. Complete or retry them before leaving."
         />
       ) : (
         <Notice
@@ -282,20 +351,24 @@ export function UploadDocumentsPage({
             ? localIndex > 0
             : localIndex >= 0 && localIndex < local.length - 1;
         }}
-        onBack={onExit}
-        onSaveExit={() => {
-          setMessage(
-            hasConfirmedDraft
-              ? 'Draft saved on server.'
-              : 'No server draft confirmed yet. Leaving discards local queue.',
-          );
-          onExit();
-        }}
+        onBack={requestExit}
+        onSaveExit={requestExit}
         onContinue={() =>
           setMessage('Draft uploads confirmed. Recipients step integration pending.')
         }
       />
       <DuplicatePdfDialog name={engine.duplicateName} onDecision={engine.decideDuplicate} />
+      <LeaveUploadDialog
+        decision={pendingExit}
+        canRetryFailed={
+          Boolean(pendingExit && pendingExit.retryableCount > 0) &&
+          !hasRevisionConflict &&
+          !mutationBusy
+        }
+        onStay={() => setPendingExit(null)}
+        onRetryFailed={retryFailedEntries}
+        onDiscardAndLeave={discardAndLeave}
+      />
       <Dialog
         title="Confirm file removal"
         open={pendingRemoval !== null}

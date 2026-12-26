@@ -214,9 +214,26 @@ export function useDocumentUploadMutations(store: UploadQueueStore, csrfToken: s
     [drain, store],
   );
 
+  const cancelAll = useCallback(() => {
+    for (const entry of store.getState().entries) {
+      if (
+        entry.state.kind === 'queued' ||
+        entry.state.kind === 'uploading' ||
+        entry.state.kind === 'processing'
+      ) {
+        store.getState().markCancelled(entry.id);
+      }
+    }
+    for (const controller of controllers.current.values()) controller.abort();
+    controllers.current.clear();
+    statusHandlers.current.clear();
+    activeId.current = null;
+  }, [store]);
+
   return {
     uploadFile,
     cancelUpload,
+    cancelAll,
     retryUpload,
     removeUpload,
     isUploading: initialMutation.isPending || additionalMutation.isPending,

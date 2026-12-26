@@ -249,6 +249,33 @@ describe('document file removal API (PR #207 contract)', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  test('ignores stale response settlement after AbortController abort', async () => {
+    const controller = new AbortController();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>().mockImplementation(
+        (_url, init) =>
+          new Promise<Response>((resolve, reject) => {
+            init?.signal?.addEventListener('abort', () => {
+              reject(new DOMException('Aborted', 'AbortError'));
+              resolve(
+                jsonResponse({ data: { revision: '9', updatedAt: instant, fileIds: [fileA] } }),
+              );
+            });
+          }),
+      ),
+    );
+    const pending = reorderDocumentFiles({
+      documentId: docId,
+      expectedRevision: '1',
+      fileIds: [fileA],
+      csrfToken,
+      signal: controller.signal,
+    });
+    controller.abort();
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+  });
+
   test('maps reorder and removal errors to safe user messages', () => {
     expect(mapFileOrderErrorMessage(new ApiError('REVISION_CONFLICT', 409))).toBe(
       'This draft changed. Refresh before reordering files.',

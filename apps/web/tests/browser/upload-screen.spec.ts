@@ -76,3 +76,20 @@ test('UI-010 passes accessibility across remaining themes, states and 320px refl
   const scope = page.locator('.mudra-preview');
   expect(await scope.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
 });
+
+test('UI-010 supports keyboard navigation on Save & exit and Back actions', async ({ page }) => {
+  await page.goto(route + 'ready');
+  const saveExit = page.getByRole('button', { name: 'Save & exit' });
+  await saveExit.focus();
+  await expect(saveExit).toBeFocused();
+  await saveExit.press('Enter');
+  await expect(page.getByRole('status')).toHaveText(
+    'Preview action: Save & exit requested; no draft saved',
+  );
+
+  const back = page.getByRole('button', { name: 'Back' });
+  await back.focus();
+  await expect(back).toBeFocused();
+  await back.press('Enter');
+  await expect(page.getByRole('status')).toHaveText('Preview action: Back');
+});
