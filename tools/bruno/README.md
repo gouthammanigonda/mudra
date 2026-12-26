@@ -49,8 +49,24 @@ All five canonical OpenAPI 3.1.0 specification files passed import via `openApiT
 ## Verification status
 
 - **OpenAPI 3.1.0 import compatibility (`@usebruno/converters` 4.4.0):** **PASS** (63/63 operations across all 5 specs).
-- **Bruno CLI parsing & execution (`@usebruno/cli` 4.4.0):** **PASS** (0 parse warnings across all 69 `.bru` request files; `07-Workflow-Testing/01-Check-Health-Live.bru` executed and passed 1/1 test against a loopback health endpoint).
-- **Live authentication & PDF upload verification against `createConfiguredServer`:** **Unverified / Blocked** — default `pnpm dev:api` (`apps/server/src/entrypoints/api.ts`) only mounts `/api/v1/health/live` and `/api/v1/health/ready`, and no local MySQL instance or `.env` is configured in this worktree. Auth and upload routes require `createConfiguredServer` with `configurationVersion: 2`, `controlledUpload`, and installed MySQL identity/config/upload tables.
+- **Reproducible regeneration:** **PASS** (`node tools/bruno/generate-collection.mjs` run twice produces zero diff).
+- **Bruno CLI parsing (`@usebruno/lang` / `@usebruno/cli` 4.4.0):** **PASS** (0 parse warnings across all 69 `.bru` request files, and re-verified on all 14 modified `.bru` files after contract fixes below).
+- **Health smoke test (`bru run`):** **PASS** (`07-Workflow-Testing/01-Check-Health-Live.bru`, 200 OK, 1/1 test against a loopback health endpoint).
+- **Contract defects caught & fixed against backend source (`2026-12-26`):**
+  1. **Bootstrap CSRF header:** Added `X-Mudra-CSRF: bootstrap` to the 7 bootstrap auth operations (`registerAccount`, `signInAccount`, `getAccountSession`, `requestPasswordRecovery`, `confirmPasswordRecovery`, `confirmEmailVerification`, `startGoogleSignIn`) and workflow steps 2–3 (`02-Sign-In.bru`, `03-Get-Session-CSRF.bru`), keeping session-bound `{{csrfToken}}` on mutating endpoints.
+  2. **Multipart PDF upload fields:** Removed the unsupported `metadata` JSON form part that `apps/server/src/infrastructure/pdf/decode-multipart.ts` rejects with `400 INVALID_REQUEST`. Upload requests now send only `allowDuplicate`, `file` (`@contentType(application/pdf)`), and `expectedRevision` (for additional uploads), with response assertions on status `201`, `cache-control: private, no-store`, `revision`, and `file.position`.
+  3. **Verified-account prerequisite:** Documented `emailVerified=1` requirement on `04-Get-Config-Limits.bru`.
+- **Live 6-step execution against `createConfiguredServer`:** **Blocked / Unverified** — no existing managed local development entrypoint on `develop` (`2ac4b160`) starts `createConfiguredServer` with `configurationVersion: 2` and `controlledUpload`:
+  - `apps/server/src/entrypoints/api.ts` (`pnpm dev:api`) mounts only `/api/v1/health/live` and `/api/v1/health/ready`.
+  - `apps/server/src/entrypoints/configured-preview.ts` requires `loadIdentityPreviewConfig()` (Resend, `MUDRA_CONFIG_OWNER_USER_ID`) and omits `configurationVersion: 2` and `controlledUpload`.
+  - `scripts/feasibility/upload-http-positive-probe.mjs` is CI-only (`assert.equal(process.env.CI, 'true')`, requires `RUNNER_TEMP`, `qpdf`, pinned `node@sha256:...` Docker image, TLS cert/key, and `mudra_combined_fresh_test`).
+  - Docker daemon is not running on this host, no `.env` exists in this worktree, and local Homebrew `mysqld` denies passwordless root login (`ERROR 1045 (28000)`).
+
+## Tooling prerequisites
+
+- **Bruno desktop:** Free local `/Applications/Bruno.app` (verified `4.4.0`) — no Bruno Cloud account required.
+- **Node.js:** Repo-pinned Node `>=24 <25` (verified `v24.18.0`) to run `tools/bruno/generate-collection.mjs` (zero external npm dependencies).
+- **Optional CLI:** `@usebruno/cli` `4.4.0` (invoked out-of-repo via scratch install or `npx`, keeping `package.json` and `pnpm-lock.yaml` untouched).
 
 ## Request chaining and security rules
 

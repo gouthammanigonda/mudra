@@ -17,8 +17,8 @@ headers {
 }
 
 body:multipart-form {
-  metadata: {"filename":"synthetic-sample.pdf","allowDuplicate":false,"byteLength":602}
-  file: @file(fixtures/synthetic-sample.pdf)
+  allowDuplicate: false
+  file: @file(fixtures/synthetic-sample.pdf) @contentType(application/pdf)
 }
 
 script:pre-request {
@@ -33,7 +33,18 @@ script:post-response {
   if (data?.revision !== undefined) bru.setVar("revision", String(data.revision));
 }
 
+tests {
+  test("returns 201 Created with private no-store and revision 1", function() {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getHeader("cache-control")).to.equal("private, no-store");
+    expect(res.getBody().data.revision).to.equal("1");
+    expect(res.getBody().data.file.position).to.equal(0);
+    expect(res.getBody().data.documentId).to.be.a("string");
+  });
+}
+
 docs {
   Workflow Step 5: Upload synthetic-sample.pdf (602 bytes) and chain documentId, fileId, and revision.
+  Matches apps/server/src/infrastructure/pdf/decode-multipart.ts (accepts only file, allowDuplicate, expectedRevision).
   Requires controlled composition server with `controlledUpload` enabled (configuration v2).
 }

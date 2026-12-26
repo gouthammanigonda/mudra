@@ -17,8 +17,9 @@ headers {
 }
 
 body:multipart-form {
-  metadata: {"filename":"synthetic-sample.pdf","allowDuplicate":true,"byteLength":602,"expectedRevision":"{{revision}}"}
-  file: @file(fixtures/synthetic-sample.pdf)
+  allowDuplicate: true
+  expectedRevision: {{revision}}
+  file: @file(fixtures/synthetic-sample.pdf) @contentType(application/pdf)
 }
 
 script:pre-request {
@@ -31,7 +32,18 @@ script:post-response {
   if (data?.revision !== undefined) bru.setVar("revision", String(data.revision));
 }
 
+tests {
+  test("returns 201 Created with private no-store and revision 2", function() {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getHeader("cache-control")).to.equal("private, no-store");
+    expect(res.getBody().data.revision).to.equal("2");
+    expect(res.getBody().data.file.position).to.equal(1);
+    expect(res.getBody().data.documentId).to.equal(bru.getVar("documentId"));
+  });
+}
+
 docs {
   Workflow Step 6: Append synthetic-sample.pdf to the chained documentId using expectedRevision.
+  Matches apps/server/src/infrastructure/pdf/decode-multipart.ts (accepts only file, allowDuplicate, expectedRevision).
   Demonstrates allowDuplicate=true, optimistic concurrency revision, CSRF, and Idempotency-Key.
 }

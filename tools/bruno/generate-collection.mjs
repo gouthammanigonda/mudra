@@ -10,9 +10,6 @@ const repoRoot = path.resolve(__dirname, '../..');
 const specDir = path.join(repoRoot, 'docs/03-architecture');
 const outDir = __dirname;
 
-const syntheticPdfPath = path.join(outDir, 'fixtures', 'synthetic-sample.pdf');
-const syntheticPdfBytes = fs.existsSync(syntheticPdfPath) ? fs.statSync(syntheticPdfPath).size : 0;
-
 // Map every operationId to its hybrid folder, sequence, UI screen ref, and implementation status.
 const catalog = {
   // 01-System-and-Configuration (5 ops)
@@ -548,14 +545,26 @@ function bruPath(rawPath) {
     .replaceAll('{markId}', '{{markId}}');
 }
 
-function defaultHeaders(op, method) {
+const bootstrapCsrfOps = new Set([
+  'registerAccount',
+  'signInAccount',
+  'getAccountSession',
+  'requestPasswordRecovery',
+  'confirmPasswordRecovery',
+  'confirmEmailVerification',
+  'startGoogleSignIn',
+]);
+
+function defaultHeaders(op, method, opId) {
   const headers = [];
   const params = op.parameters || [];
   const names = new Set(params.filter((p) => p.in === 'header').map((p) => p.name));
   if (names.has('Origin') || ['post', 'put', 'patch', 'delete'].includes(method)) {
     headers.push(['Origin', '{{origin}}']);
   }
-  if (names.has('X-Mudra-CSRF')) {
+  if (bootstrapCsrfOps.has(opId)) {
+    headers.push(['X-Mudra-CSRF', 'bootstrap']);
+  } else if (names.has('X-Mudra-CSRF')) {
     headers.push(['X-Mudra-CSRF', '{{csrfToken}}']);
   }
   if (names.has('Idempotency-Key')) {
@@ -565,19 +574,14 @@ function defaultHeaders(op, method) {
 }
 
 function defaultBody(op, opId) {
+  // Matches apps/server/src/infrastructure/pdf/decode-multipart.ts (accepts only
+  // file, allowDuplicate, and expectedRevision; rejects unknown JSON metadata parts).
   if (opId === 'postDocumentsUploads') {
     return {
       mode: 'multipartForm',
       fields: [
-        [
-          'metadata',
-          JSON.stringify({
-            filename: 'synthetic-sample.pdf',
-            allowDuplicate: false,
-            byteLength: syntheticPdfBytes,
-          }),
-        ],
-        ['file', '@file(fixtures/synthetic-sample.pdf)'],
+        ['allowDuplicate', 'false'],
+        ['file', '@file(fixtures/synthetic-sample.pdf) @contentType(application/pdf)'],
       ],
     };
   }
@@ -585,16 +589,9 @@ function defaultBody(op, opId) {
     return {
       mode: 'multipartForm',
       fields: [
-        [
-          'metadata',
-          JSON.stringify({
-            filename: 'synthetic-sample.pdf',
-            allowDuplicate: true,
-            byteLength: syntheticPdfBytes,
-            expectedRevision: '{{revision}}',
-          }),
-        ],
-        ['file', '@file(fixtures/synthetic-sample.pdf)'],
+        ['allowDuplicate', 'true'],
+        ['expectedRevision', '{{revision}}'],
+        ['file', '@file(fixtures/synthetic-sample.pdf) @contentType(application/pdf)'],
       ],
     };
   }
@@ -788,7 +785,7 @@ for (const entry of allOps) {
     seq: meta.seq,
     method: entry.method,
     url,
-    headers: defaultHeaders(entry.op, entry.method),
+    headers: defaultHeaders(entry.op, entry.method, opId),
     body: defaultBody(entry.op, opId),
     docs,
     pre: preRequestScript(entry.op),

@@ -17,8 +17,8 @@ headers {
 }
 
 body:multipart-form {
-  metadata: {"filename":"synthetic-sample.pdf","allowDuplicate":false,"byteLength":602}
-  file: @file(fixtures/synthetic-sample.pdf)
+  allowDuplicate: false
+  file: @file(fixtures/synthetic-sample.pdf) @contentType(application/pdf)
 }
 
 script:pre-request {
