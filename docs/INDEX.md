@@ -1,5 +1,7 @@
 # Documentation index
 
+> **Mudra paused by the product owner — 2026-12-28 IST.** [Start here: exact long-term handover](https://github.com/gouthammanigonda/mudra/blob/0414fa115cf1c471bc76c948053cf7e30fa793b6/docs/04-planning/PAUSE_HANDOVER_2026-12-28.md) · [Integration documentation PR #214](https://github.com/gouthammanigonda/mudra/pull/214). Main remains the stable release branch. The handover records the substantially newer develop baseline and the two unmerged core candidates #77 and #213. This is a dated navigation pointer, not a feature promotion, deployment, gate or new material approval.
+
 > **Canonical visual references (owner direction, 2026-12-01 IST):** [Design system HTML](../design-reference/design-system.html) · [All 26 screens — revision 02](../design-reference/index.html). These two Git-tracked HTML files are the sole current visual source of truth. Approved requirements, business rules, permissions and screen/flow specifications still govern behavior; prototypes do not override them. Historical design-tool artifacts and source-archive copies are not alternative authorities.
 
 [WP-0402 final acceptance report and private owner runbook](04-planning/WP_0402_ACCEPTANCE.md)
