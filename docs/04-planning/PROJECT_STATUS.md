@@ -1,5 +1,7 @@
 # Project status
 
+> **Project paused — 2026-12-28 IST (owner direction).** Start with the [long-term pause and restart handover](PAUSE_HANDOVER_2026-12-28.md) for exact main/develop/feature PR checkpoints, remaining work, CI evidence, safe restart and operational cautions. This is an administrative pause; it does not change scope, approvals, dependencies or work-package completion.
+
 > **Canonical visual references (owner direction, 2026-12-01 IST):** [Design system HTML](../../design-reference/design-system.html) · [All 26 screens — revision 02](../../design-reference/index.html). These two Git-tracked HTML files are the sole current visual source of truth. Approved requirements, business rules, permissions and screen/flow specifications still govern behavior; prototypes do not override them. Historical design-tool artifacts and source-archive copies are not alternative authorities.
 
 - Phase: PHASE-004 — Implementation (WP-0401 and WP-0402 complete; REL-AUTH-01 deployed; WP-0403 in progress).

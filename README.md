@@ -1,26 +1,36 @@
 # Mudra
 
-> **Canonical visual references (owner direction, 2026-12-01 IST):** [Design system HTML](design-reference/design-system.html) · [All 26 screens — revision 02](design-reference/index.html). These two Git-tracked HTML files are the sole current visual source of truth. Approved requirements, business rules, permissions and screen/flow specifications still govern behavior; prototypes do not override them. Historical design-tool artifacts and source-archive copies are not alternative authorities.
+> **Project paused by the product owner on 2026-12-28 IST.** [Start here: long-term pause and restart handover](docs/04-planning/PAUSE_HANDOVER_2026-12-28.md). It records the exact stable/integration/feature revision checkpoints, active PRs, approved and unfinished work, evidence, safe local restart, infrastructure cautions and next steps. Do not resume implementation until the owner requests it.
 
-A planned HelloSign-inspired electronic-signature portfolio application using React, Node.js and MySQL. The goal is demonstrable engineering quality and interview readiness, not commercial parity or certified legal compliance.
+A resume-quality electronic-signature portfolio application using React, Node.js and MySQL. The goal is demonstrable engineering quality and interview readiness, not commercial parity or certified legal compliance.
 
-## Current state
-G0–G2 approved; G3 conditionally approved. Phase 04 — Implementation authorized, starting WP-0401. See [G3 conditions](docs/03-architecture/ARCHITECTURE_READINESS.md#g3-final). No hosted deployment yet.
+## Current state at pause
+
+G0–G2 approved; G3 conditionally approved. Phase 04 — WP-0401 and WP-0402 accepted; WP-0403 document foundation in progress; isolated WP-0404 draft backend candidate only. REL-AUTH-01 was historically deployed as an identity-only preview; full e-signature flow is not released. Current integration work lives on `develop` with frontend [PR #77](https://github.com/gouthammanigonda/mudra/pull/77) and backend [PR #213](https://github.com/gouthammanigonda/mudra/pull/213) still open at the pause. See [G3 conditions](docs/03-architecture/ARCHITECTURE_READINESS.md#g3-final). Live deployment and cost are not reverified at pause.
 
 - [Documentation index](docs/INDEX.md)
-- [Current status](docs/04-planning/PROJECT_STATUS.md)
+- [Current status / historical evidence](docs/04-planning/PROJECT_STATUS.md)
 - [Master roadmap](docs/04-planning/MASTER_ROADMAP.md)
+- [API execution plan](docs/04-planning/API_EXECUTION_PLAN.md)
 - [AI instructions](AGENTS.md)
+- [Canonical design system](design-reference/design-system.html) · [All 26 screens](design-reference/index.html) — sole current visual authority, with approved business rules and screen specifications governing behavior.
 
-Validate the planning graph with `python3 scripts/validate_graph.py`.
+## Development
 
-## Development foundation (WP-0401, in progress)
-Node 24 and pnpm 10.11.0. Run `pnpm install --frozen-lockfile`, `docker compose up -d mysql`, copy `apps/server/.env.example` to `apps/server/.env`, then `pnpm dev:api` and `pnpm dev:web` in separate terminals. `pnpm dev:worker` is a one-shot database connectivity probe. `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` are initial quality checks. Local credentials are synthetic; no production configuration. Product screens and migrations are not implemented. Initial CI and migration smoke passed; frozen lockfile verification pending.
+Start by reading the handover and fetching both main (stable) and develop (integration) plus relevant active PRs. Use protected PRs for changes; do not promote unverified code to main.
 
-Run `pnpm --filter @mudra/server build` and `pnpm --filter @mudra/server migrate` for the explicit migration command. The reviewed registry is initially empty; no application tables are created by it. CI tests a separate synthetic migration only in the disposable `mudra_test` database. Do not run migrations on live data without release review.
+Pinned Node 24 and pnpm 10.11.0 at pause. Inspect current package scripts, environment templates and Docker configuration; keep local synthetic credentials separate from production. Install and verify:
 
-## Frontend API setup (WP-0402)
+```bash
+pnpm install --frozen-lockfile
+python3 scripts/validate_graph.py
+pnpm preflight:full
+```
 
-Copy `apps/web/.env.example` to `apps/web/.env.local` to change the development proxy target, then run `pnpm dev:api` and `pnpm dev:web`. `MUDRA_API_PROXY_TARGET` defaults to `http://127.0.0.1:3000`. Browser requests use relative `/api/auth/...` and `/api/v1/...` URLs. Deployed frontend and API must share the approved HTTPS origin; configure upstream routing on the hosting/server side, not a browser-visible cross-origin API URL. Do not add secrets to frontend env files. Secure identity testing still requires the approved HTTPS test environment and matching server origin; the ordinary Vite dev proxy does not establish that acceptance.
+The ordinary `pnpm dev:api` entrypoint on the integrated develop checkpoint serves health routes only; it is not a mounted document/auth integration server. For a real UI/BE workflow use the existing controlled composition and approved HTTPS/synthetic local acceptance setup as documented in the handover. `pnpm dev:web` serves the local Vite app; the protected upload screen is on the unmerged frontend PR #77. Storybook is for component verification, not a replacement for product screens. All browser API requests are relative same-origin; development proxy defaults to http://127.0.0.1:3000. Never put secrets in frontend env files.
 
-All endpoint functions live in `apps/web/src/api/<domain>/`, organized by screen/use case. Shared JSON transport lives in `apps/web/src/api/apiClient.ts`. Domain public exports are reused across screens. React Query feature hooks own server-state lifecycle, not HTTP transport. See AGENTS section 23 and DOC-014 FE-03. Initial sign-in/Google functions are unmounted and not a live-provider acceptance claim.
+Development migration provider is registered through 0023; 0024–0026 are a disposable candidate on #213 only. No hosted migration or public route activation is authorized by this README. Use the exact [hosted acceptance runbook](docs/04-planning/HOSTED_ACCEPTANCE_RUNBOOK.md) and separately approved release workflow.
+
+## Architecture
+
+React/Vite/TypeScript, Ant Design and approved Mudra UI/token foundation, React Query, scoped Zustand and React Router. Express 5, Better Auth, Zod, Kysely/mysql2, MySQL 8.4, modular monolith and private worker. Approved PDF renderer/editor dependencies, S3-compatible private storage and durable jobs/outbox. See [HLD](docs/03-architecture/HLD.md), [frontend architecture](docs/03-architecture/FRONTEND_ARCHITECTURE.md), [backend architecture](docs/03-architecture/BACKEND_ARCHITECTURE.md) and [security](docs/03-architecture/security/SECURITY_CONSOLIDATION.md).
