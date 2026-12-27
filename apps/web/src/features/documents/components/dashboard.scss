@@ -1,0 +1,66 @@
+.mudra-scope {
+  .mudra-dashboard-content {
+    display: grid;
+    gap: var(--space-24);
+    min-width: 0;
+  }
+
+  .mudra-dashboard-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-12);
+    min-width: 0;
+
+    h1,
+    h2,
+    p {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .mudra-dashboard-recent {
+    min-width: 0;
+    padding: var(--space-20);
+    border: 1px solid var(--separator);
+    border-radius: var(--card-radius);
+    background: var(--surface);
+
+    > .mudra-dashboard-heading {
+      margin-bottom: var(--space-12);
+    }
+  }
+
+  .mudra-dashboard-document {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .mudra-dashboard-file-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--separator);
+    border-radius: var(--card-radius);
+    background: var(--accent-soft);
+  }
+}
+
+@media (max-width: 767px) {
+  .mudra-scope {
+    .mudra-dashboard-content {
+      gap: var(--space-16);
+    }
+
+    .mudra-dashboard-recent {
+      padding: var(--space-12);
+    }
+  }
+}
